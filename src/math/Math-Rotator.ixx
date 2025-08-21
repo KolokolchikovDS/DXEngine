@@ -28,7 +28,7 @@ namespace math
   {
   public:
     T m_pitch{};
-    T m_yaw;
+    T m_yaw{};
     T m_roll{};
 
   public:

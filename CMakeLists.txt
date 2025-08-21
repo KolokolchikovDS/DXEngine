@@ -53,7 +53,7 @@ set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
 file(GLOB_RECURSE TEST_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.test.cpp")
 
-add_executable(TestRunner src/mainTest.cpp ${TEST_FILES})
+add_executable(TestRunner src/main.test.cpp ${TEST_FILES})
 
 target_include_directories(TestRunner PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

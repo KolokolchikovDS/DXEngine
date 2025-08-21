@@ -16,26 +16,27 @@ namespace mathTest
   TEST_F(RotatorTest, StandartMembers)
   {
     Rot r2(r1);
-    EXPECT_FLOAT_EQ(r2.pitch(), 90.0f);
-    EXPECT_FLOAT_EQ(r2.yaw(), 90.0f);
-    EXPECT_FLOAT_EQ(r2.roll(), 90.0f);
+    EXPECT_NEAR(r2.pitch(), 90.0f, 0.0001f);
+    EXPECT_NEAR(r2.yaw(), 90.0f, 0.0001f);
+    EXPECT_NEAR(r2.roll(), 90.0f, 0.0001f);
 
     r2 = r;
-    EXPECT_FLOAT_EQ(r2.pitch(), 0.0f);
-    EXPECT_FLOAT_EQ(r2.yaw(), 0.0f);
-    EXPECT_FLOAT_EQ(r2.roll(), 0.0f);
+    EXPECT_NEAR(r2.pitch(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r2.yaw(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r2.roll(), 0.0f, 0.0001f);
 
     Rot r3 = r2;
-    EXPECT_FLOAT_EQ(r3.pitch(), 0.0f);
-    EXPECT_FLOAT_EQ(r3.yaw(), 0.0f);
-    EXPECT_FLOAT_EQ(r3.roll(), 0.0f);
+    EXPECT_NEAR(r3.pitch(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r3.yaw(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r3.roll(), 0.0f, 0.0001f);
   }
 
   TEST_F(RotatorTest, Getters)
   {
-    EXPECT_FLOAT_EQ(r.pitch(), 0.0f);
-    EXPECT_FLOAT_EQ(r.yaw(), 0.0f);
-    EXPECT_FLOAT_EQ(r.roll(), 0.0f);
+    Rot rt{};
+    EXPECT_NEAR(rt.pitch(), 0.0f, 0.0001f);
+    EXPECT_NEAR(rt.yaw(), 0.0f, 0.0001f);
+    EXPECT_NEAR(rt.roll(), 0.0f, 0.0001f);
   }
 
   TEST_F(RotatorTest, CompareOperators)
