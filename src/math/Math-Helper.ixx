@@ -1,4 +1,5 @@
 module;
+#define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
 export module Math:Helper;

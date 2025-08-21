@@ -26,14 +26,9 @@ foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
 endforeach()
 
 # ================ THIRD PARTY ================
-# ================ GTEST ================
-set(gtest_force_shared_crt on)
-add_subdirectory(thirdparty/googletest EXCLUDE_FROM_ALL)
-set_target_properties(gtest PROPERTIES VS_GLOBAL_ProjectType "Utility")
-set_target_properties(gtest_main PROPERTIES VS_GLOBAL_ProjectType "Utility")
-mark_as_advanced(gtest gtest_main)
-set_target_properties(gtest PROPERTIES FOLDER "ThirdParty")
-set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
+# ================ DirectXMath ================
+add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
+
 
 # ================ Main EXE ================
 add_executable(App src/main.cpp)
@@ -47,6 +42,26 @@ file(GLOB MATH_IXX_FILES "${MATH_DIR}/*.ixx")
 add_library(Math ${MATH_IXX_FILES})
 target_compile_features(Math PRIVATE cxx_std_23)
 
+
+# ================ GTEST ================
+set(gtest_force_shared_crt on)
+add_subdirectory(thirdparty/googletest EXCLUDE_FROM_ALL)
+set_target_properties(gtest PROPERTIES FOLDER "ThirdParty")
+set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
+
+# ================ TEST PROJECT================
+file(GLOB_RECURSE TEST_FILES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/**/*.test.cpp")
+
+add_executable(TestRunner src/mainTest.cpp ${TEST_FILES})
+
+target_include_directories(TestRunner PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/googletest/include)
+
+
 # ================ LINKS ================
 target_link_libraries(App PRIVATE Math)
-target_link_libraries(App PRIVATE gtest_main)
+target_link_libraries(Math PUBLIC DirectXMath)
+target_link_libraries(TestRunner PRIVATE gtest_main)
+target_link_libraries(TestRunner PRIVATE Math)
