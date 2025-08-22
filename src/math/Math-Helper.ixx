@@ -8,8 +8,8 @@ import std;
 
 export namespace math
 {
-  constexpr float pi         = 3.1415926535897932f;
-  constexpr double double_pi = 3.141592653589793238462643383279502884197169399;
+  inline constexpr float pi         = 3.1415926535897932f;
+  inline constexpr double double_pi = 3.141592653589793238462643383279502884197169399;
 
   constexpr float degreesToRadians(float degrees) noexcept
   {

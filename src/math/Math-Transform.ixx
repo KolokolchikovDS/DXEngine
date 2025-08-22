@@ -23,27 +23,29 @@ namespace math
   class Transform final
   {
   private:
-    Vec3 m_location{};
-    Vec3 m_scale = Vec3::one();
-    Quat m_rotation{};
+    Vec3 m_location;
+    Vec3 m_scale;
+    Quat m_rotation;
 
   public:
     //================= CTORS =================
-    Transform() noexcept {}
-    Transform(Vec3 location) noexcept : m_location(location) {}
-    Transform(Vec3 location, Quat rotation) noexcept : m_location(location), m_rotation(rotation) {}
+    Transform() noexcept : m_location{}, m_scale{Vec3::one()}, m_rotation{} {}
+    Transform(Vec3 location) noexcept : m_location{location}, m_scale{Vec3::one()}, m_rotation{} {}
+    Transform(Vec3 location, Quat rotation) noexcept : m_location{location}, m_scale{Vec3::one()}, m_rotation{rotation}
+    {
+    }
     Transform(Vec3 location, Quat rotation, Vec3 scale) noexcept
-      : m_location(location),
-        m_rotation(rotation),
-        m_scale(scale)
+      : m_location{location},
+        m_rotation{rotation},
+        m_scale{scale}
     {
     }
 
     //================= STANDART MEMBERS =================
     Transform(const Transform& rhs) noexcept
-      : m_location(rhs.m_location),
-        m_scale(rhs.m_scale),
-        m_rotation(rhs.m_rotation)
+      : m_location{rhs.m_location},
+        m_scale{rhs.m_scale},
+        m_rotation{rhs.m_rotation}
     {
     }
 
@@ -69,9 +71,19 @@ namespace math
       m_scale    = std::exchange(rhs.m_scale, Vec3{});
       return *this;
     }
-
     //================= COMPARE =================
-    auto operator<=>(const Transform&) const = default;
+    bool operator==(const Transform& rhs) const noexcept
+    {
+      return std::tie(m_location, m_scale, m_rotation) == std::tie(rhs.m_location, rhs.m_scale, rhs.m_rotation);
+    }
+
+    bool operator!=(const Transform& rhs) const noexcept { return !((*this) == rhs); }
+
+    bool isNearEqual(const Transform& rhs, float epsilon = 1e-4) const noexcept
+    {
+      return m_location.isNearEqual(rhs.m_location, epsilon) && m_scale.isNearEqual(rhs.m_scale, epsilon)
+             && m_rotation.isNearEqual(rhs.m_rotation, epsilon);
+    }
 
     //================= UNIFORM GETTERS =================
     Vec3& location() noexcept { return m_location; }

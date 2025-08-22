@@ -117,15 +117,15 @@ namespace mathTest
     EXPECT_NEAR(forwVec2.z(), 0.0f, 0.000001f);
   }
 
-  //TEST_F(TransformTests, Compare)
-  //{
-  //  auto res = (transform == tr);
-  //  EXPECT_TRUE(res);
-  //
-  //  auto res1 = (tr1 == tr2);
-  //  EXPECT_TRUE(res1);
-  //
-  //  auto res2 = (tr2 != tr3);
-  //  EXPECT_TRUE(res2);
-  //}
+  TEST_F(TransformTests, Compare)
+  {
+    auto res = (transform == tr);
+    EXPECT_TRUE(res);
+  
+    auto res1 = (tr1 == tr2);
+    EXPECT_TRUE(res1);
+  
+    auto res2 = (tr2 != tr3);
+    EXPECT_TRUE(res2);
+  }
 }

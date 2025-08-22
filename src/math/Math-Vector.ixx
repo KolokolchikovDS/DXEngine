@@ -65,7 +65,7 @@ namespace math
   {
   public:
     static_assert(size >= 2 && size <= 4);
-    std::array<T, size> m_data{};
+    std::array<T, size> m_data;
 
     //================= CTORS =================
     constexpr Vector() noexcept : m_data{} {}

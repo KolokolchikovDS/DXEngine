@@ -18,6 +18,7 @@ namespace mathTest
     Quat q9{0.0f, 90.1f, 0.0f};
     Quat q10{90.0f, 0.0f, 0.0f};
     Quat q11{90.0f, 90.0f, 0.0f};
+    Quat q12{90.0000001f, 89.9999999f, 0.0f};
 
     Quat unormQuat{1.355987f, 5.1554f, -3.24588f, 2.5899f};
 
@@ -89,6 +90,11 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1.y(), 0.0);
     EXPECT_FLOAT_EQ(res1.z(), 0.0);
     EXPECT_FLOAT_EQ(res1.w(), 1.0);
+    q4 *= q5;
+    EXPECT_FLOAT_EQ(res1.x(), q4.x());
+    EXPECT_FLOAT_EQ(res1.y(), q4.y());
+    EXPECT_FLOAT_EQ(res1.z(), q4.z());
+    EXPECT_FLOAT_EQ(res1.w(), q4.w());
   }
 
   TEST_F(QuatTest, Substract)
@@ -107,5 +113,21 @@ namespace mathTest
     EXPECT_NEAR(res.y(), -0.707106, 0.00001);
     EXPECT_NEAR(res.z(), -0.707106, 0.00001);
     EXPECT_NEAR(res.w(), 0.707106, 0.00001);
+  }
+
+  TEST_F(QuatTest, Compare)
+  {
+    EXPECT_TRUE(q8 != q9);
+    EXPECT_TRUE(q2 == Quat{rot});
+    EXPECT_TRUE(q11.isNearEqual(q12));
+  }
+
+  TEST_F(QuatTest, Length)
+  {
+    EXPECT_NEAR(q1.lengthSqSIMD(), 1, 0.00001);
+    EXPECT_NEAR(q1.lengthSIMD(), 1, 0.00001);
+
+    auto res1 = q4 * q5;
+    EXPECT_NEAR(res1.lengthSIMD(), 1, 0.00001);
   }
 }

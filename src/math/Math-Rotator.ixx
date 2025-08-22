@@ -27,22 +27,22 @@ namespace math
   class Rotator final
   {
   public:
-    T m_pitch{};
-    T m_yaw{};
-    T m_roll{};
+    T m_pitch;
+    T m_yaw;
+    T m_roll;
 
   public:
     //================= CTORS =================
-    constexpr Rotator() noexcept {};
-    constexpr Rotator(T pitch, T yaw, T roll) noexcept : m_pitch(pitch), m_yaw(yaw), m_roll(roll) {}
+    constexpr Rotator() noexcept : m_pitch{}, m_yaw{}, m_roll{} {};
+    constexpr Rotator(T pitch, T yaw, T roll) noexcept : m_pitch{pitch}, m_yaw{yaw}, m_roll{roll} {}
 
     //================= STANDART MEMBERS =================
-    Rotator<T>(const Rotator<T>& rhs) noexcept : m_pitch(rhs.m_pitch), m_yaw(rhs.m_yaw), m_roll(rhs.m_roll) {}
+    Rotator<T>(const Rotator<T>& rhs) noexcept : m_pitch{rhs.m_pitch}, m_yaw{rhs.m_yaw}, m_roll{rhs.m_roll} {}
 
     Rotator<T>(Rotator<T>&& rhs) noexcept
-      : m_pitch(std::exchange(rhs.m_pitch, static_cast<T>(0.0))),
-        m_yaw(std::exchange(rhs.m_yaw, static_cast<T>(0.0))),
-        m_roll(std::exchange(rhs.m_roll, static_cast<T>(0.0)))
+      : m_pitch{std::exchange(rhs.m_pitch, static_cast<T>(0.0))},
+        m_yaw{std::exchange(rhs.m_yaw, static_cast<T>(0.0))},
+        m_roll{std::exchange(rhs.m_roll, static_cast<T>(0.0))}
     {
     }
 
@@ -67,7 +67,12 @@ namespace math
     }
 
     //================= COMPARE =================
-    auto operator<=>(const Rotator<T>&) const = default;
+    bool operator==(const Rotator<T>& rhs) const noexcept
+    {
+      return std::tie(m_pitch, m_yaw, m_roll) == std::tie(rhs.m_pitch, rhs.m_yaw, rhs.m_roll);
+    }
+
+    bool operator!=(const Rotator<T>& rhs) const noexcept { return !((*this) == rhs); }
 
     bool isNearEqual(const Rotator<T>& rhs, float epsilon = 1e-4) const noexcept
     {

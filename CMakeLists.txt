@@ -41,6 +41,7 @@ set(MATH_DIR "src/math")
 file(GLOB MATH_IXX_FILES "${MATH_DIR}/*.ixx")
 add_library(Math ${MATH_IXX_FILES})
 target_compile_features(Math PRIVATE cxx_std_23)
+set_target_properties(Math PROPERTIES FOLDER "Utils")
 
 
 # ================ GTEST ================
