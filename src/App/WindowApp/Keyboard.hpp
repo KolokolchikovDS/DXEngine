@@ -7,8 +7,6 @@ namespace wnd
 {
   class Keyboard
   {
-    friend class Window;
-
   public:
     class KeyboardEvent
     {
@@ -34,25 +32,20 @@ namespace wnd
 
     }; // class KeyboardEvent
 
-    // keyevent handle
     bool isKeyPressed(unsigned char keycode);
     KeyboardEvent readKey();
     bool isKeyEmpty();
     void flushKey();
 
-    // char handle
     char readChar();
     bool isCharEmpty();
     void flushChar();
     void flushAll();
 
-    // autorepeat control
     void enableAutoRepeat();
     void disableAutoRepeat();
     bool isAutoRepeatEnabled();
 
-  private:
-    // window side
     void onKeyPressed(unsigned char keycode);
     void onKeyReleased(unsigned char keycode);
     void onChar(char character);

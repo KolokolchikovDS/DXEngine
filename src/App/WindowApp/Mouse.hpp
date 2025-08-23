@@ -8,8 +8,6 @@ namespace wnd
 {
   class Mouse
   {
-    friend class Window;
-
   public:
     class MouseEvent
     {
@@ -30,8 +28,7 @@ namespace wnd
         MRelease
       };
 
-    public:
-      MouseEvent() : m_type{Type::Invalid}, m_x{0}, m_y{0}, m_isLeftPressed{false}, m_isRightPressed{false} {}
+      MouseEvent() {}
 
       MouseEvent(Type type, Mouse parent)
         : m_type{type},
@@ -58,7 +55,6 @@ namespace wnd
 
   public:
     Mouse();
-    Mouse& operator=(const Mouse&) = delete;
     Vec2 getPosVec();
     int getPosX() const;
     int getPosY() const;
@@ -70,7 +66,6 @@ namespace wnd
     bool isEmpty();
     void flush();
 
-  private:
     void onMouseMove(int x_in, int y_in);
     void onLeftIsPressed();
     void onLeftIsReleased();
@@ -94,7 +89,7 @@ namespace wnd
     bool m_isWheelPressed             = false;
     bool m_isInWindow                 = false;
     int m_wheelDeltaCarry             = 0;
-    std::queue<MouseEvent> m_buffer;
+    std::queue<MouseEvent> m_buffer{};
 
   }; // class Mouse
 

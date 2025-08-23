@@ -36,6 +36,7 @@ set_target_properties(DirectXMath PROPERTIES FOLDER "ThirdParty")
 
 # ================ Own Libs ================
 add_subdirectory(src/App/WindowApp)
+add_subdirectory(src/App/WindowAppTest)
 add_subdirectory(src/App/App) 
 add_subdirectory(src/Math/Math)
 add_subdirectory(src/Math/MathTest)

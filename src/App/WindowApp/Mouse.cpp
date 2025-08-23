@@ -2,7 +2,7 @@
 
 #include <Windows.h>
 
-wnd::Mouse::Mouse() : m_x{0}, m_y{0}
+wnd::Mouse::Mouse()
 {
 }
 

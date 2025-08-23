@@ -9,7 +9,7 @@ wnd::Window::WindowClass wnd::Window::WindowClass::m_wndClass;
 
 const CHAR* wnd::Window::WindowClass::getName()
 {
-  return m_wndClassName.c_str();
+  return m_wndClassName.data();
 }
 
 HINSTANCE wnd::Window::WindowClass::getInstance()
@@ -59,7 +59,7 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
   m_wndHandle = CreateWindowExA(
       0,
       WindowClass::getName(),
-      getTitle().c_str(),
+      getTitle().data(),
       WS_OVERLAPPEDWINDOW,
       WindowX,
       WindowY,
@@ -82,7 +82,7 @@ wnd::Window::~Window()
   DestroyWindow(m_wndHandle);
 }
 
-std::string wnd::Window::getTitle()
+std::string_view wnd::Window::getTitle()
 {
   return m_titleName;
 }
