@@ -6,3 +6,4 @@ set_target_properties(App PROPERTIES FOLDER "App")
 
 # ================ LINKS ================
 target_link_libraries(App PRIVATE Math)
+target_link_libraries(App PRIVATE WindowApp)

@@ -1,9 +1,13 @@
 module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
+#include <array>
+#include <cmath>
+#include <concepts>
+#include <string>
+#include <tuple>
 
 export module Math:Vector;
-import std;
 import :Quat;
 import :Helper;
 
@@ -837,5 +841,7 @@ namespace math
 
     REQUIRES_SIZE_EQ(3)
     static Vector<T, size> zAxis() noexcept { return Vector<T, 3>{0, 0, 1}; }
-  }; // Vector
-}; // Math
+
+  }; // class Vector
+
+}; // namespace math

@@ -2,10 +2,13 @@ module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
+#include <cmath>
+#include <concepts>
+#include <tuple>
+
 export module Math:Quat;
 import :Helper;
 import :Rotator;
-import std;
 
 
 #pragma region Exported Interface
@@ -208,5 +211,7 @@ namespace math
     }
 
     DirectX::XMMATRIX toRotationMatrix() const noexcept { return DirectX::XMMatrixRotationQuaternion(toSIMD()); }
-  }; // Quat
-} // namespace Math
+
+  }; // class Quaternion
+
+} // namespace math

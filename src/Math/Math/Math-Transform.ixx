@@ -2,8 +2,9 @@ module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
+#include <tuple>
+
 export module Math:Transform;
-import std;
 import :Helper;
 import :Utils;
 import :Vector;
@@ -120,5 +121,7 @@ namespace math
       m_scale    = Vec3::one();
       m_rotation = Quat{};
     }
-  }; // Transform
-} // namespace Math
+
+  }; // class Transform
+
+} // namespace math

@@ -1,9 +1,12 @@
 module;
 #include <DirectXMath.h>
 
+#include <cmath>
+#include <concepts>
+#include <tuple>
+
 export module Math:Rotator;
 import :Helper;
-import std;
 
 #pragma region Exported Interface
 
@@ -164,5 +167,6 @@ namespace math
       return Rotator<T>(normalizeAngle360(m_pitch), normalizeAngle360(m_yaw), normalizeAngle360(m_roll));
     }
 
-  }; // Rotator
-} // namespace Math
+  }; // class Rotator
+
+} // namespace math
