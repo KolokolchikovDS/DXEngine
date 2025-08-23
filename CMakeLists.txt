@@ -35,8 +35,7 @@ add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
 set_target_properties(DirectXMath PROPERTIES FOLDER "ThirdParty")
 
 # ================ Own Libs ================
-add_subdirectory(src/App) 
+add_subdirectory(src/App/WindowApp)
+add_subdirectory(src/App/App) 
 add_subdirectory(src/Math/Math)
 add_subdirectory(src/Math/MathTest)
-
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT App)
