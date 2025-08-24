@@ -36,6 +36,7 @@ namespace wnd
     KeyboardEvent readKey();
     bool isKeyEmpty();
     void flushKey();
+    int keyBufferSize() const;
 
     char readChar();
     bool isCharEmpty();

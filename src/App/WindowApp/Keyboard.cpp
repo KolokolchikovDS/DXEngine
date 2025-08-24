@@ -27,6 +27,11 @@ void wnd::Keyboard::flushKey()
   m_keyBuffer = std::queue<KeyboardEvent>{};
 }
 
+int wnd::Keyboard::keyBufferSize() const
+{
+  return m_keyBuffer.size();
+}
+
 char wnd::Keyboard::readChar()
 {
   if (m_charBuffer.size() > 0)
@@ -72,8 +77,16 @@ bool wnd::Keyboard::isAutoRepeatEnabled()
 
 void wnd::Keyboard::onKeyPressed(unsigned char keycode)
 {
-  m_keyStates[keycode] = true;
-  m_keyBuffer.push(Keyboard::KeyboardEvent(Keyboard::KeyboardEvent::Type::Press, keycode));
+  if (m_keyStates[keycode])
+  {
+    if (m_isAutorepeatEnabled)
+      m_keyBuffer.push(Keyboard::KeyboardEvent(Keyboard::KeyboardEvent::Type::Press, keycode));
+  }
+  else
+  {
+    m_keyStates[keycode] = true;
+    m_keyBuffer.push(Keyboard::KeyboardEvent(Keyboard::KeyboardEvent::Type::Press, keycode));
+  }
   trimBuffer(m_keyBuffer);
 }
 
