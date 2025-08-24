@@ -3,7 +3,7 @@ import Math;
 
 namespace mathTest
 {
-  struct VectorTest : public testing::Test
+  struct vectorTest : public testing::Test
   {
     Vec2I v2iA{1, 1};
     Vec2I v2iB{2, -3};
@@ -40,10 +40,10 @@ namespace mathTest
 
     Vec3I v3i{2, 1, 3};
 
-    VectorTest() {}
+    vectorTest() {}
   };
 
-  TEST_F(VectorTest, Getters)
+  TEST_F(vectorTest, getters)
   {
     EXPECT_FLOAT_EQ(v3A.x(), 1.0f);
     EXPECT_FLOAT_EQ(v3A.y(), 2.0f);
@@ -59,7 +59,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(v3A.z(), -7.0f);
   }
 
-  TEST_F(VectorTest, Dot)
+  TEST_F(vectorTest, dot)
   {
     auto res = v3C.dot(v3D);
     EXPECT_DOUBLE_EQ(res, -1.0);
@@ -77,13 +77,13 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res2, res5);
   }
 
-  TEST_F(VectorTest, ToSting)
+  TEST_F(vectorTest, toSting)
   {
     auto res = v3A.toString();
     EXPECT_STREQ(res.c_str(), "X: 1.000000 Y: 2.000000 Z: 3.000000");
   }
 
-  TEST_F(VectorTest, Cross)
+  TEST_F(vectorTest, cross)
   {
     auto res = fv.cross(rv);
     EXPECT_FLOAT_EQ(res.x(), 0.0f);
@@ -106,7 +106,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res4.z(), 1.0);
   }
 
-  TEST_F(VectorTest, CopyCtor)
+  TEST_F(vectorTest, copyCtor)
   {
     Vec2I res(v2iA);
     EXPECT_EQ(res.x(), 1);
@@ -118,7 +118,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1.z(), 3.0f);
   }
 
-  TEST_F(VectorTest, AssignOperator)
+  TEST_F(vectorTest, assignOperator)
   {
     Vec2I res{};
     res = v2iA;
@@ -154,7 +154,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(rv.z(), 0.0f);
   }
 
-  TEST_F(VectorTest, CompareOperator)
+  TEST_F(vectorTest, compareOperator)
   {
     bool res = (v2iA == v2iB);
     EXPECT_FALSE(res);
@@ -174,7 +174,7 @@ namespace mathTest
     EXPECT_TRUE(res5);
   }
 
-  TEST_F(VectorTest, Add)
+  TEST_F(vectorTest, add)
   {
     auto res = v2iA + v2iB;
     EXPECT_EQ(res.x(), 3);
@@ -192,7 +192,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(v4A.w(), 0.0);
   }
 
-  TEST_F(VectorTest, Substraction)
+  TEST_F(vectorTest, substraction)
   {
     auto res = v3A - v3B;
     EXPECT_FLOAT_EQ(res.x(), 2.0f);
@@ -206,7 +206,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(v4A.w(), 0.0);
   }
 
-  TEST_F(VectorTest, VectorsDivision)
+  TEST_F(vectorTest, vectorsDivision)
   {
     auto res = v3A * v3B;
     EXPECT_FLOAT_EQ(res.x(), -1.0f);
@@ -220,7 +220,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(v4A.w(), 0.0);
   }
 
-  TEST_F(VectorTest, VectorsSubDivision)
+  TEST_F(vectorTest, vectorsSubDivision)
   {
     auto res = v3A / v3B;
     EXPECT_FLOAT_EQ(res.x(), -1.0f);
@@ -241,7 +241,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(v3A.z(), -1.0);
   }
 
-  TEST_F(VectorTest, LengthSq)
+  TEST_F(vectorTest, lengthSq)
   {
     auto res = v3A.lengthSq();
     EXPECT_FLOAT_EQ(res, 14.0f);
@@ -250,7 +250,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res1, 2.0);
   }
 
-  TEST_F(VectorTest, Length)
+  TEST_F(vectorTest, length)
   {
     auto res = v3A.length();
     EXPECT_FLOAT_EQ(res, 3.741657386f);
@@ -262,7 +262,7 @@ namespace mathTest
     EXPECT_EQ(res2, 3.605551275463989);
   }
 
-  TEST_F(VectorTest, Normalize)
+  TEST_F(vectorTest, normalize)
   {
     auto res = v3A.normalize();
     EXPECT_FLOAT_EQ(res.length(), 1.0f);
@@ -285,7 +285,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res.z(), res0.z());
   }
 
-  TEST_F(VectorTest, IsNearlyEqual)
+  TEST_F(vectorTest, isNearlyEqual)
   {
     auto res = (v4E == v4F);
     EXPECT_FALSE(res);
@@ -294,7 +294,7 @@ namespace mathTest
     EXPECT_TRUE(res1);
   }
 
-  TEST_F(VectorTest, ScaleOperators)
+  TEST_F(vectorTest, scaleOperators)
   {
     auto res = v3A * 2.0f;
     EXPECT_FLOAT_EQ(res.x(), 2.0f);
@@ -327,7 +327,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res3.y(), 0.5);
   }
 
-  TEST_F(VectorTest, Statics)
+  TEST_F(vectorTest, statics)
   {
     auto res = Vec3::zero();
     EXPECT_FLOAT_EQ(res.x(), 0.0f);
@@ -377,7 +377,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res8.z(), 0.0f);
   }
 
-  TEST_F(VectorTest, SimdLength)
+  TEST_F(vectorTest, simdLength)
   {
     auto res  = v3A.lengthSq();
     auto res1 = v3A.lengthSqSIMD();
@@ -402,7 +402,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res8, res9);
   }
 
-  TEST_F(VectorTest, GetAbs)
+  TEST_F(vectorTest, getAbs)
   {
     auto res = v3B.getAbs();
     EXPECT_FLOAT_EQ(res.x(), 1.0f);
@@ -414,7 +414,7 @@ namespace mathTest
     EXPECT_EQ(res1.y(), 3);
   }
 
-  TEST_F(VectorTest, IsNormalized)
+  TEST_F(vectorTest, isNormalized)
   {
     auto res = v3C.isNormalized();
     EXPECT_TRUE(res);
@@ -426,7 +426,7 @@ namespace mathTest
     EXPECT_TRUE(res2);
   }
 
-  TEST_F(VectorTest, GetNormalized2D)
+  TEST_F(vectorTest, getNormalized2D)
   {
     auto res = v3A.normalize2D();
     EXPECT_FLOAT_EQ(res.x(), 0.44721359f);
@@ -437,7 +437,7 @@ namespace mathTest
     EXPECT_TRUE(res1);
   }
 
-  TEST_F(VectorTest, Distance)
+  TEST_F(vectorTest, distance)
   {
     auto res = v3A.distance(v3B);
     EXPECT_FLOAT_EQ(res, 7.483314773f);
@@ -451,7 +451,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res3, res4);
   }
 
-  TEST_F(VectorTest, Rotate)
+  TEST_F(vectorTest, rotate)
   {
     Quat q(0.0f, 0.0f, 90.0f);
     auto res = fv.rotateSIMD(q);
@@ -504,7 +504,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res8.z(), 0.99984765f);
   }
 
-  TEST_F(VectorTest, RotateNormal)
+  TEST_F(vectorTest, rotateNormal)
   {
     auto res = fv.rotateNormalSIMD(uv, 90);
     EXPECT_FLOAT_EQ(res.x(), 1.0f);
@@ -512,7 +512,7 @@ namespace mathTest
     EXPECT_NEAR(res.z(), 0.0f, 0.0001f);
   }
 
-  TEST_F(VectorTest, ToRotator)
+  TEST_F(vectorTest, toRotator)
   {
     auto res = fv.toRotator();
     EXPECT_FLOAT_EQ(res.pitch(), 0.0f);
@@ -535,7 +535,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res3.roll(), 0.0f);
   }
 
-  TEST_F(VectorTest, ToQuat)
+  TEST_F(vectorTest, toQuat)
   {
     auto res = fv.rotateSIMD(rv.toQuat());
     EXPECT_FLOAT_EQ(res.x(), 1.0f);
@@ -548,7 +548,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1.z(), -1.0f);
   }
 
-  TEST_F(VectorTest, QuatSlerpAndRotatingTest)
+  TEST_F(vectorTest, quatSlerpAndRotatingTest)
   {
     auto q   = fv.toQuat();
     auto q1  = rv.toQuat();
@@ -559,7 +559,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res.z(), 0.70710683f);
   }
 
-  TEST_F(VectorTest, VectorLerp)
+  TEST_F(vectorTest, vectorLerp)
   {
     auto res = l1.lerpSIMD(l2, 0.5f);
     EXPECT_FLOAT_EQ(res.x(), 0.0f);
@@ -572,7 +572,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1.z(), 50.0f);
   }
 
-  TEST_F(VectorTest, QuatMultiplyAndRotateVector)
+  TEST_F(vectorTest, quatMultiplyAndRotateVector)
   {
     Quat q{0.0f, 90.0f, 0.0f};
     Quat q1{0.0f, 90.0f, 0.0f};
@@ -583,7 +583,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res.z(), -1.0f);
   }
 
-  TEST_F(VectorTest, ClampLength)
+  TEST_F(vectorTest, clampLength)
   {
     auto clampedVec = l1.clampLengthSIMD(0.0f, 3.0f);
     auto res        = clampedVec.lengthSIMD();
@@ -594,7 +594,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1, 0.5f);
   }
 
-  TEST_F(VectorTest, Orthogonal)
+  TEST_F(vectorTest, orthogonal)
   {
     auto res = fv.orthogonal();
     EXPECT_FLOAT_EQ(res.x(), 1.0f);
@@ -602,7 +602,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res.z(), 0.0f);
   }
 
-  TEST_F(VectorTest, Reflect)
+  TEST_F(vectorTest, reflect)
   {
     Vec2 v{1.0f, 0.0f};
     Vec2 normal{0.0f, 1.0f};
