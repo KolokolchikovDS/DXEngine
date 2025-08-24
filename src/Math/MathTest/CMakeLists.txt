@@ -7,4 +7,6 @@ set_target_properties(MathTest PROPERTIES FOLDER "Math")
 target_link_libraries(MathTest PRIVATE gtest_main)
 target_link_libraries(MathTest PRIVATE Math)
 
-target_include_directories(MathTest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(MathTest PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/thirdparty/googletest/include)

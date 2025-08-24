@@ -65,6 +65,8 @@ namespace wnd
     Mouse::MouseEvent read();
     bool isEmpty();
     void flush();
+    int curBufferSize() const;
+    int maxBufferSize() const;
 
     void onMouseMove(int x_in, int y_in);
     void onLeftIsPressed();

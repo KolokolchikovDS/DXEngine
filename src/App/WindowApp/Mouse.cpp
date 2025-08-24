@@ -66,6 +66,16 @@ void wnd::Mouse::flush()
   m_buffer = std::queue<MouseEvent>{};
 }
 
+int wnd::Mouse::curBufferSize() const
+{
+  return m_buffer.size();
+}
+
+int wnd::Mouse::maxBufferSize() const
+{
+  return m_bufferSize;
+}
+
 void wnd::Mouse::onMouseMove(int x_in, int y_in)
 {
   m_x = x_in;
@@ -160,9 +170,7 @@ void wnd::Mouse::onWheelDeta(int delta)
 void wnd::Mouse::trimBuffer()
 {
   while (m_buffer.size() > m_bufferSize)
-  {
     m_buffer.pop();
-  }
 }
 
 Vec2 wnd::Mouse::MouseEvent::getPosVec() const

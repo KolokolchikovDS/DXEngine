@@ -29,7 +29,7 @@ namespace wnd
       WindowClass(const WindowClass&)            = delete;
       WindowClass& operator=(const WindowClass&) = delete;
 
-      static inline const std::string_view m_wndClassName = "DxEngine";
+      static inline const std::string m_wndClassName = "DxEngine";
       static WindowClass m_wndClass;
       HINSTANCE m_hInstance;
     }; // class WindowClass
@@ -40,17 +40,26 @@ namespace wnd
     Window(const Window&)            = delete;
     Window& operator=(const Window&) = delete;
 
-    std::string_view getTitle();
-    void setTitle(const std::string str) const;
+    std::string getTitle();
+    void setTitle(std::string str);
     static std::optional<int> processMessages();
     HWND getHwnd() const;
+
+    int windowWidth() const;
+    int windowHeight() const;
+
+    static HINSTANCE getWindowInstance();
+    static const CHAR* getWindowName();
+
+    const Keyboard* keyboard() const;
+    const Mouse* mouse() const;
 
   private:
     std::unique_ptr<Keyboard> m_pKeyboard = nullptr;
     std::unique_ptr<Mouse> m_pMouse       = nullptr;
     int m_windowWidth                     = 0;
     int m_windowHeight                    = 0;
-    std::string_view m_titleName          = "DxEngine";
+    std::string m_titleName               = "DxEngine";
     HWND m_wndHandle;
 
     static LRESULT CALLBACK handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept;

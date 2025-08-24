@@ -9,7 +9,7 @@ wnd::Window::WindowClass wnd::Window::WindowClass::m_wndClass;
 
 const CHAR* wnd::Window::WindowClass::getName()
 {
-  return m_wndClassName.data();
+  return m_wndClassName.c_str();
 }
 
 HINSTANCE wnd::Window::WindowClass::getInstance()
@@ -44,6 +44,9 @@ wnd::Window::WindowClass::~WindowClass()
 
 wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeight(height)
 {
+  m_pKeyboard = std::make_unique<Keyboard>();
+  m_pMouse    = std::make_unique<Mouse>();
+
   int ScreenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
   int ScreenHeight = ::GetSystemMetrics(SM_CYSCREEN);
 
@@ -59,7 +62,7 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
   m_wndHandle = CreateWindowExA(
       0,
       WindowClass::getName(),
-      getTitle().data(),
+      getTitle().c_str(),
       WS_OVERLAPPEDWINDOW,
       WindowX,
       WindowY,
@@ -79,18 +82,23 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
 
 wnd::Window::~Window()
 {
-  DestroyWindow(m_wndHandle);
+  if (m_wndHandle)
+  {
+    DestroyWindow(m_wndHandle);
+    m_wndHandle = nullptr;
+  }
 }
 
-std::string_view wnd::Window::getTitle()
+std::string wnd::Window::getTitle()
 {
   return m_titleName;
 }
 
-void wnd::Window::setTitle(const std::string str) const
+void wnd::Window::setTitle(std::string str)
 {
   if (SetWindowText(m_wndHandle, str.c_str()) == 0)
     assert(m_wndHandle && "SET TITLE ERROR");
+  m_titleName = str;
 }
 
 std::optional<int> wnd::Window::processMessages()
@@ -99,9 +107,7 @@ std::optional<int> wnd::Window::processMessages()
   while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
   {
     if (msg.message == WM_QUIT)
-    {
       return static_cast<int>(msg.wParam);
-    }
 
     TranslateMessage(&msg);
     DispatchMessage(&msg);
@@ -113,6 +119,36 @@ std::optional<int> wnd::Window::processMessages()
 HWND wnd::Window::getHwnd() const
 {
   return m_wndHandle;
+}
+
+int wnd::Window::windowWidth() const
+{
+  return m_windowWidth;
+}
+
+int wnd::Window::windowHeight() const
+{
+  return m_windowHeight;
+}
+
+HINSTANCE wnd::Window::getWindowInstance()
+{
+  return WindowClass::getInstance();
+}
+
+const CHAR* wnd::Window::getWindowName()
+{
+  return WindowClass::getName();
+}
+
+const wnd::Keyboard* wnd::Window::keyboard() const
+{
+  return m_pKeyboard.get();
+}
+
+const wnd::Mouse* wnd::Window::mouse() const
+{
+  return m_pMouse.get();
 }
 
 LRESULT wnd::Window::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept

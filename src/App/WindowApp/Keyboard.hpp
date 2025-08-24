@@ -36,12 +36,14 @@ namespace wnd
     KeyboardEvent readKey();
     bool isKeyEmpty();
     void flushKey();
-    int keyBufferSize() const;
+    int curKeyBufferSize() const;
+    int maxBufferSize() const;
 
     char readChar();
     bool isCharEmpty();
     void flushChar();
     void flushAll();
+    int curCharBufferSize() const;
 
     void enableAutoRepeat();
     void disableAutoRepeat();
@@ -54,7 +56,7 @@ namespace wnd
     void clearState();
 
     template <typename T>
-    static void trimBuffer(std::queue<T> buffer)
+    static void trimBuffer(std::queue<T>& buffer)
     {
       while (buffer.size() > m_bufferSize)
         buffer.pop();

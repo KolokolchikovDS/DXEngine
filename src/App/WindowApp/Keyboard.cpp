@@ -27,9 +27,14 @@ void wnd::Keyboard::flushKey()
   m_keyBuffer = std::queue<KeyboardEvent>{};
 }
 
-int wnd::Keyboard::keyBufferSize() const
+int wnd::Keyboard::curKeyBufferSize() const
 {
   return m_keyBuffer.size();
+}
+
+int wnd::Keyboard::maxBufferSize() const
+{
+  return m_bufferSize;
 }
 
 char wnd::Keyboard::readChar()
@@ -58,6 +63,11 @@ void wnd::Keyboard::flushAll()
 {
   flushKey();
   flushChar();
+}
+
+int wnd::Keyboard::curCharBufferSize() const
+{
+  return m_charBuffer.size();
 }
 
 void wnd::Keyboard::enableAutoRepeat()
