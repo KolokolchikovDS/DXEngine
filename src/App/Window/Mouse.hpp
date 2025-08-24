@@ -55,7 +55,7 @@ namespace wnd
     }; // class MouseEvent
 
   public:
-    Mouse();
+    Mouse() = default;
     Vec2 getPosVec();
     int getPosX() const;
     int getPosY() const;

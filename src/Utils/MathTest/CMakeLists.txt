@@ -1,7 +1,7 @@
 # ================ Math Test ================
 file(GLOB TEST_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.test.cpp")
 add_executable(MathTest ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp ${TEST_FILES})
-set_target_properties(MathTest PROPERTIES FOLDER "Math")
+set_target_properties(MathTest PROPERTIES FOLDER "Utils/Math")
 
 # ================ LINKS ================
 target_link_libraries(MathTest PRIVATE gtest_main)

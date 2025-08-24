@@ -1,4 +1,4 @@
-#include "App/WindowApp/Mouse.hpp"
+#include "App/Window/Mouse.hpp"
 
 #include <gtest/gtest.h>
 

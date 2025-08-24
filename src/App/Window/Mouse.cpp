@@ -1,10 +1,7 @@
-#include "App/WindowApp/Mouse.hpp"
+#include "App/Window/Mouse.hpp"
 
 #include <Windows.h>
 
-wnd::Mouse::Mouse()
-{
-}
 
 Vec2 wnd::Mouse::getPosVec()
 {

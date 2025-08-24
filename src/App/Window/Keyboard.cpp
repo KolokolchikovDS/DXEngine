@@ -1,4 +1,4 @@
-#include "App/WindowApp/Keyboard.hpp"
+#include "App/Window/Keyboard.hpp"
 
 bool wnd::Keyboard::isKeyPressed(unsigned char keycode)
 {

@@ -1,9 +1,16 @@
-#include "App/WindowApp/WindowApp.hpp"
-#include "App/WindowApp/Keyboard.hpp"
-#include "App/WindowApp/Mouse.hpp"
+module;
+#include "App/Window/Keyboard.hpp"
+#include "App/Window/Mouse.hpp"
 
+#include <Windows.h>
+#include <comdef.h>
+#include <optional>
+#include <sstream>
+#include <string>
+#include <tchar.h>
 #include <cassert>
 
+module WindowApp;
 
 wnd::Window::WindowClass wnd::Window::WindowClass::m_wndClass;
 
@@ -78,7 +85,6 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
   UpdateWindow(m_wndHandle);
   ShowWindow(m_wndHandle, SW_SHOW);
 }
-
 
 wnd::Window::~Window()
 {

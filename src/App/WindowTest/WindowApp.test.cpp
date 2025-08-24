@@ -1,9 +1,11 @@
-#include "App/WindowApp/WindowApp.hpp"
-
 #include <gtest/gtest.h>
-
 #include <memory>
 #include <string>
+#include <Windows.h>
+
+import WindowApp;
+
+
 
 namespace windowAppTest
 {

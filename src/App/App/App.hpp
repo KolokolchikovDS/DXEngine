@@ -1,10 +1,7 @@
 #include <memory>
 #include <optional>
 
-namespace wnd
-{
-  class Window;
-}
+import WindowApp;
 
 namespace app
 {

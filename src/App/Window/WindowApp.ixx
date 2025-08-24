@@ -1,10 +1,15 @@
-#pragma once
+module;
 #include <Windows.h>
 #include <comdef.h>
 #include <optional>
 #include <sstream>
 #include <string>
 #include <tchar.h>
+
+
+export module WindowApp;
+export import "App/Window/Keyboard.hpp";
+export import "App/Window/Mouse.hpp";
 
 namespace wnd
 {
@@ -14,7 +19,7 @@ namespace wnd
 
 namespace wnd
 {
-  class Window
+  export class Window
   {
   private:
     class WindowClass
@@ -38,7 +43,7 @@ namespace wnd
   public:
     Window(int width, int height);
     ~Window();
-    Window(const Window&)            = delete;
+    Window(const Window&)               = delete;
     Window& operator=(const Window&) = delete;
 
     std::string getTitle();

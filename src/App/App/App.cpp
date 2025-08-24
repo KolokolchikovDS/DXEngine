@@ -1,6 +1,5 @@
 #include "App.hpp"
 
-#include "App/WindowApp/WindowApp.hpp"
 
 app::App::App()
 {
