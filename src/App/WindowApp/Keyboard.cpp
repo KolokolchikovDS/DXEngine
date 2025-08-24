@@ -87,6 +87,9 @@ bool wnd::Keyboard::isAutoRepeatEnabled()
 
 void wnd::Keyboard::onKeyPressed(unsigned char keycode)
 {
+  if (!m_isAutorepeatEnabled && m_keyStates[keycode])
+    return; 
+  
   if (m_keyStates[keycode])
   {
     if (m_isAutorepeatEnabled)
@@ -116,4 +119,5 @@ void wnd::Keyboard::onChar(char character)
 void wnd::Keyboard::clearState()
 {
   m_keyStates.reset();
+  flushAll();
 }

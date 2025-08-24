@@ -32,6 +32,7 @@ namespace wnd
       static inline const std::string m_wndClassName = "DxEngine";
       static WindowClass m_wndClass;
       HINSTANCE m_hInstance;
+
     }; // class WindowClass
 
   public:

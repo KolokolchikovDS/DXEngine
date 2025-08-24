@@ -30,7 +30,7 @@ namespace wnd
 
       MouseEvent() {}
 
-      MouseEvent(Type type, Mouse parent)
+      MouseEvent(Type type, Mouse& parent)
         : m_type{type},
           m_x{parent.m_x},
           m_y{parent.m_y},
@@ -51,6 +51,7 @@ namespace wnd
       int m_y               = 0;
       bool m_isLeftPressed  = false;
       bool m_isRightPressed = false;
+
     }; // class MouseEvent
 
   public:
