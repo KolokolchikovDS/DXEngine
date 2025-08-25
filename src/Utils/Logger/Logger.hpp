@@ -10,7 +10,7 @@
 
 namespace log
 {
-  class Logger final
+  class Logger
   {
     std::array<std::byte, 10240> m_rawBuffer{};
     std::pmr::monotonic_buffer_resource m_bufferResource;
@@ -121,9 +121,9 @@ namespace log
       m_strings.emplace_back(" is nullptr ");
     }
 
-    inline void logs(std::string&& arg) { m_strings.emplace_back(arg.c_str()); }
+    inline void logs(std::string&& arg) { m_strings.emplace_back(arg); }
 
-    inline void logs(std::string& arg) { m_strings.emplace_back(arg.c_str()); }
+    inline void logs(std::string& arg) { m_strings.emplace_back(arg); }
 
     inline void logs() { m_strings.emplace_back(" "); }
 
@@ -142,6 +142,7 @@ namespace log
       if (!arg)
       {
         m_strings.emplace_back("Is nullptr");
+        return;
       }
 
       int size = WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);

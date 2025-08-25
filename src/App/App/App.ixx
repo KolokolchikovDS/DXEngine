@@ -1,9 +1,11 @@
+module;
 #include <memory>
 #include <optional>
 
+export module App;
 import WindowApp;
 
-namespace app
+export namespace app
 {
   class App
   {

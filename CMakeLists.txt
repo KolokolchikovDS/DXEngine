@@ -3,7 +3,6 @@ project(DXEngine VERSION 0.0.1 LANGUAGES CXX)
 
 #================ PROJECT SETUP ================
 set(CMAKE_CXX_STANDARD 23)
-set(BUILD_SHARED_LIBS NO)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS FALSE)
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
@@ -33,6 +32,8 @@ set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
 # ================ DirectXMath ================
 add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
 set_target_properties(DirectXMath PROPERTIES FOLDER "ThirdParty")
+# ================ TBB ================
+find_package(TBB REQUIRED tbb)
 
 # ================ Own Libs ================
 add_subdirectory(src/Utils/Logger)
