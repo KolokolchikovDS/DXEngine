@@ -8,7 +8,7 @@
 #include <mutex>
 #include <string>
 
-namespace log
+namespace logger
 {
   class Logger
   {

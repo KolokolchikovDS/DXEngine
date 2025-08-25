@@ -33,7 +33,25 @@ set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
 add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
 set_target_properties(DirectXMath PROPERTIES FOLDER "ThirdParty")
 # ================ TBB ================
-find_package(TBB REQUIRED tbb)
+#find_package(TBB REQUIRED tbb)
+set(TBB_OUTPUT_DIR ${CMAKE_BINARY_DIR}/bin)
+option(TBB_TEST OFF)
+option(TBB_VERIFY_DEPENDENCY_SIGNATURE OFF)
+foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
+    string(TOUPPER ${config} config_upper)
+    set(TBB_RUNTIME_OUTPUT_DIRECTORY_${config_upper} ${TBB_OUTPUT_DIR}/${config})
+    set(TBB_LIBRARY_OUTPUT_DIRECTORY_${config_upper} ${TBB_OUTPUT_DIR}/${config})
+endforeach()
+
+add_subdirectory(thirdparty/oneTBB EXCLUDE_FROM_ALL)
+set_target_properties(tbb PROPERTIES FOLDER "ThirdParty")
+set_target_properties(tbb PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${TBB_RUNTIME_OUTPUT_DIRECTORY_DEBUG}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${TBB_RUNTIME_OUTPUT_DIRECTORY_RELEASE}"
+    LIBRARY_OUTPUT_DIRECTORY_DEBUG "${TBB_LIBRARY_OUTPUT_DIRECTORY_DEBUG}"
+    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${TBB_LIBRARY_OUTPUT_DIRECTORY_RELEASE}"
+)
+
 
 # ================ Own Libs ================
 add_subdirectory(src/Utils/Logger)
