@@ -138,8 +138,6 @@ void wnd::Window::windowRegistry()
   wcex.hbrBackground = nullptr;
   wcex.lpszMenuName  = nullptr;
   wcex.lpszClassName = m_wndClassName.c_str();
-  wcex.hIcon         = (HICON)::LoadImage(NULL, "..\\icon.png", IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
-  wcex.hIconSm       = (HICON)::LoadImage(NULL, "..\\icon.png", IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
 
   RegisterClassEx(&wcex);
 }
