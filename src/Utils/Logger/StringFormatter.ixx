@@ -1,53 +1,33 @@
-﻿#pragma once
+module;
 #include <Windows.h>
-#include <array>
-#include <concepts>
 #include <cstddef>
 #include <cstdio>
-#include <memory_resource>
-#include <mutex>
-#include <string>
+
+export module StringFormatter;
+import <array>;
+import <memory_resource>;
 
 namespace logger
 {
-  class Logger
+  export class CStringFormatter
   {
-    std::array<std::byte, 10240> m_rawBuffer{};
-    std::pmr::monotonic_buffer_resource m_bufferResource;
-    std::pmr::vector<std::pmr::string> m_strings;
-    std::mutex m_mutex;
-
   public:
-    static Logger& get()
-    {
-      static Logger instance;
-      return instance;
-    }
+    CStringFormatter() = default;
+    ~CStringFormatter() { m_string.clear(); }
 
     template <typename... Types>
-    void log(Types&&... args)
+    void createLogString(Types&&... args)
     {
-      std::lock_guard lg{m_mutex};
       logging(std::forward<Types>(args)...);
     }
 
-  private:
-    Logger()
-      : m_bufferResource{m_rawBuffer.data(), m_rawBuffer.size(), std::pmr::get_default_resource()},
-        m_strings{&m_bufferResource}
-    {
-    }
-    Logger(const Logger&)             = delete;
-    Logger(const Logger&&)            = delete;
-    Logger& operator=(const Logger&)  = delete;
-    Logger& operator=(const Logger&&) = delete;
+    const char* getLogStr() const { return m_string.c_str(); }
 
+  private:
     template <typename T>
     void logging(T&& arg)
     {
       logs(std::forward<T>(arg));
-      printLog();
-      m_strings.clear();
     }
 
     template <typename T, typename... Types>
@@ -57,24 +37,14 @@ namespace logger
       logging(std::forward<Types>(args)...);
     }
 
-    inline void printLog()
-    {
-      for (const auto& s : m_strings)
-      {
-        OutputDebugString(s.c_str());
-      }
-      OutputDebugString("\n");
-    }
-
-
     inline void logs(const char* arg)
     {
       if (!arg)
       {
-        m_strings.emplace_back(" Is nullptr");
+        m_string += " Is nullptr";
         return;
       }
-      m_strings.emplace_back(arg);
+      m_string += arg;
     }
 
     template <typename T>
@@ -93,7 +63,7 @@ namespace logger
         snprintf(buffer, BufferSize, "%.6f", static_cast<double>(arg));
       }
 
-      m_strings.emplace_back(buffer);
+      m_string += buffer;
     }
 
     template <typename T>
@@ -106,11 +76,11 @@ namespace logger
       if (arg)
       {
         snprintf(buffer, BufferSize, " Address 0x%zx", reinterpret_cast<uintptr_t>(arg));
-        m_strings.emplace_back(buffer);
+        m_string += buffer;
       }
       else
       {
-        m_strings.emplace_back(" is nullptr ");
+        m_string += " is nullptr ";
       }
     }
 
@@ -118,19 +88,19 @@ namespace logger
       requires std::is_same_v<std::decay_t<T>, std::nullptr_t>
     void logs(T arg)
     {
-      m_strings.emplace_back(" is nullptr ");
+      m_string += " is nullptr ";
     }
 
-    inline void logs(std::string&& arg) { m_strings.emplace_back(arg); }
+    inline void logs(std::string&& arg) { m_string += arg; }
 
-    inline void logs(std::string& arg) { m_strings.emplace_back(arg); }
+    inline void logs(std::string& arg) { m_string += arg; }
 
-    inline void logs() { m_strings.emplace_back(" "); }
+    inline void logs() { m_string += " "; }
 
     template <>
     void logs<bool>(bool arg)
     {
-      arg ? m_strings.emplace_back(" TRUE ") : m_strings.emplace_back(" FALSE ");
+      arg ? m_string += " TRUE " : m_string += " FALSE ";
     }
 
     template <>
@@ -141,18 +111,18 @@ namespace logger
 
       if (!arg)
       {
-        m_strings.emplace_back("Is nullptr");
+        m_string += "Is nullptr";
         return;
       }
 
       int size = WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);
       if (size == 0 || size > static_cast<int>(BufferSize))
       {
-        m_strings.emplace_back(" Conversion error or too long ");
+        m_string += " Conversion error or too long ";
       }
       WideCharToMultiByte(CP_UTF8, 0, arg, -1, buffer, size, nullptr, nullptr);
 
-      m_strings.emplace_back(buffer);
+      m_string += buffer;
     }
 
     inline void logs(std::wstring& arg) { logs(arg.c_str()); }
@@ -166,7 +136,7 @@ namespace logger
     template <>
     void logs<void*>(void* arg)
     {
-      m_strings.emplace_back(" IS VOID PTR ");
+      m_string += " IS VOID PTR ";
     }
 
     template <typename Key, typename Value>
@@ -176,11 +146,14 @@ namespace logger
       logs(": ");
       logs(arg.second);
     }
+
+
+  private:
+    thread_local static inline std::array<std::byte, 10240> m_rawBuffer{};
+    thread_local static inline std::pmr::monotonic_buffer_resource m_bufferResource{
+        m_rawBuffer.data(),
+        m_rawBuffer.size(),
+        std::pmr::get_default_resource()};
+    thread_local static inline std::pmr::string m_string{&m_bufferResource};
   };
-
-} // Logger namespace
-
-
-#define LOG_WARNING(...) log::Logger::get().log("warning ", "FILE: ", __FILE__, " LINE: ", __LINE__, __VA_ARGS__)
-#define LOG_ERROR(...) log::Logger::get().log("error ", "FILE: ", __FILE__, " LINE: ", __LINE__, __VA_ARGS__)
-#define LOG_MESSAGE(...) log::Logger::get().log("information ", "FILE: ", __FILE__, " LINE: ", __LINE__, __VA_ARGS__)
+}
