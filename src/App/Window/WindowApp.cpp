@@ -3,54 +3,20 @@ module;
 #include "App/Window/Mouse.hpp"
 
 #include <Windows.h>
+#include <cassert>
 #include <comdef.h>
 #include <optional>
 #include <sstream>
 #include <string>
 #include <tchar.h>
-#include <cassert>
 
 module WindowApp;
 
-wnd::Window::WindowClass wnd::Window::WindowClass::m_wndClass;
-
-const CHAR* wnd::Window::WindowClass::getName()
-{
-  return m_wndClassName.c_str();
-}
-
-HINSTANCE wnd::Window::WindowClass::getInstance()
-{
-  return m_wndClass.m_hInstance;
-}
-
-wnd::Window::WindowClass::WindowClass() : m_hInstance(GetModuleHandle(nullptr))
-{
-  WNDCLASSEX wcex = {};
-
-  wcex.cbSize        = sizeof(WNDCLASSEX);
-  wcex.style         = CS_HREDRAW | CS_VREDRAW;
-  wcex.lpfnWndProc   = handleMsgSetup;
-  wcex.cbClsExtra    = 0;
-  wcex.cbWndExtra    = 0;
-  wcex.hInstance     = getInstance();
-  wcex.hIcon         = ::LoadIcon(m_hInstance, NULL);
-  wcex.hCursor       = ::LoadCursor(NULL, IDC_ARROW);
-  wcex.hbrBackground = nullptr;
-  wcex.lpszMenuName  = nullptr;
-  wcex.lpszClassName = getName();
-  wcex.hIconSm       = ::LoadIcon(m_hInstance, NULL);
-
-  RegisterClassEx(&wcex);
-}
-
-wnd::Window::WindowClass::~WindowClass()
-{
-  UnregisterClass(getName(), m_hInstance);
-}
 
 wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeight(height)
 {
+  windowRegistry();
+
   m_pKeyboard = std::make_unique<Keyboard>();
   m_pMouse    = std::make_unique<Mouse>();
 
@@ -68,7 +34,7 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
 
   m_wndHandle = CreateWindowExA(
       0,
-      WindowClass::getName(),
+      m_wndClassName.c_str(),
       getTitle().c_str(),
       WS_OVERLAPPEDWINDOW,
       WindowX,
@@ -77,7 +43,7 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
       WindowHeight,
       nullptr,
       nullptr,
-      WindowClass::getInstance(),
+      m_hInstance,
       this);
 
   assert(m_wndHandle && "Failed to create window");
@@ -93,6 +59,7 @@ wnd::Window::~Window()
     DestroyWindow(m_wndHandle);
     m_wndHandle = nullptr;
   }
+  UnregisterClass(m_wndClassName.c_str(), m_hInstance);
 }
 
 std::string wnd::Window::getTitle()
@@ -139,12 +106,12 @@ int wnd::Window::windowHeight() const
 
 HINSTANCE wnd::Window::getWindowInstance()
 {
-  return WindowClass::getInstance();
+  return m_hInstance;
 }
 
 const CHAR* wnd::Window::getWindowName()
 {
-  return WindowClass::getName();
+  return m_wndClassName.c_str();
 }
 
 const wnd::Keyboard* wnd::Window::keyboard() const
@@ -155,6 +122,26 @@ const wnd::Keyboard* wnd::Window::keyboard() const
 const wnd::Mouse* wnd::Window::mouse() const
 {
   return m_pMouse.get();
+}
+
+void wnd::Window::windowRegistry()
+{
+  WNDCLASSEX wcex = {};
+
+  wcex.cbSize        = sizeof(WNDCLASSEX);
+  wcex.style         = CS_HREDRAW | CS_VREDRAW;
+  wcex.lpfnWndProc   = handleMsgSetup;
+  wcex.cbClsExtra    = 0;
+  wcex.cbWndExtra    = 0;
+  wcex.hInstance     = m_hInstance;
+  wcex.hCursor       = ::LoadCursor(NULL, IDC_ARROW);
+  wcex.hbrBackground = nullptr;
+  wcex.lpszMenuName  = nullptr;
+  wcex.lpszClassName = m_wndClassName.c_str();
+  wcex.hIcon         = (HICON)::LoadImage(NULL, "..\\icon.png", IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
+  wcex.hIconSm       = (HICON)::LoadImage(NULL, "..\\icon.png", IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
+
+  RegisterClassEx(&wcex);
 }
 
 LRESULT wnd::Window::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept

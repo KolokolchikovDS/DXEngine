@@ -12,7 +12,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN TRUE)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 
-#================ OUTPUT DIRECTORY ================
+#================ OUTPUT DIRECTORY SETUP ================
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -24,16 +24,21 @@ foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${config_upper} ${CMAKE_BINARY_DIR}/bin/${config})
 endforeach()
 
+# =============================================
+# ================ THIRD PARTY ================
+# =============================================
+
 # ================ GTEST ================
 set(gtest_force_shared_crt on)
 add_subdirectory(thirdparty/googletest EXCLUDE_FROM_ALL)
 set_target_properties(gtest PROPERTIES FOLDER "ThirdParty")
 set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
+
 # ================ DirectXMath ================
 add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
 set_target_properties(DirectXMath PROPERTIES FOLDER "ThirdParty")
+
 # ================ TBB ================
-#find_package(TBB REQUIRED tbb)
 set(TBB_OUTPUT_DIR ${CMAKE_BINARY_DIR}/bin)
 option(TBB_TEST OFF)
 option(TBB_VERIFY_DEPENDENCY_SIGNATURE OFF)
@@ -52,8 +57,9 @@ set_target_properties(tbb PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY_RELEASE "${TBB_LIBRARY_OUTPUT_DIRECTORY_RELEASE}"
 )
 
-
-# ================ Own Libs ================
+# =============================================
+# ================ OWN LIBS ===================
+# =============================================
 add_subdirectory(src/Utils/Logger)
 add_subdirectory(src/Utils/LoggerTest)
 add_subdirectory(src/App/Window)
