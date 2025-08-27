@@ -1,19 +1,21 @@
-#include <gtest/gtest.h>
-#include <memory>
-#include <string>
 #include <Windows.h>
+#include <gtest/gtest.h>
 
 import WindowApp;
-
+import <memory>;
+import <string>;
 
 
 namespace windowAppTest
 {
-  TEST(windowTest, defaultTitle)
+  struct windowTest : public testing::Test
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
+  };
 
-      //when
+  TEST_F(windowTest, defaultTitle)
+  {
+    //when
     std::string str1("DxEngine");
     std::string str2(pWindow->getTitle());
 
@@ -21,9 +23,9 @@ namespace windowAppTest
     EXPECT_EQ(str1, str2);
   }
 
-  TEST(windowTest, setTitle)
+  TEST_F(windowTest, setTitle)
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
     // when
     pWindow->setTitle("New Title");
@@ -32,29 +34,29 @@ namespace windowAppTest
     EXPECT_EQ("New Title", pWindow->getTitle());
   }
 
-  TEST(windowTest, windowDimensions)
+  TEST_F(windowTest, windowDimensions)
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
     // then
     EXPECT_EQ(800, pWindow->windowWidth());
     EXPECT_EQ(600, pWindow->windowHeight());
   }
 
-  TEST(windowTest, processMessagesNoMessages)
+  TEST_F(windowTest, processMessagesNoMessages)
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
     // when
-    auto result = wnd::Window::processMessages();
+    auto result = wnd::CWindow::processMessages();
 
     // then
     EXPECT_FALSE(result.has_value()); // No messages to process
   }
 
-  TEST(windowTest, getWindowHandle)
+  TEST_F(windowTest, getWindowHandle)
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
     // when
     HWND hwnd = pWindow->getHwnd();
@@ -63,9 +65,9 @@ namespace windowAppTest
     EXPECT_NE(nullptr, hwnd); // Ensure the handle is valid
   }
 
-  TEST(windowTest, windowClassInstance)
+  TEST_F(windowTest, windowClassInstance)
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
     // when
     HINSTANCE instance    = pWindow->getWindowInstance();
@@ -76,9 +78,9 @@ namespace windowAppTest
     EXPECT_STREQ("DxEngine", className); // Ensure the class name matches
   }
 
-  TEST(windowTest, windowCreation)
+  TEST_F(windowTest, windowCreation)
   {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
+    std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
     // Ensure the pWindow is created successfully
     HWND hwnd = pWindow->getHwnd();
@@ -87,14 +89,5 @@ namespace windowAppTest
     // Check if the pWindow class is registered
     WNDCLASS wc;
     EXPECT_TRUE(GetClassInfo(pWindow->getWindowInstance(), pWindow->getWindowName(), &wc));
-  }
-
-  TEST(windowTest, keyboardAndMouseInitialization)
-  {
-    std::unique_ptr<wnd::Window> pWindow = std::make_unique<wnd::Window>(800, 600);
-
-    // Ensure keyboard and mouse are initialized
-    EXPECT_NE(nullptr, pWindow->keyboard());
-    EXPECT_NE(nullptr, pWindow->mouse());
   }
 }

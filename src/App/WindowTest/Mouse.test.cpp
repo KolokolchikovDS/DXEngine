@@ -1,12 +1,11 @@
-#include "App/Window/Mouse.hpp"
-
 #include <gtest/gtest.h>
+import Mouse;
 
 namespace windowAppTest
 {
   struct mouseTest : public testing::Test
   {
-    wnd::Mouse mouse;
+    wnd::CMouse mouse;
     virtual void SetUp() override {}
 
     virtual void TearDown() override {}
@@ -33,7 +32,7 @@ namespace windowAppTest
     EXPECT_EQ(200, mouse.getPosY());
 
     auto event = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::Move, event.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, event.getType());
     EXPECT_EQ(100, event.getPosX());
     EXPECT_EQ(200, event.getPosY());
   }
@@ -47,7 +46,7 @@ namespace windowAppTest
     EXPECT_TRUE(mouse.isLeftPressed());
 
     auto event1 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::LPress, event1.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, event1.getType());
     EXPECT_TRUE(event1.isLeftPressedE());
 
     // when
@@ -57,7 +56,7 @@ namespace windowAppTest
     EXPECT_FALSE(mouse.isLeftPressed());
 
     auto event2 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::LRelease, event2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LRelease, event2.getType());
     EXPECT_FALSE(event2.isLeftPressedE());
   }
 
@@ -70,7 +69,7 @@ namespace windowAppTest
     EXPECT_TRUE(mouse.isRightPressed());
 
     auto event1 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::RPress, event1.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, event1.getType());
     EXPECT_TRUE(event1.isRightPressedE());
 
     // when
@@ -80,7 +79,7 @@ namespace windowAppTest
     EXPECT_FALSE(mouse.isRightPressed());
 
     auto event2 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::RRelease, event2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RRelease, event2.getType());
     EXPECT_FALSE(event2.isRightPressedE());
   }
 
@@ -106,14 +105,14 @@ namespace windowAppTest
 
     // then
     auto event1 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::WheelUp, event1.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, event1.getType());
 
     // when
     mouse.onWheelDown();
 
     // then
     auto event2 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::WheelDown, event2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelDown, event2.getType());
   }
 
   TEST_F(mouseTest, onMouseEnterAndLeave)
@@ -125,7 +124,7 @@ namespace windowAppTest
     EXPECT_TRUE(mouse.isInWindow());
 
     auto event1 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::Enter, event1.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Enter, event1.getType());
 
     // when
     mouse.onMouseLeave();
@@ -134,7 +133,7 @@ namespace windowAppTest
     EXPECT_FALSE(mouse.isInWindow());
 
     auto event2 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::Leave, event2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Leave, event2.getType());
   }
 
   TEST_F(mouseTest, bufferOverflow)
@@ -155,7 +154,7 @@ namespace windowAppTest
     auto event = mouse.read();
 
     // then
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::Invalid, event.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Invalid, event.getType());
     EXPECT_EQ(0, event.getPosX());
     EXPECT_EQ(0, event.getPosY());
   }
@@ -186,19 +185,19 @@ namespace windowAppTest
 
     // then
     auto event1 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::Move, event1.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, event1.getType());
     EXPECT_EQ(100, event1.getPosX());
     EXPECT_EQ(200, event1.getPosY());
 
     auto event2 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::LPress, event2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, event2.getType());
     EXPECT_TRUE(event2.isLeftPressedE());
 
     auto event3 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::RPress, event3.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, event3.getType());
     EXPECT_TRUE(event3.isRightPressedE());
 
     auto event4 = mouse.read();
-    EXPECT_EQ(wnd::Mouse::MouseEvent::Type::WheelUp, event4.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, event4.getType());
   }
 }

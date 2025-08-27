@@ -1,9 +1,8 @@
-module;
-#include <memory>
-#include <optional>
-
 export module App;
 import WindowApp;
+
+import <optional>;
+import <memory>;
 
 export namespace app
 {
@@ -16,6 +15,6 @@ export namespace app
     std::optional<int> go();
 
   private:
-    std::unique_ptr<wnd::Window> m_pWindow = nullptr;
+    std::unique_ptr<wnd::CWindow> m_pWindow = nullptr;
   };
 }

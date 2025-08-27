@@ -1,14 +1,15 @@
-#pragma once
+module;
 #include <bitset>
 #include <queue>
 
+export module Keyboard;
 
-namespace wnd
+export namespace wnd
 {
-  class Keyboard
+  class CKeyboard
   {
   public:
-    class KeyboardEvent
+    class CKeyboardEvent
     {
     public:
       enum class Type
@@ -18,8 +19,8 @@ namespace wnd
         Invalid
       };
 
-      KeyboardEvent() : m_type{Type::Invalid}, m_code{0u} {}
-      KeyboardEvent(Type type, unsigned char code) : m_type(type), m_code(code) {}
+      CKeyboardEvent() : m_type{Type::Invalid}, m_code{0u} {}
+      CKeyboardEvent(Type type, unsigned char code) : m_type(type), m_code(code) {}
 
       bool isPress() { return m_type == Type::Press; }
       bool isRelease() { return m_type == Type::Release; }
@@ -33,7 +34,7 @@ namespace wnd
     }; // class KeyboardEvent
 
     bool isKeyPressed(unsigned char keycode);
-    KeyboardEvent readKey();
+    CKeyboardEvent readKey();
     bool isKeyEmpty();
     void flushKey();
     int curKeyBufferSize() const;
@@ -66,7 +67,7 @@ namespace wnd
     static constexpr int m_numKeys    = 256;
     static constexpr int m_bufferSize = 16;
     std::bitset<m_numKeys> m_keyStates;
-    std::queue<KeyboardEvent> m_keyBuffer;
+    std::queue<CKeyboardEvent> m_keyBuffer;
     std::queue<char> m_charBuffer;
     bool m_isAutorepeatEnabled = false;
 

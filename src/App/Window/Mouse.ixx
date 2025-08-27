@@ -1,15 +1,16 @@
-#pragma once
-import Math;
-
+module;
 #include <queue>
 
+export module Mouse;
+import Math;
 
-namespace wnd
+
+export namespace wnd
 {
-  class Mouse
+  class CMouse
   {
   public:
-    class MouseEvent
+    class CMouseEvent
     {
     public:
       enum class Type
@@ -28,9 +29,9 @@ namespace wnd
         MRelease
       };
 
-      MouseEvent() {}
+      CMouseEvent() {}
 
-      MouseEvent(Type type, Mouse& parent)
+      CMouseEvent(Type type, CMouse& parent)
         : m_type{type},
           m_x{parent.m_x},
           m_y{parent.m_y},
@@ -55,7 +56,7 @@ namespace wnd
     }; // class MouseEvent
 
   public:
-    Mouse() = default;
+    CMouse() = default;
     Vec2 getPosVec();
     int getPosX() const;
     int getPosY() const;
@@ -63,7 +64,7 @@ namespace wnd
     bool isLeftPressed() const;
     bool isRightPressed() const;
     bool isWheelPressed() const;
-    Mouse::MouseEvent read();
+    CMouse::CMouseEvent read();
     bool isEmpty();
     void flush();
     int curBufferSize() const;
@@ -92,7 +93,7 @@ namespace wnd
     bool m_isWheelPressed             = false;
     bool m_isInWindow                 = false;
     int m_wheelDeltaCarry             = 0;
-    std::queue<MouseEvent> m_buffer{};
+    std::queue<CMouseEvent> m_buffer{};
 
   }; // class Mouse
 

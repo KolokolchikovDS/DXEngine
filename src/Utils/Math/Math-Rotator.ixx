@@ -1,12 +1,10 @@
 module;
 #include <DirectXMath.h>
 
-#include <cmath>
-#include <concepts>
-#include <tuple>
-
 export module Math:Rotator;
 import :Helper;
+import <string>;
+import <tuple>;
 
 #pragma region Exported Interface
 
@@ -36,11 +34,27 @@ namespace math
 
   public:
     //================= CTORS =================
-    constexpr Rotator() noexcept : m_pitch{}, m_yaw{}, m_roll{} {};
-    constexpr Rotator(T pitch, T yaw, T roll) noexcept : m_pitch{pitch}, m_yaw{yaw}, m_roll{roll} {}
+    constexpr Rotator() noexcept
+      : m_pitch{},
+        m_yaw{},
+        m_roll{}
+    {
+    };
+
+    constexpr Rotator(T pitch, T yaw, T roll) noexcept
+      : m_pitch{pitch},
+        m_yaw{yaw},
+        m_roll{roll}
+    {
+    }
 
     //================= STANDART MEMBERS =================
-    Rotator<T>(const Rotator<T>& rhs) noexcept : m_pitch{rhs.m_pitch}, m_yaw{rhs.m_yaw}, m_roll{rhs.m_roll} {}
+    Rotator<T>(const Rotator<T>& rhs) noexcept
+      : m_pitch{rhs.m_pitch},
+        m_yaw{rhs.m_yaw},
+        m_roll{rhs.m_roll}
+    {
+    }
 
     Rotator<T>(Rotator<T>&& rhs) noexcept
       : m_pitch{std::exchange(rhs.m_pitch, static_cast<T>(0.0))},
@@ -167,6 +181,10 @@ namespace math
       return Rotator<T>(normalizeAngle360(m_pitch), normalizeAngle360(m_yaw), normalizeAngle360(m_roll));
     }
 
+    std::string toString() const
+    {
+      return std::string("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " +
+             std::to_string(m_roll);
+    }
   }; // class Rotator
-
 } // namespace math

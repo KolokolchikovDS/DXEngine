@@ -6,6 +6,7 @@ set_target_properties(LoggerTest PROPERTIES FOLDER "Utils/Logger")
 # ================ LINKS ================
 target_link_libraries(LoggerTest PRIVATE gtest_main)
 target_link_libraries(LoggerTest PRIVATE Logger)
+target_link_libraries(LoggerTest PRIVATE Math)
 
 target_include_directories(LoggerTest PRIVATE
     ${CMAKE_SOURCE_DIR}/src

@@ -1,43 +1,45 @@
-#include "App/Window/Keyboard.hpp"
 
-bool wnd::Keyboard::isKeyPressed(unsigned char keycode)
+
+module Keyboard;
+
+bool wnd::CKeyboard::isKeyPressed(unsigned char keycode)
 {
   return m_keyStates[keycode];
 }
 
-wnd::Keyboard::KeyboardEvent wnd::Keyboard::readKey()
+wnd::CKeyboard::CKeyboardEvent wnd::CKeyboard::readKey()
 {
   if (m_keyBuffer.size() > 0)
   {
-    Keyboard::KeyboardEvent e = m_keyBuffer.front();
+    CKeyboard::CKeyboardEvent e = m_keyBuffer.front();
     m_keyBuffer.pop();
     return e;
   }
   else
-    return Keyboard::KeyboardEvent();
+    return CKeyboard::CKeyboardEvent();
 }
 
-bool wnd::Keyboard::isKeyEmpty()
+bool wnd::CKeyboard::isKeyEmpty()
 {
   return m_keyBuffer.empty();
 }
 
-void wnd::Keyboard::flushKey()
+void wnd::CKeyboard::flushKey()
 {
-  m_keyBuffer = std::queue<KeyboardEvent>{};
+  m_keyBuffer = std::queue<CKeyboardEvent>{};
 }
 
-int wnd::Keyboard::curKeyBufferSize() const
+int wnd::CKeyboard::curKeyBufferSize() const
 {
   return m_keyBuffer.size();
 }
 
-int wnd::Keyboard::maxBufferSize() const
+int wnd::CKeyboard::maxBufferSize() const
 {
   return m_bufferSize;
 }
 
-char wnd::Keyboard::readChar()
+char wnd::CKeyboard::readChar()
 {
   if (m_charBuffer.size() > 0)
   {
@@ -49,43 +51,43 @@ char wnd::Keyboard::readChar()
     return 0;
 }
 
-bool wnd::Keyboard::isCharEmpty()
+bool wnd::CKeyboard::isCharEmpty()
 {
   return m_charBuffer.empty();
 }
 
-void wnd::Keyboard::flushChar()
+void wnd::CKeyboard::flushChar()
 {
   m_charBuffer = std::queue<char>{};
 }
 
-void wnd::Keyboard::flushAll()
+void wnd::CKeyboard::flushAll()
 {
   flushKey();
   flushChar();
 }
 
-int wnd::Keyboard::curCharBufferSize() const
+int wnd::CKeyboard::curCharBufferSize() const
 {
   return m_charBuffer.size();
 }
 
-void wnd::Keyboard::enableAutoRepeat()
+void wnd::CKeyboard::enableAutoRepeat()
 {
   m_isAutorepeatEnabled = true;
 }
 
-void wnd::Keyboard::disableAutoRepeat()
+void wnd::CKeyboard::disableAutoRepeat()
 {
   m_isAutorepeatEnabled = false;
 }
 
-bool wnd::Keyboard::isAutoRepeatEnabled()
+bool wnd::CKeyboard::isAutoRepeatEnabled()
 {
   return m_isAutorepeatEnabled;
 }
 
-void wnd::Keyboard::onKeyPressed(unsigned char keycode)
+void wnd::CKeyboard::onKeyPressed(unsigned char keycode)
 {
   if (!m_isAutorepeatEnabled && m_keyStates[keycode])
     return; 
@@ -93,30 +95,30 @@ void wnd::Keyboard::onKeyPressed(unsigned char keycode)
   if (m_keyStates[keycode])
   {
     if (m_isAutorepeatEnabled)
-      m_keyBuffer.push(Keyboard::KeyboardEvent(Keyboard::KeyboardEvent::Type::Press, keycode));
+      m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Press, keycode));
   }
   else
   {
     m_keyStates[keycode] = true;
-    m_keyBuffer.push(Keyboard::KeyboardEvent(Keyboard::KeyboardEvent::Type::Press, keycode));
+    m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Press, keycode));
   }
   trimBuffer(m_keyBuffer);
 }
 
-void wnd::Keyboard::onKeyReleased(unsigned char keycode)
+void wnd::CKeyboard::onKeyReleased(unsigned char keycode)
 {
   m_keyStates[keycode] = false;
-  m_keyBuffer.push(Keyboard::KeyboardEvent(Keyboard::KeyboardEvent::Type::Release, keycode));
+  m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Release, keycode));
   trimBuffer(m_keyBuffer);
 }
 
-void wnd::Keyboard::onChar(char character)
+void wnd::CKeyboard::onChar(char character)
 {
   m_charBuffer.push(character);
   trimBuffer(m_charBuffer);
 }
 
-void wnd::Keyboard::clearState()
+void wnd::CKeyboard::clearState()
 {
   m_keyStates.reset();
   flushAll();

@@ -1,4 +1,5 @@
 # ================ APP ================
+set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 file(GLOB APP_CPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 file(GLOB APP_HPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp")
 file(GLOB APP_IXX_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.ixx")
@@ -14,3 +15,4 @@ target_link_libraries(App PRIVATE Math)
 target_link_libraries(App PRIVATE WindowApp)
 #target_link_libraries(App PRIVATE ${TBB_IMPORTED_TARGETS})
 target_link_libraries(App PRIVATE TBB::tbb)
+target_link_libraries(App PRIVATE Logger)

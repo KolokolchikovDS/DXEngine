@@ -2,30 +2,22 @@ module;
 #include <Windows.h>
 #include <comdef.h>
 #include <optional>
-#include <sstream>
 #include <string>
-#include <tchar.h>
-
 
 export module WindowApp;
-export import "App/Window/Keyboard.hpp";
-export import "App/Window/Mouse.hpp";
+export import Keyboard;
+export import Mouse;
+
 
 namespace wnd
 {
-  class Keyboard;
-  class Mouse;
-}
-
-namespace wnd
-{
-  export class Window
+  export class CWindow
   {
   public:
-    Window(int width, int height);
-    ~Window();
-    Window(const Window&)            = delete;
-    Window& operator=(const Window&) = delete;
+    CWindow(int width, int height);
+    ~CWindow();
+    CWindow(const CWindow&)            = delete;
+    CWindow& operator=(const CWindow&) = delete;
 
     std::string getTitle();
     void setTitle(std::string str);
@@ -38,8 +30,8 @@ namespace wnd
     HINSTANCE getWindowInstance();
     const CHAR* getWindowName();
 
-    const Keyboard* keyboard() const;
-    const Mouse* mouse() const;
+    const CKeyboard& keyboard() const;
+    const CMouse& mouse() const;
 
   private:
     void windowRegistry();
@@ -47,8 +39,8 @@ namespace wnd
     static LRESULT CALLBACK handleMsgThunk(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept;
     LRESULT handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept;
 
-    std::unique_ptr<Keyboard> m_pKeyboard = nullptr;
-    std::unique_ptr<Mouse> m_pMouse       = nullptr;
+    CKeyboard m_keyboard{};
+    CMouse m_mouse{};
     int m_windowWidth                     = 0;
     int m_windowHeight                    = 0;
     std::string m_titleName               = "DxEngine";

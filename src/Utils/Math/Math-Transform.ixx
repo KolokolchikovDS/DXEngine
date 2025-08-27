@@ -2,19 +2,20 @@ module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
-#include <tuple>
-
 export module Math:Transform;
 import :Helper;
 import :Utils;
 import :Vector;
 import :Quat;
+import <tuple>;
+import <string>;
 
 #pragma region Exported Interface
 namespace math
 {
   export class Transform;
 }
+
 export using Trans = math::Transform;
 #pragma endregion Exported Interface
 
@@ -30,11 +31,27 @@ namespace math
 
   public:
     //================= CTORS =================
-    Transform() noexcept : m_location{}, m_scale{Vec3::one()}, m_rotation{} {}
-    Transform(Vec3 location) noexcept : m_location{location}, m_scale{Vec3::one()}, m_rotation{} {}
-    Transform(Vec3 location, Quat rotation) noexcept : m_location{location}, m_scale{Vec3::one()}, m_rotation{rotation}
+    Transform() noexcept
+      : m_location{},
+        m_scale{Vec3::one()},
+        m_rotation{}
     {
     }
+
+    Transform(Vec3 location) noexcept
+      : m_location{location},
+        m_scale{Vec3::one()},
+        m_rotation{}
+    {
+    }
+
+    Transform(Vec3 location, Quat rotation) noexcept
+      : m_location{location},
+        m_scale{Vec3::one()},
+        m_rotation{rotation}
+    {
+    }
+
     Transform(Vec3 location, Quat rotation, Vec3 scale) noexcept
       : m_location{location},
         m_rotation{rotation},
@@ -72,6 +89,7 @@ namespace math
       m_scale    = std::exchange(rhs.m_scale, Vec3{});
       return *this;
     }
+
     //================= COMPARE =================
     bool operator==(const Transform& rhs) const noexcept
     {
@@ -122,6 +140,10 @@ namespace math
       m_rotation = Quat{};
     }
 
+    std::string toString() const
+    {
+      return std::string("Location: ") + m_location.toString() + std::string{"\nRotation: "} + m_rotation.toString() +
+             std::string{"\nScale: "} + m_scale.toString();
+    }
   }; // class Transform
-
 } // namespace math

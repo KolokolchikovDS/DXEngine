@@ -2,14 +2,11 @@ module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
-#include <cmath>
-#include <concepts>
-#include <tuple>
-
 export module Math:Quat;
 import :Helper;
 import :Rotator;
-
+import <tuple>;
+import <string>;
 
 #pragma region Exported Interface
 
@@ -40,9 +37,21 @@ namespace math
 
   public:
     //================= CTORS =================
-    constexpr Quaternion() noexcept : m_x{}, m_y{}, m_z{}, m_w{static_cast<T>(1)} {}
+    constexpr Quaternion() noexcept
+      : m_x{},
+        m_y{},
+        m_z{},
+        m_w{static_cast<T>(1)}
+    {
+    }
 
-    constexpr Quaternion(T x, T y, T z, T w) noexcept : m_x{x}, m_y{y}, m_z{z}, m_w{w} {}
+    constexpr Quaternion(T x, T y, T z, T w) noexcept
+      : m_x{x},
+        m_y{y},
+        m_z{z},
+        m_w{w}
+    {
+    }
 
     Quaternion(T pitch, T yaw, T roll) noexcept
     {
@@ -56,10 +65,19 @@ namespace math
       m_w = DirectX::XMVectorGetW(v);
     }
 
-    constexpr Quaternion(const Rotator<T>& rot) noexcept : Quaternion{rot.pitch(), rot.yaw(), rot.roll()} {}
+    constexpr Quaternion(const Rotator<T>& rot) noexcept
+      : Quaternion{rot.pitch(), rot.yaw(), rot.roll()}
+    {
+    }
 
     //================= STANDART MEMBERS =================
-    constexpr Quaternion(const Quaternion& rhs) : m_x{rhs.m_x}, m_y{rhs.m_y}, m_z{rhs.m_z}, m_w{rhs.m_w} {}
+    constexpr Quaternion(const Quaternion& rhs)
+      : m_x{rhs.m_x},
+        m_y{rhs.m_y},
+        m_z{rhs.m_z},
+        m_w{rhs.m_w}
+    {
+    }
 
     Quaternion(Quaternion&& rhs) noexcept
       : m_x{std::exchange(rhs.m_x, static_cast<T>(0.0))},
@@ -212,6 +230,12 @@ namespace math
 
     DirectX::XMMATRIX toRotationMatrix() const noexcept { return DirectX::XMMatrixRotationQuaternion(toSIMD()); }
 
+    std::string toString() const
+    {
+      return std::string{
+                 "X: "} + std::to_string(m_x) + std::string{" Y: "} + std::to_string(m_y) + std::string{" Z: "} +
+             std::to_string(m_z) + std::string{" W: "} +
+             std::to_string(m_w);
+    }
   }; // class Quaternion
-
 } // namespace math

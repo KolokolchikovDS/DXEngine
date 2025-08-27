@@ -1,4 +1,5 @@
 # ================ WindowApp ================
+set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 file(GLOB WINDOW_CPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
 file(GLOB WINDOW_HPP_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp")
 file(GLOB WINDOW_IXX_FILES "${CMAKE_CURRENT_SOURCE_DIR}/*.ixx")

@@ -1,12 +1,12 @@
-#include "App/Window/Keyboard.hpp"
-
 #include <gtest/gtest.h>
+
+import Keyboard;
 
 namespace windowAppTest
 {
   struct keyboardTest : public testing::Test
   {
-    wnd::Keyboard kbd;
+    wnd::CKeyboard kbd;
     virtual void SetUp() override {}
 
     virtual void TearDown() override {}
@@ -95,7 +95,7 @@ namespace windowAppTest
     EXPECT_TRUE(kbd.isKeyPressed('a'));
 
     // when
-    wnd::Keyboard kbd1;
+    wnd::CKeyboard kbd1;
     kbd1.disableAutoRepeat();
     kbd1.flushKey();
     kbd1.onKeyPressed('a');

@@ -1,7 +1,4 @@
 module;
-#include "App/Window/Keyboard.hpp"
-#include "App/Window/Mouse.hpp"
-
 #include <Windows.h>
 #include <cassert>
 #include <comdef.h>
@@ -13,13 +10,10 @@ module;
 module WindowApp;
 
 
-wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeight(height)
+wnd::CWindow::CWindow(int width, int height) : m_windowWidth(width), m_windowHeight(height)
 {
   windowRegistry();
-
-  m_pKeyboard = std::make_unique<Keyboard>();
-  m_pMouse    = std::make_unique<Mouse>();
-
+  
   int ScreenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
   int ScreenHeight = ::GetSystemMetrics(SM_CYSCREEN);
 
@@ -52,7 +46,7 @@ wnd::Window::Window(int width, int height) : m_windowWidth(width), m_windowHeigh
   ShowWindow(m_wndHandle, SW_SHOW);
 }
 
-wnd::Window::~Window()
+wnd::CWindow::~CWindow()
 {
   if (m_wndHandle)
   {
@@ -62,19 +56,19 @@ wnd::Window::~Window()
   UnregisterClass(m_wndClassName.c_str(), m_hInstance);
 }
 
-std::string wnd::Window::getTitle()
+std::string wnd::CWindow::getTitle()
 {
   return m_titleName;
 }
 
-void wnd::Window::setTitle(std::string str)
+void wnd::CWindow::setTitle(std::string str)
 {
   if (SetWindowText(m_wndHandle, str.c_str()) == 0)
     assert(m_wndHandle && "SET TITLE ERROR");
   m_titleName = str;
 }
 
-std::optional<int> wnd::Window::processMessages()
+std::optional<int> wnd::CWindow::processMessages()
 {
   MSG msg;
   while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
@@ -89,42 +83,42 @@ std::optional<int> wnd::Window::processMessages()
   return std::nullopt;
 }
 
-HWND wnd::Window::getHwnd() const
+HWND wnd::CWindow::getHwnd() const
 {
   return m_wndHandle;
 }
 
-int wnd::Window::windowWidth() const
+int wnd::CWindow::windowWidth() const
 {
   return m_windowWidth;
 }
 
-int wnd::Window::windowHeight() const
+int wnd::CWindow::windowHeight() const
 {
   return m_windowHeight;
 }
 
-HINSTANCE wnd::Window::getWindowInstance()
+HINSTANCE wnd::CWindow::getWindowInstance()
 {
   return m_hInstance;
 }
 
-const CHAR* wnd::Window::getWindowName()
+const CHAR* wnd::CWindow::getWindowName()
 {
   return m_wndClassName.c_str();
 }
 
-const wnd::Keyboard* wnd::Window::keyboard() const
+const wnd::CKeyboard& wnd::CWindow::keyboard() const
 {
-  return m_pKeyboard.get();
+  return m_keyboard;
 }
 
-const wnd::Mouse* wnd::Window::mouse() const
+const wnd::CMouse& wnd::CWindow::mouse() const
 {
-  return m_pMouse.get();
+  return m_mouse;
 }
 
-void wnd::Window::windowRegistry()
+void wnd::CWindow::windowRegistry()
 {
   WNDCLASSEX wcex = {};
 
@@ -142,26 +136,26 @@ void wnd::Window::windowRegistry()
   RegisterClassEx(&wcex);
 }
 
-LRESULT wnd::Window::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
+LRESULT wnd::CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
 {
   if (msg == WM_NCCREATE)
   {
     const CREATESTRUCTW* const pCreate = reinterpret_cast<CREATESTRUCTW*>(lParam);
-    Window* const pWnd                 = static_cast<Window*>(pCreate->lpCreateParams);
+    CWindow* const pWnd                 = static_cast<CWindow*>(pCreate->lpCreateParams);
     SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pWnd));
-    SetWindowLongPtr(hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&Window::handleMsgThunk));
+    SetWindowLongPtr(hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&CWindow::handleMsgThunk));
     return pWnd->handleMsg(hWnd, msg, wParam, lParam);
   }
   return DefWindowProc(hWnd, msg, wParam, lParam);
 }
 
-LRESULT wnd::Window::handleMsgThunk(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
+LRESULT wnd::CWindow::handleMsgThunk(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
 {
-  Window* const pWnd = reinterpret_cast<Window*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
+  CWindow* const pWnd = reinterpret_cast<CWindow*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
   return pWnd->handleMsg(hWnd, msg, wParam, lParam);
 }
 
-LRESULT wnd::Window::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
+LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
 {
   switch (msg)
   {
@@ -170,26 +164,26 @@ LRESULT wnd::Window::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
     return 0;
 
   case WM_KILLFOCUS:
-    m_pKeyboard->clearState();
+    m_keyboard.clearState();
     break;
 
   case WM_KEYDOWN:
   case WM_SYSKEYDOWN:
   {
-    if (!(lParam & 0x40000000) || m_pKeyboard->isAutoRepeatEnabled())
+    if (!(lParam & 0x40000000) || m_keyboard.isAutoRepeatEnabled())
     {
-      m_pKeyboard->onKeyPressed(static_cast<unsigned char>(wParam));
+      m_keyboard.onKeyPressed(static_cast<unsigned char>(wParam));
     }
     break;
   }
 
   case WM_KEYUP:
   case WM_SYSKEYUP:
-    m_pKeyboard->onKeyReleased(static_cast<unsigned char>(wParam));
+    m_keyboard.onKeyReleased(static_cast<unsigned char>(wParam));
     break;
 
   case WM_CHAR:
-    m_pKeyboard->onChar(static_cast<unsigned char>(wParam));
+    m_keyboard.onChar(static_cast<unsigned char>(wParam));
     break;
 
   case WM_MOUSEMOVE:
@@ -197,57 +191,57 @@ LRESULT wnd::Window::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
     POINTS pt = MAKEPOINTS(lParam);
     if (pt.x >= 0 && pt.x <= m_windowWidth && pt.y >= 0 && pt.y <= m_windowHeight)
     {
-      m_pMouse->onMouseMove(pt.x, pt.y);
+      m_mouse.onMouseMove(pt.x, pt.y);
 
-      if (!m_pMouse->isInWindow())
+      if (!m_mouse.isInWindow())
       {
         SetCapture(hWnd);
-        m_pMouse->onMouseEnter();
+        m_mouse.onMouseEnter();
       }
     }
     else
     {
-      if (m_pMouse->isLeftPressed() || m_pMouse->isRightPressed())
+      if (m_mouse.isLeftPressed() || m_mouse.isRightPressed())
       {
-        m_pMouse->onMouseMove(pt.x, pt.y);
+        m_mouse.onMouseMove(pt.x, pt.y);
       }
       else
       {
         ReleaseCapture();
-        m_pMouse->onMouseLeave();
+        m_mouse.onMouseLeave();
       }
     }
     break;
   }
 
   case WM_LBUTTONDOWN:
-    m_pMouse->onLeftIsPressed();
+    m_mouse.onLeftIsPressed();
     break;
 
   case WM_LBUTTONUP:
-    m_pMouse->onLeftIsReleased();
+    m_mouse.onLeftIsReleased();
     break;
 
   case WM_RBUTTONDOWN:
-    m_pMouse->onRightIsPressed();
+    m_mouse.onRightIsPressed();
     break;
 
   case WM_RBUTTONUP:
-    m_pMouse->onRightIsReleased();
+    m_mouse.onRightIsReleased();
     break;
 
   case WM_MBUTTONDOWN:
-    m_pMouse->onWheelIsPressed();
+    m_mouse.onWheelIsPressed();
     break;
 
   case WM_MBUTTONUP:
-    m_pMouse->onWheelIsReleased();
+    m_mouse.onWheelIsReleased();
     break;
 
   case WM_MOUSEWHEEL:
   {
     int delta = GET_WHEEL_DELTA_WPARAM(wParam);
-    m_pMouse->onWheelDeta(delta);
+    m_mouse.onWheelDeta(delta);
     break;
   }
 
