@@ -1,6 +1,7 @@
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 #include <gtest/gtest.h>
+
 import Math;
 
 namespace mathTest

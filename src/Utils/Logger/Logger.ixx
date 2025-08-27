@@ -1,6 +1,7 @@
 export module Logger;
+import :LogWriter;
 import StringFormatter;
-import LogWriter;
+
 import <string>;
 
 namespace logger

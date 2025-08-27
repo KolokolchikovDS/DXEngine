@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+
 import Math;
 
 namespace mathTest

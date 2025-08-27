@@ -7,6 +7,7 @@ module;
 #include <string>
 #include <tuple>
 
+
 export module Math:Vector;
 import :Quat;
 import :Helper;

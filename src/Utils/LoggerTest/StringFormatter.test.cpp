@@ -1,7 +1,9 @@
 ﻿#include <gtest\gtest.h>
+
 import StringFormatter;
 import Math;
 import <source_location>;
+
 
 namespace loggerTest
 {

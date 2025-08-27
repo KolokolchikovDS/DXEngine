@@ -1,7 +1,6 @@
 module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
-
 #include <concepts>
 #include <cmath>
 

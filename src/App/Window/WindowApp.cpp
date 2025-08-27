@@ -8,12 +8,14 @@ module;
 #include <tchar.h>
 
 module WindowApp;
+import Logger;
 
-
-wnd::CWindow::CWindow(int width, int height) : m_windowWidth(width), m_windowHeight(height)
+wnd::CWindow::CWindow(int width, int height)
+  : m_windowWidth(width),
+    m_windowHeight(height)
 {
   windowRegistry();
-  
+
   int ScreenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
   int ScreenHeight = ::GetSystemMetrics(SM_CYSCREEN);
 
@@ -41,6 +43,7 @@ wnd::CWindow::CWindow(int width, int height) : m_windowWidth(width), m_windowHei
       this);
 
   assert(m_wndHandle && "Failed to create window");
+  logInfo("Window was created");
 
   UpdateWindow(m_wndHandle);
   ShowWindow(m_wndHandle, SW_SHOW);
@@ -134,6 +137,8 @@ void wnd::CWindow::windowRegistry()
   wcex.lpszClassName = m_wndClassName.c_str();
 
   RegisterClassEx(&wcex);
+
+  logInfo("Window was registered");
 }
 
 LRESULT wnd::CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
@@ -141,7 +146,7 @@ LRESULT wnd::CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM 
   if (msg == WM_NCCREATE)
   {
     const CREATESTRUCTW* const pCreate = reinterpret_cast<CREATESTRUCTW*>(lParam);
-    CWindow* const pWnd                 = static_cast<CWindow*>(pCreate->lpCreateParams);
+    CWindow* const pWnd                = static_cast<CWindow*>(pCreate->lpCreateParams);
     SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pWnd));
     SetWindowLongPtr(hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&CWindow::handleMsgThunk));
     return pWnd->handleMsg(hWnd, msg, wParam, lParam);
@@ -171,9 +176,8 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
   case WM_SYSKEYDOWN:
   {
     if (!(lParam & 0x40000000) || m_keyboard.isAutoRepeatEnabled())
-    {
       m_keyboard.onKeyPressed(static_cast<unsigned char>(wParam));
-    }
+
     break;
   }
 

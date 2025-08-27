@@ -10,6 +10,7 @@ import :Quat;
 import <tuple>;
 import <string>;
 
+
 #pragma region Exported Interface
 namespace math
 {
