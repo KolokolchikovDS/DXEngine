@@ -6,6 +6,7 @@ module;
 export module StringFormatter;
 import <array>;
 import <memory_resource>;
+import <memory>;
 
 namespace logger
 {
@@ -91,6 +92,7 @@ namespace logger
       m_string += " is nullptr ";
     }
 
+
     inline void logs(std::string&& arg) { m_string += arg; }
 
     inline void logs(std::string& arg) { m_string += arg; }
@@ -140,13 +142,13 @@ namespace logger
     }
 
     template <typename Key, typename Value>
-    void logs(const std::pair<const Key, Value>& arg)
+    void logs(const std::pair<Key, Value>& arg)
     {
+      logs("Key: ");
       logs(arg.first);
-      logs(": ");
+      logs(", Value: ");
       logs(arg.second);
     }
-
 
   private:
     thread_local static inline std::array<std::byte, 10240> m_rawBuffer{};

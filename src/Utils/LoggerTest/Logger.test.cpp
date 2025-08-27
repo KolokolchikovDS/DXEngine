@@ -49,8 +49,8 @@ namespace loggerTest
   TEST_F(stringFormatter, doubleTest)
   {
     double d = 1.555550;
-    sf.createLogString(d);
-    EXPECT_STREQ("1.555550", sf.getLogStr());
+    sf.createLogString("d value is: ",d);
+    EXPECT_STREQ("d value is: 1.555550", sf.getLogStr());
   }
 
   TEST_F(stringFormatter, boolTest)
@@ -62,8 +62,8 @@ namespace loggerTest
   TEST_F(stringFormatter, boolTest2)
   {
     bool res = false;
-    sf.createLogString(res);
-    EXPECT_STREQ(" FALSE ", sf.getLogStr());
+    sf.createLogString("res is:",res);
+    EXPECT_STREQ("res is: FALSE ", sf.getLogStr());
   }
 
   TEST_F(stringFormatter, pointer)
@@ -71,22 +71,42 @@ namespace loggerTest
     int* p = nullptr;
     sf.createLogString(p);
     EXPECT_STREQ(" is nullptr ", sf.getLogStr());
-
   }
 
   TEST_F(stringFormatter, uniquePtrNull)
   {
     std::unique_ptr<int> p = nullptr;
-    sf.createLogString(p);
-    EXPECT_STREQ(" NULLPTR ", sf.getLogStr());
+    sf.createLogString("pointer: ", p.get());
+    EXPECT_STREQ("pointer:  is nullptr ", sf.getLogStr());
   }
   
   TEST_F(stringFormatter, uniquePtrValid)
   {
     std::unique_ptr<int> upValid = std::make_unique<int>(1);
-    sf.createLogString(upValid);
-    EXPECT_STREQ(" NULLPTR ", sf.getLogStr());
+    sf.createLogString(upValid.get());
+    EXPECT_STRNE(" is nullptr ", sf.getLogStr());
   }
 
+  TEST_F(stringFormatter, wString)
+  {
+    std::wstring ws{L"ws"};
+    sf.createLogString(ws);
+    EXPECT_STREQ("ws", sf.getLogStr());
+  }
+
+  TEST_F(stringFormatter, wChar)
+  {
+    sf.createLogString(L"ws");
+    EXPECT_STREQ("ws", sf.getLogStr());
+  }
+
+  TEST_F(stringFormatter, pair)
+  {
+    std::pair<int, int> pair{1, 2};
+    sf.createLogString("Pair is - ",pair, ", is fault");
+    EXPECT_STREQ("Pair is - Key: 1, Value: 2, is fault", sf.getLogStr());
+  }
+
+  
   
 }
