@@ -6,13 +6,13 @@ import MTimer;
 
 namespace timerTest
 {
-  struct gameTimerTest : public ::testing::Test
+  struct FGameTimerTest : public ::testing::Test
   {
     timer::CGameTimer m_timer;
     volatile float m_dummy{};
   };
 
-  TEST_F(gameTimerTest, initialization)
+  TEST_F(FGameTimerTest, initialization)
   {
     // Given
     m_timer.reset();
@@ -22,7 +22,7 @@ namespace timerTest
     EXPECT_NEAR(m_timer.getTotalTime(), 0.0f, 0.000001f);
   }
 
-  TEST_F(gameTimerTest, basicTimeProgression)
+  TEST_F(FGameTimerTest, basicTimeProgression)
   {
     // Given
     m_timer.reset();
@@ -40,7 +40,7 @@ namespace timerTest
     EXPECT_NEAR(tt, 0.002f, 0.0005f);
   }
 
-  TEST_F(gameTimerTest, resetTimer)
+  TEST_F(FGameTimerTest, resetTimer)
   {
     // Given
     m_timer.reset();
@@ -57,7 +57,7 @@ namespace timerTest
     EXPECT_NEAR(m_timer.getTotalTime(), 0.0f, 0.000001f);
   }
 
-  TEST_F(gameTimerTest, stopTimer)
+  TEST_F(FGameTimerTest, stopTimer)
   {
     // Given
     m_timer.reset();
@@ -82,7 +82,7 @@ namespace timerTest
     EXPECT_NEAR(tt, 0.002f, 0.001f);  // Total time should remain unchanged
   }
 
-  TEST_F(gameTimerTest, restartAfterStop)
+  TEST_F(FGameTimerTest, restartAfterStop)
   {
     // Given
     m_timer.reset();

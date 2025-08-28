@@ -3,7 +3,7 @@ import MMouse;
 
 namespace windowAppTest
 {
-  struct mouseTest : public testing::Test
+  struct FMouseTest : public testing::Test
   {
     wnd::CMouse mouse;
     virtual void SetUp() override {}
@@ -11,7 +11,7 @@ namespace windowAppTest
     virtual void TearDown() override {}
   };
 
-  TEST_F(mouseTest, defaultState)
+  TEST_F(FMouseTest, defaultState)
   {
     EXPECT_EQ(0, mouse.getPosX());
     EXPECT_EQ(0, mouse.getPosY());
@@ -22,7 +22,7 @@ namespace windowAppTest
     EXPECT_TRUE(mouse.isEmpty());
   }
 
-  TEST_F(mouseTest, onMouseMove)
+  TEST_F(FMouseTest, onMouseMove)
   {
     // when
     mouse.onMouseMove(100, 200);
@@ -37,7 +37,7 @@ namespace windowAppTest
     EXPECT_EQ(200, event.getPosY());
   }
 
-  TEST_F(mouseTest, onLeftPressAndRelease)
+  TEST_F(FMouseTest, onLeftPressAndRelease)
   {
     // when
     mouse.onLeftIsPressed();
@@ -60,7 +60,7 @@ namespace windowAppTest
     EXPECT_FALSE(event2.isLeftPressedE());
   }
 
-  TEST_F(mouseTest, onRightPressAndRelease)
+  TEST_F(FMouseTest, onRightPressAndRelease)
   {
     // when
     mouse.onRightIsPressed();
@@ -83,7 +83,7 @@ namespace windowAppTest
     EXPECT_FALSE(event2.isRightPressedE());
   }
 
-  TEST_F(mouseTest, onWheelPressAndRelease)
+  TEST_F(FMouseTest, onWheelPressAndRelease)
   {
     // when
     mouse.onWheelIsPressed();
@@ -98,7 +98,7 @@ namespace windowAppTest
     EXPECT_FALSE(mouse.isWheelPressed());
   }
 
-  TEST_F(mouseTest, onWheelUpAndDown)
+  TEST_F(FMouseTest, onWheelUpAndDown)
   {
     // when
     mouse.onWheelUp();
@@ -115,7 +115,7 @@ namespace windowAppTest
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelDown, event2.getType());
   }
 
-  TEST_F(mouseTest, onMouseEnterAndLeave)
+  TEST_F(FMouseTest, onMouseEnterAndLeave)
   {
     // when
     mouse.onMouseEnter();
@@ -136,7 +136,7 @@ namespace windowAppTest
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Leave, event2.getType());
   }
 
-  TEST_F(mouseTest, bufferOverflow)
+  TEST_F(FMouseTest, bufferOverflow)
   {
     // when
     for (int i = 0; i < mouse.maxBufferSize() + 5; ++i)
@@ -148,7 +148,7 @@ namespace windowAppTest
     EXPECT_EQ(mouse.curBufferSize(), mouse.maxBufferSize()); // Buffer trimmed to max size
   }
 
-  TEST_F(mouseTest, readInvalidEvent)
+  TEST_F(FMouseTest, readInvalidEvent)
   {
     // when
     auto event = mouse.read();
@@ -159,7 +159,7 @@ namespace windowAppTest
     EXPECT_EQ(0, event.getPosY());
   }
 
-  TEST_F(mouseTest, flushBuffer)
+  TEST_F(FMouseTest, flushBuffer)
   {
     // when
     mouse.onMouseMove(100, 200);
@@ -175,7 +175,7 @@ namespace windowAppTest
     EXPECT_TRUE(mouse.isEmpty());
   }
 
-  TEST_F(mouseTest, multipleEvents)
+  TEST_F(FMouseTest, multipleEvents)
   {
     // when
     mouse.onMouseMove(100, 200);

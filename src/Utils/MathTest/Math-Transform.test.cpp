@@ -6,17 +6,17 @@ import MMath;
 
 namespace mathTest
 {
-  struct transformTests : testing::Test
+  struct FTransformTests : testing::Test
   {
     Trans transform{};
     Trans tr{};
     Trans tr1{Vec3{100.0f, 100.0f, 100.0f}, Quat{0.0f, 90.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
     Trans tr2{Vec3{100.0f, 100.0f, 100.0f}, Quat{0.0f, 90.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
     Trans tr3{Vec3{100.0f, 100.0f, 100.0f}, Quat{90.0f, 0.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
-    transformTests() {}
+    FTransformTests() {}
   };
 
-  TEST_F(transformTests, worldMatrixIdentity)
+  TEST_F(FTransformTests, worldMatrixIdentity)
   {
     DirectX::XMMATRIX expectedIdentity = DirectX::XMMatrixIdentity();
     EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[0], transform.worldMatrix().r[0]));
@@ -25,7 +25,7 @@ namespace mathTest
     EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[3], transform.worldMatrix().r[3]));
   }
 
-  TEST_F(transformTests, worldMatrixNonIdentity)
+  TEST_F(FTransformTests, worldMatrixNonIdentity)
   {
     transform.location() = Vec3(1.0f, 2.0f, 3.0f);
     transform.scale()    = Vec3(2.0f, 2.0f, 2.0f);
@@ -54,7 +54,7 @@ namespace mathTest
         DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
   }
 
-  TEST_F(transformTests, lookAtMatrixIdentity)
+  TEST_F(FTransformTests, lookAtMatrixIdentity)
   {
     DirectX::XMMATRIX expectedIdentity = DirectX::XMMatrixLookAtLH(
         DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
@@ -66,7 +66,7 @@ namespace mathTest
     EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[3], transform.lookAtMatrix().r[3]));
   }
 
-  TEST_F(transformTests, lookAtMatrixNonIdentity)
+  TEST_F(FTransformTests, lookAtMatrixNonIdentity)
   {
     transform.location() = Vec3(5.0f, 3.0f, 2.0f);
     transform.rotation() = Quat{DirectX::XM_PIDIV4, DirectX::XM_PIDIV4, 0.0f};
@@ -96,7 +96,7 @@ namespace mathTest
         DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
   }
 
-  TEST_F(transformTests, getDirectionVectors)
+  TEST_F(FTransformTests, getDirectionVectors)
   {
     transform.rotation() = Quat{0.0f, 90.0f, 0.0f};
     auto forwVec         = transform.forwardVector();
@@ -118,7 +118,7 @@ namespace mathTest
     EXPECT_NEAR(forwVec2.z(), 0.0f, 0.000001f);
   }
 
-  TEST_F(transformTests, compare)
+  TEST_F(FTransformTests, compare)
   {
     auto res = (transform == tr);
     EXPECT_TRUE(res);

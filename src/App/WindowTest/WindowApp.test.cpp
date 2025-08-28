@@ -8,12 +8,12 @@ import <string>;
 
 namespace windowAppTest
 {
-  struct windowTest : public testing::Test
+  struct FWindowTest : public testing::Test
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
   };
 
-  TEST_F(windowTest, defaultTitle)
+  TEST_F(FWindowTest, defaultTitle)
   {
     //when
     std::string str1("DxEngine");
@@ -23,7 +23,7 @@ namespace windowAppTest
     EXPECT_EQ(str1, str2);
   }
 
-  TEST_F(windowTest, setTitle)
+  TEST_F(FWindowTest, setTitle)
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
@@ -34,7 +34,7 @@ namespace windowAppTest
     EXPECT_EQ("New Title", pWindow->getTitle());
   }
 
-  TEST_F(windowTest, windowDimensions)
+  TEST_F(FWindowTest, windowDimensions)
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
@@ -43,7 +43,7 @@ namespace windowAppTest
     EXPECT_EQ(600, pWindow->windowHeight());
   }
 
-  TEST_F(windowTest, processMessagesNoMessages)
+  TEST_F(FWindowTest, processMessagesNoMessages)
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
@@ -54,7 +54,7 @@ namespace windowAppTest
     EXPECT_FALSE(result.has_value()); // No messages to process
   }
 
-  TEST_F(windowTest, getWindowHandle)
+  TEST_F(FWindowTest, getWindowHandle)
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
@@ -65,7 +65,7 @@ namespace windowAppTest
     EXPECT_NE(nullptr, hwnd); // Ensure the handle is valid
   }
 
-  TEST_F(windowTest, windowClassInstance)
+  TEST_F(FWindowTest, windowClassInstance)
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 
@@ -78,7 +78,7 @@ namespace windowAppTest
     EXPECT_STREQ("DxEngine", className); // Ensure the class name matches
   }
 
-  TEST_F(windowTest, windowCreation)
+  TEST_F(FWindowTest, windowCreation)
   {
     std::unique_ptr<wnd::CWindow> pWindow = std::make_unique<wnd::CWindow>(800, 600);
 

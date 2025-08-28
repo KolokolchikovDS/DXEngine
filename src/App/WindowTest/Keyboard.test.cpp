@@ -4,7 +4,7 @@ import MKeyboard;
 
 namespace windowAppTest
 {
-  struct keyboardTest : public testing::Test
+  struct FKeyboardTest : public testing::Test
   {
     wnd::CKeyboard kbd;
     virtual void SetUp() override {}
@@ -12,14 +12,14 @@ namespace windowAppTest
     virtual void TearDown() override {}
   };
 
-  TEST_F(keyboardTest, defaultState)
+  TEST_F(FKeyboardTest, defaultState)
   {
     EXPECT_TRUE(kbd.isKeyEmpty());
     EXPECT_TRUE(kbd.isCharEmpty());
     EXPECT_FALSE(kbd.isAutoRepeatEnabled());
   }
 
-  TEST_F(keyboardTest, onKeyPressed)
+  TEST_F(FKeyboardTest, onKeyPressed)
   {
     // when
     kbd.onKeyPressed('r');
@@ -37,7 +37,7 @@ namespace windowAppTest
     EXPECT_FALSE(kbd.isKeyPressed('w'));
   }
 
-  TEST_F(keyboardTest, onChar)
+  TEST_F(FKeyboardTest, onChar)
   {
     //when
     kbd.onChar('r');
@@ -48,7 +48,7 @@ namespace windowAppTest
   }
 
 
-  TEST_F(keyboardTest, flush)
+  TEST_F(FKeyboardTest, flush)
   {
     //when
     kbd.onChar('r');
@@ -72,7 +72,7 @@ namespace windowAppTest
     EXPECT_TRUE(kbd.isCharEmpty());
   }
 
-  TEST_F(keyboardTest, autoRepeatEnableDisable)
+  TEST_F(FKeyboardTest, autoRepeatEnableDisable)
   {
     // when
     kbd.enableAutoRepeat();
@@ -83,7 +83,7 @@ namespace windowAppTest
     EXPECT_FALSE(kbd.isAutoRepeatEnabled());
   }
 
-  TEST_F(keyboardTest, autoRepeatBehavior)
+  TEST_F(FKeyboardTest, autoRepeatBehavior)
   {
     // when
     kbd.enableAutoRepeat();
@@ -106,7 +106,7 @@ namespace windowAppTest
     EXPECT_TRUE(kbd1.isKeyPressed('a'));
   }
 
-  TEST_F(keyboardTest, readInvalidKey)
+  TEST_F(FKeyboardTest, readInvalidKey)
   {
     // when
     auto event = kbd.readKey();
@@ -116,7 +116,7 @@ namespace windowAppTest
     EXPECT_EQ(0u, event.getCode());
   }
 
-  TEST_F(keyboardTest, readInvalidChar)
+  TEST_F(FKeyboardTest, readInvalidChar)
   {
     // when
     char ch = kbd.readChar();
@@ -125,7 +125,7 @@ namespace windowAppTest
     EXPECT_EQ('\0', ch);
   }
 
-  TEST_F(keyboardTest, clearState)
+  TEST_F(FKeyboardTest, clearState)
   {
     // when
     kbd.onKeyPressed('a');
@@ -148,7 +148,7 @@ namespace windowAppTest
     EXPECT_TRUE(kbd.isAutoRepeatEnabled());
   }
 
-  TEST_F(keyboardTest, multipleKeyEvents)
+  TEST_F(FKeyboardTest, multipleKeyEvents)
   {
     // when
     kbd.onKeyPressed('a');
@@ -172,7 +172,7 @@ namespace windowAppTest
     EXPECT_TRUE(event3.isRelease());
   }
 
-  TEST_F(keyboardTest, multipleCharEvents)
+  TEST_F(FKeyboardTest, multipleCharEvents)
   {
     // when
     kbd.onChar('x');
@@ -186,7 +186,7 @@ namespace windowAppTest
     EXPECT_TRUE(kbd.isCharEmpty());
   }
 
-  TEST_F(keyboardTest, bufferOverflow)
+  TEST_F(FKeyboardTest, bufferOverflow)
   {
     // when
     kbd.enableAutoRepeat();

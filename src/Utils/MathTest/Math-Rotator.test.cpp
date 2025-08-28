@@ -4,7 +4,7 @@ import MMath;
 
 namespace mathTest
 {
-  struct rotatorTest : public testing::Test
+  struct FRotatorTest : public testing::Test
   {
     Rot r{};
     Rot r1{90.0f, 90.0f, 90.0f};
@@ -14,7 +14,7 @@ namespace mathTest
     RotD r5{-365.99995, -770.0005555, 3655.0};
   };
 
-  TEST_F(rotatorTest, standartMembers)
+  TEST_F(FRotatorTest, standartMembers)
   {
     Rot r2(r1);
     EXPECT_NEAR(r2.pitch(), 90.0f, 0.0001f);
@@ -32,7 +32,7 @@ namespace mathTest
     EXPECT_NEAR(r3.roll(), 0.0f, 0.0001f);
   }
 
-  TEST_F(rotatorTest, getters)
+  TEST_F(FRotatorTest, getters)
   {
     Rot rt{};
     EXPECT_NEAR(rt.pitch(), 0.0f, 0.0001f);
@@ -40,7 +40,7 @@ namespace mathTest
     EXPECT_NEAR(rt.roll(), 0.0f, 0.0001f);
   }
 
-  TEST_F(rotatorTest, compareOperators)
+  TEST_F(FRotatorTest, compareOperators)
   {
     auto res = (r1 == r2);
     EXPECT_TRUE(res);
@@ -49,7 +49,7 @@ namespace mathTest
     EXPECT_FALSE(res2);
   }
 
-  TEST_F(rotatorTest, add)
+  TEST_F(FRotatorTest, add)
   {
     auto res = r3 + r2;
     EXPECT_FLOAT_EQ(res.pitch(), 270.0f);
@@ -62,7 +62,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(r3.roll(), 270.0f);
   }
 
-  TEST_F(rotatorTest, substract)
+  TEST_F(FRotatorTest, substract)
   {
     auto res = r3 - r2;
     EXPECT_FLOAT_EQ(res.pitch(), 90.0f);
@@ -75,7 +75,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(r3.roll(), 90.0f);
   }
 
-  TEST_F(rotatorTest, scale)
+  TEST_F(FRotatorTest, scale)
   {
     auto res = r3 * 0.1f;
     EXPECT_FLOAT_EQ(res.pitch(), 18.0f);
@@ -98,7 +98,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(r2.roll(), 45.0f);
   }
 
-  TEST_F(rotatorTest, isNearEqual)
+  TEST_F(FRotatorTest, isNearEqual)
   {
     auto res = (r3 == r4);
     EXPECT_FALSE(res);
@@ -107,7 +107,7 @@ namespace mathTest
     EXPECT_TRUE(res1);
   }
 
-  TEST_F(rotatorTest, normalizeAngle360)
+  TEST_F(FRotatorTest, normalizeAngle360)
   {
     auto res = math::normalizeAngle360(90.0f);
     EXPECT_FLOAT_EQ(res, 90.0f);
@@ -137,7 +137,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res8, 0.0f);
   }
 
-  TEST_F(rotatorTest, normalizeRotator360)
+  TEST_F(FRotatorTest, normalizeRotator360)
   {
     auto res = r1.normalize360();
     EXPECT_FLOAT_EQ(res.pitch(), 90.0f);

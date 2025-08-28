@@ -4,7 +4,7 @@ import MMath;
 
 namespace mathTest
 {
-  struct quatTest : public testing::Test
+  struct FQuatTest : public testing::Test
   {
     Quat q{};
     Quat q1{0.0f, 0.0f, 0.0f};
@@ -23,16 +23,16 @@ namespace mathTest
 
     Quat unormQuat{1.355987f, 5.1554f, -3.24588f, 2.5899f};
 
-    quatTest() {}
+    FQuatTest() {}
   };
 
-  TEST_F(quatTest, init)
+  TEST_F(FQuatTest, init)
   {
     auto res = (q == q1);
     EXPECT_TRUE(res);
   }
 
-  TEST_F(quatTest, standartMembers)
+  TEST_F(FQuatTest, standartMembers)
   {
     Quat qt{rot};
     auto res1 = (qt == q2);
@@ -49,7 +49,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(q.w(), q2.w());
   }
 
-  TEST_F(quatTest, dot)
+  TEST_F(FQuatTest, dot)
   {
     auto res1 = q4.dotSIMD(q8);
     EXPECT_FLOAT_EQ(res1, 0.99996185f);
@@ -61,7 +61,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res3, 0.70710671f);
   }
 
-  TEST_F(quatTest, inverse)
+  TEST_F(FQuatTest, inverse)
   {
     auto res  = q2.getInverseSIMD();
     auto res1 = res.getInverseSIMD();
@@ -71,7 +71,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1.w(), q2.w());
   }
 
-  TEST_F(quatTest, normalize)
+  TEST_F(FQuatTest, normalize)
   {
     auto res = q2.lengthSIMD();
     EXPECT_FLOAT_EQ(res, 1.0f);
@@ -84,7 +84,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res2, 1.0f);
   }
 
-  TEST_F(quatTest, multiply)
+  TEST_F(FQuatTest, multiply)
   {
     auto res1 = q4 * q5;
     EXPECT_FLOAT_EQ(res1.x(), 0.0);
@@ -98,7 +98,7 @@ namespace mathTest
     EXPECT_FLOAT_EQ(res1.w(), q4.w());
   }
 
-  TEST_F(quatTest, substract)
+  TEST_F(FQuatTest, substract)
   {
     auto res = q2 - q3;
     EXPECT_NEAR(res.x(), 0.707106, 0.00001);
@@ -107,7 +107,7 @@ namespace mathTest
     EXPECT_NEAR(res.w(), 0.707106, 0.00001);
   }
 
-  TEST_F(quatTest, add)
+  TEST_F(FQuatTest, add)
   {
     auto res = q2 + q3;
     EXPECT_NEAR(res.x(), 0.707106, 0.00001);
@@ -116,14 +116,14 @@ namespace mathTest
     EXPECT_NEAR(res.w(), 0.707106, 0.00001);
   }
 
-  TEST_F(quatTest, compare)
+  TEST_F(FQuatTest, compare)
   {
     EXPECT_TRUE(q8 != q9);
     EXPECT_TRUE(q2 == Quat{rot});
     EXPECT_TRUE(q11.isNearEqual(q12));
   }
 
-  TEST_F(quatTest, length)
+  TEST_F(FQuatTest, length)
   {
     EXPECT_NEAR(q1.lengthSqSIMD(), 1, 0.00001);
     EXPECT_NEAR(q1.lengthSIMD(), 1, 0.00001);

@@ -1,7 +1,7 @@
 #include <iostream>
 #include <tbb/tbb.h>
 
-import App;
+import MApp;
 
 
 int main(int argc, char** argv)
