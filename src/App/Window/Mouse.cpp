@@ -3,19 +3,19 @@ module;
 
 module Mouse;
 
-Vec2 wnd::CMouse::getPosVec()
+Vec2 wnd::CMouse::getPosVec() const
 {
-  return Vec2{static_cast<float>(m_x), static_cast<float>(m_y)};
+  return m_pos;
 }
 
-int wnd::CMouse::getPosX() const
+float wnd::CMouse::getPosX() const
 {
-  return m_x;
+  return m_pos.x();
 }
 
-int wnd::CMouse::getPosY() const
+float wnd::CMouse::getPosY() const
 {
-  return m_y;
+  return m_pos.y();
 }
 
 bool wnd::CMouse::isInWindow() const
@@ -48,12 +48,10 @@ wnd::CMouse::CMouseEvent wnd::CMouse::read()
     return e;
   }
   else
-  {
     return CMouse::CMouseEvent();
-  }
 }
 
-bool wnd::CMouse::isEmpty()
+bool wnd::CMouse::isEmpty() const
 {
   return m_buffer.empty();
 }
@@ -75,8 +73,8 @@ int wnd::CMouse::maxBufferSize() const
 
 void wnd::CMouse::onMouseMove(int x_in, int y_in)
 {
-  m_x = x_in;
-  m_y = y_in;
+  m_pos.x() = static_cast<float>(x_in);
+  m_pos.y() = static_cast<float>(y_in);
   m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::Move, *this));
   trimBuffer();
 }
@@ -149,7 +147,7 @@ void wnd::CMouse::onMouseEnter()
   trimBuffer();
 }
 
-void wnd::CMouse::onWheelDeta(int delta)
+void wnd::CMouse::onWheelDelta(int delta)
 {
   m_wheelDeltaCarry += delta;
   while (m_wheelDeltaCarry >= WHEEL_DELTA)
@@ -172,5 +170,5 @@ void wnd::CMouse::trimBuffer()
 
 Vec2 wnd::CMouse::CMouseEvent::getPosVec() const
 {
-  return Vec2{static_cast<float>(m_x), static_cast<float>(m_y)};
+  return m_pos;
 };

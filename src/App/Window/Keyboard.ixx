@@ -1,8 +1,6 @@
-module;
-#include <bitset>
-#include <queue>
-
 export module Keyboard;
+import <queue>;
+import <bitset>;
 
 export namespace wnd
 {
@@ -22,10 +20,10 @@ export namespace wnd
       CKeyboardEvent() : m_type{Type::Invalid}, m_code{0u} {}
       CKeyboardEvent(Type type, unsigned char code) : m_type(type), m_code(code) {}
 
-      bool isPress() { return m_type == Type::Press; }
-      bool isRelease() { return m_type == Type::Release; }
-      bool isInvalid() { return m_type == Type::Invalid; }
-      unsigned char getCode() { return m_code; }
+      bool isPress() const{ return m_type == Type::Press; }
+      bool isRelease() const{ return m_type == Type::Release; }
+      bool isInvalid() const{ return m_type == Type::Invalid; }
+      unsigned char getCode() const{ return m_code; }
 
     private:
       Type m_type;
@@ -35,20 +33,20 @@ export namespace wnd
 
     bool isKeyPressed(unsigned char keycode);
     CKeyboardEvent readKey();
-    bool isKeyEmpty();
+    bool isKeyEmpty() const;
     void flushKey();
     int curKeyBufferSize() const;
     int maxBufferSize() const;
 
     char readChar();
-    bool isCharEmpty();
+    bool isCharEmpty() const;
     void flushChar();
     void flushAll();
     int curCharBufferSize() const;
 
     void enableAutoRepeat();
     void disableAutoRepeat();
-    bool isAutoRepeatEnabled();
+    bool isAutoRepeatEnabled() const;
 
     void onKeyPressed(unsigned char keycode);
     void onKeyReleased(unsigned char keycode);

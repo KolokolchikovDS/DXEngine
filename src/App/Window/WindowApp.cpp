@@ -242,7 +242,7 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
   case WM_MOUSEWHEEL:
   {
     int delta = GET_WHEEL_DELTA_WPARAM(wParam);
-    m_mouse.onWheelDeta(delta);
+    m_mouse.onWheelDelta(delta);
     break;
   }
 

@@ -19,7 +19,7 @@ wnd::CKeyboard::CKeyboardEvent wnd::CKeyboard::readKey()
     return CKeyboard::CKeyboardEvent();
 }
 
-bool wnd::CKeyboard::isKeyEmpty()
+bool wnd::CKeyboard::isKeyEmpty() const
 {
   return m_keyBuffer.empty();
 }
@@ -51,7 +51,7 @@ char wnd::CKeyboard::readChar()
     return 0;
 }
 
-bool wnd::CKeyboard::isCharEmpty()
+bool wnd::CKeyboard::isCharEmpty() const
 {
   return m_charBuffer.empty();
 }
@@ -82,7 +82,7 @@ void wnd::CKeyboard::disableAutoRepeat()
   m_isAutorepeatEnabled = false;
 }
 
-bool wnd::CKeyboard::isAutoRepeatEnabled()
+bool wnd::CKeyboard::isAutoRepeatEnabled() const
 {
   return m_isAutorepeatEnabled;
 }
