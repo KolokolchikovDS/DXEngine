@@ -1,5 +1,5 @@
-export module Mouse;
-import Math;
+export module MMouse;
+import MMath;
 import <queue>;
 
 

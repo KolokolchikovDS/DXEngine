@@ -2,7 +2,7 @@
 #include <DirectXMath.h>
 #include <gtest/gtest.h>
 
-import Math;
+import MMath;
 
 namespace mathTest
 {

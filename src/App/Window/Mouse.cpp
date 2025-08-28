@@ -1,7 +1,7 @@
 module;
 #include <Windows.h>
 
-module Mouse;
+module MMouse;
 
 Vec2 wnd::CMouse::getPosVec() const
 {

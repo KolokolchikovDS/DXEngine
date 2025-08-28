@@ -3,7 +3,7 @@ module;
 #include <cstddef>
 #include <cstdio>
 
-export module StringFormatter;
+export module MLogger:MStringFormatter;
 import <array>;
 import <memory_resource>;
 import <memory>;

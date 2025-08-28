@@ -4,9 +4,9 @@ module;
 #include <optional>
 #include <string>
 
-export module WindowApp;
-export import Keyboard;
-export import Mouse;
+export module MWindowApp;
+export import MKeyboard;
+export import MMouse;
 
 
 namespace wnd

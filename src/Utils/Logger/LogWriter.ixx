@@ -1,7 +1,7 @@
 module;
 #include <Windows.h>
 
-export module Logger:LogWriter;
+export module MLogger:MLogWriter;
 
 namespace logger
 {

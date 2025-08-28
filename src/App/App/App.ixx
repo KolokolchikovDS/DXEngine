@@ -1,5 +1,5 @@
-export module App;
-import WindowApp;
+export module MApp;
+import MWindowApp;
 import <optional>;
 import <memory>;
 

@@ -1,6 +1,4 @@
-
-
-module Keyboard;
+module MKeyboard;
 
 bool wnd::CKeyboard::isKeyPressed(unsigned char keycode)
 {

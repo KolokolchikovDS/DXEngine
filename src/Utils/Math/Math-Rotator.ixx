@@ -1,8 +1,8 @@
 module;
 #include <DirectXMath.h>
 
-export module Math:Rotator;
-import :Helper;
+export module MMath:MRotator;
+import :MHelper;
 import <string>;
 import <tuple>;
 

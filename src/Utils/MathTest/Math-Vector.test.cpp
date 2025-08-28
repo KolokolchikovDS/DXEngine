@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-import Math;
+import MMath;
 
 namespace mathTest
 {
@@ -8,7 +8,7 @@ namespace mathTest
   {
     Vec2I v2iA{1, 1};
     Vec2I v2iB{2, -3};
-    Vec2I v2i—{0, 0};
+    Vec2I v2iC{0, 0};
 
     Vec3 v3A{1.0f, 2.0f, 3.0f};
     Vec3 v3B{-1.0f, -2.0f, -3.0f};

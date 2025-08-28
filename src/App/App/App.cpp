@@ -1,8 +1,8 @@
-module App;
-import WindowApp;
-
+module MApp;
+import MWindowApp;
 import <optional>;
 import <memory>;
+
 
 app::CApp::CApp()
 {
@@ -14,11 +14,7 @@ app::CApp::~CApp() = default;
 std::optional<int> app::CApp::go()
 {
   while (true)
-  {
     if (const auto ecode = wnd::CWindow::processMessages())
-    {
       return *ecode;
-    }
-  }
   return std::nullopt;
 }

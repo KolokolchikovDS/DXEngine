@@ -1,9 +1,9 @@
 module;
 #include <DirectXMath.h>
 
-export module Math:Utils;
-import :Vector;
-import :Quat;
+export module MMath:MUtils;
+import :MVector;
+import :MQuat;
 
 
 export namespace math

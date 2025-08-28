@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-import Keyboard;
+import MKeyboard;
 
 namespace windowAppTest
 {

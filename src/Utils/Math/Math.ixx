@@ -1,8 +1,8 @@
-export module Math;
+export module MMath;
 
-export import :Rotator;
-export import :Helper;
-export import :Quat;
-export import :Vector;
-export import :Utils;
-export import :Transform;
+export import :MRotator;
+export import :MHelper;
+export import :MQuat;
+export import :MVector;
+export import :MUtils;
+export import :MTransform;

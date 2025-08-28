@@ -3,9 +3,9 @@ module;
 #include <DirectXMath.h>
 #include <cmath>
 
-export module Math:Vector;
-import :Quat;
-import :Helper;
+export module MMath:MVector;
+import :MQuat;
+import :MHelper;
 import <tuple>;
 import <string>;
 import <concepts>;

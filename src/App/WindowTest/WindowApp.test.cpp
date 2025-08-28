@@ -1,7 +1,7 @@
 #include <Windows.h>
 #include <gtest/gtest.h>
 
-import WindowApp;
+import MWindowApp;
 import <memory>;
 import <string>;
 

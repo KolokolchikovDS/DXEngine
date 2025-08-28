@@ -4,7 +4,7 @@ module;
 #include <concepts>
 #include <cmath>
 
-export module Math:Helper;
+export module MMath:MHelper;
 
 
 export namespace math

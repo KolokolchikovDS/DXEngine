@@ -1,6 +1,7 @@
-export module Logger;
-import :LogWriter;
-import StringFormatter;
+export module MLogger;
+export import :MStringFormatter;
+import :MLogWriter;
+
 
 import <string>;
 

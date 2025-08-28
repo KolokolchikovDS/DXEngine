@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-import Mouse;
+import MMouse;
 
 namespace windowAppTest
 {
