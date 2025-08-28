@@ -88,8 +88,8 @@ bool wnd::CKeyboard::isAutoRepeatEnabled() const
 void wnd::CKeyboard::onKeyPressed(unsigned char keycode)
 {
   if (!m_isAutorepeatEnabled && m_keyStates[keycode])
-    return; 
-  
+    return;
+
   if (m_keyStates[keycode])
   {
     if (m_isAutorepeatEnabled)

@@ -32,7 +32,7 @@ namespace timerTest
     for (int i = 0; i < 1000000; ++i)
       m_dummy++;
     m_timer.tick();
-    
+
     // Then
     auto dt = m_timer.getDeltaTime();
     auto tt = m_timer.getTotalTime();
@@ -56,7 +56,7 @@ namespace timerTest
     EXPECT_NEAR(m_timer.getDeltaTime(), 0.0f, 0.000001f);
     EXPECT_NEAR(m_timer.getTotalTime(), 0.0f, 0.000001f);
   }
-  
+
   TEST_F(gameTimerTest, stopTimer)
   {
     // Given
@@ -79,7 +79,7 @@ namespace timerTest
     auto dt = m_timer.getDeltaTime();
     auto tt = m_timer.getTotalTime();
     EXPECT_NEAR(dt, 0.0f, 0.000001f); // Delta time should be 0 after stopping
-    EXPECT_NEAR(tt, 0.002f, 0.001f); // Total time should remain unchanged
+    EXPECT_NEAR(tt, 0.002f, 0.001f);  // Total time should remain unchanged
   }
 
   TEST_F(gameTimerTest, restartAfterStop)
@@ -94,11 +94,11 @@ namespace timerTest
     m_timer.tick();
     m_timer.stop();
     m_timer.start();
-    
+
     // Simulate some work after stopping the timer
     for (int i = 0; i < 1000000; ++i)
       m_dummy++;
-    
+
     m_timer.tick();
 
     // Then
@@ -107,6 +107,6 @@ namespace timerTest
     EXPECT_NEAR(dt, 0.002f, 0.001f); // Delta time should reflect the new tick
     EXPECT_NEAR(tt, 0.004f, 0.001f); // Total time should include previous and new ticks
   }
-  
-  
+
+
 }

@@ -41,10 +41,10 @@ namespace wnd
 
     CKeyboard m_keyboard{};
     CMouse m_mouse{};
-    int m_windowWidth                     = 0;
-    int m_windowHeight                    = 0;
-    std::string m_titleName               = "DxEngine";
-    const std::string m_wndClassName      = "DxEngine";
+    int m_windowWidth                = 0;
+    int m_windowHeight               = 0;
+    std::string m_titleName          = "DxEngine";
+    const std::string m_wndClassName = "DxEngine";
     HWND m_wndHandle;
     HINSTANCE m_hInstance;
 

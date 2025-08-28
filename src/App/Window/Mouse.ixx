@@ -27,9 +27,7 @@ export namespace wnd
         MRelease
       };
 
-      CMouseEvent()
-      {
-      }
+      CMouseEvent() {}
 
       CMouseEvent(Type type, const CMouse& parent)
         : m_type{type},
@@ -49,7 +47,7 @@ export namespace wnd
     private:
       Type m_type = Type::Invalid;
       Vec2 m_pos{};
-      bool m_isLeftPressed = false;
+      bool m_isLeftPressed  = false;
       bool m_isRightPressed = false;
     }; // class MouseEvent
 
@@ -85,10 +83,10 @@ export namespace wnd
   private:
     static constexpr int m_bufferSize = 16u;
     Vec2 m_pos{};
-    bool m_isLeftPressed = false;
+    bool m_isLeftPressed  = false;
     bool m_isRightPressed = false;
     bool m_isWheelPressed = false;
-    bool m_isInWindow = false;
+    bool m_isInWindow     = false;
     int m_wheelDeltaCarry = 0;
     std::queue<CMouseEvent> m_buffer{};
   }; // class Mouse

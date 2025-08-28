@@ -15,29 +15,28 @@ import <array>;
 namespace math
 {
   export template <typename T>
-  concept IsNumeric =
-    std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char> && !std::same_as<T, char8_t>
-    && !std::same_as<T, char16_t> && !std::same_as<T, char32_t> && !std::same_as<T, wchar_t>;
+  concept IsNumeric = std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char> && !std::same_as<T, char8_t>
+                      && !std::same_as<T, char16_t> && !std::same_as<T, char32_t> && !std::same_as<T, wchar_t>;
 
   export template <IsNumeric T, size_t size>
   class CVector;
 }
 
-export using Vec2 = math::CVector<float, 2>;
-export using Vec3 = math::CVector<float, 3>;
-export using Vec4 = math::CVector<float, 4>;
-export using Vec2D = math::CVector<double, 2>;
-export using Vec3D = math::CVector<double, 3>;
-export using Vec4D = math::CVector<double, 4>;
-export using Vec2I = math::CVector<std::int32_t, 2>;
-export using Vec3I = math::CVector<std::int32_t, 3>;
-export using Vec4I = math::CVector<std::int32_t, 4>;
+export using Vec2    = math::CVector<float, 2>;
+export using Vec3    = math::CVector<float, 3>;
+export using Vec4    = math::CVector<float, 4>;
+export using Vec2D   = math::CVector<double, 2>;
+export using Vec3D   = math::CVector<double, 3>;
+export using Vec4D   = math::CVector<double, 4>;
+export using Vec2I   = math::CVector<std::int32_t, 2>;
+export using Vec3I   = math::CVector<std::int32_t, 3>;
+export using Vec4I   = math::CVector<std::int32_t, 4>;
 export using Vec2I16 = math::CVector<std::int16_t, 2>;
 export using Vec3I16 = math::CVector<std::int16_t, 3>;
 export using Vec4I16 = math::CVector<std::int16_t, 4>;
-export using Vec2I8 = math::CVector<std::int8_t, 2>;
-export using Vec3I8 = math::CVector<std::int8_t, 3>;
-export using Vec4I8 = math::CVector<std::int8_t, 4>;
+export using Vec2I8  = math::CVector<std::int8_t, 2>;
+export using Vec3I8  = math::CVector<std::int8_t, 3>;
+export using Vec4I8  = math::CVector<std::int8_t, 4>;
 
 
 namespace math
@@ -46,21 +45,21 @@ namespace math
   const std::array<std::string, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
 
   // macro to disable the function and impose requirements to vector size
-#define REQUIRES_SIZE_EQ(n)                                                                                            \
-  template <size_t N = size>                                                                                           \
+#define REQUIRES_SIZE_EQ(n)                                                                                                                \
+  template <size_t N = size>                                                                                                               \
     requires(N == n)
 
   // macro to disable the function and impose requirements to vector size
-#define REQUIRES_SIZE_GE(n)                                                                                            \
-  template <size_t N = size>                                                                                           \
+#define REQUIRES_SIZE_GE(n)                                                                                                                \
+  template <size_t N = size>                                                                                                               \
     requires(N >= n)
 
-#define REQUIRES_IS_FLOATING_POINT                                                                                     \
-  template <typename U = T>                                                                                            \
+#define REQUIRES_IS_FLOATING_POINT                                                                                                         \
+  template <typename U = T>                                                                                                                \
     requires std::is_floating_point_v<U>
 
-#define REQUIRES_IS_INTEGRAL                                                                                           \
-  template <typename U = T>                                                                                            \
+#define REQUIRES_IS_INTEGRAL                                                                                                               \
+  template <typename U = T>                                                                                                                \
     requires std::is_integral_v<U>
 #pragma endregion
 
@@ -72,10 +71,7 @@ namespace math
     std::array<T, size> m_data;
 
     //================= CTORS =================
-    constexpr CVector() noexcept
-      : m_data{}
-    {
-    }
+    constexpr CVector() noexcept : m_data{} {}
 
     REQUIRES_SIZE_EQ(2)
     constexpr CVector(T x, T y) noexcept
@@ -303,17 +299,15 @@ namespace math
         return CVector<float, size>{static_cast<float>(m_data[0]) / scale, static_cast<float>(m_data[1]) / scale};
       else if constexpr (size == 3)
         return CVector<float, size>{
-          static_cast<float>(m_data[0]) / scale,
-          static_cast<float>(m_data[1]) / scale,
-          static_cast<float>(m_data[2]) / scale
-        };
+            static_cast<float>(m_data[0]) / scale,
+            static_cast<float>(m_data[1]) / scale,
+            static_cast<float>(m_data[2]) / scale};
       else if constexpr (size == 4)
         return CVector<float, size>{
-          static_cast<float>(m_data[0]) / scale,
-          static_cast<float>(m_data[1]) / scale,
-          static_cast<float>(m_data[2]) / scale,
-          static_cast<float>(m_data[3])
-        };
+            static_cast<float>(m_data[0]) / scale,
+            static_cast<float>(m_data[1]) / scale,
+            static_cast<float>(m_data[2]) / scale,
+            static_cast<float>(m_data[3])};
     }
 
     REQUIRES_IS_INTEGRAL
@@ -329,17 +323,15 @@ namespace math
         return CVector<float, size>{static_cast<float>(m_data[0]) / scale, static_cast<float>(m_data[1]) / scale};
       else if constexpr (size == 3)
         return CVector<float, size>{
-          static_cast<float>(m_data[0]) / scale,
-          static_cast<float>(m_data[1]) / scale,
-          static_cast<float>(m_data[2]) / scale
-        };
+            static_cast<float>(m_data[0]) / scale,
+            static_cast<float>(m_data[1]) / scale,
+            static_cast<float>(m_data[2]) / scale};
       else if constexpr (size == 4)
         return CVector<float, size>{
-          static_cast<float>(m_data[0]) / scale,
-          static_cast<float>(m_data[1]) / scale,
-          static_cast<float>(m_data[2]) / scale,
-          static_cast<float>(m_data[3])
-        };
+            static_cast<float>(m_data[0]) / scale,
+            static_cast<float>(m_data[1]) / scale,
+            static_cast<float>(m_data[2]) / scale,
+            static_cast<float>(m_data[3])};
     }
 
     //================= UNIFORM GETTERS =================
@@ -374,18 +366,13 @@ namespace math
     constexpr CVector<T, size> cross(const CVector<T, size>& rhs) const noexcept
     {
       if constexpr (size == 3)
-        return CVector<T, size>{
-          y() * rhs.z() - z() * rhs.y(),
-          z() * rhs.x() - x() * rhs.z(),
-          x() * rhs.y() - y() * rhs.x()
-        };
+        return CVector<T, size>{y() * rhs.z() - z() * rhs.y(), z() * rhs.x() - x() * rhs.z(), x() * rhs.y() - y() * rhs.x()};
       else if constexpr (size == 4)
         return CVector<T, size>{
-          y() * rhs.z() - z() * rhs.y(),
-          z() * rhs.x() - x() * rhs.z(),
-          x() * rhs.y() - y() * rhs.x(),
-          static_cast<T>(0.0f)
-        };
+            y() * rhs.z() - z() * rhs.y(),
+            z() * rhs.x() - x() * rhs.z(),
+            x() * rhs.y() - y() * rhs.x(),
+            static_cast<T>(0.0f)};
     }
 
     constexpr auto lengthSq() const noexcept
@@ -437,19 +424,17 @@ namespace math
       else if constexpr (size == 3)
       {
         return CVector<double, size>{
-          static_cast<double>(m_data[0]) / len,
-          static_cast<double>(m_data[1]) / len,
-          static_cast<double>(m_data[2]) / len
-        };
+            static_cast<double>(m_data[0]) / len,
+            static_cast<double>(m_data[1]) / len,
+            static_cast<double>(m_data[2]) / len};
       }
       else if constexpr (size == 4)
       {
         return CVector<double, size>{
-          static_cast<double>(m_data[0]) / len,
-          static_cast<double>(m_data[1]) / len,
-          static_cast<double>(m_data[2]) / len,
-          static_cast<double>(m_data[3])
-        };
+            static_cast<double>(m_data[0]) / len,
+            static_cast<double>(m_data[1]) / len,
+            static_cast<double>(m_data[2]) / len,
+            static_cast<double>(m_data[3])};
       }
     }
 
@@ -471,10 +456,7 @@ namespace math
       return CVector<T, 3>(m_data[0] * scale, m_data[1] * scale, static_cast<T>(0.0));
     }
 
-    bool isNormalized(float tolerance = 0.01f) const
-    {
-      return (std::abs(static_cast<T>(1.0) - lengthSq()) < static_cast<T>(tolerance));
-    }
+    bool isNormalized(float tolerance = 0.01f) const { return (std::abs(static_cast<T>(1.0) - lengthSq()) < static_cast<T>(tolerance)); }
 
     auto distanceSq(const CVector<T, size>& rhs) const noexcept { return (*this - rhs).lengthSq(); }
 
@@ -651,9 +633,9 @@ namespace math
     Rot toRotator() const noexcept
     {
       Rot r;
-      r.yaw() = radiansToDegrees(std::atan2(x(), z()));
+      r.yaw()   = radiansToDegrees(std::atan2(x(), z()));
       r.pitch() = radiansToDegrees(std::atan2(y(), std::sqrt(z() * z() + x() * x())));
-      r.roll() = 0;
+      r.roll()  = 0;
       return r;
     }
 
@@ -665,17 +647,13 @@ namespace math
       if constexpr (size == 2)
         return DirectX::XMVectorSet(static_cast<float>(m_data[0]), static_cast<float>(m_data[1]), 0.0f, 0.0f);
       else if constexpr (size == 3)
-        return DirectX::XMVectorSet(
-          static_cast<float>(m_data[0]),
-          static_cast<float>(m_data[1]),
-          static_cast<float>(m_data[2]),
-          0.0f);
+        return DirectX::XMVectorSet(static_cast<float>(m_data[0]), static_cast<float>(m_data[1]), static_cast<float>(m_data[2]), 0.0f);
       else if constexpr (size == 4)
         return DirectX::XMVectorSet(
-          static_cast<float>(m_data[0]),
-          static_cast<float>(m_data[1]),
-          static_cast<float>(m_data[2]),
-          static_cast<float>(m_data[3]));
+            static_cast<float>(m_data[0]),
+            static_cast<float>(m_data[1]),
+            static_cast<float>(m_data[2]),
+            static_cast<float>(m_data[3]));
     }
 
     auto fromSIMD(DirectX::FXMVECTOR v) const noexcept

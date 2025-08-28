@@ -33,47 +33,23 @@ namespace math
 
   public:
     //================= CTORS =================
-    constexpr CQuaternion() noexcept
-      : m_x{},
-        m_y{},
-        m_z{},
-        m_w{static_cast<T>(1)}
-    {
-    }
+    constexpr CQuaternion() noexcept : m_x{}, m_y{}, m_z{}, m_w{static_cast<T>(1)} {}
 
-    constexpr CQuaternion(T x, T y, T z, T w) noexcept
-      : m_x{x},
-        m_y{y},
-        m_z{z},
-        m_w{w}
-    {
-    }
+    constexpr CQuaternion(T x, T y, T z, T w) noexcept : m_x{x}, m_y{y}, m_z{z}, m_w{w} {}
 
     CQuaternion(T pitch, T yaw, T roll) noexcept
     {
-      auto v = DirectX::XMQuaternionRotationRollPitchYaw(
-          degreesToRadians(pitch),
-          degreesToRadians(yaw),
-          degreesToRadians(roll));
-      m_x = DirectX::XMVectorGetX(v);
-      m_y = DirectX::XMVectorGetY(v);
-      m_z = DirectX::XMVectorGetZ(v);
-      m_w = DirectX::XMVectorGetW(v);
+      auto v = DirectX::XMQuaternionRotationRollPitchYaw(degreesToRadians(pitch), degreesToRadians(yaw), degreesToRadians(roll));
+      m_x    = DirectX::XMVectorGetX(v);
+      m_y    = DirectX::XMVectorGetY(v);
+      m_z    = DirectX::XMVectorGetZ(v);
+      m_w    = DirectX::XMVectorGetW(v);
     }
 
-    constexpr CQuaternion(const CRotator<T>& rot) noexcept
-      : CQuaternion{rot.pitch(), rot.yaw(), rot.roll()}
-    {
-    }
+    constexpr CQuaternion(const CRotator<T>& rot) noexcept : CQuaternion{rot.pitch(), rot.yaw(), rot.roll()} {}
 
     //================= STANDART MEMBERS =================
-    constexpr CQuaternion(const CQuaternion& rhs)
-      : m_x{rhs.m_x},
-        m_y{rhs.m_y},
-        m_z{rhs.m_z},
-        m_w{rhs.m_w}
-    {
-    }
+    constexpr CQuaternion(const CQuaternion& rhs) : m_x{rhs.m_x}, m_y{rhs.m_y}, m_z{rhs.m_z}, m_w{rhs.m_w} {}
 
     CQuaternion(CQuaternion&& rhs) noexcept
       : m_x{std::exchange(rhs.m_x, static_cast<T>(0.0))},
@@ -111,8 +87,8 @@ namespace math
 
     bool isNearEqual(const CQuaternion<T>& rhs, double epsilon = 1e-6) const noexcept
     {
-      return (std::abs(m_x - rhs.m_x) < epsilon) && (std::abs(m_y - rhs.m_y) < epsilon)
-             && (std::abs(m_z - rhs.m_z) < epsilon) && (std::abs(m_w - rhs.m_w) < epsilon);
+      return (std::abs(m_x - rhs.m_x) < epsilon) && (std::abs(m_y - rhs.m_y) < epsilon) && (std::abs(m_z - rhs.m_z) < epsilon)
+             && (std::abs(m_w - rhs.m_w) < epsilon);
     }
 
     //================= HELPER =================
@@ -127,11 +103,7 @@ namespace math
 
     auto toSIMD() const noexcept
     {
-      return DirectX::XMVectorSet(
-          static_cast<float>(m_x),
-          static_cast<float>(m_y),
-          static_cast<float>(m_z),
-          static_cast<float>(m_w));
+      return DirectX::XMVectorSet(static_cast<float>(m_x), static_cast<float>(m_y), static_cast<float>(m_z), static_cast<float>(m_w));
     }
 
     //================= OPERATORS =================
@@ -228,10 +200,8 @@ namespace math
 
     std::string toString() const
     {
-      return std::string{
-                 "X: "} + std::to_string(m_x) + std::string{" Y: "} + std::to_string(m_y) + std::string{" Z: "} +
-             std::to_string(m_z) + std::string{" W: "} +
-             std::to_string(m_w);
+      return std::string{"X: "} + std::to_string(m_x) + std::string{" Y: "} + std::to_string(m_y) + std::string{" Z: "}
+             + std::to_string(m_z) + std::string{" W: "} + std::to_string(m_w);
     }
   }; // class Quaternion
 } // namespace math

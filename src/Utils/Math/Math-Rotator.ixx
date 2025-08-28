@@ -14,7 +14,7 @@ namespace math
   class CRotator;
 }
 
-export using Rot = math::CRotator<float>;
+export using Rot  = math::CRotator<float>;
 export using RotD = math::CRotator<double>;
 
 
@@ -28,29 +28,14 @@ namespace math
     T m_pitch;
     T m_yaw;
     T m_roll;
-    
-    //================= CTORS =================
-    constexpr CRotator() noexcept
-      : m_pitch{},
-        m_yaw{},
-        m_roll{}
-    {
-    };
 
-    constexpr CRotator(T pitch, T yaw, T roll) noexcept
-      : m_pitch{pitch},
-        m_yaw{yaw},
-        m_roll{roll}
-    {
-    }
+    //================= CTORS =================
+    constexpr CRotator() noexcept : m_pitch{}, m_yaw{}, m_roll{} {};
+
+    constexpr CRotator(T pitch, T yaw, T roll) noexcept : m_pitch{pitch}, m_yaw{yaw}, m_roll{roll} {}
 
     //================= STANDART MEMBERS =================
-    CRotator<T>(const CRotator<T>& rhs) noexcept
-      : m_pitch{rhs.m_pitch},
-        m_yaw{rhs.m_yaw},
-        m_roll{rhs.m_roll}
-    {
-    }
+    CRotator<T>(const CRotator<T>& rhs) noexcept : m_pitch{rhs.m_pitch}, m_yaw{rhs.m_yaw}, m_roll{rhs.m_roll} {}
 
     CRotator<T>(CRotator<T>&& rhs) noexcept
       : m_pitch{std::exchange(rhs.m_pitch, static_cast<T>(0.0))},
@@ -64,8 +49,8 @@ namespace math
       if (this == &rhs)
         return *this;
       m_pitch = rhs.m_pitch;
-      m_yaw = rhs.m_yaw;
-      m_roll = rhs.m_roll;
+      m_yaw   = rhs.m_yaw;
+      m_roll  = rhs.m_roll;
       return *this;
     }
 
@@ -74,8 +59,8 @@ namespace math
       if (this == &rhs)
         return *this;
       m_pitch = std::exchange(rhs.m_pitch, static_cast<T>(0.0));
-      m_yaw = std::exchange(rhs.m_yaw, static_cast<T>(0.0));
-      m_roll = std::exchange(rhs.m_roll, static_cast<T>(0.0));
+      m_yaw   = std::exchange(rhs.m_yaw, static_cast<T>(0.0));
+      m_roll  = std::exchange(rhs.m_roll, static_cast<T>(0.0));
       return *this;
     }
 
@@ -90,7 +75,7 @@ namespace math
     bool isNearEqual(const CRotator<T>& rhs, float epsilon = 1e-4) const noexcept
     {
       return (std::abs(m_pitch - rhs.m_pitch) < epsilon) && (std::abs(m_yaw - rhs.m_yaw) < epsilon)
-        && (std::abs(m_roll - rhs.m_roll) < epsilon);
+             && (std::abs(m_roll - rhs.m_roll) < epsilon);
     }
 
     //================= OPERATORS =================
@@ -98,8 +83,8 @@ namespace math
     {
       CRotator<T> res;
       res.m_pitch = m_pitch + rhs.m_pitch;
-      res.m_yaw = m_yaw + rhs.m_yaw;
-      res.m_roll = m_roll + rhs.m_roll;
+      res.m_yaw   = m_yaw + rhs.m_yaw;
+      res.m_roll  = m_roll + rhs.m_roll;
       return res;
     }
 
@@ -115,8 +100,8 @@ namespace math
     {
       CRotator<T> res;
       res.m_pitch = m_pitch - rhs.m_pitch;
-      res.m_yaw = m_yaw - rhs.m_yaw;
-      res.m_roll = m_roll - rhs.m_roll;
+      res.m_yaw   = m_yaw - rhs.m_yaw;
+      res.m_roll  = m_roll - rhs.m_roll;
       return res;
     }
 
@@ -133,8 +118,8 @@ namespace math
     {
       CRotator<T> res;
       res.m_pitch = m_pitch * scale;
-      res.m_yaw = m_yaw * scale;
-      res.m_roll = m_roll * scale;
+      res.m_yaw   = m_yaw * scale;
+      res.m_roll  = m_roll * scale;
       return res;
     }
 
@@ -150,8 +135,8 @@ namespace math
     {
       CRotator<T> res;
       res.m_pitch = m_pitch / scale;
-      res.m_yaw = m_yaw / scale;
-      res.m_roll = m_roll / scale;
+      res.m_yaw   = m_yaw / scale;
+      res.m_roll  = m_roll / scale;
       return res;
     }
 
@@ -179,8 +164,7 @@ namespace math
 
     std::string toString() const
     {
-      return std::string("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " +
-        std::to_string(m_roll);
+      return std::string("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " + std::to_string(m_roll);
     }
   }; // class Rotator
 } // namespace math

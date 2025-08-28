@@ -29,41 +29,16 @@ namespace math
 
   public:
     //================= CTORS =================
-    CTransform() noexcept
-      : m_location{},
-        m_scale{Vec3::one()},
-        m_rotation{}
-    {
-    }
+    CTransform() noexcept : m_location{}, m_scale{Vec3::one()}, m_rotation{} {}
 
-    CTransform(Vec3 location) noexcept
-      : m_location{location},
-        m_scale{Vec3::one()},
-        m_rotation{}
-    {
-    }
+    CTransform(Vec3 location) noexcept : m_location{location}, m_scale{Vec3::one()}, m_rotation{} {}
 
-    CTransform(Vec3 location, Quat rotation) noexcept
-      : m_location{location},
-        m_scale{Vec3::one()},
-        m_rotation{rotation}
-    {
-    }
+    CTransform(Vec3 location, Quat rotation) noexcept : m_location{location}, m_scale{Vec3::one()}, m_rotation{rotation} {}
 
-    CTransform(Vec3 location, Quat rotation, Vec3 scale) noexcept
-      : m_location{location},
-        m_rotation{rotation},
-        m_scale{scale}
-    {
-    }
+    CTransform(Vec3 location, Quat rotation, Vec3 scale) noexcept : m_location{location}, m_rotation{rotation}, m_scale{scale} {}
 
     //================= STANDART MEMBERS =================
-    CTransform(const CTransform& rhs) noexcept
-      : m_location{rhs.m_location},
-        m_scale{rhs.m_scale},
-        m_rotation{rhs.m_rotation}
-    {
-    }
+    CTransform(const CTransform& rhs) noexcept : m_location{rhs.m_location}, m_scale{rhs.m_scale}, m_rotation{rhs.m_rotation} {}
 
     CTransform& operator=(const CTransform& rhs) noexcept
     {
@@ -140,8 +115,8 @@ namespace math
 
     std::string toString() const
     {
-      return std::string("Location: ") + m_location.toString() + std::string{"\nRotation: "} + m_rotation.toString() +
-             std::string{"\nScale: "} + m_scale.toString();
+      return std::string("Location: ") + m_location.toString() + std::string{"\nRotation: "} + m_rotation.toString()
+             + std::string{"\nScale: "} + m_scale.toString();
     }
   }; // class Transform
 } // namespace math

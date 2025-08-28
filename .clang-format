@@ -1,4 +1,4 @@
-Standard: c++23
+Standard: c++20
 
 # Whitespace:
 
@@ -36,7 +36,6 @@ PointerAlignment: Left
 
 # Statements:
 
-AllowShortIfStatementsOnASingleLine: Never
 AllowShortLambdasOnASingleLine: Inline
 AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: true
@@ -47,7 +46,6 @@ AlignAfterOpenBracket: AlwaysBreak
 AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowShortFunctionsOnASingleLine: InlineOnly
-AllowShortLambdasOnASingleLine: All
 BinPackArguments: false
 BinPackParameters: false
 

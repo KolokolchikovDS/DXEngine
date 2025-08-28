@@ -20,10 +20,10 @@ export namespace wnd
       CKeyboardEvent() : m_type{Type::Invalid}, m_code{0u} {}
       CKeyboardEvent(Type type, unsigned char code) : m_type(type), m_code(code) {}
 
-      bool isPress() const{ return m_type == Type::Press; }
-      bool isRelease() const{ return m_type == Type::Release; }
-      bool isInvalid() const{ return m_type == Type::Invalid; }
-      unsigned char getCode() const{ return m_code; }
+      bool isPress() const { return m_type == Type::Press; }
+      bool isRelease() const { return m_type == Type::Release; }
+      bool isInvalid() const { return m_type == Type::Invalid; }
+      unsigned char getCode() const { return m_code; }
 
     private:
       Type m_type;

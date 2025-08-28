@@ -10,9 +10,7 @@ module;
 module MWindowApp;
 import MLogger;
 
-wnd::CWindow::CWindow(int width, int height)
-  : m_windowWidth(width),
-    m_windowHeight(height)
+wnd::CWindow::CWindow(int width, int height) : m_windowWidth(width), m_windowHeight(height)
 {
   windowRegistry();
 

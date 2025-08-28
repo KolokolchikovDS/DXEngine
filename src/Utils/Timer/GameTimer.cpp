@@ -22,10 +22,10 @@ void timer::CGameTimer::reset() noexcept
 {
   std::int64_t currTime;
   QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
-  m_currTime = currTime;
-  m_baseTime = currTime;
-  m_prevTime = currTime;
-  m_stopTime = 0;
+  m_currTime  = currTime;
+  m_baseTime  = currTime;
+  m_prevTime  = currTime;
+  m_stopTime  = 0;
   m_isStopped = false;
   m_deltaTime = 0.0;
 }
@@ -37,8 +37,8 @@ void timer::CGameTimer::start() noexcept
   if (m_isStopped)
   {
     m_pausedTime += (startTime - m_stopTime);
-    m_prevTime = startTime;
-    m_stopTime = 0;
+    m_prevTime  = startTime;
+    m_stopTime  = 0;
     m_isStopped = false;
   }
 }
@@ -49,7 +49,7 @@ void timer::CGameTimer::stop() noexcept
   {
     std::int64_t currTime;
     QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
-    m_stopTime = currTime;
+    m_stopTime  = currTime;
     m_isStopped = true;
     m_deltaTime = 0.0;
   }
@@ -64,9 +64,9 @@ void timer::CGameTimer::tick() noexcept
   }
   std::int64_t currTime;
   QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
-  m_currTime = currTime;
+  m_currTime  = currTime;
   m_deltaTime = (m_currTime - m_prevTime) * m_secondsPerCount;
-  m_prevTime = m_currTime;
+  m_prevTime  = m_currTime;
 
   if (m_deltaTime < 0.0)
     m_deltaTime = 0.0;

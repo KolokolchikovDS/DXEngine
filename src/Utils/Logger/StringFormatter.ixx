@@ -13,10 +13,10 @@ namespace logger
   export class CStringFormatter
   {
   public:
-    CStringFormatter() = default;
+    CStringFormatter()  = default;
     ~CStringFormatter() = default;
 
-    template <typename...Ts>
+    template <typename... Ts>
     constexpr void createLog(Ts&&... args)
     {
       m_string.clear();
@@ -57,13 +57,10 @@ namespace logger
       char thread_local buffer[BufferSize];
 
       if constexpr (std::is_integral_v<T>)
-      {
         snprintf(buffer, BufferSize, "%d", static_cast<int>(arg));
-      }
       else if constexpr (std::is_floating_point_v<T>)
-      {
         snprintf(buffer, BufferSize, "%.6f", static_cast<double>(arg));
-      }
+
       m_string += buffer;
     }
 
@@ -80,9 +77,7 @@ namespace logger
         m_string += buffer;
       }
       else
-      {
         m_string += " is nullptr ";
-      }
     }
 
     template <typename T>
@@ -91,6 +86,7 @@ namespace logger
     {
       m_string += " is nullptr ";
     }
+    constexpr void logs(std::string_view arg) { m_string += arg.data(); }
     
     constexpr void logs(std::string&& arg) { m_string += arg; }
 
@@ -118,9 +114,8 @@ namespace logger
 
       int size = WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);
       if (size == 0 || size > static_cast<int>(BufferSize))
-      {
         m_string += " Conversion error or too long ";
-      }
+
       WideCharToMultiByte(CP_UTF8, 0, arg, -1, buffer, size, nullptr, nullptr);
 
       m_string += buffer;
