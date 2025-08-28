@@ -1,9 +1,9 @@
-Standard: c++20
+Standard: c++23
 
 # Whitespace:
 
 BreakBeforeBraces: Allman
-ColumnLimit: 120
+ColumnLimit: 140
 MaxEmptyLinesToKeep: 2
 ReflowComments: false
 UseTab: Never
@@ -37,8 +37,9 @@ PointerAlignment: Left
 # Statements:
 
 AllowShortIfStatementsOnASingleLine: Never
-#AllowShortLambdasOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: Inline
 AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: true
 
 # Functions:
 

@@ -4,14 +4,14 @@ import WindowApp;
 import <optional>;
 import <memory>;
 
-app::App::App()
+app::CApp::CApp()
 {
   m_pWindow = std::make_unique<wnd::CWindow>(1200, 800);
 }
 
-app::App::~App() = default;
+app::CApp::~CApp() = default;
 
-std::optional<int> app::App::go()
+std::optional<int> app::CApp::go()
 {
   while (true)
   {

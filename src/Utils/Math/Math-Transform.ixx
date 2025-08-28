@@ -11,49 +11,46 @@ import <tuple>;
 import <string>;
 
 
-#pragma region Exported Interface
 namespace math
 {
-  export class Transform;
+  export class CTransform;
 }
 
-export using Trans = math::Transform;
-#pragma endregion Exported Interface
+export using Trans = math::CTransform;
 
 
 namespace math
 {
-  class Transform final
+  class CTransform final
   {
-  private:
     Vec3 m_location;
     Vec3 m_scale;
     Quat m_rotation;
 
   public:
     //================= CTORS =================
-    Transform() noexcept
+    CTransform() noexcept
       : m_location{},
         m_scale{Vec3::one()},
         m_rotation{}
     {
     }
 
-    Transform(Vec3 location) noexcept
+    CTransform(Vec3 location) noexcept
       : m_location{location},
         m_scale{Vec3::one()},
         m_rotation{}
     {
     }
 
-    Transform(Vec3 location, Quat rotation) noexcept
+    CTransform(Vec3 location, Quat rotation) noexcept
       : m_location{location},
         m_scale{Vec3::one()},
         m_rotation{rotation}
     {
     }
 
-    Transform(Vec3 location, Quat rotation, Vec3 scale) noexcept
+    CTransform(Vec3 location, Quat rotation, Vec3 scale) noexcept
       : m_location{location},
         m_rotation{rotation},
         m_scale{scale}
@@ -61,14 +58,14 @@ namespace math
     }
 
     //================= STANDART MEMBERS =================
-    Transform(const Transform& rhs) noexcept
+    CTransform(const CTransform& rhs) noexcept
       : m_location{rhs.m_location},
         m_scale{rhs.m_scale},
         m_rotation{rhs.m_rotation}
     {
     }
 
-    Transform& operator=(const Transform& rhs) noexcept
+    CTransform& operator=(const CTransform& rhs) noexcept
     {
       m_location = rhs.m_location;
       m_rotation = rhs.m_rotation;
@@ -76,14 +73,14 @@ namespace math
       return *this;
     }
 
-    Transform(Transform&& rhs) noexcept
+    CTransform(CTransform&& rhs) noexcept
       : m_location(std::exchange(rhs.m_location, Vec3{})),
         m_scale(std::exchange(rhs.m_scale, Vec3{})),
         m_rotation(std::exchange(rhs.m_rotation, Quat{}))
     {
     }
 
-    Transform& operator=(Transform&& rhs) noexcept
+    CTransform& operator=(CTransform&& rhs) noexcept
     {
       m_location = std::exchange(rhs.m_location, Vec3{});
       m_rotation = std::exchange(rhs.m_rotation, Quat{});
@@ -92,14 +89,14 @@ namespace math
     }
 
     //================= COMPARE =================
-    bool operator==(const Transform& rhs) const noexcept
+    bool operator==(const CTransform& rhs) const noexcept
     {
       return std::tie(m_location, m_scale, m_rotation) == std::tie(rhs.m_location, rhs.m_scale, rhs.m_rotation);
     }
 
-    bool operator!=(const Transform& rhs) const noexcept { return !((*this) == rhs); }
+    bool operator!=(const CTransform& rhs) const noexcept { return !((*this) == rhs); }
 
-    bool isNearEqual(const Transform& rhs, float epsilon = 1e-4) const noexcept
+    bool isNearEqual(const CTransform& rhs, float epsilon = 1e-4) const noexcept
     {
       return m_location.isNearEqual(rhs.m_location, epsilon) && m_scale.isNearEqual(rhs.m_scale, epsilon)
              && m_rotation.isNearEqual(rhs.m_rotation, epsilon);

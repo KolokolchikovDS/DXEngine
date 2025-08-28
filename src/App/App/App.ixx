@@ -1,16 +1,15 @@
 export module App;
 import WindowApp;
-
 import <optional>;
 import <memory>;
 
-export namespace app
+namespace app
 {
-  class App
+  export class CApp
   {
   public:
-    App();
-    ~App();
+    CApp();
+    ~CApp();
 
     std::optional<int> go();
 

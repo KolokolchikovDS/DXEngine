@@ -177,7 +177,6 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
   {
     if (!(lParam & 0x40000000) || m_keyboard.isAutoRepeatEnabled())
       m_keyboard.onKeyPressed(static_cast<unsigned char>(wParam));
-
     break;
   }
 
@@ -206,9 +205,7 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     else
     {
       if (m_mouse.isLeftPressed() || m_mouse.isRightPressed())
-      {
         m_mouse.onMouseMove(pt.x, pt.y);
-      }
       else
       {
         ReleaseCapture();
