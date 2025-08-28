@@ -62,6 +62,8 @@ set_target_properties(tbb PROPERTIES
 # =============================================
 add_subdirectory(src/Utils/Logger)
 add_subdirectory(src/Utils/LoggerTest)
+add_subdirectory(src/Utils/Timer)
+add_subdirectory(src/Utils/TimerTest)
 add_subdirectory(src/App/Window)
 add_subdirectory(src/App/WindowTest)
 add_subdirectory(src/App/App) 
