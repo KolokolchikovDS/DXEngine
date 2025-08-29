@@ -4,7 +4,6 @@
 import MApp;
 import MLogger;
 
-
 int main(int argc, char** argv)
 {
   tbb::parallel_invoke([]() { std::cout << "TBB "; }, []() { std::cout << "TBB "; }, []() { std::cout << "TBB "; });

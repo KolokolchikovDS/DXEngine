@@ -1,12 +1,12 @@
-export module MDelegate;
+export module MEventSystem:MDelegate;
 import <cstdint>;
 import <functional>;
 import <unordered_map>;
 
 
-namespace delegate
+namespace eventSystem
 {
-  export class IBaseDelegate
+  class IBaseDelegate
   {
   public:
     IBaseDelegate()          = default;
@@ -16,13 +16,8 @@ namespace delegate
   export template <typename... TCallBackArgs>
   class CDelegate : public IBaseDelegate
   {
-  public:
-    using CallBackFunction = std::function<void(TCallBackArgs...)>;
-    using CallBackMap      = std::unordered_map<std::int32_t, CallBackFunction>;
-
-  private:
     std::int32_t m_id = 0;
-    CallBackMap m_callBacksMap{};
+    std::unordered_map<std::int32_t, std::function<void(TCallBackArgs...)>> m_callBacksMap{};
 
   public:
     CDelegate() = default;
@@ -42,28 +37,16 @@ namespace delegate
       return *this;
     }
 
-    inline std::int32_t attach(CallBackFunction func)
+    inline std::int32_t attach(std::function<void(TCallBackArgs...)> func)
     {
       auto id = getId();
       m_callBacksMap.emplace(id, func);
       return id;
     }
-
-    template <typename T>
-    inline std::int32_t attach(T* obj, void (T::*method)(TCallBackArgs...))
-    {
-      auto id     = getId();
-      auto lambda = [obj, method](TCallBackArgs... args)
-      {
-        (obj->*method)(std::forward<TCallBackArgs>(args)...);
-      };
-      m_callBacksMap.emplace(id, std::move(lambda));
-      return id;
-    }
-
+    
     inline void detach(std::int32_t id) { m_callBacksMap.erase(id); }
 
-    inline void invokeAll(const TCallBackArgs&... args) const
+    inline void invokeAll(TCallBackArgs... args) const
     {
       for (const auto& [id, func] : m_callBacksMap)
         std::invoke(func, args...);
