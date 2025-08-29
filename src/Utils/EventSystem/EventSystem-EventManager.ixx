@@ -12,8 +12,7 @@ namespace eventSystem
 {
   export class CEventManager
   {
-    using EventMap = std::unordered_map<std::string_view, std::unique_ptr<IBaseDelegate>>;
-    EventMap m_eventMap;
+    std::unordered_map<std::string_view, std::unique_ptr<IBaseDelegate>> m_eventMap;
 
   public:
     CEventManager()                                    = default;
@@ -56,7 +55,6 @@ namespace eventSystem
         return dg->isEmpty();
       return std::nullopt;
     }
-
     
     template <typename... TCallbackArgs>
     std::int32_t attachToEvent(std::string_view eventName, std::function<void(TCallbackArgs...)> func)

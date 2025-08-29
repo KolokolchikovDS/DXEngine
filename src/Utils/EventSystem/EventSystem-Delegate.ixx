@@ -21,12 +21,9 @@ namespace eventSystem
 
   public:
     CDelegate() = default;
-
     CDelegate(const CDelegate&)            = delete;
     CDelegate& operator=(const CDelegate&) = delete;
-
     CDelegate(CDelegate&& other) noexcept : m_id(other.m_id), m_callBacksMap(std::move(other.m_callBacksMap)) {}
-
     CDelegate& operator=(CDelegate&& other) noexcept
     {
       if (this != &other)

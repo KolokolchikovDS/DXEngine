@@ -1,5 +1,6 @@
 #include "gtest/gtest.h"
 import MEventSystem;
+import MLogger;
 
 namespace delegateTest
 {
@@ -82,7 +83,7 @@ namespace delegateTest
     int res     = 0;
     auto lambda = [r = &res](int x) mutable
     {
-      r += x;
+      *r += x;
     };
     getEventManager().createEvent<int>("LambdaEvent");
     EventHandler eventHandler = createEventHandler("LambdaEvent", std::function<void(int)>{lambda});
@@ -104,7 +105,7 @@ namespace delegateTest
     //when
     getEventManager().invokeAllEventSubscribers("LambdaEvent1", 2.0f);
     //then
-    EXPECT_NEAR(res1, 20.0, 0.0000001f);
+    EXPECT_NEAR(res1, 20.0f, 0.0000001f);
   }
 
   TEST_F(FDelegateTests, callLambdaTestWithOwnCreatingEventDouble)
@@ -122,236 +123,265 @@ namespace delegateTest
     EXPECT_NEAR(res2, 30.0, 0.0000001);
   }
 
+  TEST_F(FDelegateTests, callLambdaTestWithOwnCreatingEventDoubleRef)
+  {
+    //given
+    double res2  = 10;
+    auto lambda = [r = &res2](double x) mutable
+    {
+      *r = (*r) * x;
+    };
+    EventHandler eh = createEventHandler("LambdaEvent1", std::function<void(double)>{lambda});
+    //when
+    double pd = 2.5;
+    getEventManager().invokeAllEventSubscribers("LambdaEvent1", pd);
+    //then
+    EXPECT_NEAR(res2, 25.0, 0.0000001);
+  }
 
-  //
-  // TEST_F(FDelegateTests, delegateAttachAndInvoke)
-  // {
-  //   auto lambda = [obj = &pa, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
-  //   auto ida = dg.attach(lambda);
-  //   EXPECT_EQ(0, ida);
-  //
-  //   dg.invokeAll(10, 20);
-  //   EXPECT_EQ(10, pa.m_x);
-  //   EXPECT_EQ(20, pa.m_y);
-  //
-  //   auto lambda2 = [obj = &pb, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
-  //   auto idb = dg.attach(lambda2);
-  //   EXPECT_EQ(1, idb);
-  //
-  //   auto lambda3 = [obj = &pc, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
-  //   auto idc = dg.attach(lambda3);
-  //   EXPECT_EQ(2, idc);
-  //
-  //   dg.invokeAll(30, 50);
-  //
-  //   EXPECT_EQ(40, pa.m_x);
-  //   EXPECT_EQ(70, pa.m_y);
-  //
-  //   EXPECT_EQ(30, pb.m_x);
-  //   EXPECT_EQ(50, pb.m_y);
-  //
-  //   EXPECT_EQ(30, pc.m_x);
-  //   EXPECT_EQ(50, pc.m_y);
-  //
-  //   dg.detach(ida);
-  //   dg.invokeAll(10, 10);
-  //
-  //   EXPECT_EQ(40, pa.m_x);
-  //   EXPECT_EQ(70, pa.m_y);
-  //
-  //   EXPECT_EQ(40, pb.m_x);
-  //   EXPECT_EQ(60, pb.m_y);
-  //
-  //   EXPECT_EQ(40, pc.m_x);
-  //   EXPECT_EQ(60, pc.m_y);
-  // }
-  //
-  // TEST_F(FDelegateTests, staticTest)
-  // {
-  //   auto id = dg1.attach(SStaticStruct::ChangeStatic);
-  //   EXPECT_EQ(0, id);
-  //
-  //   dg1.invokeAll(100);
-  //
-  //   EXPECT_EQ(SStaticStruct::X, 200);
-  // }
-  //
-  // TEST_F(FDelegateTests, MultiplyAdded)
-  // {
-  //   auto id = dg1.attach(SStaticStruct::ChangeStatic);
-  //   EXPECT_EQ(0, id);
-  //
-  //   auto id1 = dg1.attach(SStaticStruct::ChangeStatic);
-  //   EXPECT_EQ(1, id1);
-  //
-  //   auto id2 = dg1.attach(SStaticStruct::ChangeStatic);
-  //   EXPECT_EQ(2, id2);
-  //
-  //   auto id3 = dg1.attach(SStaticStruct::ChangeStatic);
-  //   EXPECT_EQ(3, id3);
-  //
-  //   auto id4 = dg1.attach(SStaticStruct::ChangeStatic);
-  //   EXPECT_EQ(4, id4);
-  //
-  //   dg1.invokeAll(100);
-  //   EXPECT_EQ(SStaticStruct::X, 700);
-  // }
-  //
-  // TEST_F(FDelegateTests, FreeFunction)
-  // {
-  //   auto id = dg1.attach(FreeFun);
-  //   EXPECT_EQ(0, id);
-  //
-  //   dg1.invokeAll(999);
-  //   EXPECT_EQ(999, gVar);
-  // }
-  //
-  // TEST_F(FDelegateTests, clearTest)
-  // {
-  //   auto lambda = [obj = &pa, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
-  //   auto ida = dg.attach(lambda);
-  //   EXPECT_EQ(0, ida);
-  //
-  //   auto lambda2 = [obj = &pb, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
-  //   auto idb = dg.attach(lambda2);
-  //   EXPECT_EQ(1, idb);
-  //
-  //   EXPECT_FALSE(dg.isEmpty());
-  //
-  //   dg.clear();
-  //   EXPECT_TRUE(dg.isEmpty());
-  //
-  //   dg.invokeAll(30, 50);
-  //
-  //   EXPECT_EQ(0, pa.m_x);
-  //   EXPECT_EQ(0, pa.m_y);
-  //
-  //   EXPECT_EQ(0, pa.m_x);
-  //   EXPECT_EQ(0, pa.m_y);
-  // }
-  //
-  // TEST_F(FDelegateTests, scopedEventHandlerTest)
-  // {
-  //   getEventManager().createEvent("ZALUPA KONSKAYA");
-  //   auto  sceh = createEventHandler("ZALUPA KONSKAYA", &pb, &STestPoint::add);
-  //   getEventManager().invokeAllEventSubscribers("ZALUPA KONSKAYA", 100, 100);
-  //   EXPECT_EQ(100, pb.m_x);
-  //   EXPECT_EQ(100, pb.m_y);
-  //
-  //   pa.m_eventHandler.attach("ZALUPA KONSKAYA", &pa, &STestPoint::add);
-  //   getEventManager().invokeAllEventSubscribers("ZALUPA KONSKAYA", 100, 100);
-  //   EXPECT_EQ(200, pb.m_x);
-  //   EXPECT_EQ(200, pb.m_y);
-  //   EXPECT_EQ(100, pa.m_x);
-  //   EXPECT_EQ(100, pa.m_y);
-  // }
-  //
-  // TEST_F(FDelegateTests, scopedEventTestCtorPointInit)
-  // {
-  //   STestPoint tpa;
-  //   STestPoint tpb;
-  //   STestPoint tpc;
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   EXPECT_EQ(100, tpa.m_x);
-  //   EXPECT_EQ(100, tpa.m_y);
-  //   EXPECT_EQ(100, tpb.m_x);
-  //   EXPECT_EQ(100, tpb.m_y);
-  //   EXPECT_EQ(100, tpc.m_x);
-  //   EXPECT_EQ(100, tpc.m_y);
-  //
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   EXPECT_EQ(500, tpa.m_x);
-  //   EXPECT_EQ(500, tpa.m_y);
-  //   EXPECT_EQ(500, tpb.m_x);
-  //   EXPECT_EQ(500, tpb.m_y);
-  //   EXPECT_EQ(500, tpc.m_x);
-  //   EXPECT_EQ(500, tpc.m_y);
-  //
-  //   tpc.m_eventHandler.detach();
-  //
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   EXPECT_EQ(600, tpa.m_x);
-  //   EXPECT_EQ(600, tpa.m_y);
-  //   EXPECT_EQ(600, tpb.m_x);
-  //   EXPECT_EQ(600, tpb.m_y);
-  //   EXPECT_EQ(500, tpc.m_x);
-  //   EXPECT_EQ(500, tpc.m_y);
-  // }
-  //
-  // TEST_F(FDelegateTests, scopedEventTestScopedDeath)
-  // {
-  //   {
-  //     STestPoint tp;
-  //     tp.m_eventHandler.attach("yEvent", &tp, &STestPoint::add);
-  //     EXPECT_EQ(0, tp.m_x);
-  //     EXPECT_EQ(0, tp.m_y);
-  //     getEventManager().invokeAllEventSubscribers("yEvent", 100, 100);
-  //     EXPECT_EQ(100, tp.m_x);
-  //     EXPECT_EQ(100, tp.m_y);
-  //   }
-  //   EXPECT_NO_THROW(getEventManager().invokeAllEventSubscribers("yEvent", 100, 100));
-  // }
-  //
-  // TEST_F(FDelegateTests, scopedEventTestClearAll)
-  // {
-  //   getEventManager().clearEvent("xEvent");
-  //   getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
-  //   EXPECT_EQ(0, pb.m_x);
-  //   EXPECT_EQ(0, pb.m_y);
-  //   EXPECT_EQ(0, pa.m_x);
-  //   EXPECT_EQ(0, pa.m_y);
-  // }
-  //
-  // TEST_F(FDelegateTests, scopedEventTestMultiplyAttach)
-  // {
-  //   STestPoint tp;
-  //   auto res = tp.m_eventHandler.isInitialized();
-  //   EXPECT_TRUE(res);
-  //   tp.m_eventHandler.attach("Z", &tp, &STestPoint::add);
-  //   tp.m_eventHandler.attach("X", &tp, &STestPoint::add);
-  //   tp.m_eventHandler.attach("Y", &tp, &STestPoint::add);
-  //   tp.m_eventHandler.attach("Y", &tp, &STestPoint::add);
-  //   tp.m_eventHandler.attach("Y", &tp, &STestPoint::add);
-  //   getEventManager().invokeAllEventSubscribers("Z", 100, 100);
-  //   getEventManager().invokeAllEventSubscribers("X", 100, 100);
-  //   getEventManager().invokeAllEventSubscribers("Y", 100, 100);
-  //   EXPECT_EQ(100, tp.m_x);
-  //   EXPECT_EQ(100, tp.m_y);
-  //
-  //   auto res1 = tp.m_eventHandler.isInitialized();
-  //   EXPECT_TRUE(res1);
-  //
-  //   tp.m_eventHandler.detach();
-  //   auto res2 = tp.m_eventHandler.isInitialized();
-  //   EXPECT_FALSE(res2);
-  // }
-  //
-  // TEST_F(FDelegateTests, invokeNonExistentEvent)
-  // {
-  //   EXPECT_NO_THROW(getEventManager().invokeAllEventSubscribers("NonExistentEvent", 10, 20));
-  // }
-  //
-  // TEST_F(FDelegateTests, scopedEventTestFreeFunc)
-  // {
-  //   auto eventHandler = createEventHandler();
-  //   eventHandler.attach("QWERTY", &FreeFun);
-  //   EXPECT_EQ(gVar, 999);
-  //
-  //   getEventManager().invokeAllEventSubscribers("QWERTY", 1);
-  //   EXPECT_EQ(gVar, 1000);
-  //
-  //   auto res = getEventManager().isEventEmpty("QWERTY");
-  //   EXPECT_FALSE(res.value());
-  //
-  //   getEventManager().clearEvent("QWERTY");
-  //   getEventManager().invokeAllEventSubscribers("QWERTY", 1);
-  //   EXPECT_EQ(gVar, 1000);
-  //   auto res1 = getEventManager().isEventEmpty("QWERTY");
-  //   EXPECT_TRUE(res1.value());
-  // }
-  //
-
+  TEST_F(FDelegateTests, callLambdaTestWithOwnCreatingEventDoubleMove)
+  {
+    //given
+    double res2  = 10;
+    auto lambda = [r = &res2](double x) mutable
+    {
+      *r = (*r) * x;
+    };
+    EventHandler eh = createEventHandler("LambdaEvent1", std::function<void(double)>{lambda});
+    //when
+    double pd = 4.5;
+    getEventManager().invokeAllEventSubscribers("LambdaEvent1", std::move(pd));
+    //then
+    EXPECT_NEAR(res2, 45.0, 0.0000001);
+  }
+  
+  TEST_F(FDelegateTests, delegateAttachAndInvoke)
+  {
+    auto lambda = [obj = &pa, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
+    auto ida = dg.attach(lambda);
+    EXPECT_EQ(0, ida);
+  
+    dg.invokeAll(10, 20);
+    EXPECT_EQ(10, pa.m_x);
+    EXPECT_EQ(20, pa.m_y);
+  
+    auto lambda2 = [obj = &pb, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
+    auto idb = dg.attach(lambda2);
+    EXPECT_EQ(1, idb);
+  
+    auto lambda3 = [obj = &pc, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
+    auto idc = dg.attach(lambda3);
+    EXPECT_EQ(2, idc);
+  
+    dg.invokeAll(30, 50);
+  
+    EXPECT_EQ(40, pa.m_x);
+    EXPECT_EQ(70, pa.m_y);
+  
+    EXPECT_EQ(30, pb.m_x);
+    EXPECT_EQ(50, pb.m_y);
+  
+    EXPECT_EQ(30, pc.m_x);
+    EXPECT_EQ(50, pc.m_y);
+  
+    dg.detach(ida);
+    dg.invokeAll(10, 10);
+  
+    EXPECT_EQ(40, pa.m_x);
+    EXPECT_EQ(70, pa.m_y);
+  
+    EXPECT_EQ(40, pb.m_x);
+    EXPECT_EQ(60, pb.m_y);
+  
+    EXPECT_EQ(40, pc.m_x);
+    EXPECT_EQ(60, pc.m_y);
+  }
+  
+  TEST_F(FDelegateTests, staticTest)
+  {
+    auto id = dg1.attach(SStaticStruct::ChangeStatic);
+    EXPECT_EQ(0, id);
+  
+    dg1.invokeAll(100);
+  
+    EXPECT_EQ(SStaticStruct::X, 200);
+  }
+  
+  TEST_F(FDelegateTests, MultiplyAdded)
+  {
+    auto id = dg1.attach(SStaticStruct::ChangeStatic);
+    EXPECT_EQ(0, id);
+  
+    auto id1 = dg1.attach(SStaticStruct::ChangeStatic);
+    EXPECT_EQ(1, id1);
+  
+    auto id2 = dg1.attach(SStaticStruct::ChangeStatic);
+    EXPECT_EQ(2, id2);
+  
+    auto id3 = dg1.attach(SStaticStruct::ChangeStatic);
+    EXPECT_EQ(3, id3);
+  
+    auto id4 = dg1.attach(SStaticStruct::ChangeStatic);
+    EXPECT_EQ(4, id4);
+  
+    dg1.invokeAll(100);
+    EXPECT_EQ(SStaticStruct::X, 700);
+  }
+  
+  TEST_F(FDelegateTests, FreeFunction)
+  {
+    auto id = dg1.attach(FreeFun);
+    EXPECT_EQ(0, id);
+  
+    dg1.invokeAll(999);
+    EXPECT_EQ(999, gVar);
+  }
+  
+  TEST_F(FDelegateTests, clearTest)
+  {
+    auto lambda = [obj = &pa, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
+    auto ida = dg.attach(lambda);
+    EXPECT_EQ(0, ida);
+  
+    auto lambda2 = [obj = &pb, func =  &STestPoint::add](int a, int b){ (obj->*func)(a, b);};
+    auto idb = dg.attach(lambda2);
+    EXPECT_EQ(1, idb);
+  
+    EXPECT_FALSE(dg.isEmpty());
+  
+    dg.clear();
+    EXPECT_TRUE(dg.isEmpty());
+  
+    dg.invokeAll(30, 50);
+  
+    EXPECT_EQ(0, pa.m_x);
+    EXPECT_EQ(0, pa.m_y);
+  
+    EXPECT_EQ(0, pa.m_x);
+    EXPECT_EQ(0, pa.m_y);
+  }
+  
+  TEST_F(FDelegateTests, scopedEventHandlerTest)
+  {
+    getEventManager().createEvent("ZALUPA KONSKAYA");
+    auto  sceh = createEventHandler("ZALUPA KONSKAYA", &pb, &STestPoint::add);
+    getEventManager().invokeAllEventSubscribers("ZALUPA KONSKAYA", 100, 100);
+    EXPECT_EQ(100, pb.m_x);
+    EXPECT_EQ(100, pb.m_y);
+  
+    pa.m_eventHandler.attach("ZALUPA KONSKAYA", &pa, &STestPoint::add);
+    getEventManager().invokeAllEventSubscribers("ZALUPA KONSKAYA", 100, 100);
+    EXPECT_EQ(200, pb.m_x);
+    EXPECT_EQ(200, pb.m_y);
+    EXPECT_EQ(100, pa.m_x);
+    EXPECT_EQ(100, pa.m_y);
+  }
+  
+  TEST_F(FDelegateTests, scopedEventTestCtorPointInit)
+  {
+    STestPoint tpa;
+    STestPoint tpb;
+    STestPoint tpc;
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    EXPECT_EQ(100, tpa.m_x);
+    EXPECT_EQ(100, tpa.m_y);
+    EXPECT_EQ(100, tpb.m_x);
+    EXPECT_EQ(100, tpb.m_y);
+    EXPECT_EQ(100, tpc.m_x);
+    EXPECT_EQ(100, tpc.m_y);
+  
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    EXPECT_EQ(500, tpa.m_x);
+    EXPECT_EQ(500, tpa.m_y);
+    EXPECT_EQ(500, tpb.m_x);
+    EXPECT_EQ(500, tpb.m_y);
+    EXPECT_EQ(500, tpc.m_x);
+    EXPECT_EQ(500, tpc.m_y);
+  
+    tpc.m_eventHandler.detach();
+  
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    EXPECT_EQ(600, tpa.m_x);
+    EXPECT_EQ(600, tpa.m_y);
+    EXPECT_EQ(600, tpb.m_x);
+    EXPECT_EQ(600, tpb.m_y);
+    EXPECT_EQ(500, tpc.m_x);
+    EXPECT_EQ(500, tpc.m_y);
+  }
+  
+  TEST_F(FDelegateTests, scopedEventTestScopedDeath)
+  {
+    {
+      STestPoint tp;
+      tp.m_eventHandler.attach("yEvent", &tp, &STestPoint::add);
+      EXPECT_EQ(0, tp.m_x);
+      EXPECT_EQ(0, tp.m_y);
+      getEventManager().invokeAllEventSubscribers("yEvent", 100, 100);
+      EXPECT_EQ(100, tp.m_x);
+      EXPECT_EQ(100, tp.m_y);
+    }
+    EXPECT_NO_THROW(getEventManager().invokeAllEventSubscribers("yEvent", 100, 100));
+  }
+  
+  TEST_F(FDelegateTests, scopedEventTestClearAll)
+  {
+    getEventManager().clearEvent("xEvent");
+    getEventManager().invokeAllEventSubscribers("xEvent", 100, 100);
+    EXPECT_EQ(0, pb.m_x);
+    EXPECT_EQ(0, pb.m_y);
+    EXPECT_EQ(0, pa.m_x);
+    EXPECT_EQ(0, pa.m_y);
+  }
+  
+  TEST_F(FDelegateTests, scopedEventTestMultiplyAttach)
+  {
+    STestPoint tp;
+    auto res = tp.m_eventHandler.isInitialized();
+    EXPECT_TRUE(res);
+    tp.m_eventHandler.attach("Z", &tp, &STestPoint::add);
+    tp.m_eventHandler.attach("X", &tp, &STestPoint::add);
+    tp.m_eventHandler.attach("Y", &tp, &STestPoint::add);
+    tp.m_eventHandler.attach("Y", &tp, &STestPoint::add);
+    tp.m_eventHandler.attach("Y", &tp, &STestPoint::add);
+    getEventManager().invokeAllEventSubscribers("Z", 100, 100);
+    getEventManager().invokeAllEventSubscribers("X", 100, 100);
+    getEventManager().invokeAllEventSubscribers("Y", 100, 100);
+    EXPECT_EQ(100, tp.m_x);
+    EXPECT_EQ(100, tp.m_y);
+  
+    auto res1 = tp.m_eventHandler.isInitialized();
+    EXPECT_TRUE(res1);
+  
+    tp.m_eventHandler.detach();
+    auto res2 = tp.m_eventHandler.isInitialized();
+    EXPECT_FALSE(res2);
+  }
+  
+  TEST_F(FDelegateTests, invokeNonExistentEvent)
+  {
+    EXPECT_NO_THROW(getEventManager().invokeAllEventSubscribers("NonExistentEvent", 10, 20));
+  }
+  
+  TEST_F(FDelegateTests, scopedEventTestFreeFunc)
+  {
+    auto eventHandler = createEventHandler();
+    eventHandler.attach("QWERTY", std::function(&FreeFun));
+    EXPECT_EQ(gVar, 999);
+  
+    getEventManager().invokeAllEventSubscribers("QWERTY", 1);
+    EXPECT_EQ(gVar, 1000);
+  
+    auto res = getEventManager().isEventEmpty("QWERTY");
+    EXPECT_FALSE(res.value());
+  
+    getEventManager().clearEvent("QWERTY");
+    getEventManager().invokeAllEventSubscribers("QWERTY", 1);
+    EXPECT_EQ(gVar, 1000);
+    auto res1 = getEventManager().isEventEmpty("QWERTY");
+    EXPECT_TRUE(res1.value());
+  }
+  
 }

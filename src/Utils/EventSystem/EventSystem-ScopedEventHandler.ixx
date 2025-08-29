@@ -32,34 +32,21 @@ namespace eventSystem
     template <typename T, typename... TCallbackArgs>
     explicit CScopedEventHandler(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...)) : m_eventName{eventName}
     {
-      auto lambda = [obj, method](TCallbackArgs&& ... args)
-      {
-        (obj->*method)(std::forward<TCallbackArgs>(args)...);
-      };
-      m_oCallBackId = getEventManager().attachToEvent(eventName, std::function<void(TCallbackArgs...)>{lambda});
+      m_oCallBackId = attachMethod(eventName, obj, method);
     }
 
     template <typename... TCallbackArgs>
-    void attach(std::string_view eventName, void (*func)(TCallbackArgs...))
+    void attach(std::string_view eventName, std::function<void(TCallbackArgs...)> func)
     {
-      if (isInitialized())
-        detach();
-      m_eventName = eventName;
+      reinitialize(eventName);
       m_oCallBackId = getEventManager().attachToEvent(eventName, func);
     }
 
     template <typename T, typename... TCallbackArgs>
     void attach(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...))
     {
-      if (isInitialized())
-        detach();
-
-      m_eventName = eventName;
-      auto lambda = [obj, method](TCallbackArgs... args)
-      {
-        (obj->*method)(std::forward<TCallbackArgs>(args)...);
-      };
-      m_oCallBackId = getEventManager().attachToEvent(eventName, std::function<void(TCallbackArgs...)>{lambda});
+      reinitialize(eventName);
+      m_oCallBackId = attachMethod(eventName, obj, method);
     }
 
     inline void detach()
@@ -67,11 +54,29 @@ namespace eventSystem
       if (!isInitialized())
         return;
       getEventManager().detachFromEvent(m_eventName, m_oCallBackId.value());
-      m_eventName   = "";
-      m_oCallBackId = std::nullopt;
+      m_eventName.clear();
+      m_oCallBackId.reset();
     }
 
     inline bool isInitialized() const { return m_oCallBackId.has_value(); }
+
+  private:
+    template <typename T, typename... TCallbackArgs>
+    std::int32_t attachMethod(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...))
+    {
+      auto lambda = [obj, method](TCallbackArgs&&... args)
+      {
+        (obj->*method)(std::forward<TCallbackArgs>(args)...);
+      };
+      return getEventManager().attachToEvent(eventName, std::function<void(TCallbackArgs...)>{lambda});
+    }
+
+    void reinitialize(std::string_view eventName)
+    {
+      if (isInitialized())
+        detach();
+      m_eventName = eventName;
+    }
 
   }; // CScopedEventHandler
 
