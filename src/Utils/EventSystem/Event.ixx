@@ -41,7 +41,7 @@ namespace eventSystem
       }
       if (id > m_callBacks.size() - 1)
       {
-        logWarning("CEvent::detach(): id gretter then callBacks size: ", id);
+        logWarning("CEvent::detach(): id greater then callBacks size: ", id);
         return;
       }
       m_activeIndices.erase(it);

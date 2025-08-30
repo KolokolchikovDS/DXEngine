@@ -212,8 +212,11 @@ namespace eventSystemTest
     eventHandler1.detach();
     eventHandler1.detach();
     eventHandler1.detach();
+    getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
     EXPECT_FALSE(eventHandler1.isAttached());
+    EXPECT_DOUBLE_EQ(tp1.m_x, 5.0);
+    EXPECT_DOUBLE_EQ(tp1.m_y, 10.0);
   }
 
   TEST_F(FEventTest, autoDetach)
@@ -226,11 +229,13 @@ namespace eventSystemTest
       getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
       //then
       EXPECT_DOUBLE_EQ(tp1.m_x, 5.0);
+      EXPECT_DOUBLE_EQ(tp1.m_y, 10.0);
     }
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
     EXPECT_DOUBLE_EQ(tp1.m_x, 5.0);
+    EXPECT_DOUBLE_EQ(tp1.m_y, 10.0);
   }
 
   TEST_F(FEventTest, numAttachedFunc)
@@ -257,9 +262,12 @@ namespace eventSystemTest
     EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 2);
     //when
     getEventStorage().testEventDoubles.clear();
+    getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
     EXPECT_TRUE(getEventStorage().testEventDoubles.isEmpty());
     EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 0);
+    EXPECT_DOUBLE_EQ(tp1.m_x, 0.0);
+    EXPECT_DOUBLE_EQ(tp1.m_y, 0.0);
   }
 
   TEST_F(FEventTest, invokeLambda)
@@ -300,5 +308,50 @@ namespace eventSystemTest
     //then
     EXPECT_EQ(staticVar1, 3);
     EXPECT_EQ(staticVar2, 33);
+  }
+
+  TEST_F(FEventTest, multiplyCases)
+  {
+    //given
+    STestPoint<int> tp1;
+    STestPoint<int> tp2;
+    STestPoint<int> tp3;
+    STestPoint<int> tp4;
+    STestPoint<int> tp5;
+
+    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventInts, &tp1, &STestPoint<int>::add);
+    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventInts, &tp2, &STestPoint<int>::add);
+    EventHandler eventHandler3 = createEventHandler(&getEventStorage().testEventInts, &tp3, &STestPoint<int>::add);
+    EventHandler eventHandler4 = createEventHandler(&getEventStorage().testEventInts, &tp4, &STestPoint<int>::add);
+    EventHandler eventHandler5 = createEventHandler(&getEventStorage().testEventInts, &tp5, &STestPoint<int>::add);
+    //when
+    getEventStorage().testEventInts.invokeAll(5, 10);
+    getEventStorage().testEventInts.invokeAll(10, 15);
+    //then
+    EXPECT_EQ(tp1.m_x, 15);
+    EXPECT_EQ(tp1.m_y, 25);
+    EXPECT_EQ(tp2.m_x, 15);
+    EXPECT_EQ(tp2.m_y, 25);
+    EXPECT_EQ(tp3.m_x, 15);
+    EXPECT_EQ(tp3.m_y, 25);
+    EXPECT_EQ(tp4.m_x, 15);
+    EXPECT_EQ(tp4.m_y, 25);
+    EXPECT_EQ(tp5.m_x, 15);
+    EXPECT_EQ(tp5.m_y, 25);
+    eventHandler1.detach();
+    eventHandler3.detach();
+    eventHandler5.detach();
+    getEventStorage().testEventInts.invokeAll(100, 100);
+    //then
+    EXPECT_EQ(tp1.m_x, 15);
+    EXPECT_EQ(tp1.m_y, 25);
+    EXPECT_EQ(tp2.m_x, 115);
+    EXPECT_EQ(tp2.m_y, 125);
+    EXPECT_EQ(tp3.m_x, 15);
+    EXPECT_EQ(tp3.m_y, 25);
+    EXPECT_EQ(tp4.m_x, 115);
+    EXPECT_EQ(tp4.m_y, 125);
+    EXPECT_EQ(tp5.m_x, 15);
+    EXPECT_EQ(tp5.m_y, 25);
   }
 }
