@@ -60,6 +60,10 @@ set_target_properties(tbb PROPERTIES
 # =============================================
 # ================ OWN LIBS ===================
 # =============================================
+add_subdirectory(src/Core/CoreTypes)
+
+add_subdirectory(src/Utils/FileSystem)
+add_subdirectory(src/Utils/FileSystemTest)
 add_subdirectory(src/Utils/Logger)
 add_subdirectory(src/Utils/LoggerTest)
 add_subdirectory(src/Utils/Timer)
@@ -68,8 +72,9 @@ add_subdirectory(src/Utils/EventSystem)
 add_subdirectory(src/Utils/EventSystemTest)
 add_subdirectory(src/Utils/Random)
 add_subdirectory(src/Utils/RandomTest)
+add_subdirectory(src/Utils/Math)
+add_subdirectory(src/Utils/MathTest)
+
 add_subdirectory(src/App/Window)
 add_subdirectory(src/App/WindowTest)
 add_subdirectory(src/App/App) 
-add_subdirectory(src/Utils/Math)
-add_subdirectory(src/Utils/MathTest)
