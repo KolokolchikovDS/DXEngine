@@ -8,12 +8,10 @@ set(APP_FILES ${APP_CPP_FILES} ${APP_HPP_FILES} ${APP_IXX_FILES})
 add_executable(App ${APP_FILES})
 target_include_directories(App PRIVATE  ${CMAKE_SOURCE_DIR}/src)
 target_compile_features(App PRIVATE cxx_std_23)
-set_target_properties(App PROPERTIES FOLDER "App")
+set_target_properties(App PROPERTIES FOLDER "App/App")
 
 # ================ LINKS ================
 target_link_libraries(App PRIVATE Math)
 target_link_libraries(App PRIVATE WindowApp)
-#target_link_libraries(App PRIVATE ${TBB_IMPORTED_TARGETS})
 target_link_libraries(App PRIVATE TBB::tbb)
 target_link_libraries(App PRIVATE Logger)
-target_link_libraries(App PRIVATE Delegate)
