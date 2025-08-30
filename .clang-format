@@ -3,7 +3,7 @@ Standard: c++20
 # Whitespace:
 
 BreakBeforeBraces: Allman
-ColumnLimit: 140
+ColumnLimit: 150
 MaxEmptyLinesToKeep: 2
 ReflowComments: false
 UseTab: Never

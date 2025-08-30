@@ -1,40 +1,38 @@
 export module MEventSystem;
 export import :MEvent;
-export import :MEventManager;
-export import :MScopedEventHandler;
-import <string>;
+export import :MEventHandler;
+export import :MEventStorage;
+import <concepts>;
 
-export template<typename ... TCallbackArgs>
-using Event = eventSystem::CEvent<TCallbackArgs ...>;
-
-export using EventManager = eventSystem::CEventManager;
+export template <typename... TCallbackArgs>
+using Event = eventSystem::CEvent<TCallbackArgs...>;
 
 export using EventHandler = eventSystem::CEventHandler;
 
-export eventSystem::CEventManager& getEventManager()
+export eventSystem::SEventStorage& getEventStorage() noexcept
 {
-  return eventSystem::getEventManager();
-}
-
-export eventSystem::CEventHandler createEventHandler()
-{
-  return eventSystem::CEventHandler{};
+  return eventSystem::g_eventStorage;
 }
 
 export template <typename... TCallbackArgs>
-eventSystem::CEventHandler createEventHandler(std::string_view eventName, std::function<void(TCallbackArgs...)> func)
+eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(Event<TCallbackArgs...>* pEvent, std::function<void(TCallbackArgs...)> func)
 {
-  return  eventSystem::CEventHandler{eventName, func};
+  return eventSystem::CEventHandler{pEvent, func};
 }
 
 export template <typename T, typename... TCallbackArgs>
-eventSystem::CEventHandler createEventHandler(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...))
+eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(Event<TCallbackArgs...>* pEvent, T* obj, void (T::*method)(TCallbackArgs...))
 {
-  return eventSystem::CEventHandler{eventName, obj, method};
+  auto lambda = [obj, method](TCallbackArgs... args)
+  {
+    (obj->*method)(args...);
+  };
+  return eventSystem::CEventHandler<TCallbackArgs...>{pEvent, lambda};
 }
 
-export template <typename... TCallBackArgs>
-eventSystem::CEvent<TCallBackArgs...> createDelegate()
+export template <typename TCallable, typename... TCallbackArgs>
+  requires std::is_invocable_v<TCallable, TCallbackArgs...>
+eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(Event<TCallbackArgs...>* pEvent, TCallable callable)
 {
-  return eventSystem::CEvent<TCallBackArgs...>{};
+  return eventSystem::CEventHandler<TCallbackArgs...>{pEvent, std::function<void(TCallbackArgs...)>{callable}};
 }
