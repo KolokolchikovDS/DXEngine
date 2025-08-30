@@ -17,6 +17,18 @@ namespace delegateTest
       m_y += y;
     }
 
+    void addF(float x, float y)
+    {
+      m_x += x;
+      m_y += y;
+    }
+
+    void addD(double x, double y)
+    {
+      m_x += x;
+      m_y += y;
+    }
+
     STestPoint() { m_eventHandler.attach("xEvent", this, &STestPoint::add); }
   };
 
@@ -28,11 +40,11 @@ namespace delegateTest
 
   struct FDelegateTests : public testing::Test
   {
-    Delegate<int, int> dg = createDelegate<int, int>();
-    Delegate<int> dg1     = createDelegate<int>();
-    STestPoint pa;
-    STestPoint pb;
-    STestPoint pc;
+    Event<int, int> dg = createDelegate<int, int>();
+    Event<int> dg1     = createDelegate<int>();
+    STestPoint pa{};
+    STestPoint pb{};
+    STestPoint pc{};
 
     FDelegateTests() {}
   };
@@ -50,6 +62,39 @@ namespace delegateTest
     EventHandler eventHandler = createEventHandler("Event", &pa, &STestPoint::add);
     // then
     EXPECT_TRUE(eventHandler.isInitialized());
+  }
+
+  TEST_F(FDelegateTests, tryAttachDifferentTypes)
+  {
+    // given
+    EventHandler eventHandler = createEventHandler("EventXXX", &pa, &STestPoint::add);
+    EventHandler eventHandler1 = createEventHandler("EventXXX", &pb, &STestPoint::addF);
+    // then
+    EXPECT_EQ(getEventManager().getDelegate("EventXXX")->numAttachedFunc(), 2);
+  }
+
+  TEST_F(FDelegateTests, tryAttachDifferentTypes2)
+  {
+    // given
+    EventHandler eventHandler = createEventHandler("EventXXXF", &pa, &STestPoint::add);
+    EventHandler eventHandler1 = createEventHandler("EventXXXF", &pb, &STestPoint::addF);
+    EventHandler eventHandler2 = createEventHandler("EventXXXF", &pb, &STestPoint::addD);
+    // then
+    EXPECT_EQ(getEventManager().getDelegate("EventXXXF")->numAttachedFunc(), 3);
+  }
+
+  TEST_F(FDelegateTests, tryInvokeDifferentTypes)
+  {
+    // given
+    EventHandler eventHandler = createEventHandler("Ev1", &pa, &STestPoint::add);
+    EventHandler eventHandler1 = createEventHandler("Ev1", &pa, &STestPoint::addF);
+    EventHandler eventHandler2 = createEventHandler("Ev1", &pa, &STestPoint::addD);
+    EXPECT_EQ(getEventManager().getDelegate("Ev1")->numAttachedFunc(), 3);
+    //when
+    getEventManager().invokeAllEventSubscribers("Ev1", 1.0, 2.0);
+    //then
+    EXPECT_EQ(pa.m_x, 3);
+    EXPECT_EQ(pa.m_y, 6);
   }
 
   TEST_F(FDelegateTests, invokeOneMethodTest)
@@ -228,7 +273,7 @@ namespace delegateTest
     EXPECT_EQ(SStaticStruct::X, 700);
   }
   
-  TEST_F(FDelegateTests, FreeFunction)
+  TEST_F(FDelegateTests, freeFunction)
   {
     auto id = dg1.attach(FreeFun);
     EXPECT_EQ(0, id);

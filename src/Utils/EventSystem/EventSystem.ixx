@@ -1,40 +1,40 @@
 export module MEventSystem;
-export import :MDelegate;
+export import :MEvent;
 export import :MEventManager;
 export import :MScopedEventHandler;
 import <string>;
 
 export template<typename ... TCallbackArgs>
-using Delegate = eventSystem::CDelegate<TCallbackArgs ...>;
+using Event = eventSystem::CEvent<TCallbackArgs ...>;
 
 export using EventManager = eventSystem::CEventManager;
 
-export using EventHandler = eventSystem::CScopedEventHandler;
+export using EventHandler = eventSystem::CEventHandler;
 
 export eventSystem::CEventManager& getEventManager()
 {
   return eventSystem::getEventManager();
 }
 
-export eventSystem::CScopedEventHandler createEventHandler()
+export eventSystem::CEventHandler createEventHandler()
 {
-  return eventSystem::CScopedEventHandler{};
+  return eventSystem::CEventHandler{};
 }
 
 export template <typename... TCallbackArgs>
-eventSystem::CScopedEventHandler createEventHandler(std::string_view eventName, std::function<void(TCallbackArgs...)> func)
+eventSystem::CEventHandler createEventHandler(std::string_view eventName, std::function<void(TCallbackArgs...)> func)
 {
-  return  eventSystem::CScopedEventHandler{eventName, func};
+  return  eventSystem::CEventHandler{eventName, func};
 }
 
 export template <typename T, typename... TCallbackArgs>
-eventSystem::CScopedEventHandler createEventHandler(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...))
+eventSystem::CEventHandler createEventHandler(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...))
 {
-  return eventSystem::CScopedEventHandler{eventName, obj, method};
+  return eventSystem::CEventHandler{eventName, obj, method};
 }
 
 export template <typename... TCallBackArgs>
-eventSystem::CDelegate<TCallBackArgs...> createDelegate()
+eventSystem::CEvent<TCallBackArgs...> createDelegate()
 {
-  return eventSystem::CDelegate<TCallBackArgs...>{};
+  return eventSystem::CEvent<TCallBackArgs...>{};
 }

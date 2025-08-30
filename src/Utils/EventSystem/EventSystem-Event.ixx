@@ -1,4 +1,4 @@
-export module MEventSystem:MDelegate;
+export module MEventSystem:MEvent;
 import <cstdint>;
 import <functional>;
 import <unordered_map>;
@@ -6,25 +6,25 @@ import <unordered_map>;
 
 namespace eventSystem
 {
-  class IBaseDelegate
+  class IBaseEvent
   {
   public:
-    IBaseDelegate()          = default;
-    virtual ~IBaseDelegate() = default;
+    IBaseEvent()          = default;
+    virtual ~IBaseEvent() = default;
   };
 
   export template <typename... TCallBackArgs>
-  class CDelegate : public IBaseDelegate
+  class CEvent : public IBaseEvent
   {
     std::int32_t m_id = 0;
     std::unordered_map<std::int32_t, std::function<void(TCallBackArgs...)>> m_callBacksMap{};
 
   public:
-    CDelegate() = default;
-    CDelegate(const CDelegate&)            = delete;
-    CDelegate& operator=(const CDelegate&) = delete;
-    CDelegate(CDelegate&& other) noexcept : m_id(other.m_id), m_callBacksMap(std::move(other.m_callBacksMap)) {}
-    CDelegate& operator=(CDelegate&& other) noexcept
+    CEvent() = default;
+    CEvent(const CEvent&)            = delete;
+    CEvent& operator=(const CEvent&) = delete;
+    CEvent(CEvent&& other) noexcept : m_id(other.m_id), m_callBacksMap(std::move(other.m_callBacksMap)) {}
+    CEvent& operator=(CEvent&& other) noexcept
     {
       if (this != &other)
       {
@@ -52,6 +52,8 @@ namespace eventSystem
     inline void clear() noexcept { m_callBacksMap.clear(); }
 
     inline bool isEmpty() const noexcept { return m_callBacksMap.empty(); }
+
+    inline int numAttachedFunc() const noexcept {return m_callBacksMap.size();}
 
   private:
     constexpr std::int32_t getId() noexcept { return m_id++; }

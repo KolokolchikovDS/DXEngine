@@ -5,32 +5,32 @@ import <string>;
 
 namespace eventSystem
 {
-  export class CScopedEventHandler
+  export class CEventHandler
   {
     std::optional<std::int32_t> m_oCallBackId{};
     std::string m_eventName{};
 
   public:
-    CScopedEventHandler()                                          = default;
-    CScopedEventHandler(const CScopedEventHandler&)                = delete;
-    CScopedEventHandler(CScopedEventHandler&&) noexcept            = delete;
-    CScopedEventHandler& operator=(const CScopedEventHandler&)     = delete;
-    CScopedEventHandler& operator=(CScopedEventHandler&&) noexcept = delete;
+    CEventHandler()                                          = default;
+    CEventHandler(const CEventHandler&)                = delete;
+    CEventHandler(CEventHandler&&) noexcept            = delete;
+    CEventHandler& operator=(const CEventHandler&)     = delete;
+    CEventHandler& operator=(CEventHandler&&) noexcept = delete;
 
-    ~CScopedEventHandler()
+    ~CEventHandler()
     {
       if (isInitialized())
         detach();
     }
 
     template <typename... TCallbackArgs>
-    explicit CScopedEventHandler(std::string_view eventName, std::function<void(TCallbackArgs...)> func) : m_eventName{eventName}
+    explicit CEventHandler(std::string_view eventName, std::function<void(TCallbackArgs...)> func) : m_eventName{eventName}
     {
       m_oCallBackId = getEventManager().attachToEvent(eventName, func);
     }
 
     template <typename T, typename... TCallbackArgs>
-    explicit CScopedEventHandler(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...)) : m_eventName{eventName}
+    explicit CEventHandler(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...)) : m_eventName{eventName}
     {
       m_oCallBackId = attachMethod(eventName, obj, method);
     }
@@ -64,7 +64,7 @@ namespace eventSystem
     template <typename T, typename... TCallbackArgs>
     std::int32_t attachMethod(std::string_view eventName, T* obj, void (T::*method)(TCallbackArgs...))
     {
-      auto lambda = [obj, method](TCallbackArgs&&... args)
+      auto lambda = [obj, method](TCallbackArgs... args)
       {
         (obj->*method)(std::forward<TCallbackArgs>(args)...);
       };

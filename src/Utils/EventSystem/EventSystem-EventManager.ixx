@@ -1,5 +1,5 @@
 export module MEventSystem:MEventManager;
-import :MDelegate;
+import :MEvent;
 import MLogger;
 import <memory>;
 import <optional>;
@@ -12,7 +12,7 @@ namespace eventSystem
 {
   export class CEventManager
   {
-    std::unordered_map<std::string_view, std::unique_ptr<IBaseDelegate>> m_eventMap;
+    std::unordered_map<std::string_view, std::unique_ptr<IBaseEvent>> m_eventMap;
 
   public:
     CEventManager()                                    = default;
@@ -27,7 +27,7 @@ namespace eventSystem
     {
       if (hasEvent(eventName))
         return;
-      auto dg = std::make_unique<CDelegate<TCallbackArgs...>>();
+      auto dg = std::make_unique<CEvent<TCallbackArgs...>>();
       m_eventMap.emplace(eventName, std::move(dg));
     }
 
@@ -84,11 +84,11 @@ namespace eventSystem
     }
 
     template <typename... TCallbackArgs>
-    CDelegate<TCallbackArgs...>* getDelegate(std::string_view eventName)
+    CEvent<TCallbackArgs...>* getDelegate(std::string_view eventName)
     {
       if (!hasEvent(eventName))
         return nullptr;
-      return static_cast<CDelegate<TCallbackArgs...>*>(m_eventMap.at(eventName.data()).get());
+      return static_cast<CEvent<TCallbackArgs...>*>(m_eventMap.at(eventName.data()).get());
     }
   };
 
