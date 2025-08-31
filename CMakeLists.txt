@@ -31,31 +31,43 @@ endforeach()
 # ================ GTEST ================
 set(gtest_force_shared_crt on)
 add_subdirectory(thirdparty/googletest EXCLUDE_FROM_ALL)
-set_target_properties(gtest PROPERTIES FOLDER "ThirdParty")
-set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty")
+set_target_properties(gtest PROPERTIES FOLDER "ThirdParty/GTEST")
+set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty/GTEST")
 
 # ================ DirectXMath ================
 add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
-set_target_properties(DirectXMath PROPERTIES FOLDER "ThirdParty")
 
 # ================ TBB ================
-set(TBB_OUTPUT_DIR ${CMAKE_BINARY_DIR}/bin)
 option(TBB_TEST OFF)
 option(TBB_VERIFY_DEPENDENCY_SIGNATURE OFF)
-foreach(config IN LISTS CMAKE_CONFIGURATION_TYPES)
-    string(TOUPPER ${config} config_upper)
-    set(TBB_RUNTIME_OUTPUT_DIRECTORY_${config_upper} ${TBB_OUTPUT_DIR}/${config})
-    set(TBB_LIBRARY_OUTPUT_DIRECTORY_${config_upper} ${TBB_OUTPUT_DIR}/${config})
+add_subdirectory(thirdparty/oneTBB)
+set(TBB_OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin")
+set(TBB_TARGETS tbb tbbmalloc tbbmalloc_proxy)
+
+foreach(cfg IN LISTS CMAKE_CONFIGURATION_TYPES)
+    string(TOUPPER "${cfg}" cfg_upper)
+    foreach(tgt IN LISTS TBB_TARGETS)
+        if (TARGET ${tgt})
+            set_property(TARGET ${tgt} PROPERTY
+                "RUNTIME_OUTPUT_DIRECTORY_${cfg_upper}" "${TBB_OUTPUT_DIR}/${cfg}"
+            )
+            set_property(TARGET ${tgt} PROPERTY
+                "LIBRARY_OUTPUT_DIRECTORY_${cfg_upper}" "${TBB_OUTPUT_DIR}/${cfg}"
+            )
+            set_property(TARGET ${tgt} PROPERTY
+                "ARCHIVE_OUTPUT_DIRECTORY_${cfg_upper}" "${TBB_OUTPUT_DIR}/${cfg}"
+            )
+        else()
+            message(VERBOSE "TBB target '${tgt}' not found (yet). Skipping property set for configuration ${cfg}.")
+        endif()
+    endforeach()
 endforeach()
 
-add_subdirectory(thirdparty/oneTBB EXCLUDE_FROM_ALL)
-set_target_properties(tbb PROPERTIES FOLDER "ThirdParty")
-set_target_properties(tbb PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${TBB_RUNTIME_OUTPUT_DIRECTORY_DEBUG}"
-    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${TBB_RUNTIME_OUTPUT_DIRECTORY_RELEASE}"
-    LIBRARY_OUTPUT_DIRECTORY_DEBUG "${TBB_LIBRARY_OUTPUT_DIRECTORY_DEBUG}"
-    LIBRARY_OUTPUT_DIRECTORY_RELEASE "${TBB_LIBRARY_OUTPUT_DIRECTORY_RELEASE}"
-)
+foreach(tgt IN LISTS TBB_TARGETS)
+    if (TARGET ${tgt})
+        set_target_properties(${tgt} PROPERTIES FOLDER "ThirdParty/TBB")
+    endif()
+endforeach()
 
 # =============================================
 # ================ OWN LIBS ===================
