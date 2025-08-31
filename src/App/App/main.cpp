@@ -3,6 +3,7 @@
 
 import MApp;
 import MLogger;
+import MMath;
 
 int main(int argc, char** argv)
 {
@@ -11,6 +12,8 @@ int main(int argc, char** argv)
   logInfo("START CREATING APP");
   app::CApp app;
   logInfo("END CREATING APP");
+
+  
   
   if (const auto ecode = app.go(); ecode.has_value())
     return ecode.value();

@@ -8,3 +8,4 @@ set_target_properties(Math PROPERTIES FOLDER "Utils/Math")
 
 # ================ LINKS ================
 target_link_libraries(Math PUBLIC DirectXMath)
+target_link_libraries(Math PUBLIC Random)

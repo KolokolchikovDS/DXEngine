@@ -41,7 +41,9 @@ namespace mathTest
 
     Vec3I v3i{2, 1, 3};
 
-    FVectorTest() {}
+    FVectorTest()
+    {
+    }
   };
 
   TEST_F(FVectorTest, getters)
@@ -630,5 +632,44 @@ namespace mathTest
     EXPECT_FLOAT_EQ(result2.x(), 1.0f);
     EXPECT_FLOAT_EQ(result2.y(), 1.0f);
     EXPECT_FLOAT_EQ(result2.z(), 0.0f);
+  }
+
+  TEST_F(FVectorTest, randomVec)
+  {
+    //given
+    auto resV = math::createRandomVec3(0.0f, 1.0f);
+    //then
+    EXPECT_GE(resV.x(), 0.0f);
+    EXPECT_LE(resV.x(), 1.0f);
+    EXPECT_GE(resV.y(), 0.0f);
+    EXPECT_LE(resV.y(), 1.0f);
+    EXPECT_GE(resV.z(), 0.0f);
+    EXPECT_LE(resV.z(), 1.0f);
+  }
+
+  TEST_F(FVectorTest, randomVecD)
+  {
+    //given
+    auto resV = math::createRandomVec2D(0.0, 1.0, 2.0, 3.0);
+    //then
+    EXPECT_GE(resV.x(), 0.0);
+    EXPECT_LE(resV.x(), 1.0);
+    EXPECT_GE(resV.y(), 2.0);
+    EXPECT_LE(resV.y(), 3.0);
+  }
+
+  TEST_F(FVectorTest, randomVecI)
+  {
+    //given
+    auto resV = math::createRandomVec4I(0, 5, 5, 10, 20, 50, 100, 200);
+    //then
+    EXPECT_GE(resV.x(), 0);
+    EXPECT_LE(resV.x(), 5);
+    EXPECT_GE(resV.y(), 5);
+    EXPECT_LE(resV.y(), 10);
+    EXPECT_GE(resV.z(), 20);
+    EXPECT_LE(resV.z(), 50);
+    EXPECT_GE(resV.w(), 100);
+    EXPECT_LE(resV.w(), 200);
   }
 }

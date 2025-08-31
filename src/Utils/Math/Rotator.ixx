@@ -181,5 +181,5 @@ namespace math
     {
       return std::string("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " + std::to_string(m_roll);
     }
-  }; // class Rotator
-} // namespace math
+  };
+}

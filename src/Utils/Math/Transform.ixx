@@ -4,7 +4,7 @@ module;
 
 export module MMath:MTransform;
 import :MHelper;
-import :MUtils;
+import :MVectorUtils;
 import :MVector;
 import :MQuat;
 import <tuple>;
@@ -112,7 +112,7 @@ namespace math
 
     //================= METHODS =================
     Vec3 forwardVector() const noexcept { return math::rotatedForwardVec(m_rotation); }
-    Vec3 bacwardVector() const noexcept { return math::rotatedBackwardVec(m_rotation); }
+    Vec3 backwardVector() const noexcept { return math::rotatedBackwardVec(m_rotation); }
     Vec3 rightVector() const noexcept { return math::rotatedRightVec(m_rotation); }
     Vec3 leftVector() const noexcept { return math::rotatedLeftVec(m_rotation); }
     Vec3 upVector() const noexcept { return math::rotatedUpVec(m_rotation); }
@@ -127,8 +127,8 @@ namespace math
     {
       return DirectX::XMMatrixLookAtLH(
           m_location.toSIMD(),
-          DirectX::XMVectorAdd(m_location.toSIMD(), math::rotatedForwardVecDX(m_rotation)),
-          math::rotatedUpVecDX(m_rotation));
+          DirectX::XMVectorAdd(m_location.toSIMD(), math::rotatedForwardVecDx(m_rotation)),
+          math::rotatedUpVecDx(m_rotation));
     }
 
     void reset() noexcept
@@ -143,5 +143,5 @@ namespace math
       return std::string("Location: ") + m_location.toString() + std::string{"\nRotation: "} + m_rotation.toString()
              + std::string{"\nScale: "} + m_scale.toString();
     }
-  }; // class Transform
-} // namespace math
+  };
+}

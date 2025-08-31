@@ -712,5 +712,5 @@ namespace math
 
     REQUIRES_SIZE_EQ(3)
     static CVector<T, size> zAxis() noexcept { return CVector<T, 3>{0, 0, 1}; }
-  }; // class Vector
-}; // namespace math
+  };
+}
