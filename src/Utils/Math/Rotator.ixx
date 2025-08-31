@@ -30,12 +30,27 @@ namespace math
     T m_roll;
 
     //================= CTORS =================
-    constexpr CRotator() noexcept : m_pitch{}, m_yaw{}, m_roll{} {};
+    constexpr CRotator() noexcept
+      : m_pitch{},
+        m_yaw{},
+        m_roll{}
+    {
+    };
 
-    constexpr CRotator(T pitch, T yaw, T roll) noexcept : m_pitch{pitch}, m_yaw{yaw}, m_roll{roll} {}
+    constexpr CRotator(T pitch, T yaw, T roll) noexcept
+      : m_pitch{pitch},
+        m_yaw{yaw},
+        m_roll{roll}
+    {
+    }
 
     //================= STANDART MEMBERS =================
-    CRotator<T>(const CRotator<T>& rhs) noexcept : m_pitch{rhs.m_pitch}, m_yaw{rhs.m_yaw}, m_roll{rhs.m_roll} {}
+    CRotator<T>(const CRotator<T>& rhs) noexcept
+      : m_pitch{rhs.m_pitch},
+        m_yaw{rhs.m_yaw},
+        m_roll{rhs.m_roll}
+    {
+    }
 
     CRotator<T>(CRotator<T>&& rhs) noexcept
       : m_pitch{std::exchange(rhs.m_pitch, static_cast<T>(0.0))},

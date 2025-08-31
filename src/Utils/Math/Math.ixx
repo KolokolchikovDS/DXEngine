@@ -1,5 +1,4 @@
 export module MMath;
-
 export import :MRotator;
 export import :MHelper;
 export import :MQuat;

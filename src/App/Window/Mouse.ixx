@@ -27,7 +27,9 @@ export namespace wnd
         MRelease
       };
 
-      CMouseEvent() {}
+      CMouseEvent()
+      {
+      }
 
       CMouseEvent(Type type, const CMouse& parent)
         : m_type{type},

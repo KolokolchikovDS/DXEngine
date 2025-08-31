@@ -33,9 +33,21 @@ namespace math
 
   public:
     //================= CTORS =================
-    constexpr CQuaternion() noexcept : m_x{}, m_y{}, m_z{}, m_w{static_cast<T>(1)} {}
+    constexpr CQuaternion() noexcept
+      : m_x{},
+        m_y{},
+        m_z{},
+        m_w{static_cast<T>(1)}
+    {
+    }
 
-    constexpr CQuaternion(T x, T y, T z, T w) noexcept : m_x{x}, m_y{y}, m_z{z}, m_w{w} {}
+    constexpr CQuaternion(T x, T y, T z, T w) noexcept
+      : m_x{x},
+        m_y{y},
+        m_z{z},
+        m_w{w}
+    {
+    }
 
     CQuaternion(T pitch, T yaw, T roll) noexcept
     {
@@ -46,10 +58,19 @@ namespace math
       m_w    = DirectX::XMVectorGetW(v);
     }
 
-    constexpr CQuaternion(const CRotator<T>& rot) noexcept : CQuaternion{rot.pitch(), rot.yaw(), rot.roll()} {}
+    constexpr CQuaternion(const CRotator<T>& rot) noexcept
+      : CQuaternion{rot.pitch(), rot.yaw(), rot.roll()}
+    {
+    }
 
     //================= STANDART MEMBERS =================
-    constexpr CQuaternion(const CQuaternion& rhs) : m_x{rhs.m_x}, m_y{rhs.m_y}, m_z{rhs.m_z}, m_w{rhs.m_w} {}
+    constexpr CQuaternion(const CQuaternion& rhs)
+      : m_x{rhs.m_x},
+        m_y{rhs.m_y},
+        m_z{rhs.m_z},
+        m_w{rhs.m_w}
+    {
+    }
 
     CQuaternion(CQuaternion&& rhs) noexcept
       : m_x{std::exchange(rhs.m_x, static_cast<T>(0.0))},

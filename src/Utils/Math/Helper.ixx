@@ -42,13 +42,12 @@ export namespace math
   template <typename T>
   T normalizeAngle360(T angle) noexcept
   {
-      angle = std::fmod(angle, 360.0f);
+    angle = std::fmod(angle, 360.0f);
 
-      if (angle < 0.0f)
-      {
-          angle += 360.0f;
-      }
-      return angle;
+    if (angle < 0.0f)
+    {
+      angle += 360.0f;
+    }
+    return angle;
   }
-
 } // namespace Math

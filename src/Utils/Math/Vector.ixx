@@ -71,7 +71,10 @@ namespace math
     std::array<T, size> m_data;
 
     //================= CTORS =================
-    constexpr CVector() noexcept : m_data{} {}
+    constexpr CVector() noexcept
+      : m_data{}
+    {
+    }
 
     REQUIRES_SIZE_EQ(2)
     constexpr CVector(T x, T y) noexcept
@@ -101,7 +104,7 @@ namespace math
     constexpr CVector<T, size>(const CVector<T, size>& rhs) noexcept
     {
       for (size_t i = 0; i < size; ++i)
-        m_data[i] = rhs.m_data[i];
+        m_data[i]   = rhs.m_data[i];
     }
 
     constexpr CVector<T, size>& operator=(const CVector<T, size>& rhs) noexcept
@@ -110,14 +113,14 @@ namespace math
         return *this;
 
       for (size_t i = 0; i < size; ++i)
-        m_data[i] = rhs.m_data[i];
+        m_data[i]   = rhs.m_data[i];
       return *this;
     }
 
     constexpr CVector<T, size>(CVector<T, size>&& rhs) noexcept
     {
       for (size_t i = 0; i < size; ++i)
-        m_data[i] = std::exchange(rhs.m_data[i], {});
+        m_data[i]   = std::exchange(rhs.m_data[i], {});
     }
 
     constexpr CVector<T, size>& operator=(CVector<T, size>&& rhs) noexcept
@@ -126,7 +129,7 @@ namespace math
         return *this;
 
       for (size_t i = 0; i < size; ++i)
-        m_data[i] = std::exchange(rhs.m_data[i], {});
+        m_data[i]   = std::exchange(rhs.m_data[i], {});
 
       return *this;
     }
@@ -154,7 +157,7 @@ namespace math
     constexpr CVector<T, size> operator+(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res;
-      for (size_t i = 0; i < size; ++i)
+      for (size_t i   = 0; i < size; ++i)
         res.m_data[i] = m_data[i] + rhs.m_data[i];
       return res;
     }
@@ -169,7 +172,7 @@ namespace math
     constexpr CVector<T, size> operator-(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res;
-      for (size_t i = 0; i < size; ++i)
+      for (size_t i   = 0; i < size; ++i)
         res.m_data[i] = m_data[i] - rhs.m_data[i];
       return res;
     }
@@ -184,7 +187,7 @@ namespace math
     constexpr CVector<T, size> operator*(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res;
-      for (size_t i = 0; i < size; ++i)
+      for (size_t i   = 0; i < size; ++i)
         res.m_data[i] = m_data[i] * rhs.m_data[i];
       return res;
     }

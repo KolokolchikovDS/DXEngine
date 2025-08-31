@@ -86,8 +86,9 @@ namespace logger
     {
       m_string += " is nullptr ";
     }
+
     constexpr void logs(std::string_view arg) { m_string += arg.data(); }
-    
+
     constexpr void logs(std::string&& arg) { m_string += arg; }
 
     constexpr void logs(std::string& arg) { m_string += arg; }

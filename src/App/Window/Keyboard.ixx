@@ -17,8 +17,17 @@ export namespace wnd
         Invalid
       };
 
-      CKeyboardEvent() : m_type{Type::Invalid}, m_code{0u} {}
-      CKeyboardEvent(Type type, unsigned char code) : m_type(type), m_code(code) {}
+      CKeyboardEvent()
+        : m_type{Type::Invalid},
+          m_code{0u}
+      {
+      }
+
+      CKeyboardEvent(Type type, unsigned char code)
+        : m_type(type),
+          m_code(code)
+      {
+      }
 
       bool isPress() const { return m_type == Type::Press; }
       bool isRelease() const { return m_type == Type::Release; }
@@ -28,7 +37,6 @@ export namespace wnd
     private:
       Type m_type;
       unsigned char m_code;
-
     }; // class KeyboardEvent
 
     bool isKeyPressed(unsigned char keycode);
@@ -68,7 +76,5 @@ export namespace wnd
     std::queue<CKeyboardEvent> m_keyBuffer;
     std::queue<char> m_charBuffer;
     bool m_isAutorepeatEnabled = false;
-
   }; // class Keyboard
-
 } // namespace wnd

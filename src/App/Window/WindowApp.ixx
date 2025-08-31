@@ -47,7 +47,5 @@ namespace wnd
     const std::string m_wndClassName = "DxEngine";
     HWND m_wndHandle;
     HINSTANCE m_hInstance;
-
   }; // class Window
-
 } // namespace wnd

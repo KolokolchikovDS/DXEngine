@@ -79,7 +79,7 @@ namespace timerTest
     auto dt = m_timer.getDeltaTime();
     auto tt = m_timer.getTotalTime();
     EXPECT_NEAR(dt, 0.0f, 0.000001f); // Delta time should be 0 after stopping
-    EXPECT_NEAR(tt, 0.002f, 0.001f);  // Total time should remain unchanged
+    EXPECT_NEAR(tt, 0.002f, 0.001f); // Total time should remain unchanged
   }
 
   TEST_F(FGameTimerTest, restartAfterStop)
@@ -107,6 +107,4 @@ namespace timerTest
     EXPECT_NEAR(dt, 0.002f, 0.001f); // Delta time should reflect the new tick
     EXPECT_NEAR(tt, 0.004f, 0.001f); // Total time should include previous and new ticks
   }
-
-
 }

@@ -30,19 +30,17 @@ namespace eventSystemTest
       m_y += y;
     }
   };
-
-
+  
   struct FEventTest : public testing::Test
   {
   };
-
-
+  
   TEST_F(FEventTest, isAttached)
   {
     // given
     STestPoint<int> tp;
     // when
-    EventHandler eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
     // then
     EXPECT_TRUE(eventHandler.isAttached());
   }
@@ -51,7 +49,7 @@ namespace eventSystemTest
   {
     //given
     STestPoint<int> tp;
-    EventHandler eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
     //when
     getEventStorage().testEventInts.invokeAll(5, 10);
     //then
@@ -63,7 +61,7 @@ namespace eventSystemTest
   {
     //given
     STestPoint<float> tp;
-    EventHandler eventHandler = createEventHandler(&getEventStorage().testEventFloats, &tp, &STestPoint<float>::addF);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventFloats, &tp, &STestPoint<float>::addF);
     //when
     getEventStorage().testEventFloats.invokeAll(5.0f, 10.0f, 1.0f);
     //then
@@ -75,7 +73,7 @@ namespace eventSystemTest
   {
     //given
     STestPoint<double> tp;
-    EventHandler eventHandler = createEventHandler(&getEventStorage().testEventDoubles, &tp, &STestPoint<double>::addD);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventDoubles, &tp, &STestPoint<double>::addD);
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
@@ -87,7 +85,7 @@ namespace eventSystemTest
   {
     //given
     STestPoint<int> tp;
-    EventHandler eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
     //when
     getEventStorage().testEventInts.invokeAll(5.5, 10.5);
     //then
@@ -99,7 +97,7 @@ namespace eventSystemTest
   {
     //given
     STestPoint<double> tp;
-    EventHandler eventHandler = createEventHandler(&getEventStorage().testEventDoubles, &tp, &STestPoint<double>::addD);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventDoubles, &tp, &STestPoint<double>::addD);
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
@@ -117,9 +115,9 @@ namespace eventSystemTest
     STestPoint<double> tp1;
     STestPoint<double> tp2;
     STestPoint<double> tp3;
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
-    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
-    EventHandler eventHandler3 = createEventHandler(&getEventStorage().testEventDoubles, &tp3, &STestPoint<double>::addD);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
+    auto eventHandler3 = createEventHandler(&getEventStorage().testEventDoubles, &tp3, &STestPoint<double>::addD);
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
@@ -137,9 +135,9 @@ namespace eventSystemTest
     STestPoint<double> tp1;
     STestPoint<double> tp2;
     STestPoint<double> tp3;
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
-    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
-    EventHandler eventHandler3 = createEventHandler(&getEventStorage().testEventDoubles, &tp3, &STestPoint<double>::addD);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
+    auto eventHandler3 = createEventHandler(&getEventStorage().testEventDoubles, &tp3, &STestPoint<double>::addD);
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
@@ -168,9 +166,9 @@ namespace eventSystemTest
     STestPoint<double> tp1;
     STestPoint<double> tp2;
     STestPoint<double> tp3;
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
-    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
-    EventHandler eventHandler3 = createEventHandler(&getEventStorage().testEventDoubles, &tp3, &STestPoint<double>::addD);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
+    auto eventHandler3 = createEventHandler(&getEventStorage().testEventDoubles, &tp3, &STestPoint<double>::addD);
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
@@ -200,7 +198,7 @@ namespace eventSystemTest
   {
     //given
     STestPoint<double> tp1;
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
     //when
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
@@ -224,7 +222,7 @@ namespace eventSystemTest
     //given
     STestPoint<double> tp1;
     {
-      EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+      auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
       //when
       getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
       //then
@@ -244,8 +242,8 @@ namespace eventSystemTest
     STestPoint<double> tp1;
     STestPoint<double> tp2;
     //when
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
-    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
     //then
     EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 2);
   }
@@ -256,8 +254,8 @@ namespace eventSystemTest
     STestPoint<double> tp1;
     STestPoint<double> tp2;
     //when
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
-    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
     //then
     EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 2);
     //when
@@ -280,7 +278,7 @@ namespace eventSystemTest
       x += ix;
       y += iy;
     };
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventInts, lambda);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventInts, lambda);
     //when
     getEventStorage().testEventInts.invokeAll(1, 3);
     //then
@@ -302,7 +300,7 @@ namespace eventSystemTest
       }
     };
     SFunctor functor;
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventInts, functor);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventInts, functor);
     //when
     getEventStorage().testEventInts.invokeAll(3, 33);
     //then
@@ -319,11 +317,11 @@ namespace eventSystemTest
     STestPoint<int> tp4;
     STestPoint<int> tp5;
 
-    EventHandler eventHandler1 = createEventHandler(&getEventStorage().testEventInts, &tp1, &STestPoint<int>::add);
-    EventHandler eventHandler2 = createEventHandler(&getEventStorage().testEventInts, &tp2, &STestPoint<int>::add);
-    EventHandler eventHandler3 = createEventHandler(&getEventStorage().testEventInts, &tp3, &STestPoint<int>::add);
-    EventHandler eventHandler4 = createEventHandler(&getEventStorage().testEventInts, &tp4, &STestPoint<int>::add);
-    EventHandler eventHandler5 = createEventHandler(&getEventStorage().testEventInts, &tp5, &STestPoint<int>::add);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventInts, &tp1, &STestPoint<int>::add);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventInts, &tp2, &STestPoint<int>::add);
+    auto eventHandler3 = createEventHandler(&getEventStorage().testEventInts, &tp3, &STestPoint<int>::add);
+    auto eventHandler4 = createEventHandler(&getEventStorage().testEventInts, &tp4, &STestPoint<int>::add);
+    auto eventHandler5 = createEventHandler(&getEventStorage().testEventInts, &tp5, &STestPoint<int>::add);
     //when
     getEventStorage().testEventInts.invokeAll(5, 10);
     getEventStorage().testEventInts.invokeAll(10, 15);
