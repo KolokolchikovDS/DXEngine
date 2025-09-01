@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.30)
 project(DXEngine VERSION 0.0.1 LANGUAGES CXX)
 
 #================ PROJECT SETUP ================
@@ -34,23 +34,21 @@ foreach(cfg IN LISTS _cfgs)
     set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${CFGU} "${_out_root}/${cfg}/lib")
 endforeach()
 
-# =============================================
-# ================ THIRD PARTY ================
-# =============================================
 
+# ================ EXTERNAL ================
 # ================ GTEST ================
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-add_subdirectory(thirdparty/googletest EXCLUDE_FROM_ALL)
-set_target_properties(gtest PROPERTIES FOLDER "ThirdParty/GTEST")
-set_target_properties(gtest_main PROPERTIES FOLDER "ThirdParty/GTEST")
+add_subdirectory(external/googletest EXCLUDE_FROM_ALL)
+set_target_properties(gtest PROPERTIES FOLDER "External/GTEST")
+set_target_properties(gtest_main PROPERTIES FOLDER "External/GTEST")
 
 # ================ DirectXMath ================
-add_subdirectory(thirdparty/DirectXMath EXCLUDE_FROM_ALL)
+add_subdirectory(external/DirectXMath EXCLUDE_FROM_ALL)
 
 # ================ TBB ================
 option(TBB_TEST "Build TBB tests" OFF)
 option(TBB_VERIFY_DEPENDENCY_SIGNATURE "Verify TBB deps signature" OFF)
-add_subdirectory(thirdparty/oneTBB)
+add_subdirectory(external/oneTBB)
 
 set(TBB_TARGETS tbb tbbmalloc tbbmalloc_proxy)
 foreach(tgt IN LISTS TBB_TARGETS)
@@ -68,28 +66,18 @@ foreach(tgt IN LISTS TBB_TARGETS)
                 ARCHIVE_OUTPUT_DIRECTORY_${CFGU} "${_out_root}/${cfg}/lib"
             )
         endforeach()
-        set_target_properties(${tgt} PROPERTIES FOLDER "ThirdParty/TBB")
+        set_target_properties(${tgt} PROPERTIES FOLDER "External/TBB")
     endif()
 endforeach()
 
-# =============================================
-# ================ OWN LIBS ===================
-# =============================================
-add_subdirectory(src/Core/CoreTypes)
 
-add_subdirectory(src/Utils/FileSystem)
-add_subdirectory(src/Utils/FileSystemTest)
-add_subdirectory(src/Utils/Logger)
-add_subdirectory(src/Utils/LoggerTest)
-add_subdirectory(src/Utils/Timer)
-add_subdirectory(src/Utils/TimerTest)
-add_subdirectory(src/Utils/EventSystem)
-add_subdirectory(src/Utils/EventSystemTest)
-add_subdirectory(src/Utils/Random)
-add_subdirectory(src/Utils/RandomTest)
-add_subdirectory(src/Utils/Math)
-add_subdirectory(src/Utils/MathTest)
+# ================ PROJECT LIBRARIES ===================
+add_subdirectory(Source/Engine/Platform/Window)
+add_subdirectory(Source/Engine/Foundation)
 
-add_subdirectory(src/App/Window)
-add_subdirectory(src/App/WindowTest)
-add_subdirectory(src/App/App)
+# ================ TESTS ===================
+enable_testing()
+add_subdirectory(Tests/Unit/Engine/Foundation)
+add_subdirectory(Tests/Unit/Engine/Platform/Window)
+
+
