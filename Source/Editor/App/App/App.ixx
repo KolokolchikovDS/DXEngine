@@ -1,5 +1,5 @@
-export module MApp;
-import MWindowApp;
+export module Editor.App;
+import Engine.Platform.Window.WindowApp;
 import <optional>;
 import <memory>;
 
