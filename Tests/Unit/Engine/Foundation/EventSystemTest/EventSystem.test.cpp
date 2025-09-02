@@ -236,7 +236,7 @@ namespace eventSystemTest
     EXPECT_DOUBLE_EQ(tp1.m_y, 10.0);
   }
 
-  TEST_F(FEventTest, numAttachedFunc)
+  TEST_F(FEventTest, size)
   {
     //given
     STestPoint<double> tp1;
@@ -245,7 +245,7 @@ namespace eventSystemTest
     auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
     auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
     //then
-    EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 2);
+    EXPECT_EQ(getEventStorage().testEventDoubles.size(), 2);
   }
 
   TEST_F(FEventTest, eventClear)
@@ -257,13 +257,13 @@ namespace eventSystemTest
     auto eventHandler1 = createEventHandler(&getEventStorage().testEventDoubles, &tp1, &STestPoint<double>::addD);
     auto eventHandler2 = createEventHandler(&getEventStorage().testEventDoubles, &tp2, &STestPoint<double>::addD);
     //then
-    EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 2);
+    EXPECT_EQ(getEventStorage().testEventDoubles.size(), 2);
     //when
     getEventStorage().testEventDoubles.clear();
     getEventStorage().testEventDoubles.invokeAll(5.0, 10.0);
     //then
     EXPECT_TRUE(getEventStorage().testEventDoubles.isEmpty());
-    EXPECT_EQ(getEventStorage().testEventDoubles.numAttachedFunc(), 0);
+    EXPECT_EQ(getEventStorage().testEventDoubles.size(), 0);
     EXPECT_DOUBLE_EQ(tp1.m_x, 0.0);
     EXPECT_DOUBLE_EQ(tp1.m_y, 0.0);
   }
