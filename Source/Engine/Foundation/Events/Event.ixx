@@ -1,10 +1,12 @@
 export module Engine.Foundation.EventSystem:Event;
+import Engine.Foundation.Logger;
 import <cstdint>;
 import <functional>;
 import <vector>;
 import <type_traits>;
 import <ranges>;
-import Engine.Foundation.Logger;
+import <cassert>;
+
 
 
 namespace eventSystem
@@ -27,7 +29,7 @@ namespace eventSystem
     {
       const auto id = getId();
       m_activeIndices.push_back(id);
-      m_callBacks.emplace_back(func);
+      m_callBacks.push_back(std::move(func));
       return id;
     }
 
@@ -36,12 +38,12 @@ namespace eventSystem
       const auto it = std::ranges::find(m_activeIndices, id);
       if (it == m_activeIndices.end())
       {
-        logWarning("CEvent::detach(): activeIndices not contain this id: ", id);
+        logWarning("CEvent::detach(): active indices do not contain id:  ", id);
         return;
       }
-      if (id > m_callBacks.size() - 1)
+      if (id >= m_callBacks.size())
       {
-        logWarning("CEvent::detach(): id greater then callBacks size: ", id);
+        logWarning("CEvent::detach(): id out of range:  ", id);
         return;
       }
       m_activeIndices.erase(it);
@@ -52,17 +54,21 @@ namespace eventSystem
     {
       if (m_activeIndices.empty())
       {
-        logWarning("CEvent::invokeAll(): Active Indices is Empty");
+        logWarning("CEvent::invokeAll(): no active handlers");
         return;
       }
-      for (const auto& i : m_activeIndices)
+      for ( auto id : m_activeIndices)
       {
-        if (i > m_callBacks.size() - 1)
+        if (id < 0 || static_cast<size_t>(id) >= m_callBacks.size())
         {
           logWarning("CEvent::invokeAll(): Invalid callback index");
           continue;
         }
-        std::invoke(m_callBacks[i], args...);
+        if (!m_callBacks[id]) {
+          logWarning("CEvent::invokeAll(): callback is empty for id: ", id);
+          continue;
+        }
+        std::invoke(m_callBacks[id], args...);
       }
     }
 
@@ -74,12 +80,12 @@ namespace eventSystem
 
     inline bool isEmpty() const noexcept { return m_activeIndices.empty(); }
 
-    inline int numAttachedFunc() const noexcept { return m_activeIndices.size(); }
+    inline size_t size() const noexcept { return m_activeIndices.size(); }
 
   private:
     inline std::int32_t getId() noexcept { return m_id++; }
 
-    std::int32_t m_id = 0;
+    std::int64_t m_id = 0;
     std::vector<std::int32_t> m_activeIndices{};
     std::vector<std::function<void(TCallBackArgs...)>> m_callBacks{};
   };
