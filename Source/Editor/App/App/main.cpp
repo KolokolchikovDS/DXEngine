@@ -1,3 +1,4 @@
+#include <tbb/tbbmalloc_proxy.h>
 import Editor.App;
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;

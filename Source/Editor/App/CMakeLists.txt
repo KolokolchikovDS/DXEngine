@@ -25,4 +25,7 @@ source_group(TREE "${APP_BASE_DIR}" FILES ${APP_FILES})
 target_link_libraries(Editor.App PRIVATE 
     Engine.Foundation
     Engine.Platform.Window 
+    TBB::tbb
+    TBB::tbbmalloc
+    TBB::tbbmalloc_proxy
 )
