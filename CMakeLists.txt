@@ -79,3 +79,25 @@ add_subdirectory(Source/Engine/Foundation)
 enable_testing()
 add_subdirectory(Tests/Unit/Engine/Foundation)
 add_subdirectory(Tests/Unit/Engine/Platform/Window)
+
+
+
+
+# ====== STATIC ANALYZE (PVS-Studio) ======
+set(PVS_STUDIO_PATH "C:/Program Files (x86)/PVS-Studio" CACHE PATH "")
+set(PVS_STUDIO_CLI "${PVS_STUDIO_PATH}/PVS-Studio_Cmd.exe" CACHE FILEPATH "")
+set(PLOG_CONVERTER "${PVS_STUDIO_PATH}/PlogConverter.exe" CACHE FILEPATH "")
+
+include(${CMAKE_SOURCE_DIR}/CMake/PVS-Studio.cmake)
+
+set(PVS_TARGETS
+    Engine.Foundation
+    Engine.Platform.Window
+)
+
+pvs_studio_add_target(
+  TARGET DXEngine.analyze
+  ANALYZE ${PVS_TARGETS}
+  FORMAT tasklist
+  LOG "${CMAKE_BINARY_DIR}/pvs-$<IF:$<CONFIG:>,$<CONFIG>,${CMAKE_BUILD_TYPE}>.tasks"
+)
