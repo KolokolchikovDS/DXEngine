@@ -14,13 +14,19 @@ namespace eventSystem
     CEventHandler& operator=(const CEventHandler&) = delete;
 
     CEventHandler(CEventHandler&& rhs) noexcept
-      : m_oOwnCallBackId(std::move(rhs.m_oOwnCallBackId))
+      : m_oOwnCallBackId{std::exchange(rhs.m_oOwnCallBackId, {})}
+      , m_oRelatedEventPtr{std::exchange(rhs.m_oRelatedEventPtr, {})}
     {
     }
 
     CEventHandler& operator=(CEventHandler&& rhs) noexcept
     {
-      m_oOwnCallBackId = std::move(rhs.m_oOwnCallBackId);
+      if (this != &rhs) {
+        if (isAttached()) detach();
+
+        m_oOwnCallBackId    = std::exchange(rhs.m_oOwnCallBackId, {});
+        m_oRelatedEventPtr  = std::exchange(rhs.m_oRelatedEventPtr, {});
+      }
       return *this;
     }
 
@@ -48,7 +54,7 @@ namespace eventSystem
     inline bool isAttached() const { return m_oOwnCallBackId.has_value() && m_oRelatedEventPtr.has_value(); }
 
   private:
-    std::optional<std::int32_t> m_oOwnCallBackId;
+    std::optional<std::int64_t> m_oOwnCallBackId;
     std::optional<EventTypePtr> m_oRelatedEventPtr;
   };
 }
