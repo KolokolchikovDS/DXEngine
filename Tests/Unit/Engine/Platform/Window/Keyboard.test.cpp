@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-import MKeyboard;
+import Engine.Platform.Window.WindowApp;
 
 namespace windowAppTest
 {

@@ -1,7 +1,7 @@
-export module MLogger;
-import :MStringFormatter;
-import :MLogWriter;
-import :MLogManager;
+export module Engine.Foundation.Logger;
+import :StringFormatter;
+import :LogWriter;
+import :LogManager;
 
 
 inline constexpr bool g_isLoggingEnabled = true;

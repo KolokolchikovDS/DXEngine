@@ -2,9 +2,9 @@ module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
-export module MMath:MQuat;
-import :MHelper;
-import :MRotator;
+export module Engine.Foundation.Math:Quat;
+import :Helper;
+import :Rotator;
 import <tuple>;
 import <string>;
 

@@ -1,5 +1,5 @@
-export module MRandom;
-import :MRandomEngine;
+export module Engine.Foundation.Random;
+import :RandomEngine;
 
 export void setSeed(unsigned int seed)
 {

@@ -1,6 +1,6 @@
-export module MLogger:MLogManager;
-import :MStringFormatter;
-import :MLogWriter;
+export module Engine.Foundation.Logger:LogManager;
+import :StringFormatter;
+import :LogWriter;
 import <string>;
 
 

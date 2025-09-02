@@ -79,5 +79,3 @@ add_subdirectory(Source/Engine/Foundation)
 enable_testing()
 add_subdirectory(Tests/Unit/Engine/Foundation)
 add_subdirectory(Tests/Unit/Engine/Platform/Window)
-
-

@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-import MMouse;
+import Engine.Platform.Window.WindowApp;
 
 namespace windowAppTest
 {

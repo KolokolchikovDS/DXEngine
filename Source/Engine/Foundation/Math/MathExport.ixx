@@ -1,8 +1,8 @@
-export module MMath;
-export import :MRotator;
-export import :MHelper;
-export import :MQuat;
-export import :MQuatUtils;
-export import :MVector;
-export import :MVectorUtils;
-export import :MTransform;
+export module Engine.Foundation.Math;
+export import :Rotator;
+export import :Helper;
+export import :Quat;
+export import :QuatUtils;
+export import :Vector;
+export import :VectorUtils;
+export import :Transform;

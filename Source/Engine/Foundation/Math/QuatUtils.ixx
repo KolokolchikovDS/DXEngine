@@ -1,9 +1,9 @@
 module;
 #include <DirectXMath.h>
 
-export module MMath:MQuatUtils;
-import :MQuat;
-import :MVectorUtils;
+export module Engine.Foundation.Math:QuatUtils;
+import :Quat;
+import :VectorUtils;
 
 export namespace math
 {

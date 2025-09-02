@@ -4,9 +4,9 @@ module;
 #include <optional>
 #include <string>
 
-export module MWindowApp;
-export import MKeyboard;
-export import MMouse;
+export module Engine.Platform.Window.WindowApp;
+export import Engine.Platform.Window.Keyboard;
+export import Engine.Platform.Window.Mouse;
 
 
 namespace wnd

@@ -1,4 +1,4 @@
-module MKeyboard;
+module Engine.Platform.Window.Keyboard;
 
 bool wnd::CKeyboard::isKeyPressed(unsigned char keycode)
 {

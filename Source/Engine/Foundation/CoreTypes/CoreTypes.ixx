@@ -1,4 +1,4 @@
-export module MCoreTypes;
+export module Engine.Foundation.CoreTypes;
 
 namespace core
 {

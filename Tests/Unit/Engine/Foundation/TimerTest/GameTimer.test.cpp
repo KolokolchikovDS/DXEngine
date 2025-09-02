@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 import <thread>;
-import MTimer;
+import Engine.Foundation.Timer;
 
 
 namespace timerTest

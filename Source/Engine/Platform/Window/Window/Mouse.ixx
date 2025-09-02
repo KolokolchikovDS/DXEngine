@@ -1,5 +1,5 @@
-export module MMouse;
-import MMath;
+export module Engine.Platform.Window.Mouse;
+import Engine.Foundation.Math;
 import <queue>;
 
 

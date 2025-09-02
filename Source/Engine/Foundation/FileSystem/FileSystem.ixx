@@ -1,4 +1,4 @@
-export module MFileSystem;
+export module Engine.Foundation.FileSystem;
 
 namespace fileSystem
 {

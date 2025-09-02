@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-import MRandom;
+import Engine.Foundation.Random;
 
 
 namespace randTest

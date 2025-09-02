@@ -1,6 +1,6 @@
 module;
 #include "Windows.h"
-module MTimer;
+module Engine.Foundation.Timer;
 
 
 timer::CGameTimer::CGameTimer()

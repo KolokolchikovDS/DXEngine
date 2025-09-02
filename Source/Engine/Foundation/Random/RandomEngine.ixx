@@ -1,4 +1,4 @@
-export module MRandom:MRandomEngine;
+export module Engine.Foundation.Random:RandomEngine;
 import <random>;
 
 

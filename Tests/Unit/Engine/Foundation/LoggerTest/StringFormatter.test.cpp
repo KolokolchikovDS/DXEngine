@@ -1,7 +1,7 @@
 ﻿#include <gtest\gtest.h>
 
-import MLogger;
-import MMath;
+import Engine.Foundation.Logger;
+import Engine.Foundation.Math;
 import <source_location>;
 
 

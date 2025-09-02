@@ -1,4 +1,4 @@
-export module MKeyboard;
+export module Engine.Platform.Window.Keyboard;
 import <queue>;
 import <bitset>;
 

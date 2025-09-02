@@ -7,8 +7,8 @@ module;
 #include <string>
 #include <tchar.h>
 
-module MWindowApp;
-import MLogger;
+module Engine.Platform.Window.WindowApp;
+import Engine.Foundation.Logger;
 
 wnd::CWindow::CWindow(int width, int height)
   : m_windowWidth(width),

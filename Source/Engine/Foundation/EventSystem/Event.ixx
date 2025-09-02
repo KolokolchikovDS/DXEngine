@@ -1,10 +1,10 @@
-export module MEventSystem:MEvent;
+export module Engine.Foundation.EventSystem:Event;
 import <cstdint>;
 import <functional>;
 import <vector>;
 import <type_traits>;
 import <ranges>;
-import MLogger;
+import Engine.Foundation.Logger;
 
 
 namespace eventSystem

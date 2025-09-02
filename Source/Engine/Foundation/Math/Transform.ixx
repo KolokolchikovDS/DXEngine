@@ -2,11 +2,11 @@ module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
-export module MMath:MTransform;
-import :MHelper;
-import :MVectorUtils;
-import :MVector;
-import :MQuat;
+export module Engine.Foundation.Math:Transform;
+import :Helper;
+import :VectorUtils;
+import :Vector;
+import :Quat;
 import <tuple>;
 import <string>;
 

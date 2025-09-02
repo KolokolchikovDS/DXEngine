@@ -1,6 +1,6 @@
 #include "gtest/gtest.h"
-import MEventSystem;
-import MLogger;
+import Engine.Foundation.EventSystem;
+import Engine.Foundation.Logger;
 import <concepts>;
 
 namespace eventSystemTest

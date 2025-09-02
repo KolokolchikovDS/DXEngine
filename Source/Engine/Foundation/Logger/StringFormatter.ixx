@@ -3,7 +3,7 @@ module;
 #include <cstddef>
 #include <cstdio>
 
-export module MLogger:MStringFormatter;
+export module Engine.Foundation.Logger:StringFormatter;
 import <array>;
 import <memory_resource>;
 import <memory>;

@@ -3,7 +3,7 @@ module;
 #include <DirectXMath.h>
 #include <cmath>
 
-export module MMath:MHelper;
+export module Engine.Foundation.Math:Helper;
 
 
 export namespace math

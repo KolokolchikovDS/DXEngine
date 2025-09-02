@@ -1,7 +1,7 @@
-export module MEventSystem;
-import :MEvent;
-import :MEventHandler;
-import :MEventStorage;
+export module Engine.Foundation.EventSystem;
+import :Event;
+import :EventHandler;
+import :EventStorage;
 import <concepts>;
 
 

@@ -1,9 +1,9 @@
 module;
 #include <DirectXMath.h>
 
-export module MMath:MVectorUtils;
-import :MVector;
-import MRandom;
+export module Engine.Foundation.Math:VectorUtils;
+import :Vector;
+import Engine.Foundation.Random;
 
 
 export namespace math

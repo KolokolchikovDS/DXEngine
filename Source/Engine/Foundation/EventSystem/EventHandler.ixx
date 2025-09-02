@@ -1,5 +1,5 @@
-export module MEventSystem:MEventHandler;
-import :MEvent;
+export module Engine.Foundation.EventSystem:EventHandler;
+import :Event;
 import <optional>;
 
 namespace eventSystem
