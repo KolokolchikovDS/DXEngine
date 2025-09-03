@@ -15,6 +15,7 @@ namespace timer
     void start() noexcept;
     void stop() noexcept;
     void tick() noexcept;
+    bool isStopped() const noexcept { return m_isStopped; }
 
   private:
     double m_secondsPerCount{};

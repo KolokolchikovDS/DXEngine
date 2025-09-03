@@ -2,12 +2,21 @@ module;
 #include "Windows.h"
 module Engine.Foundation.Timer;
 
+static inline int64 qpcNow() noexcept
+{
+  LARGE_INTEGER li{};
+  ::QueryPerformanceCounter(&li);
+  return static_cast<int64>(li.QuadPart);
+}
 
 timer::CGameTimer::CGameTimer()
 {
-  int64 countsPerSec;
-  QueryPerformanceFrequency((LARGE_INTEGER*)&countsPerSec);
-  m_secondsPerCount = 1.0 / static_cast<double>(countsPerSec);
+  LARGE_INTEGER freq{};
+  if (!::QueryPerformanceFrequency(&freq) || freq.QuadPart <= 0)
+    m_secondsPerCount = 0.0;
+  else
+    m_secondsPerCount = 1.0 / static_cast<double>(freq.QuadPart);
+  reset();
 }
 
 float timer::CGameTimer::getTotalTime() const noexcept
@@ -20,39 +29,36 @@ float timer::CGameTimer::getTotalTime() const noexcept
 
 void timer::CGameTimer::reset() noexcept
 {
-  int64 currTime;
-  QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
-  m_currTime  = currTime;
-  m_baseTime  = currTime;
-  m_prevTime  = currTime;
-  m_stopTime  = 0;
-  m_isStopped = false;
-  m_deltaTime = 0.0;
+  const int64 now = qpcNow();
+  m_currTime      = now;
+  m_baseTime      = now;
+  m_prevTime      = now;
+  m_stopTime      = 0;
+  m_pausedTime    = 0;
+  m_isStopped     = false;
+  m_deltaTime     = 0.0;
 }
 
 void timer::CGameTimer::start() noexcept
 {
-  int64 startTime;
-  QueryPerformanceCounter((LARGE_INTEGER*)&startTime);
-  if (m_isStopped)
-  {
-    m_pausedTime += (startTime - m_stopTime);
-    m_prevTime  = startTime;
-    m_stopTime  = 0;
-    m_isStopped = false;
-  }
+  if (!m_isStopped)
+    return;
+
+  const int64 startTime = qpcNow();
+  m_pausedTime += (startTime - m_stopTime);
+  m_prevTime  = startTime;
+  m_stopTime  = 0;
+  m_isStopped = false;
 }
 
 void timer::CGameTimer::stop() noexcept
 {
-  if (!m_isStopped)
-  {
-    int64 currTime;
-    QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
-    m_stopTime  = currTime;
-    m_isStopped = true;
-    m_deltaTime = 0.0;
-  }
+  if (m_isStopped)
+    return;
+
+  m_stopTime  = qpcNow();
+  m_isStopped = true;
+  m_deltaTime = 0.0;
 }
 
 void timer::CGameTimer::tick() noexcept
@@ -62,12 +68,15 @@ void timer::CGameTimer::tick() noexcept
     m_deltaTime = 0.0;
     return;
   }
-  int64 currTime;
-  QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
-  m_currTime  = currTime;
-  m_deltaTime = (m_currTime - m_prevTime) * m_secondsPerCount;
-  m_prevTime  = m_currTime;
+  const int64 now = qpcNow();
+  m_currTime      = now;
+  m_deltaTime     = static_cast<double>(m_currTime - m_prevTime) * m_secondsPerCount;
+  m_prevTime      = m_currTime;
 
   if (m_deltaTime < 0.0)
     m_deltaTime = 0.0;
+
+  constexpr double maxDelta = 0.25;
+  if (m_deltaTime > maxDelta)
+    m_deltaTime = maxDelta;
 }
