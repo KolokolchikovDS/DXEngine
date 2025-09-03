@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 import Engine.Platform.Window.WindowApp;
+import Engine.Foundation.CoreTypes;
 
 namespace windowAppTest
 {
@@ -139,7 +140,7 @@ namespace windowAppTest
   TEST_F(FMouseTest, bufferOverflow)
   {
     // when
-    for (int i = 0; i < mouse.maxBufferSize() + 5; ++i)
+    for (int32 i = 0; i < mouse.maxBufferSize() + 5; ++i)
     {
       mouse.onMouseMove(i, i);
     }

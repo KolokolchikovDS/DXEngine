@@ -2,6 +2,7 @@ module;
 #include <DirectXMath.h>
 
 export module Engine.Foundation.Math:Rotator;
+import Engine.Foundation.CoreTypes;
 import :Helper;
 import <string>;
 import <tuple>;
@@ -177,9 +178,9 @@ namespace math
       return CRotator<T>(normalizeAngle360(m_pitch), normalizeAngle360(m_yaw), normalizeAngle360(m_roll));
     }
 
-    std::string toString() const
+    String toString() const
     {
-      return std::string("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " + std::to_string(m_roll);
+      return String("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " + std::to_string(m_roll);
     }
   };
 }

@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 import Engine.Platform.Window.WindowApp;
+import Engine.Foundation.CoreTypes;
 
 namespace windowAppTest
 {
@@ -190,7 +191,7 @@ namespace windowAppTest
   {
     // when
     kbd.enableAutoRepeat();
-    for (int i = 0; i < kbd.maxBufferSize() + 5; ++i)
+    for (int32 i = 0; i < kbd.maxBufferSize() + 5; ++i)
     {
       kbd.onKeyPressed('w');
       kbd.onChar('w');

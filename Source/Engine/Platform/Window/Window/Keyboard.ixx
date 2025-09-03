@@ -1,4 +1,5 @@
 export module Engine.Platform.Window.Keyboard;
+import Engine.Foundation.CoreTypes;
 import <queue>;
 import <bitset>;
 
@@ -43,14 +44,14 @@ export namespace wnd
     CKeyboardEvent readKey();
     bool isKeyEmpty() const;
     void flushKey();
-    int curKeyBufferSize() const;
-    int maxBufferSize() const;
+    int32 curKeyBufferSize() const;
+    int32 maxBufferSize() const;
 
     char readChar();
     bool isCharEmpty() const;
     void flushChar();
     void flushAll();
-    int curCharBufferSize() const;
+    int32 curCharBufferSize() const;
 
     void enableAutoRepeat();
     void disableAutoRepeat();
@@ -63,18 +64,18 @@ export namespace wnd
     void clearState();
 
     template <typename T>
-    static void trimBuffer(std::queue<T>& buffer)
+    static void trimBuffer(Queue<T>& buffer)
     {
       while (buffer.size() > m_bufferSize)
         buffer.pop();
     }
 
   private:
-    static constexpr int m_numKeys    = 256;
-    static constexpr int m_bufferSize = 16;
-    std::bitset<m_numKeys> m_keyStates;
-    std::queue<CKeyboardEvent> m_keyBuffer;
-    std::queue<char> m_charBuffer;
+    static constexpr int32 m_numKeys    = 256;
+    static constexpr int32 m_bufferSize = 16;
+    Bitset<m_numKeys> m_keyStates;
+    Queue<CKeyboardEvent> m_keyBuffer;
+    Queue<char> m_charBuffer;
     bool m_isAutorepeatEnabled = false;
   }; // class Keyboard
 } // namespace wnd

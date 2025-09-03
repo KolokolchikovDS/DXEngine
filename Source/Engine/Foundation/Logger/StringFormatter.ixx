@@ -4,6 +4,7 @@ module;
 #include <cstdio>
 
 export module Engine.Foundation.Logger:StringFormatter;
+import Engine.Foundation.CoreTypes;
 import <array>;
 import <memory_resource>;
 import <memory>;
@@ -57,7 +58,7 @@ namespace logger
       char thread_local buffer[BufferSize];
 
       if constexpr (std::is_integral_v<T>)
-        snprintf(buffer, BufferSize, "%d", static_cast<int>(arg));
+        snprintf(buffer, BufferSize, "%d", static_cast<int32>(arg));
       else if constexpr (std::is_floating_point_v<T>)
         snprintf(buffer, BufferSize, "%.6f", static_cast<double>(arg));
 
@@ -89,9 +90,9 @@ namespace logger
 
     constexpr void logs(std::string_view arg) { m_string += arg.data(); }
 
-    constexpr void logs(std::string&& arg) { m_string += arg; }
+    constexpr void logs(String&& arg) { m_string += arg; }
 
-    constexpr void logs(std::string& arg) { m_string += arg; }
+    constexpr void logs(String& arg) { m_string += arg; }
 
     constexpr void logs() { m_string += " "; }
 
@@ -113,8 +114,8 @@ namespace logger
         return;
       }
 
-      int size = WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);
-      if (size == 0 || size > static_cast<int>(BufferSize))
+      int32 size = WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);
+      if (size == 0 || size > static_cast<int32>(BufferSize))
         m_string += " Conversion error or too long ";
 
       WideCharToMultiByte(CP_UTF8, 0, arg, -1, buffer, size, nullptr, nullptr);
@@ -122,7 +123,7 @@ namespace logger
       m_string += buffer;
     }
 
-    inline void logs(std::wstring& arg) { logs(arg.c_str()); }
+    inline void logs(WString& arg) { logs(arg.c_str()); }
 
     template <>
     constexpr void logs<wchar_t>(wchar_t arg)
@@ -136,8 +137,8 @@ namespace logger
       m_string += " IS VOID PTR ";
     }
 
-    template <typename Key, typename Value>
-    constexpr void logs(const std::pair<Key, Value>& arg)
+    template <typename TKey, typename TValue>
+    constexpr void logs(const std::pair<TKey, TValue>& arg)
     {
       logs("Key: ");
       logs(arg.first);
@@ -146,7 +147,7 @@ namespace logger
     }
 
   private:
-    thread_local static inline std::array<std::byte, 10240> m_rawBuffer{};
+    thread_local static inline Array<std::byte, 10240> m_rawBuffer{};
     thread_local static inline std::pmr::monotonic_buffer_resource m_bufferResource{
         m_rawBuffer.data(),
         m_rawBuffer.size(),

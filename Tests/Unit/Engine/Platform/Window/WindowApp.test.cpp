@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 
 import Engine.Platform.Window.WindowApp;
+import Engine.Foundation.CoreTypes;
 import <memory>;
 import <string>;
 
@@ -15,8 +16,8 @@ namespace windowAppTest
   {
     auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
     //when
-    std::string str1("DxEngine");
-    std::string str2(pWindow->getTitle());
+    String str1("DxEngine");
+    String str2(pWindow->getTitle());
 
     // then
     EXPECT_EQ(str1, str2);

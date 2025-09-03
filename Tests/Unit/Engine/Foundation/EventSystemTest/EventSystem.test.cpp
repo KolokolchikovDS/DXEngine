@@ -1,6 +1,7 @@
 #include "gtest/gtest.h"
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.Logger;
+import Engine.Foundation.CoreTypes;
 import <concepts>;
 
 namespace eventSystemTest
@@ -12,7 +13,7 @@ namespace eventSystemTest
     T m_x{};
     T m_y{};
 
-    void add(int x, int y)
+    void add(int32 x, int32 y)
     {
       m_x += x;
       m_y += y;
@@ -38,9 +39,9 @@ namespace eventSystemTest
   TEST_F(FEventTest, isAttached)
   {
     // given
-    STestPoint<int> tp;
+    STestPoint<int32> tp;
     // when
-    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
+    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int32>::add);
     // then
     EXPECT_TRUE(eventHandler.isAttached());
   }
@@ -48,8 +49,8 @@ namespace eventSystemTest
   TEST_F(FEventTest, invokeInts)
   {
     //given
-    STestPoint<int> tp;
-    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
+    STestPoint<int32> tp;
+    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int32>::add);
     //when
     getEventStorage().testEventInts.invokeAll(5, 10);
     //then
@@ -84,8 +85,8 @@ namespace eventSystemTest
   TEST_F(FEventTest, invokeWithCut)
   {
     //given
-    STestPoint<int> tp;
-    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int>::add);
+    STestPoint<int32> tp;
+    auto eventHandler = createEventHandler(&getEventStorage().testEventInts, &tp, &STestPoint<int32>::add);
     //when
     getEventStorage().testEventInts.invokeAll(5.5, 10.5);
     //then
@@ -271,9 +272,9 @@ namespace eventSystemTest
   TEST_F(FEventTest, invokeLambda)
   {
     //given
-    int x       = 0;
-    int y       = 0;
-    auto lambda = [&x, &y](int ix, int iy)
+    int32 x       = 0;
+    int32 y       = 0;
+    auto lambda = [&x, &y](int32 ix, int32 iy)
     {
       x += ix;
       y += iy;
@@ -289,11 +290,11 @@ namespace eventSystemTest
   TEST_F(FEventTest, invokeFunctor)
   {
     //given
-    static int staticVar1 = 0;
-    static int staticVar2 = 0;
+    static int32 staticVar1 = 0;
+    static int32 staticVar2 = 0;
     struct SFunctor
     {
-      void operator()(int a, int b) const
+      void operator()(int32 a, int32 b) const
       {
         staticVar1 += a;
         staticVar2 += b;
@@ -311,17 +312,17 @@ namespace eventSystemTest
   TEST_F(FEventTest, multiplyCases)
   {
     //given
-    STestPoint<int> tp1;
-    STestPoint<int> tp2;
-    STestPoint<int> tp3;
-    STestPoint<int> tp4;
-    STestPoint<int> tp5;
+    STestPoint<int32> tp1;
+    STestPoint<int32> tp2;
+    STestPoint<int32> tp3;
+    STestPoint<int32> tp4;
+    STestPoint<int32> tp5;
 
-    auto eventHandler1 = createEventHandler(&getEventStorage().testEventInts, &tp1, &STestPoint<int>::add);
-    auto eventHandler2 = createEventHandler(&getEventStorage().testEventInts, &tp2, &STestPoint<int>::add);
-    auto eventHandler3 = createEventHandler(&getEventStorage().testEventInts, &tp3, &STestPoint<int>::add);
-    auto eventHandler4 = createEventHandler(&getEventStorage().testEventInts, &tp4, &STestPoint<int>::add);
-    auto eventHandler5 = createEventHandler(&getEventStorage().testEventInts, &tp5, &STestPoint<int>::add);
+    auto eventHandler1 = createEventHandler(&getEventStorage().testEventInts, &tp1, &STestPoint<int32>::add);
+    auto eventHandler2 = createEventHandler(&getEventStorage().testEventInts, &tp2, &STestPoint<int32>::add);
+    auto eventHandler3 = createEventHandler(&getEventStorage().testEventInts, &tp3, &STestPoint<int32>::add);
+    auto eventHandler4 = createEventHandler(&getEventStorage().testEventInts, &tp4, &STestPoint<int32>::add);
+    auto eventHandler5 = createEventHandler(&getEventStorage().testEventInts, &tp5, &STestPoint<int32>::add);
     //when
     getEventStorage().testEventInts.invokeAll(5, 10);
     getEventStorage().testEventInts.invokeAll(10, 15);

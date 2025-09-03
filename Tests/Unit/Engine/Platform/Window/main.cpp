@@ -1,7 +1,8 @@
 #include <gtest/gtest.h>
+import Engine.Foundation.CoreTypes;
 
 
-int main(int argc, char** argv)
+int32 main(int32 argc, char** argv)
 {
   testing::InitGoogleTest(&argc, argv);
 

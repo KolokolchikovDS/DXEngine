@@ -5,7 +5,7 @@ module Engine.Foundation.Timer;
 
 timer::CGameTimer::CGameTimer()
 {
-  std::int64_t countsPerSec;
+  int64 countsPerSec;
   QueryPerformanceFrequency((LARGE_INTEGER*)&countsPerSec);
   m_secondsPerCount = 1.0 / static_cast<double>(countsPerSec);
 }
@@ -20,7 +20,7 @@ float timer::CGameTimer::getTotalTime() const noexcept
 
 void timer::CGameTimer::reset() noexcept
 {
-  std::int64_t currTime;
+  int64 currTime;
   QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
   m_currTime  = currTime;
   m_baseTime  = currTime;
@@ -32,7 +32,7 @@ void timer::CGameTimer::reset() noexcept
 
 void timer::CGameTimer::start() noexcept
 {
-  std::int64_t startTime;
+  int64 startTime;
   QueryPerformanceCounter((LARGE_INTEGER*)&startTime);
   if (m_isStopped)
   {
@@ -47,7 +47,7 @@ void timer::CGameTimer::stop() noexcept
 {
   if (!m_isStopped)
   {
-    std::int64_t currTime;
+    int64 currTime;
     QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
     m_stopTime  = currTime;
     m_isStopped = true;
@@ -62,7 +62,7 @@ void timer::CGameTimer::tick() noexcept
     m_deltaTime = 0.0;
     return;
   }
-  std::int64_t currTime;
+  int64 currTime;
   QueryPerformanceCounter((LARGE_INTEGER*)&currTime);
   m_currTime  = currTime;
   m_deltaTime = (m_currTime - m_prevTime) * m_secondsPerCount;

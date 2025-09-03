@@ -3,6 +3,7 @@ module;
 #include <DirectXMath.h>
 
 export module Engine.Foundation.Math:Transform;
+import Engine.Foundation.CoreTypes;
 import :Helper;
 import :VectorUtils;
 import :Vector;
@@ -138,10 +139,10 @@ namespace math
       m_rotation = Quat{};
     }
 
-    std::string toString() const
+    String toString() const
     {
-      return std::string("Location: ") + m_location.toString() + std::string{"\nRotation: "} + m_rotation.toString()
-             + std::string{"\nScale: "} + m_scale.toString();
+      return String("Location: ") + m_location.toString() + String{"\nRotation: "} + m_rotation.toString()
+             + String{"\nScale: "} + m_scale.toString();
     }
   };
 }

@@ -2,11 +2,11 @@ module;
 #include <Windows.h>
 #include <comdef.h>
 #include <optional>
-#include <string>
 
 export module Engine.Platform.Window.WindowApp;
 export import Engine.Platform.Window.Keyboard;
 export import Engine.Platform.Window.Mouse;
+import Engine.Foundation.CoreTypes;
 
 
 namespace wnd
@@ -14,18 +14,18 @@ namespace wnd
   export class CWindow
   {
   public:
-    CWindow(int width, int height);
+    CWindow(int32 width, int32 height);
     ~CWindow();
     CWindow(const CWindow&)            = delete;
     CWindow& operator=(const CWindow&) = delete;
 
-    std::string getTitle();
-    void setTitle(std::string str);
-    static std::optional<int> processMessages();
+    String getTitle();
+    void setTitle(String str);
+    static std::optional<int32> processMessages();
     HWND getHwnd() const;
 
-    int windowWidth() const;
-    int windowHeight() const;
+    int32 windowWidth() const;
+    int32 windowHeight() const;
 
     HINSTANCE getWindowInstance();
     const CHAR* getWindowName();
@@ -41,11 +41,11 @@ namespace wnd
 
     CKeyboard m_keyboard{};
     CMouse m_mouse{};
-    int m_windowWidth                = 0;
-    int m_windowHeight               = 0;
-    std::string m_titleName          = "DxEngine";
-    const std::string m_wndClassName = "DxEngine";
+    int32 m_windowWidth                = 0;
+    int32 m_windowHeight               = 0;
+    String m_titleName          = "DxEngine";
+    const String m_wndClassName = "DxEngine";
     HWND m_wndHandle;
     HINSTANCE m_hInstance;
-  }; // class Window
-} // namespace wnd
+  }; 
+} 

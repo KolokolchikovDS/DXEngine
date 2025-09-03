@@ -1,4 +1,5 @@
 export module Engine.Foundation.Timer;
+import Engine.Foundation.CoreTypes;
 import <cstdint>;
 
 
@@ -18,11 +19,11 @@ namespace timer
   private:
     double m_secondsPerCount{};
     double m_deltaTime{};
-    std::int64_t m_baseTime{};
-    std::int64_t m_pausedTime{};
-    std::int64_t m_stopTime{};
-    std::int64_t m_prevTime{};
-    std::int64_t m_currTime{};
+    int64 m_baseTime{};
+    int64 m_pausedTime{};
+    int64 m_stopTime{};
+    int64 m_prevTime{};
+    int64 m_currTime{};
     bool m_isStopped = false;
   };
 }

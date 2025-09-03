@@ -2,6 +2,7 @@ module;
 #include <Windows.h>
 
 module Engine.Platform.Window.Mouse;
+import Engine.Foundation.CoreTypes;
 
 Vec2 wnd::CMouse::getPosVec() const
 {
@@ -38,7 +39,6 @@ bool wnd::CMouse::isWheelPressed() const
   return m_isWheelPressed;
 }
 
-
 wnd::CMouse::CMouseEvent wnd::CMouse::read()
 {
   if (m_buffer.size() > 0)
@@ -58,20 +58,20 @@ bool wnd::CMouse::isEmpty() const
 
 void wnd::CMouse::flush()
 {
-  m_buffer = std::queue<CMouseEvent>{};
+  m_buffer = Queue<CMouseEvent>{};
 }
 
-int wnd::CMouse::curBufferSize() const
+int32 wnd::CMouse::curBufferSize() const
 {
   return m_buffer.size();
 }
 
-int wnd::CMouse::maxBufferSize() const
+int32 wnd::CMouse::maxBufferSize() const
 {
   return m_bufferSize;
 }
 
-void wnd::CMouse::onMouseMove(int x_in, int y_in)
+void wnd::CMouse::onMouseMove(int32 x_in, int32 y_in)
 {
   m_pos.x() = static_cast<float>(x_in);
   m_pos.y() = static_cast<float>(y_in);
@@ -147,7 +147,7 @@ void wnd::CMouse::onMouseEnter()
   trimBuffer();
 }
 
-void wnd::CMouse::onWheelDelta(int delta)
+void wnd::CMouse::onWheelDelta(int32 delta)
 {
   m_wheelDeltaCarry += delta;
   while (m_wheelDeltaCarry >= WHEEL_DELTA)

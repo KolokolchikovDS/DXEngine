@@ -1,4 +1,5 @@
 export module Engine.Foundation.Random:RandomEngine;
+import Engine.Foundation.CoreTypes;
 import <random>;
 
 
@@ -7,7 +8,7 @@ namespace rnd
   export class CRandomEngine
   {
   public:
-    static void setSeed(unsigned int seed)
+    static void setSeed(uint32 seed)
     {
       m_generator.seed(seed);
     }
@@ -17,9 +18,9 @@ namespace rnd
       m_generator.seed(std::random_device{}());
     }
 
-    static int getRandInt(int min, int max)
+    static int32 getRandInt(int32 min, int32 max)
     {
-      std::uniform_int_distribution<int> dist{min, max};
+      std::uniform_int_distribution<int32> dist{min, max};
       return dist(m_generator);
     }
 

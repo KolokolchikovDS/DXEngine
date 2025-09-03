@@ -2,6 +2,7 @@ module;
 #include <DirectXMath.h>
 
 export module Engine.Foundation.Math:VectorUtils;
+import Engine.Foundation.CoreTypes;
 import :Vector;
 import Engine.Foundation.Random;
 
@@ -78,12 +79,12 @@ export namespace math
     return Vec2(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax));
   }
 
-  Vec2I createRandomVec2I(int min, int max)
+  Vec2I createRandomVec2I(int32 min, int32 max)
   {
     return Vec2I(getRandInt(min, max), getRandInt(min, max));
   }
 
-  Vec2I createRandomVec2I(int xMin, int xMax, int yMin, int yMax)
+  Vec2I createRandomVec2I(int32 xMin, int32 xMax, int32 yMin, int32 yMax)
   {
     return Vec2I(getRandInt(xMin, xMax), getRandInt(yMin, yMax));
   }
@@ -108,12 +109,12 @@ export namespace math
     return Vec3(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax), getRandFloat(zMin, zMax));
   }
 
-  Vec3I createRandomVec3I(int min, int max)
+  Vec3I createRandomVec3I(int32 min, int32 max)
   {
     return Vec3I(getRandInt(min, max), getRandInt(min, max), getRandInt(min, max));
   }
 
-  Vec3I createRandomVec3I(int xMin, int xMax, int yMin, int yMax, int zMin, int zMax)
+  Vec3I createRandomVec3I(int32 xMin, int32 xMax, int32 yMin, int32 yMax, int32 zMin, int32 zMax)
   {
     return Vec3I(getRandInt(xMin, xMax), getRandInt(yMin, yMax), getRandInt(zMin, zMax));
   }
@@ -138,12 +139,12 @@ export namespace math
     return Vec4(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax), getRandFloat(zMin, zMax), getRandFloat(wMin, wMax));
   }
 
-  Vec4I createRandomVec4I(int min, int max)
+  Vec4I createRandomVec4I(int32 min, int32 max)
   {
     return Vec4I(getRandInt(min, max), getRandInt(min, max), getRandInt(min, max), getRandInt(min, max));
   }
 
-  Vec4I createRandomVec4I(int xMin, int xMax, int yMin, int yMax, int zMin, int zMax,  int wMin, int wMax)
+  Vec4I createRandomVec4I(int32 xMin, int32 xMax, int32 yMin, int32 yMax, int32 zMin, int32 zMax,  int32 wMin, int32 wMax)
   {
     return Vec4I(getRandInt(xMin, xMax), getRandInt(yMin, yMax), getRandInt(zMin, zMax), getRandInt(wMin, wMax));
   }

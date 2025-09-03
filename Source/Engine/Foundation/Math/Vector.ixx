@@ -6,8 +6,9 @@ module;
 export module Engine.Foundation.Math:Vector;
 import :Quat;
 import :Helper;
+import Engine.Foundation.CoreTypes;
 import <tuple>;
-import <string>;
+import <String>;
 import <concepts>;
 import <array>;
 
@@ -28,21 +29,21 @@ export using Vec4    = math::CVector<float, 4>;
 export using Vec2D   = math::CVector<double, 2>;
 export using Vec3D   = math::CVector<double, 3>;
 export using Vec4D   = math::CVector<double, 4>;
-export using Vec2I   = math::CVector<std::int32_t, 2>;
-export using Vec3I   = math::CVector<std::int32_t, 3>;
-export using Vec4I   = math::CVector<std::int32_t, 4>;
-export using Vec2I16 = math::CVector<std::int16_t, 2>;
-export using Vec3I16 = math::CVector<std::int16_t, 3>;
-export using Vec4I16 = math::CVector<std::int16_t, 4>;
-export using Vec2I8  = math::CVector<std::int8_t, 2>;
-export using Vec3I8  = math::CVector<std::int8_t, 3>;
-export using Vec4I8  = math::CVector<std::int8_t, 4>;
+export using Vec2I   = math::CVector<int32, 2>;
+export using Vec3I   = math::CVector<int32, 3>;
+export using Vec4I   = math::CVector<int32, 4>;
+export using Vec2I16 = math::CVector<int16, 2>;
+export using Vec3I16 = math::CVector<int16, 3>;
+export using Vec4I16 = math::CVector<int16, 4>;
+export using Vec2I8  = math::CVector<int8, 2>;
+export using Vec3I8  = math::CVector<int8, 3>;
+export using Vec4I8  = math::CVector<int8, 4>;
 
 
 namespace math
 {
 #pragma region Vector Utils
-  const std::array<std::string, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
+  const Array<String, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
 
   // macro to disable the function and impose requirements to vector size
 #define REQUIRES_SIZE_EQ(n)                                                                                                                \
@@ -68,7 +69,7 @@ namespace math
   {
   public:
     static_assert(size >= 2 && size <= 4);
-    std::array<T, size> m_data;
+    Array<T, size> m_data;
 
     //================= CTORS =================
     constexpr CVector() noexcept
@@ -623,9 +624,9 @@ namespace math
     }
 
     //================= HELPERS =================
-    std::string toString() const
+    String toString() const
     {
-      std::string res{};
+      String res{};
       res.reserve(128);
       for (size_t i = 0; i < size; ++i)
         res += vectorDebugInfo[i] + std::to_string(m_data[i]);

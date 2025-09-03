@@ -1,12 +1,11 @@
 export module Engine.Foundation.EventSystem:Event;
 import Engine.Foundation.Logger;
-import <cstdint>;
+import Engine.Foundation.CoreTypes;
 import <functional>;
 import <vector>;
 import <type_traits>;
 import <ranges>;
 import <cassert>;
-
 
 
 namespace eventSystem
@@ -25,7 +24,7 @@ namespace eventSystem
     template <typename... TAttachCallBackArgs>
       requires(sizeof...(TCallBackArgs) == sizeof...(TAttachCallBackArgs) &&
                (std::is_convertible_v<TAttachCallBackArgs, TCallBackArgs> && ...))
-    std::int64_t attach(std::function<void(TAttachCallBackArgs...)> func)
+    int64 attach(std::function<void(TAttachCallBackArgs...)> func)
     {
       const auto id = getId();
       m_activeIndices.push_back(id);
@@ -33,7 +32,7 @@ namespace eventSystem
       return id;
     }
 
-    inline void detach(std::int64_t id)
+    inline void detach(int64 id)
     {
       const auto it = std::ranges::find(m_activeIndices, id);
       if (it == m_activeIndices.end())
@@ -57,14 +56,15 @@ namespace eventSystem
         logWarning("CEvent::invokeAll(): no active handlers");
         return;
       }
-      for ( auto id : m_activeIndices)
+      for (auto id : m_activeIndices)
       {
         if (id < 0 || static_cast<size_t>(id) >= m_callBacks.size())
         {
           logWarning("CEvent::invokeAll(): Invalid callback index");
           continue;
         }
-        if (!m_callBacks[id]) {
+        if (!m_callBacks[id])
+        {
           logWarning("CEvent::invokeAll(): callback is empty for id: ", id);
           continue;
         }
@@ -83,10 +83,10 @@ namespace eventSystem
     inline size_t size() const noexcept { return m_activeIndices.size(); }
 
   private:
-    inline std::int64_t getId() noexcept { return m_id++; }
+    inline int64 getId() noexcept { return m_id++; }
 
-    std::int64_t m_id = 0;
-    std::vector<std::int32_t> m_activeIndices{};
-    std::vector<std::function<void(TCallBackArgs...)>> m_callBacks{};
+    int64 m_id = 0;
+    Vector<int32> m_activeIndices{};
+    Vector<std::function<void(TCallBackArgs...)>> m_callBacks{};
   };
 }

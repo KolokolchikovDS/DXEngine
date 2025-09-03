@@ -1,4 +1,5 @@
 module Engine.Platform.Window.Keyboard;
+import Engine.Foundation.CoreTypes;
 
 bool wnd::CKeyboard::isKeyPressed(unsigned char keycode)
 {
@@ -24,15 +25,15 @@ bool wnd::CKeyboard::isKeyEmpty() const
 
 void wnd::CKeyboard::flushKey()
 {
-  m_keyBuffer = std::queue<CKeyboardEvent>{};
+  m_keyBuffer = Queue<CKeyboardEvent>{};
 }
 
-int wnd::CKeyboard::curKeyBufferSize() const
+int32 wnd::CKeyboard::curKeyBufferSize() const
 {
   return m_keyBuffer.size();
 }
 
-int wnd::CKeyboard::maxBufferSize() const
+int32 wnd::CKeyboard::maxBufferSize() const
 {
   return m_bufferSize;
 }
@@ -56,7 +57,7 @@ bool wnd::CKeyboard::isCharEmpty() const
 
 void wnd::CKeyboard::flushChar()
 {
-  m_charBuffer = std::queue<char>{};
+  m_charBuffer = Queue<char>{};
 }
 
 void wnd::CKeyboard::flushAll()
@@ -65,7 +66,7 @@ void wnd::CKeyboard::flushAll()
   flushChar();
 }
 
-int wnd::CKeyboard::curCharBufferSize() const
+int32 wnd::CKeyboard::curCharBufferSize() const
 {
   return m_charBuffer.size();
 }

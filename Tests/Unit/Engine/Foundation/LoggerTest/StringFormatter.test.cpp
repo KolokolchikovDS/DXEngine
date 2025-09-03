@@ -2,6 +2,7 @@
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
+import Engine.Foundation.CoreTypes;
 import <source_location>;
 
 
@@ -28,15 +29,15 @@ namespace loggerTest
   TEST_F(FStringFormatter, string)
   {
     auto& m_sf = getStringFormatter();
-    m_sf.createLog(std::string{"Str"});
+    m_sf.createLog(String{"Str"});
     EXPECT_STREQ("Str", m_sf.getLog());
   }
 
   TEST_F(FStringFormatter, multString)
   {
     auto& m_sf = getStringFormatter();
-    std::string st{"Str"};
-    m_sf.createLog(std::string{"Str"}, st);
+    String st{"Str"};
+    m_sf.createLog(String{"Str"}, st);
     EXPECT_STREQ("StrStr", m_sf.getLog());
   }
 
@@ -81,7 +82,7 @@ namespace loggerTest
   TEST_F(FStringFormatter, pointer)
   {
     auto& m_sf = getStringFormatter();
-    int* p = nullptr;
+    int32* p = nullptr;
     m_sf.createLog(p);
     EXPECT_STREQ(" is nullptr ", m_sf.getLog());
   }
@@ -89,7 +90,7 @@ namespace loggerTest
   TEST_F(FStringFormatter, uniquePtrNull)
   {
     auto& m_sf = getStringFormatter();
-    std::unique_ptr<int> p = nullptr;
+    std::unique_ptr<int32> p = nullptr;
     m_sf.createLog("pointer: ", p.get());
     EXPECT_STREQ("pointer:  is nullptr ", m_sf.getLog());
   }
@@ -97,7 +98,7 @@ namespace loggerTest
   TEST_F(FStringFormatter, uniquePtrValid)
   {
     auto& m_sf = getStringFormatter();
-    std::unique_ptr<int> upValid = std::make_unique<int>(1);
+    std::unique_ptr<int32> upValid = std::make_unique<int32>(1);
     m_sf.createLog(upValid.get());
     EXPECT_STRNE(" is nullptr ", m_sf.getLog());
   }
@@ -120,7 +121,7 @@ namespace loggerTest
   TEST_F(FStringFormatter, pair)
   {
     auto& m_sf = getStringFormatter();
-    std::pair<int, int> pair{1, 2};
+    std::pair<int32, int32> pair{1, 2};
     m_sf.createLog("Pair is - ", pair, ", is fault");
     EXPECT_STREQ("Pair is - Key: 1, Value: 2, is fault", m_sf.getLog());
   }

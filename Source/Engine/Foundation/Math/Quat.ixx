@@ -3,6 +3,7 @@ module;
 #include <DirectXMath.h>
 
 export module Engine.Foundation.Math:Quat;
+import Engine.Foundation.CoreTypes;
 import :Helper;
 import :Rotator;
 import <tuple>;
@@ -219,10 +220,10 @@ namespace math
 
     DirectX::XMMATRIX toRotationMatrix() const noexcept { return DirectX::XMMatrixRotationQuaternion(toSIMD()); }
 
-    std::string toString() const
+    String toString() const
     {
-      return std::string{"X: "} + std::to_string(m_x) + std::string{" Y: "} + std::to_string(m_y) + std::string{" Z: "}
-             + std::to_string(m_z) + std::string{" W: "} + std::to_string(m_w);
+      return String{"X: "} + std::to_string(m_x) + String{" Y: "} + std::to_string(m_y) + String{" Z: "}
+             + std::to_string(m_z) + String{" W: "} + std::to_string(m_w);
     }
   }; // class Quaternion
 } // namespace math

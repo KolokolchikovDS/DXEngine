@@ -1,7 +1,8 @@
 export module Engine.Foundation.Random;
+import Engine.Foundation.CoreTypes;
 import :RandomEngine;
 
-export void setSeed(unsigned int seed)
+export void setSeed(uint32 seed)
 {
   rnd::CRandomEngine::setSeed(seed);
 }
@@ -11,7 +12,7 @@ export void resetGenerator()
   rnd::CRandomEngine::resetGenerator();
 }
 
-export int getRandInt(int min, int max)
+export int32 getRandInt(int32 min, int32 max)
 {
   return rnd::CRandomEngine::getRandInt(min, max);
 }

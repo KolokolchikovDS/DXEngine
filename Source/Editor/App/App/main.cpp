@@ -2,8 +2,9 @@
 import Editor.App;
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
+import Engine.Foundation.CoreTypes;
 
-int main(int argc, char** argv)
+int32 main(int32 argc, char** argv)
 {
 
   logInfo("START CREATING APP");

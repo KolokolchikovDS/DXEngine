@@ -1,5 +1,6 @@
 export module Engine.Platform.Window.Mouse;
 import Engine.Foundation.Math;
+import Engine.Foundation.CoreTypes;
 import <queue>;
 
 
@@ -65,10 +66,10 @@ export namespace wnd
     CMouse::CMouseEvent read();
     bool isEmpty() const;
     void flush();
-    int curBufferSize() const;
-    int maxBufferSize() const;
+    int32 curBufferSize() const;
+    int32 maxBufferSize() const;
 
-    void onMouseMove(int x_in, int y_in);
+    void onMouseMove(int32 x_in, int32 y_in);
     void onLeftIsPressed();
     void onLeftIsReleased();
     void onRightIsPressed();
@@ -79,17 +80,17 @@ export namespace wnd
     void onWheelDown();
     void onMouseLeave();
     void onMouseEnter();
-    void onWheelDelta(int delta);
+    void onWheelDelta(int32 delta);
     void trimBuffer();
 
   private:
-    static constexpr int m_bufferSize = 16u;
+    static constexpr int32 m_bufferSize = 16u;
     Vec2 m_pos{};
     bool m_isLeftPressed  = false;
     bool m_isRightPressed = false;
     bool m_isWheelPressed = false;
     bool m_isInWindow     = false;
-    int m_wheelDeltaCarry = 0;
-    std::queue<CMouseEvent> m_buffer{};
+    int32 m_wheelDeltaCarry = 0;
+    Queue<CMouseEvent> m_buffer{};
   }; // class Mouse
 } // namespace wnd

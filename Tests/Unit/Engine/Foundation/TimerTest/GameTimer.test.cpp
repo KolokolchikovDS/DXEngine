@@ -2,6 +2,7 @@
 
 import <thread>;
 import Engine.Foundation.Timer;
+import Engine.Foundation.CoreTypes;
 
 
 namespace timerTest
@@ -29,7 +30,7 @@ namespace timerTest
     m_timer.tick();
 
     // When
-    for (int i = 0; i < 1000000; ++i)
+    for (int32 i = 0; i < 1000000; ++i)
       m_dummy++;
     m_timer.tick();
 
@@ -47,7 +48,7 @@ namespace timerTest
     m_timer.tick();
 
     // When
-    for (int i = 0; i < 1000000; ++i)
+    for (int32 i = 0; i < 1000000; ++i)
       m_dummy++;
     m_timer.tick();
     m_timer.reset();
@@ -65,13 +66,13 @@ namespace timerTest
     m_timer.tick();
 
     // When
-    for (int i = 0; i < 1000000; ++i)
+    for (int32 i = 0; i < 1000000; ++i)
       m_dummy++;
     m_timer.tick();
     m_timer.stop();
 
     // Simulate some work after stopping the timer
-    for (int i = 0; i < 1000000; ++i)
+    for (int32 i = 0; i < 1000000; ++i)
       m_dummy++;
     m_timer.tick();
 
@@ -89,14 +90,14 @@ namespace timerTest
     m_timer.start();
 
     // When
-    for (int i = 0; i < 1000000; ++i)
+    for (int32 i = 0; i < 1000000; ++i)
       m_dummy++;
     m_timer.tick();
     m_timer.stop();
     m_timer.start();
 
     // Simulate some work after stopping the timer
-    for (int i = 0; i < 1000000; ++i)
+    for (int32 i = 0; i < 1000000; ++i)
       m_dummy++;
 
     m_timer.tick();

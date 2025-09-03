@@ -4,39 +4,40 @@ module;
 #include <comdef.h>
 #include <optional>
 #include <sstream>
-#include <string>
+
 #include <tchar.h>
 
 module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
+import Engine.Foundation.CoreTypes;
 
-wnd::CWindow::CWindow(int width, int height)
+wnd::CWindow::CWindow(int32 width, int32 height)
   : m_windowWidth(width),
     m_windowHeight(height)
 {
   windowRegistry();
 
-  int ScreenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
-  int ScreenHeight = ::GetSystemMetrics(SM_CYSCREEN);
+  int32 screenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
+  int32 screenHeight = ::GetSystemMetrics(SM_CYSCREEN);
 
-  RECT WindowRect = {0, 0, static_cast<LONG>(m_windowWidth), static_cast<LONG>(m_windowHeight)};
-  ::AdjustWindowRect(&WindowRect, WS_OVERLAPPEDWINDOW, FALSE);
+  RECT windowRect = {0, 0, static_cast<LONG>(m_windowWidth), static_cast<LONG>(m_windowHeight)};
+  ::AdjustWindowRect(&windowRect, WS_OVERLAPPEDWINDOW, FALSE);
 
-  int WindowWidth  = WindowRect.right - WindowRect.left;
-  int WindowHeight = WindowRect.bottom - WindowRect.top;
+  int32 windowWidth  = windowRect.right - windowRect.left;
+  int32 windowHeight = windowRect.bottom - windowRect.top;
 
-  int WindowX = std::max<int>(0, (ScreenWidth - WindowWidth) / 2);
-  int WindowY = std::max<int>(0, (ScreenHeight - WindowHeight) / 2);
+  int32 windowX = std::max<int32>(0, (screenWidth - windowWidth) / 2);
+  int32 windowY = std::max<int32>(0, (screenHeight - windowHeight) / 2);
 
   m_wndHandle = CreateWindowExA(
       0,
       m_wndClassName.c_str(),
       getTitle().c_str(),
       WS_OVERLAPPEDWINDOW,
-      WindowX,
-      WindowY,
-      WindowWidth,
-      WindowHeight,
+      windowX,
+      windowY,
+      windowWidth,
+      windowHeight,
       nullptr,
       nullptr,
       m_hInstance,
@@ -59,25 +60,25 @@ wnd::CWindow::~CWindow()
   UnregisterClass(m_wndClassName.c_str(), m_hInstance);
 }
 
-std::string wnd::CWindow::getTitle()
+String wnd::CWindow::getTitle()
 {
   return m_titleName;
 }
 
-void wnd::CWindow::setTitle(std::string str)
+void wnd::CWindow::setTitle(String str)
 {
   if (SetWindowText(m_wndHandle, str.c_str()) == 0)
     assert(m_wndHandle && "SET TITLE ERROR");
   m_titleName = str;
 }
 
-std::optional<int> wnd::CWindow::processMessages()
+std::optional<int32> wnd::CWindow::processMessages()
 {
   MSG msg;
   while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
   {
     if (msg.message == WM_QUIT)
-      return static_cast<int>(msg.wParam);
+      return static_cast<int32>(msg.wParam);
 
     TranslateMessage(&msg);
     DispatchMessage(&msg);
@@ -91,12 +92,12 @@ HWND wnd::CWindow::getHwnd() const
   return m_wndHandle;
 }
 
-int wnd::CWindow::windowWidth() const
+int32 wnd::CWindow::windowWidth() const
 {
   return m_windowWidth;
 }
 
-int wnd::CWindow::windowHeight() const
+int32 wnd::CWindow::windowHeight() const
 {
   return m_windowHeight;
 }
@@ -241,7 +242,7 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
   case WM_MOUSEWHEEL:
   {
-    int delta = GET_WHEEL_DELTA_WPARAM(wParam);
+    int32 delta = GET_WHEEL_DELTA_WPARAM(wParam);
     m_mouse.onWheelDelta(delta);
     break;
   }
@@ -267,8 +268,8 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
   {
     RECT clientRect;
     GetClientRect(hWnd, &clientRect);
-    UINT newWidth  = static_cast<int>(clientRect.right - clientRect.left);
-    UINT newHeight = static_cast<int>(clientRect.bottom - clientRect.top);
+    UINT newWidth  = static_cast<int32>(clientRect.right - clientRect.left);
+    UINT newHeight = static_cast<int32>(clientRect.bottom - clientRect.top);
 
     //if (newWidth == m_windowWidth && newHeight == m_windowHeight)
     //{

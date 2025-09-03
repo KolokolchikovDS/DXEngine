@@ -1,5 +1,6 @@
 export module Editor.App;
 import Engine.Platform.Window.WindowApp;
+import Engine.Foundation.CoreTypes;
 import <optional>;
 import <memory>;
 
@@ -11,7 +12,7 @@ namespace app
     CApp();
     ~CApp();
 
-    std::optional<int> go();
+    std::optional<int32> go();
 
   private:
     std::unique_ptr<wnd::CWindow> m_pWindow = nullptr;
