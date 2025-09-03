@@ -7,6 +7,7 @@ export module Engine.Foundation.Math:Vector;
 import :Quat;
 import :Helper;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.StringUtils;
 import <tuple>;
 import <String>;
 import <concepts>;
@@ -629,8 +630,8 @@ namespace math
       String res{};
       res.reserve(128);
       for (size_t i = 0; i < size; ++i)
-        res += vectorDebugInfo[i] + std::to_string(m_data[i]);
-      return res;
+        res += vectorDebugInfo[i] + utils::toString(m_data[i]);
+      return res; 
     }
 
     REQUIRES_IS_FLOATING_POINT

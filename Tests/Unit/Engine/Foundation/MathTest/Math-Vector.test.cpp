@@ -83,7 +83,7 @@ namespace mathTest
   TEST_F(FVectorTest, toSting)
   {
     auto res = v3A.toString();
-    EXPECT_STREQ(res.c_str(), "X: 1.000000 Y: 2.000000 Z: 3.000000");
+    EXPECT_STREQ(res.c_str(), "X: 1 Y: 2 Z: 3");
   }
 
   TEST_F(FVectorTest, cross)

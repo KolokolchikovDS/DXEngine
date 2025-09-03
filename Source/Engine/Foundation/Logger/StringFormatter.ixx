@@ -1,157 +1,191 @@
 module;
 #include <Windows.h>
-#include <cstddef>
-#include <cstdio>
 
 export module Engine.Foundation.Logger:StringFormatter;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.StringUtils;
 import <array>;
 import <memory_resource>;
 import <memory>;
+import <string>;
+import <charconv>;
+import <type_traits>;
+import <utility>;
+import <cstddef>;
 
 namespace logger
 {
   export class CStringFormatter
   {
   public:
-    CStringFormatter()  = default;
+    CStringFormatter() = default;
     ~CStringFormatter() = default;
 
     template <typename... Ts>
-    constexpr void createLog(Ts&&... args)
+    void createLog(Ts&&... args)
     {
-      m_string.clear();
-      logging(std::forward<Ts>(args)...);
+      clear();
+      (logs(std::forward<Ts>(args)), ...);
     }
 
-    constexpr const char* getLog() { return m_string.c_str(); }
+    const char* getLog() const
+    {
+      return m_string.c_str();
+    }
 
   private:
-    template <typename T>
-    constexpr void logging(T&& arg)
+    void clear()
     {
-      logs(std::forward<T>(arg));
+      m_bufferResource.release();
+      m_string.clear();
     }
 
-    template <typename T, typename... Ts>
-    constexpr void logging(T&& arg, Ts&&... args)
+    void logs() { m_string += ' '; }
+
+    void logs(bool v)
     {
-      logs(std::forward<T>(arg));
-      logging(std::forward<Ts>(args)...);
+      m_string += v ? "true" : "false";
     }
 
-    constexpr void logs(const char* arg)
+    void logs(const char* arg)
     {
       if (!arg)
       {
-        m_string += " Is nullptr";
+        m_string += "null";
         return;
       }
       m_string += arg;
     }
 
-    template <typename T>
-      requires std::is_floating_point_v<T> || std::is_integral_v<T>
-    constexpr void logs(T arg)
+    void logs(char* arg)
     {
-      static constexpr size_t BufferSize = 64;
-      char thread_local buffer[BufferSize];
-
-      if constexpr (std::is_integral_v<T>)
-        snprintf(buffer, BufferSize, "%d", static_cast<int32>(arg));
-      else if constexpr (std::is_floating_point_v<T>)
-        snprintf(buffer, BufferSize, "%.6f", static_cast<double>(arg));
-
-      m_string += buffer;
+      logs(static_cast<const char*>(arg));
     }
 
-    template <typename T>
-      requires std::is_pointer_v<T> && (!std::is_same_v<T, const char*>)
-    constexpr void logs(T arg)
+    void logs(std::string_view sv)
     {
-      static constexpr size_t BufferSize = 64;
-      char thread_local buffer[BufferSize];
+      m_string.append(sv.data(), sv.size());
+    }
 
-      if (arg)
+    void logs(const std::string& s)
+    {
+      logs(std::string_view{s});
+    }
+
+    void logs(std::string&& s)
+    {
+      logs(std::string_view{s});
+    }
+
+    void logs(const String& s)
+    {
+      m_string.append(s.data(), s.size());
+    }
+
+    void logs(String&& s)
+    {
+      m_string.append(s.data(), s.size());
+    }
+
+    void logs(const wchar_t* ws)
+    {
+      if (!ws)
       {
-        snprintf(buffer, BufferSize, " Address 0x%zx", reinterpret_cast<uintptr_t>(arg));
-        m_string += buffer;
-      }
-      else
-        m_string += " is nullptr ";
-    }
-
-    template <typename T>
-      requires std::is_same_v<std::decay_t<T>, std::nullptr_t>
-    constexpr void logs(T arg)
-    {
-      m_string += " is nullptr ";
-    }
-
-    constexpr void logs(std::string_view arg) { m_string += arg.data(); }
-
-    constexpr void logs(String&& arg) { m_string += arg; }
-
-    constexpr void logs(String& arg) { m_string += arg; }
-
-    constexpr void logs() { m_string += " "; }
-
-    template <>
-    constexpr void logs<bool>(bool arg)
-    {
-      arg ? m_string += " TRUE " : m_string += " FALSE ";
-    }
-
-    template <>
-    constexpr void logs<const wchar_t*>(const wchar_t* arg)
-    {
-      static constexpr size_t BufferSize = 256;
-      char thread_local buffer[BufferSize];
-
-      if (!arg)
-      {
-        m_string += "Is nullptr";
+        m_string += "null";
         return;
       }
-
-      int32 size = WideCharToMultiByte(CP_UTF8, 0, arg, -1, nullptr, 0, nullptr, nullptr);
-      if (size == 0 || size > static_cast<int32>(BufferSize))
-        m_string += " Conversion error or too long ";
-
-      WideCharToMultiByte(CP_UTF8, 0, arg, -1, buffer, size, nullptr, nullptr);
-
-      m_string += buffer;
+      int need = ::WideCharToMultiByte(CP_UTF8, 0, ws, -1, nullptr, 0, nullptr, nullptr);
+      if (need <= 1) { return; }
+      if (need <= static_cast<int>(m_smallWideBuf))
+      {
+        char buf[m_smallWideBuf];
+        int written = ::WideCharToMultiByte(CP_UTF8, 0, ws, -1, buf, need, nullptr, nullptr);
+        if (written > 1)
+          m_string.append(buf, static_cast<size_t>(written - 1));
+        return;
+      }
+      std::unique_ptr<char[]> tmp(new char[static_cast<size_t>(need)]);
+      int written = ::WideCharToMultiByte(CP_UTF8, 0, ws, -1, tmp.get(), need, nullptr, nullptr);
+      if (written > 1)
+        m_string.append(tmp.get(), static_cast<size_t>(written - 1));
     }
 
-    inline void logs(WString& arg) { logs(arg.c_str()); }
-
-    template <>
-    constexpr void logs<wchar_t>(wchar_t arg)
+    void logs(wchar_t* ws)
     {
-      logs(&arg);
+      logs(static_cast<const wchar_t*>(ws));
     }
 
-    template <>
-    constexpr void logs<void*>(void* arg)
+    void logs(const std::wstring& ws)
     {
-      m_string += " IS VOID PTR ";
+      logs(ws.c_str());
     }
 
-    template <typename TKey, typename TValue>
-    constexpr void logs(const std::pair<TKey, TValue>& arg)
+    void logs(const WString& ws)
+    {
+      logs(ws.c_str());
+    }
+
+    void logs(wchar_t wc)
+    {
+      wchar_t one[2] = {wc, L'\0'};
+      logs(one);
+    }
+
+    template <typename T>
+      requires (std::is_integral_v<std::remove_reference_t<T>> && !std::is_same_v<std::remove_reference_t<T>, bool>)
+    void logs(T v)
+    {
+      m_string += utils::toString(v);
+    }
+
+    template <typename T>
+      requires std::is_floating_point_v<std::remove_reference_t<T>>
+    void logs(T v)
+    {
+      m_string += utils::toString(v);
+    }
+
+    template <typename T>
+      requires (std::is_pointer_v<std::remove_reference_t<T>> &&
+                !std::is_same_v<std::remove_reference_t<T>, const char*> &&
+                !std::is_same_v<std::remove_reference_t<T>, char*> &&
+                !std::is_same_v<std::remove_reference_t<T>, const wchar_t*> &&
+                !std::is_same_v<std::remove_reference_t<T>, wchar_t*>)
+    void logs(T p)
+    {
+      if (!p)
+      {
+        m_string += "null";
+        return;
+      }
+      Array<char, 2 + 16> buf{};
+      m_string += "0x";
+      auto v         = static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(p));
+      auto [end, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), v, 16);
+      if (ec == std::errc{})
+        m_string.append(buf.data(), static_cast<size_t>(end - buf.data()));
+      else
+        m_string += "??";
+    }
+
+    void logs(std::nullptr_t)
+    {
+      m_string += "null";
+    }
+
+    template <typename K, typename V>
+    void logs(const std::pair<K, V>& pr)
     {
       logs("Key: ");
-      logs(arg.first);
+      logs(pr.first);
       logs(", Value: ");
-      logs(arg.second);
+      logs(pr.second);
     }
 
   private:
-    thread_local static inline Array<std::byte, 10240> m_rawBuffer{};
-    thread_local static inline std::pmr::monotonic_buffer_resource m_bufferResource{
-        m_rawBuffer.data(),
-        m_rawBuffer.size(),
-        std::pmr::get_default_resource()};
-    thread_local static inline std::pmr::string m_string{&m_bufferResource};
+    static constexpr size_t m_smallWideBuf = 256;
+    static thread_local inline Array<std::byte, 10'240> m_rawBuffer{};
+    static thread_local inline std::pmr::monotonic_buffer_resource m_bufferResource{m_rawBuffer.data(), m_rawBuffer.size(), std::pmr::get_default_resource()};
+    static thread_local inline std::pmr::string m_string{&m_bufferResource};
   };
 }

@@ -222,8 +222,8 @@ namespace math
 
     String toString() const
     {
-      return String{"X: "} + std::to_string(m_x) + String{" Y: "} + std::to_string(m_y) + String{" Z: "}
-             + std::to_string(m_z) + String{" W: "} + std::to_string(m_w);
+      return String{"X: "} + utils::toString(m_x) + String{" Y: "} + utils::toString(m_y) + String{" Z: "}
+             + utils::toString(m_z) + String{" W: "} + utils::toString(m_w);
     }
   }; // class Quaternion
 } // namespace math

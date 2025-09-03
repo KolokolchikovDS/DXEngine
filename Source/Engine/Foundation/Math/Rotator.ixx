@@ -3,6 +3,7 @@ module;
 
 export module Engine.Foundation.Math:Rotator;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.StringUtils;
 import :Helper;
 import <string>;
 import <tuple>;
@@ -180,7 +181,7 @@ namespace math
 
     String toString() const
     {
-      return String("Pitch: " + std::to_string(m_pitch)) + " Yaw: " + std::to_string(m_yaw) + " Roll: " + std::to_string(m_roll);
+      return String("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
     }
   };
 }
