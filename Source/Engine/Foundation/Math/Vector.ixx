@@ -1,7 +1,6 @@
 module;
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
-#include <cmath>
 
 export module Engine.Foundation.Math:Vector;
 import :Quat;
@@ -12,6 +11,8 @@ import <tuple>;
 import <String>;
 import <concepts>;
 import <array>;
+import <cassert>;
+import <cmath>;
 
 
 namespace math
@@ -233,28 +234,17 @@ namespace math
     REQUIRES_IS_FLOATING_POINT
     constexpr CVector<T, size> operator*(T scale) const noexcept
     {
-      if constexpr (size == 2)
-        return CVector<T, size>{m_data[0] * scale, m_data[1] * scale};
-      else if constexpr (size == 3)
-        return CVector<T, size>{m_data[0] * scale, m_data[1] * scale, m_data[2] * scale};
-      else if constexpr (size == 4)
-        return CVector<T, size>{m_data[0] * scale, m_data[1] * scale, m_data[2] * scale, m_data[3]};
+      CVector r{};
+      for (size_t i = 0; i < size; ++i)
+        r.m_data[i] = m_data[i] * scale;
+      return r;
     }
 
     REQUIRES_IS_FLOATING_POINT
     constexpr CVector<T, size> operator*=(T scale) noexcept
     {
-      if constexpr (size == 2)
-      {
-        m_data[0] *= scale;
-        m_data[1] *= scale;
-      }
-      else if constexpr (size == 3 || size == 4)
-      {
-        m_data[0] *= scale;
-        m_data[1] *= scale;
-        m_data[2] *= scale;
-      }
+      for (size_t i = 0; i < size; ++i)
+        m_data[i] *= scale;
       return *this;
     }
 
@@ -266,13 +256,10 @@ namespace math
         assert(false && "divided by zero");
         return CVector<T, size>{};
       }
-
-      if constexpr (size == 2)
-        return CVector<T, size>{m_data[0] / scale, m_data[1] / scale};
-      else if constexpr (size == 3)
-        return CVector<T, size>{m_data[0] / scale, m_data[1] / scale, m_data[2] / scale};
-      else if constexpr (size == 4)
-        return CVector<T, size>{m_data[0] / scale, m_data[1] / scale, m_data[2] / scale, m_data[3]};
+      CVector r{};
+      for (size_t i = 0; i < size; ++i)
+        r.m_data[i] = m_data[i] / scale;
+      return r;
     }
 
     REQUIRES_IS_FLOATING_POINT
@@ -283,36 +270,18 @@ namespace math
         assert(false && "divided by zero");
         return *this;
       }
-      else if constexpr (size == 2)
-      {
-        m_data[0] /= scale;
-        m_data[1] /= scale;
-      }
-      else if constexpr (size == 3 || size == 4)
-      {
-        m_data[0] /= scale;
-        m_data[1] /= scale;
-        m_data[2] /= scale;
-      }
+      for (size_t i = 0; i < size; ++i)
+        m_data[i] /= scale;
       return *this;
     }
 
     REQUIRES_IS_INTEGRAL
     constexpr CVector<float, size> operator*(T scale) const noexcept
     {
-      if constexpr (size == 2)
-        return CVector<float, size>{static_cast<float>(m_data[0]) / scale, static_cast<float>(m_data[1]) / scale};
-      else if constexpr (size == 3)
-        return CVector<float, size>{
-            static_cast<float>(m_data[0]) / scale,
-            static_cast<float>(m_data[1]) / scale,
-            static_cast<float>(m_data[2]) / scale};
-      else if constexpr (size == 4)
-        return CVector<float, size>{
-            static_cast<float>(m_data[0]) / scale,
-            static_cast<float>(m_data[1]) / scale,
-            static_cast<float>(m_data[2]) / scale,
-            static_cast<float>(m_data[3])};
+      CVector<float, size> res{};
+      for (size_t i   = 0; i < size; ++i)
+        res.m_data[i] = static_cast<float>(m_data[i]) * static_cast<float>(scale);
+      return res;
     }
 
     REQUIRES_IS_INTEGRAL
@@ -323,20 +292,10 @@ namespace math
         assert(false && "divided by zero");
         return CVector<float, size>{};
       }
-
-      if constexpr (size == 2)
-        return CVector<float, size>{static_cast<float>(m_data[0]) / scale, static_cast<float>(m_data[1]) / scale};
-      else if constexpr (size == 3)
-        return CVector<float, size>{
-            static_cast<float>(m_data[0]) / scale,
-            static_cast<float>(m_data[1]) / scale,
-            static_cast<float>(m_data[2]) / scale};
-      else if constexpr (size == 4)
-        return CVector<float, size>{
-            static_cast<float>(m_data[0]) / scale,
-            static_cast<float>(m_data[1]) / scale,
-            static_cast<float>(m_data[2]) / scale,
-            static_cast<float>(m_data[3])};
+      CVector<float, size> res{};
+      for (size_t i   = 0; i < size; ++i)
+        res.m_data[i] = static_cast<float>(m_data[i]) / static_cast<float>(scale);
+      return res;
     }
 
     //================= UNIFORM GETTERS =================
@@ -361,10 +320,11 @@ namespace math
     //================= STANDARTS METHODS =================
     auto dot(const CVector<T, size>& rhs) const noexcept
     {
-      if constexpr (size == 2)
-        return m_data[0] * rhs.m_data[0] + m_data[1] * rhs.m_data[1];
-      else if constexpr (size == 3 || size == 4)
-        return m_data[0] * rhs.m_data[0] + m_data[1] * rhs.m_data[1] + m_data[2] * rhs.m_data[2];
+      using R = decltype(m_data[0] * rhs.m_data[0]);
+      R acc   = R{};
+      for (size_t i = 0; i < size; ++i)
+        acc += m_data[i] * rhs.m_data[i];
+      return acc;
     }
 
     REQUIRES_SIZE_GE(3)
@@ -382,10 +342,11 @@ namespace math
 
     constexpr auto lengthSq() const noexcept
     {
-      if constexpr (size == 2)
-        return m_data[0] * m_data[0] + m_data[1] * m_data[1];
-      else if constexpr (size == 3 || size == 4)
-        return m_data[0] * m_data[0] + m_data[1] * m_data[1] + m_data[2] * m_data[2];
+      using R = decltype(m_data[0] * m_data[0]);
+      R acc   = R{};
+      for (size_t i = 0; i < size; ++i)
+        acc += m_data[i] * m_data[i];
+      return acc;
     }
 
     auto length() const noexcept { return std::sqrt(lengthSq()); }
@@ -410,7 +371,7 @@ namespace math
       else if constexpr (size == 4)
       {
         auto scale = 1 / len;
-        return CVector<T, size>{m_data[0] * scale, m_data[1] * scale, m_data[2] * scale, m_data[3]};
+        return CVector<T, size>{m_data[0] * scale, m_data[1] * scale, m_data[2] * scale, m_data[3] * scale};
       }
     }
 
@@ -482,58 +443,60 @@ namespace math
     {
       if constexpr (size == 2)
         return DirectX::XMVectorGetX(DirectX::XMVector2Dot(toSIMD(), rhs.toSIMD()));
-      else if constexpr (size == 3 || size == 4)
+      else if constexpr (size == 3)
         return DirectX::XMVectorGetX(DirectX::XMVector3Dot(toSIMD(), rhs.toSIMD()));
+      else
+        return DirectX::XMVectorGetX(DirectX::XMVector4Dot(toSIMD(), rhs.toSIMD()));
     }
 
     REQUIRES_SIZE_GE(3)
     CVector<T, size> crossSIMD(const CVector<T, size>& rhs) const noexcept
     {
-      auto res = DirectX::XMVector3Cross(toSIMD(), rhs.toSIMD());
       if constexpr (size == 3)
-        return fromSIMD(res);
+        return fromSIMD(DirectX::XMVector3Cross(toSIMD(), rhs.toSIMD()));
       else if constexpr (size == 4)
-        return fromSIMD(res);
+        return fromSIMD(DirectX::XMVector4Cross(toSIMD(), rhs.toSIMD()));
     }
 
     auto lengthSqSIMD() const noexcept
     {
       if constexpr (size == 2)
         return static_cast<T>(DirectX::XMVectorGetX(DirectX::XMVector2LengthSq(toSIMD())));
-      else if constexpr (size == 3 || size == 4)
+      else if constexpr (size == 3)
         return static_cast<T>(DirectX::XMVectorGetX(DirectX::XMVector3LengthSq(toSIMD())));
+      else
+        return static_cast<T>(DirectX::XMVectorGetX(DirectX::XMVector4LengthSq(toSIMD())));
     }
 
     auto lengthSIMD() const noexcept
     {
       if constexpr (size == 2)
         return DirectX::XMVectorGetX(DirectX::XMVector2Length(toSIMD()));
-      else if constexpr (size == 3 || size == 4)
+      else if constexpr (size == 3)
         return DirectX::XMVectorGetX(DirectX::XMVector3Length(toSIMD()));
+      else
+        return DirectX::XMVectorGetX(DirectX::XMVector4Length(toSIMD()));
     }
 
     auto lengthEstSIMD() const noexcept
     {
       if constexpr (size == 2)
         return DirectX::XMVectorGetX(DirectX::XMVector2LengthEst(toSIMD()));
-      else if constexpr (size == 3 || size == 4)
+      else if constexpr (size == 3)
         return DirectX::XMVectorGetX(DirectX::XMVector3LengthEst(toSIMD()));
+      else
+        return DirectX::XMVectorGetX(DirectX::XMVector4LengthEst(toSIMD()));
     }
 
     REQUIRES_IS_FLOATING_POINT
     CVector<T, size> normalizeSIMD() const noexcept
     {
       if constexpr (size == 2)
-      {
-        const auto res = DirectX::XMVector2Normalize(toSIMD());
-        return fromSIMD(res);
-      }
-
-      else if constexpr (size == 3 || size == 4)
-      {
-        const auto res = DirectX::XMVector3Normalize(toSIMD());
-        return fromSIMD(res);
-      }
+        return fromSIMD(DirectX::XMVector2Normalize(toSIMD()));
+      else if constexpr (size == 3)
+        return fromSIMD(DirectX::XMVector3Normalize(toSIMD()));
+      else
+        return fromSIMD(DirectX::XMVector4Normalize(toSIMD()));
     }
 
     auto distanceSqSIMD(const CVector<T, size>& rhs) const noexcept { return (*this - rhs).lengthSqSIMD(); }
@@ -583,45 +546,33 @@ namespace math
     CVector<T, size> clampLengthSIMD(float min, float max) const noexcept
     {
       if constexpr (size == 2)
-      {
-        auto res = DirectX::XMVector2ClampLength(toSIMD(), min, max);
-        return fromSIMD(res);
-      }
-      else if constexpr (size == 3 || size == 4)
-      {
-        auto res = DirectX::XMVector3ClampLength(toSIMD(), min, max);
-        return fromSIMD(res);
-      }
+        return fromSIMD(DirectX::XMVector2ClampLength(toSIMD(), min, max));
+      else if constexpr (size == 3)
+        return fromSIMD(DirectX::XMVector3ClampLength(toSIMD(), min, max));
+      else
+        return fromSIMD(DirectX::XMVector4ClampLength(toSIMD(), min, max));
     }
 
     REQUIRES_IS_FLOATING_POINT
     CVector<T, size> orthogonal() const noexcept
     {
       if constexpr (size == 2)
-      {
-        auto res = DirectX::XMVector2Orthogonal(toSIMD());
-        return fromSIMD(res);
-      }
-      else if constexpr (size == 3 || size == 4)
-      {
-        auto res = DirectX::XMVector3Orthogonal(toSIMD());
-        return fromSIMD(res);
-      }
+        return fromSIMD(DirectX::XMVector2Orthogonal(toSIMD()));
+      else if constexpr (size == 3)
+        return fromSIMD(DirectX::XMVector3Orthogonal(toSIMD()));
+      else
+        return fromSIMD(DirectX::XMVector4Orthogonal(toSIMD()));
     }
 
     REQUIRES_IS_FLOATING_POINT
     CVector<T, size> reflect(const CVector<T, size>& normal) const noexcept
     {
       if constexpr (size == 2)
-      {
-        auto res = DirectX::XMVector2Reflect(toSIMD(), normal.toSIMD());
-        return fromSIMD(res);
-      }
-      else if constexpr (size == 3 || size == 4)
-      {
-        auto res = DirectX::XMVector3Reflect(toSIMD(), normal.toSIMD());
-        return fromSIMD(res);
-      }
+        return fromSIMD(DirectX::XMVector2Reflect(toSIMD(), normal.toSIMD()));
+      else if constexpr (size == 3)
+        return fromSIMD(DirectX::XMVector3Reflect(toSIMD(), normal.toSIMD()));
+      else
+        return fromSIMD(DirectX::XMVector4Reflect(toSIMD(), normal.toSIMD()));
     }
 
     //================= HELPERS =================
@@ -631,7 +582,7 @@ namespace math
       res.reserve(128);
       for (size_t i = 0; i < size; ++i)
         res += vectorDebugInfo[i] + utils::toString(m_data[i]);
-      return res; 
+      return res;
     }
 
     REQUIRES_IS_FLOATING_POINT
@@ -668,7 +619,8 @@ namespace math
       else if constexpr (size == 3)
         return CVector<T, 3>{DirectX::XMVectorGetX(v), DirectX::XMVectorGetY(v), DirectX::XMVectorGetZ(v)};
       else if constexpr (size == 4)
-        return CVector<T, 4>{DirectX::XMVectorGetX(v), DirectX::XMVectorGetY(v), DirectX::XMVectorGetZ(v), m_data[0]};
+        return CVector<T, 4>{DirectX::XMVectorGetX(v), DirectX::XMVectorGetY(v),
+                             DirectX::XMVectorGetZ(v), DirectX::XMVectorGetW(v)};
     }
 
     DirectX::XMMATRIX toTranslationMatrix() const noexcept { return DirectX::XMMatrixTranslationFromVector(toSIMD()); }

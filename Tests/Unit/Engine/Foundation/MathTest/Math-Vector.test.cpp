@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-
+#include <DirectXMath.h>
 import Engine.Foundation.Math;
 
 namespace mathTest
@@ -494,7 +494,7 @@ namespace mathTest
     EXPECT_DOUBLE_EQ(res6.x(), 1.4142134189605713);
     EXPECT_DOUBLE_EQ(res6.y(), 1.0);
     EXPECT_NEAR(res6.z(), 0.0, 0.00001);
-    EXPECT_DOUBLE_EQ(res6.w(), 1.0);
+    EXPECT_DOUBLE_EQ(res6.w(), 0.0);
 
     auto res7 = uv.rotateSIMD(Rot{180.0f, 0.0f, 0.0f});
     EXPECT_FLOAT_EQ(res7.x(), 0.0f);
@@ -672,4 +672,279 @@ namespace mathTest
     EXPECT_GE(resV.w(), 100);
     EXPECT_LE(resV.w(), 200);
   }
+
+  TEST_F(FVectorTest, Dot4DConsistencySIMD)
+{
+  // given
+  Vec4D a{1.0, 2.0, 3.0, 4.0};
+  Vec4D b{-1.0, 0.5, 2.0, 10.0};
+  // when
+  auto d3 = a.dot(b);
+  auto d3simd = a.dotSIMD(b);
+  // then
+  EXPECT_DOUBLE_EQ(d3, d3simd);
+}
+
+TEST_F(FVectorTest, Length4DConsistencySIMD)
+{
+  // given
+  Vec4D a{3.0, 4.0, 12.0, 7.0};
+  // when
+  auto l3 = a.length();
+  auto l3simd = a.lengthSIMD();
+  // then
+  EXPECT_NEAR(l3, l3simd, 1e-6);
+}
+
+TEST_F(FVectorTest, NormalizeIdempotent)
+{
+  // given
+  Vec3 v{3.0f, 4.0f, 0.0f};
+  // when
+  auto n1 = v.normalize();
+  auto n2 = n1.normalize();
+  // then
+  EXPECT_NEAR(n1.x(), n2.x(), 1e-6);
+  EXPECT_NEAR(n1.y(), n2.y(), 1e-6);
+  EXPECT_NEAR(n1.z(), n2.z(), 1e-6);
+}
+
+TEST_F(FVectorTest, NormalizeIntegralPromotesToDouble)
+{
+  // given
+  Vec3I vi{2, -2, 1};
+  // when
+  auto vd = vi.normalize();
+  // then
+  static_assert(std::is_same_v<decltype(vd), Vec3D>, "normalize of integral should return Vec3D");
+  EXPECT_NEAR(vd.length(), 1.0, 1e-12);
+}
+
+TEST_F(FVectorTest, CrossRightHandRule)
+{
+  // given
+  Vec3 ex{1.0f, 0.0f, 0.0f};
+  Vec3 ey{0.0f, 1.0f, 0.0f};
+  // when
+  auto ez = ex.cross(ey);
+  // then
+  EXPECT_FLOAT_EQ(ez.x(), 0.0f);
+  EXPECT_FLOAT_EQ(ez.y(), 0.0f);
+  EXPECT_FLOAT_EQ(ez.z(), 1.0f);
+}
+
+TEST_F(FVectorTest, DistanceSymmetry)
+{
+  // given
+  Vec3 a{1.5f, -2.0f, 3.0f};
+  Vec3 b{-4.0f, 2.5f, 0.0f};
+  // when
+  auto d1 = a.distance(b);
+  auto d2 = b.distance(a);
+  // then
+  EXPECT_FLOAT_EQ(d1, d2);
+}
+
+TEST_F(FVectorTest, LerpSIMDEnds)
+{
+  // given
+  Vec3 a{10.0f, 20.0f, 30.0f};
+  Vec3 b{-10.0f, -20.0f, -30.0f};
+  // when
+  auto s0 = a.lerpSIMD(b, 0.0f);
+  auto s1 = a.lerpSIMD(b, 1.0f);
+  // then
+  EXPECT_FLOAT_EQ(s0.x(), a.x());
+  EXPECT_FLOAT_EQ(s0.y(), a.y());
+  EXPECT_FLOAT_EQ(s0.z(), a.z());
+  EXPECT_FLOAT_EQ(s1.x(), b.x());
+  EXPECT_FLOAT_EQ(s1.y(), b.y());
+  EXPECT_FLOAT_EQ(s1.z(), b.z());
+}
+
+TEST_F(FVectorTest, ClampLengthBounds)
+{
+  // given
+  Vec3 a{10.0f, 0.0f, 0.0f};
+  // when
+  auto cmin = a.clampLengthSIMD(5.0f, 100.0f);
+  auto cmax = a.clampLengthSIMD(0.0f, 2.0f);
+  // then
+  EXPECT_NEAR(cmin.length(), 10.0f, 1e-6f);
+  EXPECT_NEAR(cmax.length(), 2.0f, 1e-6f);
+}
+
+TEST_F(FVectorTest, ReflectAcross45degNormal)
+{
+  // given
+  Vec2 v{1.0f, 0.0f};
+  Vec2 n{std::sqrt(0.5f), std::sqrt(0.5f)};
+  // when
+  auto r = v.reflect(n);
+  // then
+  EXPECT_NEAR(r.x(), 0.0f, 1e-6f);
+  EXPECT_NEAR(r.y(), -1.0f, 1e-6f);
+}
+
+TEST_F(FVectorTest, ToString2DAnd4D)
+{
+  // given
+  Vec2 v2{2.5f, -3.0f};
+  Vec4 v4{1.0f, 2.0f, 3.0f, 4.0f};
+  // when
+  auto s2 = v2.toString();
+  auto s4 = v4.toString();
+  // then
+  EXPECT_STREQ(s2.c_str(), "X: 2.5 Y: -3");
+  EXPECT_STREQ(s4.c_str(), "X: 1 Y: 2 Z: 3 W: 4");
+}
+
+TEST_F(FVectorTest, IntegerElementwiseMulDiv)
+{
+  // given
+  Vec3I a{2, -6, 9};
+  Vec3I b{3, -2, 3};
+  // when
+  auto m = a * b;
+  auto d = a / b;
+  // then
+  EXPECT_EQ(m.x(), 6);
+  EXPECT_EQ(m.y(), 12);
+  EXPECT_EQ(m.z(), 27);
+  EXPECT_EQ(d.x(), 0);
+  EXPECT_EQ(d.y(), 3);
+  EXPECT_EQ(d.z(), 3);
+}
+
+TEST_F(FVectorTest, ScaleFloatAndBack)
+{
+  // given
+  Vec3 v{0.25f, -0.5f, 2.0f};
+  // when
+  auto s = v * 8.0f;
+  auto b = s / 8.0f;
+  // then
+  EXPECT_FLOAT_EQ(s.x(), 2.0f);
+  EXPECT_FLOAT_EQ(s.y(), -4.0f);
+  EXPECT_FLOAT_EQ(s.z(), 16.0f);
+  EXPECT_FLOAT_EQ(b.x(), v.x());
+  EXPECT_FLOAT_EQ(b.y(), v.y());
+  EXPECT_FLOAT_EQ(b.z(), v.z());
+}
+
+TEST_F(FVectorTest, OrthogonalUnitVector)
+{
+  // given
+  Vec3 v{0.0f, 0.0f, 1.0f};
+  // when
+  auto o = v.orthogonal();
+  // then
+  EXPECT_FLOAT_EQ(o.z(), 0.0f);
+  EXPECT_NEAR(o.length(), 1.0f, 1e-6f);
+}
+
+TEST_F(FVectorTest, Rotate90AroundY)
+{
+  // given
+  Vec3 v{0.0f, 0.0f, 1.0f};
+  // when
+  auto r = v.rotateSIMD(Quat{0.0f, 90.0f, 0.0f});
+  // then
+  EXPECT_NEAR(r.x(), 1.0f, 1e-5f);
+  EXPECT_NEAR(r.y(), 0.0f, 1e-5f);
+  EXPECT_NEAR(r.z(), 0.0f, 1e-5f);
+}
+
+TEST_F(FVectorTest, InverseRotateIsInverse)
+{
+  // given
+  Vec3 v{1.0f, 2.0f, 3.0f};
+  Quat q{10.0f, 20.0f, 30.0f};
+  // when
+  auto r = v.rotateSIMD(q);
+  auto inv = r.inverseRotateSIMD(q.toSIMD());
+  // then
+  EXPECT_NEAR(inv.x(), v.x(), 1e-5f);
+  EXPECT_NEAR(inv.y(), v.y(), 1e-5f);
+  EXPECT_NEAR(inv.z(), v.z(), 1e-5f);
+}
+
+TEST_F(FVectorTest, DistanceSIMDConsistency)
+{
+  // given
+  Vec3 a{-5.0f, 0.5f, 10.0f};
+  Vec3 b{2.0f, -3.0f, -4.0f};
+  // when
+  auto d = a.distance(b);
+  auto ds = a.distanceSIMD(b);
+  // then
+  EXPECT_NEAR(d, ds, 1e-6f);
+}
+
+TEST_F(FVectorTest, MoveConstructionAndAssignment)
+{
+  // given
+  Vec3 src{7.0f, -8.0f, 9.0f};
+  // when
+  Vec3 moved(std::move(src));
+  Vec3 assigned{};
+  assigned = std::move(moved);
+  // then
+  EXPECT_FLOAT_EQ(assigned.x(), 7.0f);
+  EXPECT_FLOAT_EQ(assigned.y(), -8.0f);
+  EXPECT_FLOAT_EQ(assigned.z(), 9.0f);
+}
+
+TEST_F(FVectorTest, Normalize2DEdges)
+{
+  // given
+  Vec3 a{3.0f, 4.0f, 5.0f};
+  Vec3 b{0.0f, 0.0f, 10.0f};
+  // when
+  auto na = a.normalize2D();
+  auto nb = b.normalize2D();
+  // then
+  EXPECT_NEAR(na.x(), 0.6f, 1e-6f);
+  EXPECT_NEAR(na.y(), 0.8f, 1e-6f);
+  EXPECT_FLOAT_EQ(na.z(), 0.0f);
+  EXPECT_FLOAT_EQ(nb.x(), 0.0f);
+  EXPECT_FLOAT_EQ(nb.y(), 0.0f);
+  EXPECT_FLOAT_EQ(nb.z(), 0.0f);
+}
+
+TEST_F(FVectorTest, TranslationAndScaleMatrices)
+{
+  // given
+  Vec3 t{2.0f, -3.0f, 4.0f};
+  Vec3 s{2.0f, 3.0f, 4.0f};
+  // when
+  auto mt = t.toTranslationMatrix();
+  auto ms = s.toScaleMatrix();
+  // then
+  DirectX::XMFLOAT4X4 mtf{}, msf{};
+  DirectX::XMStoreFloat4x4(&mtf, mt);
+  DirectX::XMStoreFloat4x4(&msf, ms);
+  EXPECT_FLOAT_EQ(mtf._41, 2.0f);
+  EXPECT_FLOAT_EQ(mtf._42, -3.0f);
+  EXPECT_FLOAT_EQ(mtf._43, 4.0f);
+  EXPECT_FLOAT_EQ(msf._11, 2.0f);
+  EXPECT_FLOAT_EQ(msf._22, 3.0f);
+  EXPECT_FLOAT_EQ(msf._33, 4.0f);
+}
+
+TEST_F(FVectorTest, ZeroAndOneStatics)
+{
+  // given
+  // when
+  auto z2 = Vec2::zero();
+  auto o4 = Vec4I::one();
+  // then
+  EXPECT_FLOAT_EQ(z2.x(), 0.0f);
+  EXPECT_FLOAT_EQ(z2.y(), 0.0f);
+  EXPECT_EQ(o4.x(), 1);
+  EXPECT_EQ(o4.y(), 1);
+  EXPECT_EQ(o4.z(), 1);
+  EXPECT_EQ(o4.w(), 1);
+}
+  
 }
