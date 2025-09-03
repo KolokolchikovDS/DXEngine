@@ -39,14 +39,24 @@ export namespace math
   }
 
   template <typename T>
+    requires std::is_floating_point_v<T>
   T normalizeAngle360(T angle) noexcept
   {
-    angle = std::fmod(angle, 360.0f);
-
-    if (angle < 0.0f)
-    {
-      angle += 360.0f;
-    }
+    angle = std::fmod(angle, static_cast<T>(360));
+    if (angle < static_cast<T>(0))
+      angle += static_cast<T>(360);
     return angle;
   }
+
+  template <typename T>
+    requires std::is_floating_point_v<T>
+  T normalizeAngle180(T angle) noexcept
+  {
+    angle = normalizeAngle360(angle);
+    if (angle >= static_cast<T>(180))
+      angle -= static_cast<T>(360);
+    return angle;
+  }
+
+  
 }

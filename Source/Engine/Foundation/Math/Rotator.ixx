@@ -7,6 +7,7 @@ import Engine.Foundation.StringUtils;
 import :Helper;
 import <string>;
 import <tuple>;
+import <cassert>;
 
 
 namespace math
@@ -47,39 +48,11 @@ namespace math
     }
 
     //================= STANDART MEMBERS =================
-    CRotator<T>(const CRotator<T>& rhs) noexcept
-      : m_pitch{rhs.m_pitch},
-        m_yaw{rhs.m_yaw},
-        m_roll{rhs.m_roll}
-    {
-    }
+    CRotator(const CRotator&) noexcept = default;
+    CRotator(CRotator&&) noexcept      = default;
 
-    CRotator<T>(CRotator<T>&& rhs) noexcept
-      : m_pitch{std::exchange(rhs.m_pitch, static_cast<T>(0.0))},
-        m_yaw{std::exchange(rhs.m_yaw, static_cast<T>(0.0))},
-        m_roll{std::exchange(rhs.m_roll, static_cast<T>(0.0))}
-    {
-    }
-
-    CRotator<T>& operator=(const CRotator<T>& rhs)
-    {
-      if (this == &rhs)
-        return *this;
-      m_pitch = rhs.m_pitch;
-      m_yaw   = rhs.m_yaw;
-      m_roll  = rhs.m_roll;
-      return *this;
-    }
-
-    CRotator<T>& operator=(CRotator<T>&& rhs) noexcept
-    {
-      if (this == &rhs)
-        return *this;
-      m_pitch = std::exchange(rhs.m_pitch, static_cast<T>(0.0));
-      m_yaw   = std::exchange(rhs.m_yaw, static_cast<T>(0.0));
-      m_roll  = std::exchange(rhs.m_roll, static_cast<T>(0.0));
-      return *this;
-    }
+    CRotator& operator=(const CRotator&)     = default;
+    CRotator& operator=(CRotator&&) noexcept = default;
 
     //================= COMPARE =================
     bool operator==(const CRotator<T>& rhs) const noexcept
@@ -87,7 +60,7 @@ namespace math
       return std::tie(m_pitch, m_yaw, m_roll) == std::tie(rhs.m_pitch, rhs.m_yaw, rhs.m_roll);
     }
 
-    bool operator!=(const CRotator<T>& rhs) const noexcept { return !((*this) == rhs); }
+    bool operator!=(const CRotator<T>& rhs) const noexcept { return !(*this == rhs); }
 
     bool isNearEqual(const CRotator<T>& rhs, float epsilon = 1e-4) const noexcept
     {
@@ -98,11 +71,7 @@ namespace math
     //================= OPERATORS =================
     constexpr CRotator<T> operator+(const CRotator<T>& rhs) const noexcept
     {
-      CRotator<T> res;
-      res.m_pitch = m_pitch + rhs.m_pitch;
-      res.m_yaw   = m_yaw + rhs.m_yaw;
-      res.m_roll  = m_roll + rhs.m_roll;
-      return res;
+      return {m_pitch + rhs.m_pitch, m_yaw + rhs.m_yaw, m_roll + rhs.m_roll};
     }
 
     constexpr CRotator<T>& operator+=(const CRotator<T>& rhs) noexcept
@@ -115,11 +84,7 @@ namespace math
 
     constexpr CRotator<T> operator-(const CRotator<T>& rhs) const noexcept
     {
-      CRotator<T> res;
-      res.m_pitch = m_pitch - rhs.m_pitch;
-      res.m_yaw   = m_yaw - rhs.m_yaw;
-      res.m_roll  = m_roll - rhs.m_roll;
-      return res;
+      return {m_pitch - rhs.m_pitch, m_yaw - rhs.m_yaw, m_roll - rhs.m_roll};
     }
 
     constexpr CRotator<T>& operator-=(const CRotator<T>& rhs) noexcept
@@ -133,11 +98,7 @@ namespace math
     //================= SCALE OPERATORS =================
     constexpr CRotator<T> operator*(T scale) const noexcept
     {
-      CRotator<T> res;
-      res.m_pitch = m_pitch * scale;
-      res.m_yaw   = m_yaw * scale;
-      res.m_roll  = m_roll * scale;
-      return res;
+      return {m_pitch * scale, m_yaw * scale, m_roll * scale};
     }
 
     constexpr CRotator<T>& operator*=(T scale) noexcept
@@ -150,22 +111,20 @@ namespace math
 
     constexpr CRotator<T> operator/(T scale) const noexcept
     {
-      CRotator<T> res;
-      res.m_pitch = m_pitch / scale;
-      res.m_yaw   = m_yaw / scale;
-      res.m_roll  = m_roll / scale;
-      return res;
+      assert(scale != T{0} && "division by zero");
+      return {m_pitch / scale, m_yaw / scale, m_roll / scale};
     }
 
     constexpr CRotator<T>& operator/=(T scale) noexcept
     {
+      assert(scale != T{0} && "division by zero");
       m_pitch /= scale;
       m_yaw /= scale;
       m_roll /= scale;
       return *this;
     }
 
-    //================= UNIFORN GETTERS =================
+    //================= UNIFORM GETTERS =================
     T& pitch() noexcept { return m_pitch; };
     const T& pitch() const noexcept { return m_pitch; };
     T& yaw() noexcept { return m_yaw; };
@@ -174,9 +133,27 @@ namespace math
     const T& roll() const noexcept { return m_roll; };
 
     //================= BASE METHODS =================
-    CRotator<T> normalize360() const noexcept
+
+    CRotator normalize360() const noexcept
     {
-      return CRotator<T>(normalizeAngle360(m_pitch), normalizeAngle360(m_yaw), normalizeAngle360(m_roll));
+      return {normalizeAngle360(m_pitch),
+              normalizeAngle360(m_yaw),
+              normalizeAngle360(m_roll)};
+    }
+
+    CRotator& normalize360Inplace() noexcept
+    {
+      m_pitch = normalizeAngle360(m_pitch);
+      m_yaw   = normalizeAngle360(m_yaw);
+      m_roll  = normalizeAngle360(m_roll);
+      return *this;
+    }
+
+    CRotator normalize180() const noexcept
+    {
+      return {normalizeAngle180(m_pitch),
+              normalizeAngle180(m_yaw),
+              normalizeAngle180(m_roll)};
     }
 
     String toString() const

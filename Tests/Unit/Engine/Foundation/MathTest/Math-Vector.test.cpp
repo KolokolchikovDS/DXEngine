@@ -673,7 +673,7 @@ namespace mathTest
     EXPECT_LE(resV.w(), 200);
   }
 
-  TEST_F(FVectorTest, Dot4DConsistencySIMD)
+  TEST_F(FVectorTest, dot4DConsistencySIMD)
 {
   // given
   Vec4D a{1.0, 2.0, 3.0, 4.0};
@@ -685,7 +685,7 @@ namespace mathTest
   EXPECT_DOUBLE_EQ(d3, d3simd);
 }
 
-TEST_F(FVectorTest, Length4DConsistencySIMD)
+TEST_F(FVectorTest, length4DConsistencySIMD)
 {
   // given
   Vec4D a{3.0, 4.0, 12.0, 7.0};
@@ -696,7 +696,7 @@ TEST_F(FVectorTest, Length4DConsistencySIMD)
   EXPECT_NEAR(l3, l3simd, 1e-6);
 }
 
-TEST_F(FVectorTest, NormalizeIdempotent)
+TEST_F(FVectorTest, normalizeIdempotent)
 {
   // given
   Vec3 v{3.0f, 4.0f, 0.0f};
@@ -709,7 +709,7 @@ TEST_F(FVectorTest, NormalizeIdempotent)
   EXPECT_NEAR(n1.z(), n2.z(), 1e-6);
 }
 
-TEST_F(FVectorTest, NormalizeIntegralPromotesToDouble)
+TEST_F(FVectorTest, normalizeIntegralPromotesToDouble)
 {
   // given
   Vec3I vi{2, -2, 1};
@@ -720,7 +720,7 @@ TEST_F(FVectorTest, NormalizeIntegralPromotesToDouble)
   EXPECT_NEAR(vd.length(), 1.0, 1e-12);
 }
 
-TEST_F(FVectorTest, CrossRightHandRule)
+TEST_F(FVectorTest, crossRightHandRule)
 {
   // given
   Vec3 ex{1.0f, 0.0f, 0.0f};
@@ -733,7 +733,7 @@ TEST_F(FVectorTest, CrossRightHandRule)
   EXPECT_FLOAT_EQ(ez.z(), 1.0f);
 }
 
-TEST_F(FVectorTest, DistanceSymmetry)
+TEST_F(FVectorTest, distanceSymmetry)
 {
   // given
   Vec3 a{1.5f, -2.0f, 3.0f};
@@ -745,7 +745,7 @@ TEST_F(FVectorTest, DistanceSymmetry)
   EXPECT_FLOAT_EQ(d1, d2);
 }
 
-TEST_F(FVectorTest, LerpSIMDEnds)
+TEST_F(FVectorTest, lerpSIMDEnds)
 {
   // given
   Vec3 a{10.0f, 20.0f, 30.0f};
@@ -762,7 +762,7 @@ TEST_F(FVectorTest, LerpSIMDEnds)
   EXPECT_FLOAT_EQ(s1.z(), b.z());
 }
 
-TEST_F(FVectorTest, ClampLengthBounds)
+TEST_F(FVectorTest, clampLengthBounds)
 {
   // given
   Vec3 a{10.0f, 0.0f, 0.0f};
@@ -774,7 +774,7 @@ TEST_F(FVectorTest, ClampLengthBounds)
   EXPECT_NEAR(cmax.length(), 2.0f, 1e-6f);
 }
 
-TEST_F(FVectorTest, ReflectAcross45degNormal)
+TEST_F(FVectorTest, reflectAcross45degNormal)
 {
   // given
   Vec2 v{1.0f, 0.0f};
@@ -786,7 +786,7 @@ TEST_F(FVectorTest, ReflectAcross45degNormal)
   EXPECT_NEAR(r.y(), -1.0f, 1e-6f);
 }
 
-TEST_F(FVectorTest, ToString2DAnd4D)
+TEST_F(FVectorTest, toString2DAnd4D)
 {
   // given
   Vec2 v2{2.5f, -3.0f};
@@ -799,7 +799,7 @@ TEST_F(FVectorTest, ToString2DAnd4D)
   EXPECT_STREQ(s4.c_str(), "X: 1 Y: 2 Z: 3 W: 4");
 }
 
-TEST_F(FVectorTest, IntegerElementwiseMulDiv)
+TEST_F(FVectorTest, integerElementwiseMulDiv)
 {
   // given
   Vec3I a{2, -6, 9};
@@ -816,7 +816,7 @@ TEST_F(FVectorTest, IntegerElementwiseMulDiv)
   EXPECT_EQ(d.z(), 3);
 }
 
-TEST_F(FVectorTest, ScaleFloatAndBack)
+TEST_F(FVectorTest, scaleFloatAndBack)
 {
   // given
   Vec3 v{0.25f, -0.5f, 2.0f};
@@ -832,7 +832,7 @@ TEST_F(FVectorTest, ScaleFloatAndBack)
   EXPECT_FLOAT_EQ(b.z(), v.z());
 }
 
-TEST_F(FVectorTest, OrthogonalUnitVector)
+TEST_F(FVectorTest, orthogonalUnitVector)
 {
   // given
   Vec3 v{0.0f, 0.0f, 1.0f};
@@ -843,7 +843,7 @@ TEST_F(FVectorTest, OrthogonalUnitVector)
   EXPECT_NEAR(o.length(), 1.0f, 1e-6f);
 }
 
-TEST_F(FVectorTest, Rotate90AroundY)
+TEST_F(FVectorTest, rotate90AroundY)
 {
   // given
   Vec3 v{0.0f, 0.0f, 1.0f};
@@ -855,7 +855,7 @@ TEST_F(FVectorTest, Rotate90AroundY)
   EXPECT_NEAR(r.z(), 0.0f, 1e-5f);
 }
 
-TEST_F(FVectorTest, InverseRotateIsInverse)
+TEST_F(FVectorTest, inverseRotateIsInverse)
 {
   // given
   Vec3 v{1.0f, 2.0f, 3.0f};
@@ -869,7 +869,7 @@ TEST_F(FVectorTest, InverseRotateIsInverse)
   EXPECT_NEAR(inv.z(), v.z(), 1e-5f);
 }
 
-TEST_F(FVectorTest, DistanceSIMDConsistency)
+TEST_F(FVectorTest, distanceSIMDConsistency)
 {
   // given
   Vec3 a{-5.0f, 0.5f, 10.0f};
@@ -881,7 +881,7 @@ TEST_F(FVectorTest, DistanceSIMDConsistency)
   EXPECT_NEAR(d, ds, 1e-6f);
 }
 
-TEST_F(FVectorTest, MoveConstructionAndAssignment)
+TEST_F(FVectorTest, moveConstructionAndAssignment)
 {
   // given
   Vec3 src{7.0f, -8.0f, 9.0f};
@@ -895,7 +895,7 @@ TEST_F(FVectorTest, MoveConstructionAndAssignment)
   EXPECT_FLOAT_EQ(assigned.z(), 9.0f);
 }
 
-TEST_F(FVectorTest, Normalize2DEdges)
+TEST_F(FVectorTest, normalize2DEdges)
 {
   // given
   Vec3 a{3.0f, 4.0f, 5.0f};
@@ -912,7 +912,7 @@ TEST_F(FVectorTest, Normalize2DEdges)
   EXPECT_FLOAT_EQ(nb.z(), 0.0f);
 }
 
-TEST_F(FVectorTest, TranslationAndScaleMatrices)
+TEST_F(FVectorTest, translationAndScaleMatrices)
 {
   // given
   Vec3 t{2.0f, -3.0f, 4.0f};
@@ -932,7 +932,7 @@ TEST_F(FVectorTest, TranslationAndScaleMatrices)
   EXPECT_FLOAT_EQ(msf._33, 4.0f);
 }
 
-TEST_F(FVectorTest, ZeroAndOneStatics)
+TEST_F(FVectorTest, zeroAndOneStatics)
 {
   // given
   // when
