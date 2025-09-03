@@ -124,7 +124,7 @@ namespace math
       return *this;
     }
 
-    //================= UNIFORM GETTERS =================
+    // ================= ACCESSORS =================
     T& pitch() noexcept { return m_pitch; };
     const T& pitch() const noexcept { return m_pitch; };
     T& yaw() noexcept { return m_yaw; };

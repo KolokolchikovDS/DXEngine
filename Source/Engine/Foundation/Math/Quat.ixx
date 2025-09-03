@@ -64,40 +64,11 @@ namespace math
     {
     }
 
-    //================= STANDART MEMBERS =================
-    constexpr CQuaternion(const CQuaternion& rhs)
-      : m_x{rhs.m_x},
-        m_y{rhs.m_y},
-        m_z{rhs.m_z},
-        m_w{rhs.m_w}
-    {
-    }
-
-    CQuaternion(CQuaternion&& rhs) noexcept
-      : m_x{std::exchange(rhs.m_x, static_cast<T>(0.0))},
-        m_y{std::exchange(rhs.m_y, static_cast<T>(0.0))},
-        m_z{std::exchange(rhs.m_z, static_cast<T>(0.0))},
-        m_w{std::exchange(rhs.m_w, static_cast<T>(0.0))}
-    {
-    }
-
-    CQuaternion& operator=(const CQuaternion& rhs)
-    {
-      m_x = rhs.m_x;
-      m_y = rhs.m_y;
-      m_z = rhs.m_z;
-      m_w = rhs.m_w;
-      return *this;
-    }
-
-    CQuaternion& operator=(CQuaternion&& rhs) noexcept
-    {
-      m_x = std::exchange(rhs.m_x, static_cast<T>(0.0));
-      m_y = std::exchange(rhs.m_y, static_cast<T>(0.0));
-      m_z = std::exchange(rhs.m_z, static_cast<T>(0.0));
-      m_w = std::exchange(rhs.m_w, static_cast<T>(0.0));
-      return *this;
-    }
+    //================= STANDARD MEMBERS =================
+    CQuaternion(const CQuaternion&) noexcept = default;
+    CQuaternion(CQuaternion&&) noexcept = default;
+    CQuaternion& operator=(const CQuaternion&) noexcept = default;
+    CQuaternion& operator=(CQuaternion&&) noexcept = default;
 
     //================= COMPARE =================
     bool operator==(const CQuaternion<T>& rhs) const noexcept
@@ -105,7 +76,7 @@ namespace math
       return std::tie(m_x, m_y, m_z, m_w) == std::tie(rhs.m_x, rhs.m_y, rhs.m_z, rhs.m_w);
     }
 
-    bool operator!=(const CQuaternion<T>& rhs) const noexcept { return !((*this) == rhs); }
+    bool operator!=(const CQuaternion<T>& rhs) const noexcept { return !(*this == rhs); }
 
     bool isNearEqual(const CQuaternion<T>& rhs, double epsilon = 1e-6) const noexcept
     {
@@ -180,7 +151,7 @@ namespace math
       return *this;
     }
 
-    //================= UNIFORM GETTERS =================
+    // ================= ACCESSORS =================
     T& x() noexcept { return m_x; }
     const T& x() const noexcept { return m_x; }
     T& y() noexcept { return m_y; }
@@ -225,5 +196,5 @@ namespace math
       return String{"X: "} + utils::toString(m_x) + String{" Y: "} + utils::toString(m_y) + String{" Z: "}
              + utils::toString(m_z) + String{" W: "} + utils::toString(m_w);
     }
-  }; // class Quaternion
-} // namespace math
+  };
+}

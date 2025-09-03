@@ -298,7 +298,7 @@ namespace math
       return res;
     }
 
-    //================= UNIFORM GETTERS =================
+    // ================= ACCESSORS =================
     T& x() noexcept { return m_data[0]; }
     const T& x() const noexcept { return m_data[0]; }
 

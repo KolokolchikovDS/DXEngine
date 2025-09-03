@@ -58,36 +58,11 @@ namespace math
     {
     }
 
-    //================= STANDART MEMBERS =================
-    CTransform(const CTransform& rhs) noexcept
-      : m_location{rhs.m_location},
-        m_scale{rhs.m_scale},
-        m_rotation{rhs.m_rotation}
-    {
-    }
-
-    CTransform& operator=(const CTransform& rhs) noexcept
-    {
-      m_location = rhs.m_location;
-      m_rotation = rhs.m_rotation;
-      m_scale    = rhs.m_scale;
-      return *this;
-    }
-
-    CTransform(CTransform&& rhs) noexcept
-      : m_location(std::exchange(rhs.m_location, Vec3{})),
-        m_scale(std::exchange(rhs.m_scale, Vec3{})),
-        m_rotation(std::exchange(rhs.m_rotation, Quat{}))
-    {
-    }
-
-    CTransform& operator=(CTransform&& rhs) noexcept
-    {
-      m_location = std::exchange(rhs.m_location, Vec3{});
-      m_rotation = std::exchange(rhs.m_rotation, Quat{});
-      m_scale    = std::exchange(rhs.m_scale, Vec3{});
-      return *this;
-    }
+    // ================= STANDARD MEMBERS =================
+    CTransform(const CTransform&) noexcept = default;
+    CTransform& operator=(const CTransform&) noexcept = default;
+    CTransform(CTransform&&) noexcept = default;
+    CTransform& operator=(CTransform&&) noexcept = default;
 
     //================= COMPARE =================
     bool operator==(const CTransform& rhs) const noexcept
@@ -103,7 +78,7 @@ namespace math
              && m_rotation.isNearEqual(rhs.m_rotation, epsilon);
     }
 
-    //================= UNIFORM GETTERS =================
+    // ================= ACCESSORS =================
     Vec3& location() noexcept { return m_location; }
     const Vec3& location() const noexcept { return m_location; }
     Quat& rotation() noexcept { return m_rotation; }
@@ -131,7 +106,7 @@ namespace math
           DirectX::XMVectorAdd(m_location.toSIMD(), math::rotatedForwardVecDx(m_rotation)),
           math::rotatedUpVecDx(m_rotation));
     }
-
+    
     void reset() noexcept
     {
       m_location = Vec3{};
