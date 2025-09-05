@@ -15,7 +15,7 @@ namespace eventSystem
   class CEvent
   {
   public:
-    CEvent()                                 = default;
+    CEvent(std::string_view name) : m_name(name) {}
     CEvent(const CEvent&)                    = delete;
     CEvent& operator=(const CEvent&)         = delete;
     CEvent(CEvent&& rhs) noexcept            = delete;
@@ -37,12 +37,12 @@ namespace eventSystem
       const auto it = std::ranges::find(m_activeIndices, id);
       if (it == m_activeIndices.end())
       {
-        logWarning("CEvent::detach(): active indices do not contain id:  ", id);
+        logWarning(m_name, "::detach(): active indices do not contain id:  ", id);
         return;
       }
       if (id >= m_callBacks.size())
       {
-        logWarning("CEvent::detach(): id out of range:  ", id);
+        logWarning(m_name, "::detach(): id out of range:  ", id);
         return;
       }
       m_activeIndices.erase(it);
@@ -53,19 +53,19 @@ namespace eventSystem
     {
       if (m_activeIndices.empty())
       {
-        logWarning("CEvent::invokeAll(): no active handlers");
+        logWarning(m_name, "::invokeAll(): no active handlers");
         return;
       }
       for (auto id : m_activeIndices)
       {
         if (id < 0 || static_cast<size_t>(id) >= m_callBacks.size())
         {
-          logWarning("CEvent::invokeAll(): Invalid callback index");
+          logWarning(m_name,"::invokeAll(): Invalid callback index");
           continue;
         }
         if (!m_callBacks[id])
         {
-          logWarning("CEvent::invokeAll(): callback is empty for id: ", id);
+          logWarning(m_name, "::invokeAll(): callback is empty for id: ", id);
           continue;
         }
         std::invoke(m_callBacks[id], args...);
@@ -85,6 +85,7 @@ namespace eventSystem
   private:
     inline int64 getId() noexcept { return m_id++; }
 
+    String m_name;
     int64 m_id = 0;
     Vector<int32> m_activeIndices{};
     Vector<std::function<void(TCallBackArgs...)>> m_callBacks{};

@@ -8,15 +8,15 @@ namespace eventSystem
   {
 
     // Main WindowEvent
-    CEvent<> OnPauseApp{};
-    CEvent<> OnResumeApp{};
-    CEvent<int32, int32> OnMainWindowResized{};
+    CEvent<> OnPauseApp{"OnPauseApp"};
+    CEvent<> OnResumeApp{"OnResumeApp"};
+    CEvent<int32, int32> OnMainWindowResized{"OnMainWindowResized"};
 
     
     // test events
-    CEvent<int32, int32> testEventInts{};
-    CEvent<double, double> testEventDoubles{};
-    CEvent<float, float, float> testEventFloats{};
+    CEvent<int32, int32> testEventInts{"testEventInts"};
+    CEvent<double, double> testEventDoubles{"testEventDoubles"};
+    CEvent<float, float, float> testEventFloats{"testEventFloats"};
   };
 
   export SEventStorage g_eventStorage;
