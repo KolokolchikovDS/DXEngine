@@ -3,19 +3,18 @@ import Engine.Foundation.CoreTypes;
 
 bool wnd::CKeyboard::isKeyPressed(unsigned char keycode)
 {
+  if (keycode >= m_numKeys)
+    return false;
   return m_keyStates[keycode];
 }
 
-wnd::CKeyboard::CKeyboardEvent wnd::CKeyboard::readKey()
+std::optional<wnd::CKeyboard::CKeyboardEvent> wnd::CKeyboard::readKey()
 {
-  if (m_keyBuffer.size() > 0)
-  {
-    CKeyboard::CKeyboardEvent e = m_keyBuffer.front();
-    m_keyBuffer.pop();
-    return e;
-  }
-  else
-    return CKeyboard::CKeyboardEvent();
+  if (m_keyBuffer.empty())
+    return std::nullopt;
+  auto e = std::move(m_keyBuffer.front());
+  m_keyBuffer.pop();
+  return e;
 }
 
 bool wnd::CKeyboard::isKeyEmpty() const
@@ -28,26 +27,23 @@ void wnd::CKeyboard::flushKey()
   m_keyBuffer = Queue<CKeyboardEvent>{};
 }
 
-int32 wnd::CKeyboard::curKeyBufferSize() const
+size_t wnd::CKeyboard::curKeyBufferSize() const
 {
   return m_keyBuffer.size();
 }
 
-int32 wnd::CKeyboard::maxBufferSize() const
+size_t wnd::CKeyboard::maxBufferSize() const
 {
   return m_bufferSize;
 }
 
-char wnd::CKeyboard::readChar()
+std::optional<char> wnd::CKeyboard::readChar()
 {
-  if (m_charBuffer.size() > 0)
-  {
-    char c = m_charBuffer.front();
-    m_charBuffer.pop();
-    return c;
-  }
-  else
-    return 0;
+  if (m_charBuffer.empty())
+    return std::nullopt;
+  char c = m_charBuffer.front();
+  m_charBuffer.pop();
+  return c;
 }
 
 bool wnd::CKeyboard::isCharEmpty() const
@@ -66,7 +62,7 @@ void wnd::CKeyboard::flushAll()
   flushChar();
 }
 
-int32 wnd::CKeyboard::curCharBufferSize() const
+size_t wnd::CKeyboard::curCharBufferSize() const
 {
   return m_charBuffer.size();
 }
@@ -106,9 +102,12 @@ void wnd::CKeyboard::onKeyPressed(unsigned char keycode)
 
 void wnd::CKeyboard::onKeyReleased(unsigned char keycode)
 {
-  m_keyStates[keycode] = false;
-  m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Release, keycode));
-  trimBuffer(m_keyBuffer);
+  if (m_keyStates[keycode])
+  {
+    m_keyStates[keycode] = false;
+    m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Release, keycode));
+    trimBuffer(m_keyBuffer);
+  }
 }
 
 void wnd::CKeyboard::onChar(char character)

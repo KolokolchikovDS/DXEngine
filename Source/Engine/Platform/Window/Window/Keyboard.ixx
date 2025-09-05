@@ -2,6 +2,7 @@ export module Engine.Platform.Window.Keyboard;
 import Engine.Foundation.CoreTypes;
 import <queue>;
 import <bitset>;
+import <optional>;
 
 export namespace wnd
 {
@@ -41,17 +42,17 @@ export namespace wnd
     }; // class KeyboardEvent
 
     bool isKeyPressed(unsigned char keycode);
-    CKeyboardEvent readKey();
+    [[nodiscard]] std::optional<CKeyboardEvent> readKey();
     bool isKeyEmpty() const;
     void flushKey();
-    int32 curKeyBufferSize() const;
-    int32 maxBufferSize() const;
+    size_t curKeyBufferSize() const;
+    size_t maxBufferSize() const;
 
-    char readChar();
+    [[nodiscard]] std::optional<char> readChar();
     bool isCharEmpty() const;
     void flushChar();
     void flushAll();
-    int32 curCharBufferSize() const;
+    size_t curCharBufferSize() const;
 
     void enableAutoRepeat();
     void disableAutoRepeat();
@@ -71,8 +72,8 @@ export namespace wnd
     }
 
   private:
-    static constexpr int32 m_numKeys    = 256;
-    static constexpr int32 m_bufferSize = 16;
+    static constexpr size_t m_numKeys    = 256;
+    static constexpr size_t m_bufferSize = 16;
     Bitset<m_numKeys> m_keyStates;
     Queue<CKeyboardEvent> m_keyBuffer;
     Queue<char> m_charBuffer;
