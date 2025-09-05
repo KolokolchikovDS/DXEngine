@@ -7,6 +7,7 @@ module;
 #include <cassert>
 #include <sstream>
 #include <tchar.h>
+#include <dwmapi.h>
 
 module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
@@ -14,31 +15,54 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 
 using namespace wnd;
+#pragma comment(lib, "Dwmapi.lib")
 
-static inline void logLastError(const wchar_t* where)
+namespace
 {
-  DWORD err = GetLastError();
-  if (err != 0)
+#ifndef DWMWA_BORDER_COLOR
+#define DWMWA_BORDER_COLOR 34
+#endif
+#ifndef DWMWA_CAPTION_COLOR
+#define DWMWA_CAPTION_COLOR 35
+#endif
+#ifndef DWMWA_TEXT_COLOR
+#define DWMWA_TEXT_COLOR 36
+#endif
+
+  void setCaptionColors(HWND hwnd, COLORREF captionColor, COLORREF textColor, COLORREF borderColor)
   {
-    LPWSTR buf = nullptr;
-    FormatMessageW(
-        FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-        nullptr,
-        err,
-        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-        (LPWSTR)&buf,
-        0,
-        nullptr);
-    if (buf)
+    if (!hwnd)
+      return;
+    DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &captionColor, sizeof(captionColor));
+    DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, &textColor, sizeof(textColor));
+    DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
+  }
+
+  inline void logLastError(const wchar_t* where)
+  {
+    DWORD err = GetLastError();
+    if (err != 0)
     {
-      logError("{} failed. Win32 error {}: {}", where, static_cast<int>(err), buf);
-      LocalFree(buf);
+      LPWSTR buf = nullptr;
+      FormatMessageW(
+          FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+          nullptr,
+          err,
+          MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+          (LPWSTR)&buf,
+          0,
+          nullptr);
+      if (buf)
+      {
+        logError("{} failed. Win32 error {}: {}", where, static_cast<int>(err), buf);
+        LocalFree(buf);
+      }
+      else
+        logError("{} failed. Win32 error {}", where, static_cast<int>(err));
     }
     else
-      logError("{} failed. Win32 error {}", where, static_cast<int>(err));
+      logError("{} failed. GetLastError == 0", where);
   }
-  else
-    logError("{} failed. GetLastError == 0", where);
 }
 
 ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
@@ -66,7 +90,7 @@ ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) n
   ATOM atom = RegisterClassExW(&wcex);
   if (atom == 0)
   {
-    logLastError(L"RegisterClassExW");
+    ::logLastError(L"RegisterClassExW");
     return 0;
   }
 
@@ -84,7 +108,7 @@ void CWindow::releaseWindowClass(HINSTANCE hInstance, const wchar_t* className) 
   if (s_classRefCount == 0)
   {
     if (!UnregisterClassW(className, hInstance))
-      logLastError(L"UnregisterClassW");
+      ::logLastError(L"UnregisterClassW");
     else
       logInfo("Window class unregistered");
   }
@@ -97,7 +121,7 @@ CWindow::CWindow(int32 width, int32 height)
   m_hInstance = GetModuleHandleW(nullptr);
   if (!m_hInstance)
   {
-    logLastError(L"GetModuleHandleW");
+    ::logLastError(L"GetModuleHandleW");
     assert(false && "Failed to get module handle");
   }
 
@@ -109,7 +133,7 @@ CWindow::CWindow(int32 width, int32 height)
 
   RECT rect{0, 0, static_cast<LONG>(m_windowWidth), static_cast<LONG>(m_windowHeight)};
   if (!::AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE))
-    logLastError(L"AdjustWindowRect");
+    ::logLastError(L"AdjustWindowRect");
 
   const int windowWidth  = rect.right - rect.left;
   const int windowHeight = rect.bottom - rect.top;
@@ -133,12 +157,13 @@ CWindow::CWindow(int32 width, int32 height)
 
   if (!m_wndHandle)
   {
-    logLastError(L"CreateWindowExW");
+    ::logLastError(L"CreateWindowExW");
     assert(false && "Failed to create window");
   }
   else
     logInfo("Window was created");
 
+  ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 92));
   ShowWindow(m_wndHandle, SW_SHOW);
   UpdateWindow(m_wndHandle);
 }
@@ -148,7 +173,7 @@ CWindow::~CWindow()
   if (m_wndHandle)
   {
     if (!DestroyWindow(m_wndHandle))
-      logLastError(L"DestroyWindow");
+      ::logLastError(L"DestroyWindow");
     m_wndHandle = nullptr;
   }
   releaseWindowClass(m_hInstance, m_classId.c_str());
@@ -166,7 +191,7 @@ void CWindow::setTitle(const WString& str)
 
   if (SetWindowTextW(m_wndHandle, str.c_str()) == 0)
   {
-    logLastError(L"SetWindowTextW");
+    ::logLastError(L"SetWindowTextW");
     return;
   }
   m_titleName = str;
@@ -226,7 +251,7 @@ LRESULT CALLBACK CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPA
   if (msg == WM_NCCREATE)
   {
     const CREATESTRUCTW* pCreate = reinterpret_cast<CREATESTRUCTW*>(lParam);
-    auto const pWnd          = static_cast<CWindow*>(pCreate->lpCreateParams);
+    auto const pWnd              = static_cast<CWindow*>(pCreate->lpCreateParams);
     if (!pWnd)
       return DefWindowProcW(hWnd, msg, wParam, lParam);
 
