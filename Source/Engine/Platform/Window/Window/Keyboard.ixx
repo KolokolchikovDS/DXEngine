@@ -77,5 +77,5 @@ export namespace wnd
     Queue<CKeyboardEvent> m_keyBuffer;
     Queue<char> m_charBuffer;
     bool m_isAutorepeatEnabled = false;
-  }; // class Keyboard
-} // namespace wnd
+  };
+}

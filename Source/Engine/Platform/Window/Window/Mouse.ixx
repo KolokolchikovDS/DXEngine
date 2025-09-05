@@ -36,38 +36,41 @@ export namespace wnd
         : m_type{type},
           m_pos{parent.m_pos},
           m_isLeftPressed{parent.m_isLeftPressed},
-          m_isRightPressed{parent.m_isRightPressed}
+          m_isRightPressed{parent.m_isRightPressed},
+          m_isWheelPressed{parent.m_isWheelPressed}
       {
       }
 
-      Type getType() const { return m_type; }
-      Vec2 getPosVec() const;
-      float getPosX() const { return m_pos.x(); }
-      float getPosY() const { return m_pos.y(); }
-      bool isLeftPressedE() const { return m_isLeftPressed; }
-      bool isRightPressedE() const { return m_isRightPressed; }
+      Type getType() const noexcept { return m_type; }
+      Vec2 getPosVec() const noexcept { return m_pos; }
+      float getPosX() const noexcept { return m_pos.x(); }
+      float getPosY() const noexcept { return m_pos.y(); }
+      bool isLeftPressed() const noexcept { return m_isLeftPressed; }
+      bool isRightPressed() const noexcept { return m_isRightPressed; }
+      bool isWheelPressed() const noexcept { return m_isWheelPressed; }
 
     private:
       Type m_type = Type::Invalid;
       Vec2 m_pos{};
       bool m_isLeftPressed  = false;
       bool m_isRightPressed = false;
+      bool m_isWheelPressed = false;
     }; // class MouseEvent
 
   public:
     CMouse() = default;
-    Vec2 getPosVec() const;
-    float getPosX() const;
-    float getPosY() const;
-    bool isInWindow() const;
-    bool isLeftPressed() const;
-    bool isRightPressed() const;
-    bool isWheelPressed() const;
-    CMouse::CMouseEvent read();
-    bool isEmpty() const;
+    Vec2 getPosVec() const noexcept;
+    float getPosX() const noexcept;
+    float getPosY() const noexcept;
+    bool isInWindow() const noexcept;
+    bool isLeftPressed() const noexcept;
+    bool isRightPressed() const noexcept;
+    bool isWheelPressed() const noexcept;
+    [[nodiscard]] CMouseEvent read();
+    bool isEmpty() const noexcept;
     void flush();
-    int32 curBufferSize() const;
-    int32 maxBufferSize() const;
+    size_t curBufferSize() const noexcept;
+    size_t maxBufferSize() const noexcept;
 
     void onMouseMove(int32 x_in, int32 y_in);
     void onLeftIsPressed();
@@ -84,13 +87,14 @@ export namespace wnd
     void trimBuffer();
 
   private:
-    static constexpr int32 m_bufferSize = 16u;
-    Vec2 m_pos{};
-    bool m_isLeftPressed  = false;
-    bool m_isRightPressed = false;
-    bool m_isWheelPressed = false;
-    bool m_isInWindow     = false;
-    int32 m_wheelDeltaCarry = 0;
     Queue<CMouseEvent> m_buffer{};
-  }; // class Mouse
-} // namespace wnd
+    static constexpr size_t m_bufferSize = 16;
+    Vec2 m_pos{};
+    static constexpr int32 m_wheelDelta  = 120;
+    int32 m_wheelDeltaCarry = 0;
+    bool m_isLeftPressed    = false;
+    bool m_isRightPressed   = false;
+    bool m_isWheelPressed   = false;
+    bool m_isInWindow       = false;
+  };
+}

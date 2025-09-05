@@ -48,7 +48,7 @@ namespace windowAppTest
 
     auto event1 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, event1.getType());
-    EXPECT_TRUE(event1.isLeftPressedE());
+    EXPECT_TRUE(event1.isLeftPressed());
 
     // when
     mouse.onLeftIsReleased();
@@ -58,7 +58,7 @@ namespace windowAppTest
 
     auto event2 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LRelease, event2.getType());
-    EXPECT_FALSE(event2.isLeftPressedE());
+    EXPECT_FALSE(event2.isLeftPressed());
   }
 
   TEST_F(FMouseTest, onRightPressAndRelease)
@@ -71,7 +71,7 @@ namespace windowAppTest
 
     auto event1 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, event1.getType());
-    EXPECT_TRUE(event1.isRightPressedE());
+    EXPECT_TRUE(event1.isRightPressed());
 
     // when
     mouse.onRightIsReleased();
@@ -81,7 +81,7 @@ namespace windowAppTest
 
     auto event2 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RRelease, event2.getType());
-    EXPECT_FALSE(event2.isRightPressedE());
+    EXPECT_FALSE(event2.isRightPressed());
   }
 
   TEST_F(FMouseTest, onWheelPressAndRelease)
@@ -192,13 +192,234 @@ namespace windowAppTest
 
     auto event2 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, event2.getType());
-    EXPECT_TRUE(event2.isLeftPressedE());
+    EXPECT_TRUE(event2.isLeftPressed());
 
     auto event3 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, event3.getType());
-    EXPECT_TRUE(event3.isRightPressedE());
+    EXPECT_TRUE(event3.isRightPressed());
 
     auto event4 = mouse.read();
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, event4.getType());
+  }
+
+  TEST_F(FMouseTest, moveDoesNotAffectButtons)
+  {
+    mouse.onMouseMove(10, 20);
+
+    EXPECT_FALSE(mouse.isLeftPressed());
+    EXPECT_FALSE(mouse.isRightPressed());
+    EXPECT_FALSE(mouse.isWheelPressed());
+
+    auto e = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, e.getType());
+    EXPECT_FALSE(e.isLeftPressed());
+    EXPECT_FALSE(e.isRightPressed());
+  }
+
+  TEST_F(FMouseTest, sequenceOrderIsPreserved)
+  {
+    mouse.onMouseMove(1, 2);
+    mouse.onLeftIsPressed();
+    mouse.onLeftIsReleased();
+    mouse.onRightIsPressed();
+    mouse.onRightIsReleased();
+    mouse.onWheelIsPressed();
+    mouse.onWheelIsReleased();
+    mouse.onMouseEnter();
+    mouse.onMouseLeave();
+
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LRelease, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RRelease, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::MPress, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::MRelease, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Enter, mouse.read().getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Leave, mouse.read().getType());
+  }
+
+  TEST_F(FMouseTest, multipleMovesKeepLatestPosition)
+  {
+    mouse.onMouseMove(5, 6);
+    mouse.onMouseMove(7, 8);
+    mouse.onMouseMove(9, 10);
+
+    EXPECT_EQ(9, mouse.getPosX());
+    EXPECT_EQ(10, mouse.getPosY());
+
+    auto e1 = mouse.read();
+    auto e2 = mouse.read();
+    auto e3 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, e1.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, e2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, e3.getType());
+    EXPECT_EQ(9, e3.getPosX());
+    EXPECT_EQ(10, e3.getPosY());
+  }
+
+  TEST_F(FMouseTest, bufferTrimDropsOldest)
+  {
+    const int32 maxSize = mouse.maxBufferSize();
+    for (int32 i = 0; i < maxSize + 3; ++i)
+      mouse.onMouseMove(i, i);
+
+    EXPECT_EQ(mouse.curBufferSize(), maxSize);
+
+    auto first = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, first.getType());
+    EXPECT_EQ(3, first.getPosX());
+    EXPECT_EQ(3, first.getPosY());
+  }
+
+  TEST_F(FMouseTest, readUntilEmptyThenInvalid)
+  {
+    mouse.onLeftIsPressed();
+    mouse.read();
+    auto e = mouse.read();
+
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Invalid, e.getType());
+  }
+
+  TEST_F(FMouseTest, flushResetsPendingButNotState)
+  {
+    mouse.onLeftIsPressed();
+    EXPECT_TRUE(mouse.isLeftPressed());
+    EXPECT_FALSE(mouse.isEmpty());
+
+    mouse.flush();
+
+    EXPECT_TRUE(mouse.isEmpty());
+    EXPECT_TRUE(mouse.isLeftPressed());
+  }
+  
+  TEST_F(FMouseTest, wheelDeltaAggregatesUp)
+  {
+    mouse.onWheelDelta(120);
+    auto e1 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, e1.getType());
+    EXPECT_TRUE(mouse.isEmpty());
+
+    mouse.onWheelDelta(240);
+    auto e2 = mouse.read();
+    auto e3 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, e2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, e3.getType());
+    EXPECT_TRUE(mouse.isEmpty());
+  }
+
+  TEST_F(FMouseTest, wheelDeltaAggregatesDown)
+  {
+    mouse.onWheelDelta(-120);
+    auto e1 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelDown, e1.getType());
+    EXPECT_TRUE(mouse.isEmpty());
+
+    mouse.onWheelDelta(-360);
+    auto e2 = mouse.read();
+    auto e3 = mouse.read();
+    auto e4 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelDown, e2.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelDown, e3.getType());
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelDown, e4.getType());
+    EXPECT_TRUE(mouse.isEmpty());
+  }
+
+  TEST_F(FMouseTest, wheelDeltaCarryRemainsForPartial)
+  {
+    mouse.onWheelDelta(60);
+    EXPECT_TRUE(mouse.isEmpty());
+
+    mouse.onWheelDelta(59);
+    EXPECT_TRUE(mouse.isEmpty());
+
+    mouse.onWheelDelta(1);
+    auto e = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::WheelUp, e.getType());
+    EXPECT_TRUE(mouse.isEmpty());
+  }
+
+  TEST_F(FMouseTest, simultaneousButtonsStateCapturedInEventSnapshot)
+  {
+    mouse.onMouseMove(10, 20);
+    mouse.onLeftIsPressed();
+    mouse.onRightIsPressed();
+
+    auto move = mouse.read();
+    auto left = mouse.read();
+    auto right = mouse.read();
+
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, move.getType());
+    EXPECT_FALSE(move.isLeftPressed());
+    EXPECT_FALSE(move.isRightPressed());
+
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, left.getType());
+    EXPECT_TRUE(left.isLeftPressed());
+    EXPECT_FALSE(left.isRightPressed());
+
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, right.getType());
+    EXPECT_TRUE(right.isLeftPressed());
+    EXPECT_TRUE(right.isRightPressed());
+  }
+
+  TEST_F(FMouseTest, wheelPressReleaseGenerateEvents)
+  {
+    mouse.onWheelIsPressed();
+    auto mp = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::MPress, mp.getType());
+
+    mouse.onWheelIsReleased();
+    auto mr = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::MRelease, mr.getType());
+  }
+
+  TEST_F(FMouseTest, bufferJustAtCapacity)
+  {
+    const int32 maxSize = mouse.maxBufferSize();
+    for (int32 i = 0; i < maxSize; ++i)
+      mouse.onMouseMove(i, i);
+
+    EXPECT_EQ(mouse.curBufferSize(), maxSize);
+
+    auto first = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, first.getType());
+    EXPECT_EQ(0, first.getPosX());
+    EXPECT_EQ(0, first.getPosY());
+  }
+
+  TEST_F(FMouseTest, interleavedEventsAndReads)
+  {
+    mouse.onMouseMove(1, 2);
+    auto e1 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Move, e1.getType());
+
+    mouse.onLeftIsPressed();
+    auto e2 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, e2.getType());
+
+    mouse.onRightIsPressed();
+    auto e3 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::RPress, e3.getType());
+
+    auto e4 = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Invalid, e4.getType());
+  }
+
+  TEST_F(FMouseTest, positionSnapshotOnEvents)
+  {
+    mouse.onMouseMove(11, 22);
+    mouse.onLeftIsPressed();
+    mouse.onMouseMove(33, 44);
+    mouse.onLeftIsReleased();
+
+    auto move1 = mouse.read();
+    auto lpress = mouse.read();
+    auto move2 = mouse.read();
+    auto lrelease = mouse.read();
+
+    EXPECT_EQ(11, lpress.getPosX());
+    EXPECT_EQ(22, lpress.getPosY());
+    EXPECT_EQ(33, lrelease.getPosX());
+    EXPECT_EQ(44, lrelease.getPosY());
   }
 }

@@ -1,40 +1,37 @@
-module;
-#include <Windows.h>
-
 module Engine.Platform.Window.Mouse;
 import Engine.Foundation.CoreTypes;
 
-Vec2 wnd::CMouse::getPosVec() const
+Vec2 wnd::CMouse::getPosVec() const noexcept
 {
   return m_pos;
 }
 
-float wnd::CMouse::getPosX() const
+float wnd::CMouse::getPosX() const noexcept
 {
   return m_pos.x();
 }
 
-float wnd::CMouse::getPosY() const
+float wnd::CMouse::getPosY() const noexcept
 {
   return m_pos.y();
 }
 
-bool wnd::CMouse::isInWindow() const
+bool wnd::CMouse::isInWindow() const noexcept
 {
   return m_isInWindow;
 }
 
-bool wnd::CMouse::isLeftPressed() const
+bool wnd::CMouse::isLeftPressed() const noexcept
 {
   return m_isLeftPressed;
 }
 
-bool wnd::CMouse::isRightPressed() const
+bool wnd::CMouse::isRightPressed() const noexcept
 {
   return m_isRightPressed;
 }
 
-bool wnd::CMouse::isWheelPressed() const
+bool wnd::CMouse::isWheelPressed() const noexcept
 {
   return m_isWheelPressed;
 }
@@ -51,7 +48,7 @@ wnd::CMouse::CMouseEvent wnd::CMouse::read()
     return CMouse::CMouseEvent();
 }
 
-bool wnd::CMouse::isEmpty() const
+bool wnd::CMouse::isEmpty() const noexcept
 {
   return m_buffer.empty();
 }
@@ -61,12 +58,12 @@ void wnd::CMouse::flush()
   m_buffer = Queue<CMouseEvent>{};
 }
 
-int32 wnd::CMouse::curBufferSize() const
+size_t wnd::CMouse::curBufferSize() const noexcept
 {
   return m_buffer.size();
 }
 
-int32 wnd::CMouse::maxBufferSize() const
+size_t wnd::CMouse::maxBufferSize() const noexcept
 {
   return m_bufferSize;
 }
@@ -150,14 +147,14 @@ void wnd::CMouse::onMouseEnter()
 void wnd::CMouse::onWheelDelta(int32 delta)
 {
   m_wheelDeltaCarry += delta;
-  while (m_wheelDeltaCarry >= WHEEL_DELTA)
+  while (m_wheelDeltaCarry >= m_wheelDelta)
   {
-    m_wheelDeltaCarry -= WHEEL_DELTA;
+    m_wheelDeltaCarry -= m_wheelDelta;
     onWheelUp();
   }
-  while (m_wheelDeltaCarry <= -WHEEL_DELTA)
+  while (m_wheelDeltaCarry <= -m_wheelDelta)
   {
-    m_wheelDeltaCarry += WHEEL_DELTA;
+    m_wheelDeltaCarry += m_wheelDelta;
     onWheelDown();
   }
 }
@@ -167,8 +164,3 @@ void wnd::CMouse::trimBuffer()
   while (m_buffer.size() > m_bufferSize)
     m_buffer.pop();
 }
-
-Vec2 wnd::CMouse::CMouseEvent::getPosVec() const
-{
-  return m_pos;
-};
