@@ -6,6 +6,13 @@ namespace eventSystem
 {
   struct SEventStorage
   {
+
+    // Main WindowEvent
+    CEvent<> OnPauseApp{};
+    CEvent<> OnResumeApp{};
+    CEvent<int32, int32> OnMainWindowResized{};
+
+    
     // test events
     CEvent<int32, int32> testEventInts{};
     CEvent<double, double> testEventDoubles{};

@@ -1,38 +1,126 @@
 module;
+#define UNICODE
+#define _UNICODE
 #include <Windows.h>
-#include <cassert>
 #include <comdef.h>
 #include <optional>
+#include <cassert>
 #include <sstream>
-
 #include <tchar.h>
 
 module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EventSystem;
 
-wnd::CWindow::CWindow(int32 width, int32 height)
+using namespace wnd;
+
+static inline void logLastError(const wchar_t* where)
+{
+  DWORD err = GetLastError();
+  if (err != 0)
+  {
+    LPWSTR buf = nullptr;
+    FormatMessageW(
+        FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+        nullptr,
+        err,
+        MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+        (LPWSTR)&buf,
+        0,
+        nullptr);
+    if (buf)
+    {
+      logError("{} failed. Win32 error {}: {}", where, static_cast<int>(err), buf);
+      LocalFree(buf);
+    }
+    else
+      logError("{} failed. Win32 error {}", where, static_cast<int>(err));
+  }
+  else
+    logError("{} failed. GetLastError == 0", where);
+}
+
+ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
+{
+  if (s_classRefCount > 0)
+  {
+    ++s_classRefCount;
+    return 1;
+  }
+
+  WNDCLASSEXW wcex{};
+  wcex.cbSize        = sizeof(WNDCLASSEXW);
+  wcex.style         = CS_HREDRAW | CS_VREDRAW;
+  wcex.lpfnWndProc   = &CWindow::handleMsgSetup;
+  wcex.cbClsExtra    = 0;
+  wcex.cbWndExtra    = 0;
+  wcex.hInstance     = hInstance;
+  wcex.hCursor       = ::LoadCursorW(nullptr, IDC_ARROW);
+  wcex.hbrBackground = nullptr;
+  wcex.lpszMenuName  = nullptr;
+  wcex.lpszClassName = className;
+  wcex.hIcon         = nullptr;
+  wcex.hIconSm       = nullptr;
+
+  ATOM atom = RegisterClassExW(&wcex);
+  if (atom == 0)
+  {
+    logLastError(L"RegisterClassExW");
+    return 0;
+  }
+
+  ++s_classRefCount;
+  logInfo("Window class registered");
+  return atom;
+}
+
+void CWindow::releaseWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
+{
+  if (s_classRefCount <= 0)
+    return;
+
+  --s_classRefCount;
+  if (s_classRefCount == 0)
+  {
+    if (!UnregisterClassW(className, hInstance))
+      logLastError(L"UnregisterClassW");
+    else
+      logInfo("Window class unregistered");
+  }
+}
+
+CWindow::CWindow(int32 width, int32 height)
   : m_windowWidth(width),
     m_windowHeight(height)
 {
-  windowRegistry();
+  m_hInstance = GetModuleHandleW(nullptr);
+  if (!m_hInstance)
+  {
+    logLastError(L"GetModuleHandleW");
+    assert(false && "Failed to get module handle");
+  }
 
-  int32 screenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
-  int32 screenHeight = ::GetSystemMetrics(SM_CYSCREEN);
+  ATOM atom = ensureWindowClass(m_hInstance, m_classId.c_str());
+  assert(atom != 0 && "Failed to register window class");
 
-  RECT windowRect = {0, 0, static_cast<LONG>(m_windowWidth), static_cast<LONG>(m_windowHeight)};
-  ::AdjustWindowRect(&windowRect, WS_OVERLAPPEDWINDOW, FALSE);
+  const int screenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
+  const int screenHeight = ::GetSystemMetrics(SM_CYSCREEN);
 
-  int32 windowWidth  = windowRect.right - windowRect.left;
-  int32 windowHeight = windowRect.bottom - windowRect.top;
+  RECT rect{0, 0, static_cast<LONG>(m_windowWidth), static_cast<LONG>(m_windowHeight)};
+  if (!::AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE))
+    logLastError(L"AdjustWindowRect");
 
-  int32 windowX = std::max<int32>(0, (screenWidth - windowWidth) / 2);
-  int32 windowY = std::max<int32>(0, (screenHeight - windowHeight) / 2);
+  const int windowWidth  = rect.right - rect.left;
+  const int windowHeight = rect.bottom - rect.top;
 
-  m_wndHandle = CreateWindowExA(
+  const int windowX = (std::max)(0, (screenWidth - windowWidth) / 2);
+  const int windowY = (std::max)(0, (screenHeight - windowHeight) / 2);
+
+  m_wndHandle = CreateWindowExW(
       0,
-      m_wndClassName.c_str(),
-      getTitle().c_str(),
+      m_classId.c_str(),
+      m_titleName.c_str(),
       WS_OVERLAPPEDWINDOW,
       windowX,
       windowY,
@@ -43,125 +131,121 @@ wnd::CWindow::CWindow(int32 width, int32 height)
       m_hInstance,
       this);
 
-  assert(m_wndHandle && "Failed to create window");
-  logInfo("Window was created");
+  if (!m_wndHandle)
+  {
+    logLastError(L"CreateWindowExW");
+    assert(false && "Failed to create window");
+  }
+  else
+    logInfo("Window was created");
 
-  UpdateWindow(m_wndHandle);
   ShowWindow(m_wndHandle, SW_SHOW);
+  UpdateWindow(m_wndHandle);
 }
 
-wnd::CWindow::~CWindow()
+CWindow::~CWindow()
 {
   if (m_wndHandle)
   {
-    DestroyWindow(m_wndHandle);
+    if (!DestroyWindow(m_wndHandle))
+      logLastError(L"DestroyWindow");
     m_wndHandle = nullptr;
   }
-  UnregisterClass(m_wndClassName.c_str(), m_hInstance);
+  releaseWindowClass(m_hInstance, m_classId.c_str());
 }
 
-String wnd::CWindow::getTitle()
+const WString& CWindow::getTitle() const noexcept
 {
   return m_titleName;
 }
 
-void wnd::CWindow::setTitle(String str)
+void CWindow::setTitle(const WString& str)
 {
-  if (SetWindowText(m_wndHandle, str.c_str()) == 0)
-    assert(m_wndHandle && "SET TITLE ERROR");
+  if (m_wndHandle == nullptr)
+    return;
+
+  if (SetWindowTextW(m_wndHandle, str.c_str()) == 0)
+  {
+    logLastError(L"SetWindowTextW");
+    return;
+  }
   m_titleName = str;
 }
 
-std::optional<int32> wnd::CWindow::processMessages()
+std::optional<int32> CWindow::processMessages()
 {
-  MSG msg;
-  while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+  MSG msg{};
+  while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
   {
     if (msg.message == WM_QUIT)
       return static_cast<int32>(msg.wParam);
 
     TranslateMessage(&msg);
-    DispatchMessage(&msg);
+    DispatchMessageW(&msg);
   }
-
   return std::nullopt;
 }
 
-HWND wnd::CWindow::getHwnd() const
+HWND CWindow::getHwnd() const noexcept
 {
   return m_wndHandle;
 }
 
-int32 wnd::CWindow::windowWidth() const
+int32 CWindow::windowWidth() const noexcept
 {
   return m_windowWidth;
 }
 
-int32 wnd::CWindow::windowHeight() const
+int32 CWindow::windowHeight() const noexcept
 {
   return m_windowHeight;
 }
 
-HINSTANCE wnd::CWindow::getWindowInstance()
+HINSTANCE CWindow::getWindowInstance() const noexcept
 {
   return m_hInstance;
 }
 
-const CHAR* wnd::CWindow::getWindowName()
+const wchar_t* CWindow::getWindowName() const noexcept
 {
-  return m_wndClassName.c_str();
+  return m_classId.c_str();
 }
 
-const wnd::CKeyboard& wnd::CWindow::keyboard() const
+const CKeyboard& CWindow::keyboard() const noexcept
 {
   return m_keyboard;
 }
 
-const wnd::CMouse& wnd::CWindow::mouse() const
+const CMouse& CWindow::mouse() const noexcept
 {
   return m_mouse;
 }
 
-void wnd::CWindow::windowRegistry()
-{
-  WNDCLASSEX wcex = {};
-
-  wcex.cbSize        = sizeof(WNDCLASSEX);
-  wcex.style         = CS_HREDRAW | CS_VREDRAW;
-  wcex.lpfnWndProc   = handleMsgSetup;
-  wcex.cbClsExtra    = 0;
-  wcex.cbWndExtra    = 0;
-  wcex.hInstance     = m_hInstance;
-  wcex.hCursor       = ::LoadCursor(NULL, IDC_ARROW);
-  wcex.hbrBackground = nullptr;
-  wcex.lpszMenuName  = nullptr;
-  wcex.lpszClassName = m_wndClassName.c_str();
-
-  RegisterClassEx(&wcex);
-
-  logInfo("Window was registered");
-}
-
-LRESULT wnd::CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
+LRESULT CALLBACK CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
 {
   if (msg == WM_NCCREATE)
   {
-    const CREATESTRUCTW* const pCreate = reinterpret_cast<CREATESTRUCTW*>(lParam);
-    CWindow* const pWnd                = static_cast<CWindow*>(pCreate->lpCreateParams);
-    SetWindowLongPtr(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pWnd));
-    SetWindowLongPtr(hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&CWindow::handleMsgThunk));
+    const CREATESTRUCTW* pCreate = reinterpret_cast<CREATESTRUCTW*>(lParam);
+    auto const pWnd          = static_cast<CWindow*>(pCreate->lpCreateParams);
+    if (!pWnd)
+      return DefWindowProcW(hWnd, msg, wParam, lParam);
+
+    SetWindowLongPtrW(hWnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(pWnd));
+    SetWindowLongPtrW(hWnd, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&CWindow::handleMsgThunk));
     return pWnd->handleMsg(hWnd, msg, wParam, lParam);
   }
-  return DefWindowProc(hWnd, msg, wParam, lParam);
+  return DefWindowProcW(hWnd, msg, wParam, lParam);
 }
 
-LRESULT wnd::CWindow::handleMsgThunk(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
+LRESULT CALLBACK CWindow::handleMsgThunk(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
 {
-  CWindow* const pWnd = reinterpret_cast<CWindow*>(GetWindowLongPtr(hWnd, GWLP_USERDATA));
+  auto const pWnd = reinterpret_cast<CWindow*>(GetWindowLongPtrW(hWnd, GWLP_USERDATA));
+  if (!pWnd)
+    return DefWindowProcW(hWnd, msg, wParam, lParam);
   return pWnd->handleMsg(hWnd, msg, wParam, lParam);
 }
 
-LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
+LRESULT CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
 {
   switch (msg)
   {
@@ -176,27 +260,34 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
   case WM_KEYDOWN:
   case WM_SYSKEYDOWN:
   {
-    if (!(lParam & 0x40000000) || m_keyboard.isAutoRepeatEnabled())
-      m_keyboard.onKeyPressed(static_cast<unsigned char>(wParam));
+    const auto code = static_cast<unsigned char>(wParam & 0xFF);
+    m_keyboard.onKeyPressed(code);
     break;
   }
 
   case WM_KEYUP:
   case WM_SYSKEYUP:
-    m_keyboard.onKeyReleased(static_cast<unsigned char>(wParam));
+  {
+    const auto code = static_cast<unsigned char>(wParam & 0xFF);
+    m_keyboard.onKeyReleased(code);
     break;
+  }
 
   case WM_CHAR:
-    m_keyboard.onChar(static_cast<unsigned char>(wParam));
+  {
+    const auto ch = static_cast<unsigned char>(wParam & 0xFF);
+    m_keyboard.onChar(static_cast<char>(ch));
     break;
+  }
 
   case WM_MOUSEMOVE:
   {
-    POINTS pt = MAKEPOINTS(lParam);
-    if (pt.x >= 0 && pt.x <= m_windowWidth && pt.y >= 0 && pt.y <= m_windowHeight)
+    const POINTS pt     = MAKEPOINTS(lParam);
+    const bool inClient = (pt.x >= 0 && pt.x < m_windowWidth && pt.y >= 0 && pt.y < m_windowHeight);
+
+    if (inClient)
     {
       m_mouse.onMouseMove(pt.x, pt.y);
-
       if (!m_mouse.isInWindow())
       {
         SetCapture(hWnd);
@@ -210,7 +301,8 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
       else
       {
         ReleaseCapture();
-        m_mouse.onMouseLeave();
+        if (m_mouse.isInWindow())
+          m_mouse.onMouseLeave();
       }
     }
     break;
@@ -242,50 +334,51 @@ LRESULT wnd::CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
 
   case WM_MOUSEWHEEL:
   {
-    int32 delta = GET_WHEEL_DELTA_WPARAM(wParam);
+    const int32 delta = GET_WHEEL_DELTA_WPARAM(wParam);
     m_mouse.onWheelDelta(delta);
     break;
   }
 
-  //case WM_ACTIVATE:
-  //{
-  //  if (LOWORD(wParam) == WA_INACTIVE)
-  //  {
-  //    //pApp->OnStop();
-  //  }
-  //  else
-  //  {
-  //    // pApp->OnStart();
-  //  }
-  //  break;
-  //}
-  //case WM_ENTERSIZEMOVE:
-  //{
-  //  //pApp->OnStop();
-  //  break;
-  //}
-  case WM_EXITSIZEMOVE:
+  case WM_ACTIVATE:
   {
-    RECT clientRect;
-    GetClientRect(hWnd, &clientRect);
-    UINT newWidth  = static_cast<int32>(clientRect.right - clientRect.left);
-    UINT newHeight = static_cast<int32>(clientRect.bottom - clientRect.top);
+    if (LOWORD(wParam) == WA_INACTIVE)
+      getEventStorage().OnPauseApp.invokeAll();
+    else
+      getEventStorage().OnResumeApp.invokeAll();
+    break;
+  }
 
-    //if (newWidth == m_windowWidth && newHeight == m_windowHeight)
-    //{
-    //  //pApp->OnStart();
-    //}
-    //else
-    //{
-    //  m_windowWidth  = newWidth;
-    //  m_windowHeight = newHeight;
-    //  //pApp->OnResize(Width, Height);
-    //  //pApp->OnStart();
-    //}
+  case WM_ENTERSIZEMOVE:
+    getEventStorage().OnPauseApp.invokeAll();
+    break;
 
+  case WM_EXITSIZEMOVE:
+  case WM_SIZE:
+  {
+    RECT clientRect{};
+    if (GetClientRect(hWnd, &clientRect))
+    {
+      const int32 newWidth  = static_cast<int32>(clientRect.right - clientRect.left);
+      const int32 newHeight = static_cast<int32>(clientRect.bottom - clientRect.top);
+
+      const bool changed = (newWidth != m_windowWidth) || (newHeight != m_windowHeight);
+      m_windowWidth      = newWidth;
+      m_windowHeight     = newHeight;
+
+      if (msg == WM_EXITSIZEMOVE)
+      {
+        if (changed)
+          getEventStorage().OnMainWindowResized.invokeAll(m_windowWidth, m_windowHeight);
+        getEventStorage().OnResumeApp.invokeAll();
+      }
+      else if (msg == WM_SIZE && changed)
+      {
+        getEventStorage().OnMainWindowResized.invokeAll(m_windowWidth, m_windowHeight);
+      }
+    }
     break;
   }
   }
 
-  return DefWindowProc(hWnd, msg, wParam, lParam);
+  return DefWindowProcW(hWnd, msg, wParam, lParam);
 }
