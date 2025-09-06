@@ -22,5 +22,21 @@ target_sources(Engine.Platform.Window PRIVATE ${WINDOW_FILES})
 
 source_group(TREE "${WINDOW_BASE_DIR}" FILES ${WINDOW_FILES})
 
+# ================ Resources ===================
+if (WIN32)
+    set(APP_RC ${CMAKE_CURRENT_LIST_DIR}/Resources/App.rc)
+
+    target_sources(Engine.Platform.Window PRIVATE
+        ${APP_RC}
+        ${CMAKE_CURRENT_LIST_DIR}/Resources/resource.h
+    )
+
+    target_link_libraries(Engine.Platform.Window PRIVATE Dwmapi)
+endif()
+
+target_include_directories(Engine.Platform.Window PRIVATE
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Platform/Window/Resources"
+)
+
 # ================ LINKS ================
 target_link_libraries(Engine.Platform.Window PUBLIC Engine.Foundation)

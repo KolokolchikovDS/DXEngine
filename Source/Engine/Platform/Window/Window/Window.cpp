@@ -8,6 +8,7 @@ module;
 #include <sstream>
 #include <tchar.h>
 #include <dwmapi.h>
+#include "resource.h"
 
 module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
@@ -84,9 +85,13 @@ ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) n
   wcex.hbrBackground = nullptr;
   wcex.lpszMenuName  = nullptr;
   wcex.lpszClassName = className;
-  wcex.hIcon         = nullptr;
-  wcex.hIconSm       = nullptr;
-
+  wcex.hIcon = static_cast<HICON>(
+    ::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON),
+                 IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
+  wcex.hIconSm = static_cast<HICON>(
+      ::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON),
+                   IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
+   
   ATOM atom = RegisterClassExW(&wcex);
   if (atom == 0)
   {
