@@ -16,7 +16,6 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 
 using namespace wnd;
-#pragma comment(lib, "Dwmapi.lib")
 
 namespace
 {
@@ -30,16 +29,7 @@ namespace
 #define DWMWA_TEXT_COLOR 36
 #endif
 
-  void setCaptionColors(HWND hwnd, COLORREF captionColor, COLORREF textColor, COLORREF borderColor)
-  {
-    if (!hwnd)
-      return;
-    DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &captionColor, sizeof(captionColor));
-    DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, &textColor, sizeof(textColor));
-    DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
-  }
-
-  inline void logLastError(const wchar_t* where)
+  void logLastError(const wchar_t* where)
   {
     DWORD err = GetLastError();
     if (err != 0)
@@ -64,6 +54,15 @@ namespace
     else
       logError("{} failed. GetLastError == 0", where);
   }
+
+  void setCaptionColors(HWND hwnd, COLORREF captionColor, COLORREF textColor, COLORREF borderColor)
+  {
+    if (!hwnd)
+      return;
+    DwmSetWindowAttribute(hwnd, DWMWA_CAPTION_COLOR, &captionColor, sizeof(captionColor));
+    DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, &textColor, sizeof(textColor));
+    DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
+  }
 }
 
 ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
@@ -85,13 +84,23 @@ ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) n
   wcex.hbrBackground = nullptr;
   wcex.lpszMenuName  = nullptr;
   wcex.lpszClassName = className;
-  wcex.hIcon = static_cast<HICON>(
-    ::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON),
-                 IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
+  wcex.hIcon         = static_cast<HICON>(
+    ::LoadImageW(
+        hInstance,
+        MAKEINTRESOURCEW(IDI_APP_ICON),
+        IMAGE_ICON,
+        0,
+        0,
+        LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
   wcex.hIconSm = static_cast<HICON>(
-      ::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON),
-                   IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
-   
+    ::LoadImageW(
+        hInstance,
+        MAKEINTRESOURCEW(IDI_APP_ICON),
+        IMAGE_ICON,
+        16,
+        16,
+        LR_DEFAULTCOLOR));
+
   ATOM atom = RegisterClassExW(&wcex);
   if (atom == 0)
   {

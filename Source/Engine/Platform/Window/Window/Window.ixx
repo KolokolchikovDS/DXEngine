@@ -49,7 +49,7 @@ namespace wnd
     CMouse m_mouse{};
     int32 m_windowWidth                = 0;
     int32 m_windowHeight               = 0;
-    WString m_titleName                = L"DxEngine";
+    WString m_titleName                = L"";
     const WString m_classId            = L"DxEngine";
     HWND m_wndHandle                   = nullptr;
     HINSTANCE m_hInstance              = nullptr;

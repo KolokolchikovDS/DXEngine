@@ -74,7 +74,7 @@ endforeach()
 # ================ PROJECT LIBRARIES ===================
 add_subdirectory(Source/Engine/Platform/Window)
 add_subdirectory(Source/Engine/Foundation)
-
+add_subdirectory(Source/Engine/Graphics/RHI/DX12)
 
 add_subdirectory(Source/Editor/App)
 

@@ -21,21 +21,24 @@ target_sources(Editor.App PRIVATE ${APP_FILES})
 
 source_group(TREE "${APP_BASE_DIR}" FILES ${APP_FILES})
 
-# ================ Resources ===================
 if (WIN32)
-    set(APP_RC ${CMAKE_SOURCE_DIR}/Source/Engine/Platform/Window/Resources/App.rc)
+    set(RES_DIR ${CMAKE_SOURCE_DIR}/Source/Engine/Platform/Window/Resources)
+    set(APP_RC ${RES_DIR}/App.rc)
+    set(RES_HDR ${RES_DIR}/resource.h)
 
     target_sources(Editor.App PRIVATE
         ${APP_RC}
-        ${CMAKE_SOURCE_DIR}/Source/Engine/Platform/Window/Resources/resource.h
+        ${RES_HDR}
+    )
+
+    source_group("Resources" FILES
+        ${APP_RC}
+        ${RES_HDR}
     )
 
     target_link_libraries(Editor.App PRIVATE Dwmapi)
+    target_include_directories(Editor.App PRIVATE ${RES_DIR})
 endif()
-
-target_include_directories(Editor.App PRIVATE
-    "${CMAKE_SOURCE_DIR}/Source/Engine/Platform/Window/Resources"
-)
 
 # ================ LINKS ================
 target_link_libraries(Editor.App PRIVATE 
