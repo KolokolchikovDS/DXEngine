@@ -1,6 +1,6 @@
 #include "SwapChain.h"
 #include "Settings.h"
-#include "Device.h"
+#include "D3D12Device.ixx"
 #include "CommandManager.h"
 #include "DepthStencil.h"
 

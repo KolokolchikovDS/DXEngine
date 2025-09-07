@@ -29,13 +29,15 @@ target_compile_definitions(${TARGET_NAME}  PRIVATE
 )
 
 # ================ LINKS ================
-target_link_libraries(${TARGET_NAME}  PUBLIC DirectXMath)
+target_link_libraries(${TARGET_NAME} 
+     PUBLIC DirectXMath)
 
 # DX12 + DXGI + GUIDы интерфейсов
 target_link_libraries(${TARGET_NAME}  PRIVATE
     d3d12
     dxgi
     dxguid
+    Engine.Foundation
 )
 
 # DXC (если компилируете шейдеры или делаете рефлексию в рантайме)
