@@ -1,7 +1,7 @@
 #pragma once
 #include "GraphicCommonHeaders.h"
 
-class CommandList;
+class CD3D12CommandList;
 
 class ScissorRect
 {
@@ -17,5 +17,5 @@ public:
     [[nodiscard]] const D3D12_RECT& GetScissorRect() const noexcept { return mRect; }
     [[nodiscard]] D3D12_RECT& GetScissorRect() noexcept { return mRect; }
 
-    void SetToPipeline(CommandList* commandList) const;
+    void SetToPipeline(CD3D12CommandList* commandList) const;
 };

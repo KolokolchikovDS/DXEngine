@@ -2,7 +2,7 @@
 #include "GraphicCommonHeaders.h"
 #include <mutex>
 
-class CommandList;
+class CD3D12CommandList;
 class CommandManager;
 
 /// \brief Represents a Direct3D 12 command queue and manages GPU synchronization using fences.
@@ -39,7 +39,7 @@ public:
     /// \brief Executes the given CommandList and signals the fence.
     /// \param list Pointer to the CommandList to execute.
     /// \return The fence value associated with the execution.
-    [[nodiscard]] UINT64 ExecuteCommandList(CommandList* list);
+    [[nodiscard]] UINT64 ExecuteCommandList(CD3D12CommandList* list);
 
     /// \brief Waits for a specific fence value to be signaled by the GPU.
     /// \param fenceValue The fence value to wait for.

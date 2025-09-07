@@ -1,5 +1,7 @@
 module;
 #include <combaseapi.h>
+#include <d3d12.h>
+#include <wrl.h>
 
 module Engine.Graphics.RHI.DX12.Command.Allocator;
 import Engine.Graphics.RHI.DX12.CheckError;
@@ -8,17 +10,12 @@ import <string>;
 import <cassert>;
 
 
-dx12::CD3D12CommandAllocator::CD3D12CommandAllocator(ID3D12Device* device, int32 id)
+dx12::CD3D12CommandAllocator::CD3D12CommandAllocator(CD3D12Device& device, int32 id)
+  : m_id{id}
 {
-  assert(device);
-  m_id = (id);
-  if (device)
-  {
-    device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(m_pCommandAlloc.GetAddressOf())) >> Check;
-    std::wstring name = L"Command List Allocator ID: " + std::to_wstring(m_id);
-    m_pCommandAlloc->SetName(name.c_str());
-  }
-
+  device.getDevice8()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(m_pCommandAlloc.GetAddressOf())) >> Check;
+  std::wstring name = L"Command List Allocator ID: " + std::to_wstring(m_id);
+  m_pCommandAlloc->SetName(name.c_str()) >> Check;
   logInfo("Command List Allocator has been created");
 }
 
@@ -36,13 +33,10 @@ const ID3D12CommandAllocator* dx12::CD3D12CommandAllocator::getCommandListAlloca
   return m_pCommandAlloc.Get();
 }
 
-bool dx12::CD3D12CommandAllocator::resetCommandAllocatorIfFenceComplited(UINT64 fence)
+bool dx12::CD3D12CommandAllocator::resetCommandAllocatorIfFenceComplited(uint64 fence) const
 {
   if (m_fence > fence)
-  {
-    logInfo("Current Fence value of this allocator is not fulfilled. It is necessary to wait for execution.");
     return false;
-  }
-  m_pCommandAlloc->Reset();
+  m_pCommandAlloc->Reset() >> Check;
   return true;
 }

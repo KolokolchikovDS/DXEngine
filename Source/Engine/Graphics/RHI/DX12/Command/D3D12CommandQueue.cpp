@@ -46,7 +46,7 @@ CommandQueue& CommandQueue::operator=(CommandQueue&& other) noexcept
     return *this;
 }
 
-UINT64 CommandQueue::ExecuteCommandList(CommandList* list)
+UINT64 CommandQueue::ExecuteCommandList(CD3D12CommandList* list)
 {
     if (!IsValidState()) return 0;
 
@@ -147,7 +147,7 @@ void CommandQueue::Initialize(ID3D12Device* device)
     mCommandQueue->SetName(L"Command Queue");
 }
 
-bool CommandQueue::IsValidState()
+bool CommandQueue::isValidState()
 {
     assert(mFence && mCommandQueue && mEventHandle);
 

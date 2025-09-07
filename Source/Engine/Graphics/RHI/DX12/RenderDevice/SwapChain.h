@@ -3,7 +3,7 @@
 #include <array>
 #include <RenderTarget.h>
 
-class CommandList;
+class CD3D12CommandList;
 class DepthStencil;
 
 class SwapChain
@@ -24,8 +24,8 @@ public:
     SwapChain(HWND windowHandle);
     ~SwapChain();
 
-    void PreperingToStartDrawingFrame(CommandList* cmdList);
-    void PreperingToEndFrame(CommandList* cmdList);
+    void PreperingToStartDrawingFrame(CD3D12CommandList* cmdList);
+    void PreperingToEndFrame(CD3D12CommandList* cmdList);
     void Present();
 
     void CycleToNextBackBuffer();

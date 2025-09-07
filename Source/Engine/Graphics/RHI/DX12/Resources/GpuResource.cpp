@@ -84,7 +84,7 @@ void GpuResource::DestroyResource()
     ++mVersionID;
 }
 
-void GpuResource::ChangeState(CommandList* cmdList, D3D12_RESOURCE_STATES newState)
+void GpuResource::ChangeState(CD3D12CommandList* cmdList, D3D12_RESOURCE_STATES newState)
 {
     if (newState == mCurrentState)
     {

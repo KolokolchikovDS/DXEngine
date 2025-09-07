@@ -1,7 +1,7 @@
 #pragma once
 #include "GpuResource.h"
 
-class CommandList;
+class CD3D12CommandList;
 
 enum class ETextureType : std::uint8_t
 {
@@ -24,7 +24,7 @@ class Texture : public GpuResource
     DescriptorHandle mSrvDescriptorHandle{};
 
 public:
-    Texture(ETextureType type, const std::wstring& name, std::wstring fileName, CommandList* cmdList);
+    Texture(ETextureType type, const std::wstring& name, std::wstring fileName, CD3D12CommandList* cmdList);
     ~Texture();
     Texture(const Texture& rhs) = delete;
     Texture& operator=(const Texture& rhs) = delete;
@@ -36,7 +36,7 @@ public:
     [[nodiscard]] bool IsInitialized() const noexcept { return ResourceIsInitialized() && !mSrvDescriptorHandle.IsNull(); }
 
 private:
-    void LoadFromFile(const std::wstring& name, CommandList* cmdList);
+    void LoadFromFile(const std::wstring& name, CD3D12CommandList* cmdList);
 
     void BuildDescriptors();
 };

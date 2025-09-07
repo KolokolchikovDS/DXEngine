@@ -1,7 +1,7 @@
 #pragma once
 #include "GraphicCommonHeaders.h"
 
-class CommandList;
+class CD3D12CommandList;
 
 class Viewport
 {
@@ -17,5 +17,5 @@ public:
     [[nodiscard]] const D3D12_VIEWPORT& GetViewport() const noexcept { return mViewport; }
     [[nodiscard]] D3D12_VIEWPORT& GetViewport() noexcept { return mViewport; }
 
-    void SetToPipeline(CommandList* commandList) const;
+    void SetToPipeline(CD3D12CommandList* commandList) const;
 };

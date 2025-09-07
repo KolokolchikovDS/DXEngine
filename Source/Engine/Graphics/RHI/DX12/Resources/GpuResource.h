@@ -2,7 +2,7 @@
 #include "GraphicCommonHeaders.h"
 #include "DescriptorHeapAllocator.h"
 
-class CommandList;
+class CD3D12CommandList;
 
 class GpuResource
 {
@@ -29,7 +29,7 @@ public:
     [[nodiscard]] inline bool ResourceIsInitialized() const noexcept { return mResource; }
     inline void IncrementVersion() { ++mVersionID; }
 
-    void ChangeState(CommandList* cmdList, D3D12_RESOURCE_STATES newState);
+    void ChangeState(CD3D12CommandList* cmdList, D3D12_RESOURCE_STATES newState);
     [[nodiscard]] inline D3D12_RESOURCE_STATES GetCurrentState() const noexcept { return mCurrentState; }
     Microsoft::WRL::ComPtr<ID3D12Resource>& GetComPtr() { return mResource; }
     [[nodiscard]] inline std::wstring GetName() { return mName; }

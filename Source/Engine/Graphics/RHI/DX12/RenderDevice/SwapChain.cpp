@@ -18,13 +18,13 @@ SwapChain::SwapChain(HWND windowHandle)
 
 SwapChain::~SwapChain() = default;
 
-void SwapChain::PreperingToStartDrawingFrame(CommandList* cmdList) 
+void SwapChain::PreperingToStartDrawingFrame(CD3D12CommandList* cmdList) 
 {
     mCurrBackBuffer->ChangeState(cmdList, D3D12_RESOURCE_STATE_RENDER_TARGET);
     cmdList->ClearRenderTargetView(GetCurrentBackBufferView(), Colors::LightSteelBlue, 0, nullptr);
 }
 
-void SwapChain::PreperingToEndFrame(CommandList* cmdList)
+void SwapChain::PreperingToEndFrame(CD3D12CommandList* cmdList)
 {
     mCurrBackBuffer->ChangeState(cmdList, D3D12_RESOURCE_STATE_PRESENT);
 }

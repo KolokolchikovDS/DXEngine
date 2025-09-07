@@ -6,7 +6,7 @@
 #include "CommandList.h"
 #include "DescriptorHeapManager.h"
 
-Texture::Texture(ETextureType type, const std::wstring& name, std::wstring fileName, CommandList* cmdList)
+Texture::Texture(ETextureType type, const std::wstring& name, std::wstring fileName, CD3D12CommandList* cmdList)
 	:
 	mType(type),
 	mFilename(std::move(fileName))
@@ -17,7 +17,7 @@ Texture::Texture(ETextureType type, const std::wstring& name, std::wstring fileN
 
 Texture::~Texture() = default;
 
-void Texture::LoadFromFile(const std::wstring& name, CommandList* cmdList)
+void Texture::LoadFromFile(const std::wstring& name, CD3D12CommandList* cmdList)
 {
     Microsoft::WRL::ComPtr<ID3D12Resource> tempRes;
     DirectX::CreateDDSTextureFromFile12(Device::GetDevice(), cmdList->GetCommandList(), mFilename.c_str(), tempRes, mUploadHeap) >> Kds::App::Check;

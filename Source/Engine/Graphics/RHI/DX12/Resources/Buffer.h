@@ -16,7 +16,7 @@ class Buffer
     std::wstring mName{};
 
 public:
-    Buffer(const std::wstring& name, CommandList* cmdList, const std::vector<T>& resource);
+    Buffer(const std::wstring& name, CD3D12CommandList* cmdList, const std::vector<T>& resource);
 
     ~Buffer() = default;
 
@@ -24,11 +24,11 @@ public:
     [[nodiscard]] inline D3D12_GPU_VIRTUAL_ADDRESS GetResourceGpuVirtualAddress() const noexcept { return mBufferResource->GetGpuVirtualAddress(); }
 
 private:
-    GpuResource CreateDefaultBuffer(CommandList* cmdList, const void* initData, UINT64 byteSize, GpuResource* uploadBuffer);
+    GpuResource CreateDefaultBuffer(CD3D12CommandList* cmdList, const void* initData, UINT64 byteSize, GpuResource* uploadBuffer);
 };
 
 template <typename T>
-inline Buffer<T>::Buffer(const std::wstring& name, CommandList* cmdList, const std::vector<T>& resource)
+inline Buffer<T>::Buffer(const std::wstring& name, CD3D12CommandList* cmdList, const std::vector<T>& resource)
 {
     mName = name;
     mBufferSize = (UINT)resource.size() * sizeof(T);
@@ -42,7 +42,7 @@ inline Buffer<T>::Buffer(const std::wstring& name, CommandList* cmdList, const s
 
 
 template <typename T>
-inline GpuResource Buffer<T>::CreateDefaultBuffer(CommandList* cmdList, const void* initData, UINT64 byteSize, GpuResource* uploadBuffer)
+inline GpuResource Buffer<T>::CreateDefaultBuffer(CD3D12CommandList* cmdList, const void* initData, UINT64 byteSize, GpuResource* uploadBuffer)
 {
     assert(cmdList && uploadBuffer && initData);
 

@@ -21,7 +21,7 @@ void Viewport::Set(const D3D12_VIEWPORT& viewport)
     mViewport = viewport;
 }
 
-void Viewport::SetToPipeline(CommandList* commandList) const
+void Viewport::SetToPipeline(CD3D12CommandList* commandList) const
 {
     assert(commandList);
     if (commandList)

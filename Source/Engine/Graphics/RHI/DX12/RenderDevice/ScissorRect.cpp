@@ -19,7 +19,7 @@ void ScissorRect::Set(const D3D12_RECT& rect)
     mRect = rect;
 }
 
-void ScissorRect::SetToPipeline(CommandList* commandList) const
+void ScissorRect::SetToPipeline(CD3D12CommandList* commandList) const
 {
     assert(commandList);
     if (commandList)

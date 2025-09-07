@@ -13,7 +13,7 @@ CommandManager::CommandManager(ID3D12Device* device)
 
 CommandManager::~CommandManager() = default;
 
-CommandList* CommandManager::GetFreeCommandListAndResetIt(Pso* pso)
+CD3D12CommandList* CommandManager::GetFreeCommandListAndResetIt(Pso* pso)
 {
     assert(pso);
     std::lock_guard<std::mutex> lockGuard(mCommandListMutex);
@@ -43,7 +43,7 @@ CommandList* CommandManager::GetFreeCommandListAndResetIt(Pso* pso)
     }
 }
 
-UINT64 CommandManager::ReturnAndExecuteCommandList(CommandList* commandList)
+UINT64 CommandManager::ReturnAndExecuteCommandList(CD3D12CommandList* commandList)
 {    
     std::lock_guard<std::mutex> lockGuard(mCommandListMutex);
     UINT64 fenceValue = mCommandQueueDirect->ExecuteCommandList(commandList);
@@ -70,7 +70,7 @@ void CommandManager::Initialize(ID3D12Device* device)
 
     for (size_t i = 0; i < mNumCommandList; ++i)
     {
-        mCommandListStorage[i] = std::make_unique<CommandList>(device, i);
+        mCommandListStorage[i] = std::make_unique<CD3D12CommandList>(device, i);
         if (mCommandListStorage[i])
         {
             mPoolFreeCommandListPtr.push(mCommandListStorage[i].get());

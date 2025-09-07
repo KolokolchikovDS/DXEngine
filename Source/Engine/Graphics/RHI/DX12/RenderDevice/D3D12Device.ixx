@@ -18,10 +18,10 @@ namespace dx12
     CD3D12Device(const CD3D12Device&& rhs) = delete;
     CD3D12Device& operator=(const CD3D12Device&& rhs) = delete;
 
-    const ID3D12Device* getDevice() const { return m_pDevice.Get(); }
-    const IDXGIFactory* getFactory() const { return m_pFactory.Get(); }
-    const ID3D12Device8* getDevice8() const { return m_pDevice.Get(); }
-    const IDXGIFactory7* getFactory7()  const { return m_pFactory.Get(); }
+    ID3D12Device* getDevice() { return m_pDevice.Get(); }
+    IDXGIFactory* getFactory()  { return m_pFactory.Get(); }
+    ID3D12Device8* getDevice8()  { return m_pDevice.Get(); }
+    IDXGIFactory7* getFactory7() { return m_pFactory.Get(); }
 
   private:
     void initialize();

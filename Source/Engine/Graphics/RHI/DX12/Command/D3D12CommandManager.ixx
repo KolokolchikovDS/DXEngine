@@ -11,7 +11,7 @@ class CD3D12CommandAllocator;
 class SwapChain;
 
 // Comparator for priority queue of CommandLists. Compares FenceValues.
-auto CommandListComparator = [](CommandList* l1, CommandList* l2) { return l1->GetFenceValue() < l2->GetFenceValue(); };
+auto CommandListComparator = [](CD3D12CommandList* l1, CD3D12CommandList* l2) { return l1->GetFenceValue() < l2->GetFenceValue(); };
 
 /// \brief Manages a pool of CommandLists and provides an interface to retrieve, reset, and execute them.
 ///
@@ -29,8 +29,8 @@ class CommandManager
 
     static inline std::unique_ptr<CommandQueue> mCommandQueueDirect = nullptr;
     static constexpr UINT mNumCommandList = 10;
-    static inline std::array<std::unique_ptr<CommandList>, mNumCommandList> mCommandListStorage;                                          // ownership of resources
-    static inline std::priority_queue<CommandList*, std::vector<CommandList*>, decltype(CommandListComparator)> mPoolFreeCommandListPtr;  // Pool of Free Command Lists
+    static inline std::array<std::unique_ptr<CD3D12CommandList>, mNumCommandList> mCommandListStorage;                                          // ownership of resources
+    static inline std::priority_queue<CD3D12CommandList*, std::vector<CD3D12CommandList*>, decltype(CommandListComparator)> mPoolFreeCommandListPtr;  // Pool of Free Command Lists
     static inline std::mutex mCommandListMutex;
 
 public:
@@ -44,12 +44,12 @@ public:
     /// \brief Retrieves a free CommandList from the pool, resets it, and prepares it for reuse.
     /// \param pso Pointer to the Pipeline State Object (PSO) used to reset the CommandList.
     /// \return A pointer to the ready-to-use CommandList, or nullptr if no free CommandList is available.
-    [[nodiscard]] static CommandList* GetFreeCommandListAndResetIt(Pso* pso);
+    [[nodiscard]] static CD3D12CommandList* GetFreeCommandListAndResetIt(Pso* pso);
 
     /// \brief Executes the given CommandList and returns it to the pool of free CommandLists.
     /// \param commandList Pointer to the CommandList to execute and return to the pool.
     /// \return The fence value associated with the executed CommandList.
-    [[nodiscard]] static UINT64 ReturnAndExecuteCommandList(CommandList* commandList);
+    [[nodiscard]] static UINT64 ReturnAndExecuteCommandList(CD3D12CommandList* commandList);
 
     /// \brief Flushes the command queue to ensure all pending commands are executed.
     /// This function checks if the CommandQueue is valid and then calls its FlushCommandQueue method.
