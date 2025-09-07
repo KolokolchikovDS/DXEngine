@@ -2,28 +2,19 @@
 #include "GraphicCommonHeaders.h"
 
 class Pso;
-class CommandAllocator;
+class CD3D12CommandAllocator;
 class CommandManager;
 class ResourceManager;
 class CommandQueue;
 
-/// \brief Represents a Direct3D 12 command list and provides methods for recording and managing GPU commands.
-///
-/// This class encapsulates a Direct3D 12 command list and its associated command allocator. It provides methods for recording GPU commands (e.g., drawing, setting pipeline states)
-/// and ensures proper state management (e.g., open/closed state).
-///
-/// Key responsibilities:
-/// - Recording GPU commands (e.g., `DrawInstanced`, `ResourceBarrier`, etc.).
-/// - Managing the lifecycle of the command list (e.g., resetting, closing).
-/// - Synchronizing with the GPU using fences (`mFenceValue`).
-/// - Ensuring thread safety and valid state transitions (e.g., checking if the command list is closed before adding commands).
+
 class CommandList
 {
     friend CommandQueue;
     friend CommandManager;
     friend ResourceManager;
 
-    std::unique_ptr<CommandAllocator> mCommandAllocator;
+    std::unique_ptr<CD3D12CommandAllocator> mCommandAllocator;
     Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> mCommandList;
     bool bIsClosed = false;
 
@@ -59,13 +50,9 @@ public:
 
 private:
     void Initialize(ID3D12Device* device, UINT id);
-
-    /// \brief Checks if the command list is in a valid state for adding commands.
-    /// \return True if the command list is valid, false otherwise.
+  
     [[nodiscard]] bool IsValidState();
-
-    /// \brief Checks if the command list is in a valid state for resetting.
-    /// \return True if the command list can be reset, false otherwise.
+  
     [[nodiscard]] bool IsValidStateForReset();
 
     [[nodiscard]] bool ResetCommandList(ID3D12CommandAllocator* allocator, ID3D12PipelineState* pipelineState);

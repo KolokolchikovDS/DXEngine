@@ -1,7 +1,7 @@
-#include "CommandManager.h"
-#include "CommandQueue.h"
+#include "D3D12CommandManager.ixx"
+#include "D3D12CommandQueue.ixx"
 #include "Pso.h"
-#include "CommandAllocator.h"
+#include "D3D12CommandAllocator.ixx"
 #include "SwapChain.h"
 
 using namespace Kds::App;

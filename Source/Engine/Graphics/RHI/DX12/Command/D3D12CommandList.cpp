@@ -1,8 +1,8 @@
-#include "CommandList.h"
+#include "D3D12CommandList.ixx"
 #include "Pso.h"
-#include "CommandAllocator.h"
-#include "CommandQueue.h"
-#include "CommandManager.h"
+#include "D3D12CommandAllocator.ixx"
+#include "D3D12CommandQueue.ixx"
+#include "D3D12CommandManager.ixx"
 #include "string"
 #include "ResourceManager.h"
 
@@ -77,7 +77,7 @@ void CommandList::Initialize(ID3D12Device* device, UINT id)
         return;
     }
 
-    mCommandAllocator = std::make_unique<CommandAllocator>(device);
+    mCommandAllocator = std::make_unique<CD3D12CommandAllocator>(device);
 
     device->CreateCommandList(0, D3D12_COMMAND_LIST_TYPE_DIRECT, mCommandAllocator->GetCommandListAllocator(), nullptr, IID_PPV_ARGS(mCommandList.GetAddressOf())) >>
         Kds::App::Check;

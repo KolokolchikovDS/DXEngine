@@ -1,7 +1,7 @@
-#include "CommandQueue.h"
+#include "D3D12CommandQueue.ixx"
 #include <MathHelper.h>
-#include "CommandList.h"
-#include "CommandManager.h"
+#include "D3D12CommandList.ixx"
+#include "D3D12CommandManager.ixx"
 
 CommandQueue::CommandQueue(D3D12_COMMAND_LIST_TYPE type, ID3D12Device* device) : mType(type)
 {

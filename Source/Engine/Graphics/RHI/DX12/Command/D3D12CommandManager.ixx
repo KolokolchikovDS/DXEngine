@@ -3,11 +3,11 @@
 #include <array>
 #include <mutex>
 #include <queue>
-#include "CommandList.h"
+#include "D3D12CommandList.ixx"
 
 class CommandQueue;
 class Pso;
-class CommandAllocator;
+class CD3D12CommandAllocator;
 class SwapChain;
 
 // Comparator for priority queue of CommandLists. Compares FenceValues.
