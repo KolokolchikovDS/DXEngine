@@ -1,5 +1,5 @@
-#include "DescriptorHeapManager.h"
-#include "DescriptorHeapAllocator.h"
+#include "D3D12DescriptorHeapManager.ixx"
+#include "D3D12DescriptorHeapAllocator.ixx"
 
 DescriptorHeapManager::DescriptorHeapManager()
 {

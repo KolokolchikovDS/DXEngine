@@ -1,4 +1,4 @@
-#include "DepthStencil.h"
+#include "D3D12DepthStencil.ixx"
 #include "DescriptorHeapManager.h"
 #include "Device.h"
 

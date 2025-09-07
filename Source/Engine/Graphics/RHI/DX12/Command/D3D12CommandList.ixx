@@ -9,8 +9,6 @@ import Engine.Foundation.CoreTypes;
 
 namespace dx12
 {
-  class Pso;
-
   class CD3D12CommandList
   {
   public:

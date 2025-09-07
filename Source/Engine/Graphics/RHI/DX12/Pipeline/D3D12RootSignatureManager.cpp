@@ -1,5 +1,5 @@
-#include "RootSignatureManager.h"
-#include "RootSignature.h"
+#include "D3D12RootSignatureManager.ixx"
+#include "D3D12RootSignature.ixx"
 
 
 RootSignatureManager::RootSignatureManager()

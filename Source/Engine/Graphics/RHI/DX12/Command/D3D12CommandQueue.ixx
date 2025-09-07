@@ -1,67 +1,62 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include <mutex>
+module;
+#include <d3d12.h>
+#include <wrl.h>
 
-class CD3D12CommandList;
-class CommandManager;
+export module Engine.Graphics.RHI.DX12.Command.Queue;
+import Engine.Graphics.RHI.DX12.Device;
+import Engine.Graphics.RHI.DX12.Command.List;
+import Engine.Foundation.CoreTypes;
+import <mutex>;
 
-/// \brief Represents a Direct3D 12 command queue and manages GPU synchronization using fences.
-///
-/// This class encapsulates the functionality of a Direct3D 12 command queue, including executing CommandLists, managing fences for synchronization, and ensuring that GPU resources
-/// are properly synchronized with the CPU.
-///
-/// Key responsibilities:
-/// - Executing CommandLists submitted by the application.
-/// - Managing GPU/CPU synchronization using fences.
-/// - Flushing the command queue to ensure all pending commands are completed.
-/// - Waiting for specific fence values to be signaled by the GPU.
-class CommandQueue
+
+namespace dx12
 {
-    friend CommandManager;
-
-    UINT64 mCurrentFenceValue = 1;
-    UINT64 mLastCompletedFenceValue = 0;
-    Microsoft::WRL::ComPtr<ID3D12Fence1> mFence = nullptr;
-    Microsoft::WRL::ComPtr<ID3D12CommandQueue> mCommandQueue = nullptr;
-    HANDLE mEventHandle = nullptr;
-    D3D12_COMMAND_LIST_TYPE mType;
-    std::mutex mFenceMutex;
-    std::mutex mEventMutex;
-
-public:
-    CommandQueue(D3D12_COMMAND_LIST_TYPE Type, ID3D12Device* device);
-    ~CommandQueue();
-    CommandQueue(const CommandQueue&) = delete;
-    CommandQueue& operator=(const CommandQueue&) = delete;
-    CommandQueue(CommandQueue&& other) noexcept;
-    CommandQueue& operator=(CommandQueue&& other) noexcept;
+  class CD3D12CommandQueue
+  {
+  public:
+    CD3D12CommandQueue(CD3D12Device& device, D3D12_COMMAND_LIST_TYPE type);
+    ~CD3D12CommandQueue();
+    CD3D12CommandQueue(const CD3D12CommandQueue&)            = delete;
+    CD3D12CommandQueue& operator=(const CD3D12CommandQueue&) = delete;
+    CD3D12CommandQueue(CD3D12CommandQueue&& other) noexcept;
+    CD3D12CommandQueue& operator=(CD3D12CommandQueue&& other);
 
     /// \brief Executes the given CommandList and signals the fence.
     /// \param list Pointer to the CommandList to execute.
     /// \return The fence value associated with the execution.
-    [[nodiscard]] UINT64 ExecuteCommandList(CD3D12CommandList* list);
+    [[nodiscard]] uint64 executeCommandList(CD3D12CommandList& list);
 
     /// \brief Waits for a specific fence value to be signaled by the GPU.
     /// \param fenceValue The fence value to wait for.
     /// \return True if the fence value is successfully waited for, false otherwise.
-    [[nodiscard]] bool WaitForFence(UINT64 fenceValue);
+    [[nodiscard]] bool waitForFence(uint64 fenceValue);
 
     /// \brief Flushes the command queue to ensure all pending commands are completed.
     /// \return True if the flush is successful, false otherwise.
-    [[nodiscard]] bool FlushCommandQueue();
+    [[nodiscard]] bool flushCommandQueue();
 
     /// \brief Checks if a specific fence value has been completed by the GPU.
     /// \param FenceValue The fence value to check.
     /// \return True if the fence value is complete, false otherwise
-    [[nodiscard]] bool IsFenceComplete(UINT64 FenceValue);
+    [[nodiscard]] bool isFenceComplete(uint64 FenceValue);
 
 
-    [[nodiscard]] inline D3D12_COMMAND_LIST_TYPE GetType() const noexcept { return mType; }
-    [[nodiscard]] inline UINT64 GetCurrentFenceValue() const noexcept { return mCurrentFenceValue; }
-    [[nodiscard]] inline UINT64 GetLastCompletedFenceValue() const noexcept { return mLastCompletedFenceValue; }
+    [[nodiscard]] inline D3D12_COMMAND_LIST_TYPE getType() const noexcept { return m_type; }
+    [[nodiscard]] inline uint64 getCurrentFenceValue() const noexcept { return m_currentFenceValue; }
+    [[nodiscard]] inline uint64 getLastCompletedFenceValue() const noexcept { return m_lastCompletedFenceValue; }
 
-private:
-    void Initialize(ID3D12Device* device);
-    [[nodiscard]] inline ID3D12CommandQueue* GetCommandQueue() const { return mCommandQueue.Get(); }
-    [[nodiscard]] bool IsValidState();
-};
+    [[nodiscard]] inline ID3D12CommandQueue* getCommandQueue() const { return m_commandQueue.Get(); }
+
+  private:
+    void closeEvent();
+
+    uint64 m_currentFenceValue                                = 1;
+    uint64 m_lastCompletedFenceValue                          = 0;
+    Microsoft::WRL::ComPtr<ID3D12Fence1> m_fence              = nullptr;
+    Microsoft::WRL::ComPtr<ID3D12CommandQueue> m_commandQueue = nullptr;
+    HANDLE m_eventHandle                                      = nullptr;
+    D3D12_COMMAND_LIST_TYPE m_type;
+    std::mutex m_fenceMutex;
+    std::mutex m_eventMutex;
+  };
+}

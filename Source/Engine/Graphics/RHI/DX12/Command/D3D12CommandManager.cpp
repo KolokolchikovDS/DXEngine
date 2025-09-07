@@ -66,7 +66,7 @@ bool CommandManager::WaitForFence(UINT64 fenceValue)
 
 void CommandManager::Initialize(ID3D12Device* device)
 {
-    mCommandQueueDirect = std::make_unique<CommandQueue>(D3D12_COMMAND_LIST_TYPE_DIRECT, device);
+    mCommandQueueDirect = std::make_unique<CD3D12CommandQueue>(D3D12_COMMAND_LIST_TYPE_DIRECT, device);
 
     for (size_t i = 0; i < mNumCommandList; ++i)
     {

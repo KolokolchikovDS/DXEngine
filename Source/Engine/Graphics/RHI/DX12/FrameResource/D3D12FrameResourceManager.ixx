@@ -1,5 +1,5 @@
 #pragma once
-#include "FrameResource.h"
+#include "D3D12FrameResource.ixx"
 
 class FrameResourceManager
 {

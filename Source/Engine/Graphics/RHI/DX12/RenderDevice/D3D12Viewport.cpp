@@ -1,4 +1,4 @@
-#include "Viewport.h"
+#include "D3D12Viewport.ixx"
 #include "CommandList.h"
 
 Viewport::Viewport(float topLeftX, float topLeftY, float width, float height, float minDepth, float maxDepth)

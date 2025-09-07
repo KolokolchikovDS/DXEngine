@@ -1,6 +1,6 @@
 #pragma once
 #include "GraphicCommonHeaders.h"
-#include "GpuResource.h"
+#include "D3D12GpuResource.ixx"
 
 class DepthStencil : public GpuResource
 {

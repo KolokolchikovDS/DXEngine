@@ -1,5 +1,5 @@
-#include "Pso.h"
-#include "RootSignature.h"
+#include "D3D12Pso.ixx"
+#include "D3D12RootSignature.ixx"
 #include "Device.h"
 #include "InputLayout.h"
 

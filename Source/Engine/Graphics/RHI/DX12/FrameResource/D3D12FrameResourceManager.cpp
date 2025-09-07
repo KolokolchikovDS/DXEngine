@@ -1,4 +1,4 @@
-#include "FrameResourceManager.h"
+#include "D3D12FrameResourceManager.ixx"
 #include "Settings.h"
 #include "MaterialManager.h"
 #include "Device.h"

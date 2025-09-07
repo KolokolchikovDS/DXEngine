@@ -1,5 +1,5 @@
-#include "ShaderManager.h"
-#include "Shader.h"
+#include "D3D12ShaderManager.ixx"
+#include "D3D12Shader.ixx"
 
 static constexpr D3D_SHADER_MACRO FogDefines[] = {"FOG", "1", NULL, NULL};
 static constexpr D3D_SHADER_MACRO AlphaTestDefines[] = {"FOG", "1", "ALPHA_TEST", "1", NULL, NULL};

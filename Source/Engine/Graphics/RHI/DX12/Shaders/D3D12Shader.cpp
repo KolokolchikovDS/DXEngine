@@ -1,4 +1,4 @@
-#include "Shader.h"
+#include "D3D12Shader.ixx"
 #include <fstream>
 #include <filesystem>
 
@@ -61,7 +61,7 @@ void Shader::CompileShader(const std::wstring& filename, const D3D_SHADER_MACRO*
     auto pName = reinterpret_cast<const char*>(pDebugNameData + 1);
 
     // Now remove the debug info from the target shader, resulting in a smaller shader
-    // in your final application’s data:
+    // in your final applicationï¿½s data:
     ComPtr<ID3DBlob> pStripped;
 
     D3DStripShader(byteCode->GetBufferPointer(), byteCode->GetBufferSize(), D3DCOMPILER_STRIP_DEBUG_INFO, pStripped.GetAddressOf()) >> Check;

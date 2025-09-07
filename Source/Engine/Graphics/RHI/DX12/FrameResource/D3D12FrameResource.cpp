@@ -1,4 +1,4 @@
-#include "FrameResource.h"
+#include "D3D12FrameResource.ixx"
 #include "UploadBuffer.h"
 
 FrameResource::FrameResource(ID3D12Device* device, UINT passCount, UINT objectCount, UINT materialCount)

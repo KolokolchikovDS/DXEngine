@@ -1,4 +1,4 @@
-#include "Texture.h"
+#include "D3D12Texture.ixx"
 #include "GraphicError.h"
 #include "DDSTextureLoader.h"
 #include "Logger.h"

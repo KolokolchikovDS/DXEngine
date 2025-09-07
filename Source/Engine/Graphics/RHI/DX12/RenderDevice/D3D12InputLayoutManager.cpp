@@ -1,5 +1,5 @@
-#include "InputLayoutManager.h"
-#include "InputLayout.h"
+#include "D3D12InputLayoutManager.ixx"
+#include "D3D12InputLayout.ixx"
 
 InputLayoutManager::InputLayoutManager()
 {

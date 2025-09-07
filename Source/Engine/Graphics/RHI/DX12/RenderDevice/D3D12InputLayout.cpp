@@ -1,4 +1,4 @@
-#include "InputLayout.h"
+#include "D3D12InputLayout.ixx"
 
 InputLayout::InputLayout(int size) 
 {

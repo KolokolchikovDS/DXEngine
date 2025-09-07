@@ -1,5 +1,4 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
+
 #include <string>
 
 class RootSignature;

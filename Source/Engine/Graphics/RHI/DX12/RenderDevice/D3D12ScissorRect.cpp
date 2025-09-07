@@ -1,4 +1,4 @@
-#include "ScissorRect.h"
+#include "D3D12ScissorRect.ixx"
 #include "CommandList.h"
 
 ScissorRect::ScissorRect(UINT left, UINT top, UINT right, UINT bottom)

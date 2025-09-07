@@ -1,4 +1,4 @@
-#include "RootSignature.h"
+#include "D3D12RootSignature.ixx"
 #include "D3D12Utils.h"
 
 RootParameter::RootParameter()

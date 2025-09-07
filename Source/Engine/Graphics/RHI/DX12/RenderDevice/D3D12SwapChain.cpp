@@ -1,4 +1,4 @@
-#include "SwapChain.h"
+#include "D3D12SwapChain.ixx"
 #include "Settings.h"
 #include "D3D12Device.ixx"
 #include "CommandManager.h"

@@ -1,8 +1,8 @@
-#include "PsoManager.h"
-#include "Pso.h"
+#include "D3D12PsoManager.ixx"
+#include "D3D12Pso.ixx"
 #include "ShaderManager.h"
 #include "Shader.h"
-#include "RootSignatureManager.h"
+#include "D3D12RootSignatureManager.ixx"
 #include "InputLayoutManager.h"
 #include "Settings.h"
 

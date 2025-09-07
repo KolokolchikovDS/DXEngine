@@ -1,4 +1,4 @@
-#include "DescriptorHeapAllocator.h"
+#include "D3D12DescriptorHeapAllocator.ixx"
 #include "Device.h"
 
 template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>

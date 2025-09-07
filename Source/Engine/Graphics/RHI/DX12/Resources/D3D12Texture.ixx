@@ -1,5 +1,5 @@
 #pragma once
-#include "GpuResource.h"
+#include "D3D12GpuResource.ixx"
 
 class CD3D12CommandList;
 

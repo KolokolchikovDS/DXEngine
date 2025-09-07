@@ -1,7 +1,7 @@
 #pragma once
 #include "GraphicCommonHeaders.h"
-#include "Buffer.h"
-#include "GpuResource.h"
+#include "D3D12Buffer.ixx"
+#include "D3D12GpuResource.ixx"
 #include "CommandList.h"
 
 

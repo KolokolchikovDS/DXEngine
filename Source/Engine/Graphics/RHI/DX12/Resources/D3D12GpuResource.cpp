@@ -1,4 +1,4 @@
-#include "GpuResource.h"
+#include "D3D12GpuResource.ixx"
 #include "CommandList.h"
 #include <utility>
 #include "Device.h"
