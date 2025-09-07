@@ -69,6 +69,9 @@ foreach(tgt IN LISTS TBB_TARGETS)
         set_target_properties(${tgt} PROPERTIES FOLDER "External/TBB")
     endif()
 endforeach()
+# ================ DirectXTK12 ================
+add_subdirectory(external/DirectXTK12)
+set_target_properties(DirectXTK12 PROPERTIES FOLDER "External/DirectXTK12")
 
 
 # ================ PROJECT LIBRARIES ===================

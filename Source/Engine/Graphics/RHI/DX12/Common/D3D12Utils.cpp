@@ -1,4 +1,4 @@
-#include "D3D12Utils.h"
+#include "D3D12Utils.ixx"
 #include <fstream>
 #include <filesystem>
 
@@ -118,7 +118,7 @@ ComPtr<ID3DBlob> D3D12Utils::CompileShader(
     // Not illustrated here
 
     // Now remove the debug info from the target shader, resulting in a smaller shader
-    // in your final application’s data:
+    // in your final applicationï¿½s data:
     ComPtr<ID3DBlob> pStripped;
 
     D3DStripShader(byteCode->GetBufferPointer(), byteCode->GetBufferSize(), D3DCOMPILER_STRIP_DEBUG_INFO, pStripped.GetAddressOf()) >>

@@ -1,35 +1,38 @@
+module;
+#include <d3d12.h>
+#include <wrl.h>
 
-#include <string>
+export module Engine.Graphics.RHI.DX12.Pipeline.Pso;
+import <string>;
 
-class RootSignature;
-class InputLayout;
-
-class Pso
+namespace dx12
 {
-protected:
-    Microsoft::WRL::ComPtr<ID3D12PipelineState> mPso = nullptr;
-    const RootSignature* pRootSignature = nullptr;
+  class CD3D12Pso
+  {
+  public:
+    CD3D12Pso();
+    void setRootSignature(const RootSignature* pRootSig);
+    const RootSignature* getRootSignature() const;
+    ID3D12PipelineState* getPso() noexcept;
+    const ID3D12PipelineState* getPso() const noexcept;
 
-public:
-    Pso();
-    void SetRootSignature(const RootSignature* pRootSig);
-    const RootSignature* GetRootSignature() const;
-    [[nodiscard]] ID3D12PipelineState* GetPso() noexcept;
-    [[nodiscard]] const ID3D12PipelineState* GetPso() const noexcept;
-};
+  protected:
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> m_pso = nullptr;
+    const RootSignature* p_rootSignature              = nullptr;
+  };
 
-class GraphicPso : public Pso
-{
+  class CD3D12GraphicPso : public CD3D12Pso
+  {
     D3D12_GRAPHICS_PIPELINE_STATE_DESC mPsoDesc;
 
-public:
-    GraphicPso(const RootSignature* rootSignature);
+  public:
+    CD3D12GraphicPso(const RootSignature* rootSignature);
 
 
-    GraphicPso(const GraphicPso& rhs);
-    GraphicPso(GraphicPso&& rhs) noexcept;
-    GraphicPso& operator=(const GraphicPso& rhs);
-    GraphicPso& operator=(GraphicPso&& rhs) noexcept;
+    CD3D12GraphicPso(const CD3D12GraphicPso& rhs);
+    CD3D12GraphicPso(CD3D12GraphicPso&& rhs) noexcept;
+    CD3D12GraphicPso& operator=(const CD3D12GraphicPso& rhs);
+    CD3D12GraphicPso& operator=(CD3D12GraphicPso&& rhs) noexcept;
 
     void SetRenderTargetBlendDesc(D3D12_RENDER_TARGET_BLEND_DESC& renderTargetBD, UINT slot = 0);
     void SetBlendState(const D3D12_BLEND_DESC& blendDesc);
@@ -55,15 +58,16 @@ public:
     inline void SetHullShader(const D3D12_SHADER_BYTECODE& binary) { mPsoDesc.HS = binary; }
     inline void SetDomainShader(const D3D12_SHADER_BYTECODE& binary) { mPsoDesc.DS = binary; }
     void Finalize(std::wstring name, const InputLayout* inputLayouts);
-};
+  };
 
-class ComputePso : public Pso
-{
+  class CD3D12ComputePso : public CD3D12Pso
+  {
     D3D12_COMPUTE_PIPELINE_STATE_DESC mPsoDesc;
 
-public:
-    ComputePso(const RootSignature* rootSignature);
+  public:
+    CD3D12ComputePso(const RootSignature* rootSignature);
     void SetComputeShader(const D3D12_SHADER_BYTECODE& Binary) { mPsoDesc.CS = Binary; }
     void SetPipelineStateFlags(D3D12_PIPELINE_STATE_FLAGS flags);
     void Finalize(std::wstring name);
-};
+  };
+}

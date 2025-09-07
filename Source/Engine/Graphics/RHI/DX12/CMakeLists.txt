@@ -32,23 +32,16 @@ target_compile_definitions(${TARGET_NAME}  PRIVATE
 target_link_libraries(${TARGET_NAME} 
      PUBLIC DirectXMath)
 
-# DX12 + DXGI + GUIDы интерфейсов
 target_link_libraries(${TARGET_NAME}  PRIVATE
     d3d12
     dxgi
     dxguid
+    dxcompiler
+    D3D12MemoryAllocator
     Engine.Foundation
 )
 
-# DXC (если компилируете шейдеры или делаете рефлексию в рантайме)
-# Предполагая, что у вас есть импортируемая цель dxcompiler (через find_package или add_library)
-# target_link_libraries(E${TARGET_NAME}  PRIVATE dxcompiler)
-
-# D3D12 Memory Allocator как исходники или отдельный объектный таргет:
-# target_link_libraries(E${TARGET_NAME}  PRIVATE D3D12MemoryAllocator)
-
-# Для PIX events (опционально)
-# target_link_libraries(${TARGET_NAME}  PRIVATE WinPixEventRuntime)
-
-# Для отладки (OutputDebugString), обычно не нужно явно:
-# target_link_libraries(${TARGET_NAME}  PRIVATE kernel32 user32)
+target_include_directories(${TARGET_NAME} PRIVATE
+    "${CMAKE_SOURCE_DIR}/External/DirectXTK12/Inc"
+    "${CMAKE_SOURCE_DIR}/External/DirectXTK12/Src"
+)

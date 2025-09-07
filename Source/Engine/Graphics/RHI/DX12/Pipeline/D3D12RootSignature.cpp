@@ -1,144 +1,157 @@
-#include "D3D12RootSignature.ixx"
-#include "D3D12Utils.h"
+module;
+#include <d3d12.h>
+#include <dxgi1_6.h>
+#include <d3dx12.h>
+#include <wrl.h>
+module Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
+import Engine.Graphics.RHI.DX12.StaticSamplers;
+import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Logger;
+import <cassert>;
 
-RootParameter::RootParameter()
+
+dx12::CD3D12RootParameter::CD3D12RootParameter()
 {
-    mRootParam.ParameterType = (D3D12_ROOT_PARAMETER_TYPE)0xFFFFFFFF;
+  m_rootParam.ParameterType = (D3D12_ROOT_PARAMETER_TYPE)0xFFFFFFFF;
 }
 
-RootParameter::~RootParameter()
+dx12::CD3D12RootParameter::~CD3D12RootParameter()
 {
-    Clear();
+  clear();
 }
 
-void RootParameter::Clear() noexcept
+void dx12::CD3D12RootParameter::clear() noexcept
 {
-    if (mRootParam.ParameterType == D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE)
-    {
-        delete[] mRootParam.DescriptorTable.pDescriptorRanges;
-    }
-    mRootParam.ParameterType = (D3D12_ROOT_PARAMETER_TYPE)0xFFFFFFFF;
+  if (m_rootParam.ParameterType == D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE)
+    delete[] m_rootParam.DescriptorTable.pDescriptorRanges;
+  m_rootParam.ParameterType = (D3D12_ROOT_PARAMETER_TYPE)0xFFFFFFFF;
 }
 
-void RootParameter::InitAsConstants(UINT Register, UINT NumDwords, D3D12_SHADER_VISIBILITY Visibility, UINT Space) noexcept
+void dx12::CD3D12RootParameter::initAsConstants(uint32 reg, uint32 numDwords, D3D12_SHADER_VISIBILITY visibility, uint32 space) noexcept
 {
-    mRootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
-    mRootParam.ShaderVisibility = Visibility;
-    mRootParam.Constants.Num32BitValues = NumDwords;
-    mRootParam.Constants.ShaderRegister = Register;
-    mRootParam.Constants.RegisterSpace = Space;
+  m_rootParam.ParameterType            = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
+  m_rootParam.ShaderVisibility         = visibility;
+  m_rootParam.Constants.Num32BitValues = numDwords;
+  m_rootParam.Constants.ShaderRegister = reg;
+  m_rootParam.Constants.RegisterSpace  = space;
 }
 
-void RootParameter::InitAsConstantBuffer(UINT Register, D3D12_SHADER_VISIBILITY Visibility, UINT Space) noexcept
+void dx12::CD3D12RootParameter::initAsConstantBuffer(uint32 reg, D3D12_SHADER_VISIBILITY visibility, uint32 space) noexcept
 {
-    mRootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
-    mRootParam.ShaderVisibility = Visibility;
-    mRootParam.Descriptor.ShaderRegister = Register;
-    mRootParam.Descriptor.RegisterSpace = Space;
+  m_rootParam.ParameterType             = D3D12_ROOT_PARAMETER_TYPE_CBV;
+  m_rootParam.ShaderVisibility          = visibility;
+  m_rootParam.Descriptor.ShaderRegister = reg;
+  m_rootParam.Descriptor.RegisterSpace  = space;
 }
 
-void RootParameter::InitAsBufferSRV(UINT Register, D3D12_SHADER_VISIBILITY Visibility, UINT Space) noexcept
+void dx12::CD3D12RootParameter::initAsBufferSrv(uint32 reg, D3D12_SHADER_VISIBILITY visibility, uint32 space) noexcept
 {
-    mRootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
-    mRootParam.ShaderVisibility = Visibility;
-    mRootParam.Descriptor.ShaderRegister = Register;
-    mRootParam.Descriptor.RegisterSpace = Space;
+  m_rootParam.ParameterType             = D3D12_ROOT_PARAMETER_TYPE_SRV;
+  m_rootParam.ShaderVisibility          = visibility;
+  m_rootParam.Descriptor.ShaderRegister = reg;
+  m_rootParam.Descriptor.RegisterSpace  = space;
 }
 
-void RootParameter::InitAsBufferUAV(UINT Register, D3D12_SHADER_VISIBILITY Visibility, UINT Space) noexcept
+void dx12::CD3D12RootParameter::initAsBufferUav(uint32 reg, D3D12_SHADER_VISIBILITY visibility, uint32 space) noexcept
 {
-    mRootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
-    mRootParam.ShaderVisibility = Visibility;
-    mRootParam.Descriptor.ShaderRegister = Register;
-    mRootParam.Descriptor.RegisterSpace = Space;
+  m_rootParam.ParameterType             = D3D12_ROOT_PARAMETER_TYPE_UAV;
+  m_rootParam.ShaderVisibility          = visibility;
+  m_rootParam.Descriptor.ShaderRegister = reg;
+  m_rootParam.Descriptor.RegisterSpace  = space;
 }
 
-void RootParameter::InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE Type, UINT Register, UINT Count, D3D12_SHADER_VISIBILITY Visibility, UINT Space) noexcept
+void dx12::CD3D12RootParameter::initAsDescriptorRange(
+    D3D12_DESCRIPTOR_RANGE_TYPE Type,
+    uint32 reg,
+    uint32 Count,
+    D3D12_SHADER_VISIBILITY visibility,
+    uint32 space) noexcept
 {
-    InitAsDescriptorTable(1, Visibility);
-    SetTableRange(0, Type, Register, Count, Space);
+  initAsDescriptorTable(1, visibility);
+  setTableRange(0, Type, reg, Count, space);
 }
 
-void RootParameter::InitAsDescriptorTable(UINT RangeCount, D3D12_SHADER_VISIBILITY Visibility)
+void dx12::CD3D12RootParameter::initAsDescriptorTable(uint32 RangeCount, D3D12_SHADER_VISIBILITY visibility)
 {
-    mRootParam.ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
-    mRootParam.ShaderVisibility = Visibility;
-    mRootParam.DescriptorTable.NumDescriptorRanges = RangeCount;
-    mRootParam.DescriptorTable.pDescriptorRanges = new D3D12_DESCRIPTOR_RANGE[RangeCount];
+  m_rootParam.ParameterType                       = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+  m_rootParam.ShaderVisibility                    = visibility;
+  m_rootParam.DescriptorTable.NumDescriptorRanges = RangeCount;
+  m_rootParam.DescriptorTable.pDescriptorRanges   = new D3D12_DESCRIPTOR_RANGE[RangeCount];
 }
 
-void RootParameter::SetTableRange(UINT RangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE Type, UINT Register, UINT Count, UINT Space)
+void dx12::CD3D12RootParameter::setTableRange(uint32 RangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE Type, uint32 reg, uint32 Count, uint32 space)
 {
-    D3D12_DESCRIPTOR_RANGE* range = const_cast<D3D12_DESCRIPTOR_RANGE*>(mRootParam.DescriptorTable.pDescriptorRanges + RangeIndex);
-    range->RangeType = Type;
-    range->NumDescriptors = Count;
-    range->BaseShaderRegister = Register;
-    range->RegisterSpace = Space;
-    range->OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+  D3D12_DESCRIPTOR_RANGE* range            = const_cast<D3D12_DESCRIPTOR_RANGE*>(m_rootParam.DescriptorTable.pDescriptorRanges + RangeIndex);
+  range->RangeType                         = Type;
+  range->NumDescriptors                    = Count;
+  range->BaseShaderRegister                = reg;
+  range->RegisterSpace                     = space;
+  range->OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 }
 
 
-
-RootSignature::RootSignature(const std::wstring& name, UINT size) : mName(name)
+dx12::CD3D12RootSignature::CD3D12RootSignature(const WString& name, uint32 size)
+  : m_name(name)
 {
-    for (size_t i = 0; i < size; i++)
-    {
-        mParams.emplace_back();
-    }
+  for (size_t i = 0; i < size; i++)
+    m_params.emplace_back();
 }
 
-RootSignature::~RootSignature() {}
-
-RootParameter* RootSignature::GetParam(size_t entryIndex)
+dx12::CD3D12RootParameter* dx12::CD3D12RootSignature::getParam(size_t entryIndex)
 {
-    if (IsIndexValid(entryIndex))
-    {
-        return &mParams[entryIndex];
-    }
-    return nullptr;
+  if (isIndexValid(entryIndex))
+    return &m_params[entryIndex];
+  return nullptr;
 }
 
-const RootParameter* RootSignature::GetParam(size_t entryIndex) const
+const dx12::CD3D12RootParameter* dx12::CD3D12RootSignature::getParam(size_t entryIndex) const
 {
-    if (IsIndexValid(entryIndex))
-    {
-        return &mParams[entryIndex];
-    }
-    return nullptr;
+  if (isIndexValid(entryIndex))
+    return &m_params[entryIndex];
+  return nullptr;
 }
 
-void RootSignature::Finalize(D3D12_ROOT_SIGNATURE_FLAGS Flags)
+void dx12::CD3D12RootSignature::finalize(D3D12_ROOT_SIGNATURE_FLAGS Flags)
 {
-    if (bFinalized) return;
+  if (m_bIsFinalized)
+    return;
 
-    auto staticSamplers = GetStaticSamplers();
+  auto staticSamplers = getStaticSamplers();
 
-    CD3DX12_ROOT_SIGNATURE_DESC rootSigDesc((UINT)mParams.size(), (const D3D12_ROOT_PARAMETER*)mParams.data(), (UINT)staticSamplers.size(), staticSamplers.data(), Flags);
+  CD3DX12_ROOT_SIGNATURE_DESC rootSigDesc(
+      (uint32)m_params.size(),
+      (const D3D12_ROOT_PARAMETER*)m_params.data(),
+      (uint32)staticSamplers.size(),
+      staticSamplers.data(),
+      Flags);
 
-    Microsoft::WRL::ComPtr<ID3DBlob> serializedRootSig = nullptr;
-    Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;
-    HRESULT hr = D3D12SerializeRootSignature(&rootSigDesc, D3D_ROOT_SIGNATURE_VERSION_1, serializedRootSig.GetAddressOf(), errorBlob.GetAddressOf());
+  Microsoft::WRL::ComPtr<ID3DBlob> serializedRootSig = nullptr;
+  Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;
+  HRESULT hr = D3D12SerializeRootSignature(&rootSigDesc, D3D_ROOT_SIGNATURE_VERSION_1, serializedRootSig.GetAddressOf(), errorBlob.GetAddressOf());
 
-    if (errorBlob != nullptr)
-    {
-        ::OutputDebugStringA((char*)errorBlob->GetBufferPointer());
-    }
-    hr >> Kds::App::Check;
+  if (errorBlob != nullptr)
+  {
+    ::OutputDebugStringA((char*)errorBlob->GetBufferPointer());
+  }
+  hr >> Check;
 
-    Device::GetDevice()->CreateRootSignature(0, serializedRootSig->GetBufferPointer(), serializedRootSig->GetBufferSize(), IID_PPV_ARGS(mRootSignature.GetAddressOf())) >>
-        Kds::App::Check;
+  Device::GetDevice()->CreateRootSignature(
+      0,
+      serializedRootSig->GetBufferPointer(),
+      serializedRootSig->GetBufferSize(),
+      IID_PPV_ARGS(m_pRootSignature.GetAddressOf())) >> Check;
 
-    bFinalized = true;
+  m_bIsFinalized = true;
 }
 
-bool RootSignature::IsIndexValid(size_t entryIndex) const noexcept
+bool dx12::CD3D12RootSignature::isIndexValid(size_t entryIndex) const noexcept
 {
-    assert(entryIndex < mParams.size());
-    if (entryIndex >= mParams.size())
-    {
-        LOG_ERROR("Index is out of range");
-        return false;
-    }
-    return true;
+  assert(entryIndex < m_params.size());
+  if (entryIndex >= m_params.size())
+  {
+    logError("Index is out of range");
+    return false;
+  }
+  return true;
 }
-

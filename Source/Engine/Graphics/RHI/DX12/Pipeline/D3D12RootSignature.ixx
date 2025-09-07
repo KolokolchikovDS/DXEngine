@@ -1,48 +1,59 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include <vector>
-#include "Device.h"
-#include "Logger.h"
+module;
+#include <d3d12.h>
+#include <wrl.h>
 
-class RootParameter
+export module Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
+import Engine.Foundation.CoreTypes;
+
+namespace dx12
 {
-    D3D12_ROOT_PARAMETER mRootParam;
+  class CD3D12RootParameter
+  {
+  public:
+    CD3D12RootParameter();
+    ~CD3D12RootParameter();
+    CD3D12RootParameter(const CD3D12RootParameter&) = delete;
+    CD3D12RootParameter& operator=(const CD3D12RootParameter&) = delete;
+    CD3D12RootParameter(const CD3D12RootParameter&&) noexcept = default;
+    CD3D12RootParameter& operator=(CD3D12RootParameter&&) noexcept = default;
+    
+    void clear() noexcept;
+    void initAsConstants(uint32 register, uint32 numDwords, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL, uint32 Space = 0) noexcept;
+    void initAsConstantBuffer(uint32 register, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL, uint32 space = 0) noexcept;
+    void initAsBufferSrv(uint32 register, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL, uint32 space = 0) noexcept;
+    void initAsBufferUav(uint32 register, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL, uint32 space = 0) noexcept;
+    void initAsDescriptorRange(
+        D3D12_DESCRIPTOR_RANGE_TYPE type,
+        uint32 register,
+        uint32 count,
+        D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL,
+        uint32 space                         = 0) noexcept;
+    [[nodiscard]] inline const D3D12_ROOT_PARAMETER& get() const noexcept { return m_rootParam; }
 
-public:
-    RootParameter();
-    ~RootParameter();
+  private:
+    void initAsDescriptorTable(uint32 rangeCount, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL);
+    void setTableRange(uint32 rangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE type, uint32 register, uint32 count, uint32 space = 0);
 
-    void Clear() noexcept;
-    void InitAsConstants(UINT Register, UINT NumDwords, D3D12_SHADER_VISIBILITY Visibility = D3D12_SHADER_VISIBILITY_ALL, UINT Space = 0) noexcept;
-    void InitAsConstantBuffer(UINT Register, D3D12_SHADER_VISIBILITY Visibility = D3D12_SHADER_VISIBILITY_ALL, UINT Space = 0) noexcept;
-    void InitAsBufferSRV(UINT Register, D3D12_SHADER_VISIBILITY Visibility = D3D12_SHADER_VISIBILITY_ALL, UINT Space = 0) noexcept;
-    void InitAsBufferUAV(UINT Register, D3D12_SHADER_VISIBILITY Visibility = D3D12_SHADER_VISIBILITY_ALL, UINT Space = 0) noexcept;
-    void InitAsDescriptorRange(
-        D3D12_DESCRIPTOR_RANGE_TYPE Type, UINT Register, UINT Count, D3D12_SHADER_VISIBILITY Visibility = D3D12_SHADER_VISIBILITY_ALL, UINT Space = 0) noexcept;
-    [[nodiscard]] inline const D3D12_ROOT_PARAMETER& Get() const noexcept { return mRootParam; }
-
-private:
-    void InitAsDescriptorTable(UINT RangeCount, D3D12_SHADER_VISIBILITY Visibility = D3D12_SHADER_VISIBILITY_ALL);
-    void SetTableRange(UINT RangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE Type, UINT Register, UINT Count, UINT Space = 0);
-};
+    D3D12_ROOT_PARAMETER m_rootParam;
+  };
 
 
-class RootSignature
-{
-    bool bFinalized = false;
-    std::vector<RootParameter> mParams;
-    Microsoft::WRL::ComPtr<ID3D12RootSignature> mRootSignature;
-    std::wstring mName{};
+  class CD3D12RootSignature
+  {
+  public:
+    CD3D12RootSignature(const WString& name, uint32 size);
+    ~CD3D12RootSignature() = default;
 
-public:
-    RootSignature(const std::wstring& name, UINT size);
-    ~RootSignature();
+    CD3D12RootParameter* getParam(size_t entryIndex);
+    const CD3D12RootParameter* getParam(size_t entryIndex) const;
+    void finalize(D3D12_ROOT_SIGNATURE_FLAGS flags = D3D12_ROOT_SIGNATURE_FLAG_NONE);
+    [[nodiscard]] inline ID3D12RootSignature* getSignature() const { return m_pRootSignature.Get(); }
+    [[nodiscard]] bool isIndexValid(size_t entryIndex) const noexcept;
 
-    RootParameter* GetParam(size_t entryIndex);
-    const RootParameter* GetParam(size_t entryIndex) const;
-    void Finalize(D3D12_ROOT_SIGNATURE_FLAGS Flags = D3D12_ROOT_SIGNATURE_FLAG_NONE);
-    [[nodiscard]] inline ID3D12RootSignature* GetSignature() const { return mRootSignature.Get(); }
-    [[nodiscard]] bool IsIndexValid(size_t entryIndex) const noexcept;
-
-};
-
+  private:
+    WString m_name{};
+    Vector<CD3D12RootParameter> m_params;
+    Microsoft::WRL::ComPtr<ID3D12RootSignature> m_pRootSignature;
+    bool m_bIsFinalized = false;
+  };
+}
