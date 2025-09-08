@@ -1,91 +1,76 @@
-#include "D3D12CommandManager.ixx"
-#include "D3D12CommandQueue.ixx"
-#include "Pso.h"
-#include "D3D12CommandAllocator.ixx"
-#include "SwapChain.h"
+module;
+#include <d3d12.h>
+module Engine.Graphics.RHI.DX12.Command.Manager;
+import Engine.Graphics.RHI.DX12.Device;
+import Engine.Foundation.Logger;
+import <cassert>;
 
-using namespace Kds::App;
-
-CommandManager::CommandManager(ID3D12Device* device)
+dx12::CD3D12CommandManager::CD3D12CommandManager()
 {
-    Initialize(device);
+  m_pCommandQueue = std::make_unique<CD3D12CommandQueue>(D3D12_COMMAND_LIST_TYPE_DIRECT);
+  assert(m_pCommandQueue);
+
+  m_commandListStorage.reserve(m_baseNumCommandLists);
+  for (size_t i = 0; i < m_baseNumCommandLists; ++i)
+  {
+    m_commandListStorage.push_back(std::make_unique<CD3D12CommandList>(static_cast<int32>(i)));
+    m_freeCommandListsPool.push(m_commandListStorage[i].get());
+  }
 }
 
-CommandManager::~CommandManager() = default;
+dx12::CD3D12CommandManager::~CD3D12CommandManager() = default;
 
-CD3D12CommandList* CommandManager::GetFreeCommandListAndResetIt(Pso* pso)
+dx12::CD3D12CommandList* dx12::CD3D12CommandManager::getFreeCommandListAndResetIt(CD3D12Pso& pso)
 {
-    assert(pso);
-    std::lock_guard<std::mutex> lockGuard(mCommandListMutex);
+  std::lock_guard<std::mutex> lockGuard(m_commandListMutex);
 
-    if (!mPoolFreeCommandListPtr.empty())
+  if (!m_freeCommandListsPool.empty())
+  {
+    auto cmdListPtr = m_freeCommandListsPool.top();
+    if (m_pCommandQueue->getLastCompletedFenceValue() < cmdListPtr->getFenceValue())
+      m_pCommandQueue->waitForFence(cmdListPtr->getFenceValue());
+
+    if (!cmdListPtr->resetAllocatorAndCommandList(pso, m_pCommandQueue->getLastCompletedFenceValue()))
     {
-        auto cmdListPtr = mPoolFreeCommandListPtr.top();
-        if (mCommandQueueDirect->GetLastCompletedFenceValue() < cmdListPtr->GetFenceValue())
-        {
-            mCommandQueueDirect->WaitForFence(cmdListPtr->GetFenceValue());
-        }
-
-        if (!cmdListPtr->ResetAllocatorAndCommandList(pso, mCommandQueueDirect->GetLastCompletedFenceValue()))
-        {
-            LOG_ERROR("Error ResetAllocatorAndCommandList");
-            return nullptr;
-        }
-
-        mPoolFreeCommandListPtr.pop();
-
-        return cmdListPtr;
+      logError("Error ResetAllocatorAndCommandList");
+      return nullptr;
     }
-    else
-    {
-        // TODO need implement waitng free command list
-        return nullptr;
-    }
+    m_freeCommandListsPool.pop();
+    return cmdListPtr;
+  }
+  else
+  {
+    m_commandListStorage.push_back(std::make_unique<CD3D12CommandList>(static_cast<int32>(m_commandListStorage.size())));
+    return m_commandListStorage.back().get();
+  }
 }
 
-UINT64 CommandManager::ReturnAndExecuteCommandList(CD3D12CommandList* commandList)
-{    
-    std::lock_guard<std::mutex> lockGuard(mCommandListMutex);
-    UINT64 fenceValue = mCommandQueueDirect->ExecuteCommandList(commandList);
-    mPoolFreeCommandListPtr.push(commandList);
-    return fenceValue;
-}
-
-bool CommandManager::FlushCommandQueue()
+UINT64 dx12::CD3D12CommandManager::returnAndExecuteCommandList(CD3D12CommandList& commandList)
 {
-    assert(mCommandQueueDirect);
-    if (!mCommandQueueDirect) return false;
-
-    return mCommandQueueDirect->FlushCommandQueue();
+  std::lock_guard<std::mutex> lockGuard(m_commandListMutex);
+  UINT64 fenceValue = m_pCommandQueue->executeCommandList(commandList);
+  m_freeCommandListsPool.push(&commandList);
+  return fenceValue;
 }
 
-bool CommandManager::WaitForFence(UINT64 fenceValue)
+bool dx12::CD3D12CommandManager::flushCommandQueue() const
 {
-    return mCommandQueueDirect->WaitForFence(fenceValue);
+  if (!m_pCommandQueue)
+    return false;
+  return m_pCommandQueue->flushCommandQueue();
 }
 
-void CommandManager::Initialize(ID3D12Device* device)
+void dx12::CD3D12CommandManager::waitForFence(UINT64 fenceValue) const
 {
-    mCommandQueueDirect = std::make_unique<CD3D12CommandQueue>(D3D12_COMMAND_LIST_TYPE_DIRECT, device);
-
-    for (size_t i = 0; i < mNumCommandList; ++i)
-    {
-        mCommandListStorage[i] = std::make_unique<CD3D12CommandList>(device, i);
-        if (mCommandListStorage[i])
-        {
-            mPoolFreeCommandListPtr.push(mCommandListStorage[i].get());
-        }
-        else
-        {
-            LOG_ERROR("CommandList with ID: ", i, " was not created");
-        }
-    }
+  return m_pCommandQueue->waitForFence(fenceValue);
 }
 
-ID3D12CommandQueue* CommandManager::GetCommandQueue()
-{
-    assert(mCommandQueueDirect);
-    if (!mCommandQueueDirect) return nullptr;
 
-    return mCommandQueueDirect->GetCommandQueue();
+ID3D12CommandQueue* dx12::CD3D12CommandManager::getCommandQueue()
+{
+  assert(m_pCommandQueue);
+  if (!m_pCommandQueue)
+    return nullptr;
+
+  return m_pCommandQueue->getCommandQueue();
 }

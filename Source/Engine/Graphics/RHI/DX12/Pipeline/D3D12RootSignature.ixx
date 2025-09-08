@@ -7,16 +7,16 @@ import Engine.Foundation.CoreTypes;
 
 namespace dx12
 {
-  class CD3D12RootParameter
+  export class CD3D12RootParameter
   {
   public:
     CD3D12RootParameter();
     ~CD3D12RootParameter();
-    CD3D12RootParameter(const CD3D12RootParameter&) = delete;
-    CD3D12RootParameter& operator=(const CD3D12RootParameter&) = delete;
-    CD3D12RootParameter(const CD3D12RootParameter&&) noexcept = default;
+    CD3D12RootParameter(const CD3D12RootParameter&)                = delete;
+    CD3D12RootParameter& operator=(const CD3D12RootParameter&)     = delete;
+    CD3D12RootParameter(const CD3D12RootParameter&&) noexcept      = default;
     CD3D12RootParameter& operator=(CD3D12RootParameter&&) noexcept = default;
-    
+
     void clear() noexcept;
     void initAsConstants(uint32 register, uint32 numDwords, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL, uint32 Space = 0) noexcept;
     void initAsConstantBuffer(uint32 register, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL, uint32 space = 0) noexcept;
@@ -27,7 +27,7 @@ namespace dx12
         uint32 register,
         uint32 count,
         D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL,
-        uint32 space                         = 0) noexcept;
+        uint32 space                       = 0) noexcept;
     [[nodiscard]] inline const D3D12_ROOT_PARAMETER& get() const noexcept { return m_rootParam; }
 
   private:

@@ -4,14 +4,13 @@ module;
 
 export module Engine.Graphics.RHI.DX12.Command.Allocator;
 import Engine.Foundation.CoreTypes;
-import Engine.Graphics.RHI.DX12.Device;
 
 namespace dx12
 {
   export class CD3D12CommandAllocator
   {
   public:
-    CD3D12CommandAllocator(CD3D12Device& device, int32 id);
+    CD3D12CommandAllocator(int32 id);
     CD3D12CommandAllocator(const CD3D12CommandAllocator&)                      = delete;
     CD3D12CommandAllocator& operator=(const CD3D12CommandAllocator&)           = delete;
     CD3D12CommandAllocator(CD3D12CommandAllocator&& other) noexcept            = default;

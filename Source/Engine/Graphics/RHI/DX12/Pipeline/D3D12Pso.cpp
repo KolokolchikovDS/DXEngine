@@ -1,195 +1,170 @@
+module;
+#include <d3d12.h>
+#include <wrl.h>
+
 module Engine.Graphics.RHI.DX12.Pipeline.Pso;
+import Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
+import Engine.Graphics.RHI.DX12.Device;
+import Engine.Graphics.RHI.DX12.CheckError;
+import <cassert>;
 
 
-
-const RootSignature* Pso::GetRootSignature() const
+dx12::CD3D12Pso::CD3D12Pso(const CD3D12RootSignature& rootSig)
+  : m_rootSignature(rootSig)
 {
-  assert(p_rootSignature);
-  if (!p_rootSignature)
-    LOG_ERROR("pRootSignature is nullptr");
-  return p_rootSignature;
 }
 
-ID3D12PipelineState* Pso::GetPso() noexcept
+const dx12::CD3D12RootSignature& dx12::CD3D12Pso::getRootSignature() const
+{
+  return m_rootSignature;
+}
+
+ID3D12PipelineState* dx12::CD3D12Pso::getPso() noexcept
 {
   assert(m_pso);
-  if (!m_pso)
-    LOG_ERROR("mPso is nullptr");
   return m_pso.Get();
 }
 
-const ID3D12PipelineState* Pso::GetPso() const noexcept
+const ID3D12PipelineState* dx12::CD3D12Pso::getPso() const noexcept
 {
   assert(m_pso);
-  if (!m_pso)
-    LOG_ERROR("mPso is nullptr");
   return m_pso.Get();
 }
 
-GraphicPso::GraphicPso(const RootSignature* rootSignature)
+dx12::CD3D12GraphicPso::CD3D12GraphicPso(const CD3D12RootSignature& rootSig)
+  : dx12::CD3D12Pso(rootSig)
 {
-  SetRootSignature(rootSignature);
-  ZeroMemory(&mPsoDesc, sizeof(mPsoDesc));
-  mPsoDesc.NodeMask                = 1;
-  mPsoDesc.SampleMask              = 0xFFFFFFFFu;
-  mPsoDesc.SampleDesc.Count        = 1;
-  mPsoDesc.InputLayout.NumElements = 0;
+  ZeroMemory(&m_psoDesc, sizeof(m_psoDesc));
+  m_psoDesc.NodeMask                = 1;
+  m_psoDesc.SampleMask              = 0xFFFFFFFFu;
+  m_psoDesc.SampleDesc.Count        = 1;
+  m_psoDesc.InputLayout.NumElements = 0;
 }
 
-GraphicPso::GraphicPso(const GraphicPso& rhs)
-  : mPsoDesc(rhs.mPsoDesc)
+void dx12::CD3D12GraphicPso::setRenderTargetBlendDesc(const D3D12_RENDER_TARGET_BLEND_DESC& renderTarget, UINT slot)
 {
-  p_rootSignature = rhs.p_rootSignature;
+  m_psoDesc.BlendState.RenderTarget[slot] = renderTarget;
 }
 
-GraphicPso::GraphicPso(GraphicPso&& rhs) noexcept
-  : mPsoDesc(std::move(rhs.mPsoDesc))
+void dx12::CD3D12GraphicPso::setBlendState(const D3D12_BLEND_DESC& BlendDesc)
 {
-  p_rootSignature = rhs.p_rootSignature;
+  m_psoDesc.BlendState = BlendDesc;
 }
 
-GraphicPso& GraphicPso::operator=(const GraphicPso& rhs)
+void dx12::CD3D12GraphicPso::setRasterizerState(const D3D12_RASTERIZER_DESC& RasterizerDesc)
 {
-  p_rootSignature = rhs.p_rootSignature;
-  mPsoDesc        = rhs.mPsoDesc;
-  return *this;
+  m_psoDesc.RasterizerState = RasterizerDesc;
 }
 
-GraphicPso& GraphicPso::operator=(GraphicPso&& rhs) noexcept
+void dx12::CD3D12GraphicPso::setDepthStencilState(const D3D12_DEPTH_STENCIL_DESC& DepthStencilDesc)
 {
-  if (this != &rhs)
-  {
-    p_rootSignature = std::move(rhs.p_rootSignature);
-    mPsoDesc        = std::move(rhs.mPsoDesc);
-  }
-  return *this;
+  m_psoDesc.DepthStencilState = DepthStencilDesc;
 }
 
-void GraphicPso::SetRenderTargetBlendDesc(D3D12_RENDER_TARGET_BLEND_DESC& renderTargetBD, UINT slot)
+void dx12::CD3D12GraphicPso::setSampleMask(UINT SampleMask)
 {
-  mPsoDesc.BlendState.RenderTarget[slot] = renderTargetBD;
+  m_psoDesc.SampleMask = SampleMask;
 }
 
-void GraphicPso::SetBlendState(const D3D12_BLEND_DESC& BlendDesc)
-{
-  mPsoDesc.BlendState = BlendDesc;
-}
-
-void GraphicPso::SetRasterizerState(const D3D12_RASTERIZER_DESC& RasterizerDesc)
-{
-  mPsoDesc.RasterizerState = RasterizerDesc;
-}
-
-void GraphicPso::SetDepthStencilState(const D3D12_DEPTH_STENCIL_DESC& DepthStencilDesc)
-{
-  mPsoDesc.DepthStencilState = DepthStencilDesc;
-}
-
-void GraphicPso::SetSampleMask(UINT SampleMask)
-{
-  mPsoDesc.SampleMask = SampleMask;
-}
-
-void GraphicPso::SetPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE TopologyType)
+void dx12::CD3D12GraphicPso::setPrimitiveTopologyType(D3D12_PRIMITIVE_TOPOLOGY_TYPE TopologyType)
 {
   assert(TopologyType != D3D12_PRIMITIVE_TOPOLOGY_TYPE_UNDEFINED, "Can't draw with undefined topology");
-  mPsoDesc.PrimitiveTopologyType = TopologyType;
+  m_psoDesc.PrimitiveTopologyType = TopologyType;
 }
 
-void GraphicPso::SetPrimitiveRestart(D3D12_INDEX_BUFFER_STRIP_CUT_VALUE IBProps)
+void dx12::CD3D12GraphicPso::setPrimitiveRestart(D3D12_INDEX_BUFFER_STRIP_CUT_VALUE IBProps)
 {
-  mPsoDesc.IBStripCutValue = IBProps;
+  m_psoDesc.IBStripCutValue = IBProps;
 }
 
-void GraphicPso::SetFillMode(D3D12_FILL_MODE fillMode)
+void dx12::CD3D12GraphicPso::setFillMode(D3D12_FILL_MODE fillMode)
 {
-  mPsoDesc.RasterizerState.FillMode = fillMode;
+  m_psoDesc.RasterizerState.FillMode = fillMode;
 }
 
-void GraphicPso::SetCullMode(D3D12_CULL_MODE mode)
+void dx12::CD3D12GraphicPso::setCullMode(D3D12_CULL_MODE mode)
 {
-  mPsoDesc.RasterizerState.CullMode = mode;
+  m_psoDesc.RasterizerState.CullMode = mode;
 }
 
-void GraphicPso::SetNumberRenderTargets(UINT num)
+void dx12::CD3D12GraphicPso::setNumberRenderTargets(UINT num)
 {
-  mPsoDesc.NumRenderTargets = num;
+  m_psoDesc.NumRenderTargets = num;
 }
 
-void GraphicPso::SetFrontCounterClockwise(bool state)
+void dx12::CD3D12GraphicPso::setFrontCounterClockwise(bool state)
 {
-  mPsoDesc.RasterizerState.FrontCounterClockwise = state;
+  m_psoDesc.RasterizerState.FrontCounterClockwise = state;
 }
 
-void GraphicPso::SetDepthFunc(D3D12_COMPARISON_FUNC func)
+void dx12::CD3D12GraphicPso::setDepthFunc(D3D12_COMPARISON_FUNC func)
 {
-  mPsoDesc.DepthStencilState.DepthFunc = func;
+  m_psoDesc.DepthStencilState.DepthFunc = func;
 }
 
-void GraphicPso::SetDepthEnable(bool state)
+void dx12::CD3D12GraphicPso::setDepthEnable(bool state)
 {
-  mPsoDesc.DepthStencilState.DepthEnable = state;
+  m_psoDesc.DepthStencilState.DepthEnable = state;
 }
 
-void GraphicPso::SetDepthWriteMask(D3D12_DEPTH_WRITE_MASK mask)
+void dx12::CD3D12GraphicPso::setDepthWriteMask(D3D12_DEPTH_WRITE_MASK mask)
 {
-  mPsoDesc.DepthStencilState.DepthWriteMask = mask;
+  m_psoDesc.DepthStencilState.DepthWriteMask = mask;
 }
 
-void GraphicPso::SetDepthTargetFormat(DXGI_FORMAT DSVFormat, UINT MsaaCount, UINT MsaaQuality)
+void dx12::CD3D12GraphicPso::setDepthTargetFormat(DXGI_FORMAT DSVFormat, UINT MsaaCount, UINT MsaaQuality)
 {
-  SetRenderTargetFormats(0, nullptr, DSVFormat, MsaaCount, MsaaQuality);
+  setRenderTargetFormats(0, nullptr, DSVFormat, MsaaCount, MsaaQuality);
 }
 
-void GraphicPso::SetRenderTargetFormat(DXGI_FORMAT RTVFormat, DXGI_FORMAT DSVFormat, UINT MsaaCount, UINT MsaaQuality)
+void dx12::CD3D12GraphicPso::setRenderTargetFormat(DXGI_FORMAT RTVFormat, DXGI_FORMAT DSVFormat, UINT MsaaCount, UINT MsaaQuality)
 {
-  SetRenderTargetFormats(1, &RTVFormat, DSVFormat, MsaaCount, MsaaQuality);
+  setRenderTargetFormats(1, &RTVFormat, DSVFormat, MsaaCount, MsaaQuality);
 }
 
-void GraphicPso::SetRenderTargetFormats(UINT NumRTVs, const DXGI_FORMAT* RTVFormats, DXGI_FORMAT DSVFormat, UINT MsaaCount, UINT MsaaQuality)
+void dx12::CD3D12GraphicPso::setRenderTargetFormats(UINT NumRTVs, const DXGI_FORMAT* RTVFormats, DXGI_FORMAT DSVFormat, UINT MsaaCount, UINT MsaaQuality)
 {
   assert(NumRTVs == 0 || RTVFormats != nullptr, "Null format array conflicts with non-zero length");
   for (UINT i = 0; i < NumRTVs; ++i)
   {
     assert(RTVFormats[i] != DXGI_FORMAT_UNKNOWN);
-    mPsoDesc.RTVFormats[i] = RTVFormats[i];
+    m_psoDesc.RTVFormats[i] = RTVFormats[i];
   }
-  for (UINT i              = NumRTVs; i < mPsoDesc.NumRenderTargets; ++i)
-    mPsoDesc.RTVFormats[i] = DXGI_FORMAT_UNKNOWN;
-  mPsoDesc.NumRenderTargets   = NumRTVs;
-  mPsoDesc.DSVFormat          = DSVFormat;
-  mPsoDesc.SampleDesc.Count   = MsaaCount;
-  mPsoDesc.SampleDesc.Quality = MsaaQuality;
+  for (UINT i               = NumRTVs; i < m_psoDesc.NumRenderTargets; ++i)
+    m_psoDesc.RTVFormats[i] = DXGI_FORMAT_UNKNOWN;
+  m_psoDesc.NumRenderTargets   = NumRTVs;
+  m_psoDesc.DSVFormat          = DSVFormat;
+  m_psoDesc.SampleDesc.Count   = MsaaCount;
+  m_psoDesc.SampleDesc.Quality = MsaaQuality;
 }
 
-void GraphicPso::Finalize(std::wstring name, const InputLayout* inputLayouts)
+void dx12::CD3D12GraphicPso::finalize(const WString& name, const CD3D12InputLayout& inputLayouts)
 {
-  mPsoDesc.pRootSignature = p_rootSignature->GetSignature();
-  assert(mPsoDesc.pRootSignature);
-  mPsoDesc.InputLayout = inputLayouts ? inputLayouts->GetInputLayoutDescriptor() : D3D12_INPUT_LAYOUT_DESC{nullptr, 0};
-  assert(mPsoDesc.DepthStencilState.DepthEnable != (mPsoDesc.DSVFormat == DXGI_FORMAT_UNKNOWN));
-  Device::GetDevice()->CreateGraphicsPipelineState(&mPsoDesc, IID_PPV_ARGS(&m_pso)) >> Kds::App::Check;
+  m_psoDesc.pRootSignature = m_rootSignature.getSignature();
+  assert(m_psoDesc.pRootSignature);
+  m_psoDesc.InputLayout = inputLayouts ? inputLayouts.getInputLayoutDescriptor() : D3D12_INPUT_LAYOUT_DESC{nullptr, 0};
+  assert(m_psoDesc.DepthStencilState.DepthEnable != (m_psoDesc.DSVFormat == DXGI_FORMAT_UNKNOWN));
+  CD3D12Device::getDevice()->CreateGraphicsPipelineState(&m_psoDesc, IID_PPV_ARGS(&m_pso)) >> Check;
   m_pso->SetName(name.c_str());
 }
 
-void ComputePso::SetPipelineStateFlags(D3D12_PIPELINE_STATE_FLAGS flags)
+dx12::CD3D12ComputePso::CD3D12ComputePso(const CD3D12RootSignature& rootSig)
+  : dx12::CD3D12Pso(rootSig)
 {
-  mPsoDesc.Flags = flags;
+  ZeroMemory(&m_psoDesc, sizeof(m_psoDesc));
+  m_psoDesc.NodeMask = 1;
 }
 
-void ComputePso::Finalize(std::wstring name)
+void dx12::CD3D12ComputePso::setPipelineStateFlags(D3D12_PIPELINE_STATE_FLAGS flags)
 {
-  // Make sure the root signature is finalized first
-  mPsoDesc.pRootSignature = p_rootSignature->GetSignature();
-  assert(mPsoDesc.pRootSignature);
+  m_psoDesc.Flags = flags;
+}
 
-  Device::GetDevice()->CreateComputePipelineState(&mPsoDesc, IID_PPV_ARGS(&m_pso)) >> Kds::App::Check;
+void dx12::CD3D12ComputePso::finalize(const WString& name)
+{
+  m_psoDesc.pRootSignature = m_rootSignature.getSignature();
+  assert(m_psoDesc.pRootSignature);
+
+  CD3D12Device::getDevice()->CreateComputePipelineState(&m_psoDesc, IID_PPV_ARGS(&m_pso)) >> Check;
   m_pso->SetName(name.c_str());
-}
-
-ComputePso::ComputePso(const RootSignature* rootSignature)
-{
-  SetRootSignature(rootSignature);
-  ZeroMemory(&mPsoDesc, sizeof(mPsoDesc));
-  mPsoDesc.NodeMask = 1;
 }

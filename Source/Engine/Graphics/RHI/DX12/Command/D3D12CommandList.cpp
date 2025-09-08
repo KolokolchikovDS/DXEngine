@@ -4,16 +4,17 @@ module;
 
 module Engine.Graphics.RHI.DX12.Command.List;
 import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Graphics.RHI.DX12.Device;
 import Engine.Foundation.Logger;
 import <cassert>;
 import <string>;
 
 
-dx12::CD3D12CommandList::CD3D12CommandList(CD3D12Device& device, int32 id)
-  : m_commandAllocator{device, id},
+dx12::CD3D12CommandList::CD3D12CommandList(int32 id)
+  : m_commandAllocator{id},
     m_id{id}
 {
-  device.getDevice8()->CreateCommandList(
+  CD3D12Device::getDevice8()->CreateCommandList(
       0,
       D3D12_COMMAND_LIST_TYPE_DIRECT,
       m_commandAllocator.getCommandListAllocator(),
@@ -27,15 +28,15 @@ dx12::CD3D12CommandList::CD3D12CommandList(CD3D12Device& device, int32 id)
   m_pCommandList->SetName(name.c_str()) >> Check;
 }
 
-bool dx12::CD3D12CommandList::resetAllocatorAndCommandList(Pso& pso, UINT64 queueLastCompletedFenceValue)
+bool dx12::CD3D12CommandList::resetAllocatorAndCommandList(CD3D12Pso& pso, uint64 lastCompletedFenceValue)
 {
   if (isOpen())
     return false;
 
-  if (!m_commandAllocator.resetCommandAllocatorIfFenceComplited(queueLastCompletedFenceValue))
+  if (!m_commandAllocator.resetCommandAllocatorIfFenceComplited(lastCompletedFenceValue))
     return false;
 
-  return resetCommandList(m_commandAllocator.getCommandListAllocator(), pso->GetPso());
+  return resetCommandList(m_commandAllocator.getCommandListAllocator(), pso.getPso());
 }
 
 UINT64 dx12::CD3D12CommandList::getFenceValue() const noexcept
@@ -43,7 +44,7 @@ UINT64 dx12::CD3D12CommandList::getFenceValue() const noexcept
   return m_commandAllocator.getFenceValue();
 }
 
-void dx12::CD3D12CommandList::setFenceValue(UINT64 value) noexcept
+void dx12::CD3D12CommandList::setFenceValue(uint64 value) noexcept
 {
   m_commandAllocator.setFenceValue(value);
 }

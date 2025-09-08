@@ -5,15 +5,16 @@ module;
 
 module Engine.Graphics.RHI.DX12.Command.Allocator;
 import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Graphics.RHI.DX12.Device;
 import Engine.Foundation.Logger;
 import <string>;
 import <cassert>;
 
 
-dx12::CD3D12CommandAllocator::CD3D12CommandAllocator(CD3D12Device& device, int32 id)
+dx12::CD3D12CommandAllocator::CD3D12CommandAllocator(int32 id)
   : m_id{id}
 {
-  device.getDevice8()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(m_pCommandAlloc.GetAddressOf())) >> Check;
+  CD3D12Device::getDevice8()->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(m_pCommandAlloc.GetAddressOf())) >> Check;
   std::wstring name = L"Command List Allocator ID: " + std::to_wstring(m_id);
   m_pCommandAlloc->SetName(name.c_str()) >> Check;
   logInfo("Command List Allocator has been created");

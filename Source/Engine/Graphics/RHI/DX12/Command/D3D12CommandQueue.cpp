@@ -9,13 +9,13 @@ import Engine.Foundation.Logger;
 import <cassert>;
 import <cmath>;
 
-dx12::CD3D12CommandQueue::CD3D12CommandQueue(CD3D12Device& device, D3D12_COMMAND_LIST_TYPE type)
+dx12::CD3D12CommandQueue::CD3D12CommandQueue(D3D12_COMMAND_LIST_TYPE type)
   : m_type(type)
 {
   m_eventHandle = CreateEventEx(nullptr, nullptr, false, EVENT_ALL_ACCESS);
   assert(m_eventHandle);
 
-  device.getDevice8()->CreateFence(m_currentFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence)) >> Check;
+  CD3D12Device::getDevice8()->CreateFence(m_currentFenceValue, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence)) >> Check;
   assert(m_fence);
 
   D3D12_COMMAND_QUEUE_DESC queueDesc = {};
@@ -24,7 +24,7 @@ dx12::CD3D12CommandQueue::CD3D12CommandQueue(CD3D12Device& device, D3D12_COMMAND
   queueDesc.Priority                 = D3D12_COMMAND_QUEUE_PRIORITY_NORMAL;
   queueDesc.NodeMask                 = 0;
 
-  device.getDevice8()->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_commandQueue)) >> Check;
+  CD3D12Device::getDevice8()->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_commandQueue)) >> Check;
   assert(m_commandQueue);
   m_commandQueue->SetName(L"Command Queue") >> Check;
 }
@@ -48,7 +48,7 @@ dx12::CD3D12CommandQueue& dx12::CD3D12CommandQueue::operator=(CD3D12CommandQueue
 {
   if (this == &other)
     return *this;
-  
+
   closeEvent();
   m_currentFenceValue       = other.m_currentFenceValue;
   m_lastCompletedFenceValue = other.m_lastCompletedFenceValue;
@@ -72,17 +72,14 @@ UINT64 dx12::CD3D12CommandQueue::executeCommandList(CD3D12CommandList& list)
   return m_currentFenceValue;
 }
 
-bool dx12::CD3D12CommandQueue::waitForFence(UINT64 fenceValue)
+void dx12::CD3D12CommandQueue::waitForFence(UINT64 fenceValue)
 {
-  if (isFenceComplete(fenceValue))
-    return true;
-  else
+  if (const auto res = isFenceComplete(fenceValue); !res)
   {
     std::lock_guard<std::mutex> LockGuard(m_eventMutex);
     m_fence->SetEventOnCompletion(fenceValue, m_eventHandle);
     WaitForSingleObject(m_eventHandle, INFINITE);
     m_lastCompletedFenceValue = fenceValue;
-    return true;
   }
 }
 

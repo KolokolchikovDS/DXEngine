@@ -11,11 +11,14 @@ dx12::CD3D12InputLayoutManager::CD3D12InputLayoutManager()
 
 dx12::CD3D12InputLayoutManager::~CD3D12InputLayoutManager() = default;
 
-const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getInputLayout(const WString& name) const
+const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getStandardInputLayout(const WString& name) const
 {
-  if (m_inputLayouts.contains(name))
-    return m_inputLayouts.at(name);
-  logError("Can't find input layout ", name);
+  return m_standardLayout;
+}
+
+const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getTreeSpriteInputLayout(const WString& name) const
+{
+  return m_treeSpriteLayout;
 }
 
 void dx12::CD3D12InputLayoutManager::buildInputLayouts()
@@ -27,20 +30,15 @@ void dx12::CD3D12InputLayoutManager::buildInputLayouts()
 void dx12::CD3D12InputLayoutManager::buildStandardInputLayout()
 {
   constexpr size_t layoutSize = 3;
-  CD3D12InputLayout standardLayout{layoutSize};
-  standardLayout.addInputElementDesc({"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
-  standardLayout.addInputElementDesc({"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
-  standardLayout.addInputElementDesc({"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
-  standardLayout.finalize();
-  m_inputLayouts[L"base"] = standardLayout;
+  m_standardLayout.addInputElementDesc({"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
+  m_standardLayout.addInputElementDesc({"NORMAL", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
+  m_standardLayout.addInputElementDesc({"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 24, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
+  m_standardLayout.finalize();
 }
 
 void dx12::CD3D12InputLayoutManager::buildTreeSpriteInputLayout()
 {
-  constexpr size_t layoutSize = 3;
-  CD3D12InputLayout treeSpriteLayout{layoutSize};
-  treeSpriteLayout.addInputElementDesc({"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
-  treeSpriteLayout.addInputElementDesc({"SIZE", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
-  treeSpriteLayout.finalize();
-  m_inputLayouts[L"treeSprite"] = treeSpriteLayout;
+  m_treeSpriteLayout.addInputElementDesc({"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
+  m_treeSpriteLayout.addInputElementDesc({"SIZE", 0, DXGI_FORMAT_R32G32_FLOAT, 0, 12, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0});
+  m_treeSpriteLayout.finalize();
 }
