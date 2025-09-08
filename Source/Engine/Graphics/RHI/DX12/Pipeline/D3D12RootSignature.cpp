@@ -6,6 +6,7 @@ module;
 module Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
 import Engine.Graphics.RHI.DX12.StaticSamplers;
 import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Graphics.RHI.DX12.Device;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 import <cassert>;
@@ -80,14 +81,14 @@ void dx12::CD3D12RootParameter::initAsDescriptorTable(uint32 RangeCount, D3D12_S
   m_rootParam.DescriptorTable.pDescriptorRanges   = new D3D12_DESCRIPTOR_RANGE[RangeCount];
 }
 
-void dx12::CD3D12RootParameter::setTableRange(uint32 RangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE Type, uint32 reg, uint32 Count, uint32 space)
+void dx12::CD3D12RootParameter::setTableRange(uint32 RangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE Type, uint32 reg, uint32 Count, uint32 space) const
 {
-  D3D12_DESCRIPTOR_RANGE* range            = const_cast<D3D12_DESCRIPTOR_RANGE*>(m_rootParam.DescriptorTable.pDescriptorRanges + RangeIndex);
-  range->RangeType                         = Type;
-  range->NumDescriptors                    = Count;
-  range->BaseShaderRegister                = reg;
-  range->RegisterSpace                     = space;
-  range->OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+  const auto pRange                         = const_cast<D3D12_DESCRIPTOR_RANGE*>(m_rootParam.DescriptorTable.pDescriptorRanges + RangeIndex);
+  pRange->RangeType                         = Type;
+  pRange->NumDescriptors                    = Count;
+  pRange->BaseShaderRegister                = reg;
+  pRange->RegisterSpace                     = space;
+  pRange->OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 }
 
 
@@ -136,7 +137,7 @@ void dx12::CD3D12RootSignature::finalize(D3D12_ROOT_SIGNATURE_FLAGS Flags)
   }
   hr >> Check;
 
-  Device::GetDevice()->CreateRootSignature(
+  CD3D12Device::getDevice()->CreateRootSignature(
       0,
       serializedRootSig->GetBufferPointer(),
       serializedRootSig->GetBufferSize(),

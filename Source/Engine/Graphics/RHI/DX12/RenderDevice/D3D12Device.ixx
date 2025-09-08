@@ -18,16 +18,16 @@ namespace dx12
     CD3D12Device(const CD3D12Device&& rhs) = delete;
     CD3D12Device& operator=(const CD3D12Device&& rhs) = delete;
 
-    ID3D12Device* getDevice() { return m_pDevice.Get(); }
-    IDXGIFactory* getFactory()  { return m_pFactory.Get(); }
-    ID3D12Device8* getDevice8()  { return m_pDevice.Get(); }
-    IDXGIFactory7* getFactory7() { return m_pFactory.Get(); }
+    static ID3D12Device* getDevice() { return m_pDevice.Get(); }
+    static IDXGIFactory* getFactory()  { return m_pFactory.Get(); }
+    static ID3D12Device8* getDevice8()  { return m_pDevice.Get(); }
+    static IDXGIFactory7* getFactory7() { return m_pFactory.Get(); }
 
   private:
     void initialize();
 
-    Microsoft::WRL::ComPtr<IDXGIFactory7> m_pFactory = nullptr;
-    Microsoft::WRL::ComPtr<ID3D12Device8> m_pDevice = nullptr;
+    static inline Microsoft::WRL::ComPtr<IDXGIFactory7> m_pFactory = nullptr;
+    static inline Microsoft::WRL::ComPtr<ID3D12Device8> m_pDevice = nullptr;
   };
 }
 

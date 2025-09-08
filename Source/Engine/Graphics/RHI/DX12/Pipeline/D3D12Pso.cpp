@@ -1,17 +1,6 @@
-#include "D3D12Pso.ixx"
-#include "D3D12RootSignature.ixx"
-#include "Device.h"
-#include "InputLayout.h"
+module Engine.Graphics.RHI.DX12.Pipeline.Pso;
 
-Pso::Pso() = default;
 
-void Pso::SetRootSignature(const RootSignature* pRootSig)
-{
-  assert(pRootSig);
-  if (!pRootSig)
-    LOG_ERROR("root signature argument is nullptr!");
-  p_rootSignature = pRootSig;
-}
 
 const RootSignature* Pso::GetRootSignature() const
 {

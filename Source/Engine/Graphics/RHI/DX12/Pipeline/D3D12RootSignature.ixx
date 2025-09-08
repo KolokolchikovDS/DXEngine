@@ -32,13 +32,13 @@ namespace dx12
 
   private:
     void initAsDescriptorTable(uint32 rangeCount, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL);
-    void setTableRange(uint32 rangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE type, uint32 register, uint32 count, uint32 space = 0);
+    void setTableRange(uint32 rangeIndex, D3D12_DESCRIPTOR_RANGE_TYPE type, uint32 register, uint32 count, uint32 space = 0) const;
 
     D3D12_ROOT_PARAMETER m_rootParam;
   };
 
 
-  class CD3D12RootSignature
+  export class CD3D12RootSignature
   {
   public:
     CD3D12RootSignature(const WString& name, uint32 size);
