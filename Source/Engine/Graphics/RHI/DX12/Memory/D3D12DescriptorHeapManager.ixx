@@ -1,32 +1,33 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
+module;
+#include <d3d12.h>
+export module Engine.Graphics.RHI.DX12.Memory.HeapManager;
+import Engine.Graphics.RHI.DX12.Memory.Allocator;
+import Engine.Foundation.CoreTypes;
+import <memory>;
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-class DescriptorAllocator;
-
-class DescriptorHandle;
-
-class DescriptorHeapManager
+namespace dx12
 {
-    static std::unique_ptr<DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>> mRtvAllocator;
-    static std::unique_ptr<DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>> mDsvAllocator;
-    static std::unique_ptr<DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE>> mCbvSrvUavAllocator;
+  class CD3D12DescriptorHeapManager
+  {
+  public:
+    CD3D12DescriptorHeapManager();
+    ~CD3D12DescriptorHeapManager()                                                 = default;
+    CD3D12DescriptorHeapManager(const CD3D12DescriptorHeapManager&)                = delete;
+    CD3D12DescriptorHeapManager& operator=(const CD3D12DescriptorHeapManager&)     = delete;
+    CD3D12DescriptorHeapManager(CD3D12DescriptorHeapManager&&) noexcept            = delete;
+    CD3D12DescriptorHeapManager& operator=(CD3D12DescriptorHeapManager&&) noexcept = delete;
 
-public:
-    DescriptorHeapManager();
-    ~DescriptorHeapManager();
-    DescriptorHeapManager(const DescriptorHeapManager&) = delete;
-    DescriptorHeapManager& operator=(const DescriptorHeapManager&) = delete;
-    DescriptorHeapManager(DescriptorHeapManager&& other) noexcept = delete;
-    DescriptorHeapManager& operator=(DescriptorHeapManager&& other) noexcept = delete;
+    [[nodiscard]] static CD3D12DescriptorHandle allocateRtv(uint32 count = 1);
+    [[nodiscard]] static CD3D12DescriptorHandle allocateDsv(uint32 count = 1);
+    [[nodiscard]] static CD3D12DescriptorHandle allocateCbvSrvUav(uint32 count = 1);
 
-    [[nodiscard]] static DescriptorHandle AllocateRtv(UINT32 count = 1);
-    [[nodiscard]] static DescriptorHandle AllocateDsv(UINT32 count = 1);
-    [[nodiscard]] static DescriptorHandle AllocateCbvSrvUav(UINT32 count = 1);
+    static void deallocateRtv(const CD3D12DescriptorHandle& descriptorHandle);
+    static void deallocateDsv(const CD3D12DescriptorHandle& descriptorHandle);
+    static void deallocateCbvSrvUav(const CD3D12DescriptorHandle& descriptorHandle);
 
-    static void DeallocateRtv(DescriptorHandle descriptorHandle);
-    static void DeallocateDsv(DescriptorHandle descriptorHandle);
-    static void DeallocateCbvSrvUav(DescriptorHandle descriptorHandle);
-
-};
- 
+  private:
+    static std::unique_ptr<CD3D12DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>> m_rtvAllocator;
+    static std::unique_ptr<CD3D12DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>> m_dsvAllocator;
+    static std::unique_ptr<CD3D12DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE>> m_cbvSrvUavAllocator;
+  };
+}

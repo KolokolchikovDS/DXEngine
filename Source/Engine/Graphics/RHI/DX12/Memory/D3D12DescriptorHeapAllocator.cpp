@@ -1,148 +1,136 @@
-#include "D3D12DescriptorHeapAllocator.ixx"
-#include "Device.h"
+module;
+#include <d3d12.h>
+#include <wrl.h>
+module Engine.Graphics.RHI.DX12.Memory.Allocator;
+import Engine.Graphics.RHI.DX12.Device;
+import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Foundation.Logger;
+import <cassert>;
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-DescriptorAllocator<heapFlag>::DescriptorAllocator(D3D12_DESCRIPTOR_HEAP_TYPE type) : mType(type), mHeapFlag(heapFlag)
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+dx12::CD3D12DescriptorAllocator<TheapFlag>::CD3D12DescriptorAllocator(D3D12_DESCRIPTOR_HEAP_TYPE type)
+  : m_type(type),
+    m_heapFlag(TheapFlag)
 {
-    static_assert(heapFlag == D3D12_DESCRIPTOR_HEAP_FLAG_NONE || heapFlag == D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE, "Invalid heap flag for DescriptorAllocator!");
+  static_assert(
+      TheapFlag == D3D12_DESCRIPTOR_HEAP_FLAG_NONE || TheapFlag == D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE,
+      "Invalid heap flag for CD3D12DescriptorAllocator!");
 
-    auto device = Device::GetDevice();
-    assert(device);
-    if (device)
-    {
-        mDescriptorSize = Device::GetDevice()->GetDescriptorHandleIncrementSize(mType);
-    }
+  if (auto pDevice   = CD3D12Device::getDevice())
+    m_descriptorSize = pDevice->GetDescriptorHandleIncrementSize(m_type);
 
-    if (mType == D3D12_DESCRIPTOR_HEAP_TYPE::D3D12_DESCRIPTOR_HEAP_TYPE_RTV)
-    {
-        mNumDescriptorsPerHeap = 128;
-    }
+  if (m_type == D3D12_DESCRIPTOR_HEAP_TYPE::D3D12_DESCRIPTOR_HEAP_TYPE_RTV)
+    m_numDescriptorsPerHeap = 128;
 
-    if (mHeapFlag == D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE)
-    {
-        bIsGpuVisible = true;
-        mNumDescriptorsPerHeap = 1024;
-    }
-
-    CreateNewHeapAndHandle();
+  if (m_heapFlag == D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE)
+  {
+    m_bIsGpuVisible         = true;
+    m_numDescriptorsPerHeap = 1024;
+  }
+  createNewHeapAndHandle();
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-DescriptorAllocator<heapFlag>::~DescriptorAllocator() = default;
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-DescriptorAllocator<heapFlag>::DescriptorAllocator(DescriptorAllocator&& other) noexcept
-    : mDescriptorHeapPool(std::move(other.mDescriptorHeapPool)), mType(other.mType), mHeapFlag(heapFlag), mCurrentHeap(other.mCurrentHeap), mCurrentHandle(other.mCurrentHandle),
-      mDescriptorSize(other.mDescriptorSize), mRemainingFreeHandles(other.mRemainingFreeHandles)
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+dx12::CD3D12DescriptorAllocator<TheapFlag>::CD3D12DescriptorAllocator(CD3D12DescriptorAllocator&& other) noexcept
+  : m_descriptorHeapPool(std::move(other.m_descriptorHeapPool)),
+    m_type(other.m_type),
+    m_currentHeap(other.m_currentHeap),
+    m_currentHandle(other.m_currentHandle),
+    m_descriptorSize(other.m_descriptorSize),
+    m_remainingFreeHandles(other.m_remainingFreeHandles)
 {
-    other.mCurrentHeap = nullptr;
-    other.mCurrentHandle.ptr = D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN;
-    other.mDescriptorSize = 0;
-    other.mRemainingFreeHandles = 0;
+  other.m_currentHeap          = nullptr;
+  other.m_descriptorSize       = 0;
+  other.m_remainingFreeHandles = 0;
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-DescriptorAllocator<heapFlag>& DescriptorAllocator<heapFlag>::operator=(DescriptorAllocator<heapFlag>&& other) noexcept
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+dx12::CD3D12DescriptorAllocator<TheapFlag>& dx12::CD3D12DescriptorAllocator<TheapFlag>::operator=(CD3D12DescriptorAllocator<TheapFlag>&& other) noexcept
 {
-    if (this != &other)
-    {
-        mDescriptorHeapPool = std::move(other.mDescriptorHeapPool);
-        mType = other.mType;
-        mHeapFlag = other.mHeapFlag;
-        mCurrentHeap = other.mCurrentHeap;
-        mCurrentHandle = other.mCurrentHandle;
-        mDescriptorSize = other.mDescriptorSize;
-        mRemainingFreeHandles = other.mRemainingFreeHandles;
-        other.mCurrentHeap = nullptr;
-        other.mCurrentHandle.ptr = D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN;
-        other.mDescriptorSize = 0;
-        other.mRemainingFreeHandles = 0;
-    }
-    return *this;
+  if (this != &other)
+  {
+    m_descriptorHeapPool         = std::move(other.m_descriptorHeapPool);
+    m_type                       = other.m_type;
+    m_heapFlag                   = other.m_heapFlag;
+    m_currentHeap                = other.m_currentHeap;
+    m_currentHandle              = other.m_currentHandle;
+    m_descriptorSize             = other.m_descriptorSize;
+    m_remainingFreeHandles       = other.m_remainingFreeHandles;
+    other.m_currentHeap          = nullptr;
+    other.m_descriptorSize       = 0;
+    other.m_remainingFreeHandles = 0;
+  }
+  return *this;
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-DescriptorHandle DescriptorAllocator<heapFlag>::Allocate(UINT32 count)
+template <D3D12_DESCRIPTOR_HEAP_FLAGS THeapFlag>
+dx12::CD3D12DescriptorHandle dx12::CD3D12DescriptorAllocator<THeapFlag>::allocate(uint32 count)
 {
-    assert(count > 0 && count < mNumDescriptorsPerHeap);
+  assert(count > 0 && count < m_numDescriptorsPerHeap);
 
-    std::lock_guard<std::mutex> lockGuard(mAllocationMutex);
+  std::lock_guard<std::mutex> lockGuard(m_allocationMutex);
 
-    if (!mReleasedDescriptorHandle.empty())
-    {
-        if (mReleasedDescriptorHandle.contains(count))
-        {
-            auto it = mReleasedDescriptorHandle.find(count);
-            if (it != mReleasedDescriptorHandle.end())
-            {
-                DescriptorHandle retH = it->second;
-                mReleasedDescriptorHandle.erase(it);
-                return retH;
-            }
-        }
-    }
+  if (!m_releasedDescriptorHandle.empty())
+    if (m_releasedDescriptorHandle.contains(count))
+      if (auto it = m_releasedDescriptorHandle.find(count); it != m_releasedDescriptorHandle.end())
+      {
+        CD3D12DescriptorHandle retH = it->second;
+        m_releasedDescriptorHandle.erase(it);
+        return retH;
+      }
 
-    if (mCurrentHeap == nullptr || mRemainingFreeHandles < count)
-    {
-        CreateNewHeapAndHandle();
-    }
+  if (m_currentHeap == nullptr || m_remainingFreeHandles < count)
+    createNewHeapAndHandle();
 
-    DescriptorHandle ret = mCurrentHandle;
-    mCurrentHandle += count;
-    mRemainingFreeHandles -= count;
-    return ret;
+  CD3D12DescriptorHandle ret = m_currentHandle;
+  m_currentHandle += count;
+  m_remainingFreeHandles -= count;
+  return ret;
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-void DescriptorAllocator<heapFlag>::Deallocate(DescriptorHandle handle)
+
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+void dx12::CD3D12DescriptorAllocator<TheapFlag>::deallocate(const dx12::CD3D12DescriptorHandle& handle)
 {
-    if (!handle.IsNull())
-    {
-        mReleasedDescriptorHandle.emplace(handle.GetDescriptorSize(), handle);
-    }
+  if (!handle.isNull())
+    m_releasedDescriptorHandle.emplace(handle.getDescriptorSize(), handle);
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-ID3D12DescriptorHeap* DescriptorAllocator<heapFlag>::RequestNewHeap()
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+ID3D12DescriptorHeap* dx12::CD3D12DescriptorAllocator<TheapFlag>::requestNewHeap()
 {
-    D3D12_DESCRIPTOR_HEAP_DESC Desc{};
-    Desc.Type = mType;
-    Desc.NumDescriptors = mNumDescriptorsPerHeap;
-    Desc.Flags = mHeapFlag;
-    Desc.NodeMask = 1;
+  D3D12_DESCRIPTOR_HEAP_DESC Desc{};
+  Desc.Type           = m_type;
+  Desc.NumDescriptors = m_numDescriptorsPerHeap;
+  Desc.Flags          = m_heapFlag;
+  Desc.NodeMask       = 1;
 
-    Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> pHeap;
+  Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> pHeap;
 
-    auto device = Device::GetDevice();
-    assert(device);
-    if (device)
-    {
-        device->CreateDescriptorHeap(&Desc, IID_PPV_ARGS(&pHeap)) >> Kds::App::Check;
-    }
-    mDescriptorHeapPool.emplace_back(pHeap);
-    LOG_MESSAGE("Create new descriptor heap");
-    return pHeap.Get();
+  if (auto device = CD3D12Device::getDevice())
+    device->CreateDescriptorHeap(&Desc, IID_PPV_ARGS(&pHeap)) >> Check;
+
+  m_descriptorHeapPool.emplace_back(pHeap);
+  logInfo("Create new descriptor heap");
+  return pHeap.Get();
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-void DescriptorAllocator<heapFlag>::CreateNewHandle()
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+void dx12::CD3D12DescriptorAllocator<TheapFlag>::createNewHandle()
 {
-    if (bIsGpuVisible)
-    {
-        mCurrentHandle = DescriptorHandle{mCurrentHeap->GetCPUDescriptorHandleForHeapStart(), mCurrentHeap->GetGPUDescriptorHandleForHeapStart(), mDescriptorSize};
-    }
-    else
-    {
-        mCurrentHandle = DescriptorHandle{mCurrentHeap->GetCPUDescriptorHandleForHeapStart(), mDescriptorSize};
-    }
+  if (m_bIsGpuVisible)
+    m_currentHandle = CD3D12DescriptorHandle{m_currentHeap->GetCPUDescriptorHandleForHeapStart(), m_currentHeap->GetGPUDescriptorHandleForHeapStart(),
+                                             m_descriptorSize};
+  else
+    m_currentHandle = CD3D12DescriptorHandle{m_currentHeap->GetCPUDescriptorHandleForHeapStart(), m_descriptorSize};
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-void DescriptorAllocator<heapFlag>::CreateNewHeapAndHandle()
+template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
+void dx12::CD3D12DescriptorAllocator<TheapFlag>::createNewHeapAndHandle()
 {
-    mCurrentHeap = RequestNewHeap();
-    assert(mCurrentHeap && "Failed to create a new descriptor heap!");
-
-    CreateNewHandle();
-    mRemainingFreeHandles = mNumDescriptorsPerHeap;
+  m_currentHeap = requestNewHeap();
+  assert(m_currentHeap && "Failed to create a new descriptor heap!");
+  createNewHandle();
+  m_remainingFreeHandles = m_numDescriptorsPerHeap;
 }

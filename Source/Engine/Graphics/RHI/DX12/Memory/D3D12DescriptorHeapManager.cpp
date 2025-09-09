@@ -1,78 +1,45 @@
-#include "D3D12DescriptorHeapManager.ixx"
-#include "D3D12DescriptorHeapAllocator.ixx"
+module;
+#include <d3d12.h>
+module Engine.Graphics.RHI.DX12.Memory.HeapManager;
+import Engine.Foundation.Logger;
+import <cassert>;
 
-DescriptorHeapManager::DescriptorHeapManager()
+dx12::CD3D12DescriptorHeapManager::CD3D12DescriptorHeapManager()
 {
-    mRtvAllocator = std::make_unique<DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>>(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
-    mDsvAllocator = std::make_unique<DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>>(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
-    mCbvSrvUavAllocator = std::make_unique<DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE>>(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
-
+  m_rtvAllocator       = std::make_unique<CD3D12DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>>(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+  m_dsvAllocator       = std::make_unique<CD3D12DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_NONE>>(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+  m_cbvSrvUavAllocator = std::make_unique<CD3D12DescriptorAllocator<D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE>>(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+  assert(m_rtvAllocator);
+  assert(m_dsvAllocator);
+  assert(m_cbvSrvUavAllocator);
 }
 
-DescriptorHeapManager::~DescriptorHeapManager() = default;
-
-DescriptorHandle DescriptorHeapManager::AllocateRtv(UINT32 count)
+dx12::CD3D12DescriptorHandle dx12::CD3D12DescriptorHeapManager::allocateRtv(uint32 count)
 {
-    assert(mRtvAllocator);
-    if (!mRtvAllocator)
-    {
-        LOG_ERROR("mRtvAllocator is nullptr");
-        return DescriptorHandle{};
-    }
-    return mRtvAllocator->Allocate(count);
+  return m_rtvAllocator->allocate(count);
 }
 
-DescriptorHandle DescriptorHeapManager::AllocateDsv(UINT32 count)
+dx12::CD3D12DescriptorHandle dx12::CD3D12DescriptorHeapManager::allocateDsv(uint32 count)
 {
-    assert(mDsvAllocator);
-    if (!mDsvAllocator)
-    {
-        LOG_ERROR("mDsvAllocator is nullptr");
-        return DescriptorHandle{};
-    }
-    return mDsvAllocator->Allocate(count);
+  return m_dsvAllocator->allocate(count);
 }
 
-DescriptorHandle DescriptorHeapManager::AllocateCbvSrvUav(UINT32 count)
+dx12::CD3D12DescriptorHandle dx12::CD3D12DescriptorHeapManager::allocateCbvSrvUav(uint32 count)
 {
-    assert(mCbvSrvUavAllocator);
-    if (!mCbvSrvUavAllocator)
-    {
-        LOG_ERROR("mRtvAllocator is nullptr");
-        return DescriptorHandle{};
-    }
-    return mCbvSrvUavAllocator->Allocate(count);
+  return m_cbvSrvUavAllocator->allocate(count);
 }
 
-void DescriptorHeapManager::DeallocateRtv(DescriptorHandle descriptorHandle)
+void dx12::CD3D12DescriptorHeapManager::deallocateRtv(const CD3D12DescriptorHandle& descriptorHandle)
 {
-    assert(mRtvAllocator);
-    if (!mRtvAllocator)
-    {
-        LOG_ERROR("mRtvAllocator is nullptr");
-        return;
-    }
-    mRtvAllocator->Deallocate(descriptorHandle);
+  m_rtvAllocator->deallocate(descriptorHandle);
 }
 
-void DescriptorHeapManager::DeallocateDsv(DescriptorHandle descriptorHandle) 
+void dx12::CD3D12DescriptorHeapManager::deallocateDsv(const CD3D12DescriptorHandle& descriptorHandle)
 {
-    assert(mDsvAllocator);
-    if (!mDsvAllocator)
-    {
-        LOG_ERROR("mDsvAllocator is nullptr");
-        return;
-    }
-    mDsvAllocator->Deallocate(descriptorHandle);
+  m_dsvAllocator->deallocate(descriptorHandle);
 }
 
-void DescriptorHeapManager::DeallocateCbvSrvUav(DescriptorHandle descriptorHandle) 
+void dx12::CD3D12DescriptorHeapManager::deallocateCbvSrvUav(const CD3D12DescriptorHandle& descriptorHandle)
 {
-    assert(mRtvAllocator);
-    if (!mCbvSrvUavAllocator)
-    {
-        LOG_ERROR("mRtvAllocator is nullptr");
-        return;
-    }
-    mCbvSrvUavAllocator->Deallocate(descriptorHandle);
+  m_cbvSrvUavAllocator->deallocate(descriptorHandle);
 }

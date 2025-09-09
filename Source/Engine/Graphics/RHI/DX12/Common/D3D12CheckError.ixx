@@ -1,3 +1,5 @@
+module;
+#include <comdef.h>
 export module Engine.Graphics.RHI.DX12.CheckError;
 import Engine.Foundation.CoreTypes;
 import <source_location>;

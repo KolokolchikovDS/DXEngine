@@ -1,92 +1,104 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include <mutex>
-#include <unordered_map>
+module;
+#include <d3d12.h>
+#include <wrl.h>
+export module Engine.Graphics.RHI.DX12.Memory.Allocator;
+import Engine.Foundation.CoreTypes;
+import <mutex>;
+import <cassert>;
 
-class DescriptorHandle
+
+namespace dx12
 {
-    D3D12_CPU_DESCRIPTOR_HANDLE mCpuHandle;
-    D3D12_GPU_DESCRIPTOR_HANDLE mGpuHandle;
-    UINT32 mDescriptorSize = 0;
+  constexpr auto g_gpuVirtualAddressNull    = (D3D12_GPU_VIRTUAL_ADDRESS)0;
+  constexpr auto g_gpuVirtualAddressUnknown = (D3D12_GPU_VIRTUAL_ADDRESS)-1;
 
-public:
-    DescriptorHandle()
+  export class CD3D12DescriptorHandle
+  {
+  public:
+    CD3D12DescriptorHandle()
     {
-        mCpuHandle.ptr = D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN;
-        mGpuHandle.ptr = D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN;
-    }
-    DescriptorHandle(D3D12_CPU_DESCRIPTOR_HANDLE CpuHandle, UINT32 descriptorSize)
-        :
-        mCpuHandle(CpuHandle),
-        mDescriptorSize(descriptorSize)
-    {
-        assert(mDescriptorSize > 0);
+      m_cpuHandle.ptr = g_gpuVirtualAddressUnknown;
+      m_gpuHandle.ptr = g_gpuVirtualAddressUnknown;
     }
 
-    DescriptorHandle(D3D12_CPU_DESCRIPTOR_HANDLE CpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE GpuHandle, UINT32 descriptorSize)
-        :
-        mCpuHandle(CpuHandle),
-        mGpuHandle(GpuHandle),
-        mDescriptorSize(descriptorSize)
+    CD3D12DescriptorHandle(D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle, uint32 descriptorSize)
+      : m_cpuHandle(cpuHandle),
+        m_gpuHandle(g_gpuVirtualAddressUnknown),
+        m_descriptorSize(descriptorSize)
     {
-        assert(mDescriptorSize > 0);
+      assert(m_descriptorSize > 0);
     }
 
-    void operator+=(INT countSecriptors)
+    CD3D12DescriptorHandle(D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE gpuHandle, uint32 descriptorSize)
+      : m_cpuHandle(cpuHandle),
+        m_gpuHandle(gpuHandle),
+        m_descriptorSize(descriptorSize)
     {
-        if (mCpuHandle.ptr != D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN) mCpuHandle.ptr += countSecriptors * mDescriptorSize;
-        if (mGpuHandle.ptr != D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN) mGpuHandle.ptr += countSecriptors * mDescriptorSize;
+      assert(m_descriptorSize > 0);
     }
-    bool operator==(const DescriptorHandle& other) const { return mCpuHandle.ptr == other.mCpuHandle.ptr && mGpuHandle.ptr == other.mGpuHandle.ptr; }
 
-    bool operator!=(const DescriptorHandle& other) const { return !(*this == other); }
-
-    [[nodiscard]] inline D3D12_CPU_DESCRIPTOR_HANDLE GetCpuHandle() const noexcept { return mCpuHandle; }
-    [[nodiscard]] inline D3D12_GPU_DESCRIPTOR_HANDLE GetGpuHandle() const noexcept { return mGpuHandle; }
-    [[nodiscard]] inline size_t GetCpuPtr() const noexcept { return mCpuHandle.ptr; }
-    [[nodiscard]] inline uint64_t GetGpuPtr() const noexcept { return mGpuHandle.ptr; }
-    [[nodiscard]] inline bool IsNull() const noexcept { return mCpuHandle.ptr == D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN; }
-    [[nodiscard]] inline bool IsShaderVisible() const noexcept { return mGpuHandle.ptr != D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN; }
-    [[nodiscard]] inline UINT32 GetDescriptorSize() const noexcept { return mDescriptorSize; }
-
-    inline void Reset() noexcept
+    void operator+=(int32 countDescriptors)
     {
-        mCpuHandle.ptr = D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN;
-        mGpuHandle.ptr = D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN;
-        mDescriptorSize = 0;
+      if (m_cpuHandle.ptr != g_gpuVirtualAddressUnknown)
+        m_cpuHandle.ptr += countDescriptors * m_descriptorSize;
+      if (m_gpuHandle.ptr != g_gpuVirtualAddressUnknown)
+        m_gpuHandle.ptr += countDescriptors * m_descriptorSize;
     }
-};
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS heapFlag>
-class DescriptorAllocator
-{
-    UINT16 mNumDescriptorsPerHeap = 32;
-    std::mutex mAllocationMutex{};
-    std::vector<Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>> mDescriptorHeapPool{};
-    std::unordered_multimap<UINT32, DescriptorHandle> mReleasedDescriptorHandle{};
+    bool operator==(const CD3D12DescriptorHandle& other) const { return m_cpuHandle.ptr == other.m_cpuHandle.ptr && m_gpuHandle.ptr == other.m_gpuHandle.ptr; }
 
-    D3D12_DESCRIPTOR_HEAP_TYPE mType{};
-    D3D12_DESCRIPTOR_HEAP_FLAGS mHeapFlag{};
-    ID3D12DescriptorHeap* mCurrentHeap = nullptr;
-    DescriptorHandle mCurrentHandle{};
-    UINT32 mDescriptorSize = 0;
-    UINT32 mRemainingFreeHandles = 0;
+    bool operator!=(const CD3D12DescriptorHandle& other) const { return !(*this == other); }
 
-    bool bIsGpuVisible = false;
+    inline D3D12_CPU_DESCRIPTOR_HANDLE getCpuHandle() const noexcept { return m_cpuHandle; }
+    inline D3D12_GPU_DESCRIPTOR_HANDLE getGpuHandle() const noexcept { return m_gpuHandle; }
+    inline size_t getCpuPtr() const noexcept { return m_cpuHandle.ptr; }
+    inline uint64_t getGpuPtr() const noexcept { return m_gpuHandle.ptr; }
+    inline bool isNull() const noexcept { return m_cpuHandle.ptr == g_gpuVirtualAddressUnknown; }
+    inline bool isShaderVisible() const noexcept { return m_gpuHandle.ptr != g_gpuVirtualAddressUnknown; }
+    inline uint32 getDescriptorSize() const noexcept { return m_descriptorSize; }
 
-public:
-    DescriptorAllocator(D3D12_DESCRIPTOR_HEAP_TYPE type);
-    ~DescriptorAllocator();
-    DescriptorAllocator(const DescriptorAllocator&) = delete;
-    DescriptorAllocator& operator=(const DescriptorAllocator&) = delete;
-    DescriptorAllocator(DescriptorAllocator&& other) noexcept;
-    DescriptorAllocator& operator=(DescriptorAllocator&& other) noexcept;
+    inline void reset() noexcept
+    {
+      m_cpuHandle.ptr  = g_gpuVirtualAddressUnknown;
+      m_gpuHandle.ptr  = g_gpuVirtualAddressUnknown;
+      m_descriptorSize = 0;
+    }
 
-    [[nodiscard]] DescriptorHandle Allocate(UINT32 count = 1);
-    void Deallocate(DescriptorHandle handle);
+  private:
+    D3D12_CPU_DESCRIPTOR_HANDLE m_cpuHandle;
+    D3D12_GPU_DESCRIPTOR_HANDLE m_gpuHandle;
+    uint32 m_descriptorSize = 0;
+  };
 
-private:
-    ID3D12DescriptorHeap* RequestNewHeap();
-    void CreateNewHandle();
-    void CreateNewHeapAndHandle();
-};
+  export template <D3D12_DESCRIPTOR_HEAP_FLAGS THeapFlag>
+  class CD3D12DescriptorAllocator
+  {
+  public:
+    CD3D12DescriptorAllocator(D3D12_DESCRIPTOR_HEAP_TYPE type);
+    ~CD3D12DescriptorAllocator()                                           = default;
+    CD3D12DescriptorAllocator(const CD3D12DescriptorAllocator&)            = delete;
+    CD3D12DescriptorAllocator& operator=(const CD3D12DescriptorAllocator&) = delete;
+    CD3D12DescriptorAllocator(CD3D12DescriptorAllocator&& other) noexcept;
+    CD3D12DescriptorAllocator& operator=(CD3D12DescriptorAllocator&& other) noexcept;
+
+    [[nodiscard]] CD3D12DescriptorHandle allocate(uint32 count = 1);
+    void deallocate(const CD3D12DescriptorHandle& handle);
+
+  private:
+    ID3D12DescriptorHeap* requestNewHeap();
+    void createNewHandle();
+    void createNewHeapAndHandle();
+
+    UINT16 m_numDescriptorsPerHeap = 32;
+    std::mutex m_allocationMutex{};
+    Vector<Microsoft::WRL::ComPtr<ID3D12DescriptorHeap>> m_descriptorHeapPool{};
+    MultiHashMap<uint32, CD3D12DescriptorHandle> m_releasedDescriptorHandle{};
+    D3D12_DESCRIPTOR_HEAP_TYPE m_type{};
+    D3D12_DESCRIPTOR_HEAP_FLAGS m_heapFlag = THeapFlag;
+    ID3D12DescriptorHeap* m_currentHeap    = nullptr;
+    CD3D12DescriptorHandle m_currentHandle{};
+    uint32 m_descriptorSize       = 0;
+    uint32 m_remainingFreeHandles = 0;
+    bool m_bIsGpuVisible          = false;
+  };
+}
