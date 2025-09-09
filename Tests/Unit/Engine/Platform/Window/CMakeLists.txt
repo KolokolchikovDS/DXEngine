@@ -25,6 +25,9 @@ target_link_libraries(Engine.Platform.Window.Test
     PRIVATE
         gtest_main
         Engine.Platform.Window
+        TBB::tbb
+        TBB::tbbmalloc
+        TBB::tbbmalloc_proxy
 )
 
 add_test(NAME Engine.Platform.Window.Test COMMAND Engine.Platform.Window.Test)

@@ -25,6 +25,9 @@ target_link_libraries(Engine.Foundation.Test
     PRIVATE
         gtest_main
         Engine.Foundation
+        TBB::tbb
+        TBB::tbbmalloc
+        TBB::tbbmalloc_proxy
 )
 
 target_include_directories(Engine.Foundation.Test PRIVATE
