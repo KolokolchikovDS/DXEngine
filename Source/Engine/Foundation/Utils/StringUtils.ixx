@@ -13,8 +13,7 @@ export namespace utils
   String toString(
       T value,
       std::chars_format fmt = std::chars_format::general,
-      int precision         = 8
-      )
+      int precision         = 8)
   {
     if constexpr (std::is_integral_v<T>)
     {
@@ -54,8 +53,7 @@ export namespace utils
   WString toWString(
       T value,
       std::chars_format fmt = std::chars_format::general,
-      int precision         = 8
-      )
+      int precision         = 8)
   {
     if constexpr (std::is_integral_v<T>)
     {

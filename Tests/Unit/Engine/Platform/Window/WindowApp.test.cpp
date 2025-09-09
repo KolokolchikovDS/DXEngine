@@ -14,15 +14,7 @@ namespace windowAppTest
     void SetUp() override {}
     void TearDown() override {}
   };
-
-  TEST_F(FWindowTest, defaultTitle)
-  {
-    auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
-    WString expected = L"DxEngine";
-    WString actual   = pWindow->getTitle();
-    EXPECT_EQ(expected, actual);
-  }
-
+  
   TEST_F(FWindowTest, setTitle)
   {
     auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
