@@ -2,6 +2,7 @@ module;
 #include <DirectXMath.h>
 
 export module Engine.Foundation.Math:QuatUtils;
+import :Vector;
 import :Quat;
 import :VectorUtils;
 

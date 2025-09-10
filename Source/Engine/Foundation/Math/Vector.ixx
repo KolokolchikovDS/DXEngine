@@ -44,7 +44,6 @@ export using Vec4I8  = math::CVector<int8, 4>;
 
 namespace math
 {
-#pragma region Vector Utils
   const Array<String, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
 
   // macro to disable the function and impose requirements to vector size
@@ -64,7 +63,6 @@ namespace math
 #define REQUIRES_IS_INTEGRAL                                                                                                               \
   template <typename U = T>                                                                                                                \
     requires std::is_integral_v<U>
-#pragma endregion
 
   template <IsNumeric T, size_t size>
   class CVector final

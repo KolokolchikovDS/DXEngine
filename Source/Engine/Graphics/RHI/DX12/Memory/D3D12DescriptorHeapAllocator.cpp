@@ -126,8 +126,8 @@ void dx12::CD3D12DescriptorAllocator<TheapFlag>::createNewHandle()
     m_currentHandle = CD3D12DescriptorHandle{m_currentHeap->GetCPUDescriptorHandleForHeapStart(), m_descriptorSize};
 }
 
-template <D3D12_DESCRIPTOR_HEAP_FLAGS TheapFlag>
-void dx12::CD3D12DescriptorAllocator<TheapFlag>::createNewHeapAndHandle()
+template <D3D12_DESCRIPTOR_HEAP_FLAGS THeapFlag>
+void dx12::CD3D12DescriptorAllocator<THeapFlag>::createNewHeapAndHandle()
 {
   m_currentHeap = requestNewHeap();
   assert(m_currentHeap && "Failed to create a new descriptor heap!");

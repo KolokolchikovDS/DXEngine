@@ -28,7 +28,10 @@ namespace dx12
         uint32 count,
         D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL,
         uint32 space                       = 0) noexcept;
-    [[nodiscard]] inline const D3D12_ROOT_PARAMETER& get() const noexcept { return m_rootParam; }
+    [[nodiscard]] inline const D3D12_ROOT_PARAMETER& get() const noexcept
+    {
+      return m_rootParam;
+    }
 
   private:
     void initAsDescriptorTable(uint32 rangeCount, D3D12_SHADER_VISIBILITY visibility = D3D12_SHADER_VISIBILITY_ALL);
@@ -47,7 +50,10 @@ namespace dx12
     CD3D12RootParameter* getParam(size_t entryIndex);
     const CD3D12RootParameter* getParam(size_t entryIndex) const;
     void finalize(D3D12_ROOT_SIGNATURE_FLAGS flags = D3D12_ROOT_SIGNATURE_FLAG_NONE);
-    [[nodiscard]] inline ID3D12RootSignature* getSignature() const { return m_pRootSignature.Get(); }
+    [[nodiscard]] inline ID3D12RootSignature* getSignature() const
+    {
+      return m_pRootSignature.Get();
+    }
     [[nodiscard]] bool isIndexValid(size_t entryIndex) const noexcept;
 
   private:

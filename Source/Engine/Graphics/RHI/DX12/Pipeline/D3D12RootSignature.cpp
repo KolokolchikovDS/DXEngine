@@ -3,6 +3,7 @@ module;
 #include <dxgi1_6.h>
 #include <d3dx12.h>
 #include <wrl.h>
+
 module Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
 import Engine.Graphics.RHI.DX12.StaticSamplers;
 import Engine.Graphics.RHI.DX12.CheckError;

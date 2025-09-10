@@ -3,7 +3,7 @@
 #include "D3D12GpuResource.ixx"
 
 template <typename T>
-class UploadBuffer : public GpuResource
+class UploadBuffer : public CD3D12GpuResource
 {
     BYTE* mMappedData = nullptr;
     UINT mElementByteSize = 0;

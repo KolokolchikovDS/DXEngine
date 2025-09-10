@@ -1,50 +1,65 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include "DescriptorHeapAllocator.h"
+module;
+#include <d3d12.h>
+#include <wrl.h>
+export module Engine.Graphics.RHI.DX12.Resources.GpuResource;
+import Engine.Foundation.CoreTypes;
+import Engine.Graphics.RHI.DX12.Command.List;
 
-class CD3D12CommandList;
-
-class GpuResource
+namespace dx12
 {
-    Microsoft::WRL::ComPtr<ID3D12Resource> mResource = nullptr;
-    D3D12_RESOURCE_STATES mCurrentState = D3D12_RESOURCE_STATES::D3D12_RESOURCE_STATE_COMMON;
-    D3D12_GPU_VIRTUAL_ADDRESS mGpuVirtualAddress = D3D12_GPU_VIRTUAL_ADDRESS_NULL;
-    uint32_t mVersionID = 0;
-    std::wstring mName{};
+#define D3D12_GPU_VIRTUAL_ADDRESS_NULL ((D3D12_GPU_VIRTUAL_ADDRESS)0)
+#define D3D12_GPU_VIRTUAL_ADDRESS_UNKNOWN ((D3D12_GPU_VIRTUAL_ADDRESS) - 1)
 
-public:
-    GpuResource() = default;
-    virtual ~GpuResource() = default;
-    GpuResource(ID3D12Resource* pResource, D3D12_RESOURCE_STATES CurrentState);
-    GpuResource(const GpuResource& rhs);
-    GpuResource& operator=(const GpuResource& rhs);
-    GpuResource(const GpuResource&& rhs) noexcept;
-    GpuResource& operator=(const GpuResource&& rhs) noexcept;
+  export class CD3D12GpuResource
+  {
+  public:
+    CD3D12GpuResource()          = default;
+    virtual ~CD3D12GpuResource() = default;
+    CD3D12GpuResource(ID3D12Resource* pResource, D3D12_RESOURCE_STATES currentState);
+    CD3D12GpuResource(const CD3D12GpuResource& rhs);
+    CD3D12GpuResource& operator=(const CD3D12GpuResource& rhs);
+    CD3D12GpuResource(const CD3D12GpuResource&& rhs) noexcept;
+    CD3D12GpuResource& operator=(const CD3D12GpuResource&& rhs) noexcept;
 
-    [[nodiscard]] inline ID3D12Resource* GetResource() { return mResource.Get(); }
-    [[nodiscard]] inline const ID3D12Resource* GetResource() const { return mResource.Get(); }
-    [[nodiscard]] inline ID3D12Resource** GetAddressOf() { return mResource.GetAddressOf(); }
-    [[nodiscard]] inline D3D12_GPU_VIRTUAL_ADDRESS GetGpuVirtualAddress() const noexcept { return mGpuVirtualAddress; }
-    [[nodiscard]] inline uint32_t GetVersionID() const noexcept { return mVersionID; }
-    [[nodiscard]] inline bool ResourceIsInitialized() const noexcept { return mResource; }
-    inline void IncrementVersion() { ++mVersionID; }
+    inline ID3D12Resource* getResource() { return m_resource.Get(); }
+    inline const ID3D12Resource* getResource() const { return m_resource.Get(); }
+    inline ID3D12Resource** getAddressOf() { return m_resource.GetAddressOf(); }
+    inline D3D12_GPU_VIRTUAL_ADDRESS getGpuVirtualAddress() const noexcept { return m_gpuVirtualAddress; }
+    inline uint32 getVersionID() const noexcept { return m_versionId; }
+    inline bool resourceIsInitialized() const noexcept { return m_resource; }
+    inline void incrementVersion() { ++m_versionId; }
 
-    void ChangeState(CD3D12CommandList* cmdList, D3D12_RESOURCE_STATES newState);
-    [[nodiscard]] inline D3D12_RESOURCE_STATES GetCurrentState() const noexcept { return mCurrentState; }
-    Microsoft::WRL::ComPtr<ID3D12Resource>& GetComPtr() { return mResource; }
-    [[nodiscard]] inline std::wstring GetName() { return mName; }
+    void changeState(CD3D12CommandList* cmdList, D3D12_RESOURCE_STATES newState);
+    inline D3D12_RESOURCE_STATES getCurrentState() const noexcept { return m_currentState; }
+    Microsoft::WRL::ComPtr<ID3D12Resource>& getComPtr() { return m_resource; }
+    inline WString getName() { return m_name; }
+    
+    void createResource(
+        const WString& name,
+        const D3D12_HEAP_PROPERTIES* pHeapProperties,
+        D3D12_HEAP_FLAGS heapFlags,
+        const D3D12_RESOURCE_DESC* pDesc,
+        D3D12_RESOURCE_STATES initialResourceState,
+        const D3D12_CLEAR_VALUE* pOptimizedClearValue);
 
-protected:
-    void CreateResource(const std::wstring& name, const D3D12_HEAP_PROPERTIES* pHeapProperties, D3D12_HEAP_FLAGS HeapFlags, const D3D12_RESOURCE_DESC* pDesc,
-        D3D12_RESOURCE_STATES InitialResourceState, const D3D12_CLEAR_VALUE* pOptimizedClearValue);
+    void createResource(
+        const WString& name,
+        const D3D12_HEAP_PROPERTIES* pHeapProperties,
+        D3D12_HEAP_FLAGS heapFlags,
+        const D3D12_RESOURCE_DESC* pDesc,
+        D3D12_RESOURCE_STATES initialResourceState);
 
-    void CreateResource(const std::wstring& name, const D3D12_HEAP_PROPERTIES* pHeapProperties, D3D12_HEAP_FLAGS HeapFlags, const D3D12_RESOURCE_DESC* pDesc,
-        D3D12_RESOURCE_STATES InitialResourceState);
+    void setResource(const WString& name, ID3D12Resource* resource, D3D12_RESOURCE_STATES state);
 
-    void SetResource(const std::wstring& name, ID3D12Resource* resource, D3D12_RESOURCE_STATES state);
+    void destroyResource();
 
-    void DestroyResource();
+  private:
+    void setName(const WString& name);
 
-private:
-    void SetName(const std::wstring& name);
-};
+    Microsoft::WRL::ComPtr<ID3D12Resource> m_resource = nullptr;
+    D3D12_RESOURCE_STATES m_currentState              = D3D12_RESOURCE_STATE_COMMON;
+    D3D12_GPU_VIRTUAL_ADDRESS m_gpuVirtualAddress     = D3D12_GPU_VIRTUAL_ADDRESS_NULL;
+    uint32 m_versionId                               = 0;
+    WString m_name{};
+  };
+}

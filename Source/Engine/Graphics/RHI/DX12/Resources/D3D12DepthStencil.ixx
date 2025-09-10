@@ -1,32 +1,38 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include "D3D12GpuResource.ixx"
+module;
+#include <d3d12.h>
+export module Engine.Graphics.RHI.DX12.Resources.CD3D12DepthStencil;
+import Engine.Graphics.RHI.DX12.Resources.GpuResource;
+import Engine.Graphics.RHI.DX12.Memory.Handle;
+import Engine.Foundation.CoreTypes;
 
-class DepthStencil : public GpuResource
+
+namespace dx12
 {
-    UINT mWidth = 0;
-    UINT mHeight = 0;
-    DXGI_FORMAT mFormat = DXGI_FORMAT_D24_UNORM_S8_UINT;
-    DescriptorHandle mDsvDescriptorHandle{};
+  class CD3D12DepthStencil : public CD3D12GpuResource
+  {
 
-public:
-    DepthStencil(const std::wstring& name, UINT width, UINT height, DXGI_FORMAT format, D3D12_RESOURCE_STATES state);
+  public:
+    CD3D12DepthStencil(const WString& name, uint32 width, uint32 height, DXGI_FORMAT format, D3D12_RESOURCE_STATES state);
+    CD3D12DepthStencil(const CD3D12DepthStencil& rhs)                      = delete;
+    CD3D12DepthStencil& operator=(const CD3D12DepthStencil& rhs)           = delete;
+    CD3D12DepthStencil(const CD3D12DepthStencil&& rhs) noexcept            = delete;
+    CD3D12DepthStencil& operator=(const CD3D12DepthStencil&& rhs) noexcept = delete;
+    ~CD3D12DepthStencil() override;
 
-    DepthStencil(const DepthStencil& rhs) = delete;
-    DepthStencil& operator=(const DepthStencil& rhs) = delete;
-    DepthStencil(const DepthStencil&& rhs) noexcept = delete;
-    DepthStencil& operator=(const DepthStencil&& rhs) noexcept = delete;
-    ~DepthStencil();
+    [[nodiscard]] inline CD3D12DescriptorHandle& getDsvDescriptorHandle() noexcept { return m_dsvDescriptorHandle; }
+    [[nodiscard]] bool IsInitialized() const noexcept { return resourceIsInitialized() && !m_dsvDescriptorHandle.isNull(); }
+    void onResize(uint32 newWidth, uint32 newHeight);
 
-    [[nodiscard]] inline DescriptorHandle& GetDsvDescriptorHandle() noexcept { return mDsvDescriptorHandle; }
-    [[nodiscard]] bool IsInitialized() const noexcept { return ResourceIsInitialized() && !mDsvDescriptorHandle.IsNull(); }
-    void OnResize(UINT newWidth, UINT newHeight);
+  private:
+    void initialize(const WString& name, uint32 width, uint32 height, DXGI_FORMAT format, D3D12_RESOURCE_STATES state);
+    void buildResource(const WString& name, D3D12_RESOURCE_STATES state);
+    void buildDescriptors();
+    void destroy();
+    void destroyDescriptorHandles() const;
 
-private:
-    void Initialize(const std::wstring& name, UINT width, UINT height, DXGI_FORMAT format, D3D12_RESOURCE_STATES state);
-    void BuildResource(const std::wstring& name, D3D12_RESOURCE_STATES state);
-    void BuildDescriptors();
-
-    void Destroy();
-    void DestroyDescriptorHandles();
-};
+    uint32 m_width         = 0;
+    uint32 m_height        = 0;
+    DXGI_FORMAT m_format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+    CD3D12DescriptorHandle m_dsvDescriptorHandle{};
+  };
+}

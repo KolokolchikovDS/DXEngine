@@ -1,44 +1,74 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include "D3D12GpuResource.ixx"
+module;
+#include <d3d12.h>
+export module Engine.Graphics.RHI.DX12.Resources.RenderTarget;
+import Engine.Graphics.RHI.DX12.Resources.GpuResource;
+import Engine.Graphics.RHI.DX12.Memory.Handle;
+import Engine.Foundation.CoreTypes;
 
-class RenderTarget : public GpuResource
+namespace dx12
 {
-    UINT mWidth = 0;
-    UINT mHeight = 0;
-    DXGI_FORMAT mFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
-    D3D12_CLEAR_VALUE mClearValue{};
-    D3D12_RESOURCE_DIMENSION mResourceDimension{};
-    DescriptorHandle mSrvDescriptorHandle{};
-    DescriptorHandle mRtvDescriptorHandle{};
-
-
-public:
-    RenderTarget(
-        const std::wstring& name, UINT width, UINT height, DXGI_FORMAT format, D3D12_CLEAR_VALUE clearValue, D3D12_RESOURCE_DIMENSION resourceDimension, D3D12_RESOURCE_STATES state);
-    RenderTarget(const std::wstring& name, UINT width, UINT height, DXGI_FORMAT format, D3D12_RESOURCE_DIMENSION resourceDimension, ID3D12Resource* existingResource,
+  class CD3D12RenderTarget : public CD3D12GpuResource
+  {
+  public:
+    CD3D12RenderTarget(
+        const WString& name,
+        uint32 width,
+        uint32 height,
+        DXGI_FORMAT format,
+        D3D12_CLEAR_VALUE clearValue,
+        D3D12_RESOURCE_DIMENSION resourceDimension,
+        D3D12_RESOURCE_STATES state);
+    CD3D12RenderTarget(
+        const WString& name,
+        uint32 width,
+        uint32 height,
+        DXGI_FORMAT format,
+        D3D12_RESOURCE_DIMENSION resourceDimension,
+        ID3D12Resource* existingResource,
         D3D12_RESOURCE_STATES state);
 
-    RenderTarget(const RenderTarget& rhs) = delete;
-    RenderTarget& operator=(const RenderTarget& rhs) = delete;
-    RenderTarget(const RenderTarget&& rhs) noexcept = delete;
-    RenderTarget& operator=(const RenderTarget&& rhs) noexcept = delete;
-    ~RenderTarget();
+    CD3D12RenderTarget(const CD3D12RenderTarget& rhs)                      = delete;
+    CD3D12RenderTarget& operator=(const CD3D12RenderTarget& rhs)           = delete;
+    CD3D12RenderTarget(const CD3D12RenderTarget&& rhs) noexcept            = delete;
+    CD3D12RenderTarget& operator=(const CD3D12RenderTarget&& rhs) noexcept = delete;
+    ~CD3D12RenderTarget() override;
 
-    [[nodiscard]] inline DescriptorHandle& GetSrvDescriptorHandle() noexcept { return mSrvDescriptorHandle; }
-    [[nodiscard]] inline DescriptorHandle& GetRtvDescriptorHandle() noexcept { return mRtvDescriptorHandle; }
-    [[nodiscard]] bool IsInitialized() const noexcept { return ResourceIsInitialized() && !mSrvDescriptorHandle.IsNull() && !mRtvDescriptorHandle.IsNull(); }
-    void OnResize(UINT newWidth, UINT newHeight);
+    [[nodiscard]] inline CD3D12DescriptorHandle& getSrvDescriptorHandle() noexcept { return m_srvDescriptorHandle; }
+    [[nodiscard]] inline CD3D12DescriptorHandle& getRtvDescriptorHandle() noexcept { return m_rtvDescriptorHandle; }
+    [[nodiscard]] bool isInitialized() const noexcept { return resourceIsInitialized() && !m_srvDescriptorHandle.isNull() && !m_rtvDescriptorHandle.isNull(); }
+    void onResize(uint32 newWidth, uint32 newHeight);
 
-private:
-    void BuildResource(const std::wstring& name, D3D12_RESOURCE_STATES state);
-    void BuildDescriptors();
+  private:
+    void buildResource(const WString& name, D3D12_RESOURCE_STATES state);
+    void buildDescriptors();
 
-    void Destroy();
-    void DestroyDescriptorHandles();
+    void destroy();
+    void destroyDescriptorHandles() const;
 
-    void Initialize(const std::wstring& name, UINT width, UINT height, DXGI_FORMAT format, D3D12_CLEAR_VALUE clearValue, D3D12_RESOURCE_DIMENSION resourceDimension,
+    void initialize(
+        const WString& name,
+        uint32 width,
+        uint32 height,
+        DXGI_FORMAT format,
+        D3D12_CLEAR_VALUE clearValue,
+        D3D12_RESOURCE_DIMENSION resourceDimension,
         D3D12_RESOURCE_STATES state);
-    void InitializeAsBackBuffer(const std::wstring& name, UINT width, UINT height, DXGI_FORMAT format, D3D12_RESOURCE_DIMENSION resourceDimension, ID3D12Resource* existingResource,
+    void initializeAsBackBuffer(
+        const WString& name,
+        uint32 width,
+        uint32 height,
+        DXGI_FORMAT format,
+        D3D12_RESOURCE_DIMENSION resourceDimension,
+        ID3D12Resource* existingResource,
         D3D12_RESOURCE_STATES state);
-};
+
+
+    uint32 m_width       = 0;
+    uint32 m_height      = 0;
+    DXGI_FORMAT m_format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    D3D12_CLEAR_VALUE m_clearValue{};
+    D3D12_RESOURCE_DIMENSION m_resourceDimension{};
+    CD3D12DescriptorHandle m_srvDescriptorHandle{};
+    CD3D12DescriptorHandle m_rtvDescriptorHandle{};
+  };
+}

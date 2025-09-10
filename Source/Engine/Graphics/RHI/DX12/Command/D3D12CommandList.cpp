@@ -10,16 +10,15 @@ import <cassert>;
 import <string>;
 
 
-dx12::CD3D12CommandList::CD3D12CommandList(int32 id)
-  : m_commandAllocator{id},
-    m_id{id}
+dx12::CD3D12CommandList::CD3D12CommandList(int32 id) : m_commandAllocator{id}, m_id{id}
 {
   CD3D12Device::getDevice8()->CreateCommandList(
       0,
       D3D12_COMMAND_LIST_TYPE_DIRECT,
       m_commandAllocator.getCommandListAllocator(),
       nullptr,
-      IID_PPV_ARGS(m_pCommandList.GetAddressOf())) >> Check;
+      IID_PPV_ARGS(m_pCommandList.GetAddressOf()))
+      >> Check;
   assert(m_pCommandList);
 
   m_pCommandList->Close();

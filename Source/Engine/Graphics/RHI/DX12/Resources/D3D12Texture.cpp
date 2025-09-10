@@ -1,57 +1,54 @@
-#include "D3D12Texture.ixx"
-#include "GraphicError.h"
-#include "DDSTextureLoader.h"
-#include "Logger.h"
-#include "Device.h"
-#include "CommandList.h"
-#include "DescriptorHeapManager.h"
+module;
+#include <d3d12.h>
+#include <wrl.h>
+module Engine.Graphics.RHI.DX12.Resources.CD3D12Texture;
+import Engine.Graphics.RHI.DX12.Memory.HeapManager;
+import Engine.Graphics.RHI.DX12.Device;
+import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Graphics.RHI.DX12.Command.List;
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Logger;
+import <cassert>;
 
-Texture::Texture(ETextureType type, const std::wstring& name, std::wstring fileName, CD3D12CommandList* cmdList)
-	:
-	mType(type),
-	mFilename(std::move(fileName))
+dx12::CD3D12Texture::CD3D12Texture(const WString& name, const WString& fileName, CD3D12CommandList* cmdList)
+  : m_filename(fileName)
 {
-    assert(cmdList);
-    LoadFromFile(name, cmdList);
+  assert(cmdList);
+  loadFromFile(name, cmdList);
 }
 
-Texture::~Texture() = default;
+dx12::CD3D12Texture::~CD3D12Texture() = default;
 
-void Texture::LoadFromFile(const std::wstring& name, CD3D12CommandList* cmdList)
+void dx12::CD3D12Texture::loadFromFile(const WString& name, CD3D12CommandList* cmdList)
 {
-    Microsoft::WRL::ComPtr<ID3D12Resource> tempRes;
-    DirectX::CreateDDSTextureFromFile12(Device::GetDevice(), cmdList->GetCommandList(), mFilename.c_str(), tempRes, mUploadHeap) >> Kds::App::Check;
-   
-	auto desc = tempRes->GetDesc();
-    mFormat = desc.Format;
-    mWidth = desc.Width;
-    mHeight = desc.Height;
+  Microsoft::WRL::ComPtr<ID3D12Resource> tempRes;
+  DirectX::CreateDDSTextureFromFile12(CD3D12Device::getDevice(), cmdList->getCommandList(), m_filename.c_str(), tempRes, m_uploadHeap) >> Check;
 
-    SetResource(name, tempRes.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    BuildDescriptors();
+  auto desc = tempRes->GetDesc();
+  m_format   = desc.Format;
+  m_width    = desc.Width;
+  m_height   = desc.Height;
+
+  setResource(name, tempRes.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+  buildDescriptors();
 }
 
 
-void Texture::BuildDescriptors()
+void dx12::CD3D12Texture::buildDescriptors()
 {
-    mSrvDescriptorHandle = DescriptorHeapManager::AllocateCbvSrvUav();
-    if (mSrvDescriptorHandle.IsNull())
-    {
-        LOG_ERROR("Failed to allocate SRV descriptor.");
-        return;
-    }
+  m_srvDescriptorHandle = CD3D12DescriptorHeapManager::allocateCbvSrvUav();
+  if (m_srvDescriptorHandle.isNull())
+  {
+    logError("Failed to allocate SRV descriptor.");
+    return;
+  }
 
-    D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
-    srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-    srvDesc.Format = mFormat;
-    srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-    srvDesc.Texture2D.MostDetailedMip = 0;
-    srvDesc.Texture2D.MipLevels = 1;
+  D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+  srvDesc.Shader4ComponentMapping         = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+  srvDesc.Format                          = m_format;
+  srvDesc.ViewDimension                   = D3D12_SRV_DIMENSION_TEXTURE2D;
+  srvDesc.Texture2D.MostDetailedMip       = 0;
+  srvDesc.Texture2D.MipLevels             = 1;
 
-    if (mType == ETextureType::CubeMap)
-    {
-        srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURECUBE;
-    }
-
-    Device::GetDevice()->CreateShaderResourceView(GetResource(), &srvDesc, mSrvDescriptorHandle.GetCpuHandle());
+  CD3D12Device::getDevice()->CreateShaderResourceView(getResource(), &srvDesc, m_srvDescriptorHandle.getCpuHandle());
 }

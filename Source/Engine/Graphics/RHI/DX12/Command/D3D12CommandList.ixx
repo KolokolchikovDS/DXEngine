@@ -19,7 +19,10 @@ namespace dx12
     CD3D12CommandList(CD3D12CommandList&& other) noexcept   = default;
     CD3D12CommandList& operator=(CD3D12CommandList&& other) = default;
 
-    inline bool isClosed() const noexcept { return m_bIsClosed; }
+    inline bool isClosed() const noexcept
+    {
+      return m_bIsClosed;
+    }
     UINT64 getFenceValue() const noexcept;
 
     void resourceBarrier(uint32 numBarriers, const D3D12_RESOURCE_BARRIER* barriers) const;
@@ -44,7 +47,10 @@ namespace dx12
     void setViewports(uint32 numViewports, const D3D12_VIEWPORT* pViewports) const;
     void setScissorRects(uint32 numRects, const D3D12_RECT* pRects) const;
 
-    [[nodiscard]] inline ID3D12GraphicsCommandList* getCommandList() const noexcept { return m_pCommandList.Get(); }
+    [[nodiscard]] inline ID3D12GraphicsCommandList* getCommandList() const noexcept
+    {
+      return m_pCommandList.Get();
+    }
 
     [[nodiscard]] bool resetCommandList(ID3D12CommandAllocator* allocator, ID3D12PipelineState* pipelineState);
     [[nodiscard]] bool resetAllocatorAndCommandList(CD3D12Pso& pso, uint64 lastCompletedFenceValue);
@@ -57,6 +63,6 @@ namespace dx12
     CD3D12CommandAllocator m_commandAllocator;
     Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> m_pCommandList = nullptr;
     bool m_bIsClosed                                                 = false;
-    int32 m_id                                                         = -1;
+    int32 m_id                                                       = -1;
   };
 }

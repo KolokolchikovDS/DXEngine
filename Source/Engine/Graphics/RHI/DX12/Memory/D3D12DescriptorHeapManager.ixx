@@ -2,12 +2,13 @@ module;
 #include <d3d12.h>
 export module Engine.Graphics.RHI.DX12.Memory.HeapManager;
 import Engine.Graphics.RHI.DX12.Memory.Allocator;
+import Engine.Graphics.RHI.DX12.Memory.Handle;
 import Engine.Foundation.CoreTypes;
 import <memory>;
 
 namespace dx12
 {
-  class CD3D12DescriptorHeapManager
+  export class CD3D12DescriptorHeapManager
   {
   public:
     CD3D12DescriptorHeapManager();
