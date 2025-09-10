@@ -1,7 +1,8 @@
 module;
 #include <d3d12.h>
 #include <wrl.h>
-module Engine.Graphics.RHI.DX12.Resources.CD3D12Texture;
+#include <DDSTextureLoader.h>
+module Engine.Graphics.RHI.DX12.Resources.Texture;
 import Engine.Graphics.RHI.DX12.Memory.HeapManager;
 import Engine.Graphics.RHI.DX12.Device;
 import Engine.Graphics.RHI.DX12.CheckError;
@@ -22,7 +23,7 @@ dx12::CD3D12Texture::~CD3D12Texture() = default;
 void dx12::CD3D12Texture::loadFromFile(const WString& name, CD3D12CommandList* cmdList)
 {
   Microsoft::WRL::ComPtr<ID3D12Resource> tempRes;
-  DirectX::CreateDDSTextureFromFile12(CD3D12Device::getDevice(), cmdList->getCommandList(), m_filename.c_str(), tempRes, m_uploadHeap) >> Check;
+  //DirectX::CreateDDSTextureFromFile(CD3D12Device::getDevice(), cmdList->getCommandList(), m_filename.c_str(), tempRes, m_uploadHeap) >> Check;
 
   auto desc = tempRes->GetDesc();
   m_format   = desc.Format;

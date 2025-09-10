@@ -1,7 +1,7 @@
 module;
 #include <d3d12.h>
 #include <wrl.h>
-export module Engine.Graphics.RHI.DX12.Resources.CD3D12Texture;
+export module Engine.Graphics.RHI.DX12.Resources.Texture;
 import Engine.Graphics.RHI.DX12.Resources.GpuResource;
 import Engine.Graphics.RHI.DX12.Memory.Handle;
 import Engine.Graphics.RHI.DX12.Command.List;

@@ -12,11 +12,11 @@ void FrameResource::Initialize(ID3D12Device* device, UINT passCount, UINT object
 {
     assert(device);
 
-    PassCB = std::make_unique<UploadBuffer<PassConstants>>(device, passCount, true);
+    PassCB = std::make_unique<CD3D12UploadBuffer<PassConstants>>(device, passCount, true);
 
-    MaterialCB = std::make_unique<UploadBuffer<MaterialConstants>>(device, materialCount, true);
+    MaterialCB = std::make_unique<CD3D12UploadBuffer<MaterialConstants>>(device, materialCount, true);
 
-    ObjectCB = std::make_unique<UploadBuffer<ObjectConstants>>(device, objectCount, true);
+    ObjectCB = std::make_unique<CD3D12UploadBuffer<ObjectConstants>>(device, objectCount, true);
 
     assert(PassCB);
     assert(MaterialCB);

@@ -83,10 +83,10 @@ ComPtr<ID3DBlob> dx12::CD3D12Utils::loadBinary(const String& filename)
 }
 
 ComPtr<ID3DBlob> dx12::CD3D12Utils::compileShader(
-    const std::wstring& filename,
+    const WString& filename,
     const D3D_SHADER_MACRO* defines,
-    const std::string& entrypoint,
-    const std::string& target)
+    const String& entrypoint,
+    const String& target)
 {
   UINT compileFlags = 0;
 #if defined(DEBUG) || defined(_DEBUG)

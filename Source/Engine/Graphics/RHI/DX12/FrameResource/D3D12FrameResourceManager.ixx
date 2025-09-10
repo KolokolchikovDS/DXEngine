@@ -21,7 +21,7 @@ public:
 
     void CycleToNextFrameResource();
 
-    [[nodiscard]] inline UploadBuffer<PassConstants>* GetCurrentPassConstants()
+    [[nodiscard]] inline CD3D12UploadBuffer<PassConstants>* GetCurrentPassConstants()
     {
         if (!CurrFrameResourceIsValid())
         {
@@ -30,7 +30,7 @@ public:
         return mCurrFrameResource->GetPassConstants();
     }
 
-    [[nodiscard]] inline UploadBuffer<MaterialConstants>* GetCurrentMaterialConstants()
+    [[nodiscard]] inline CD3D12UploadBuffer<MaterialConstants>* GetCurrentMaterialConstants()
     {
         if (!CurrFrameResourceIsValid())
         {
@@ -39,7 +39,7 @@ public:
         return mCurrFrameResource->GetMaterialConstants();
     }
 
-    [[nodiscard]] inline UploadBuffer<ObjectConstants>* GetCurrentObjectConstants()
+    [[nodiscard]] inline CD3D12UploadBuffer<ObjectConstants>* GetCurrentObjectConstants()
     {
         if (!CurrFrameResourceIsValid())
         {
