@@ -1,38 +1,38 @@
-#pragma once
-#include "GraphicCommonHeaders.h"
-#include <memory>
-#include <unordered_map>
+export module Engine.Graphics.RHI.DX12.Pipeline.PsoManager;
+import Engine.Graphics.RHI.DX12.Pipeline.Pso;
+import Engine.Graphics.RHI.DX12.Pipeline.InputLayoutManager;
+import Engine.Graphics.RHI.DX12.Pipeline.RootSignatureManager;
+import Engine.Graphics.RHI.DX12.Pipeline.ShaderManager;
+import Engine.Foundation.CoreTypes;
+import <memory>;
+import <unordered_map>;
 
-class GraphicPso;
-class ComputePso;
-class RootSignatureManager;
-class ShaderManager;
-class InputLayoutManager;
-
-class PsoManager
+namespace dx12
 {
-    using GraphicPsoUnMap = std::unordered_map<std::wstring, std::unique_ptr<GraphicPso>>;
-    using ComputePsoUnMap = std::unordered_map<std::wstring, std::unique_ptr<ComputePso>>;
+  class CD3D12PsoManager
+  {
+    using GraphicPsoUnMap = std::unordered_map<WString, std::unique_ptr<CD3D12GraphicPso>>;
+    using ComputePsoUnMap = std::unordered_map<WString, std::unique_ptr<CD3D12ComputePso>>;
+  
+  public:
+    CD3D12PsoManager();
+    ~CD3D12PsoManager();
 
-    std::unique_ptr<RootSignatureManager> mRootSignatureManager = nullptr;
-    std::unique_ptr<ShaderManager> mShaderManager = nullptr;
-    std::unique_ptr<InputLayoutManager> mInputLauoutManager = nullptr;
-    GraphicPsoUnMap mGraphicPsos{};
-    ComputePsoUnMap mComputePsos{};
+    CD3D12GraphicPso* getGraphicPso(const WString& name);
+    CD3D12ComputePso* getComputePso(const WString& name);
+    const CD3D12GraphicPso* getGraphicPso(const WString& name) const;
+    const CD3D12ComputePso* getComputePso(const WString& name) const;
 
-public:
-    PsoManager();
-    ~PsoManager();
+  private:
+    bool hasGraphicPso(const WString& name) const;
+    bool hasComputePso(const WString& name) const;
+    void buildGraphicPsos();
+    void buildComputePsos();
 
-    GraphicPso* GetGraphicPso(const std::wstring& name);
-    ComputePso* GetComputePso(const std::wstring& name);
-    const GraphicPso* GetGraphicPso(const std::wstring& name) const;
-    const ComputePso* GetComputePso(const std::wstring& name) const;
-
-private:
-    bool HasGraphicPso(const std::wstring& name) const;
-    bool HasComputePso(const std::wstring& name) const;
-    void BuildPso();
-    void BuildGraphicPsos();
-    void BuildComputePsos();
-};
+    std::unique_ptr<CD3D12RootSignatureManager> m_rootSignatureManager = nullptr;
+    std::unique_ptr<CD3D12ShaderManager> m_shaderManager = nullptr;
+    std::unique_ptr<CD3D12InputLayoutManager> m_inputLayoutManager = nullptr;
+    GraphicPsoUnMap m_graphicPsos{};
+    ComputePsoUnMap m_computePsos{};
+  };
+}

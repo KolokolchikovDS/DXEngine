@@ -1,29 +1,28 @@
-#pragma once
-#include <memory>
-#include <unordered_map>
-#include <string>
+export module Engine.Graphics.RHI.DX12.Pipeline.RootSignatureManager;
+import Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
+import Engine.Foundation.CoreTypes;
+import <memory>;
 
-class RootSignature;
-
-class RootSignatureManager
+namespace dx12
 {
-    static constexpr size_t mStandrartRootSigSize = 5;
-    static constexpr size_t mPostProcRootSigSize = 3;
-    static constexpr size_t mBilateralBlurRootSigSize = 3;
-    std::unordered_map<std::wstring, std::unique_ptr<RootSignature>> mRootSignatures;
+  export class CD3D12RootSignatureManager
+  {
+  public:
+    CD3D12RootSignatureManager();
+    ~CD3D12RootSignatureManager();
 
-public:
-    RootSignatureManager();
-    ~RootSignatureManager();
+    CD3D12RootSignature* getRootSignature(const WString& name);
+    const CD3D12RootSignature* getRootSignature(const WString& name) const;
 
-    RootSignature* GetRootSignature(const std::wstring& name);
-    const RootSignature* GetRootSignature(const std::wstring& name) const;
+  private:
+    void buildBaseRootSignature();
+    void buildPostProcessRootSignature();
+    void buildBilateralBlurRootSignature();
+    [[nodiscard]] bool checkContains(const WString& name) const;
 
-private:
-    void BuildRootSignatures();
-    void BuildBaseRootSignature();
-    void BuildPostProcessRootSignature();
-    void BuildBilateralBlurRootSignature();
-
-    bool CheckContains(const std::wstring& name) const;
-};
+    static constexpr size_t m_standardRootSigSize      = 5;
+    static constexpr size_t m_postProcessRootSigSize   = 3;
+    static constexpr size_t m_bilateralBlurRootSigSize = 3;
+    HashMap<WString, std::unique_ptr<CD3D12RootSignature>> m_rootSignatures;
+  };
+}

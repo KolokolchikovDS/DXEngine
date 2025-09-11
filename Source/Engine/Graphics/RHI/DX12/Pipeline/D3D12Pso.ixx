@@ -10,7 +10,7 @@ import <string>;
 
 namespace dx12
 {
-  export class CD3D12Pso
+  class CD3D12Pso
   {
   public:
     explicit CD3D12Pso(const CD3D12RootSignature& rootSig);
@@ -23,7 +23,7 @@ namespace dx12
     const CD3D12RootSignature& m_rootSignature;
   };
 
-  class CD3D12GraphicPso : public CD3D12Pso
+  export class CD3D12GraphicPso : public CD3D12Pso
   {
   public:
     explicit CD3D12GraphicPso(const CD3D12RootSignature& rootSig);
@@ -60,7 +60,7 @@ namespace dx12
     D3D12_GRAPHICS_PIPELINE_STATE_DESC m_psoDesc;
   };
 
-  class CD3D12ComputePso : public CD3D12Pso
+  export class CD3D12ComputePso : public CD3D12Pso
   {
   public:
     CD3D12ComputePso(const CD3D12RootSignature& rootSig);

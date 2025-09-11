@@ -5,7 +5,7 @@ import Engine.Foundation.CoreTypes;
 
 namespace dx12
 {
-  class CD3D12InputLayoutManager
+  export class CD3D12InputLayoutManager
   {
   public:
     CD3D12InputLayoutManager();
@@ -15,8 +15,8 @@ namespace dx12
     CD3D12InputLayoutManager(const CD3D12InputLayoutManager&&) noexcept            = delete;
     CD3D12InputLayoutManager& operator=(const CD3D12InputLayoutManager&&) noexcept = delete;
 
-    const CD3D12InputLayout& getStandardInputLayout(const WString& name) const;
-    const CD3D12InputLayout& getTreeSpriteInputLayout(const WString& name) const;
+    const CD3D12InputLayout& getStandardInputLayout() const;
+    const CD3D12InputLayout& getTreeSpriteInputLayout() const;
 
   private:
     void buildInputLayouts();

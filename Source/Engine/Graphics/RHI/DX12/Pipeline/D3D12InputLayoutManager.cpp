@@ -11,12 +11,12 @@ dx12::CD3D12InputLayoutManager::CD3D12InputLayoutManager()
 
 dx12::CD3D12InputLayoutManager::~CD3D12InputLayoutManager() = default;
 
-const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getStandardInputLayout(const WString& name) const
+const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getStandardInputLayout() const
 {
   return m_standardLayout;
 }
 
-const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getTreeSpriteInputLayout(const WString& name) const
+const dx12::CD3D12InputLayout& dx12::CD3D12InputLayoutManager::getTreeSpriteInputLayout() const
 {
   return m_treeSpriteLayout;
 }

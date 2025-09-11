@@ -1,80 +1,73 @@
-#include "D3D12RootSignatureManager.ixx"
-#include "D3D12RootSignature.ixx"
+module;
+#include <d3d12.h>
+module Engine.Graphics.RHI.DX12.Pipeline.RootSignatureManager;
+import Engine.Graphics.RHI.DX12.Pipeline.RootSignature;
+import Engine.Foundation.Logger;
+import Engine.Foundation.CoreTypes;
 
 
-RootSignatureManager::RootSignatureManager()
+dx12::CD3D12RootSignatureManager::CD3D12RootSignatureManager()
 {
-    BuildRootSignatures();
+  buildBaseRootSignature();
+  buildPostProcessRootSignature();
+  buildBilateralBlurRootSignature();
 }
 
-RootSignatureManager::~RootSignatureManager() = default;
+dx12::CD3D12RootSignatureManager::~CD3D12RootSignatureManager() = default;
 
-RootSignature* RootSignatureManager::GetRootSignature(const std::wstring& name)
+dx12::CD3D12RootSignature* dx12::CD3D12RootSignatureManager::getRootSignature(const WString& name)
 {
-    if (CheckContains(name))
-    {
-        return mRootSignatures.at(name).get();
-    }
-    return nullptr;
+  if (checkContains(name))
+    return m_rootSignatures.at(name).get();
+  return nullptr;
 }
 
-const RootSignature* RootSignatureManager::GetRootSignature(const std::wstring& name) const
+const dx12::CD3D12RootSignature* dx12::CD3D12RootSignatureManager::getRootSignature(const WString& name) const
 {
-    if (CheckContains(name))
-    {
-        return mRootSignatures.at(name).get();
-    }
-    return nullptr;
+  if (checkContains(name))
+    return m_rootSignatures.at(name).get();
+  return nullptr;
 }
 
-void RootSignatureManager::BuildRootSignatures()
+void dx12::CD3D12RootSignatureManager::buildBaseRootSignature()
 {
-    BuildBaseRootSignature();
-    BuildPostProcessRootSignature();
-    BuildBilateralBlurRootSignature();
+  WString name      = L"base";
+  auto pBaseRootSig = std::make_unique<CD3D12RootSignature>(name, 5);
+  pBaseRootSig->getParam(0)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1, D3D12_SHADER_VISIBILITY_PIXEL);
+  pBaseRootSig->getParam(1)->initAsConstantBuffer(0);
+  pBaseRootSig->getParam(2)->initAsConstantBuffer(1);
+  pBaseRootSig->getParam(3)->initAsConstantBuffer(2);
+  pBaseRootSig->getParam(4)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1, D3D12_SHADER_VISIBILITY_PIXEL);
+  pBaseRootSig->finalize();
+  m_rootSignatures[name] = std::move(pBaseRootSig);
 }
 
-void RootSignatureManager::BuildBaseRootSignature()
+void dx12::CD3D12RootSignatureManager::buildPostProcessRootSignature()
 {
-    std::wstring name = L"base";
-    std::unique_ptr<RootSignature> baseRootSig = std::make_unique<RootSignature>(name, 5);
-    baseRootSig->GetParam(0)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1, D3D12_SHADER_VISIBILITY_PIXEL);
-    baseRootSig->GetParam(1)->InitAsConstantBuffer(0);
-    baseRootSig->GetParam(2)->InitAsConstantBuffer(1);
-    baseRootSig->GetParam(3)->InitAsConstantBuffer(2);
-    baseRootSig->GetParam(4)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1, D3D12_SHADER_VISIBILITY_PIXEL);
-    baseRootSig->Finalize();
-    mRootSignatures[name] = std::move(baseRootSig);
+  WString name          = L"postProcess";
+  auto pPostProcRootSig = std::make_unique<CD3D12RootSignature>(name, 5);
+  pPostProcRootSig->getParam(0)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1);
+  pPostProcRootSig->getParam(1)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1);
+  pPostProcRootSig->getParam(2)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 0, 1);
+  pPostProcRootSig->finalize();
+  m_rootSignatures[name] = std::move(pPostProcRootSig);
 }
 
-void RootSignatureManager::BuildPostProcessRootSignature()
+void dx12::CD3D12RootSignatureManager::buildBilateralBlurRootSignature()
 {
-    std::wstring name = L"postProcess";
-    std::unique_ptr<RootSignature> postprocRootSig = std::make_unique<RootSignature>(name, 5);
-    postprocRootSig->GetParam(0)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1);
-    postprocRootSig->GetParam(1)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1);
-    postprocRootSig->GetParam(2)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 0, 1);
-    postprocRootSig->Finalize();
-    mRootSignatures[name] = std::move(postprocRootSig);
+  WString name           = L"bilateral";
+  auto pBilateralRootSig = std::make_unique<CD3D12RootSignature>(name, 5);
+  pBilateralRootSig->getParam(0)->initAsConstants(16, 0);
+  pBilateralRootSig->getParam(1)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1);
+  pBilateralRootSig->getParam(2)->initAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 0, 1);
+  pBilateralRootSig->finalize();
+  m_rootSignatures[name] = std::move(pBilateralRootSig);
 }
 
-void RootSignatureManager::BuildBilateralBlurRootSignature()
+bool dx12::CD3D12RootSignatureManager::checkContains(const WString& name) const
 {
-    std::wstring name = L"bilateral";
-    std::unique_ptr<RootSignature> bilateralRootSig = std::make_unique<RootSignature>(name, 5);
-    bilateralRootSig->GetParam(0)->InitAsConstants(16, 0);
-    bilateralRootSig->GetParam(1)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 0, 1);
-    bilateralRootSig->GetParam(2)->InitAsDescriptorRange(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 0, 1);
-    bilateralRootSig->Finalize();
-    mRootSignatures[name] = std::move(bilateralRootSig);
-}
-
-bool RootSignatureManager::CheckContains(const std::wstring& name) const
-{
-    if (mRootSignatures.contains(name))
-    {
-        return true;
-    }
-    LOG_ERROR("The root signature ",  name, " is not in the container");
-    return false;
+  if (m_rootSignatures.contains(name))
+    return true;
+  logError("The root signature ", name, " is not in the container");
+  return false;
 }
