@@ -73,6 +73,10 @@ endforeach()
 add_subdirectory(external/DirectXTK12)
 set_target_properties(DirectXTK12 PROPERTIES FOLDER "External/DirectXTK12")
 
+# ================ magic_enum ================
+add_subdirectory(external/magic_enum)
+set_target_properties(magic_enum PROPERTIES FOLDER "External/magic_enum")
+
 
 # ================ PROJECT LIBRARIES ===================
 add_subdirectory(Source/Engine/Platform/Window)

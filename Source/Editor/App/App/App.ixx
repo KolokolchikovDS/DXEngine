@@ -1,3 +1,6 @@
+module;
+#include <magic_enum/magic_enum.hpp>
+
 export module Editor.App;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
