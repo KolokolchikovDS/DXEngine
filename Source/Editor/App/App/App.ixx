@@ -2,6 +2,7 @@ module;
 export module Editor.App;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
+import Engine.Graphics.GraphicsEngine;
 import <optional>;
 import <memory>;
 
@@ -17,5 +18,6 @@ namespace app
 
   private:
     std::unique_ptr<wnd::CWindow> m_pWindow = nullptr;
+    std::unique_ptr<gfx::CRenderer> m_pRenderer = nullptr;
   };
 }

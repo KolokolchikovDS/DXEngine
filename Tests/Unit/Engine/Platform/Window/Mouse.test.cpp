@@ -275,7 +275,8 @@ namespace windowAppTest
   TEST_F(FMouseTest, readUntilEmptyThenInvalid)
   {
     mouse.onLeftIsPressed();
-    mouse.read();
+    auto res = mouse.read();
+    EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::LPress, res.getType());
     auto e = mouse.read();
 
     EXPECT_EQ(wnd::CMouse::CMouseEvent::Type::Invalid, e.getType());
