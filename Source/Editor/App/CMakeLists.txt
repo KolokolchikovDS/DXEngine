@@ -48,5 +48,5 @@ target_link_libraries(Editor.App PRIVATE
     TBB::tbbmalloc
     TBB::tbbmalloc_proxy
     magic_enum
+    GraphicEngine
 )
-

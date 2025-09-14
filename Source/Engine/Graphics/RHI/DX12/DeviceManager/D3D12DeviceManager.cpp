@@ -1,24 +1,30 @@
 module;
+#include <nvrhi/d3d12.h>
 #include <d3d12.h>
 #include <dxgi1_6.h>
-#include <wrl.h>
-
-module Engine.Graphics.RHI.DX12.Device;
+module Engine.Graphics.RHI.DX12.DeviceManager;
+import :CheckError;
 import Engine.Foundation.Logger;
-import Engine.Graphics.RHI.DX12.CheckError;
 
-using namespace Microsoft::WRL;
-
-dx12::CD3D12Device::CD3D12Device()
+dx12::CD3D12DeviceManager::CD3D12DeviceManager()
 {
-  initialize();
+  createNativeDevice();
+  createNativeCommandQueue();  
+  nvrhi::d3d12::DeviceDesc deviceDesc;
+  deviceDesc.errorCB               = &m_messageCallback;
+  deviceDesc.pDevice               = m_pDevice;
+  deviceDesc.pGraphicsCommandQueue = m_pGraphicsQueue;
+  deviceDesc.pComputeCommandQueue  = m_pComputeQueue;
+  deviceDesc.pCopyCommandQueue     = m_pCopyQueue;
+
+  m_rhiDevice = nvrhi::d3d12::createDevice(deviceDesc);
 }
 
-void dx12::CD3D12Device::initialize()
+void dx12::CD3D12DeviceManager::createNativeDevice()
 {
   // enable debug layer
 #if defined(_DEBUG)
-  ComPtr<ID3D12Debug> debugInterface;
+  nvrhi::RefCountPtr<ID3D12Debug> debugInterface;
   auto hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface));
   if (SUCCEEDED(hr))
   {
@@ -29,7 +35,7 @@ void dx12::CD3D12Device::initialize()
     logError("failure when creating a debug interface");
 
 
-  ComPtr<ID3D12Debug3> debugInterface3;
+  nvrhi::RefCountPtr<ID3D12Debug3> debugInterface3;
   hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface3));
   if (SUCCEEDED(hr))
   {
@@ -38,7 +44,7 @@ void dx12::CD3D12Device::initialize()
     logInfo("Enable GPUBasedValidation and SynchronizedCommandQueueValidation");
   }
 
-  ComPtr<ID3D12Debug5> debugInterface5;
+  nvrhi::RefCountPtr<ID3D12Debug5> debugInterface5;
   hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface5));
   if (SUCCEEDED(hr))
   {
@@ -75,7 +81,7 @@ void dx12::CD3D12Device::initialize()
     // if create hardware device is failed, try to create WARP device
     if (FAILED(hr))
     {
-      ComPtr<IDXGIAdapter> pWarpAdapter;
+      nvrhi::RefCountPtr<IDXGIAdapter> pWarpAdapter;
       if (m_pFactory)
       {
         m_pFactory->EnumWarpAdapter(IID_PPV_ARGS(&pWarpAdapter)) >> Check;
@@ -92,7 +98,7 @@ void dx12::CD3D12Device::initialize()
   m_pDevice->SetName(L"Device");
 
 #if defined(_DEBUG)
-  ComPtr<ID3D12InfoQueue> pInfoQueue = nullptr;
+  nvrhi::RefCountPtr<ID3D12InfoQueue> pInfoQueue = nullptr;
   if (m_pDevice)
   {
     m_pDevice->QueryInterface(IID_PPV_ARGS(&pInfoQueue));
@@ -104,4 +110,24 @@ void dx12::CD3D12Device::initialize()
     }
   }
 #endif
+}
+
+
+void dx12::CD3D12DeviceManager::createNativeCommandQueue()
+{
+  D3D12_COMMAND_QUEUE_DESC queueDesc;
+  ZeroMemory(&queueDesc, sizeof(queueDesc));
+  queueDesc.Flags    = D3D12_COMMAND_QUEUE_FLAG_NONE;
+  queueDesc.Type     = D3D12_COMMAND_LIST_TYPE_DIRECT;
+  queueDesc.NodeMask = 1;
+  m_pDevice->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_pGraphicsQueue)) >> Check;
+  m_pGraphicsQueue->SetName(L"Graphics Queue");
+
+  queueDesc.Type = D3D12_COMMAND_LIST_TYPE_COMPUTE;
+  m_pDevice->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_pComputeQueue)) >> Check;
+  m_pComputeQueue->SetName(L"Compute Queue");
+
+  queueDesc.Type = D3D12_COMMAND_LIST_TYPE_COPY;
+  m_pDevice->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_pCopyQueue)) >> Check;
+  m_pCopyQueue->SetName(L"Copy Queue");
 }

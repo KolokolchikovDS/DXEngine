@@ -29,6 +29,13 @@ void logError(Ts&&... args)
     g_logManager.log("[ERROR] ", std::forward<Ts>(args)...);
 }
 
+export template <typename... Ts>
+void logFatal(Ts&&... args)
+{
+  if constexpr (g_isLoggingEnabled)
+    g_logManager.log("[FATAL] ", std::forward<Ts>(args)...);
+}
+
 export logger::CStringFormatter& getStringFormatter()
 {
   return g_logManager.getFormatter();

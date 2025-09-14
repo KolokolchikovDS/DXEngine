@@ -39,6 +39,8 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     dxcompiler
     D3D12MemoryAllocator
     Engine.Foundation
+    nvrhi
+    nvrhi_d3d12 
 )
 
 target_include_directories(${TARGET_NAME} PRIVATE
