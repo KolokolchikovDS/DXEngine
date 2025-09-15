@@ -6,6 +6,7 @@ import Engine.Foundation.Logger;
 import <format>;
 import <string>;
 import <source_location>;
+import <cassert>;
 
 
 namespace dx12

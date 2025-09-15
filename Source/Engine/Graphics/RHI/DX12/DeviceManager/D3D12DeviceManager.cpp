@@ -22,10 +22,11 @@ dx12::CD3D12DeviceManager::CD3D12DeviceManager()
 
 void dx12::CD3D12DeviceManager::createNativeDevice()
 {
+  HRESULT hr;
   // enable debug layer
 #if defined(_DEBUG)
   nvrhi::RefCountPtr<ID3D12Debug> debugInterface;
-  auto hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface));
+  hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface));
   if (SUCCEEDED(hr))
   {
     debugInterface->EnableDebugLayer();
