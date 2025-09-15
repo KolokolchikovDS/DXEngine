@@ -18,7 +18,7 @@ namespace wnd
   export class CWindow
   {
   public:
-    CWindow(int32 width, int32 height);
+    CWindow();
     ~CWindow();
     CWindow(const CWindow&)            = delete;
     CWindow& operator=(const CWindow&) = delete;

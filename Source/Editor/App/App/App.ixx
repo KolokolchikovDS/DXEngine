@@ -8,6 +8,13 @@ import <memory>;
 
 namespace app
 {
+  struct SAppSettings
+  {
+    bool isFullscreen = false;
+    
+  };
+
+
   export class CApp
   {
   public:
@@ -17,7 +24,7 @@ namespace app
     std::optional<int32> go();
 
   private:
-    std::unique_ptr<wnd::CWindow> m_pWindow = nullptr;
+    std::unique_ptr<wnd::CWindow> m_pWindow     = nullptr;
     std::unique_ptr<gfx::CRenderer> m_pRenderer = nullptr;
   };
 }

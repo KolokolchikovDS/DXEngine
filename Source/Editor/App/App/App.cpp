@@ -8,7 +8,7 @@ import <memory>;
 
 app::CApp::CApp()
 {
-  m_pWindow = std::make_unique<wnd::CWindow>(1200, 800);
+  m_pWindow = std::make_unique<wnd::CWindow>();
   m_pRenderer = std::make_unique<gfx::CRenderer>();
 }
 

@@ -63,6 +63,7 @@ namespace
     DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, &textColor, sizeof(textColor));
     DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
   }
+  
 }
 
 ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
@@ -128,9 +129,7 @@ void CWindow::releaseWindowClass(HINSTANCE hInstance, const wchar_t* className) 
   }
 }
 
-CWindow::CWindow(int32 width, int32 height)
-  : m_windowWidth(width),
-    m_windowHeight(height)
+CWindow::CWindow()
 {
   m_hInstance = GetModuleHandleW(nullptr);
   if (!m_hInstance)
@@ -142,28 +141,32 @@ CWindow::CWindow(int32 width, int32 height)
   ATOM atom = ensureWindowClass(m_hInstance, m_classId.c_str());
   assert(atom != 0 && "Failed to register window class");
 
-  const int screenWidth  = ::GetSystemMetrics(SM_CXSCREEN);
-  const int screenHeight = ::GetSystemMetrics(SM_CYSCREEN);
+  POINT pt{};
+  GetCursorPos(&pt);
+  HMONITOR hMon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
 
-  RECT rect{0, 0, static_cast<LONG>(m_windowWidth), static_cast<LONG>(m_windowHeight)};
-  if (!::AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE))
-    ::logLastError(L"AdjustWindowRect");
+  DWORD style   = WS_OVERLAPPEDWINDOW;
+  DWORD exStyle = 0;
 
-  const int windowWidth  = rect.right - rect.left;
-  const int windowHeight = rect.bottom - rect.top;
+  MONITORINFOEX monInfo = {};
+  monInfo.cbSize        = sizeof(MONITORINFOEX);
+  GetMonitorInfo(hMon, &monInfo);
+  RECT frameRect =  monInfo.rcWork;
 
-  const int windowX = (std::max)(0, (screenWidth - windowWidth) / 2);
-  const int windowY = (std::max)(0, (screenHeight - windowHeight) / 2);
+  const int windowX = frameRect.left;
+  const int windowY = frameRect.top;
+  m_windowWidth = frameRect.right - frameRect.left;
+  m_windowHeight = frameRect.bottom - frameRect.top;
 
   m_wndHandle = CreateWindowExW(
-      0,
+      exStyle,
       m_classId.c_str(),
       m_titleName.c_str(),
-      WS_OVERLAPPEDWINDOW,
+      style,
       windowX,
       windowY,
-      windowWidth,
-      windowHeight,
+      m_windowWidth,
+      m_windowHeight,
       nullptr,
       nullptr,
       m_hInstance,
@@ -173,11 +176,11 @@ CWindow::CWindow(int32 width, int32 height)
   {
     ::logLastError(L"CreateWindowExW");
     assert(false && "Failed to create window");
+    return;
   }
-  else
-    logInfo("Window was created");
+  logInfo("Window was created");
 
-  ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 92));
+  ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 132));
   ShowWindow(m_wndHandle, SW_SHOW);
   UpdateWindow(m_wndHandle);
 }
