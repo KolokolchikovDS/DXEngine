@@ -1,5 +1,8 @@
+module;
+#include <Windows.h>
 export module Engine.Graphics.GraphicsEngine;
 import Engine.Graphics.RHI.DX12.DeviceManager;
+import Engine.Foundation.CoreTypes;
 import <memory>;
 
 namespace gfx
@@ -7,7 +10,7 @@ namespace gfx
   export class CRenderer
   {
   public:
-    CRenderer();
+    CRenderer(HWND windowHandle, int32 width, int32 height);
 
   private:
     std::unique_ptr<dx12::CD3D12DeviceManager> m_pDeviceManager;

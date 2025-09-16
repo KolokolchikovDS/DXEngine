@@ -1,7 +1,11 @@
 module Engine.Graphics.GraphicsEngine;
 import <memory>;
 
-gfx::CRenderer::CRenderer()
+gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height)
 {
-  m_pDeviceManager = std::make_unique<dx12::CD3D12DeviceManager>();
+  dx12::SDeviceCreationParameters deviceParams;
+  deviceParams.windowHandle = windowHandle;
+  deviceParams.windowWidth = width;
+  deviceParams.windowHeight = height;
+  m_pDeviceManager = std::make_unique<dx12::CD3D12DeviceManager>(deviceParams);
 }

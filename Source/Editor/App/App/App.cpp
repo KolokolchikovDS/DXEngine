@@ -4,12 +4,14 @@ import Engine.Foundation.CoreTypes;
 import Engine.Graphics.GraphicsEngine;
 import <optional>;
 import <memory>;
+import <cassert>;
 
 
 app::CApp::CApp()
 {
   m_pWindow = std::make_unique<wnd::CWindow>();
-  m_pRenderer = std::make_unique<gfx::CRenderer>();
+  assert(m_pWindow);
+  m_pRenderer = std::make_unique<gfx::CRenderer>(m_pWindow->getHwnd(), m_pWindow->windowWidth(), m_pWindow->windowHeight());
 }
 
 app::CApp::~CApp() = default;
