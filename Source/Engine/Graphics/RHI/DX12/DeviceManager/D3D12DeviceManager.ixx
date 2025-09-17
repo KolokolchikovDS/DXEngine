@@ -4,7 +4,6 @@ module;
 export module Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Foundation.CoreTypes;
 import :MessageCallback;
-import Engine.Foundation.CoreTypes;
 
 
 namespace dx12
@@ -12,8 +11,8 @@ namespace dx12
   export struct SDeviceCreationParameters
   {
     HWND windowHandle;
-    int32 windowWidth               = 1280;
-    int32 windowHeight              = 720;
+    int32 backBufferWidth           = 1280;
+    int32 backBufferHeight          = 720;
     uint32_t refreshRate            = 0;
     uint32_t swapChainBufferCount   = 3;
     uint32_t swapChainSampleCount   = 1;
@@ -36,6 +35,13 @@ namespace dx12
   {
   public:
     explicit CD3D12DeviceManager(const SDeviceCreationParameters& deviceParams);
+    ~CD3D12DeviceManager();
+
+
+    nvrhi::IDevice* getDevice() const;
+
+    bool beginFrame();
+    bool present();
 
   private:
     void createNativeDevice();
@@ -43,6 +49,9 @@ namespace dx12
     void createSwapChain();
     void createRenderTargets();
     void releaseRenderTargets();
+    void destroyDeviceAndSwapChain();
+    void resizeSwapChain();
+    void backBufferResizing();
 
     nvrhi::RefCountPtr<ID3D12Device4> m_pDevice;
     nvrhi::RefCountPtr<IDXGIFactory4> m_pFactory;
@@ -64,6 +73,13 @@ namespace dx12
     Vector<nvrhi::TextureHandle> m_rhiSwapChainBuffers;
 
     nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
-    std::vector<HANDLE> m_frameFenceEvents;
+    Vector<HANDLE> m_frameFenceEvents;
+
+    bool m_bIsWindowVisible = true;
+
+    uint64 m_frameCount = 1;
+
+    Vector<nvrhi::FramebufferHandle> m_SwapChainFramebuffers;
+    
   };
 }

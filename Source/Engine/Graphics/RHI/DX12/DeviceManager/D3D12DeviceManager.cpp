@@ -21,6 +21,59 @@ dx12::CD3D12DeviceManager::CD3D12DeviceManager(const SDeviceCreationParameters& 
   createSwapChain();
 }
 
+dx12::CD3D12DeviceManager::~CD3D12DeviceManager()
+{
+  destroyDeviceAndSwapChain();
+}
+
+nvrhi::IDevice* dx12::CD3D12DeviceManager::getDevice() const
+{
+  return m_rhiDevice;
+}
+
+bool dx12::CD3D12DeviceManager::beginFrame()
+{
+  DXGI_SWAP_CHAIN_DESC1 newSwapChainDesc;
+  DXGI_SWAP_CHAIN_FULLSCREEN_DESC newFullScreenDesc;
+  if (SUCCEEDED(m_swapChain->GetDesc1(&newSwapChainDesc)) && SUCCEEDED(m_swapChain->GetFullscreenDesc(&newFullScreenDesc)))
+  {
+    if (m_fullScreenDesc.Windowed != newFullScreenDesc.Windowed)
+    {
+      backBufferResizing();
+
+      m_fullScreenDesc                = newFullScreenDesc;
+      m_swapChainDesc                 = newSwapChainDesc;
+      m_deviceParams.backBufferWidth  = newSwapChainDesc.Width;
+      m_deviceParams.backBufferHeight = newSwapChainDesc.Height;
+      
+      resizeSwapChain();
+      backBufferResized();
+    }
+  }
+  auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+  WaitForSingleObject(m_frameFenceEvents[bufferIndex], INFINITE);
+  return true;
+}
+
+bool dx12::CD3D12DeviceManager::present()
+{
+  if (!m_bIsWindowVisible)
+    return true;
+
+  auto bufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+
+  UINT presentFlags = 0;
+  if (!m_deviceParams.vsyncEnabled && m_fullScreenDesc.Windowed && m_tearingSupported)
+    presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
+
+  HRESULT result = m_swapChain->Present(m_deviceParams.vsyncEnabled ? 1 : 0, presentFlags);
+
+  m_frameFence->SetEventOnCompletion(m_frameCount, m_frameFenceEvents[bufferIndex]);
+  m_pGraphicsQueue->Signal(m_frameFence, m_frameCount);
+  m_frameCount++;
+  return SUCCEEDED(result);
+}
+
 void dx12::CD3D12DeviceManager::createNativeDevice()
 {
   HRESULT hr;
@@ -141,8 +194,8 @@ void dx12::CD3D12DeviceManager::createNativeCommandQueue()
 void dx12::CD3D12DeviceManager::createSwapChain()
 {
   ZeroMemory(&m_swapChainDesc, sizeof(m_swapChainDesc));
-  m_swapChainDesc.Width              = m_deviceParams.windowWidth;
-  m_swapChainDesc.Height             = m_deviceParams.windowHeight;
+  m_swapChainDesc.Width              = m_deviceParams.backBufferWidth;
+  m_swapChainDesc.Height             = m_deviceParams.backBufferHeight;
   m_swapChainDesc.SampleDesc.Count   = m_deviceParams.swapChainSampleCount;
   m_swapChainDesc.SampleDesc.Quality = 0;
   m_swapChainDesc.BufferUsage        = m_deviceParams.swapChainUsage;
@@ -205,8 +258,8 @@ void dx12::CD3D12DeviceManager::createRenderTargets()
     m_swapChain->GetBuffer(n, IID_PPV_ARGS(&m_swapChainBuffers[n])) >> Check;
 
     nvrhi::TextureDesc textureDesc;
-    textureDesc.width            = m_deviceParams.windowWidth;
-    textureDesc.height           = m_deviceParams.windowHeight;
+    textureDesc.width            = m_deviceParams.backBufferWidth;
+    textureDesc.height           = m_deviceParams.backBufferHeight;
     textureDesc.sampleCount      = m_deviceParams.swapChainSampleCount;
     textureDesc.sampleQuality    = m_deviceParams.swapChainSampleQuality;
     textureDesc.format           = m_deviceParams.swapChainFormat;
@@ -235,4 +288,59 @@ void dx12::CD3D12DeviceManager::releaseRenderTargets()
 
   m_rhiSwapChainBuffers.clear();
   m_swapChainBuffers.clear();
+}
+
+void dx12::CD3D12DeviceManager::destroyDeviceAndSwapChain()
+{
+  m_rhiSwapChainBuffers.clear();
+
+  releaseRenderTargets();
+
+  m_rhiDevice = nullptr;
+
+  for (auto fenceEvent : m_frameFenceEvents)
+  {
+    WaitForSingleObject(fenceEvent, INFINITE);
+    CloseHandle(fenceEvent);
+  }
+
+  m_frameFenceEvents.clear();
+
+  if (m_swapChain)
+    m_swapChain->SetFullscreenState(false, nullptr);
+
+
+  m_swapChainBuffers.clear();
+
+  m_frameFence     = nullptr;
+  m_swapChain      = nullptr;
+  m_pGraphicsQueue = nullptr;
+  m_pComputeQueue  = nullptr;
+  m_pCopyQueue     = nullptr;
+  m_pDevice        = nullptr;
+}
+
+void dx12::CD3D12DeviceManager::resizeSwapChain()
+{
+  releaseRenderTargets();
+  if (!m_rhiDevice)
+    return;
+  if (!m_swapChain)
+    return;
+
+  m_swapChain->ResizeBuffers(
+      m_deviceParams.swapChainBufferCount,
+      m_deviceParams.backBufferWidth,
+      m_deviceParams.backBufferHeight,
+      m_swapChainDesc.Format,
+      m_swapChainDesc.Flags);
+
+  createRenderTargets();
+}
+
+void dx12::CD3D12DeviceManager::backBufferResizing()
+{
+  m_SwapChainFramebuffers.clear();
+  for (auto it : m_vRenderPasses)
+    it->BackBufferResizing();
 }

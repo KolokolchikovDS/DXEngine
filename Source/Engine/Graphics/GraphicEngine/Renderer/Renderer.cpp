@@ -5,7 +5,7 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height)
 {
   dx12::SDeviceCreationParameters deviceParams;
   deviceParams.windowHandle = windowHandle;
-  deviceParams.windowWidth = width;
-  deviceParams.windowHeight = height;
+  deviceParams.backBufferWidth = width;
+  deviceParams.backBufferHeight = height;
   m_pDeviceManager = std::make_unique<dx12::CD3D12DeviceManager>(deviceParams);
 }
