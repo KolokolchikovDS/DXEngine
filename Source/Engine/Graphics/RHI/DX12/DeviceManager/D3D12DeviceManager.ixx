@@ -44,14 +44,13 @@ namespace dx12
     bool present();
 
   private:
-    void createNativeDevice();
     void createNativeCommandQueue();
     void createSwapChain();
     void createRenderTargets();
+    void createFrameBuffers();
     void releaseRenderTargets();
     void destroyDeviceAndSwapChain();
     void resizeSwapChain();
-    void backBufferResizing();
 
     nvrhi::RefCountPtr<ID3D12Device4> m_pDevice;
     nvrhi::RefCountPtr<IDXGIFactory4> m_pFactory;
@@ -59,8 +58,6 @@ namespace dx12
     SDeviceCreationParameters m_deviceParams;
 
     nvrhi::RefCountPtr<ID3D12CommandQueue> m_pGraphicsQueue;
-    nvrhi::RefCountPtr<ID3D12CommandQueue> m_pComputeQueue;
-    nvrhi::RefCountPtr<ID3D12CommandQueue> m_pCopyQueue;
 
     CD3D12MessageCallBack m_messageCallback{};
 
@@ -79,7 +76,7 @@ namespace dx12
 
     uint64 m_frameCount = 1;
 
-    Vector<nvrhi::FramebufferHandle> m_SwapChainFramebuffers;
+    Vector<nvrhi::FramebufferHandle> m_swapChainFramebuffers;
     
   };
 }
