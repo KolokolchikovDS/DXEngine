@@ -12,6 +12,8 @@ namespace gfx
   public:
     CRenderer(HWND windowHandle, int32 width, int32 height);
 
+    void drawFrame();
+
   private:
     std::unique_ptr<dx12::CD3D12DeviceManager> m_pDeviceManager;
   };

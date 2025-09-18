@@ -19,7 +19,13 @@ app::CApp::~CApp() = default;
 std::optional<int32> app::CApp::go()
 {
   while (true)
+  {
     if (const auto ecode = wnd::CWindow::processMessages())
       return *ecode;
+
+    m_pRenderer->drawFrame();
+  }
+
+
   return std::nullopt;
 }

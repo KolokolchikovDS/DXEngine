@@ -1,6 +1,6 @@
 module;
-#include <nvrhi/d3d12.h>
 #include <dxgi1_6.h>
+#include <nvrhi/d3d12.h>
 export module Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Foundation.CoreTypes;
 import :MessageCallback;
@@ -41,16 +41,22 @@ namespace dx12
     nvrhi::IDevice* getDevice() const;
 
     bool beginFrame();
+    bool render();
     bool present();
 
   private:
     void createNativeCommandQueue();
+    void createNrviDevice();
     void createSwapChain();
     void createRenderTargets();
-    void createFrameBuffers();
+    void createFrameBuffersAndCommandLists();
     void releaseRenderTargets();
     void destroyDeviceAndSwapChain();
     void resizeSwapChain();
+
+    uint32 getCurrentBackBufferIndex();
+    nvrhi::IFramebuffer* getFramebuffer(uint32_t index);
+    nvrhi::IFramebuffer* getCurrentFramebuffer();
 
     nvrhi::RefCountPtr<ID3D12Device4> m_pDevice;
     nvrhi::RefCountPtr<IDXGIFactory4> m_pFactory;
@@ -68,15 +74,16 @@ namespace dx12
 
     Vector<nvrhi::RefCountPtr<ID3D12Resource>> m_swapChainBuffers;
     Vector<nvrhi::TextureHandle> m_rhiSwapChainBuffers;
+    Vector<nvrhi::FramebufferHandle> m_swapChainFramebuffers;
+    int32 m_currentBufferIndex = 0;
+    uint64 m_frameCount        = 1;
 
     nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
     Vector<HANDLE> m_frameFenceEvents;
 
     bool m_bIsWindowVisible = true;
 
-    uint64 m_frameCount = 1;
-
-    Vector<nvrhi::FramebufferHandle> m_swapChainFramebuffers;
-    
+    Vector<nvrhi::CommandListHandle> m_commandLists;
+    nvrhi::CommandListHandle m_currentCommandList;
   };
 }
