@@ -68,7 +68,7 @@ namespace
   {
     RECT rc = {0, 0, clientSize.cx, clientSize.cy};
 
-    if (dpi != 0 && AdjustWindowRectExForDpi)
+    if (dpi != 0 && AdjustWindowRectExForDpi(&rc, style, FALSE, exStyle, dpi))
       AdjustWindowRectExForDpi(&rc, style, FALSE, exStyle, dpi);
     else
       AdjustWindowRectEx(&rc, style, FALSE, exStyle);

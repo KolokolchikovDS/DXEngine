@@ -17,28 +17,21 @@ namespace windowAppTest
   
   TEST_F(FWindowTest, setTitle)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     pWindow->setTitle(WString(L"New Title"));
     EXPECT_EQ(WString(L"New Title"), pWindow->getTitle());
   }
 
-  TEST_F(FWindowTest, windowDimensions)
-  {
-    auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
-    EXPECT_EQ(800, pWindow->windowWidth());
-    EXPECT_EQ(600, pWindow->windowHeight());
-  }
-
   TEST_F(FWindowTest, processMessagesNoMessages)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     auto result = wnd::CWindow::processMessages();
     EXPECT_FALSE(result.has_value());
   }
 
   TEST_F(FWindowTest, getWindowHandle)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(800, 600);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     HWND hwnd = pWindow->getHwnd();
     EXPECT_NE(nullptr, hwnd);
     EXPECT_NE(FALSE, ::IsWindow(hwnd));
@@ -46,14 +39,14 @@ namespace windowAppTest
 
   TEST_F(FWindowTest, windowNameAndInstance)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(400, 300);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     EXPECT_NE(nullptr, pWindow->getWindowInstance());
     EXPECT_STREQ(L"DxEngine", pWindow->getWindowName());
   }
 
   TEST_F(FWindowTest, keyboardAndMouseAccessors)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(320, 240);
+    auto pWindow  = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     const auto& k = pWindow->keyboard();
     const auto& m = pWindow->mouse();
     (void)k;
@@ -63,7 +56,7 @@ namespace windowAppTest
 
   TEST_F(FWindowTest, processMessagesAfterTitleChange)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(640, 480);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     pWindow->setTitle(WString(L"Another Title"));
     auto result = wnd::CWindow::processMessages();
     EXPECT_FALSE(result.has_value());
@@ -72,7 +65,7 @@ namespace windowAppTest
 
   TEST_F(FWindowTest, processMessagesQuit)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(200, 150);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     ::PostMessageW(pWindow->getHwnd(), WM_CLOSE, 0, 0);
     auto result = wnd::CWindow::processMessages();
     ASSERT_TRUE(result.has_value());
@@ -81,7 +74,7 @@ namespace windowAppTest
   
   TEST_F(FWindowTest, setTitleTwice)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(640, 360);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     pWindow->setTitle(WString(L"Title A"));
     EXPECT_EQ(WString(L"Title A"), pWindow->getTitle());
     pWindow->setTitle(WString(L"Title B"));
@@ -90,7 +83,7 @@ namespace windowAppTest
 
   TEST_F(FWindowTest, getTitleAfterProcessMessages)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(320, 200);
+    auto pWindow    = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     WString initial = pWindow->getTitle();
     (void)wnd::CWindow::processMessages();
     EXPECT_EQ(initial, pWindow->getTitle());
@@ -98,7 +91,7 @@ namespace windowAppTest
 
   TEST_F(FWindowTest, handleIsStable)
   {
-    auto pWindow = std::make_unique<wnd::CWindow>(500, 400);
+    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
     HWND hwnd1 = pWindow->getHwnd();
     (void)wnd::CWindow::processMessages();
     HWND hwnd2 = pWindow->getHwnd();

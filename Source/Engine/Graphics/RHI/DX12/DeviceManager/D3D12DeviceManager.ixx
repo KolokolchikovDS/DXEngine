@@ -4,7 +4,7 @@ module;
 export module Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Foundation.CoreTypes;
 import :MessageCallback;
-
+import Engine.Foundation.EventSystem;
 
 namespace dx12
 {
@@ -43,19 +43,23 @@ namespace dx12
     bool render();
     bool present();
 
+    void onWindowSizeChanged(int32 newWidth, int32 newHeight);
+
   private:
     void createNativeCommandQueue();
-    void createNrviDevice();
+    void createNvrhiDevice();
     void createSwapChain();
     void createRenderTargets();
-    void createFrameBuffersAndCommandLists();
+    void createCommandLists();
     void releaseRenderTargets();
     void destroyDeviceAndSwapChain();
     void resizeSwapChain();
+    void createFrameBuffers();
 
     uint32 getCurrentBackBufferIndex();
     nvrhi::IFramebuffer* getFramebuffer(uint32_t index);
     nvrhi::IFramebuffer* getCurrentFramebuffer();
+
 
     nvrhi::RefCountPtr<ID3D12Device4> m_pDevice;
     nvrhi::RefCountPtr<IDXGIFactory4> m_pFactory;
@@ -70,6 +74,7 @@ namespace dx12
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc{};
     DXGI_SWAP_CHAIN_FULLSCREEN_DESC m_fullScreenDesc{};
     bool m_tearingSupported = false;
+    EventHandler<int32, int32> m_windowsResizedEvent; 
 
     Vector<nvrhi::RefCountPtr<ID3D12Resource>> m_swapChainBuffers;
     Vector<nvrhi::TextureHandle> m_rhiSwapChainBuffers;

@@ -32,3 +32,6 @@ eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(eventSystem::CEv
 {
   return eventSystem::CEventHandler<TCallbackArgs...>{pEvent, std::function<void(TCallbackArgs...)>{callable}};
 }
+
+export template <typename... TCallbackArgs>
+using EventHandler = eventSystem::CEventHandler<TCallbackArgs...>;

@@ -9,15 +9,20 @@ module Engine.Graphics.RHI.DX12.DeviceManager;
 import :CheckError;
 import :NativeDeviceBuilder;
 import Engine.Foundation.Logger;
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EventSystem;
 
-dx12::CD3D12DeviceManager::CD3D12DeviceManager(const SDeviceCreationParameters& deviceParams) : m_deviceParams(deviceParams)
+dx12::CD3D12DeviceManager::CD3D12DeviceManager(const SDeviceCreationParameters& deviceParams)
+  : m_deviceParams(deviceParams),
+    m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &dx12::CD3D12DeviceManager::onWindowSizeChanged)}
 {
   createNativeDevice(m_pDevice, m_pFactory);
   createNativeCommandQueue();
-  createNrviDevice();
+  createNvrhiDevice();
   createSwapChain();
   createRenderTargets();
-  createFrameBuffersAndCommandLists();
+  createCommandLists();
+  createFrameBuffers();
 }
 
 dx12::CD3D12DeviceManager::~CD3D12DeviceManager()
@@ -86,6 +91,13 @@ bool dx12::CD3D12DeviceManager::present()
   return SUCCEEDED(result);
 }
 
+void dx12::CD3D12DeviceManager::onWindowSizeChanged(int32 newWidth, int32 newHeight)
+{
+  m_deviceParams.backBufferWidth  = newWidth;
+  m_deviceParams.backBufferHeight = newHeight;
+  resizeSwapChain();
+}
+
 void dx12::CD3D12DeviceManager::createNativeCommandQueue()
 {
   D3D12_COMMAND_QUEUE_DESC queueDesc;
@@ -99,7 +111,7 @@ void dx12::CD3D12DeviceManager::createNativeCommandQueue()
   logInfo("Create Command Queues");
 }
 
-void dx12::CD3D12DeviceManager::createNrviDevice()
+void dx12::CD3D12DeviceManager::createNvrhiDevice()
 {
   nvrhi::d3d12::DeviceDesc deviceDesc;
   deviceDesc.errorCB               = &m_messageCallback;
@@ -124,7 +136,7 @@ void dx12::CD3D12DeviceManager::createSwapChain()
   m_swapChainDesc.BufferCount        = m_deviceParams.swapChainBufferCount;
   m_swapChainDesc.SwapEffect         = DXGI_SWAP_EFFECT_FLIP_DISCARD;
   m_swapChainDesc.Flags              = m_deviceParams.allowModeSwitch ? DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH : 0;
-  m_swapChainDesc.Scaling            = DXGI_SCALING_NONE; 
+  m_swapChainDesc.Scaling            = DXGI_SCALING_NONE;
   m_swapChainDesc.AlphaMode          = DXGI_ALPHA_MODE_IGNORE;
 
   switch (m_deviceParams.swapChainFormat)
@@ -194,21 +206,12 @@ void dx12::CD3D12DeviceManager::createRenderTargets()
 
     m_rhiSwapChainBuffers[i] = m_rhiDevice->createHandleForNativeTexture(nvrhi::ObjectTypes::D3D12_Resource, nvrhi::Object(m_swapChainBuffers[i]), textureDesc);
   }
-
-  logInfo("Created Render Targets");
 }
 
-void dx12::CD3D12DeviceManager::createFrameBuffersAndCommandLists()
+void dx12::CD3D12DeviceManager::createCommandLists()
 {
-  m_swapChainFramebuffers.resize(m_swapChainDesc.BufferCount);
-  for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
-  {
-    auto framebufferDesc       = nvrhi::FramebufferDesc().addColorAttachment(m_rhiSwapChainBuffers[i]);
-    m_swapChainFramebuffers[i] = m_rhiDevice->createFramebuffer(framebufferDesc);
-  }
-
   m_commandLists.resize(m_swapChainDesc.BufferCount);
-  for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
+  for (int32 i        = 0; i < m_swapChainDesc.BufferCount; i++)
     m_commandLists[i] = m_rhiDevice->createCommandList();
 
   logInfo("Created Frame Buffers & Command Lists");
@@ -252,8 +255,8 @@ void dx12::CD3D12DeviceManager::destroyDeviceAndSwapChain()
     CloseHandle(fenceEvent);
   }
   m_frameFenceEvents.clear();
-  m_frameFence = nullptr;
-  m_rhiDevice = nullptr;
+  m_frameFence     = nullptr;
+  m_rhiDevice      = nullptr;
   m_swapChain      = nullptr;
   m_pGraphicsQueue = nullptr;
   m_pDevice        = nullptr;
@@ -275,6 +278,18 @@ void dx12::CD3D12DeviceManager::resizeSwapChain()
       m_swapChainDesc.Flags);
 
   createRenderTargets();
+  createFrameBuffers();
+  logInfo("Resize Swap Chain");
+}
+
+void dx12::CD3D12DeviceManager::createFrameBuffers()
+{
+  m_swapChainFramebuffers.resize(m_swapChainDesc.BufferCount);
+  for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
+  {
+    auto framebufferDesc       = nvrhi::FramebufferDesc().addColorAttachment(m_rhiSwapChainBuffers[i]);
+    m_swapChainFramebuffers[i] = m_rhiDevice->createFramebuffer(framebufferDesc);
+  }
 }
 
 uint32 dx12::CD3D12DeviceManager::getCurrentBackBufferIndex()
