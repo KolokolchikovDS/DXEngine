@@ -16,10 +16,10 @@ namespace wnd
 {
   export struct SWindowParams
   {
-    bool isFullScrean     = false;
+    bool isFullScreen     = false;
     bool isBorderless     = false;
-    int32 windowWidth     = 1280;
-    int32 windowHeight    = 768;
+    int32 windowWidth     = 1800;
+    int32 windowHeight    = 1200;
     WString titleName     = L"";
     const WString classId = L"DxEngine";
   };
@@ -49,7 +49,7 @@ namespace wnd
 
     const SWindowParams& windowParams() const noexcept;
 
-    bool isFullScrean() const noexcept;
+    bool isFullScreen() const noexcept;
 
   private:
     static ATOM ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept;
@@ -65,5 +65,11 @@ namespace wnd
     HWND m_wndHandle                   = nullptr;
     HINSTANCE m_hInstance              = nullptr;
     inline static long s_classRefCount = 0;
+
+    bool m_inSizeMove   = false;
+    bool m_minimized    = false;
+    POINT m_pendingSize = {0, 0};
+    UINT m_dpiX         = 96;
+    UINT m_dpiY         = 96;
   };
 }

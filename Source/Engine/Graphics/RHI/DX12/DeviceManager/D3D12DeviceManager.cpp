@@ -124,6 +124,8 @@ void dx12::CD3D12DeviceManager::createSwapChain()
   m_swapChainDesc.BufferCount        = m_deviceParams.swapChainBufferCount;
   m_swapChainDesc.SwapEffect         = DXGI_SWAP_EFFECT_FLIP_DISCARD;
   m_swapChainDesc.Flags              = m_deviceParams.allowModeSwitch ? DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH : 0;
+  m_swapChainDesc.Scaling            = DXGI_SCALING_NONE; 
+  m_swapChainDesc.AlphaMode          = DXGI_ALPHA_MODE_IGNORE;
 
   switch (m_deviceParams.swapChainFormat)
   {
@@ -157,6 +159,7 @@ void dx12::CD3D12DeviceManager::createSwapChain()
   m_fullScreenDesc.Windowed                = !m_deviceParams.startFullscreen;
 
   nvrhi::RefCountPtr<IDXGISwapChain1> pSwapChain1;
+  m_pFactory->MakeWindowAssociation(m_deviceParams.windowHandle, DXGI_MWA_NO_ALT_ENTER) >> Check;
   m_pFactory->CreateSwapChainForHwnd(m_pGraphicsQueue, m_deviceParams.windowHandle, &m_swapChainDesc, &m_fullScreenDesc, nullptr, &pSwapChain1) >> Check;
   pSwapChain1->QueryInterface(IID_PPV_ARGS(&m_swapChain)) >> Check;
 

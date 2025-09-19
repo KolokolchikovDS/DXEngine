@@ -64,6 +64,35 @@ namespace
     DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
   }
 
+  RECT computeWindowRectForClient(POINT monitorOrigin, SIZE clientSize, DWORD style, DWORD exStyle, UINT dpi)
+  {
+    RECT rc = {0, 0, clientSize.cx, clientSize.cy};
+
+    if (dpi != 0 && AdjustWindowRectExForDpi)
+      AdjustWindowRectExForDpi(&rc, style, FALSE, exStyle, dpi);
+    else
+      AdjustWindowRectEx(&rc, style, FALSE, exStyle);
+
+    const LONG width  = rc.right - rc.left;
+    const LONG height = rc.bottom - rc.top;
+
+    rc.left   = monitorOrigin.x - width / 2;
+    rc.top    = monitorOrigin.y - height / 2;
+    rc.right  = rc.left + width;
+    rc.bottom = rc.top + height;
+
+    return rc;
+  }
+
+  MONITORINFOEX getMonitorInfoForPoint(POINT pt)
+  {
+    MONITORINFOEX mi{};
+    mi.cbSize     = sizeof(mi);
+    HMONITOR hmon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+    GetMonitorInfo(hmon, &mi);
+    return mi;
+  }
+
 }
 
 ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
@@ -134,32 +163,42 @@ CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
   DWORD style   = WS_OVERLAPPEDWINDOW;
   DWORD exStyle = 0;
 
-  int32 windowX = 0;
-  int32 windowY = 0;
+  MONITORINFOEX mon = getMonitorInfoForPoint(pt);
+  RECT targetRect{};
 
-  if (m_windowParams.isFullScrean)
+  UINT dpi = 0;
+
+  if (HDC hdc = GetDC(nullptr))
   {
-    MONITORINFOEX monInfo = {};
-    monInfo.cbSize        = sizeof(MONITORINFOEX);
-    GetMonitorInfo(hMon, &monInfo);
-    RECT frameRect = monInfo.rcWork;
-
-    windowX                     = frameRect.left;
-    windowY                     = frameRect.top;
-    m_windowParams.windowWidth  = frameRect.right - frameRect.left;
-    m_windowParams.windowHeight = frameRect.bottom - frameRect.top;
+    dpi = GetDeviceCaps(hdc, LOGPIXELSX);
+    ReleaseDC(nullptr, hdc);
   }
 
+  if (m_windowParams.isFullScreen || m_windowParams.isBorderless)
+  {
+    const RECT& r = mon.rcMonitor;
+    style         = m_windowParams.isBorderless ? WS_POPUP : WS_POPUP;
+    exStyle       = WS_EX_APPWINDOW;
+    targetRect    = r;
+  }
+  else
+  {
+    const LONG cx = m_windowParams.windowWidth;
+    const LONG cy = m_windowParams.windowHeight;
+
+    POINT center{(mon.rcWork.left + mon.rcWork.right) / 2, (mon.rcWork.top + mon.rcWork.bottom) / 2};
+    targetRect = computeWindowRectForClient(center, SIZE{cx, cy}, style, exStyle, dpi);
+  }
 
   m_wndHandle = CreateWindowExW(
       exStyle,
       m_windowParams.classId.c_str(),
       m_windowParams.titleName.c_str(),
       style,
-      windowX,
-      windowY,
-      m_windowParams.windowWidth,
-      m_windowParams.windowHeight,
+      targetRect.left,
+      targetRect.top,
+      targetRect.right - targetRect.left,
+      targetRect.bottom - targetRect.top,
       nullptr,
       nullptr,
       m_hInstance,
@@ -261,9 +300,9 @@ const SWindowParams& wnd::CWindow::windowParams() const noexcept
   return m_windowParams;
 }
 
-bool wnd::CWindow::isFullScrean() const noexcept
+bool wnd::CWindow::isFullScreen() const noexcept
 {
-  return m_windowParams.isFullScrean;
+  return m_windowParams.isFullScreen;
 }
 
 LRESULT CALLBACK CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
@@ -394,35 +433,99 @@ LRESULT CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) no
   }
 
   case WM_ENTERSIZEMOVE:
+  {
+    m_inSizeMove = true;
     getEventStorage().OnPauseApp.invokeAll();
-    break;
+    return 0;
+  }
 
   case WM_EXITSIZEMOVE:
+  {
+    m_inSizeMove = false;
+
+    RECT rc{};
+    if (GetClientRect(hWnd, &rc))
+    {
+      const int newW = rc.right - rc.left;
+      const int newH = rc.bottom - rc.top;
+
+      const bool changed = (newW != m_windowParams.windowWidth) || (newH != m_windowParams.windowHeight);
+
+      m_windowParams.windowWidth  = newW;
+      m_windowParams.windowHeight = newH;
+
+      if (changed && newW > 0 && newH > 0)
+        getEventStorage().OnMainWindowResized.invokeAll(newW, newH);
+    }
+
+    getEventStorage().OnResumeApp.invokeAll();
+    return 0;
+  }
+
+  case WM_DPICHANGED:
+  {
+    m_dpiX = LOWORD(wParam);
+    m_dpiY = HIWORD(wParam);
+
+    const RECT* const prcNewWindow = reinterpret_cast<RECT*>(lParam);
+    SetWindowPos(
+        hWnd,
+        nullptr,
+        prcNewWindow->left,
+        prcNewWindow->top,
+        prcNewWindow->right - prcNewWindow->left,
+        prcNewWindow->bottom - prcNewWindow->top,
+        SWP_NOZORDER | SWP_NOACTIVATE);
+
+    return 0;
+  }
+
   case WM_SIZE:
   {
-    RECT clientRect{};
-    if (GetClientRect(hWnd, &clientRect))
+    const UINT type = static_cast<UINT>(wParam);
+    const int newW  = LOWORD(lParam);
+    const int newH  = HIWORD(lParam);
+
+    if (type == SIZE_MINIMIZED)
     {
-      const int32 newWidth  = static_cast<int32>(clientRect.right - clientRect.left);
-      const int32 newHeight = static_cast<int32>(clientRect.bottom - clientRect.top);
-
-      const bool changed          = (newWidth != m_windowParams.windowWidth) || (newHeight != m_windowParams.windowHeight);
-      m_windowParams.windowWidth  = newWidth;
-      m_windowParams.windowHeight = newHeight;
-
-      if (msg == WM_EXITSIZEMOVE)
+      if (!m_minimized)
       {
-        if (changed)
-          getEventStorage().OnMainWindowResized.invokeAll(m_windowParams.windowWidth, m_windowParams.windowHeight);
+        m_minimized = true;
+        getEventStorage().OnPauseApp.invokeAll();
+      }
+      return 0;
+    }
+    else
+    {
+      const bool wasMinimized = m_minimized;
+      m_minimized             = false;
+      if (wasMinimized)
+      {
         getEventStorage().OnResumeApp.invokeAll();
       }
-      else if (msg == WM_SIZE && changed)
-      {
-        getEventStorage().OnMainWindowResized.invokeAll(m_windowParams.windowWidth, m_windowParams.windowHeight);
-      }
     }
-    break;
+
+    const bool changed = (newW != m_windowParams.windowWidth) || (newH != m_windowParams.windowHeight);
+
+    if (!changed || newW <= 0 || newH <= 0)
+      return 0;
+
+    if (m_inSizeMove)
+    {
+      m_pendingSize = POINT{newW, newH};
+    }
+    else
+    {
+      m_windowParams.windowWidth  = newW;
+      m_windowParams.windowHeight = newH;
+      getEventStorage().OnMainWindowResized.invokeAll(newW, newH);
+    }
+
+    return 0;
   }
+
+  default:
+    break;
   }
 
   return DefWindowProcW(hWnd, msg, wParam, lParam);
