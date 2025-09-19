@@ -10,7 +10,7 @@ namespace gfx
   export class CRenderer
   {
   public:
-    CRenderer(HWND windowHandle, int32 width, int32 height);
+    CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
 
     void drawFrame();
 

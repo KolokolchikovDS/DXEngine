@@ -9,9 +9,12 @@ import <cassert>;
 
 app::CApp::CApp()
 {
-  m_pWindow = std::make_unique<wnd::CWindow>();
+  wnd::SWindowParams windowParams{};
+
+  m_pWindow = std::make_unique<wnd::CWindow>(windowParams);
   assert(m_pWindow);
-  m_pRenderer = std::make_unique<gfx::CRenderer>(m_pWindow->getHwnd(), m_pWindow->windowWidth(), m_pWindow->windowHeight());
+
+  m_pRenderer = std::make_unique<gfx::CRenderer>(m_pWindow->getHwnd(), m_pWindow->windowWidth(), m_pWindow->windowHeight(), m_pWindow->isFullScrean());
 }
 
 app::CApp::~CApp() = default;

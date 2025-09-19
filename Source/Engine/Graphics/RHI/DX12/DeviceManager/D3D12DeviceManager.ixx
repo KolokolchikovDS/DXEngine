@@ -12,7 +12,7 @@ namespace dx12
   {
     HWND windowHandle;
     int32 backBufferWidth           = 1280;
-    int32 backBufferHeight          = 720;
+    int32 backBufferHeight          = 780;
     uint32_t refreshRate            = 0;
     uint32_t swapChainBufferCount   = 3;
     uint32_t swapChainSampleCount   = 1;
@@ -36,7 +36,6 @@ namespace dx12
   public:
     explicit CD3D12DeviceManager(const SDeviceCreationParameters& deviceParams);
     ~CD3D12DeviceManager();
-
 
     nvrhi::IDevice* getDevice() const;
 

@@ -8,13 +8,6 @@ import <memory>;
 
 namespace app
 {
-  struct SAppSettings
-  {
-    bool isFullscreen = false;
-    
-  };
-
-
   export class CApp
   {
   public:

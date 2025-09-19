@@ -1,14 +1,14 @@
 module;
 #define UNICODE
 #define _UNICODE
+#include "resource.h"
 #include <Windows.h>
-#include <comdef.h>
-#include <optional>
 #include <cassert>
+#include <comdef.h>
+#include <dwmapi.h>
+#include <optional>
 #include <sstream>
 #include <tchar.h>
-#include <dwmapi.h>
-#include "resource.h"
 
 module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
@@ -20,13 +20,13 @@ using namespace wnd;
 namespace
 {
 #ifndef DWMWA_BORDER_COLOR
-#define DWMWA_BORDER_COLOR 34
+#  define DWMWA_BORDER_COLOR 34
 #endif
 #ifndef DWMWA_CAPTION_COLOR
-#define DWMWA_CAPTION_COLOR 35
+#  define DWMWA_CAPTION_COLOR 35
 #endif
 #ifndef DWMWA_TEXT_COLOR
-#define DWMWA_TEXT_COLOR 36
+#  define DWMWA_TEXT_COLOR 36
 #endif
 
   void logLastError(const wchar_t* where)
@@ -63,7 +63,7 @@ namespace
     DwmSetWindowAttribute(hwnd, DWMWA_TEXT_COLOR, &textColor, sizeof(textColor));
     DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
   }
-  
+
 }
 
 ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
@@ -85,22 +85,8 @@ ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) n
   wcex.hbrBackground = nullptr;
   wcex.lpszMenuName  = nullptr;
   wcex.lpszClassName = className;
-  wcex.hIcon         = static_cast<HICON>(
-    ::LoadImageW(
-        hInstance,
-        MAKEINTRESOURCEW(IDI_APP_ICON),
-        IMAGE_ICON,
-        0,
-        0,
-        LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
-  wcex.hIconSm = static_cast<HICON>(
-    ::LoadImageW(
-        hInstance,
-        MAKEINTRESOURCEW(IDI_APP_ICON),
-        IMAGE_ICON,
-        16,
-        16,
-        LR_DEFAULTCOLOR));
+  wcex.hIcon         = static_cast<HICON>(::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
+  wcex.hIconSm       = static_cast<HICON>(::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
 
   ATOM atom = RegisterClassExW(&wcex);
   if (atom == 0)
@@ -129,7 +115,7 @@ void CWindow::releaseWindowClass(HINSTANCE hInstance, const wchar_t* className) 
   }
 }
 
-CWindow::CWindow()
+CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
 {
   m_hInstance = GetModuleHandleW(nullptr);
   if (!m_hInstance)
@@ -138,7 +124,7 @@ CWindow::CWindow()
     assert(false && "Failed to get module handle");
   }
 
-  ATOM atom = ensureWindowClass(m_hInstance, m_classId.c_str());
+  ATOM atom = ensureWindowClass(m_hInstance, m_windowParams.classId.c_str());
   assert(atom != 0 && "Failed to register window class");
 
   POINT pt{};
@@ -148,25 +134,32 @@ CWindow::CWindow()
   DWORD style   = WS_OVERLAPPEDWINDOW;
   DWORD exStyle = 0;
 
-  MONITORINFOEX monInfo = {};
-  monInfo.cbSize        = sizeof(MONITORINFOEX);
-  GetMonitorInfo(hMon, &monInfo);
-  RECT frameRect =  monInfo.rcWork;
+  int32 windowX = 0;
+  int32 windowY = 0;
 
-  const int windowX = frameRect.left;
-  const int windowY = frameRect.top;
-  m_windowWidth = frameRect.right - frameRect.left;
-  m_windowHeight = frameRect.bottom - frameRect.top;
+  if (m_windowParams.isFullScrean)
+  {
+    MONITORINFOEX monInfo = {};
+    monInfo.cbSize        = sizeof(MONITORINFOEX);
+    GetMonitorInfo(hMon, &monInfo);
+    RECT frameRect = monInfo.rcWork;
+
+    windowX                     = frameRect.left;
+    windowY                     = frameRect.top;
+    m_windowParams.windowWidth  = frameRect.right - frameRect.left;
+    m_windowParams.windowHeight = frameRect.bottom - frameRect.top;
+  }
+
 
   m_wndHandle = CreateWindowExW(
       exStyle,
-      m_classId.c_str(),
-      m_titleName.c_str(),
+      m_windowParams.classId.c_str(),
+      m_windowParams.titleName.c_str(),
       style,
       windowX,
       windowY,
-      m_windowWidth,
-      m_windowHeight,
+      m_windowParams.windowWidth,
+      m_windowParams.windowHeight,
       nullptr,
       nullptr,
       m_hInstance,
@@ -193,12 +186,12 @@ CWindow::~CWindow()
       ::logLastError(L"DestroyWindow");
     m_wndHandle = nullptr;
   }
-  releaseWindowClass(m_hInstance, m_classId.c_str());
+  releaseWindowClass(m_hInstance, m_windowParams.classId.c_str());
 }
 
 const WString& CWindow::getTitle() const noexcept
 {
-  return m_titleName;
+  return m_windowParams.titleName;
 }
 
 void CWindow::setTitle(const WString& str)
@@ -211,7 +204,7 @@ void CWindow::setTitle(const WString& str)
     ::logLastError(L"SetWindowTextW");
     return;
   }
-  m_titleName = str;
+  m_windowParams.titleName = str;
 }
 
 std::optional<int32> CWindow::processMessages()
@@ -235,12 +228,12 @@ HWND CWindow::getHwnd() const noexcept
 
 int32 CWindow::windowWidth() const noexcept
 {
-  return m_windowWidth;
+  return m_windowParams.windowWidth;
 }
 
 int32 CWindow::windowHeight() const noexcept
 {
-  return m_windowHeight;
+  return m_windowParams.windowHeight;
 }
 
 HINSTANCE CWindow::getWindowInstance() const noexcept
@@ -250,7 +243,7 @@ HINSTANCE CWindow::getWindowInstance() const noexcept
 
 const wchar_t* CWindow::getWindowName() const noexcept
 {
-  return m_classId.c_str();
+  return m_windowParams.classId.c_str();
 }
 
 const CKeyboard& CWindow::keyboard() const noexcept
@@ -261,6 +254,16 @@ const CKeyboard& CWindow::keyboard() const noexcept
 const CMouse& CWindow::mouse() const noexcept
 {
   return m_mouse;
+}
+
+const SWindowParams& wnd::CWindow::windowParams() const noexcept
+{
+  return m_windowParams;
+}
+
+bool wnd::CWindow::isFullScrean() const noexcept
+{
+  return m_windowParams.isFullScrean;
 }
 
 LRESULT CALLBACK CWindow::handleMsgSetup(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept
@@ -325,7 +328,7 @@ LRESULT CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) no
   case WM_MOUSEMOVE:
   {
     const POINTS pt     = MAKEPOINTS(lParam);
-    const bool inClient = (pt.x >= 0 && pt.x < m_windowWidth && pt.y >= 0 && pt.y < m_windowHeight);
+    const bool inClient = (pt.x >= 0 && pt.x < m_windowParams.windowWidth && pt.y >= 0 && pt.y < m_windowParams.windowHeight);
 
     if (inClient)
     {
@@ -403,19 +406,19 @@ LRESULT CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) no
       const int32 newWidth  = static_cast<int32>(clientRect.right - clientRect.left);
       const int32 newHeight = static_cast<int32>(clientRect.bottom - clientRect.top);
 
-      const bool changed = (newWidth != m_windowWidth) || (newHeight != m_windowHeight);
-      m_windowWidth      = newWidth;
-      m_windowHeight     = newHeight;
+      const bool changed          = (newWidth != m_windowParams.windowWidth) || (newHeight != m_windowParams.windowHeight);
+      m_windowParams.windowWidth  = newWidth;
+      m_windowParams.windowHeight = newHeight;
 
       if (msg == WM_EXITSIZEMOVE)
       {
         if (changed)
-          getEventStorage().OnMainWindowResized.invokeAll(m_windowWidth, m_windowHeight);
+          getEventStorage().OnMainWindowResized.invokeAll(m_windowParams.windowWidth, m_windowParams.windowHeight);
         getEventStorage().OnResumeApp.invokeAll();
       }
       else if (msg == WM_SIZE && changed)
       {
-        getEventStorage().OnMainWindowResized.invokeAll(m_windowWidth, m_windowHeight);
+        getEventStorage().OnMainWindowResized.invokeAll(m_windowParams.windowWidth, m_windowParams.windowHeight);
       }
     }
     break;
