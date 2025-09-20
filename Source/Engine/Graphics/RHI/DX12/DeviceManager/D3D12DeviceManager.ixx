@@ -46,7 +46,6 @@ namespace dx12
     void onWindowSizeChanged(int32 newWidth, int32 newHeight);
 
   private:
-    void createNativeCommandQueue();
     void createNvrhiDevice();
     void createSwapChain();
     void createRenderTargets();

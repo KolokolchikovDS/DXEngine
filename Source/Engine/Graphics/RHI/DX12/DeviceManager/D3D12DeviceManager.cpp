@@ -7,7 +7,9 @@ module;
 
 module Engine.Graphics.RHI.DX12.DeviceManager;
 import :CheckError;
+import :NativeFactoryBuilder;
 import :NativeDeviceBuilder;
+import :NativeQueueBuilder;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -16,8 +18,9 @@ dx12::CD3D12DeviceManager::CD3D12DeviceManager(const SDeviceCreationParameters& 
   : m_deviceParams(deviceParams),
     m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &dx12::CD3D12DeviceManager::onWindowSizeChanged)}
 {
-  createNativeDevice(m_pDevice, m_pFactory);
-  createNativeCommandQueue();
+  m_pFactory = createNativeFactory();
+  m_pDevice = createNativeDevice(m_pFactory.Get());
+  m_pGraphicsQueue = createGraphicQueue(m_pDevice.Get());
   createNvrhiDevice();
   createSwapChain();
   createRenderTargets();
@@ -98,18 +101,7 @@ void dx12::CD3D12DeviceManager::onWindowSizeChanged(int32 newWidth, int32 newHei
   resizeSwapChain();
 }
 
-void dx12::CD3D12DeviceManager::createNativeCommandQueue()
-{
-  D3D12_COMMAND_QUEUE_DESC queueDesc;
-  ZeroMemory(&queueDesc, sizeof(queueDesc));
-  queueDesc.Flags    = D3D12_COMMAND_QUEUE_FLAG_NONE;
-  queueDesc.Type     = D3D12_COMMAND_LIST_TYPE_DIRECT;
-  queueDesc.NodeMask = 1;
-  m_pDevice->CreateCommandQueue(&queueDesc, IID_PPV_ARGS(&m_pGraphicsQueue)) >> Check;
-  m_pGraphicsQueue->SetName(L"Graphics Queue");
 
-  logInfo("Create Command Queues");
-}
 
 void dx12::CD3D12DeviceManager::createNvrhiDevice()
 {
