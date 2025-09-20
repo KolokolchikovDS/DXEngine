@@ -16,7 +16,8 @@ namespace dx12
   export class CD3D12DeviceManager
   {
   public:
-    explicit CD3D12DeviceManager(const SDeviceCreationParameters& deviceParams);
+    explicit CD3D12DeviceManager(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
+
     ~CD3D12DeviceManager() = default;
 
     nvrhi::IDevice* getDevice() const;
@@ -24,19 +25,16 @@ namespace dx12
     bool beginFrame();
     bool render();
     bool endFrame();
-
-    
+  
   private:
     void createNvrhiDevice();
 
     
-    SDeviceCreationParameters m_deviceParams;
     CD3D12NativeFactory m_factory;
     CD3D12NativeDevice m_device;
-    CD3D12GraphicsQueue m_pGraphicsQueue;
+    CD3D12GraphicsQueue m_graphicsQueue;
     CD3D12MessageCallBack m_messageCallback{};
     nvrhi::DeviceHandle m_nvrhiDevice;
-    std::unique_ptr<CD3D12FrameManager> m_pFrameManager;
-    
+    std::unique_ptr<CD3D12FrameManager> m_frameManager;
   };
 }

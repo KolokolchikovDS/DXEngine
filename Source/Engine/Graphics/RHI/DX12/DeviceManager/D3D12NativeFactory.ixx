@@ -24,7 +24,7 @@ namespace dx12
   CD3D12NativeFactory::CD3D12NativeFactory()
   {
     HRESULT hr;
-
+ 
     // enable debug layer
 #if defined(_DEBUG)
     nvrhi::RefCountPtr<ID3D12Debug> debugInterface;

@@ -6,7 +6,7 @@ import Engine.Foundation.CoreTypes;
 
 namespace dx12
 {
-  export struct SDeviceCreationParameters
+  export struct SDeviceCreationParams
   {
     HWND windowHandle;
     
@@ -30,4 +30,25 @@ namespace dx12
     bool vsyncEnabled              = false;
     bool startFullscreen           = false;
   };
+
+
+  export struct SBackBufferParams
+  {
+    HWND windowHandle;
+    int32 backBufferWidth  = 1280;
+    int32 backBufferHeight = 780;
+
+    uint32 refreshRate            = 0;
+    uint32 swapChainBufferCount   = 3;
+
+    DXGI_USAGE swapChainUsage     = DXGI_USAGE_SHADER_INPUT | DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    nvrhi::Format swapChainFormat = nvrhi::Format::SRGBA8_UNORM;
+
+    bool allowModeSwitch = false;
+    bool vsyncEnabled    = false;
+    bool startFullscreen = false;
+  };
+
+
+  
 }
