@@ -7,8 +7,10 @@ import :NativeFactory;
 import :NativeDevice;
 import :NativeQueue;
 import :CreationParameters;
+import :CheckError;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
+import Engine.Foundation.Logger;
 import <mutex>;
 import <atomic>;
 
@@ -34,9 +36,18 @@ namespace dx12
     bool beginFrame();
     bool endFrame(CD3D12GraphicsQueue&);
 
-    nvrhi::ICommandList* currentCommandList() { return currentFrameContext().commandList; }
-    nvrhi::IFramebuffer* currentFrameBuffer() const { return getFramebuffer(m_currentBufferIndex); }
-    SFrameContext& currentFrameContext() { return m_frameContexts[m_currentBufferIndex]; }
+    nvrhi::ICommandList* currentCommandList()
+    {
+      return currentFrameContext().commandList;
+    }
+    nvrhi::IFramebuffer* currentFrameBuffer() const
+    {
+      return getFramebuffer(m_currentBufferIndex);
+    }
+    SFrameContext& currentFrameContext()
+    {
+      return m_frameContexts[m_currentBufferIndex];
+    }
     uint32 currentBackBufferIndex() const;
 
   private:
@@ -67,8 +78,6 @@ namespace dx12
     std::atomic<bool> m_isNeedResize = false;
 
     nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
-
-    std::mutex m_mutex;
   };
 
 
@@ -97,8 +106,6 @@ namespace dx12
 
   void CD3D12FrameManager::onWindowSizeChanged(int32 width, int32 height)
   {
-    auto ul = std::unique_lock(m_mutex);
-
     if (width <= 50 || height <= 50)
       return;
     if (width == m_backBufferParams.backBufferWidth && height == m_backBufferParams.backBufferHeight)
@@ -111,9 +118,6 @@ namespace dx12
 
   bool CD3D12FrameManager::beginFrame()
   {
-    if (m_isNeedResize.exchange(false))
-      resizeSwapChain();
-
     m_currentBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
 
     if (auto& frame = m_frameContexts[m_currentBufferIndex]; frame.fenceValue != 0)
@@ -129,22 +133,37 @@ namespace dx12
 
   bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
   {
-    const uint64 signalValue = ++m_frameCount;
-    graphicQueue.get()->Signal(m_frameFence, signalValue) >> Check;
-
-    m_frameContexts[m_currentBufferIndex].fenceValue = signalValue;
+    const uint32 prevIndex = m_currentBufferIndex;
 
     UINT presentFlags = 0;
     if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
       presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
 
     const HRESULT hr = m_swapChain->Present(m_backBufferParams.vsyncEnabled ? 1 : 0, presentFlags);
-
     if (hr == DXGI_STATUS_OCCLUDED)
-      return true;
-    if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
+      ; 
+    else if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
       return false;
-    return SUCCEEDED(hr);
+    else if (FAILED(hr))
+      return false;
+
+    const uint64 signalValue = ++m_frameCount;
+    graphicQueue.get()->Signal(m_frameFence, signalValue) >> Check;
+    m_frameContexts[prevIndex].fenceValue = signalValue;
+
+    if (m_isNeedResize.exchange(false))
+    {
+      HANDLE evt = m_frameContexts[prevIndex].fenceEvent;
+      if (m_frameFence->GetCompletedValue() < signalValue)
+      {
+        m_frameFence->SetEventOnCompletion(signalValue, evt) >> Check;
+        WaitForSingleObject(evt, INFINITE);
+      }
+
+      resizeSwapChain(); 
+    }
+
+    return true;
   }
 
   void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12NativeDevice& device, CD3D12GraphicsQueue& queue)
@@ -192,7 +211,7 @@ namespace dx12
 
     device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence)) >> Check;
 
-    for (int32 bufferIndex                    = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
+    for (int32 bufferIndex = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
       m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
 
     logInfo("Created Swap Chain");
@@ -221,10 +240,8 @@ namespace dx12
       textureDesc.initialState     = nvrhi::ResourceStates::Present;
       textureDesc.keepInitialState = true;
 
-      m_frameContexts[i].backbufferTexture = m_nvrhiDevice->createHandleForNativeTexture(
-          nvrhi::ObjectTypes::D3D12_Resource,
-          nvrhi::Object(m_frameContexts[i].swapChainBackbuffer),
-          textureDesc);
+      m_frameContexts[i].backbufferTexture =
+          m_nvrhiDevice->createHandleForNativeTexture(nvrhi::ObjectTypes::D3D12_Resource, nvrhi::Object(m_frameContexts[i].swapChainBackbuffer), textureDesc);
 
       assert(m_frameContexts[i].backbufferTexture != nullptr);
     }
@@ -244,19 +261,13 @@ namespace dx12
 
   void CD3D12FrameManager::createCommandLists()
   {
-    for (int32 i                     = 0; i < m_swapChainDesc.BufferCount; i++)
+    for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
       m_frameContexts[i].commandList = m_nvrhiDevice->createCommandList();
     logInfo("Created Command Lists");
   }
 
   void CD3D12FrameManager::releaseRenderTargets()
   {
-    if (m_nvrhiDevice)
-    {
-      m_nvrhiDevice->waitForIdle();
-      m_nvrhiDevice->runGarbageCollection();
-    }
-
     for (auto& fc : m_frameContexts)
     {
       fc.framebuffer         = nullptr;
@@ -264,16 +275,16 @@ namespace dx12
       fc.swapChainBackbuffer = nullptr;
       fc.fenceValue          = 0;
     }
-  }
 
-  void CD3D12FrameManager::destroyFrameResources()
-  {
     if (m_nvrhiDevice)
     {
       m_nvrhiDevice->waitForIdle();
       m_nvrhiDevice->runGarbageCollection();
     }
+  }
 
+  void CD3D12FrameManager::destroyFrameResources()
+  {
     releaseRenderTargets();
 
     for (auto& fc : m_frameContexts)
@@ -298,18 +309,6 @@ namespace dx12
 
   void CD3D12FrameManager::resizeSwapChain()
   {
-    if (m_backBufferParams.backBufferWidth <= 0 || m_backBufferParams.backBufferHeight <= 0)
-      return;
-
-    for (auto& fc : m_frameContexts)
-    {
-      if (fc.fenceValue != 0 && m_frameFence->GetCompletedValue() < fc.fenceValue)
-      {
-        m_frameFence->SetEventOnCompletion(fc.fenceValue, fc.fenceEvent) >> Check;
-        WaitForSingleObject(fc.fenceEvent, INFINITE);
-      }
-    }
-
     releaseRenderTargets();
 
     if (!m_swapChain)

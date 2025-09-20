@@ -44,19 +44,11 @@ namespace dx12
     {
       debugInterface3->SetEnableGPUBasedValidation(true);
       debugInterface3->SetEnableSynchronizedCommandQueueValidation(true);
-      logInfo("Enable GPUBasedValidation and SynchronizedCommandQueueValidation");
+      logInfo("Enable GPU BasedValidation and SynchronizedCommandQueueValidation");
     }
 
-    nvrhi::RefCountPtr<ID3D12Debug5> debugInterface5;
-    hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface5));
-    if (SUCCEEDED(hr))
-    {
-      debugInterface5->SetEnableAutoName(true);
-      logInfo("Enable Auto Name D3D Objects on debug");
-    }
 #endif
-
-    // create FACTORY
+    
     UINT CreateFactoryFlags = 0;
 #if defined(_DEBUG)
     CreateFactoryFlags = DXGI_CREATE_FACTORY_DEBUG;
