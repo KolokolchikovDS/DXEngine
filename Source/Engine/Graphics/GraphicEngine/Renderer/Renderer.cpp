@@ -16,5 +16,5 @@ void gfx::CRenderer::drawFrame()
 {
   m_pDeviceManager->beginFrame();
   m_pDeviceManager->render();
-  m_pDeviceManager->present();
+  m_pDeviceManager->endFrame();
 }

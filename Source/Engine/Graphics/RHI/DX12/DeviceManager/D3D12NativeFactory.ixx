@@ -2,7 +2,7 @@ module;
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <nvrhi/d3d12.h>
-export module Engine.Graphics.RHI.DX12.DeviceManager:NativeFactoryBuilder;
+export module Engine.Graphics.RHI.DX12.DeviceManager:NativeFactory;
 import Engine.Foundation.Logger;
 import :CheckError;
 import <string>;
@@ -10,10 +10,20 @@ import <string>;
 
 namespace dx12
 {
-  export IDXGIFactory4* createNativeFactory()
+  export class CD3D12NativeFactory
+  {
+  public:
+    CD3D12NativeFactory();
+    IDXGIFactory4* get() { return m_pFactory.Get(); }
+    const IDXGIFactory4* get() const { return m_pFactory.Get(); }
+
+  private:
+    nvrhi::RefCountPtr<IDXGIFactory4> m_pFactory;
+  };
+
+  CD3D12NativeFactory::CD3D12NativeFactory()
   {
     HRESULT hr;
-    IDXGIFactory4* pFactoryOut;
 
     // enable debug layer
 #if defined(_DEBUG)
@@ -51,8 +61,6 @@ namespace dx12
 #if defined(_DEBUG)
     CreateFactoryFlags = DXGI_CREATE_FACTORY_DEBUG;
 #endif
-    CreateDXGIFactory2(CreateFactoryFlags, IID_PPV_ARGS(&pFactoryOut)) >> Check;
-
-    return pFactoryOut;
+    CreateDXGIFactory2(CreateFactoryFlags, IID_PPV_ARGS(&m_pFactory)) >> Check;
   }
 }
