@@ -141,7 +141,7 @@ namespace dx12
 
     const HRESULT hr = m_swapChain->Present(m_backBufferParams.vsyncEnabled ? 1 : 0, presentFlags);
     if (hr == DXGI_STATUS_OCCLUDED)
-      ; 
+      ;
     else if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
       return false;
     else if (FAILED(hr))
@@ -160,7 +160,7 @@ namespace dx12
         WaitForSingleObject(evt, INFINITE);
       }
 
-      resizeSwapChain(); 
+      resizeSwapChain();
     }
 
     return true;
@@ -289,12 +289,13 @@ namespace dx12
 
     for (auto& fc : m_frameContexts)
     {
-      if (fc.fenceEvent)
+      if (fc.fenceEvent && fc.fenceValue != 0 && m_frameFence && m_frameFence->GetCompletedValue() < fc.fenceValue)
       {
+        m_frameFence->SetEventOnCompletion(fc.fenceValue, fc.fenceEvent) >> Check;
         WaitForSingleObject(fc.fenceEvent, INFINITE);
-        CloseHandle(fc.fenceEvent);
-        fc.fenceEvent = nullptr;
       }
+      CloseHandle(fc.fenceEvent);
+      fc.fenceEvent = nullptr;
     }
 
     for (auto& fc : m_frameContexts)
