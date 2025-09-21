@@ -18,6 +18,9 @@ namespace app
     std::optional<int32> go();
 
   private:
+    void updateFps();
+
+
     CFpsCounter m_fpsCounter{};
     std::unique_ptr<wnd::CWindow> m_pWindow     = nullptr;
     std::unique_ptr<gfx::CRenderer> m_pRenderer = nullptr;

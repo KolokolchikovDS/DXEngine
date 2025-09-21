@@ -6,6 +6,7 @@ import <optional>;
 import <memory>;
 import <cassert>;
 import <string>;
+import <format>;
 
 
 app::CApp::CApp()
@@ -24,15 +25,23 @@ std::optional<int32> app::CApp::go()
 {
   while (true)
   {
-    if (const auto ecode = wnd::CWindow::processMessages())
-      return *ecode;
+    if (const auto oEcode = wnd::CWindow::processMessages(); oEcode.has_value())
+      return oEcode.value();
 
-    auto fps = m_fpsCounter.calculateFps();
-    m_pWindow->setTitle((L"FPS: " + std::to_wstring(fps)).c_str());
     m_pRenderer->drawFrame();
+    updateFps();
     
   }
-
-
   return std::nullopt;
+}
+
+void app::CApp::updateFps()
+{
+  if (const auto oFps = m_fpsCounter.calculateFps(); oFps.has_value())
+  {
+    const auto fps           = oFps.value();
+    const auto mspf          = (fps > 0) ? (1000.0 / fps) : 0.0;
+    const std::wstring title = std::format(L"FPS: {}  MSPF: {:.3f}", fps, mspf);
+    m_pWindow->setTitle(title.c_str());
+  }
 }
