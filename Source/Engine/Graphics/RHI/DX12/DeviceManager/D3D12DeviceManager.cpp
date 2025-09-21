@@ -61,7 +61,6 @@ bool dx12::CD3D12DeviceManager::endFrame()
   return m_frameManager->endFrame(m_graphicsQueue);
 }
 
-
 void dx12::CD3D12DeviceManager::createNvrhiDevice()
 {
   nvrhi::d3d12::DeviceDesc deviceDesc;

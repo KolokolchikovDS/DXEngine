@@ -5,6 +5,7 @@ import Engine.Graphics.GraphicsEngine;
 import <optional>;
 import <memory>;
 import <cassert>;
+import <string>;
 
 
 app::CApp::CApp()
@@ -26,7 +27,10 @@ std::optional<int32> app::CApp::go()
     if (const auto ecode = wnd::CWindow::processMessages())
       return *ecode;
 
+    auto fps = m_fpsCounter.calculateFps();
+    m_pWindow->setTitle((L"FPS: " + std::to_wstring(fps)).c_str());
     m_pRenderer->drawFrame();
+    
   }
 
 

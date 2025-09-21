@@ -2,14 +2,14 @@ module;
 #include "Windows.h"
 module Engine.Foundation.Timer;
 
-static inline int64 qpcNow() noexcept
+static int64 qpcNow() noexcept
 {
   LARGE_INTEGER li{};
   ::QueryPerformanceCounter(&li);
   return static_cast<int64>(li.QuadPart);
 }
 
-timer::CGameTimer::CGameTimer()
+timer::CTimer::CTimer()
 {
   LARGE_INTEGER freq{};
   if (!::QueryPerformanceFrequency(&freq) || freq.QuadPart <= 0)
@@ -19,15 +19,14 @@ timer::CGameTimer::CGameTimer()
   reset();
 }
 
-float timer::CGameTimer::getTotalTime() const noexcept
+double timer::CTimer::getTotalTime() const noexcept
 {
   if (m_isStopped)
-    return static_cast<float>(((m_stopTime - m_pausedTime) - m_baseTime) * m_secondsPerCount);
-  else
-    return static_cast<float>(((m_currTime - m_pausedTime) - m_baseTime) * m_secondsPerCount);
+    return ((m_stopTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
+  return ((m_currTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
 }
 
-void timer::CGameTimer::reset() noexcept
+void timer::CTimer::reset() noexcept
 {
   const int64 now = qpcNow();
   m_currTime      = now;
@@ -39,7 +38,7 @@ void timer::CGameTimer::reset() noexcept
   m_deltaTime     = 0.0;
 }
 
-void timer::CGameTimer::start() noexcept
+void timer::CTimer::start() noexcept
 {
   if (!m_isStopped)
     return;
@@ -51,7 +50,7 @@ void timer::CGameTimer::start() noexcept
   m_isStopped = false;
 }
 
-void timer::CGameTimer::stop() noexcept
+void timer::CTimer::stop() noexcept
 {
   if (m_isStopped)
     return;
@@ -61,7 +60,7 @@ void timer::CGameTimer::stop() noexcept
   m_deltaTime = 0.0;
 }
 
-void timer::CGameTimer::tick() noexcept
+void timer::CTimer::tick() noexcept
 {
   if (m_isStopped)
   {

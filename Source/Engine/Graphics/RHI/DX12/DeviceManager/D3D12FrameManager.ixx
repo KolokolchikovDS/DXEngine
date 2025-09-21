@@ -40,15 +40,21 @@ namespace dx12
     {
       return currentFrameContext().commandList;
     }
+
     nvrhi::IFramebuffer* currentFrameBuffer() const
     {
       return getFramebuffer(m_currentBufferIndex);
     }
+
     SFrameContext& currentFrameContext()
     {
       return m_frameContexts[m_currentBufferIndex];
     }
-    uint32 currentBackBufferIndex() const;
+
+    uint32 currentBackBufferIndex() const
+    {
+      return m_swapChain->GetCurrentBackBufferIndex();
+    }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
@@ -118,30 +124,30 @@ namespace dx12
 
   bool CD3D12FrameManager::beginFrame()
   {
-    m_currentBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+    m_currentBufferIndex = currentBackBufferIndex();
 
     if (auto& frame = m_frameContexts[m_currentBufferIndex]; frame.fenceValue != 0)
-    {
       if (m_frameFence->GetCompletedValue() < frame.fenceValue)
       {
         m_frameFence->SetEventOnCompletion(frame.fenceValue, frame.fenceEvent) >> Check;
         WaitForSingleObject(frame.fenceEvent, INFINITE);
       }
-    }
+
     return true;
   }
 
   bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
   {
     const uint32 prevIndex = m_currentBufferIndex;
-
+    
     UINT presentFlags = 0;
     if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
       presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
 
     const HRESULT hr = m_swapChain->Present(m_backBufferParams.vsyncEnabled ? 1 : 0, presentFlags);
+    
     if (hr == DXGI_STATUS_OCCLUDED)
-      ;
+      return false;
     else if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
       return false;
     else if (FAILED(hr))
@@ -150,16 +156,15 @@ namespace dx12
     const uint64 signalValue = ++m_frameCount;
     graphicQueue.get()->Signal(m_frameFence, signalValue) >> Check;
     m_frameContexts[prevIndex].fenceValue = signalValue;
-
+    
     if (m_isNeedResize.exchange(false))
     {
-      HANDLE evt = m_frameContexts[prevIndex].fenceEvent;
       if (m_frameFence->GetCompletedValue() < signalValue)
       {
+        HANDLE evt = m_frameContexts[prevIndex].fenceEvent;
         m_frameFence->SetEventOnCompletion(signalValue, evt) >> Check;
         WaitForSingleObject(evt, INFINITE);
       }
-
       resizeSwapChain();
     }
 
@@ -211,7 +216,7 @@ namespace dx12
 
     device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence)) >> Check;
 
-    for (int32 bufferIndex = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
+    for (int32 bufferIndex                    = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
       m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
 
     logInfo("Created Swap Chain");
@@ -261,7 +266,7 @@ namespace dx12
 
   void CD3D12FrameManager::createCommandLists()
   {
-    for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
+    for (int32 i                     = 0; i < m_swapChainDesc.BufferCount; i++)
       m_frameContexts[i].commandList = m_nvrhiDevice->createCommandList();
     logInfo("Created Command Lists");
   }
@@ -326,10 +331,10 @@ namespace dx12
     {
       if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
       {
-        logError("Failed to resize swap chain, DEVICE_REMOVED or DEVICE_RESET");
+        logFatal("Failed to resize swap chain, DEVICE_REMOVED or DEVICE_RESET");
         return;
       }
-      logError("Failed to resize swap chain");
+      logFatal("Failed to resize swap chain");
       return;
     }
 
@@ -342,13 +347,7 @@ namespace dx12
 
     logInfo("Resize Swap Chain Completed");
   }
-
-
-  uint32 CD3D12FrameManager::currentBackBufferIndex() const
-  {
-    return m_swapChain->GetCurrentBackBufferIndex();
-  }
-
+  
   nvrhi::IFramebuffer* CD3D12FrameManager::getFramebuffer(uint32 index) const
   {
     if (index < m_frameContexts.size())

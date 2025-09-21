@@ -9,7 +9,7 @@ namespace timerTest
 {
   struct FGameTimerTest : public ::testing::Test
   {
-    timer::CGameTimer m_timer;
+    timer::CTimer m_timer;
     volatile float m_dummy{};
   };
 

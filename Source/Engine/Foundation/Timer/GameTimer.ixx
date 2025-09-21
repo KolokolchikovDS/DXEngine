@@ -5,12 +5,12 @@ import <cstdint>;
 
 namespace timer
 {
-  export class CGameTimer
+  export class CTimer
   {
   public:
-    CGameTimer();
-    constexpr float getDeltaTime() const noexcept { return static_cast<float>(m_deltaTime); }
-    float getTotalTime() const noexcept;
+    CTimer();
+    double getDeltaTime() const noexcept { return m_deltaTime; }
+    double getTotalTime() const noexcept;
     void reset() noexcept;
     void start() noexcept;
     void stop() noexcept;

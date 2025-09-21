@@ -40,8 +40,10 @@ namespace dx12
 
     uint32 refreshRate            = 0;
     uint32 swapChainBufferCount   = 3;
+    
+    uint32 maximumFrameLatency = 2;
 
-    DXGI_USAGE swapChainUsage     = DXGI_USAGE_SHADER_INPUT | DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    DXGI_USAGE swapChainUsage     = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     nvrhi::Format swapChainFormat = nvrhi::Format::SRGBA8_UNORM;
 
     bool allowModeSwitch = false;

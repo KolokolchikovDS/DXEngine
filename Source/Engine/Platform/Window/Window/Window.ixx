@@ -20,8 +20,8 @@ namespace wnd
     bool isBorderless     = false;
     int32 windowWidth     = 1800;
     int32 windowHeight    = 1200;
-    WString titleName     = L"";
-    const WString classId = L"DxEngine";
+    const wchar_t* titleName     = L"";
+    const wchar_t* classId = L"DxEngine";
   };
 
 
@@ -34,7 +34,7 @@ namespace wnd
     CWindow& operator=(const CWindow&) = delete;
 
     const WString& getTitle() const noexcept;
-    void setTitle(const WString& str);
+    void setTitle(const wchar_t* name);
     static std::optional<int32> processMessages();
 
     HWND getHwnd() const noexcept;

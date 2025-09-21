@@ -153,7 +153,7 @@ CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
     assert(false && "Failed to get module handle");
   }
 
-  ATOM atom = ensureWindowClass(m_hInstance, m_windowParams.classId.c_str());
+  ATOM atom = ensureWindowClass(m_hInstance, m_windowParams.classId);
   assert(atom != 0 && "Failed to register window class");
 
   POINT pt{};
@@ -192,8 +192,8 @@ CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
 
   m_wndHandle = CreateWindowExW(
       exStyle,
-      m_windowParams.classId.c_str(),
-      m_windowParams.titleName.c_str(),
+      m_windowParams.classId,
+      m_windowParams.titleName,
       style,
       targetRect.left,
       targetRect.top,
@@ -225,7 +225,7 @@ CWindow::~CWindow()
       ::logLastError(L"DestroyWindow");
     m_wndHandle = nullptr;
   }
-  releaseWindowClass(m_hInstance, m_windowParams.classId.c_str());
+  releaseWindowClass(m_hInstance, m_windowParams.classId);
 }
 
 const WString& CWindow::getTitle() const noexcept
@@ -233,17 +233,17 @@ const WString& CWindow::getTitle() const noexcept
   return m_windowParams.titleName;
 }
 
-void CWindow::setTitle(const WString& str)
+void CWindow::setTitle(const wchar_t* name)
 {
   if (m_wndHandle == nullptr)
     return;
 
-  if (SetWindowTextW(m_wndHandle, str.c_str()) == 0)
+  if (SetWindowTextW(m_wndHandle, name) == 0)
   {
     ::logLastError(L"SetWindowTextW");
     return;
   }
-  m_windowParams.titleName = str;
+  m_windowParams.titleName = name;
 }
 
 std::optional<int32> CWindow::processMessages()
@@ -282,7 +282,7 @@ HINSTANCE CWindow::getWindowInstance() const noexcept
 
 const wchar_t* CWindow::getWindowName() const noexcept
 {
-  return m_windowParams.classId.c_str();
+  return m_windowParams.classId;
 }
 
 const CKeyboard& CWindow::keyboard() const noexcept
