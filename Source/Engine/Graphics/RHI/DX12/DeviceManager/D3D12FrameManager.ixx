@@ -84,6 +84,8 @@ namespace dx12
     std::atomic<bool> m_isNeedResize = false;
 
     nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
+
+    nvrhi::TextureHandle m_depthTexture;
   };
 
 
@@ -139,13 +141,13 @@ namespace dx12
   bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
   {
     const uint32 prevIndex = m_currentBufferIndex;
-    
+
     UINT presentFlags = 0;
     if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
       presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
 
     const HRESULT hr = m_swapChain->Present(m_backBufferParams.vsyncEnabled ? 1 : 0, presentFlags);
-    
+
     if (hr == DXGI_STATUS_OCCLUDED)
       return false;
     else if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
@@ -156,7 +158,7 @@ namespace dx12
     const uint64 signalValue = ++m_frameCount;
     graphicQueue.get()->Signal(m_frameFence, signalValue) >> Check;
     m_frameContexts[prevIndex].fenceValue = signalValue;
-    
+
     if (m_isNeedResize.exchange(false))
     {
       if (m_frameFence->GetCompletedValue() < signalValue)
@@ -250,6 +252,25 @@ namespace dx12
 
       assert(m_frameContexts[i].backbufferTexture != nullptr);
     }
+
+    {
+      nvrhi::TextureDesc depthDesc;
+      depthDesc.width            = m_backBufferParams.backBufferWidth;
+      depthDesc.height           = m_backBufferParams.backBufferHeight;
+      depthDesc.sampleCount      = 1;
+      depthDesc.format           = nvrhi::Format::D24S8;
+      depthDesc.debugName        = "DepthStencilBuffer";
+      depthDesc.isRenderTarget   = true;
+      depthDesc.isUAV            = false;
+      depthDesc.clearValue       = nvrhi::Color(1.f);
+      depthDesc.initialState     = nvrhi::ResourceStates::DepthWrite;
+      depthDesc.keepInitialState = true;
+
+      m_depthTexture = m_nvrhiDevice->createTexture(depthDesc);
+
+      assert(m_depthTexture != nullptr);
+    }
+
     logInfo("Created Render Targets");
   }
 
@@ -257,7 +278,9 @@ namespace dx12
   {
     for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
     {
-      auto framebufferDesc           = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[i].backbufferTexture);
+      auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[i].backbufferTexture)
+                                                     .setDepthAttachment(m_depthTexture);
+      
       m_frameContexts[i].framebuffer = m_nvrhiDevice->createFramebuffer(framebufferDesc);
       assert(m_frameContexts[i].framebuffer != nullptr);
     }
@@ -280,6 +303,7 @@ namespace dx12
       fc.swapChainBackbuffer = nullptr;
       fc.fenceValue          = 0;
     }
+    m_depthTexture = nullptr;
 
     if (m_nvrhiDevice)
     {
@@ -347,7 +371,7 @@ namespace dx12
 
     logInfo("Resize Swap Chain Completed");
   }
-  
+
   nvrhi::IFramebuffer* CD3D12FrameManager::getFramebuffer(uint32 index) const
   {
     if (index < m_frameContexts.size())
