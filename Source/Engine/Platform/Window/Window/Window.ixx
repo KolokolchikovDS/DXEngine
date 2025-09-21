@@ -16,12 +16,12 @@ namespace wnd
 {
   export struct SWindowParams
   {
-    bool isFullScreen     = false;
-    bool isBorderless     = false;
-    int32 windowWidth     = 1800;
-    int32 windowHeight    = 1200;
-    const wchar_t* titleName     = L"";
-    const wchar_t* classId = L"DxEngine";
+    bool isFullScreen        = false;
+    bool isBorderless        = false;
+    int32 windowWidth        = 1800;
+    int32 windowHeight       = 1200;
+    const wchar_t* titleName = L"";
+    const wchar_t* classId   = L"DxEngine";
   };
 
 

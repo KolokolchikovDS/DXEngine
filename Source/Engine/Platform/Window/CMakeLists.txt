@@ -40,3 +40,4 @@ target_include_directories(Engine.Platform.Window PRIVATE
 
 # ================ LINKS ================
 target_link_libraries(Engine.Platform.Window PUBLIC Engine.Foundation)
+target_link_libraries(Engine.Platform.Window PUBLIC Shcore.lib)

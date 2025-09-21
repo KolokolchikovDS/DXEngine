@@ -9,6 +9,7 @@ module;
 #include <optional>
 #include <sstream>
 #include <tchar.h>
+#include <shellscalingapi.h>
 
 module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
@@ -92,7 +93,6 @@ namespace
     GetMonitorInfo(hmon, &mi);
     return mi;
   }
-
 }
 
 ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) noexcept
@@ -144,8 +144,11 @@ void CWindow::releaseWindowClass(HINSTANCE hInstance, const wchar_t* className) 
   }
 }
 
-CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
+CWindow::CWindow(const SWindowParams& params)
+  : m_windowParams(params)
 {
+  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+
   m_hInstance = GetModuleHandleW(nullptr);
   if (!m_hInstance)
   {
@@ -160,34 +163,61 @@ CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
   GetCursorPos(&pt);
   HMONITOR hMon = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
 
+  UINT dpiX = 96, dpiY = 96;
+  if (FAILED(GetDpiForMonitor(hMon, MDT_EFFECTIVE_DPI, &dpiX, &dpiY)))
+  {
+    dpiX = dpiY = GetDpiForSystem();
+  }
+  m_dpiX = dpiX;
+  m_dpiY = dpiY;
+
+  MONITORINFOEX mon = getMonitorInfoForPoint(pt);
+
   DWORD style   = WS_OVERLAPPEDWINDOW;
   DWORD exStyle = 0;
 
-  MONITORINFOEX mon = getMonitorInfoForPoint(pt);
-  RECT targetRect{};
-
-  UINT dpi = 0;
-
-  if (HDC hdc = GetDC(nullptr))
-  {
-    dpi = GetDeviceCaps(hdc, LOGPIXELSX);
-    ReleaseDC(nullptr, hdc);
-  }
+  int winX = 0, winY = 0, winW = 0, winH = 0;
 
   if (m_windowParams.isFullScreen || m_windowParams.isBorderless)
   {
+    style   = WS_POPUP;
+    exStyle = WS_EX_APPWINDOW;
+
     const RECT& r = mon.rcMonitor;
-    style         = m_windowParams.isBorderless ? WS_POPUP : WS_POPUP;
-    exStyle       = WS_EX_APPWINDOW;
-    targetRect    = r;
+    winX          = r.left;
+    winY          = r.top;
+    winW          = r.right - r.left;
+    winH          = r.bottom - r.top;
   }
   else
   {
-    const LONG cx = m_windowParams.windowWidth;
-    const LONG cy = m_windowParams.windowHeight;
+    LONG desiredClientW = m_windowParams.windowWidth > 0 ? m_windowParams.windowWidth : 1280;
+    LONG desiredClientH = m_windowParams.windowHeight > 0 ? m_windowParams.windowHeight : 720;
 
-    POINT center{(mon.rcWork.left + mon.rcWork.right) / 2, (mon.rcWork.top + mon.rcWork.bottom) / 2};
-    targetRect = computeWindowRectForClient(center, SIZE{cx, cy}, style, exStyle, dpi);
+    RECT outer = {0, 0, desiredClientW, desiredClientH};
+
+    if (!AdjustWindowRectExForDpi(&outer, style, FALSE, exStyle, dpiX))
+      AdjustWindowRectEx(&outer, style, FALSE, exStyle);
+
+
+    winW = outer.right - outer.left;
+    winH = outer.bottom - outer.top;
+
+    const RECT& work = mon.rcWork;
+    const int workW  = work.right - work.left;
+    const int workH  = work.bottom - work.top;
+
+    winX = work.left + (workW - winW) / 2;
+    winY = work.top + (workH - winH) / 2;
+
+    if (winX < work.left)
+      winX = work.left;
+    if (winY < work.top)
+      winY = work.top;
+    if (winX + winW > work.right)
+      winX = work.right - winW;
+    if (winY + winH > work.bottom)
+      winY = work.bottom - winH;
   }
 
   m_wndHandle = CreateWindowExW(
@@ -195,14 +225,15 @@ CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
       m_windowParams.classId,
       m_windowParams.titleName,
       style,
-      targetRect.left,
-      targetRect.top,
-      targetRect.right - targetRect.left,
-      targetRect.bottom - targetRect.top,
+      winX,
+      winY,
+      winW,
+      winH,
       nullptr,
       nullptr,
       m_hInstance,
-      this);
+      this
+      );
 
   if (!m_wndHandle)
   {
@@ -210,7 +241,19 @@ CWindow::CWindow(const SWindowParams& params) : m_windowParams(params)
     assert(false && "Failed to create window");
     return;
   }
-  logInfo("Window was created");
+
+  RECT cr{};
+  GetClientRect(m_wndHandle, &cr);
+  m_windowParams.windowWidth  = cr.right - cr.left;
+  m_windowParams.windowHeight = cr.bottom - cr.top;
+
+  logInfo(
+      "Window created. Client Size: ",
+      m_windowParams.windowWidth,
+      "x",
+      m_windowParams.windowHeight,
+      ", DPI: ",
+      m_dpiX);
 
   ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 132));
   ShowWindow(m_wndHandle, SW_SHOW);
