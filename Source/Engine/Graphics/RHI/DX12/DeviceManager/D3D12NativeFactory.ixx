@@ -2,9 +2,9 @@ module;
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <nvrhi/d3d12.h>
-export module Engine.Graphics.RHI.DX12.DeviceManager:NativeFactory;
+export module Engine.Graphics.RHI.DX12.NativeFactory;
 import Engine.Foundation.Logger;
-import :CheckError;
+import Engine.Graphics.RHI.DX12.CheckError;
 import <string>;
 
 
@@ -23,10 +23,9 @@ namespace dx12
 
   CD3D12NativeFactory::CD3D12NativeFactory()
   {
-    HRESULT hr;
- 
     // enable debug layer
 #if defined(_DEBUG)
+    HRESULT hr;
     nvrhi::RefCountPtr<ID3D12Debug> debugInterface;
     hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface));
     if (SUCCEEDED(hr))

@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.RHI.DX12.DeviceManager:MessageCallback;
+export module Engine.Graphics.RHI.DX12.MessageCallback;
 import Engine.Foundation.Logger;
 
 namespace dx12

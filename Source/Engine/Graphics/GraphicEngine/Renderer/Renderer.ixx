@@ -2,6 +2,7 @@ module;
 #include <Windows.h>
 export module Engine.Graphics.GraphicsEngine;
 import Engine.Graphics.RHI.DX12.DeviceManager;
+import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Foundation.CoreTypes;
 import <memory>;
 
@@ -15,7 +16,8 @@ namespace gfx
     void drawFrame();
 
   private:
-    std::unique_ptr<dx12::CD3D12DeviceManager> m_pDeviceManager;
+    std::unique_ptr<dx12::CD3D12DeviceManager> m_deviceManager;
+    std::unique_ptr<dx12::CD3D12FrameManager> m_frameManager;
   };
   
 }

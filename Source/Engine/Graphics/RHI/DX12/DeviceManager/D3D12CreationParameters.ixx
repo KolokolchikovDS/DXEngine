@@ -1,7 +1,7 @@
 module;
 #include <dxgi1_6.h>
 #include <nvrhi/d3d12.h>
-export module Engine.Graphics.RHI.DX12.DeviceManager:CreationParameters;
+export module Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Foundation.CoreTypes;
 
 namespace dx12

@@ -5,12 +5,12 @@ module;
 #include <nvrhi/validation.h>
 
 module Engine.Graphics.RHI.DX12.DeviceManager;
-import :CheckError;
-import :NativeFactory;
-import :NativeDevice;
-import :NativeQueue;
-import :FrameManager;
-import :CreationParameters;
+import Engine.Graphics.RHI.DX12.CheckError;
+import Engine.Graphics.RHI.DX12.NativeFactory;
+import Engine.Graphics.RHI.DX12.NativeDevice;
+import Engine.Graphics.RHI.DX12.NativeQueue;
+import Engine.Graphics.RHI.DX12.FrameManager;
+import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
 import <memory>;
@@ -20,57 +20,19 @@ dx12::CD3D12DeviceManager::CD3D12DeviceManager(HWND windowHandle, int32 width, i
   : m_device{m_factory.get()},
     m_graphicsQueue(m_device.get())
 {
-  createNvrhiDevice();
-
-  SBackBufferParams backBufferParams;
-  backBufferParams.windowHandle     = windowHandle;
-  backBufferParams.backBufferWidth  = width;
-  backBufferParams.backBufferHeight = height;
-  backBufferParams.startFullscreen  = startFullscreen;
-  m_frameManager                   = std::make_unique<CD3D12FrameManager>(backBufferParams, m_nvrhiDevice.Get(), m_factory, m_device, m_graphicsQueue);
+  createRhiDevice();
 }
 
-
-nvrhi::IDevice* dx12::CD3D12DeviceManager::getDevice() const
-{
-  return m_nvrhiDevice;
-}
-
-bool dx12::CD3D12DeviceManager::beginFrame()
-{
-  return m_frameManager->beginFrame();
-}
-
-bool dx12::CD3D12DeviceManager::render()
-{
-  nvrhi::CommandListHandle cmdList = m_frameManager->currentCommandList();
-  cmdList->open();
-
-  nvrhi::FramebufferHandle currentFrameBuffer = m_frameManager->currentFrameBuffer();
-
-  nvrhi::utils::ClearColorAttachment(cmdList, currentFrameBuffer, 0, nvrhi::Color(0.23f, 0.55f, 0.55f, 1.0f));
-  
-  cmdList->close();
-  m_nvrhiDevice->executeCommandList(cmdList);
-
-  return true;
-}
-
-bool dx12::CD3D12DeviceManager::endFrame()
-{
-  return m_frameManager->endFrame(m_graphicsQueue);
-}
-
-void dx12::CD3D12DeviceManager::createNvrhiDevice()
+void dx12::CD3D12DeviceManager::createRhiDevice()
 {
   nvrhi::d3d12::DeviceDesc deviceDesc;
   deviceDesc.errorCB               = &m_messageCallback;
   deviceDesc.pDevice               = m_device.get();
   deviceDesc.pGraphicsCommandQueue = m_graphicsQueue.get();
-  m_nvrhiDevice                    = nvrhi::d3d12::createDevice(deviceDesc);
+  m_rhiDevice                    = nvrhi::d3d12::createDevice(deviceDesc);
 
 #if defined(_DEBUG)
-  nvrhi::DeviceHandle nvrhiValidationLayer = nvrhi::validation::createValidationLayer(m_nvrhiDevice);
-  m_nvrhiDevice                            = nvrhiValidationLayer;
+  nvrhi::DeviceHandle nvrhiValidationLayer = nvrhi::validation::createValidationLayer(m_rhiDevice);
+  m_rhiDevice                            = nvrhiValidationLayer;
 #endif
 }

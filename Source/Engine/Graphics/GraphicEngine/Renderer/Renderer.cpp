@@ -1,15 +1,29 @@
 module Engine.Graphics.GraphicsEngine;
 import Engine.Foundation.CoreTypes;
+import Engine.Graphics.RHI.DX12.CreationParameters;
 import <memory>;
 
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
 {
-  m_pDeviceManager = std::make_unique<dx12::CD3D12DeviceManager>(windowHandle, width, height, startFullscreen);
+  m_deviceManager = std::make_unique<dx12::CD3D12DeviceManager>(windowHandle, width, height, startFullscreen);
+
+
+  dx12::SBackBufferParams backBufferParams;
+  backBufferParams.windowHandle     = windowHandle;
+  backBufferParams.backBufferWidth  = width;
+  backBufferParams.backBufferHeight = height;
+  backBufferParams.startFullscreen  = startFullscreen;
+  m_frameManager                    = std::make_unique<dx12::CD3D12FrameManager>(
+      backBufferParams,
+      m_deviceManager->getRhiDevice(),
+      m_deviceManager->getNativeFactory(),
+      m_deviceManager->getNativeDevice(),
+      m_deviceManager->getGraphicQueue());
 }
 
 void gfx::CRenderer::drawFrame()
 {
-  m_pDeviceManager->beginFrame();
-  m_pDeviceManager->render();
-  m_pDeviceManager->endFrame();
+  m_frameManager->beginFrame();
+
+  m_frameManager->endFrame(m_deviceManager->getGraphicQueue());
 }
