@@ -22,7 +22,6 @@ namespace dx12
     {
       HANDLE fenceEvent = nullptr;
       uint64 fenceValue = 0;
-      nvrhi::CommandListHandle commandList{};
       nvrhi::RefCountPtr<ID3D12Resource> swapChainBackbuffer{};
       nvrhi::TextureHandle backbufferTexture{};
       nvrhi::FramebufferHandle framebuffer{};
@@ -35,12 +34,7 @@ namespace dx12
     void onWindowSizeChanged(int32 width, int32 height);
     bool beginFrame();
     bool endFrame(CD3D12GraphicsQueue&);
-
-    nvrhi::ICommandList* currentCommandList()
-    {
-      return currentFrameContext().commandList;
-    }
-
+    
     nvrhi::IFramebuffer* currentFrameBuffer() const
     {
       return getFramebuffer(m_currentBufferIndex);
@@ -286,14 +280,7 @@ namespace dx12
     }
     logInfo("Created FrameBuffers");
   }
-
-  void CD3D12FrameManager::createCommandLists()
-  {
-    for (int32 i                     = 0; i < m_swapChainDesc.BufferCount; i++)
-      m_frameContexts[i].commandList = m_nvrhiDevice->createCommandList();
-    logInfo("Created Command Lists");
-  }
-
+  
   void CD3D12FrameManager::releaseRenderTargets()
   {
     for (auto& fc : m_frameContexts)
@@ -326,10 +313,7 @@ namespace dx12
       CloseHandle(fc.fenceEvent);
       fc.fenceEvent = nullptr;
     }
-
-    for (auto& fc : m_frameContexts)
-      fc.commandList = nullptr;
-
+    
     m_frameFence  = nullptr;
     m_nvrhiDevice = nullptr;
     m_swapChain   = nullptr;
