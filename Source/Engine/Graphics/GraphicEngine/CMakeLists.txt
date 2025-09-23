@@ -28,4 +28,11 @@ target_link_libraries(${TARGET_NAME}
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.RHI.DX12
+    nvrhi
+    nvrhi_d3d12 
+) 
+
+target_include_directories(${TARGET_NAME} PRIVATE
+    "${CMAKE_SOURCE_DIR}/External"
+    "${CMAKE_SOURCE_DIR}/External"
 )

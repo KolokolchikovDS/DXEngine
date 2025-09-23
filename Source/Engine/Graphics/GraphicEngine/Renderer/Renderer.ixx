@@ -1,6 +1,6 @@
 module;
 #include <Windows.h>
-export module Engine.Graphics.GraphicsEngine;
+export module Engine.Graphics.GraphicsEngine.Renderer;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Foundation.CoreTypes;

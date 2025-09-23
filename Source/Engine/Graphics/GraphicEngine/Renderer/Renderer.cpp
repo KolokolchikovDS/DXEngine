@@ -1,4 +1,4 @@
-module Engine.Graphics.GraphicsEngine;
+module Engine.Graphics.GraphicsEngine.Renderer;
 import Engine.Foundation.CoreTypes;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import <memory>;
