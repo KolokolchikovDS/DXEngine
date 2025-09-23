@@ -92,3 +92,11 @@ foreach(tgt IN LISTS NVRHI_TARGETS)
         endforeach()
     endif()
 endforeach()
+
+# ================ SHADER MAKE ================
+add_subdirectory(ShaderMake)
+set_target_properties(ShaderMake PROPERTIES FOLDER "External/ShaderMake")
+set_target_properties(ShaderMakeBlob PROPERTIES FOLDER "External/ShaderMake")
+
+# ================ BOOST ================
+add_subdirectory(Boost)
