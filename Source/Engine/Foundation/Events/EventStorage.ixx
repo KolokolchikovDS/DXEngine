@@ -6,7 +6,6 @@ namespace eventSystem
 {
   struct SEventStorage
   {
-
     // Main WindowEvent
     CEvent<> OnPauseApp{"OnPauseApp"};
     CEvent<> OnResumeApp{"OnResumeApp"};

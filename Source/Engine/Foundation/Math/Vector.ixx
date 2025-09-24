@@ -18,7 +18,8 @@ import <cmath>;
 namespace math
 {
   export template <typename T>
-  concept IsNumeric = std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char> && !std::same_as<T, char8_t>
+  concept IsNumeric = std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char> && !std::same_as<
+                        T, char8_t>
                       && !std::same_as<T, char16_t> && !std::same_as<T, char32_t> && !std::same_as<T, wchar_t>;
 
   export template <IsNumeric T, size_t size>
@@ -329,7 +330,8 @@ namespace math
     constexpr CVector<T, size> cross(const CVector<T, size>& rhs) const noexcept
     {
       if constexpr (size == 3)
-        return CVector<T, size>{y() * rhs.z() - z() * rhs.y(), z() * rhs.x() - x() * rhs.z(), x() * rhs.y() - y() * rhs.x()};
+        return CVector<T, size>{y() * rhs.z() - z() * rhs.y(), z() * rhs.x() - x() * rhs.z(),
+                                x() * rhs.y() - y() * rhs.x()};
       else if constexpr (size == 4)
         return CVector<T, size>{
             y() * rhs.z() - z() * rhs.y(),
@@ -420,7 +422,10 @@ namespace math
       return CVector<T, 3>(m_data[0] * scale, m_data[1] * scale, static_cast<T>(0.0));
     }
 
-    bool isNormalized(float tolerance = 0.01f) const { return (std::abs(static_cast<T>(1.0) - lengthSq()) < static_cast<T>(tolerance)); }
+    bool isNormalized(float tolerance = 0.01f) const
+    {
+      return (std::abs(static_cast<T>(1.0) - lengthSq()) < static_cast<T>(tolerance));
+    }
 
     auto distanceSq(const CVector<T, size>& rhs) const noexcept { return (*this - rhs).lengthSq(); }
 
@@ -601,7 +606,11 @@ namespace math
       if constexpr (size == 2)
         return DirectX::XMVectorSet(static_cast<float>(m_data[0]), static_cast<float>(m_data[1]), 0.0f, 0.0f);
       else if constexpr (size == 3)
-        return DirectX::XMVectorSet(static_cast<float>(m_data[0]), static_cast<float>(m_data[1]), static_cast<float>(m_data[2]), 0.0f);
+        return DirectX::XMVectorSet(
+            static_cast<float>(m_data[0]),
+            static_cast<float>(m_data[1]),
+            static_cast<float>(m_data[2]),
+            0.0f);
       else if constexpr (size == 4)
         return DirectX::XMVectorSet(
             static_cast<float>(m_data[0]),

@@ -52,11 +52,14 @@ namespace math
 
     CQuaternion(T pitch, T yaw, T roll) noexcept
     {
-      auto v = DirectX::XMQuaternionRotationRollPitchYaw(degreesToRadians(pitch), degreesToRadians(yaw), degreesToRadians(roll));
-      m_x    = DirectX::XMVectorGetX(v);
-      m_y    = DirectX::XMVectorGetY(v);
-      m_z    = DirectX::XMVectorGetZ(v);
-      m_w    = DirectX::XMVectorGetW(v);
+      auto v = DirectX::XMQuaternionRotationRollPitchYaw(
+          degreesToRadians(pitch),
+          degreesToRadians(yaw),
+          degreesToRadians(roll));
+      m_x = DirectX::XMVectorGetX(v);
+      m_y = DirectX::XMVectorGetY(v);
+      m_z = DirectX::XMVectorGetZ(v);
+      m_w = DirectX::XMVectorGetW(v);
     }
 
     constexpr CQuaternion(const CRotator<T>& rot) noexcept
@@ -65,10 +68,10 @@ namespace math
     }
 
     //================= STANDARD MEMBERS =================
-    CQuaternion(const CQuaternion&) noexcept = default;
-    CQuaternion(CQuaternion&&) noexcept = default;
+    CQuaternion(const CQuaternion&) noexcept            = default;
+    CQuaternion(CQuaternion&&) noexcept                 = default;
     CQuaternion& operator=(const CQuaternion&) noexcept = default;
-    CQuaternion& operator=(CQuaternion&&) noexcept = default;
+    CQuaternion& operator=(CQuaternion&&) noexcept      = default;
 
     //================= COMPARE =================
     bool operator==(const CQuaternion<T>& rhs) const noexcept
@@ -80,8 +83,8 @@ namespace math
 
     bool isNearEqual(const CQuaternion<T>& rhs, double epsilon = 1e-6) const noexcept
     {
-      return (std::abs(m_x - rhs.m_x) < epsilon) && (std::abs(m_y - rhs.m_y) < epsilon) && (std::abs(m_z - rhs.m_z) < epsilon)
-             && (std::abs(m_w - rhs.m_w) < epsilon);
+      return (std::abs(m_x - rhs.m_x) < epsilon) && (std::abs(m_y - rhs.m_y) < epsilon)
+             && (std::abs(m_z - rhs.m_z) < epsilon) && (std::abs(m_w - rhs.m_w) < epsilon);
     }
 
     //================= HELPER =================
@@ -96,7 +99,11 @@ namespace math
 
     auto toSIMD() const noexcept
     {
-      return DirectX::XMVectorSet(static_cast<float>(m_x), static_cast<float>(m_y), static_cast<float>(m_z), static_cast<float>(m_w));
+      return DirectX::XMVectorSet(
+          static_cast<float>(m_x),
+          static_cast<float>(m_y),
+          static_cast<float>(m_z),
+          static_cast<float>(m_w));
     }
 
     //================= OPERATORS =================

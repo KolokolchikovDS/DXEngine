@@ -1,6 +1,11 @@
 module;
 #include <oneapi/tbb/scalable_allocator.h>
 
+#include <boost/unordered/concurrent_node_map.hpp>
+#include <boost/unordered/unordered_flat_map.hpp>
+#include <boost/unordered/unordered_flat_set.hpp>
+#include <boost/unordered/unordered_node_set.hpp>
+
 export module Engine.Foundation.CoreTypes;
 import <vector>;
 import <string>;
@@ -32,52 +37,87 @@ export // VECTOR/ARRAY
 
 export // SETS
 {
-  template <typename TKey,
-            typename TCompare = std::less<TKey>,
-            typename TAlloc = DefaultAllocator<TKey>>
+  template <typename TKey, typename TCompare = std::less<TKey>, typename TAlloc = DefaultAllocator<TKey>>
   using Set = std::set<TKey, TCompare, TAlloc>;
 
-  template <typename TKey,
-            typename THash = std::hash<TKey>,
-            typename TKeyEqual = std::equal_to<TKey>,
-            typename TAlloc = DefaultAllocator<TKey>>
+  template <
+    typename TKey,
+    typename THash = std::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAlloc = DefaultAllocator<TKey>>
   using HashSet = std::unordered_set<TKey, THash, TKeyEqual, TAlloc>;
 
-  template <typename TKey,
-            typename TCompare = std::less<TKey>,
-            typename TAlloc = DefaultAllocator<TKey>>
+  template <typename TKey, typename TCompare = std::less<TKey>, typename TAlloc = DefaultAllocator<TKey>>
   using MultiSet = std::multiset<TKey, TCompare, TAlloc>;
 
-  template <typename TKey,
-            typename THash = std::hash<TKey>,
-            typename TKeyEqual = std::equal_to<TKey>,
-            typename TAlloc = DefaultAllocator<TKey>>
+  template <
+    typename TKey,
+    typename THash = std::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAlloc = DefaultAllocator<TKey>>
   using MultiHashSet = std::unordered_multiset<TKey, THash, TKeyEqual, TAlloc>;
+
+  template <
+    typename TKey,
+    typename THash = boost::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAlloc = DefaultAllocator<TKey>>
+  using HashFlatSet = boost::unordered_flat_set<TKey, THash, TKeyEqual, TAlloc>;
+
+  template <
+    typename TKey,
+    typename THash = boost::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAlloc = DefaultAllocator<TKey>>
+  using HashNodeSet = boost::unordered_node_set<TKey, THash, TKeyEqual, TAlloc>;
 }
 
 export // MAPS
 {
-  template <typename TKey, typename TVal,
-            typename TCompare = std::less<TKey>,
-            typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
+  template <
+    typename TKey,
+    typename TVal,
+    typename TCompare = std::less<TKey>,
+    typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
   using Map = std::map<TKey, TVal, TCompare, TAlloc>;
 
-  template <typename TKey, typename TVal,
-            typename THash = std::hash<TKey>,
-            typename TKeyEqual = std::equal_to<TKey>,
-            typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
+  template <
+    typename TKey,
+    typename TVal,
+    typename THash = std::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
   using HashMap = std::unordered_map<TKey, TVal, THash, TKeyEqual, TAlloc>;
 
-  template <typename TKey, typename TVal,
-            typename TCompare = std::less<TKey>,
-            typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
+  template <
+    typename TKey, typename TVal,
+    typename TCompare = std::less<TKey>,
+    typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
   using MultiMap = std::multimap<TKey, TVal, TCompare, TAlloc>;
 
-  template <typename TKey, typename TVal,
-            typename THash = std::hash<TKey>,
-            typename TKeyEqual = std::equal_to<TKey>,
-            typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
+  template <
+    typename TKey,
+    typename TVal,
+    typename THash = std::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAlloc = DefaultAllocator<std::pair<const TKey, TVal>>>
   using MultiHashMap = std::unordered_multimap<TKey, TVal, THash, TKeyEqual, TAlloc>;
+
+  template <
+    typename TKey,
+    typename TVal,
+    typename THash = boost::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAllocator = DefaultAllocator<std::pair<const TKey, TVal>>>
+  using HashFlatMap = boost::unordered_flat_map<TKey, TVal, THash, TKeyEqual, TAllocator>;
+
+  template <
+    typename TKey,
+    typename TVal,
+    typename THash = boost::hash<TKey>,
+    typename TKeyEqual = std::equal_to<TKey>,
+    typename TAllocator = DefaultAllocator<std::pair<const TKey, TVal>>>
+  using HashNodetMap = boost::unordered_node_map<TKey, TVal, THash, TKeyEqual, TAllocator>;
 }
 
 export // LISTS/DEQUE
@@ -97,9 +137,7 @@ export // ADAPTERS
   template <typename TVal, typename TContainer = Deque<TVal>>
   using Queue = std::queue<TVal, TContainer>;
 
-  template <typename TVal,
-            typename TContainer = Vector<TVal>,
-            typename TCompare = std::less<TVal>>
+  template <typename TVal, typename TContainer = Vector<TVal>, typename TCompare = std::less<TVal>>
   using PriorityQueue = std::priority_queue<TVal, TContainer, TCompare>;
 
   template <typename TVal, typename TContainer = Deque<TVal>>
@@ -115,7 +153,7 @@ export // BIT CONTAINERS
   template <std::size_t N>
   using Bitset = std::bitset<N>;
 
-  // DynamicBitset — TODO:  placeholder 
+  // DynamicBitset — TODO:  placeholder
   template <typename TBlock = unsigned long long, typename TAlloc = DefaultAllocator<TBlock>>
   using DynamicBitset = std::vector<TBlock, TAlloc>;
 }
@@ -147,7 +185,7 @@ export // POINTERS
   using ObserverPtr = TVal*;
 }
 
-export //ints
+export // ints
 {
   using int8  = std::int8_t;
   using int16 = std::int16_t;

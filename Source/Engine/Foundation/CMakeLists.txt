@@ -23,6 +23,9 @@ source_group(TREE "${FOUNDATION_BASE_DIR}" FILES ${FOUNDATION_FILES})
 
 # ================ LINKS ================
 target_link_libraries(Engine.Foundation PUBLIC DirectXMath)
-target_link_libraries(Engine.Foundation PRIVATE TBB::tbb)
-target_link_libraries(Engine.Foundation PRIVATE TBB::tbbmalloc)
-target_link_libraries(Engine.Foundation PRIVATE TBB::tbbmalloc_proxy)
+target_link_libraries(Engine.Foundation PRIVATE
+     TBB::tbb
+     TBB::tbbmalloc
+     TBB::tbbmalloc_proxy
+     boost_unordered
+     )

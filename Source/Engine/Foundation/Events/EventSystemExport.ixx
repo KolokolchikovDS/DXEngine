@@ -11,13 +11,18 @@ export eventSystem::SEventStorage& getEventStorage() noexcept
 }
 
 export template <typename... TCallbackArgs>
-eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(eventSystem::CEvent<TCallbackArgs...>* pEvent, std::function<void(TCallbackArgs...)> func)
+eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(
+    eventSystem::CEvent<TCallbackArgs...>* pEvent,
+    std::function<void(TCallbackArgs...)> func)
 {
   return eventSystem::CEventHandler{pEvent, func};
 }
 
 export template <typename T, typename... TCallbackArgs>
-eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(eventSystem::CEvent<TCallbackArgs...>* pEvent, T* obj, void (T::*method)(TCallbackArgs...))
+eventSystem::CEventHandler<TCallbackArgs...> createEventHandler(
+    eventSystem::CEvent<TCallbackArgs...>* pEvent,
+    T* obj,
+    void (T::*method)(TCallbackArgs...))
 {
   auto lambda = [obj, method](TCallbackArgs... args)
   {

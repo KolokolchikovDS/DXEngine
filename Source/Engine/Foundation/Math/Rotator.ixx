@@ -9,7 +9,6 @@ import <string>;
 import <tuple>;
 import <cassert>;
 
-
 namespace math
 {
   export template <typename T>
@@ -19,7 +18,6 @@ namespace math
 
 export using Rot  = math::CRotator<float>;
 export using RotD = math::CRotator<double>;
-
 
 namespace math
 {
@@ -64,8 +62,8 @@ namespace math
 
     bool isNearEqual(const CRotator<T>& rhs, float epsilon = 1e-4) const noexcept
     {
-      return (std::abs(m_pitch - rhs.m_pitch) < epsilon) && (std::abs(m_yaw - rhs.m_yaw) < epsilon)
-             && (std::abs(m_roll - rhs.m_roll) < epsilon);
+      return (std::abs(m_pitch - rhs.m_pitch) < epsilon) && (std::abs(m_yaw - rhs.m_yaw) < epsilon) &&
+             (std::abs(m_roll - rhs.m_roll) < epsilon);
     }
 
     //================= OPERATORS =================
@@ -96,10 +94,7 @@ namespace math
     }
 
     //================= SCALE OPERATORS =================
-    constexpr CRotator<T> operator*(T scale) const noexcept
-    {
-      return {m_pitch * scale, m_yaw * scale, m_roll * scale};
-    }
+    constexpr CRotator<T> operator*(T scale) const noexcept { return {m_pitch * scale, m_yaw * scale, m_roll * scale}; }
 
     constexpr CRotator<T>& operator*=(T scale) noexcept
     {
@@ -134,12 +129,7 @@ namespace math
 
     //================= BASE METHODS =================
 
-    CRotator normalize360() const noexcept
-    {
-      return {normalizeAngle360(m_pitch),
-              normalizeAngle360(m_yaw),
-              normalizeAngle360(m_roll)};
-    }
+    CRotator normalize360() const noexcept { return {normalizeAngle360(m_pitch), normalizeAngle360(m_yaw), normalizeAngle360(m_roll)}; }
 
     CRotator& normalize360Inplace() noexcept
     {
@@ -149,16 +139,11 @@ namespace math
       return *this;
     }
 
-    CRotator normalize180() const noexcept
-    {
-      return {normalizeAngle180(m_pitch),
-              normalizeAngle180(m_yaw),
-              normalizeAngle180(m_roll)};
-    }
+    CRotator normalize180() const noexcept { return {normalizeAngle180(m_pitch), normalizeAngle180(m_yaw), normalizeAngle180(m_roll)}; }
 
     String toString() const
     {
       return String("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
     }
   };
-}
+} // namespace math

@@ -3,7 +3,7 @@ Standard: c++20
 # Whitespace:
 
 BreakBeforeBraces: Allman
-ColumnLimit: 160
+ColumnLimit: 140
 MaxEmptyLinesToKeep: 2
 ReflowComments: false
 UseTab: Never
@@ -36,16 +36,17 @@ PointerAlignment: Left
 
 # Statements:
 
-AllowShortLambdasOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+#AllowShortLambdasOnASingleLine: Inline
 AllowShortLoopsOnASingleLine: false
-AllowShortBlocksOnASingleLine: true
 
 # Functions:
 
 AlignAfterOpenBracket: AlwaysBreak
 AllowAllArgumentsOnNextLine: false
 AllowAllParametersOfDeclarationOnNextLine: false
-AllowShortFunctionsOnASingleLine: None
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortLambdasOnASingleLine: All
 BinPackArguments: false
 BinPackParameters: false
 
@@ -65,4 +66,16 @@ AlwaysBreakTemplateDeclarations: true
 BreakInheritanceList: AfterColon
 
 # Fine tuning:
-PenaltyReturnTypeOnItsOwnLine: 500
+
+# The defaults are:
+#
+#PenaltyBreakAssignment: 2
+#PenaltyBreakBeforeFirstCallParameter: 19
+#PenaltyBreakComment: 300
+#PenaltyBreakFirstLessLess: 120
+#PenaltyBreakString: 1000
+#PenaltyBreakTemplateDeclaration: 10
+#PenaltyExcessCharacter: 1000000
+#PenaltyReturnTypeOnItsOwnLine: 60
+
+PenaltyReturnTypeOnItsOwnLine: 500 # Penalty for breaking function parameters into lines is somewhat like 94 + 41 * parameter count.

@@ -59,10 +59,10 @@ namespace math
     }
 
     // ================= STANDARD MEMBERS =================
-    CTransform(const CTransform&) noexcept = default;
+    CTransform(const CTransform&) noexcept            = default;
     CTransform& operator=(const CTransform&) noexcept = default;
-    CTransform(CTransform&&) noexcept = default;
-    CTransform& operator=(CTransform&&) noexcept = default;
+    CTransform(CTransform&&) noexcept                 = default;
+    CTransform& operator=(CTransform&&) noexcept      = default;
 
     //================= COMPARE =================
     bool operator==(const CTransform& rhs) const noexcept
@@ -106,7 +106,7 @@ namespace math
           DirectX::XMVectorAdd(m_location.toSIMD(), math::rotatedForwardVecDx(m_rotation)),
           math::rotatedUpVecDx(m_rotation));
     }
-    
+
     void reset() noexcept
     {
       m_location = Vec3{};

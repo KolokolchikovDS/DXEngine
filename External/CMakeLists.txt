@@ -99,4 +99,7 @@ set_target_properties(ShaderMake PROPERTIES FOLDER "External/ShaderMake")
 set_target_properties(ShaderMakeBlob PROPERTIES FOLDER "External/ShaderMake")
 
 # ================ BOOST ================
-add_subdirectory(Boost)
+set(BOOST_INCLUDE_LIBRARIES unordered)
+add_subdirectory(Boost EXCLUDE_FROM_ALL)
+
+set_target_properties(boost_unordered PROPERTIES FOLDER "External/Boost/unordered")
