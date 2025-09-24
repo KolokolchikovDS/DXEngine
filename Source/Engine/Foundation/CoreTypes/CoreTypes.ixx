@@ -144,10 +144,6 @@ export // ADAPTERS
   using Stack = std::stack<TVal, TContainer>;
 }
 
-export // FLAT CONTAINERS
-{
-}
-
 export // BIT CONTAINERS
 {
   template <std::size_t N>
