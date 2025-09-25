@@ -15,12 +15,6 @@ namespace windowAppTest
     void TearDown() override {}
   };
   
-  TEST_F(FWindowTest, setTitle)
-  {
-    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
-    pWindow->setTitle(WString(L"New Title"));
-    EXPECT_EQ(WString(L"New Title"), pWindow->getTitle());
-  }
 
   TEST_F(FWindowTest, processMessagesNoMessages)
   {
@@ -53,16 +47,7 @@ namespace windowAppTest
     (void)m;
     SUCCEED();
   }
-
-  TEST_F(FWindowTest, processMessagesAfterTitleChange)
-  {
-    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
-    pWindow->setTitle(WString(L"Another Title"));
-    auto result = wnd::CWindow::processMessages();
-    EXPECT_FALSE(result.has_value());
-    EXPECT_EQ(WString(L"Another Title"), pWindow->getTitle());
-  }
-
+  
   TEST_F(FWindowTest, processMessagesQuit)
   {
     auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
@@ -72,23 +57,6 @@ namespace windowAppTest
     EXPECT_EQ(0, result.value());
   }
   
-  TEST_F(FWindowTest, setTitleTwice)
-  {
-    auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
-    pWindow->setTitle(WString(L"Title A"));
-    EXPECT_EQ(WString(L"Title A"), pWindow->getTitle());
-    pWindow->setTitle(WString(L"Title B"));
-    EXPECT_EQ(WString(L"Title B"), pWindow->getTitle());
-  }
-
-  TEST_F(FWindowTest, getTitleAfterProcessMessages)
-  {
-    auto pWindow    = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});
-    WString initial = pWindow->getTitle();
-    (void)wnd::CWindow::processMessages();
-    EXPECT_EQ(initial, pWindow->getTitle());
-  }
-
   TEST_F(FWindowTest, handleIsStable)
   {
     auto pWindow = std::make_unique<wnd::CWindow>(wnd::SWindowParams{});

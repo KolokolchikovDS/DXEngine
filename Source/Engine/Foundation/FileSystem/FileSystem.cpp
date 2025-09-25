@@ -58,7 +58,7 @@ bool fs::writeFile(const std::filesystem::path& name, const void* data, size_t s
   if (size > 0)
     file.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
 
-  if (check::ensure(!file.good(), "write error"))
+  if (!check::ensure(file.good(), "write error"))
     return false;
 
   return true;
