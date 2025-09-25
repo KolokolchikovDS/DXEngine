@@ -4,7 +4,7 @@ export module Engine.Foundation.Blob;
 
 namespace fs
 {
-  class CBlob
+  export class CBlob
   {
   public:
     CBlob(void* data, size_t size)
