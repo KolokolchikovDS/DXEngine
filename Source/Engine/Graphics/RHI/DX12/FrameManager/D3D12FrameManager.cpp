@@ -201,7 +201,7 @@ void CD3D12FrameManager::createRenderTargets()
 
 void CD3D12FrameManager::createFrameBuffers()
 {
-  for (int32 i = 0; i < m_swapChainDesc.BufferCount; i++)
+  for (uint32 i = 0; i < m_swapChainDesc.BufferCount; i++)
   {
     auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[i].backbufferTexture)
                                                    .setDepthAttachment(m_depthTexture);

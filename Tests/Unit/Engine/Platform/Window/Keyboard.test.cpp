@@ -266,8 +266,8 @@ namespace windowAppTest
 
   TEST_F(FKeyboardTest, keyBufferTrimDropsOldest)
   {
-    const int32 maxSize = kbd.maxBufferSize();
-    for (int32 i = 0; i < maxSize + 3; ++i)
+    auto maxSize = kbd.maxBufferSize();
+    for (size_t i = 0; i < maxSize + 3; ++i)
       kbd.onKeyPressed(static_cast<unsigned char>(i));
 
     EXPECT_EQ(maxSize, kbd.curKeyBufferSize());
@@ -279,8 +279,8 @@ namespace windowAppTest
 
   TEST_F(FKeyboardTest, charBufferTrimDropsOldest)
   {
-    const int32 maxSize = kbd.maxBufferSize();
-    for (int32 i = 0; i < maxSize + 2; ++i)
+    auto maxSize = kbd.maxBufferSize();
+    for (size_t i = 0; i < maxSize + 2; ++i)
       kbd.onChar(static_cast<char>(i));
 
     EXPECT_EQ(maxSize, kbd.curCharBufferSize());

@@ -16,7 +16,7 @@ import Engine.Foundation.CoreTypes;
 import <memory>;
 
 
-dx12::CD3D12DeviceManager::CD3D12DeviceManager(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
+dx12::CD3D12DeviceManager::CD3D12DeviceManager()
   : m_device{m_factory.get()},
     m_graphicsQueue(m_device.get())
 {

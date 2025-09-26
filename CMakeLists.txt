@@ -11,6 +11,7 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 enable_testing()
 
+
 include(Cmake/SetOutput.cmake)
 
 #================ OUTPUT DIRECTORY SETUP ================
@@ -26,12 +27,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 
-#================ SUBDIRECTORY ================
-add_subdirectory(External)
-add_subdirectory(Source)
-add_subdirectory(Tests)
-
-
+#================ COPY SHADERS ================
 set(SHADERS_SRC_DIR "${CMAKE_SOURCE_DIR}/Source/Shaders")
 
 set(OUT_BIN_DIR "${_out_root}/$<CONFIG>/bin")
@@ -44,3 +40,17 @@ add_custom_target(copy_shaders ALL
 )
 
 set_target_properties(copy_shaders PROPERTIES FOLDER "Tools")
+
+#================ SUBDIRECTORY ================
+add_subdirectory(External)
+add_subdirectory(Source)
+add_subdirectory(Tests)
+
+#================ COMPILE OPTIONS ================
+include(Cmake/ProjectOptions.cmake)
+
+engine_collect_targets_recursive(ENGINE_TARGETS Tests)
+engine_collect_targets_recursive(TEST_TARGETS Source)
+
+engine_apply_options_to_targets(${ENGINE_TARGETS})
+engine_apply_options_to_targets(${TEST_TARGETS})

@@ -4,7 +4,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 
 
-int32 main(int32 argc, char** argv)
+int32 main()
 {
   logInfo("START CREATING APP");
   app::CApp app;

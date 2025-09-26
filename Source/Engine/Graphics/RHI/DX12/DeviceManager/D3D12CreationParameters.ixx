@@ -38,10 +38,10 @@ namespace dx12
     int32 backBufferWidth  = 1280;
     int32 backBufferHeight = 780;
 
-    uint32 refreshRate            = 0;
-    uint32 swapChainBufferCount   = 3;
+    int32 refreshRate            = 0;
+    int32 swapChainBufferCount   = 3;
     
-    uint32 maximumFrameLatency = 2;
+    int32 maximumFrameLatency = 2;
 
     DXGI_USAGE swapChainUsage     = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     nvrhi::Format swapChainFormat = nvrhi::Format::SRGBA8_UNORM;

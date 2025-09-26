@@ -16,20 +16,20 @@ namespace mathTest
 
   TEST_F(FRotatorTest, standartMembers)
   {
-    Rot r2(r1);
-    EXPECT_NEAR(r2.pitch(), 90.0f, 0.0001f);
-    EXPECT_NEAR(r2.yaw(), 90.0f, 0.0001f);
-    EXPECT_NEAR(r2.roll(), 90.0f, 0.0001f);
+    Rot r22(r1);
+    EXPECT_NEAR(r22.pitch(), 90.0f, 0.0001f);
+    EXPECT_NEAR(r22.yaw(), 90.0f, 0.0001f);
+    EXPECT_NEAR(r22.roll(), 90.0f, 0.0001f);
 
-    r2 = r;
-    EXPECT_NEAR(r2.pitch(), 0.0f, 0.0001f);
-    EXPECT_NEAR(r2.yaw(), 0.0f, 0.0001f);
-    EXPECT_NEAR(r2.roll(), 0.0f, 0.0001f);
+    r22 = r;
+    EXPECT_NEAR(r22.pitch(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r22.yaw(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r22.roll(), 0.0f, 0.0001f);
 
-    Rot r3 = r2;
-    EXPECT_NEAR(r3.pitch(), 0.0f, 0.0001f);
-    EXPECT_NEAR(r3.yaw(), 0.0f, 0.0001f);
-    EXPECT_NEAR(r3.roll(), 0.0f, 0.0001f);
+    Rot r33 = r22;
+    EXPECT_NEAR(r33.pitch(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r33.yaw(), 0.0f, 0.0001f);
+    EXPECT_NEAR(r33.roll(), 0.0f, 0.0001f);
   }
 
   TEST_F(FRotatorTest, getters)

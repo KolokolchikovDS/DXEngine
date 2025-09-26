@@ -40,6 +40,6 @@ namespace app
     std::unique_ptr<timer::CTimer> m_timer = nullptr;
     double m_timeElapsed                   = 0.0;
     int32 m_frameCount                     = 0;
-    double m_fps                           = 0.0;
+    int32 m_fps                           = 0;
   };
 }

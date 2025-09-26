@@ -5,7 +5,7 @@ import <memory>;
 
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
 {
-  m_deviceManager = std::make_unique<dx12::CD3D12DeviceManager>(windowHandle, width, height, startFullscreen);
+  m_deviceManager = std::make_unique<dx12::CD3D12DeviceManager>();
 
 
   dx12::SBackBufferParams backBufferParams;

@@ -15,6 +15,7 @@ module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
+import Engine.Foundation.Check;
 
 using namespace wnd;
 
@@ -114,8 +115,14 @@ ATOM CWindow::ensureWindowClass(HINSTANCE hInstance, const wchar_t* className) n
   wcex.hbrBackground = nullptr;
   wcex.lpszMenuName  = nullptr;
   wcex.lpszClassName = className;
-  wcex.hIcon         = static_cast<HICON>(::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
-  wcex.hIconSm       = static_cast<HICON>(::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
+  wcex.hIcon         = static_cast<HICON>(::LoadImageW(
+      hInstance,
+      MAKEINTRESOURCEW(IDI_APP_ICON),
+      IMAGE_ICON,
+      0,
+      0,
+      LR_DEFAULTSIZE | LR_DEFAULTCOLOR));
+  wcex.hIconSm = static_cast<HICON>(::LoadImageW(hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON, 16, 16, LR_DEFAULTCOLOR));
 
   ATOM atom = RegisterClassExW(&wcex);
   if (atom == 0)
@@ -157,7 +164,9 @@ CWindow::CWindow(const SWindowParams& params)
   }
 
   ATOM atom = ensureWindowClass(m_hInstance, m_windowParams.classId);
-  assert(atom != 0 && "Failed to register window class");
+
+  if (!check::ensure(atom != 0, "Failed to register window class"))
+    return;
 
   POINT pt{};
   GetCursorPos(&pt);
@@ -165,9 +174,9 @@ CWindow::CWindow(const SWindowParams& params)
 
   UINT dpiX = 96, dpiY = 96;
   if (FAILED(GetDpiForMonitor(hMon, MDT_EFFECTIVE_DPI, &dpiX, &dpiY)))
-  {
     dpiX = dpiY = GetDpiForSystem();
-  }
+
+
   m_dpiX = dpiX;
   m_dpiY = dpiY;
 

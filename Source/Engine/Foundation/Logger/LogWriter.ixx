@@ -32,7 +32,7 @@ namespace logger
 
     static void writeOnConsole(const char* str) { std::cout << str << "\n"; }
 
-    static void writeOnFile(const char* str)
+    static void writeOnFile(const char*)
     {
       //TODO: writeOnFileImplementation
     }

@@ -140,9 +140,9 @@ namespace windowAppTest
   TEST_F(FMouseTest, bufferOverflow)
   {
     // when
-    for (int32 i = 0; i < mouse.maxBufferSize() + 5; ++i)
+    for (size_t i = 0; i < mouse.maxBufferSize() + 5; ++i)
     {
-      mouse.onMouseMove(i, i);
+      mouse.onMouseMove(static_cast<int32>(i), static_cast<int32>(i));
     }
 
     // then
@@ -260,7 +260,7 @@ namespace windowAppTest
 
   TEST_F(FMouseTest, bufferTrimDropsOldest)
   {
-    const int32 maxSize = mouse.maxBufferSize();
+    auto maxSize = mouse.maxBufferSize();
     for (int32 i = 0; i < maxSize + 3; ++i)
       mouse.onMouseMove(i, i);
 
@@ -376,9 +376,9 @@ namespace windowAppTest
 
   TEST_F(FMouseTest, bufferJustAtCapacity)
   {
-    const int32 maxSize = mouse.maxBufferSize();
-    for (int32 i = 0; i < maxSize; ++i)
-      mouse.onMouseMove(i, i);
+    auto maxSize = mouse.maxBufferSize();
+    for (size_t i = 0; i < maxSize; ++i)
+      mouse.onMouseMove(static_cast<int32>(i), static_cast<int32>(i));
 
     EXPECT_EQ(mouse.curBufferSize(), maxSize);
 

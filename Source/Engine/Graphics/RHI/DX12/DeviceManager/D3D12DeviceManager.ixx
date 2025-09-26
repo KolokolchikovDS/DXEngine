@@ -15,7 +15,7 @@ namespace dx12
   export class CD3D12DeviceManager
   {
   public:
-    explicit CD3D12DeviceManager(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
+    explicit CD3D12DeviceManager();
 
     ~CD3D12DeviceManager() = default;
 

@@ -24,7 +24,7 @@ namespace eventSystem
     template <typename... TAttachCallBackArgs>
       requires(sizeof...(TCallBackArgs) == sizeof...(TAttachCallBackArgs) &&
                (std::is_convertible_v<TAttachCallBackArgs, TCallBackArgs> && ...))
-    int64 attach(std::function<void(TAttachCallBackArgs...)> func)
+    uint64 attach(std::function<void(TAttachCallBackArgs...)> func)
     {
       const auto id = getId();
       m_activeIndices.push_back(id);
@@ -32,7 +32,7 @@ namespace eventSystem
       return id;
     }
 
-    inline void detach(int64 id)
+    inline void detach(uint64 id)
     {
       const auto it = std::ranges::find(m_activeIndices, id);
       if (it == m_activeIndices.end())
@@ -83,11 +83,11 @@ namespace eventSystem
     inline size_t size() const noexcept { return m_activeIndices.size(); }
 
   private:
-    inline int64 getId() noexcept { return m_id++; }
+    inline uint64 getId() noexcept { return m_id++; }
 
     String m_name;
-    int64 m_id = 0;
-    Vector<int32> m_activeIndices{};
+    uint64 m_id = 0;
+    Vector<uint64> m_activeIndices{};
     Vector<std::function<void(TCallBackArgs...)>> m_callBacks{};
   };
 }

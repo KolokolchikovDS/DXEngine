@@ -187,7 +187,7 @@ namespace loggerTest
   {
     // given
     auto& m_sf = getStringFormatter();
-    Rot r{90.00123456f, 180.0587f, 270.9954};
+    Rot r{90.00123456f, 180.0587f, 270.9954f};
     // when
     m_sf.createLog(r.toString());
     // then

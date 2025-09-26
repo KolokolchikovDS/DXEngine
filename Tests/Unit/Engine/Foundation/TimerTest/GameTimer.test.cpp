@@ -132,10 +132,10 @@ TEST_F(FGameTimerTest, totalTimeMonotonicWhileRunning)
   m_timer.tick();
   for (int32 i = 0; i < 500000; ++i) m_dummy++;
   m_timer.tick();
-  float t1 = m_timer.getTotalTime();
+  auto t1 = m_timer.getTotalTime();
   for (int32 i = 0; i < 500000; ++i) m_dummy++;
   m_timer.tick();
-  float t2 = m_timer.getTotalTime();
+  auto t2 = m_timer.getTotalTime();
 
   // Then
   EXPECT_GT(t1, 0.0f);
@@ -152,7 +152,7 @@ TEST_F(FGameTimerTest, stopPreventsTotalTimeGrowth)
   // When
   for (int32 i = 0; i < 500000; ++i) m_dummy++;
   m_timer.tick();
-  float beforeStop = m_timer.getTotalTime();
+  auto beforeStop = m_timer.getTotalTime();
 
   m_timer.stop();
   for (int32 i = 0; i < 1000000; ++i) m_dummy++; 
@@ -189,7 +189,7 @@ TEST_F(FGameTimerTest, pauseAndResumeAccumulatesWithoutPausedTime)
   // When
   for (int32 i = 0; i < 500000; ++i) m_dummy++;
   m_timer.tick();
-  float tBeforePause = m_timer.getTotalTime();
+  auto tBeforePause = m_timer.getTotalTime();
 
   m_timer.stop(); 
   for (int32 i = 0; i < 2000000; ++i) m_dummy++; 
@@ -198,7 +198,7 @@ TEST_F(FGameTimerTest, pauseAndResumeAccumulatesWithoutPausedTime)
   m_timer.start(); 
   for (int32 i = 0; i < 500000; ++i) m_dummy++;
   m_timer.tick();
-  float tAfterResume = m_timer.getTotalTime();
+  auto tAfterResume = m_timer.getTotalTime();
     
   EXPECT_NEAR(m_timer.getDeltaTime(), 0.001f, 0.001f); 
   EXPECT_GT(tAfterResume, tBeforePause);
@@ -213,7 +213,7 @@ TEST_F(FGameTimerTest, repeatedStopCallsAreIdempotent)
 
   for (int32 i = 0; i < 300000; ++i) m_dummy++;
   m_timer.tick();
-  float t1 = m_timer.getTotalTime();
+  auto t1 = m_timer.getTotalTime();
 
   // When
   m_timer.stop();
@@ -268,7 +268,7 @@ TEST_F(FGameTimerTest, multipleShortTicksAccumulateTotalTime)
   m_timer.start();
 
   // When
-  float total = 0.0f;
+  auto total = 0.0;
   for (int n = 0; n < 5; ++n)
   {
     m_timer.tick();
