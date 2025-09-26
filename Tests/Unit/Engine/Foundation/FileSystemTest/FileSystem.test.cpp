@@ -39,8 +39,8 @@ namespace fileSystemTest
     auto dir = p("subdir");
     std::filesystem::create_directories(dir);
 
-    EXPECT_TRUE(fs::folderExists(dir));
-    EXPECT_FALSE(fs::fileExists(dir));
+    EXPECT_TRUE(efs::folderExists(dir));
+    EXPECT_FALSE(efs::fileExists(dir));
   }
 
   TEST_F(FFileSystemTest, FileExists_Basic)
@@ -52,15 +52,15 @@ namespace fileSystemTest
       out << "abc";
     }
 
-    EXPECT_TRUE(fs::fileExists(f));
-    EXPECT_FALSE(fs::folderExists(f));
+    EXPECT_TRUE(efs::fileExists(f));
+    EXPECT_FALSE(efs::folderExists(f));
   }
 
   TEST_F(FFileSystemTest, Exists_NonExistingPath)
   {
     auto f = p("nope.bin");
-    EXPECT_FALSE(fs::fileExists(f));
-    EXPECT_FALSE(fs::folderExists(f));
+    EXPECT_FALSE(efs::fileExists(f));
+    EXPECT_FALSE(efs::folderExists(f));
   }
 
   // ---- writeFile ----
@@ -71,8 +71,8 @@ namespace fileSystemTest
 
     const std::vector<unsigned char> data = {0x00, 0x11, 0x22, 0x00, 0xFF};
 
-    EXPECT_TRUE(fs::writeFile(f, data.data(), data.size()));
-    EXPECT_TRUE(fs::fileExists(f));
+    EXPECT_TRUE(efs::writeFile(f, data.data(), data.size()));
+    EXPECT_TRUE(efs::fileExists(f));
 
     std::ifstream in(f, std::ios::binary);
     ASSERT_TRUE(in.is_open());
@@ -87,10 +87,10 @@ namespace fileSystemTest
     auto f = p("overwrite.bin");
 
     const std::string s1 = "Hello, world!";
-    ASSERT_TRUE(fs::writeFile(f, s1.data(), s1.size()));
+    ASSERT_TRUE(efs::writeFile(f, s1.data(), s1.size()));
 
     const std::string s2 = "Bye";
-    EXPECT_TRUE(fs::writeFile(f, s2.data(), s2.size()));
+    EXPECT_TRUE(efs::writeFile(f, s2.data(), s2.size()));
 
     std::ifstream in(f, std::ios::binary);
     ASSERT_TRUE(in.is_open());
@@ -106,7 +106,7 @@ namespace fileSystemTest
 
     EXPECT_DEATH(
         {
-        (void)fs::writeFile(f, data.data(), data.size());
+        (void)efs::writeFile(f, data.data(), data.size());
         },
         ".*"
         );
@@ -117,7 +117,7 @@ namespace fileSystemTest
     auto f                         = p("no_such_dir/child.bin");
     const std::array<char, 3> data = {'x', 'y', 'z'};
 
-    EXPECT_FALSE(fs::writeFile(f, data.data(), data.size()));
+    EXPECT_FALSE(efs::writeFile(f, data.data(), data.size()));
   }
 #endif
 
@@ -129,7 +129,7 @@ namespace fileSystemTest
     auto f = p("missing.bin");
     EXPECT_DEATH(
         {
-        auto blob = fs::readFile(f);
+        auto blob = efs::readFile(f);
         (void)blob;
         },
         ".*"
@@ -139,7 +139,7 @@ namespace fileSystemTest
   TEST_F(FFileSystemTest, ReadFile_NonExisting_ReturnsNull)
   {
     auto f    = p("missing.bin");
-    auto blob = fs::readFile(f);
+    auto blob = efs::readFile(f);
     EXPECT_EQ(blob, nullptr);
   }
 #endif
@@ -152,7 +152,7 @@ namespace fileSystemTest
       std::ofstream out(f, std::ios::binary | std::ios::trunc);
       ASSERT_TRUE(out.is_open());
     }
-    auto blob = fs::readFile(f);
+    auto blob = efs::readFile(f);
     EXPECT_EQ(blob, nullptr);
   }
 }

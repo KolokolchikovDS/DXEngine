@@ -3,10 +3,11 @@ import Engine.Foundation.Blob;
 import <filesystem>;
 import <memory>;
 
-export namespace fs
+export namespace efs
 {
-  [[nodiscard]] bool folderExists(const std::filesystem::path& name) noexcept;
-  [[nodiscard]] bool fileExists(const std::filesystem::path& name) noexcept;
-  [[nodiscard]] std::unique_ptr<CBlob> readFile(const std::filesystem::path& name);
-  [[nodiscard]] bool writeFile(const std::filesystem::path& name, const void* data, size_t size);
+  bool folderExists(const std::filesystem::path& name) noexcept;
+  bool fileExists(const std::filesystem::path& name) noexcept;
+  std::unique_ptr<CBlob> readFile(const std::filesystem::path& name);
+  bool writeFile(const std::filesystem::path& name, const void* data, size_t size);
+  std::filesystem::path getDirectoryWithExecutable();
 }

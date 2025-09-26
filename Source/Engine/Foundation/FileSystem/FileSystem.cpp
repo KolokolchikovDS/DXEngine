@@ -1,31 +1,29 @@
+module;
+
 module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
 import Engine.Foundation.Check;
 import <filesystem>;
 import <fstream>;
+import <windows.h>;
 
-bool fs::folderExists(const std::filesystem::path& name) noexcept
+bool efs::folderExists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
   return std::filesystem::is_directory(name, ec);
 }
 
-bool fs::fileExists(const std::filesystem::path& name) noexcept
+bool efs::fileExists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
   return std::filesystem::is_regular_file(name, ec);
 }
 
-std::unique_ptr<fs::CBlob> fs::readFile(const std::filesystem::path& name)
+std::unique_ptr<efs::CBlob> efs::readFile(const std::filesystem::path& name)
 {
   std::error_code ec;
   auto fsize = std::filesystem::file_size(name, ec);
   if (!check::ensure(!ec, "failed to get file size"))
-    return nullptr;
-
-  if (!check::ensure(
-      fsize <= std::numeric_limits<size_t>::max(),
-      "file is too large"))
     return nullptr;
 
   const size_t size = static_cast<size_t>(fsize);
@@ -36,7 +34,7 @@ std::unique_ptr<fs::CBlob> fs::readFile(const std::filesystem::path& name)
   std::ifstream file(name, std::ios::binary);
   if (!check::ensure(file.is_open(), "cannot open file for reading"))
     return nullptr;
-  
+
   std::unique_ptr<char[]> buf{new(std::nothrow) char[size]};
   if (!check::ensure(buf != nullptr, "failed to allocate memory"))
     return nullptr;
@@ -44,11 +42,11 @@ std::unique_ptr<fs::CBlob> fs::readFile(const std::filesystem::path& name)
   file.read(buf.get(), static_cast<std::streamsize>(size));
   if (!check::ensure(file.good(), "read error"))
     return nullptr;
-  
+
   return std::make_unique<CBlob>(buf.release(), size);
 }
 
-bool fs::writeFile(const std::filesystem::path& name, const void* data, size_t size)
+bool efs::writeFile(const std::filesystem::path& name, const void* data, size_t size)
 {
   std::ofstream file(name, std::ios::binary);
 
@@ -62,4 +60,17 @@ bool fs::writeFile(const std::filesystem::path& name, const void* data, size_t s
     return false;
 
   return true;
+}
+
+std::filesystem::path efs::getDirectoryWithExecutable()
+{
+  namespace fs = std::filesystem;
+  std::wstring buf(260, L'\0');
+
+  DWORD len = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
+  if (check::ensure(len == 0, "GetModuleFileNameW was failed"))
+    return std::filesystem::path();
+
+  fs::path result = buf;
+  return result.parent_path();
 }

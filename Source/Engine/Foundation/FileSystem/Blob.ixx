@@ -2,7 +2,7 @@ module;
 #include <malloc.h>
 export module Engine.Foundation.Blob;
 
-namespace fs
+namespace efs
 {
   export class CBlob
   {
