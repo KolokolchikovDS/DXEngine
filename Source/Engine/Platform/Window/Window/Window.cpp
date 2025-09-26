@@ -271,7 +271,7 @@ CWindow::~CWindow()
   releaseWindowClass(m_hInstance, m_windowParams.classId);
 }
 
-const WString& CWindow::getTitle() const noexcept
+const wchar_t* CWindow::getTitle() const noexcept
 {
   return m_windowParams.titleName;
 }

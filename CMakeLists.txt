@@ -11,29 +11,20 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 enable_testing()
 
-#================ OUTPUT DIRECTORY SETUP ================
-include(CMakeDependentOption)
+include(Cmake/SetOutput.cmake)
 
+#================ OUTPUT DIRECTORY SETUP ================
 if(NOT CMAKE_CONFIGURATION_TYPES)
     if(NOT CMAKE_BUILD_TYPE)
         set(CMAKE_BUILD_TYPE "Debug" CACHE STRING "Build type" FORCE)
     endif()
-    set(_cfgs "${CMAKE_BUILD_TYPE}")
-else()
-    set(_cfgs ${CMAKE_CONFIGURATION_TYPES})
 endif()
 
 set(_out_root "${CMAKE_BINARY_DIR}/out")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_out_root}/$<IF:$<CONFIG:>,$<CONFIG>,${CMAKE_BUILD_TYPE}>/bin")
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_out_root}/$<IF:$<CONFIG:>,$<CONFIG>,${CMAKE_BUILD_TYPE}>/lib")
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<IF:$<CONFIG:>,$<CONFIG>,${CMAKE_BUILD_TYPE}>/lib")
 
-foreach(cfg IN LISTS _cfgs)
-    string(TOUPPER "${cfg}" CFGU)
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CFGU} "${_out_root}/${cfg}/bin")
-    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY_${CFGU} "${_out_root}/${cfg}/lib")
-    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${CFGU} "${_out_root}/${cfg}/lib")
-endforeach()
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 
 #================ SUBDIRECTORY ================
 add_subdirectory(External)

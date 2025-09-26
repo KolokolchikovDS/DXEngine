@@ -33,7 +33,7 @@ namespace wnd
     CWindow(const CWindow&)            = delete;
     CWindow& operator=(const CWindow&) = delete;
 
-    const WString& getTitle() const noexcept;
+    const wchar_t* getTitle() const noexcept;
     void setTitle(const wchar_t* name);
     static std::optional<int32> processMessages();
 
