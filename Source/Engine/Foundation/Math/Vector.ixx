@@ -45,7 +45,7 @@ export using Vec4I8  = math::CVector<int8, 4>;
 
 namespace math
 {
-  const Array<FString, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
+  const FArray<FString, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
 
   // macro to disable the function and impose requirements to vector size
 #define REQUIRES_SIZE_EQ(n)                                                                                                                \
@@ -70,7 +70,7 @@ namespace math
   {
   public:
     static_assert(size >= 2 && size <= 4);
-    Array<T, size> m_data;
+    FArray<T, size> m_data;
 
     //================= CTORS =================
     constexpr CVector() noexcept

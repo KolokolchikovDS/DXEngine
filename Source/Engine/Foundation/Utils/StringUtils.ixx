@@ -17,7 +17,7 @@ export namespace utils
   {
     if constexpr (std::is_integral_v<T>)
     {
-      Array<char, 32> buf{};
+      FArray<char, 32> buf{};
       auto [ptr, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), value, 10);
       if (ec != std::errc{})
         return FString{};
@@ -25,7 +25,7 @@ export namespace utils
     }
     else
     {
-      Array<char, 128> buf{};
+      FArray<char, 128> buf{};
       auto [ptr, ec] = std::to_chars(
           buf.data(),
           buf.data() + buf.size(),

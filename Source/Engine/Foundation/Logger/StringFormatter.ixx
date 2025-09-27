@@ -158,7 +158,7 @@ namespace logger
         m_string += "null";
         return;
       }
-      Array<char, 2 + 16> buf{};
+      FArray<char, 2 + 16> buf{};
       m_string += "0x";
       auto v         = static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(p));
       auto [end, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), v, 16);
@@ -184,7 +184,7 @@ namespace logger
 
   private:
     static constexpr size_t m_smallWideBuf = 256;
-    static thread_local inline Array<std::byte, 10'240> m_rawBuffer{};
+    static thread_local inline FArray<std::byte, 10'240> m_rawBuffer{};
     static thread_local inline std::pmr::monotonic_buffer_resource m_bufferResource{m_rawBuffer.data(), m_rawBuffer.size(), std::pmr::get_default_resource()};
     static thread_local inline std::pmr::string m_string{&m_bufferResource};
   };

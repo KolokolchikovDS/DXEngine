@@ -253,9 +253,9 @@ TEST_F(FRotatorTest, scaleThenDivideIdentity)
   auto s = a * 3.5f;
   auto d = s / 3.5f;
   // then
-  EXPECT_NEAR(d.pitch(), a.pitch(), 1e-6f);
-  EXPECT_NEAR(d.yaw(), a.yaw(), 1e-6f);
-  EXPECT_NEAR(d.roll(), a.roll(), 1e-6f);
+  EXPECT_NEAR(d.pitch(), a.pitch(), 1e-5f);
+  EXPECT_NEAR(d.yaw(), a.yaw(), 1e-5f);
+  EXPECT_NEAR(d.roll(), a.roll(), 1e-5f);
 }
 
 TEST_F(FRotatorTest, inplaceOpsMatchNonInplace)

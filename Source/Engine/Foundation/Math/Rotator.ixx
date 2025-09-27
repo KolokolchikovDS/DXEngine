@@ -143,7 +143,7 @@ namespace math
 
     FString toString() const
     {
-      return String("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
+      return FString("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
     }
   };
 } // namespace math

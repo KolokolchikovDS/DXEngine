@@ -78,3 +78,22 @@ set(BOOST_INCLUDE_LIBRARIES unordered)
 add_subdirectory(Boost EXCLUDE_FROM_ALL)
 
 set_target_properties(boost_unordered PROPERTIES FOLDER "External/Boost/unordered")
+
+# ================ DirectXShaderCompiler ================
+set(DXC_DIR "${CMAKE_SOURCE_DIR}/External/DXC/bin/x64")
+
+if(NOT EXISTS "${DXC_DIR}/dxc.exe")
+    message(FATAL_ERROR "DXC not found at: ${DXC_DIR}/dxc.exe")
+endif()
+
+add_executable(DXC IMPORTED GLOBAL)
+
+set_target_properties(DXC PROPERTIES
+    IMPORTED_LOCATION "${DXC_DIR}/dxc.exe"
+    IMPORTED_LOCATION_DEBUG "${DXC_DIR}/dxc.exe"
+    IMPORTED_LOCATION_RELEASE "${DXC_DIR}/dxc.exe"
+    IMPORTED_LOCATION_RELWITHDEBINFO "${DXC_DIR}/dxc.exe"
+    IMPORTED_LOCATION_MINSIZEREL "${DXC_DIR}/dxc.exe"
+    FOLDER "External/DXC"
+)
+
