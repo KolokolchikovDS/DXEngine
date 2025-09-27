@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20) # 3.20+ достаточно для используемых возможностей
+cmake_minimum_required(VERSION 3.20)
 
 # Function: compile DXIL shaders for one or many ShaderMake configs (.cfg or .json)
 #
@@ -101,7 +101,7 @@ function(compile_shaders_dx12)
         separate_arguments(opts_rel NATIVE_COMMAND "${SM_OPTIONS_RELEASE}")
     endif()
 
-      # Turn list options into per-token generator-expressions
+    # Turn list options into per-token generator-expressions
     set(opts_dbg_gen "")
     foreach(a IN LISTS opts_dbg)
         list(APPEND opts_dbg_gen "$<$<CONFIG:Debug>:${a}>")
@@ -132,22 +132,22 @@ function(compile_shaders_dx12)
         set(stamp "${SM_OUT_DIR}/.sm_${cfg_name}.stamp")
 
         # Build command
-         set(SM_COMMAND
-        "${SM_SHADERMAKE_EXE}"
-            --config "${cfg}"
-            --out    "${SM_OUT_DIR}"
-            --platform DXIL
-            --binaryBlob
-            --outputExt "${SM_OUTPUT_EXT}"
-            -D TARGET_D3D12
-            --compiler "${SM_DXC_EXE}"
-            --shaderModel ${SM_SHADER_MODEL}
-            ${include_args}
-            ${ignore_args}
-            ${opts_common}
-            ${opts_dbg_gen}
-            ${opts_rel_gen}
-    )
+        set(SM_COMMAND
+            "${SM_SHADERMAKE_EXE}"
+                --config "${cfg}"
+                --out    "${SM_OUT_DIR}"
+                --platform DXIL
+                --binaryBlob
+                --outputExt "${SM_OUTPUT_EXT}"
+                -D TARGET_D3D12
+                --compiler "${SM_DXC_EXE}"
+                --shaderModel ${SM_SHADER_MODEL}
+                ${include_args}
+                ${ignore_args}
+                ${opts_common}
+                ${opts_dbg_gen}
+                ${opts_rel_gen}
+        )
 
         add_custom_command(
             OUTPUT  "${stamp}"
@@ -161,13 +161,12 @@ function(compile_shaders_dx12)
         list(APPEND stamps "${stamp}")
     endforeach()
 
-    # Create or hook up the build target
-if(TARGET ${SM_TARGET})
-    add_custom_target(${SM_TARGET}_build DEPENDS ${stamps})
-    add_dependencies(${SM_TARGET} ${SM_TARGET}_build ${tool_deps})
-else()
-    add_custom_target(${SM_TARGET} DEPENDS ${stamps})
-    add_dependencies(${SM_TARGET} ${tool_deps})
-endif()
-
+    # Create or hook up the build target (без ALL)
+    if(TARGET ${SM_TARGET})
+        add_custom_target(${SM_TARGET}_build DEPENDS ${stamps})
+        add_dependencies(${SM_TARGET} ${SM_TARGET}_build ${tool_deps})
+    else()
+        add_custom_target(${SM_TARGET} DEPENDS ${stamps})
+        add_dependencies(${SM_TARGET} ${tool_deps})
+    endif()
 endfunction()

@@ -15,5 +15,9 @@ namespace gfx
 
   private:
     nvrhi::DeviceHandle m_rhiDevice;
+    nvrhi::ShaderHandle m_vertexShader;
+    nvrhi::ShaderHandle m_pixelShader;
+    nvrhi::GraphicsPipelineHandle m_pipeline;
+    nvrhi::CommandListHandle m_commandList;
   };
 }
