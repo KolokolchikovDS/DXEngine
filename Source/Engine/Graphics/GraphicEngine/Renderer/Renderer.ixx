@@ -3,6 +3,7 @@ module;
 export module Engine.Graphics.GraphicsEngine.Renderer;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.FrameManager;
+import Engine.Graphics.GraphicsEngine.RenderGraph;
 import Engine.Foundation.CoreTypes;
 import <memory>;
 
@@ -16,8 +17,9 @@ namespace gfx
     void drawFrame();
 
   private:
-    std::unique_ptr<dx12::CD3D12DeviceManager> m_deviceManager;
-    std::unique_ptr<dx12::CD3D12FrameManager> m_frameManager;
+    FUniquePtr<dx12::CD3D12DeviceManager> m_deviceManager;
+    FUniquePtr<dx12::CD3D12FrameManager> m_frameManager;
+    FUniquePtr<CRenderGraph> m_renderGraph;
   };
   
 }

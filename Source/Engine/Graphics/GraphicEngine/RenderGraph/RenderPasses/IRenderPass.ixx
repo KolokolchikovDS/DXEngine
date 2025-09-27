@@ -11,7 +11,7 @@ namespace gfx
     public:
     virtual ~IRenderPass() = default;
 
-    virtual void init(nvrhi::IDevice*) = 0;
+    virtual bool init(nvrhi::IDevice*) = 0;
     virtual void resize(int32 width, int32 height) = 0;
     virtual void render(nvrhi::IFramebuffer*) = 0;
   };

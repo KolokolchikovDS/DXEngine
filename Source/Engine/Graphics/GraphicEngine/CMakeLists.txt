@@ -30,6 +30,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Graphics.RHI.DX12
     nvrhi
     nvrhi_d3d12 
+    ShaderMakeBlob
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

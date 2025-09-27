@@ -7,28 +7,38 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 
 
-void gfx::CGeometryPass::init(nvrhi::IDevice* device)
+bool gfx::CGeometryPass::init(nvrhi::IDevice* device)
 {
   m_rhiDevice = device;
   
+  std::string_view shaderName = "base";
+
   auto shaderParh = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_rhiDevice, shaderParh};
 
-  m_vertexShader = shaderFactory.createShader("base", "main_vs", nullptr, nvrhi::ShaderType::Vertex);
-  m_pixelShader  = shaderFactory.createShader("base", "main_ps", nullptr, nvrhi::ShaderType::Pixel);
+  m_vertexShader = shaderFactory.createShader(shaderName.data(), "main_vs", nullptr, nvrhi::ShaderType::Vertex);
+  m_pixelShader  = shaderFactory.createShader(shaderName.data(), "main_ps", nullptr, nvrhi::ShaderType::Pixel);
 
   if (m_vertexShader)
-    logInfo("Created the main vertex shader.");
+    logInfo("Created vertex shader with name: ", shaderName.data());
   else
-    logInfo("Create the main vertex shader is Failed");
+  {
+    logError("Failed to create vertex shader with name: ", shaderName.data());
+    return false;
+  }
 
   if (m_pixelShader)
-    logInfo("Created the main pixel shader.");
+    logInfo("Created pixel shader with name: ", shaderName.data());
   else
-    logInfo("Create the main pixel shader is Failed");
+  {
+    logError("Failed to create pixel shader with name: ", shaderName.data());
+    return false;
+  }
+  
+  return true;
 }
 
-void gfx::CGeometryPass::resize(int32 width, int32 height)
+void gfx::CGeometryPass::resize(int32, int32)
 {
 }
 

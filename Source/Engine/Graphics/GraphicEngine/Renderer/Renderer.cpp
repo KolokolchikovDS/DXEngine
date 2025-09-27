@@ -6,8 +6,7 @@ import <memory>;
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
 {
   m_deviceManager = std::make_unique<dx12::CD3D12DeviceManager>();
-
-
+  
   dx12::SBackBufferParams backBufferParams;
   backBufferParams.windowHandle     = windowHandle;
   backBufferParams.backBufferWidth  = width;
@@ -19,6 +18,8 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
       m_deviceManager->getNativeFactory(),
       m_deviceManager->getNativeDevice(),
       m_deviceManager->getGraphicQueue());
+
+  m_renderGraph = std::make_unique<CRenderGraph>(m_deviceManager->getRhiDevice());
 }
 
 void gfx::CRenderer::drawFrame()

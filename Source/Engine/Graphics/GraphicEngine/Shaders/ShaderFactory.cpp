@@ -22,12 +22,12 @@ namespace
     return out;
   }
 
-  bool buildSortedConstants(
+  void buildSortedConstants(
       const FVector<gfx::SShaderMacro>* pDefines,
       FVector<ShaderMake::ShaderConstant>& out)
   {
     if (!pDefines || pDefines->empty())
-      return false;
+      return;
     
     out.reserve(pDefines->size());
     for (const auto& d : *pDefines)
@@ -36,7 +36,6 @@ namespace
         out.begin(),
         out.end(),
         [](const auto& a, const auto& b) { return std::strcmp(a.name, b.name) < 0; });
-    return true;
   }
 }
 
@@ -106,8 +105,7 @@ nvrhi::ShaderHandle gfx::CShaderFactory::createStaticShader(
     return nullptr;
 
   FVector<ShaderMake::ShaderConstant> constants;
-  if (!buildSortedConstants(pDefines, constants))
-    return nullptr;
+  buildSortedConstants(pDefines, constants);
 
   const void* permutationBytecode = nullptr;
   size_t permutationSize          = 0;

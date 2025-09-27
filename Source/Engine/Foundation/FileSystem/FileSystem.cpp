@@ -1,8 +1,6 @@
-module;
-
 module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
-import Engine.Foundation.Check;
+import Engine.Foundation.Logger;
 import <filesystem>;
 import <fstream>;
 import <windows.h>;
@@ -23,25 +21,40 @@ std::unique_ptr<efs::CBlob> efs::readFile(const std::filesystem::path& name)
 {
   std::error_code ec;
   auto fsize = std::filesystem::file_size(name, ec);
-  if (!check::ensure(!ec, "failed to get file size"))
+  if (ec)
+  {
+    logError("failed to get file size, file Path: ", name.c_str());
     return nullptr;
+  }
 
   const size_t size = static_cast<size_t>(fsize);
 
-  if (check::ensure(size == 0, "size of file is zero"))
+  if (size == 0)
+  {
+    logError("size of file is zero, file Path:", name.c_str());
     return nullptr;
+  }
 
   std::ifstream file(name, std::ios::binary);
-  if (!check::ensure(file.is_open(), "cannot open file for reading"))
+  if (!file.is_open())
+  {
+    logError("cannot open file for reading, file Path:", name.c_str());
     return nullptr;
+  }
 
   std::unique_ptr<char[]> buf{new(std::nothrow) char[size]};
-  if (!check::ensure(buf != nullptr, "failed to allocate memory"))
+  if (buf == nullptr)
+  {
+    logError("failed to allocate memory");
     return nullptr;
+  }
 
   file.read(buf.get(), static_cast<std::streamsize>(size));
-  if (!check::ensure(file.good(), "read error"))
+  if (!file.good())
+  {
+    logError("read error");
     return nullptr;
+  }
 
   return std::make_unique<CBlob>(buf.release(), size);
 }
@@ -50,14 +63,20 @@ bool efs::writeFile(const std::filesystem::path& name, const void* data, size_t 
 {
   std::ofstream file(name, std::ios::binary);
 
-  if (!check::ensure(file.is_open(), "file does not exist or is locked"))
+  if (!file.is_open())
+  {
+    logError("file does not exist or is locked, file Path:", name.c_str());
     return false;
+  }
 
   if (size > 0)
     file.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
 
-  if (!check::ensure(file.good(), "write error"))
+  if (!file.good())
+  {
+    logError("write error, file Path:", name.c_str());
     return false;
+  }
 
   return true;
 }
@@ -68,8 +87,11 @@ std::filesystem::path efs::getDirectoryWithExecutable()
   std::wstring buf(260, L'\0');
 
   DWORD len = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-  if (check::ensure(len == 0, "GetModuleFileNameW was failed"))
+  if (len == 0)
+  {
+    logError("GetModuleFileNameW was failed");
     return std::filesystem::path();
+  }
 
   fs::path result = buf;
   return result.parent_path();

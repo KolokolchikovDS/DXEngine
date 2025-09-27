@@ -6,11 +6,11 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  class CGeometryPass : public IRenderPass
+  export class CGeometryPass : public IRenderPass
   {
   public:
-    void init(nvrhi::IDevice*) final;
-    void resize(int32 width, int32 height) final;
+    bool init(nvrhi::IDevice*) final;
+    void resize(int32, int32) final;
     void render(nvrhi::IFramebuffer*) final;
 
   private:
