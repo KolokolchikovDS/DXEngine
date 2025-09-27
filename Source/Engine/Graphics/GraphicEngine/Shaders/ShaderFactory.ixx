@@ -24,8 +24,7 @@ export namespace gfx
     void const* pBytecode = nullptr;
     size_t size           = 0;
   };
-
-
+  
   class CShaderFactory
   {
   public:

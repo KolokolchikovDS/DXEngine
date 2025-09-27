@@ -9,7 +9,6 @@ import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.CheckError;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EventSystem;
 import Engine.Foundation.Logger;
 import <atomic>;
 
@@ -23,7 +22,6 @@ CD3D12FrameManager::CD3D12FrameManager(
     CD3D12NativeDevice& device,
     CD3D12GraphicsQueue& queue)
   : m_backBufferParams{creationParams},
-    m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &dx12::CD3D12FrameManager::onWindowSizeChanged)},
     m_nvrhiDevice{rhiDevice}
 {
   m_frameContexts.resize(m_backBufferParams.swapChainBufferCount);
@@ -37,7 +35,7 @@ CD3D12FrameManager::~CD3D12FrameManager()
   destroyFrameResources();
 }
 
-void CD3D12FrameManager::onWindowSizeChanged(int32 width, int32 height)
+void CD3D12FrameManager::resize(int32 width, int32 height)
 {
   if (width <= 50 || height <= 50)
     return;

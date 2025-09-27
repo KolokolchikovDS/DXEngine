@@ -9,7 +9,6 @@ import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.CheckError;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EventSystem;
 import Engine.Foundation.Logger;
 import <atomic>;
 
@@ -30,7 +29,7 @@ namespace dx12
     CD3D12FrameManager(const SBackBufferParams&, nvrhi::IDevice*, CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
     ~CD3D12FrameManager();
 
-    void onWindowSizeChanged(int32 width, int32 height);
+    void resize(int32 width, int32 height);
     
     bool beginFrame();
     
@@ -53,7 +52,7 @@ namespace dx12
     nvrhi::IFramebuffer* getFramebuffer(uint32 index) const;
     
     SBackBufferParams m_backBufferParams;
-    EventHandler<int32, int32> m_windowsResizedEvent;
+
     nvrhi::DeviceHandle m_nvrhiDevice;
 
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;

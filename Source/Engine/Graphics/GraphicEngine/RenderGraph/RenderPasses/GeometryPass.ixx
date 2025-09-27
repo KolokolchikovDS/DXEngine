@@ -10,7 +10,7 @@ namespace gfx
   {
   public:
     bool init(nvrhi::IDevice*) final;
-    void resize(int32, int32) final;
+    void resize() final;
     void render(nvrhi::IFramebuffer*) final;
 
   private:

@@ -11,6 +11,10 @@ namespace gfx
   public:
     CRenderGraph(nvrhi::IDevice* device);
 
+    void render(nvrhi::IFramebuffer*);
+
+    void resize();
+
   private:
     FVector<FUniquePtr<IRenderPass>> m_renderPasses;
   };

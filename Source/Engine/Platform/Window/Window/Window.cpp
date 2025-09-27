@@ -15,7 +15,6 @@ module Engine.Platform.Window.WindowApp;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
-import Engine.Foundation.Check;
 
 using namespace wnd;
 
@@ -165,8 +164,11 @@ CWindow::CWindow(const SWindowParams& params)
 
   ATOM atom = ensureWindowClass(m_hInstance, m_windowParams.classId);
 
-  if (!check::ensure(atom != 0, "Failed to register window class"))
+  if (atom == 0)
+  {
+    logError("Failed to register window class");
     return;
+  }
 
   POINT pt{};
   GetCursorPos(&pt);

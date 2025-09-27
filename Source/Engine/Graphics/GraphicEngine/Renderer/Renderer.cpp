@@ -1,12 +1,14 @@
 module Engine.Graphics.GraphicsEngine.Renderer;
 import Engine.Foundation.CoreTypes;
 import Engine.Graphics.RHI.DX12.CreationParameters;
+import Engine.Foundation.EventSystem;
 import <memory>;
 
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
+  : m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &gfx::CRenderer::onWindowSizeChanged)}
 {
   m_deviceManager = std::make_unique<dx12::CD3D12DeviceManager>();
-  
+
   dx12::SBackBufferParams backBufferParams;
   backBufferParams.windowHandle     = windowHandle;
   backBufferParams.backBufferWidth  = width;
@@ -25,6 +27,12 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
 void gfx::CRenderer::drawFrame()
 {
   m_frameManager->beginFrame();
-
+  m_renderGraph->render(m_frameManager->currentFrameBuffer());
   m_frameManager->endFrame(m_deviceManager->getGraphicQueue());
+}
+
+void gfx::CRenderer::onWindowSizeChanged(int32 width, int32 height)
+{
+  m_frameManager->resize(width, height);
+  m_renderGraph->resize();
 }
