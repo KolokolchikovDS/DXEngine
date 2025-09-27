@@ -141,7 +141,7 @@ namespace math
 
     CRotator normalize180() const noexcept { return {normalizeAngle180(m_pitch), normalizeAngle180(m_yaw), normalizeAngle180(m_roll)}; }
 
-    String toString() const
+    FString toString() const
     {
       return String("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
     }

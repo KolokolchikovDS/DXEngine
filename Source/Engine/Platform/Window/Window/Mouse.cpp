@@ -55,7 +55,7 @@ bool wnd::CMouse::isEmpty() const noexcept
 
 void wnd::CMouse::flush()
 {
-  m_buffer = Queue<CMouseEvent>{};
+  m_buffer = FQueue<CMouseEvent>{};
 }
 
 size_t wnd::CMouse::curBufferSize() const noexcept

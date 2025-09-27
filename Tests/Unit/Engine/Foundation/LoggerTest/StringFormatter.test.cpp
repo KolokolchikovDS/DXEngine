@@ -38,7 +38,7 @@ namespace loggerTest
     // given
     auto& m_sf = getStringFormatter();
     // when
-    m_sf.createLog(String{"Str"});
+    m_sf.createLog(FString{"Str"});
     // then
     EXPECT_STREQ("Str", m_sf.getLog());
   }
@@ -47,9 +47,9 @@ namespace loggerTest
   {
     // given
     auto& m_sf = getStringFormatter();
-    String st{"Str"};
+    FString st{"Str"};
     // when
-    m_sf.createLog(String{"Str"}, st);
+    m_sf.createLog(FString{"Str"}, st);
     // then
     EXPECT_STREQ("StrStr", m_sf.getLog());
   }
@@ -222,7 +222,7 @@ namespace loggerTest
   {
     // given
     auto& m_sf = getStringFormatter();
-    String str{"MyString"};
+    FString str{"MyString"};
     // when
     m_sf.createLog(str);
     // then
@@ -233,7 +233,7 @@ namespace loggerTest
   {
     // given
     auto& m_sf = getStringFormatter();
-    WString str{L"MyWStringWWWWWWW"};
+    FWString str{L"MyWStringWWWWWWW"};
     // when
     m_sf.createLog(str);
     // then

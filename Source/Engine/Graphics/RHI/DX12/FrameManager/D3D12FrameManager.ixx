@@ -58,7 +58,7 @@ namespace dx12
 
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc;
-    Vector<SFrameContext> m_frameContexts;
+    FVector<SFrameContext> m_frameContexts;
     nvrhi::TextureHandle m_depthTexture;
     
     uint64 m_frameCount              = 1;

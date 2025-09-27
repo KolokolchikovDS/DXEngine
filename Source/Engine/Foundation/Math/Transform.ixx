@@ -114,10 +114,10 @@ namespace math
       m_rotation = Quat{};
     }
 
-    String toString() const
+    FString toString() const
     {
-      return String("Location: ") + m_location.toString() + String{"\nRotation: "} + m_rotation.toString()
-             + String{"\nScale: "} + m_scale.toString();
+      return FString("Location: ") + m_location.toString() + FString{"\nRotation: "} + m_rotation.toString()
+             + FString{"\nScale: "} + m_scale.toString();
     }
   };
 }

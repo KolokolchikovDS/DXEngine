@@ -87,7 +87,7 @@ export namespace wnd
     void trimBuffer();
 
   private:
-    Queue<CMouseEvent> m_buffer{};
+    FQueue<CMouseEvent> m_buffer{};
     static constexpr size_t m_bufferSize = 16;
     Vec2 m_pos{};
     static constexpr int32 m_wheelDelta  = 120;

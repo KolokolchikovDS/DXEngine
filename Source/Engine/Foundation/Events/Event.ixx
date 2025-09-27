@@ -85,9 +85,9 @@ namespace eventSystem
   private:
     inline uint64 getId() noexcept { return m_id++; }
 
-    String m_name;
+    FString m_name;
     uint64 m_id = 0;
-    Vector<uint64> m_activeIndices{};
-    Vector<std::function<void(TCallBackArgs...)>> m_callBacks{};
+    FVector<uint64> m_activeIndices{};
+    FVector<std::function<void(TCallBackArgs...)>> m_callBacks{};
   };
 }

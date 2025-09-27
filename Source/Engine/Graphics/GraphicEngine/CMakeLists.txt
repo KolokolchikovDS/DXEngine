@@ -36,6 +36,3 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_SOURCE_DIR}/External"
     "${CMAKE_SOURCE_DIR}/External"
 )
-
-
-add_dependencies(${TARGET_NAME} copy_shaders)

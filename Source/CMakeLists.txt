@@ -1,3 +1,4 @@
 # ================ Source ================
 add_subdirectory(Engine)
-add_subdirectory(Editor/App)
+add_subdirectory(Editor)
+add_subdirectory(Shaders)

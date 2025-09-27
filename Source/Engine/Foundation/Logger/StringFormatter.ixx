@@ -77,12 +77,12 @@ namespace logger
       logs(std::string_view{s});
     }
 
-    void logs(const String& s)
+    void logs(const FString& s)
     {
       m_string.append(s.data(), s.size());
     }
 
-    void logs(String&& s)
+    void logs(FString&& s)
     {
       m_string.append(s.data(), s.size());
     }
@@ -120,7 +120,7 @@ namespace logger
       logs(ws.c_str());
     }
 
-    void logs(const WString& ws)
+    void logs(const FWString& ws)
     {
       logs(ws.c_str());
     }

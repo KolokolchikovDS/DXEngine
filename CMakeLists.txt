@@ -27,20 +27,6 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 
-#================ COPY SHADERS ================
-set(SHADERS_SRC_DIR "${CMAKE_SOURCE_DIR}/Source/Shaders")
-
-set(OUT_BIN_DIR "${_out_root}/$<CONFIG>/bin")
-
-add_custom_target(copy_shaders ALL
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${OUT_BIN_DIR}/Shaders"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory "${SHADERS_SRC_DIR}" "${OUT_BIN_DIR}/Shaders"
-    COMMENT "Copying shaders to ${OUT_BIN_DIR}/Shaders"
-    VERBATIM
-)
-
-set_target_properties(copy_shaders PROPERTIES FOLDER "Tools")
-
 #================ SUBDIRECTORY ================
 add_subdirectory(External)
 add_subdirectory(Source)

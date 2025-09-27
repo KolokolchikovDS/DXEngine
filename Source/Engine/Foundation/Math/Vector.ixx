@@ -45,7 +45,7 @@ export using Vec4I8  = math::CVector<int8, 4>;
 
 namespace math
 {
-  const Array<String, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
+  const Array<FString, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
 
   // macro to disable the function and impose requirements to vector size
 #define REQUIRES_SIZE_EQ(n)                                                                                                                \
@@ -579,9 +579,9 @@ namespace math
     }
 
     //================= HELPERS =================
-    String toString() const
+    FString toString() const
     {
-      String res{};
+      FString res{};
       res.reserve(128);
       for (size_t i = 0; i < size; ++i)
         res += vectorDebugInfo[i] + utils::toString(m_data[i]);

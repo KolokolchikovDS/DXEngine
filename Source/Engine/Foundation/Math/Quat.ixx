@@ -198,10 +198,10 @@ namespace math
 
     DirectX::XMMATRIX toRotationMatrix() const noexcept { return DirectX::XMMatrixRotationQuaternion(toSIMD()); }
 
-    String toString() const
+    FString toString() const
     {
-      return String{"X: "} + utils::toString(m_x) + String{" Y: "} + utils::toString(m_y) + String{" Z: "}
-             + utils::toString(m_z) + String{" W: "} + utils::toString(m_w);
+      return FString{"X: "} + utils::toString(m_x) + FString{" Y: "} + utils::toString(m_y) + FString{" Z: "}
+             + utils::toString(m_z) + FString{" W: "} + utils::toString(m_w);
     }
   };
 }

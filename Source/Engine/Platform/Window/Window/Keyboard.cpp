@@ -24,7 +24,7 @@ bool wnd::CKeyboard::isKeyEmpty() const
 
 void wnd::CKeyboard::flushKey()
 {
-  m_keyBuffer = Queue<CKeyboardEvent>{};
+  m_keyBuffer = FQueue<CKeyboardEvent>{};
 }
 
 size_t wnd::CKeyboard::curKeyBufferSize() const
@@ -53,7 +53,7 @@ bool wnd::CKeyboard::isCharEmpty() const
 
 void wnd::CKeyboard::flushChar()
 {
-  m_charBuffer = Queue<char>{};
+  m_charBuffer = FQueue<char>{};
 }
 
 void wnd::CKeyboard::flushAll()

@@ -65,7 +65,7 @@ export namespace wnd
     void clearState();
 
     template <typename T>
-    static void trimBuffer(Queue<T>& buffer)
+    static void trimBuffer(FQueue<T>& buffer)
     {
       while (buffer.size() > m_bufferSize)
         buffer.pop();
@@ -74,9 +74,9 @@ export namespace wnd
   private:
     static constexpr size_t m_numKeys    = 256;
     static constexpr size_t m_bufferSize = 16;
-    Bitset<m_numKeys> m_keyStates;
-    Queue<CKeyboardEvent> m_keyBuffer;
-    Queue<char> m_charBuffer;
+    FBitset<m_numKeys> m_keyStates;
+    FQueue<CKeyboardEvent> m_keyBuffer;
+    FQueue<char> m_charBuffer;
     bool m_isAutorepeatEnabled = false;
   };
 }
