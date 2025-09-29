@@ -1,3 +1,5 @@
+module;
+#include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GraphicsEngine.MeshManager;
 import Engine.Graphics.GraphicsEngine.Mesh;
 import Engine.Graphics.RHI.DX12.DeviceManager;
@@ -8,10 +10,10 @@ namespace gfx
   export class CMeshManager
   {
   public:
-    explicit CMeshManager(dx12::CD3D12DeviceManager&);
+    explicit CMeshManager(nvrhi::IDevice*);
 
   private:
-    dx12::CD3D12DeviceManager& m_deviceManager;
+    nvrhi::DeviceHandle m_device;
     FHashFlatMap<FString, CMesh> m_meshes;
   };
 }

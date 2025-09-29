@@ -20,10 +20,10 @@ namespace gfx
     void onWindowSizeChanged(int32 width, int32 height);
 
   private:
-    FUniquePtr<dx12::CD3D12DeviceManager> m_pDeviceManager;
-    FUniquePtr<dx12::CD3D12FrameManager> m_pFrameManager;
-    FUniquePtr<CRenderGraph> m_pRenderGraph;
-    FUniquePtr<CMeshManager> m_pMeshManager;
+    FUniquePtr<dx12::CD3D12DeviceManager> m_deviceManager;
+    FUniquePtr<dx12::CD3D12FrameManager> m_frameManager;
+    FUniquePtr<CRenderGraph> m_renderGraph;
+    FUniquePtr<CMeshManager> m_meshManager;
     
     EventHandler<int32, int32> m_windowsResizedEvent;
   };

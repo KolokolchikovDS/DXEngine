@@ -1,8 +1,6 @@
-module;
-#include <nvrhi/nvrhi.h>
+
 export module Engine.Graphics.GraphicsEngine.PrimitiveMeshFactory;
 import :GeoGenerator;
-import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.GraphicsEngine.Mesh;
 import Engine.Foundation.CoreTypes;
 
@@ -47,35 +45,35 @@ namespace gfx
   };
 
 
-  export FUniquePtr<CMesh> createBoxMesh(dx12::CD3D12DeviceManager& deviceManager, SBoxCreatingData);
-  export FUniquePtr<CMesh> createSphereMesh(dx12::CD3D12DeviceManager& deviceManager, SSphereCreatingData);
-  export FUniquePtr<CMesh> createGeosphereMesh(dx12::CD3D12DeviceManager& deviceManager, SGeosphereCreatingData);
-  export FUniquePtr<CMesh> createCylinderMesh(dx12::CD3D12DeviceManager& deviceManager, SCylinderCreatingData);
-  export FUniquePtr<CMesh> createGridMesh(dx12::CD3D12DeviceManager& deviceManager, SGridCreatingData);
+  export FUniquePtr<CMesh> createBoxMesh(const SBoxCreatingData&);
+  export FUniquePtr<CMesh> createSphereMesh(const SSphereCreatingData&);
+  export FUniquePtr<CMesh> createGeosphereMesh(const SGeosphereCreatingData&);
+  export FUniquePtr<CMesh> createCylinderMesh(const SCylinderCreatingData&);
+  export FUniquePtr<CMesh> createGridMesh(const SGridCreatingData&);
 }
 
 
-FUniquePtr<gfx::CMesh> gfx::createBoxMesh(dx12::CD3D12DeviceManager& deviceManager, SBoxCreatingData data)
+FUniquePtr<gfx::CMesh> gfx::createBoxMesh(const SBoxCreatingData& data)
 {
   auto mesh = createBoxGeometry(data.width, data.height, data.depth, data.numSubdivisions);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createSphereMesh(dx12::CD3D12DeviceManager& deviceManager, SSphereCreatingData data)
+FUniquePtr<gfx::CMesh> gfx::createSphereMesh(const SSphereCreatingData& data)
 {
   auto mesh = createSphereGeometry(data.radius, data.sliceCount, data.stackCount);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createGeosphereMesh(dx12::CD3D12DeviceManager& deviceManager, SGeosphereCreatingData data)
+FUniquePtr<gfx::CMesh> gfx::createGeosphereMesh(const SGeosphereCreatingData& data)
 {
   auto mesh = createGeosphereGeometry(data.radius, data.numSubdivisions);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createCylinderMesh(dx12::CD3D12DeviceManager& deviceManager, SCylinderCreatingData data)
+FUniquePtr<gfx::CMesh> gfx::createCylinderMesh(const SCylinderCreatingData& data)
 {
   auto mesh = createCylinderGeometry(data.bottomRadius, data.topRadius, data.height, data.sliceCount, data.stackCount);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createGridMesh(dx12::CD3D12DeviceManager& deviceManager, SGridCreatingData data)
+FUniquePtr<gfx::CMesh> gfx::createGridMesh(const SGridCreatingData& data)
 {
   auto mesh = createGridGeometry(data.width, data.depth, data.widthPrimitivesCount, data.depthPrimitivesCount);
 }
