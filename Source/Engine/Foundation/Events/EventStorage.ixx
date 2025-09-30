@@ -1,3 +1,5 @@
+module;
+#include <nvrhi/nvrhi.h>
 export module Engine.Foundation.EventSystem:EventStorage;
 import Engine.Foundation.CoreTypes;
 import :Event;
@@ -11,6 +13,9 @@ namespace eventSystem
     CEvent<> OnResumeApp{"OnResumeApp"};
     CEvent<int32, int32> OnMainWindowResized{"OnMainWindowResized"};
 
+    // Reallocate Buffers Event
+    CEvent<nvrhi::BufferHandle> OnVertexBufferReallocated{"OnVertexBufferReallocated"};
+    CEvent<nvrhi::BufferHandle> OnIndexBufferReallocated{"OnVertexBufferReallocated"};
     
     // test events
     CEvent<int32, int32> testEventInts{"testEventInts"};

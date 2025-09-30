@@ -26,4 +26,5 @@ target_link_libraries(Engine.Foundation PUBLIC DirectXMath)
 target_link_libraries(Engine.Foundation PRIVATE
      TBB::tbb
      boost_unordered
-     )
+     nvrhi
+)

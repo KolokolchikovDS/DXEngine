@@ -1,6 +1,6 @@
 module;
 #include <Windows.h>
-export module Engine.Graphics.GraphicsEngine.Renderer;
+export module Engine.Graphics.GraphicsEngine.GraphicsEngine;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.GraphicsEngine.RenderGraph;
@@ -11,10 +11,10 @@ import <memory>;
 
 namespace gfx
 {
-  export class CRenderer
+  export class CGraphicsEngine
   {
   public:
-    CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
+    CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
 
     void drawFrame();
     void onWindowSizeChanged(int32 width, int32 height);

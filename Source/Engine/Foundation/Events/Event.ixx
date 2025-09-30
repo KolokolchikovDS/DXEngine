@@ -11,7 +11,6 @@ import <cassert>;
 namespace eventSystem
 {
   export template <typename... TCallBackArgs>
-    requires (std::is_arithmetic_v<TCallBackArgs> && ...)
   class CEvent
   {
   public:

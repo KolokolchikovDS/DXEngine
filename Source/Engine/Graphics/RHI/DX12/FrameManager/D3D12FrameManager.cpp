@@ -93,6 +93,7 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
     resizeSwapChain();
   }
 
+  m_nvrhiDevice->runGarbageCollection();
   return true;
 }
 

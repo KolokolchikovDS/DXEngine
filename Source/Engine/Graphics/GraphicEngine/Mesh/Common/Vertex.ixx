@@ -1,0 +1,31 @@
+export module Engine.Graphics.GraphicsEngine.Vertex;
+import Engine.Foundation.Math;
+
+namespace gfx
+{
+  export struct SVertex
+  {
+    SVertex() = default;
+
+    constexpr SVertex(const Vec3& p, const Vec3& n, const Vec3& t, const Vec2& uv)
+      : pos(p),
+        normal(n),
+        tangent(t),
+        texUV(uv)
+    {
+    }
+
+    constexpr SVertex(float px, float py, float pz, float nx, float ny, float nz, float tx, float ty, float tz, float u, float v)
+      : pos(px, py, pz),
+        normal(nx, ny, nz),
+        tangent(tx, ty, tz),
+        texUV(u, v)
+    {
+    }
+
+    Vec3 pos;
+    Vec3 normal;
+    Vec3 tangent;
+    Vec2 texUV;
+  };
+}

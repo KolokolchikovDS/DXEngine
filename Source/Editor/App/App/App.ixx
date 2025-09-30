@@ -3,7 +3,7 @@ export module Editor.App;
 import :FpsCounter;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
-import Engine.Graphics.GraphicsEngine.Renderer;
+import Engine.Graphics.GraphicsEngine.GraphicsEngine;
 import <optional>;
 import <memory>;
 
@@ -19,9 +19,9 @@ namespace app
 
   private:
     void updateFps();
-    
+
     CFpsCounter m_fpsCounter{};
-    std::unique_ptr<wnd::CWindow> m_pWindow     = nullptr;
-    std::unique_ptr<gfx::CRenderer> m_pRenderer = nullptr;
+    std::unique_ptr<wnd::CWindow> m_window                 = nullptr;
+    std::unique_ptr<gfx::CGraphicsEngine> m_graphicsEngine = nullptr;
   };
 }
