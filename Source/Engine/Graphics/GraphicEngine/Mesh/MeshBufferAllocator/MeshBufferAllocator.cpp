@@ -7,23 +7,25 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import <cassert>;
 import <memory>;
+import <algorithm>;
 
 
 gfx::CMeshBufferAllocator::CMeshBufferAllocator(nvrhi::IDevice* device)
   : m_device{device}
 {
   assert(m_device);
-  m_maxBufferVertexes = c_defaultBufferVerticesNum;
+  m_maxBufferVertices = c_defaultBufferVerticesNum;
   m_maxBufferIndexes  = c_defaultBufferIndexesNum;
-  m_vertexBuffer      = createVertexBuffer(m_maxBufferVertexes);
+  m_vertexBuffer      = createVertexBuffer(m_maxBufferVertices);
   m_indexBuffer       = createIndexBuffer(m_maxBufferIndexes);
 }
 
 gfx::CMeshBufferAllocator::~CMeshBufferAllocator()
 {
-  m_device       = nullptr;
   m_vertexBuffer = nullptr;
   m_indexBuffer  = nullptr;
+  m_device->runGarbageCollection();
+  m_device = nullptr;
 }
 
 FUniquePtr<gfx::CMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawData& data)
@@ -32,25 +34,28 @@ FUniquePtr<gfx::CMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawDat
   if (data.vertices.empty() || data.indices.empty())
     return nullptr;
 
-  if (m_currentBufferVertexCount + data.vertices.size() > m_maxBufferVertexes)
-    reallocateVertexBuffer(m_currentBufferVertexCount + data.vertices.size());
+  const uint64 vCount = static_cast<uint64>(data.vertices.size());
+  const uint64 iCount = static_cast<uint64>(data.indices.size());
 
-  if (m_currentBufferIndexCount + data.indices.size() > m_maxBufferIndexes)
-    reallocateIndexBuffer(m_currentBufferIndexCount + data.indices.size());
+  if (m_currentBufferVertexCount + vCount > m_maxBufferVertices)
+    reallocateVertexBuffer(m_currentBufferVertexCount + vCount);
+
+  if (m_currentBufferIndexCount + iCount > m_maxBufferIndexes)
+    reallocateIndexBuffer(m_currentBufferIndexCount + iCount);
 
   auto cmd = m_device->createCommandList();
   cmd->open();
-  cmd->writeBuffer(m_vertexBuffer, data.vertices.data(), data.vertices.size() * m_vertexSize, m_currentBufferVertexCount * m_vertexSize);
-  cmd->writeBuffer(m_indexBuffer, data.indices.data(), data.indices.size() * m_indexSize, m_currentBufferIndexCount * m_indexSize);
+  cmd->writeBuffer(m_vertexBuffer, data.vertices.data(), vCount * m_vertexSize, m_currentBufferVertexCount * m_vertexSize);
+  cmd->writeBuffer(m_indexBuffer, data.indices.data(), iCount * m_indexSize, m_currentBufferIndexCount * m_indexSize);
   cmd->close();
   m_device->executeCommandList(cmd);
 
   FUniquePtr<CMesh> pMesh = std::make_unique<CMesh>();
-  pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, data.vertices.size());
+  pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);
   pMesh->setIndexDrawingInfo(m_indexBuffer, m_currentBufferIndexCount, data.indices.size());
 
-  m_currentBufferVertexCount += data.vertices.size();
-  m_currentBufferIndexCount += data.indices.size();
+  m_currentBufferVertexCount += vCount;
+  m_currentBufferIndexCount += iCount;
   return pMesh;
 }
 
@@ -82,14 +87,11 @@ nvrhi::BufferHandle gfx::CMeshBufferAllocator::createIndexBuffer(uint64 numIndic
   return buffer;
 }
 
-void gfx::CMeshBufferAllocator::reallocateVertexBuffer(uint64 requiredSize)
+void gfx::CMeshBufferAllocator::reallocateVertexBuffer(uint64 requiredCapacity)
 {
-  if (requiredSize < m_maxBufferVertexes * 2)
-    m_maxBufferVertexes *= 2;
-  else
-    m_maxBufferVertexes = (m_maxBufferVertexes + requiredSize) * 2;
+  m_maxBufferVertices = std::max(requiredCapacity + c_defaultBufferVerticesNum, m_maxBufferVertices * 2);
 
-  auto newBuffer = createVertexBuffer(m_maxBufferVertexes);
+  auto newBuffer = createVertexBuffer(m_maxBufferVertices);
   auto cmd       = m_device->createCommandList();
   cmd->open();
   cmd->copyBuffer(newBuffer, 0, m_vertexBuffer, 0, m_vertexSize * m_currentBufferVertexCount);
@@ -101,12 +103,9 @@ void gfx::CMeshBufferAllocator::reallocateVertexBuffer(uint64 requiredSize)
   getEventStorage().OnVertexBufferReallocated.invokeAll(m_vertexBuffer);
 }
 
-void gfx::CMeshBufferAllocator::reallocateIndexBuffer(uint64 requiredSize)
+void gfx::CMeshBufferAllocator::reallocateIndexBuffer(uint64 requiredCapacity)
 {
-  if (requiredSize < m_maxBufferIndexes * 2)
-    m_maxBufferIndexes *= 2;
-  else
-    m_maxBufferIndexes = (m_maxBufferIndexes + requiredSize) * 2;
+  m_maxBufferIndexes = std::max(requiredCapacity + c_defaultBufferIndexesNum, m_maxBufferIndexes * 2);
 
   auto newBuffer = createIndexBuffer(m_maxBufferIndexes);
   auto cmd       = m_device->createCommandList();

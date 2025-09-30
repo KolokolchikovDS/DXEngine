@@ -10,7 +10,7 @@ namespace gfx
   constexpr uint64 c_defaultBufferVerticesNum = 4096;
   constexpr uint64 c_defaultBufferIndexesNum  = 4096;
 
-  class CMeshBufferAllocator
+  export class CMeshBufferAllocator
   {
   public:
     explicit CMeshBufferAllocator(nvrhi::IDevice*);
@@ -29,7 +29,7 @@ namespace gfx
     nvrhi::BufferHandle m_indexBuffer;
     uint64 m_currentBufferVertexCount = 0u;
     uint64 m_currentBufferIndexCount = 0u;
-    uint64 m_maxBufferVertexes = 0u;
+    uint64 m_maxBufferVertices = 0u;
     uint64 m_maxBufferIndexes = 0u;
     
     static constexpr uint32 m_vertexSize = sizeof(SMeshRawData::VertexType);
