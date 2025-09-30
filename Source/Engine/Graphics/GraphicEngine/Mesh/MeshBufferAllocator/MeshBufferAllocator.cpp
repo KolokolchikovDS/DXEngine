@@ -62,7 +62,7 @@ FUniquePtr<gfx::CMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawDat
 nvrhi::BufferHandle gfx::CMeshBufferAllocator::createVertexBuffer(uint64 numVertices) const
 {
   nvrhi::BufferDesc vertexBufferDesc;
-  vertexBufferDesc.byteSize       = static_cast<uint64>(m_vertexSize) * numVertices;
+  vertexBufferDesc.byteSize       = m_vertexSize * numVertices;
   vertexBufferDesc.debugName      = "Static Geo Vertex Buffer";
   vertexBufferDesc.canHaveUAVs    = false;
   vertexBufferDesc.isVertexBuffer = true;
@@ -76,7 +76,7 @@ nvrhi::BufferHandle gfx::CMeshBufferAllocator::createVertexBuffer(uint64 numVert
 nvrhi::BufferHandle gfx::CMeshBufferAllocator::createIndexBuffer(uint64 numIndices) const
 {
   nvrhi::BufferDesc indexBufferDesc;
-  indexBufferDesc.byteSize      = static_cast<uint64>(m_indexSize) * numIndices;
+  indexBufferDesc.byteSize      = m_indexSize * numIndices;
   indexBufferDesc.debugName     = "Static Geo Index Buffer";
   indexBufferDesc.canHaveUAVs   = false;
   indexBufferDesc.isIndexBuffer = true;
@@ -92,7 +92,8 @@ void gfx::CMeshBufferAllocator::reallocateVertexBuffer(uint64 requiredCapacity)
   m_maxBufferVertices = std::max(requiredCapacity + c_defaultBufferVerticesNum, m_maxBufferVertices * 2);
 
   auto newBuffer = createVertexBuffer(m_maxBufferVertices);
-  auto cmd       = m_device->createCommandList();
+
+  auto cmd = m_device->createCommandList();
   cmd->open();
   cmd->copyBuffer(newBuffer, 0, m_vertexBuffer, 0, m_vertexSize * m_currentBufferVertexCount);
   cmd->close();
@@ -108,7 +109,8 @@ void gfx::CMeshBufferAllocator::reallocateIndexBuffer(uint64 requiredCapacity)
   m_maxBufferIndexes = std::max(requiredCapacity + c_defaultBufferIndexesNum, m_maxBufferIndexes * 2);
 
   auto newBuffer = createIndexBuffer(m_maxBufferIndexes);
-  auto cmd       = m_device->createCommandList();
+
+  auto cmd = m_device->createCommandList();
   cmd->open();
   cmd->copyBuffer(newBuffer, 0, m_indexBuffer, 0, m_indexSize * m_currentBufferIndexCount);
   cmd->close();

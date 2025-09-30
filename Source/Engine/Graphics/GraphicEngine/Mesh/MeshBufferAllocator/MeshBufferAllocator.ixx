@@ -32,7 +32,7 @@ namespace gfx
     uint64 m_maxBufferVertices = 0u;
     uint64 m_maxBufferIndexes = 0u;
     
-    static constexpr uint32 m_vertexSize = sizeof(SMeshRawData::VertexType);
-    static constexpr uint32 m_indexSize = sizeof(SMeshRawData::IndexType);
+    static constexpr uint64 m_vertexSize = sizeof(SMeshRawData::VertexType);
+    static constexpr uint64 m_indexSize = sizeof(SMeshRawData::IndexType);
   };
 }
