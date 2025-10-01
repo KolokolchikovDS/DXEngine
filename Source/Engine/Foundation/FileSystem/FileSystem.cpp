@@ -1,6 +1,7 @@
 module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
 import Engine.Foundation.Logger;
+import Engine.Foundation.CoreTypes;
 import <filesystem>;
 import <fstream>;
 import <windows.h>;
@@ -56,7 +57,7 @@ std::unique_ptr<efs::CBlob> efs::readFile(const std::filesystem::path& name)
     return nullptr;
   }
 
-  return std::make_unique<CBlob>(buf.release(), size);
+  return makeUniquePtr<CBlob>(buf.release(), size);
 }
 
 bool efs::writeFile(const std::filesystem::path& name, const void* data, size_t size)

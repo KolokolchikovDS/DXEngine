@@ -7,7 +7,7 @@ import <memory>;
 
 gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device)
 {
-  if (auto pGeometryPass = std::make_unique<CGeometryPass>(); pGeometryPass->init(device))
+  if (auto pGeometryPass = makeUniquePtr<CGeometryPass>(); pGeometryPass->init(device))
     m_renderPasses.push_back(std::move(pGeometryPass));
   
 }

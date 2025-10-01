@@ -8,23 +8,22 @@ import <memory>;
 gfx::CGraphicsEngine::CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
   : m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &gfx::CGraphicsEngine::onWindowSizeChanged)}
 {
-  m_deviceManager = std::make_unique<dx12::CD3D12DeviceManager>();
+  m_deviceManager = makeUniquePtr<dx12::CD3D12DeviceManager>();
 
   dx12::SBackBufferParams backBufferParams;
   backBufferParams.windowHandle     = windowHandle;
   backBufferParams.backBufferWidth  = width;
   backBufferParams.backBufferHeight = height;
   backBufferParams.startFullscreen  = startFullscreen;
-  m_frameManager                    = std::make_unique<dx12::CD3D12FrameManager>(
+  m_frameManager                    = makeUniquePtr<dx12::CD3D12FrameManager>(
       backBufferParams,
       m_deviceManager->getRhiDevice(),
       m_deviceManager->getNativeFactory(),
       m_deviceManager->getNativeDevice(),
       m_deviceManager->getGraphicQueue());
 
-  m_renderGraph = std::make_unique<CRenderGraph>(m_deviceManager->getRhiDevice());
-
-  m_meshManager = std::make_unique<CMeshManager>(m_deviceManager->getRhiDevice());
+  m_renderGraph = makeUniquePtr<CRenderGraph>(m_deviceManager->getRhiDevice());
+  m_meshManager = makeUniquePtr<CMeshManager>(m_deviceManager->getRhiDevice());
 }
 
 void gfx::CGraphicsEngine::drawFrame()

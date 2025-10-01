@@ -12,7 +12,7 @@ namespace app
   public:
     CFpsCounter()
     {
-      m_timer = std::make_unique<timer::CTimer>();
+      m_timer = makeUniquePtr<timer::CTimer>();
     }
 
     double getDeltaTime() const noexcept { return m_timer->getDeltaTime(); }

@@ -13,10 +13,10 @@ app::CApp::CApp()
 {
   wnd::SWindowParams windowParams{};
 
-  m_window = std::make_unique<wnd::CWindow>(windowParams);
+  m_window = makeUniquePtr<wnd::CWindow>(windowParams);
   assert(m_pWindow);
 
-  m_graphicsEngine = std::make_unique<gfx::CGraphicsEngine>(m_window->getHwnd(), m_window->windowWidth(), m_window->windowHeight(), m_window->isFullScreen());
+  m_graphicsEngine = makeUniquePtr<gfx::CGraphicsEngine>(m_window->getHwnd(), m_window->windowWidth(), m_window->windowHeight(), m_window->isFullScreen());
 }
 
 app::CApp::~CApp() = default;

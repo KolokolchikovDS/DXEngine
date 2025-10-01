@@ -50,7 +50,7 @@ FUniquePtr<gfx::CMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawDat
   cmd->close();
   m_device->executeCommandList(cmd);
 
-  FUniquePtr<CMesh> pMesh = std::make_unique<CMesh>();
+  FUniquePtr<CMesh> pMesh = makeUniquePtr<CMesh>();
   pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);
   pMesh->setIndexDrawingInfo(m_indexBuffer, m_currentBufferIndexCount, data.indices.size());
 

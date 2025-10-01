@@ -181,6 +181,47 @@ export // POINTERS
   using FObserverPtr = TVal*;
 }
 
+export
+{
+  template <class T, class... TArgs>
+    requires (!std::is_array_v<T>)
+  [[nodiscard]] FUniquePtr<T> makeUniquePtr(TArgs&&... args)
+  {
+    return FUniquePtr<T>(new T(std::forward<TArgs>(args)...));
+  }
+
+  template <class T>
+    requires (std::is_unbounded_array_v<T>)
+  [[nodiscard]] FUniqueArray<std::remove_extent_t<T>> makeUniquePtr(std::size_t n)
+  {
+    using U = std::remove_extent_t<T>;
+    return FUniqueArray<U>(new U[n]());
+  }
+
+  template <class T, class... TArgs>
+    requires (std::is_bounded_array_v<T>)
+  FUniquePtr<T> makeUniquePtr(TArgs&&...) = delete;
+
+  template <class T, class... TArgs>
+    requires (!std::is_array_v<T>)
+  [[nodiscard]] FSharedPtr<T> makeSharedPtr(TArgs&&... args)
+  {
+    return std::make_shared<T>(std::forward<TArgs>(args)...);
+  }
+
+  template <class T>
+    requires (std::is_unbounded_array_v<T>)
+  [[nodiscard]] FSharedPtr<T> makeSharedPtr(std::size_t n)
+  {
+    using U = std::remove_extent_t<T>;
+    return std::make_shared<U[]>(n);
+  }
+
+  template <class T, class... TArgs>
+    requires (std::is_bounded_array_v<T>)
+  FSharedPtr<T> makeSharedPtr(TArgs&&...) = delete;
+}
+
 export // ints
 {
   using int8  = std::int8_t;
