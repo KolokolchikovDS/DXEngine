@@ -1,79 +1,47 @@
 
 export module Engine.Graphics.GraphicsEngine.PrimitiveMeshFactory;
 import :GeoGenerator;
+export import :CreationData;
 import Engine.Graphics.GraphicsEngine.Mesh;
+import Engine.Graphics.GraphicsEngine.MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  export struct SBoxCreatingData
-  {
-    float width           = 1.0f;
-    float height          = 1.0f;
-    float depth           = 1.0f;
-    int32 numSubdivisions = 2;
-  };
-
-  export struct SSphereCreatingData
-  {
-    float radius     = 1.0f;
-    int32 sliceCount = 20;
-    int32 stackCount = 20;
-  };
-
-  export struct SGeosphereCreatingData
-  {
-    float radius          = 1.0f;
-    int32 numSubdivisions = 6;
-  };
-
-  export struct SCylinderCreatingData
-  {
-    float bottomRadius = 1.0f;
-    float topRadius    = 1.0f;
-    float height       = 1.0f;
-    int32 sliceCount   = 20;
-    int32 stackCount   = 20;
-  };
-
-  export struct SGridCreatingData
-  {
-    float width                = 10.0f;
-    float depth                = 10.0f;
-    int32 widthPrimitivesCount = 2;
-    int32 depthPrimitivesCount = 2;
-  };
-
-
-  export FUniquePtr<CMesh> createBoxMesh(const SBoxCreatingData&);
-  export FUniquePtr<CMesh> createSphereMesh(const SSphereCreatingData&);
-  export FUniquePtr<CMesh> createGeosphereMesh(const SGeosphereCreatingData&);
-  export FUniquePtr<CMesh> createCylinderMesh(const SCylinderCreatingData&);
-  export FUniquePtr<CMesh> createGridMesh(const SGridCreatingData&);
+  export FUniquePtr<CMesh> createBoxMesh(CMeshBufferAllocator&, const SBoxCreatingData&);
+  export FUniquePtr<CMesh> createSphereMesh(CMeshBufferAllocator&, const SSphereCreatingData&);
+  export FUniquePtr<CMesh> createGeosphereMesh(CMeshBufferAllocator&, const SGeosphereCreatingData&);
+  export FUniquePtr<CMesh> createCylinderMesh(CMeshBufferAllocator&, const SCylinderCreatingData&);
+  export FUniquePtr<CMesh> createGridMesh(CMeshBufferAllocator&, const SGridCreatingData&);
 }
 
 
-FUniquePtr<gfx::CMesh> gfx::createBoxMesh(const SBoxCreatingData& data)
+FUniquePtr<gfx::CMesh> gfx::createBoxMesh(CMeshBufferAllocator& meshAllocator, const SBoxCreatingData& data)
 {
-  auto mesh = createBoxGeometry(data.width, data.height, data.depth, data.numSubdivisions);
+  const auto& mesh = createBoxGeometry(data.width, data.height, data.depth, data.numSubdivisions);
+  return meshAllocator.allocateMesh(mesh);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createSphereMesh(const SSphereCreatingData& data)
+FUniquePtr<gfx::CMesh> gfx::createSphereMesh(CMeshBufferAllocator& meshAllocator, const SSphereCreatingData& data)
 {
-  auto mesh = createSphereGeometry(data.radius, data.sliceCount, data.stackCount);
+  const auto& mesh = createSphereGeometry(data.radius, data.sliceCount, data.stackCount);
+  return meshAllocator.allocateMesh(mesh);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createGeosphereMesh(const SGeosphereCreatingData& data)
+FUniquePtr<gfx::CMesh> gfx::createGeosphereMesh(CMeshBufferAllocator& meshAllocator, const SGeosphereCreatingData& data)
 {
-  auto mesh = createGeosphereGeometry(data.radius, data.numSubdivisions);
+  const auto& mesh = createGeosphereGeometry(data.radius, data.numSubdivisions);
+  return meshAllocator.allocateMesh(mesh);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createCylinderMesh(const SCylinderCreatingData& data)
+FUniquePtr<gfx::CMesh> gfx::createCylinderMesh(CMeshBufferAllocator& meshAllocator, const SCylinderCreatingData& data)
 {
-  auto mesh = createCylinderGeometry(data.bottomRadius, data.topRadius, data.height, data.sliceCount, data.stackCount);
+  const auto& mesh= createCylinderGeometry(data.bottomRadius, data.topRadius, data.height, data.sliceCount, data.stackCount);
+  return meshAllocator.allocateMesh(mesh);
 }
 
-FUniquePtr<gfx::CMesh> gfx::createGridMesh(const SGridCreatingData& data)
+FUniquePtr<gfx::CMesh> gfx::createGridMesh(CMeshBufferAllocator& meshAllocator, const SGridCreatingData& data)
 {
-  auto mesh = createGridGeometry(data.width, data.depth, data.widthPrimitivesCount, data.depthPrimitivesCount);
+  const auto& mesh = createGridGeometry(data.width, data.depth, data.widthPrimitivesCount, data.depthPrimitivesCount);
+  return meshAllocator.allocateMesh(mesh);
 }
