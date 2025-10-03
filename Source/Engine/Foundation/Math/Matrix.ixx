@@ -43,6 +43,18 @@ namespace math
     
     //================= METHODS =================
 
+    [[nodiscard]] inline bool isNearEqual(const CMatrix& rhs, float epsilon = 1e-5f) const noexcept
+    {
+      using namespace DirectX;
+      const XMMATRIX am = native();
+      const XMMATRIX bm = rhs.native();
+      const XMVECTOR e = XMVectorReplicate(epsilon);
+      return XMVector4NearEqual(am.r[0], bm.r[0], e)
+          && XMVector4NearEqual(am.r[1], bm.r[1], e)
+          && XMVector4NearEqual(am.r[2], bm.r[2], e)
+          && XMVector4NearEqual(am.r[3], bm.r[3], e);
+    }
+    
     [[nodiscard]] inline CMatrix transpose() const noexcept { return CMatrix{DirectX::XMMatrixTranspose(m_data)}; }
 
     [[nodiscard]] std::optional<CMatrix> inverse() const noexcept
@@ -72,7 +84,6 @@ namespace math
     [[nodiscard]] inline bool isIdentity() const noexcept { return DirectX::XMMatrixIsIdentity(m_data); }
     [[nodiscard]] inline bool isNaN() const noexcept { return DirectX::XMMatrixIsNaN(m_data); }
     inline void reset() noexcept { m_data = DirectX::XMMatrixIdentity(); }
-
     
   };
 }
