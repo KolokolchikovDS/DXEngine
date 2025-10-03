@@ -36,7 +36,11 @@ namespace math
 
     //================= ACCESS =================
     [[nodiscard]] const DirectX::XMMATRIX& native() const noexcept { return m_data; }
-
+    [[nodiscard]] DirectX::XMVECTOR row0() const noexcept { return m_data.r[0];}
+    [[nodiscard]] DirectX::XMVECTOR row1() const noexcept { return m_data.r[1];}
+    [[nodiscard]] DirectX::XMVECTOR row2() const noexcept { return m_data.r[2];}
+    [[nodiscard]] DirectX::XMVECTOR row3() const noexcept { return m_data.r[3];}
+    
     //================= METHODS =================
 
     [[nodiscard]] inline CMatrix transpose() const noexcept { return CMatrix{DirectX::XMMatrixTranspose(m_data)}; }

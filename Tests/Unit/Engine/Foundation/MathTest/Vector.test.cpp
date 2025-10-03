@@ -922,8 +922,8 @@ TEST_F(FVectorTest, translationAndScaleMatrices)
   auto ms = s.toScaleMatrix();
   // then
   DirectX::XMFLOAT4X4 mtf{}, msf{};
-  DirectX::XMStoreFloat4x4(&mtf, mt);
-  DirectX::XMStoreFloat4x4(&msf, ms);
+  DirectX::XMStoreFloat4x4(&mtf, mt.native());
+  DirectX::XMStoreFloat4x4(&msf, ms.native());
   EXPECT_FLOAT_EQ(mtf._41, 2.0f);
   EXPECT_FLOAT_EQ(mtf._42, -3.0f);
   EXPECT_FLOAT_EQ(mtf._43, 4.0f);

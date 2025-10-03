@@ -22,10 +22,10 @@ namespace mathTest
   TEST_F(FTransformTests, worldMatrixIdentity)
   {
     DirectX::XMMATRIX expectedIdentity = DirectX::XMMatrixIdentity();
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[0], transform.worldMatrix().r[0]));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[1], transform.worldMatrix().r[1]));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[2], transform.worldMatrix().r[2]));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[3], transform.worldMatrix().r[3]));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[0], transform.worldMatrix().row0()));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[1], transform.worldMatrix().row1()));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[2], transform.worldMatrix().row2()));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[3], transform.worldMatrix().row3()));
   }
 
   TEST_F(FTransformTests, worldMatrixNonIdentity)
@@ -42,22 +42,22 @@ namespace mathTest
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[0],
-          transform.worldMatrix().r[0],
+          transform.worldMatrix().row0(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[1],
-          transform.worldMatrix().r[1],
+          transform.worldMatrix().row1(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[2],
-          transform.worldMatrix().r[2],
+          transform.worldMatrix().row2(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[3],
-          transform.worldMatrix().r[3],
+          transform.worldMatrix().row3(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
   }
 
@@ -67,10 +67,10 @@ namespace mathTest
         DirectX::XMVectorSet(0.0f, 0.0f, 0.0f, 1.0f),
         DirectX::XMVectorSet(0.0f, 0.0f, 1.0f, 1.0f),
         DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 1.0f));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[0], transform.lookAtMatrix().r[0]));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[1], transform.lookAtMatrix().r[1]));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[2], transform.lookAtMatrix().r[2]));
-    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[3], transform.lookAtMatrix().r[3]));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[0], transform.lookAtMatrix().row0()));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[1], transform.lookAtMatrix().row1()));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[2], transform.lookAtMatrix().row2()));
+    EXPECT_TRUE(DirectX::XMVector4Equal(expectedIdentity.r[3], transform.lookAtMatrix().row3()));
   }
 
   TEST_F(FTransformTests, lookAtMatrixNonIdentity)
@@ -88,22 +88,22 @@ namespace mathTest
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[0],
-          transform.lookAtMatrix().r[0],
+          transform.lookAtMatrix().row0(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[1],
-          transform.lookAtMatrix().r[1],
+          transform.lookAtMatrix().row1(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[2],
-          transform.lookAtMatrix().r[2],
+          transform.lookAtMatrix().row2(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
           expected.r[3],
-          transform.lookAtMatrix().r[3],
+          transform.lookAtMatrix().row3(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
   }
 
@@ -177,10 +177,10 @@ namespace mathTest
         DirectX::XMMatrixTranslation(3.0f, 4.0f, 5.0f);
     // then
     auto eps = DirectX::XMVectorSet(1e-4f, 1e-4f, 1e-4f, 1e-4f);
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[0], wm.r[0], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[1], wm.r[1], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], wm.r[2], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], wm.r[3], eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[0], wm.row0(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[1], wm.row1(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], wm.row2(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], wm.row3(), eps));
   }
 
   TEST_F(FTransformTests, isNearEqualPositiveAndNegative)
@@ -248,7 +248,7 @@ namespace mathTest
     auto wm = transform.worldMatrix();
     // then
     DirectX::XMFLOAT4X4 m{};
-    DirectX::XMStoreFloat4x4(&m, wm);
+    DirectX::XMStoreFloat4x4(&m, wm.native());
     EXPECT_NEAR(m._11, 2.0f, 1e-6f);
     EXPECT_NEAR(m._22, 3.0f, 1e-6f);
     EXPECT_NEAR(m._33, 4.0f, 1e-6f);
@@ -266,7 +266,7 @@ namespace mathTest
     auto wm = transform.worldMatrix();
     // then
     DirectX::XMFLOAT4X4 m{};
-    DirectX::XMStoreFloat4x4(&m, wm);
+    DirectX::XMStoreFloat4x4(&m, wm.native());
     EXPECT_NEAR(m._41, -5.0f, 1e-6f);
     EXPECT_NEAR(m._42, 2.5f, 1e-6f);
     EXPECT_NEAR(m._43, 10.0f, 1e-6f);
@@ -285,7 +285,7 @@ namespace mathTest
     // then
     // Should be a pure rotation matrix with zeros in translation and ones in scale diagonal after rotation is applied
     DirectX::XMFLOAT4X4 m{};
-    DirectX::XMStoreFloat4x4(&m, wm);
+    DirectX::XMStoreFloat4x4(&m, wm.native());
     EXPECT_NEAR(m._41, 0.0f, 1e-6f);
     EXPECT_NEAR(m._42, 0.0f, 1e-6f);
     EXPECT_NEAR(m._43, 0.0f, 1e-6f);
@@ -327,10 +327,10 @@ namespace mathTest
         DirectX::XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f),
         DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
     auto eps = DirectX::XMVectorSet(1e-4f, 1e-4f, 1e-4f, 1e-4f);
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[0], lm.r[0], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[1], lm.r[1], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], lm.r[2], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], lm.r[3], eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[0], lm.row0(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[1], lm.row1(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], lm.row2(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], lm.row3(), eps));
   }
 
   TEST_F(FTransformTests, toStringContainsAllSections)
@@ -377,9 +377,9 @@ namespace mathTest
         DirectX::XMVectorSet(2.0f, -3.0f, 6.0f, 1.0f),
         DirectX::XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f));
     auto eps = DirectX::XMVectorSet(1e-4f, 1e-4f, 1e-4f, 1e-4f);
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[0], lm.r[0], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[1], lm.r[1], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], lm.r[2], eps));
-    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], lm.r[3], eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[0], lm.row0(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[1], lm.row1(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], lm.row2(), eps));
+    EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], lm.row3(), eps));
   }
 }
