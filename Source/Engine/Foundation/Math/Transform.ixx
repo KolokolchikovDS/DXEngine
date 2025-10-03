@@ -8,6 +8,8 @@ import :Helper;
 import :VectorUtils;
 import :Vector;
 import :Quat;
+import :Matrix;
+import :MatrixUtils;
 import <tuple>;
 import <string>;
 
@@ -94,17 +96,14 @@ namespace math
     Vec3 upVector() const noexcept { return math::rotatedUpVec(m_rotation); }
     Vec3 downVector() const noexcept { return math::rotatedDownVec(m_rotation); }
 
-    DirectX::XMMATRIX worldMatrix() const noexcept
+    CMatrix worldMatrix() const noexcept
     {
       return m_scale.toScaleMatrix() * m_rotation.toRotationMatrix() * m_location.toTranslationMatrix();
     }
 
-    DirectX::XMMATRIX lookAtMatrix() const noexcept
+    CMatrix lookAtMatrix() const noexcept
     {
-      return DirectX::XMMatrixLookAtLH(
-          m_location.toSIMD(),
-          DirectX::XMVectorAdd(m_location.toSIMD(), math::rotatedForwardVecDx(m_rotation)),
-          math::rotatedUpVecDx(m_rotation));
+      return createLookAtMatrix(m_location, math::rotatedForwardVec(m_rotation), math::rotatedUpVec(m_rotation));
     }
 
     void reset() noexcept

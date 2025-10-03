@@ -5,6 +5,7 @@ module;
 export module Engine.Foundation.Math:Vector;
 import :Quat;
 import :Helper;
+import :Matrix;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
 import <tuple>;
@@ -630,9 +631,9 @@ namespace math
                              DirectX::XMVectorGetZ(v), DirectX::XMVectorGetW(v)};
     }
 
-    DirectX::XMMATRIX toTranslationMatrix() const noexcept { return DirectX::XMMatrixTranslationFromVector(toSIMD()); }
+    CMatrix toTranslationMatrix() const noexcept { return CMatrix{DirectX::XMMatrixTranslationFromVector(toSIMD())}; }
 
-    DirectX::XMMATRIX toScaleMatrix() const noexcept { return DirectX::XMMatrixScalingFromVector(toSIMD()); }
+    CMatrix toScaleMatrix() const noexcept { return CMatrix{DirectX::XMMatrixScalingFromVector(toSIMD())}; }
 
     //================= STATICS =================
     static CVector<T, size> zero() noexcept { return CVector<T, size>{}; }

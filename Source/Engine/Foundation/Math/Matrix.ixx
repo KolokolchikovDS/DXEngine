@@ -1,6 +1,7 @@
 module;
 #include <DirectXMath.h>
 export module Engine.Foundation.Math:Matrix;
+import <optional>;
 
 namespace math
 {
@@ -9,14 +10,9 @@ namespace math
     DirectX::XMMATRIX m_data = DirectX::XMMatrixIdentity();
 
   public:
-    constexpr CMatrix() noexcept = default;
+    CMatrix() noexcept = default;
 
-    constexpr explicit CMatrix(const DirectX::XMMATRIX& m) noexcept
-      : m_data(m)
-    {
-    }
-
-    constexpr explicit CMatrix(DirectX::XMMATRIX&& m) noexcept
+    constexpr explicit CMatrix(DirectX::FXMMATRIX m) noexcept
       : m_data(m)
     {
     }
@@ -30,32 +26,49 @@ namespace math
 
 
     //================= OPERATORS =================
-    inline CMatrix operator*(const CMatrix& rhs) const noexcept { return CMatrix{m_data * rhs.m_data}; }
+    [[nodiscard]] inline CMatrix operator*(const CMatrix& rhs) const noexcept { return CMatrix{m_data * rhs.m_data}; }
 
-    inline CMatrix& operator*=(const CMatrix& rhs) noexcept
+    [[nodiscard]] inline CMatrix& operator*=(const CMatrix& rhs) noexcept
     {
       m_data *= rhs.m_data;
       return *this;
     }
 
-    //================= METHODS =================
-    inline const DirectX::XMMATRIX& getNative() const noexcept { return m_data; }
-    inline CMatrix getTranspose() const noexcept { return CMatrix{DirectX::XMMatrixTranspose(m_data)}; }
+    //================= ACCESS =================
+    [[nodiscard]] const DirectX::XMMATRIX& native() const noexcept { return m_data; }
 
-    inline CMatrix getInverse() const noexcept
+    //================= METHODS =================
+
+    [[nodiscard]] inline CMatrix transpose() const noexcept { return CMatrix{DirectX::XMMatrixTranspose(m_data)}; }
+
+    [[nodiscard]] std::optional<CMatrix> inverse() const noexcept
     {
-      auto det = DirectX::XMMatrixDeterminant(m_data);
-      return CMatrix{DirectX::XMMatrixInverse(&det, m_data)};
+      auto det = DirectX::XMVECTOR{};
+      auto res = DirectX::XMMatrixInverse(&det, m_data);
+      if (DirectX::XMVectorGetX(det) != 0.0f)
+        return CMatrix{res};
+      return std::nullopt;
     }
 
-    inline CMatrix multiplyTranspose(const CMatrix& rhs) const noexcept
+    [[nodiscard]] CMatrix inverseUnsafe() const noexcept
+    {
+      return CMatrix{DirectX::XMMatrixInverse(nullptr, m_data)};
+    }
+
+    [[nodiscard]] float determinant() const noexcept
+    {
+      return DirectX::XMVectorGetX(DirectX::XMMatrixDeterminant(m_data));
+    }
+
+    [[nodiscard]] inline CMatrix multiplyTranspose(const CMatrix& rhs) const noexcept
     {
       return CMatrix{DirectX::XMMatrixMultiplyTranspose(m_data, rhs.m_data)};
     }
 
-    inline bool isIdentity() const noexcept { return DirectX::XMMatrixIsIdentity(m_data); }
+    [[nodiscard]] inline bool isIdentity() const noexcept { return DirectX::XMMatrixIsIdentity(m_data); }
+    [[nodiscard]] inline bool isNaN() const noexcept { return DirectX::XMMatrixIsNaN(m_data); }
     inline void reset() noexcept { m_data = DirectX::XMMatrixIdentity(); }
-    
 
+    
   };
 }

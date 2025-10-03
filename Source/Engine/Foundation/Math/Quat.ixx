@@ -6,6 +6,7 @@ export module Engine.Foundation.Math:Quat;
 import Engine.Foundation.CoreTypes;
 import :Helper;
 import :Rotator;
+import :Matrix;
 import <tuple>;
 import <string>;
 
@@ -196,7 +197,7 @@ namespace math
       return fromSIMD(res);
     }
 
-    DirectX::XMMATRIX toRotationMatrix() const noexcept { return DirectX::XMMatrixRotationQuaternion(toSIMD()); }
+    CMatrix toRotationMatrix() const noexcept { return CMatrix{DirectX::XMMatrixRotationQuaternion(toSIMD())}; }
 
     FString toString() const
     {
