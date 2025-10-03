@@ -1,5 +1,5 @@
 # ================ ENGINE ================
-add_subdirectory(Platform/Window)
+add_subdirectory(Platform)
 add_subdirectory(Foundation)
-add_subdirectory(Graphics/RHI/DX12)
-add_subdirectory(Graphics/GraphicEngine)
+add_subdirectory(Graphics)
+add_subdirectory(Runtime)
