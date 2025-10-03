@@ -28,8 +28,7 @@ namespace gfx
 
   private:
     void createBaseGeometryMeshes();
-
-
+    
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
     FHashFlatMap<FString, FUniquePtr<CMesh>> m_meshes;

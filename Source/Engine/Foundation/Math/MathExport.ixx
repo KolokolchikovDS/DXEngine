@@ -6,3 +6,5 @@ export import :QuatUtils;
 export import :Vector;
 export import :VectorUtils;
 export import :Transform;
+export import :Matrix;
+export import :MatrixUtils;

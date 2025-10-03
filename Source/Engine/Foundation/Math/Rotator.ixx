@@ -45,7 +45,7 @@ namespace math
     {
     }
 
-    //================= STANDART MEMBERS =================
+    //================= STANDARD MEMBERS =================
     CRotator(const CRotator&) noexcept = default;
     CRotator(CRotator&&) noexcept      = default;
 
