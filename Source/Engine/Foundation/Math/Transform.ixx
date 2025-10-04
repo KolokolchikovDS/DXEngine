@@ -19,7 +19,7 @@ namespace math
   export class CTransform;
 }
 
-export using Trans = math::CTransform;
+export using Transform = math::CTransform;
 
 
 namespace math
@@ -55,8 +55,9 @@ namespace math
 
     CTransform(Vec3 location, Quat rotation, Vec3 scale) noexcept
       : m_location{location},
-        m_rotation{rotation},
-        m_scale{scale}
+        m_scale{scale},
+        m_rotation{rotation}
+
     {
     }
 
@@ -82,11 +83,11 @@ namespace math
 
     // ================= ACCESSORS =================
     void setLocation(const Vec3& loc) noexcept { m_location = loc; }
-    Vec3 getLocation() const noexcept { return m_location; }
+    const Vec3& getLocation() const noexcept { return m_location; }
     void setRotation(const Quat& rot) noexcept { m_rotation = rot; }
-    Quat getRotation() const noexcept { return m_rotation; }
+    const Quat& getRotation() const noexcept { return m_rotation; }
     void setScale(const Vec3& scale) noexcept { m_scale = scale; }
-    Vec3 getScale() const noexcept { return m_scale; }
+    const Vec3& getScale() const noexcept { return m_scale; }
 
     //================= METHODS =================
     Vec3 forwardVector() const noexcept { return math::rotatedForwardVec(m_rotation); }
@@ -112,6 +113,7 @@ namespace math
       m_scale    = Vec3::one();
       m_rotation = Quat{};
     }
+
 
     FString toString() const
     {

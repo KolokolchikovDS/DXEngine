@@ -209,7 +209,7 @@ namespace loggerTest
   {
     // given
     auto& m_sf = getStringFormatter();
-    Trans tr{Vec3{1.3123f, 2.887f, 3.01111f}, Quat{90.077f, 90.0f, 0.0000001f}, Vec3{1.0f, 1.0f, 1.0f}};
+    Transform tr{Vec3{1.3123f, 2.887f, 3.01111f}, Quat{90.077f, 90.0f, 0.0000001f}, Vec3{1.0f, 1.0f, 1.0f}};
     // when
     m_sf.createLog(tr.toString());
     // then

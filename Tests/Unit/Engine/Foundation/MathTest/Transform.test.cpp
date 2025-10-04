@@ -8,11 +8,11 @@ namespace mathTest
 {
   struct FTransformTests : testing::Test
   {
-    Trans transform{};
-    Trans tr{};
-    Trans tr1{Vec3{100.0f, 100.0f, 100.0f}, Quat{0.0f, 90.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
-    Trans tr2{Vec3{100.0f, 100.0f, 100.0f}, Quat{0.0f, 90.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
-    Trans tr3{Vec3{100.0f, 100.0f, 100.0f}, Quat{90.0f, 0.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
+    Transform transform{};
+    Transform tr{};
+    Transform tr1{Vec3{100.0f, 100.0f, 100.0f}, Quat{0.0f, 90.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
+    Transform tr2{Vec3{100.0f, 100.0f, 100.0f}, Quat{0.0f, 90.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
+    Transform tr3{Vec3{100.0f, 100.0f, 100.0f}, Quat{90.0f, 0.0, 0.0f}, Vec3{1.0f, 1.0f, 1.0f}};
 
     FTransformTests()
     {
@@ -164,9 +164,9 @@ namespace mathTest
   TEST_F(FTransformTests, isNearEqualPositiveAndNegative)
   {
     // given
-    Trans a{Vec3{1.0f, 2.0f, 3.0f}, Quat{10.0f, 20.0f, 30.0f}, Vec3{1.0f, 1.0f, 1.0f}};
-    Trans b{Vec3{1.00005f, 2.00005f, 2.99995f}, Quat{10.00005f, 20.00005f, 29.99995f}, Vec3{1.00005f, 0.99995f, 1.0f}};
-    Trans c{Vec3{1.01f, 2.0f, 3.0f}, Quat{10.0f, 20.2f, 30.0f}, Vec3{1.0f, 1.0f, 0.98f}};
+    Transform a{Vec3{1.0f, 2.0f, 3.0f}, Quat{10.0f, 20.0f, 30.0f}, Vec3{1.0f, 1.0f, 1.0f}};
+    Transform b{Vec3{1.00005f, 2.00005f, 2.99995f}, Quat{10.00005f, 20.00005f, 29.99995f}, Vec3{1.00005f, 0.99995f, 1.0f}};
+    Transform c{Vec3{1.01f, 2.0f, 3.0f}, Quat{10.0f, 20.2f, 30.0f}, Vec3{1.0f, 1.0f, 0.98f}};
     // when
     bool near_ab = a.isNearEqual(b, 1e-3f);
     bool near_ac = a.isNearEqual(c, 1e-3f);
@@ -279,9 +279,9 @@ namespace mathTest
   TEST_F(FTransformTests, compareEqualsAndNotEquals)
   {
     // given
-    Trans a{Vec3{1.0f, 2.0f, 3.0f}, Quat{0.0f, 45.0f, 0.0f}, Vec3{2.0f, 2.0f, 2.0f}};
-    Trans b{Vec3{1.0f, 2.0f, 3.0f}, Quat{0.0f, 45.0f, 0.0f}, Vec3{2.0f, 2.0f, 2.0f}};
-    Trans c{Vec3{1.0f, 2.0f, 3.001f}, Quat{0.0f, 45.0f, 0.0f}, Vec3{2.0f, 2.0f, 2.0f}};
+    Transform a{Vec3{1.0f, 2.0f, 3.0f}, Quat{0.0f, 45.0f, 0.0f}, Vec3{2.0f, 2.0f, 2.0f}};
+    Transform b{Vec3{1.0f, 2.0f, 3.0f}, Quat{0.0f, 45.0f, 0.0f}, Vec3{2.0f, 2.0f, 2.0f}};
+    Transform c{Vec3{1.0f, 2.0f, 3.001f}, Quat{0.0f, 45.0f, 0.0f}, Vec3{2.0f, 2.0f, 2.0f}};
     // when
     bool eq  = (a == b);
     bool neq = (a != c);
