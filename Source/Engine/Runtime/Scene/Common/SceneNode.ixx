@@ -9,13 +9,6 @@ namespace scene
 {
   export class CSceneNode
   {
-    enum struct EDirtyFlags : uint8
-    {
-      None,
-      LocalTransform,
-      Leaf,
-    };
-
   public:
     CSceneNode() = default;
 
@@ -27,8 +20,6 @@ namespace scene
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
     
     Transform m_localTransform;
-
-    EDirtyFlags m_dirty = EDirtyFlags::None;
     
     ESceneContentFlags m_leafContent = ESceneContentFlags::None;
   };

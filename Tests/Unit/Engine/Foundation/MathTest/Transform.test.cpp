@@ -360,4 +360,21 @@ namespace mathTest
     EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[2], lm.row2(), eps));
     EXPECT_TRUE(DirectX::XMVector4NearEqual(expected.r[3], lm.row3(), eps));
   }
+
+  TEST_F(FTransformTests, toMatrixThenFromMatrix)
+  {
+    // given
+    transform.reset();
+    transform.setLocation(Vec3{2.0f, -3.0f, 5.0f});
+    transform.setRotation(Quat{60.0f, 30.0f, 15.0f});
+    // when
+    auto m = transform.worldMatrix();
+    auto res = Transform{m};
+    // then
+    EXPECT_TRUE(transform.getLocation().isNearEqual(res.getLocation()));
+    EXPECT_TRUE(transform.getRotation().isNearEqual(res.getRotation()));
+    EXPECT_TRUE(transform.getScale().isNearEqual(res.getScale()));
+ 
+  }
+  
 }

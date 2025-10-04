@@ -39,26 +39,37 @@ namespace math
     {
     }
 
-    CTransform(Vec3 location) noexcept
+    explicit CTransform(const Vec3& location) noexcept
       : m_location{location},
         m_scale{Vec3::one()},
         m_rotation{}
     {
     }
 
-    CTransform(Vec3 location, Quat rotation) noexcept
+   explicit CTransform(const Vec3& location, const Quat& rotation) noexcept
       : m_location{location},
         m_scale{Vec3::one()},
         m_rotation{rotation}
     {
     }
 
-    CTransform(Vec3 location, Quat rotation, Vec3 scale) noexcept
+    explicit CTransform(const Vec3& location, const Quat& rotation, const Vec3& scale) noexcept
       : m_location{location},
         m_scale{scale},
         m_rotation{rotation}
-
     {
+    }
+
+    explicit CTransform(const CMatrix& matrix) noexcept
+    {
+      using namespace DirectX;
+      XMVECTOR translation;
+      XMVECTOR rotation;
+      XMVECTOR scale;
+      XMMatrixDecompose(&scale, &rotation,  &translation, matrix.native());
+      m_location = Vec3{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)};
+      m_rotation = Quat::fromSIMD(rotation);
+      m_scale = Vec3{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)};
     }
 
     // ================= STANDARD MEMBERS =================
