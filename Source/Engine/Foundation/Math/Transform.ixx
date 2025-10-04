@@ -81,12 +81,12 @@ namespace math
     }
 
     // ================= ACCESSORS =================
-    Vec3& location() noexcept { return m_location; }
-    const Vec3& location() const noexcept { return m_location; }
-    Quat& rotation() noexcept { return m_rotation; }
-    const Quat& rotation() const noexcept { return m_rotation; }
-    Vec3& scale() noexcept { return m_scale; }
-    const Vec3& scale() const noexcept { return m_scale; }
+    void setLocation(const Vec3& loc) noexcept { m_location = loc; }
+    Vec3 getLocation() const noexcept { return m_location; }
+    void setRotation(const Quat& rot) noexcept { m_rotation = rot; }
+    Quat getRotation() const noexcept { return m_rotation; }
+    void setScale(const Vec3& scale) noexcept { m_scale = scale; }
+    Vec3 getScale() const noexcept { return m_scale; }
 
     //================= METHODS =================
     Vec3 forwardVector() const noexcept { return math::rotatedForwardVec(m_rotation); }
@@ -98,7 +98,7 @@ namespace math
 
     CMatrix worldMatrix() const noexcept
     {
-      return m_scale.toScaleMatrix() * m_rotation.toRotationMatrix() * m_location.toTranslationMatrix();
+      return createWorldMatrixTRS(m_location, m_rotation, m_scale);
     }
 
     CMatrix lookAtMatrix() const noexcept

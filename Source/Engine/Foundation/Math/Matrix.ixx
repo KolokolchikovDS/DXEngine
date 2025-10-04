@@ -28,7 +28,7 @@ namespace math
     //================= OPERATORS =================
     [[nodiscard]] inline CMatrix operator*(const CMatrix& rhs) const noexcept { return CMatrix{m_data * rhs.m_data}; }
 
-    [[nodiscard]] inline CMatrix& operator*=(const CMatrix& rhs) noexcept
+    inline CMatrix& operator*=(const CMatrix& rhs) noexcept
     {
       m_data *= rhs.m_data;
       return *this;

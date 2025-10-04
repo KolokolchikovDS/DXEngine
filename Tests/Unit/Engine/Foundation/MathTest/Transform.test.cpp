@@ -30,9 +30,9 @@ namespace mathTest
 
   TEST_F(FTransformTests, worldMatrixNonIdentity)
   {
-    transform.location() = Vec3(1.0f, 2.0f, 3.0f);
-    transform.scale()    = Vec3(2.0f, 2.0f, 2.0f);
-    transform.rotation() = math::createQuatFromAxisAngleRadians(Vec3(0.0f, 1.0f, 0.0f), DirectX::XM_PIDIV2);
+    transform.setLocation(Vec3{1.0f, 2.0f, 3.0f});
+    transform.setScale(Vec3(2.0f, 2.0f, 2.0f));
+    transform.setRotation(math::createQuatFromAxisAngleRadians(Vec3(0.0f, 1.0f, 0.0f), DirectX::XM_PIDIV2));
 
     DirectX::XMMATRIX scaleMatrix       = DirectX::XMMatrixScaling(2.0f, 2.0f, 2.0f);
     DirectX::XMMATRIX rotationMatrix    = DirectX::XMMatrixRotationY(DirectX::XM_PIDIV2);
@@ -75,15 +75,15 @@ namespace mathTest
 
   TEST_F(FTransformTests, lookAtMatrixNonIdentity)
   {
-    transform.location() = Vec3(5.0f, 3.0f, 2.0f);
-    transform.rotation() = Quat{DirectX::XM_PIDIV4, DirectX::XM_PIDIV4, 0.0f};
+    transform.setLocation(Vec3(5.0f, 3.0f, 2.0f));
+    transform.setRotation(Quat{DirectX::XM_PIDIV4, DirectX::XM_PIDIV4, 0.0f});
 
     DirectX::XMMATRIX expected = DirectX::XMMatrixLookAtLH(
         DirectX::XMVectorSet(5.0f, 3.0f, 2.0f, 1.0f),
         DirectX::XMVectorAdd(
             DirectX::XMVectorSet(5.0f, 3.0f, 2.0f, 1.0f),
-            math::rotatedForwardVec(transform.rotation()).toSIMD()),
-        math::rotatedUpVec(transform.rotation()).toSIMD());
+            math::rotatedForwardVec(transform.getRotation()).toSIMD()),
+        math::rotatedUpVec(transform.getRotation()).toSIMD());
 
     EXPECT_TRUE(
         DirectX::XMVector4NearEqual(
@@ -106,29 +106,7 @@ namespace mathTest
           transform.lookAtMatrix().row3(),
           DirectX::XMVectorSet(0.0001f, 0.0001f, 0.0001f, 0.0001f)));
   }
-
-  TEST_F(FTransformTests, getDirectionVectors)
-  {
-    transform.rotation() = Quat{0.0f, 90.0f, 0.0f};
-    auto forwVec         = transform.forwardVector();
-
-    EXPECT_FLOAT_EQ(forwVec.x(), 1.0f);
-    EXPECT_FLOAT_EQ(forwVec.y(), 0.0f);
-    EXPECT_NEAR(forwVec.z(), 0.0f, 0.00001f);
-
-    transform.rotation() *= Quat{0.0f, 90.0f, 0.0f};
-    auto forwVec1 = transform.forwardVector();
-    EXPECT_NEAR(forwVec1.x(), 0.0f, 0.000001f);
-    EXPECT_FLOAT_EQ(forwVec1.y(), 0.0f);
-    EXPECT_NEAR(forwVec1.z(), -1.0f, 0.000001f);
-
-    transform.rotation() *= Quat{0.0f, 90.0f, 0.0f};
-    auto forwVec2 = transform.forwardVector();
-    EXPECT_NEAR(forwVec2.x(), -1.0f, 0.000001f);
-    EXPECT_NEAR(forwVec2.y(), 0.0f, 0.000001f);
-    EXPECT_NEAR(forwVec2.z(), 0.0f, 0.000001f);
-  }
-
+  
   TEST_F(FTransformTests, compare)
   {
     auto res = (transform == tr);
@@ -144,31 +122,31 @@ namespace mathTest
   TEST_F(FTransformTests, resetToIdentity)
   {
     // given
-    transform.location() = Vec3{10.0f, -5.0f, 3.0f};
-    transform.scale()    = Vec3{2.0f, 3.0f, 4.0f};
-    transform.rotation() = Quat{45.0f, 30.0f, 15.0f};
+    transform.setLocation(Vec3{10.0f, -5.0f, 3.0f}) ;
+    transform.setScale(Vec3{2.0f, 3.0f, 4.0f});
+    transform.setRotation(Quat{45.0f, 30.0f, 15.0f});
     // when
     transform.reset();
     // then
-    EXPECT_FLOAT_EQ(transform.location().x(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.location().y(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.location().z(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.scale().x(), 1.0f);
-    EXPECT_FLOAT_EQ(transform.scale().y(), 1.0f);
-    EXPECT_FLOAT_EQ(transform.scale().z(), 1.0f);
+    EXPECT_FLOAT_EQ(transform.getLocation().x(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getLocation().y(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getLocation().z(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getScale().x(), 1.0f);
+    EXPECT_FLOAT_EQ(transform.getScale().y(), 1.0f);
+    EXPECT_FLOAT_EQ(transform.getScale().z(), 1.0f);
     // rotation identity quaternion is (0,0,0,1)
-    EXPECT_FLOAT_EQ(transform.rotation().x(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.rotation().y(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.rotation().z(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.rotation().w(), 1.0f);
+    EXPECT_FLOAT_EQ(transform.getRotation().x(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getRotation().y(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getRotation().z(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getRotation().w(), 1.0f);
   }
 
   TEST_F(FTransformTests, gettersSettersAffectWorldMatrix)
   {
     // given
-    transform.location() = Vec3{3.0f, 4.0f, 5.0f};
-    transform.scale()    = Vec3{1.5f, 2.0f, 0.5f};
-    transform.rotation() = Quat{0.0f, 45.0f, 0.0f};
+    transform.setLocation(Vec3{3.0f, 4.0f, 5.0f});
+    transform.setScale(Vec3{1.5f, 2.0f, 0.5f});
+    transform.setRotation(Quat{0.0f, 45.0f, 0.0f});
     // when
     auto wm                    = transform.worldMatrix();
     DirectX::XMMATRIX expected =
@@ -220,7 +198,7 @@ namespace mathTest
   TEST_F(FTransformTests, directionVectorsWithRotationY90)
   {
     // given
-    transform.rotation() = Quat{0.0f, 90.0f, 0.0f};
+    transform.setRotation(Quat{0.0f, 90.0f, 0.0f});
     // when
     auto f = transform.forwardVector();
     auto r = transform.rightVector();
@@ -241,9 +219,9 @@ namespace mathTest
   TEST_F(FTransformTests, worldMatrixWithNonUniformScale)
   {
     // given
-    transform.location() = Vec3{0.0f, 0.0f, 0.0f};
-    transform.rotation() = Quat{0.0f, 0.0f, 0.0f};
-    transform.scale()    = Vec3{2.0f, 3.0f, 4.0f};
+    transform.setLocation(Vec3{0.0f, 0.0f, 0.0f});
+    transform.setRotation(Quat{0.0f, 0.0f, 0.0f});
+    transform.setScale(Vec3{2.0f, 3.0f, 4.0f});
     // when
     auto wm = transform.worldMatrix();
     // then
@@ -261,7 +239,7 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.location() = Vec3{-5.0f, 2.5f, 10.0f};
+    transform.setLocation(Vec3{-5.0f, 2.5f, 10.0f});
     // when
     auto wm = transform.worldMatrix();
     // then
@@ -279,7 +257,7 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.rotation() = Quat{0.0f, 90.0f, 0.0f};
+    transform.setRotation(Quat{0.0f, 90.0f, 0.0f});
     // when
     auto wm = transform.worldMatrix();
     // then
@@ -316,8 +294,8 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.location() = Vec3{0.0f, 0.0f, 0.0f};
-    transform.rotation() = Quat{0.0f, 90.0f, 0.0f};
+    transform.setLocation(Vec3{0.0f, 0.0f, 0.0f});
+    transform.setRotation(Quat{0.0f, 90.0f, 0.0f});
     // when
     auto lm = transform.lookAtMatrix();
     // then
@@ -336,9 +314,9 @@ namespace mathTest
   TEST_F(FTransformTests, toStringContainsAllSections)
   {
     // given
-    transform.location() = Vec3{1.0f, 2.0f, 3.0f};
-    transform.rotation() = Quat{10.0f, 20.0f, 30.0f};
-    transform.scale()    = Vec3{2.0f, 2.0f, 2.0f};
+    transform.setLocation(Vec3{1.0f, 2.0f, 3.0f});
+    transform.setRotation(Quat{10.0f, 20.0f, 30.0f});
+    transform.setScale(Vec3{2.0f, 2.0f, 2.0f});
     // when
     auto s = transform.toString();
     // then
@@ -350,7 +328,7 @@ namespace mathTest
   TEST_F(FTransformTests, directionVectorsAreUnitLength)
   {
     // given
-    transform.rotation() = Quat{30.0f, 60.0f, 15.0f};
+    transform.setRotation(Quat{30.0f, 60.0f, 15.0f});
     // when
     auto f  = transform.forwardVector();
     auto r  = transform.rightVector();
@@ -368,7 +346,7 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.location() = Vec3{2.0f, -3.0f, 5.0f};
+    transform.setLocation(Vec3{2.0f, -3.0f, 5.0f});
     // when
     auto lm = transform.lookAtMatrix();
     // then

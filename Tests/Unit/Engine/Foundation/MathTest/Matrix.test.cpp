@@ -292,7 +292,7 @@ namespace mathTest
     Vec3 t{5.f, 6.f, 7.f};
 
     CMatrix m1 = createWorldMatrix(t, q, s);
-    CMatrix m2 = createWorldMatrixTRS(s, q, t);
+    CMatrix m2 = createWorldMatrixTRS(t, q, s);
 
     EXPECT_TRUE(near_equal(m1, m2));
 
