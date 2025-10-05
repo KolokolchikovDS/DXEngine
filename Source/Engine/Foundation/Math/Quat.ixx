@@ -111,13 +111,15 @@ namespace math
     CQuaternion<T> operator*(const CQuaternion<T>& rhs) const noexcept
     {
       auto res = DirectX::XMQuaternionMultiply(toSIMD(), rhs.toSIMD());
-      return fromSIMD(res);
+      auto normRes = DirectX::XMQuaternionNormalize(res);
+      return fromSIMD(normRes);
     }
 
     CQuaternion<T>& operator*=(const CQuaternion<T>& rhs) noexcept
     {
       auto res = DirectX::XMQuaternionMultiply(toSIMD(), rhs.toSIMD());
-      *this    = fromSIMD(res);
+      auto normRes = DirectX::XMQuaternionNormalize(res);
+      *this    = fromSIMD(normRes);
       return *this;
     }
 

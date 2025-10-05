@@ -2,6 +2,7 @@ export module Engine.Runtime.SceneGraph:Node;
 import :Leaf;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.Logger;
 #include <vector>
 
 
@@ -19,17 +20,17 @@ namespace scene
     void addLocalTranslation(const Vec3& pos) noexcept;
     void addLocalRotation(const Quat& rot) noexcept;
     void addLocalScale(const Vec3& scale) noexcept;
-    Transform getLocalTransform() const noexcept;
-    Vec3 getLocalTranslation() const noexcept;
-    Quat getLocalRotation() const noexcept;
-    Vec3 getLocalScale() const noexcept;
+    Transform getLocalTransform() const noexcept { return m_localTransform; }
+    Vec3 getLocalTranslation() const noexcept { return m_localTransform.getTranslation(); }
+    Quat getLocalRotation() const noexcept { return m_localTransform.getRotation(); }
+    Vec3 getLocalScale() const noexcept { return m_localTransform.getScale(); }
     void resetLocalTransform() noexcept;
     void resetLocalTranslation() noexcept;
     void resetLocalRotation() noexcept;
     void resetLocalScale() noexcept;
 
-    void setVelocity(const Vec3& velocity) noexcept;
-    const Vec3& getVelocity() const noexcept;
+    void setVelocity(const Vec3& velocity) noexcept { m_velocity = velocity; }
+    Vec3 getVelocity() const noexcept { return m_velocity; }
 
     void setWorldTransform(const Transform& newTransform) noexcept;
     void setWorldTranslation(const Vec3& newTranslation) noexcept;
@@ -39,24 +40,30 @@ namespace scene
     void addWorldRotation(const Quat& deltaRot) noexcept;
     void addWorldScale(const Vec3& deltaScale) noexcept;
     Transform getWorldTransform() noexcept;
-    Vec3 getWorldTranslation()  noexcept;
-    Quat getWorldRotation()  noexcept;
-    Vec3 getWorldScale()  noexcept;
+    Vec3 getWorldTranslation() noexcept;
+    Quat getWorldRotation() noexcept;
+    Vec3 getWorldScale() noexcept;
 
+    Vec3 forwardVector() const noexcept { return m_worldTransform.forwardVector(); }
+    Vec3 backwardVector() const noexcept { return m_worldTransform.backwardVector(); }
+    Vec3 rightVector() const noexcept { return m_worldTransform.rightVector(); }
+    Vec3 leftVector() const noexcept { return m_worldTransform.leftVector(); }
+    Vec3 upVector() const noexcept { return m_worldTransform.upVector(); }
+    Vec3 downVector() const noexcept { return m_worldTransform.downVector(); }
 
-    Vec3 forwardVector() const noexcept { return m_localTransform.forwardVector(); }
-    Vec3 backwardVector() const noexcept { return m_localTransform.backwardVector(); }
-    Vec3 rightVector() const noexcept { return m_localTransform.rightVector(); }
-    Vec3 leftVector() const noexcept { return m_localTransform.leftVector(); }
-    Vec3 upVector() const noexcept { return m_localTransform.upVector(); }
-    Vec3 downVector() const noexcept { return m_localTransform.downVector(); }
+    Vec3 localForwardVector() const noexcept { return m_localTransform.forwardVector(); }
+    Vec3 localBackwardVector() const noexcept { return m_localTransform.backwardVector(); }
+    Vec3 localRightVector() const noexcept { return m_localTransform.rightVector(); }
+    Vec3 localLeftVector() const noexcept { return m_localTransform.leftVector(); }
+    Vec3 localUpVector() const noexcept { return m_localTransform.upVector(); }
+    Vec3 localDownVector() const noexcept { return m_localTransform.downVector(); }
 
     const Matrix& getWorldMatrix() noexcept;
 
     void setDirtyTransform() noexcept;
     void propagateDirtyTransform() noexcept;
     void setAndPropagateDirtyTransform() noexcept;
-    
+
   private:
     void checkDirtyAndUpdateWorldTransform() noexcept;
     void updateWorldTransform() noexcept;
@@ -67,7 +74,8 @@ namespace scene
     Transform m_localTransform;
     bool m_transformIsDirty = false;
     Vec3 m_velocity;
-    
+
+    FString m_name;
     CSceneNode* m_parent = nullptr;
     FVector<CSceneNode> m_children;
     FUniquePtr<CSceneLeaf> m_leaf    = nullptr;
@@ -116,26 +124,6 @@ namespace scene
     setAndPropagateDirtyTransform();
   }
 
-  Transform CSceneNode::getLocalTransform() const noexcept
-  {
-    return m_localTransform;
-  }
-
-  Vec3 CSceneNode::getLocalTranslation() const noexcept
-  {
-    return m_localTransform.getTranslation();
-  }
-
-  Quat CSceneNode::getLocalRotation() const noexcept
-  {
-    return m_localTransform.getRotation();
-  }
-
-  Vec3 CSceneNode::getLocalScale() const noexcept
-  {
-    return m_localTransform.getScale();
-  }
-
   void CSceneNode::resetLocalTransform() noexcept
   {
     m_localTransform.reset();
@@ -159,97 +147,84 @@ namespace scene
     m_localTransform.resetScale();
     setAndPropagateDirtyTransform();
   }
-
-  void CSceneNode::setVelocity(const Vec3& velocity) noexcept
-  {
-    m_velocity = velocity;
-  }
-
-  const Vec3& CSceneNode::getVelocity() const noexcept
-  {
-    return m_velocity;
-  }
-
+  
   void CSceneNode::setWorldTransform(const Transform& newTransform) noexcept
   {
     if (m_parent)
     {
-      const Matrix localMatrix = newTransform.worldMatrix() * m_parent->getWorldMatrix().inverseUnsafe();
-      m_localTransform = Transform{localMatrix};
+      const Matrix parentW = m_parent->getWorldMatrix();
+      if (const auto oParentInverseMatrix = parentW.inverse(); oParentInverseMatrix.has_value())
+      {
+        const Matrix localM = newTransform.worldMatrix() * oParentInverseMatrix.value();
+        m_localTransform    = Transform{localM};
+      }
+      else
+      {
+        logWarning("Parent world matrix is non-invertible. Applied world as local. Node name: ", m_name);
+        m_localTransform = newTransform;
+      }
     }
     else
       m_localTransform = newTransform;
-    
+
     setAndPropagateDirtyTransform();
   }
 
   void CSceneNode::setWorldTranslation(const Vec3& newTranslation) noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    const auto wRot   = m_worldTransform.getRotation();
-    const auto wScale = m_worldTransform.getScale();
-    const Transform wNew{newTranslation, wRot, wScale};
+    const auto currWorldTransform = getWorldTransform();
+    const Transform wNew{newTranslation, currWorldTransform.getRotation(), currWorldTransform.getScale()};
     setWorldTransform(wNew);
   }
 
   void CSceneNode::setWorldRotation(const Quat& newRotation) noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    const auto wPos   = m_worldTransform.getTranslation();
-    const auto wScale = m_worldTransform.getScale();
-    const Transform wNew{wPos, newRotation, wScale};
-    setWorldTransform(wNew);
+    const auto currWorldTransform = getWorldTransform();
+    const Transform newWorldTransform{currWorldTransform.getTranslation(), newRotation, currWorldTransform.getScale()};
+    setWorldTransform(newWorldTransform);
   }
 
   void CSceneNode::setWorldScale(const Vec3& newScale) noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    const auto wPos   = m_worldTransform.getTranslation();
-    const auto wRot   = m_worldTransform.getRotation();
-    const Transform wNew{wPos, wRot, newScale};
-    setWorldTransform(wNew);
+    const auto currWorldTransform = getWorldTransform();
+    const Transform newWorldTransform{currWorldTransform.getTranslation(), currWorldTransform.getRotation(), newScale};
+    setWorldTransform(newWorldTransform);
   }
 
   void CSceneNode::addWorldTranslation(const Vec3& deltaTrans) noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    setWorldTranslation(m_worldTransform.getTranslation() + deltaTrans);
+    setWorldTranslation(getWorldTransform().getTranslation() + deltaTrans);
   }
 
   void CSceneNode::addWorldRotation(const Quat& deltaRot) noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    setWorldRotation(m_worldTransform.getRotation() * deltaRot);
+    setWorldRotation(getWorldTransform().getRotation() * deltaRot);
   }
 
   void CSceneNode::addWorldScale(const Vec3& deltaScale) noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    setWorldScale(m_worldTransform.getScale() + deltaScale);
+    setWorldScale(getWorldTransform().getScale() + deltaScale);
   }
 
-  Transform CSceneNode::getWorldTransform()  noexcept
+  Transform CSceneNode::getWorldTransform() noexcept
   {
     checkDirtyAndUpdateWorldTransform();
     return m_worldTransform;
   }
 
-  Vec3 CSceneNode::getWorldTranslation()  noexcept
+  Vec3 CSceneNode::getWorldTranslation() noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    return m_worldTransform.getTranslation();
+    return getWorldTransform().getTranslation();
   }
 
-  Quat CSceneNode::getWorldRotation()  noexcept
+  Quat CSceneNode::getWorldRotation() noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    return m_worldTransform.getRotation();
+    return getWorldTransform().getRotation();
   }
 
-  Vec3 CSceneNode::getWorldScale()  noexcept
+  Vec3 CSceneNode::getWorldScale() noexcept
   {
-    checkDirtyAndUpdateWorldTransform();
-    return m_worldTransform.getScale();
+    return getWorldTransform().getScale();
   }
 
   const Matrix& CSceneNode::getWorldMatrix() noexcept
@@ -276,7 +251,7 @@ namespace scene
       m_worldTransformMatrix = m_localTransform.worldMatrix() * m_parent->getWorldMatrix();
     else
       m_worldTransformMatrix = m_localTransform.worldMatrix();
-    m_worldTransform = Transform{m_worldTransformMatrix};
+    m_worldTransform   = Transform{m_worldTransformMatrix};
     m_transformIsDirty = false;
   }
 
