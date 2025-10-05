@@ -87,3 +87,5 @@ namespace math
     
   };
 }
+
+export using Matrix = math::CMatrix;

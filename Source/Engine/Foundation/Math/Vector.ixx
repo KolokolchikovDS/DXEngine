@@ -208,10 +208,7 @@ namespace math
       for (size_t i = 0; i < size; ++i)
       {
         if (rhs.m_data[i] == 0)
-        {
-          assert(false && "divided by zero");
           return res;
-        }
         res.m_data[i] = m_data[i] / rhs.m_data[i];
       }
       return res;
@@ -222,10 +219,7 @@ namespace math
       for (size_t i = 0; i < size; ++i)
       {
         if (rhs.m_data[i] == 0)
-        {
-          assert(false && "divided by zero");
           return *this;
-        }
         m_data[i] /= rhs.m_data[i];
       }
       return *this;
@@ -252,10 +246,8 @@ namespace math
     constexpr CVector<T, size> operator/(T scale) const noexcept
     {
       if (scale == static_cast<T>(0))
-      {
-        assert(false && "divided by zero");
         return CVector<T, size>{};
-      }
+      
       CVector r{};
       for (size_t i = 0; i < size; ++i)
         r.m_data[i] = m_data[i] / scale;
@@ -266,10 +258,8 @@ namespace math
     constexpr CVector<T, size> operator/=(T scale) noexcept
     {
       if (scale == static_cast<T>(0))
-      {
-        assert(false && "divided by zero");
         return *this;
-      }
+
       for (size_t i = 0; i < size; ++i)
         m_data[i] /= scale;
       return *this;
@@ -288,10 +278,8 @@ namespace math
     constexpr CVector<float, size> operator/(T scale) const noexcept
     {
       if (scale == static_cast<T>(0))
-      {
-        assert(false && "divided by zero");
         return CVector<float, size>{};
-      }
+
       CVector<float, size> res{};
       for (size_t i   = 0; i < size; ++i)
         res.m_data[i] = static_cast<float>(m_data[i]) / static_cast<float>(scale);
@@ -357,10 +345,7 @@ namespace math
     {
       auto len = length();
       if (len == 0.0)
-      {
-        assert(false);
         return CVector<T, size>{};
-      }
 
       if constexpr (size == 2)
         return CVector<T, size>{m_data[0] / len, m_data[1] / len};
@@ -381,10 +366,7 @@ namespace math
     {
       auto len = length();
       if (len == 0.0)
-      {
-        assert(false);
         return CVector<double, size>{};
-      }
 
       if constexpr (size == 2)
         return CVector<double, size>{static_cast<double>(m_data[0]) / len, static_cast<double>(m_data[1]) / len};
