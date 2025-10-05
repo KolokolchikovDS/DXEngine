@@ -22,10 +22,6 @@ foreach(tgt IN LISTS TBB_TARGETS)
     endif()
 endforeach()
 
-# ================ DirectXTK12 ================
-add_subdirectory(DirectXTK12)
-set_target_properties(DirectXTK12 PROPERTIES FOLDER "External/DirectXTK12")
-
 # ================ magic_enum ================
 add_subdirectory(magic_enum)
 set_target_properties(magic_enum PROPERTIES FOLDER "External/magic_enum")
