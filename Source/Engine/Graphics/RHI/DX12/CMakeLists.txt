@@ -42,8 +42,3 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     nvrhi
     nvrhi_d3d12 
 )
-
-target_include_directories(${TARGET_NAME} PRIVATE
-    "${CMAKE_SOURCE_DIR}/External/DirectXTK12/Inc"
-    "${CMAKE_SOURCE_DIR}/External/DirectXTK12/Src"
-)
