@@ -30,7 +30,7 @@ namespace mathTest
 
   TEST_F(FTransformTests, worldMatrixNonIdentity)
   {
-    transform.setLocation(Vec3{1.0f, 2.0f, 3.0f});
+    transform.setTranslation(Vec3{1.0f, 2.0f, 3.0f});
     transform.setScale(Vec3(2.0f, 2.0f, 2.0f));
     transform.setRotation(math::createQuatFromAxisAngleRadians(Vec3(0.0f, 1.0f, 0.0f), DirectX::XM_PIDIV2));
 
@@ -75,7 +75,7 @@ namespace mathTest
 
   TEST_F(FTransformTests, lookAtMatrixNonIdentity)
   {
-    transform.setLocation(Vec3(5.0f, 3.0f, 2.0f));
+    transform.setTranslation(Vec3(5.0f, 3.0f, 2.0f));
     transform.setRotation(Quat{DirectX::XM_PIDIV4, DirectX::XM_PIDIV4, 0.0f});
 
     DirectX::XMMATRIX expected = DirectX::XMMatrixLookAtLH(
@@ -122,15 +122,15 @@ namespace mathTest
   TEST_F(FTransformTests, resetToIdentity)
   {
     // given
-    transform.setLocation(Vec3{10.0f, -5.0f, 3.0f}) ;
+    transform.setTranslation(Vec3{10.0f, -5.0f, 3.0f}) ;
     transform.setScale(Vec3{2.0f, 3.0f, 4.0f});
     transform.setRotation(Quat{45.0f, 30.0f, 15.0f});
     // when
     transform.reset();
     // then
-    EXPECT_FLOAT_EQ(transform.getLocation().x(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.getLocation().y(), 0.0f);
-    EXPECT_FLOAT_EQ(transform.getLocation().z(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getTranslation().x(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getTranslation().y(), 0.0f);
+    EXPECT_FLOAT_EQ(transform.getTranslation().z(), 0.0f);
     EXPECT_FLOAT_EQ(transform.getScale().x(), 1.0f);
     EXPECT_FLOAT_EQ(transform.getScale().y(), 1.0f);
     EXPECT_FLOAT_EQ(transform.getScale().z(), 1.0f);
@@ -144,7 +144,7 @@ namespace mathTest
   TEST_F(FTransformTests, gettersSettersAffectWorldMatrix)
   {
     // given
-    transform.setLocation(Vec3{3.0f, 4.0f, 5.0f});
+    transform.setTranslation(Vec3{3.0f, 4.0f, 5.0f});
     transform.setScale(Vec3{1.5f, 2.0f, 0.5f});
     transform.setRotation(Quat{0.0f, 45.0f, 0.0f});
     // when
@@ -219,7 +219,7 @@ namespace mathTest
   TEST_F(FTransformTests, worldMatrixWithNonUniformScale)
   {
     // given
-    transform.setLocation(Vec3{0.0f, 0.0f, 0.0f});
+    transform.setTranslation(Vec3{0.0f, 0.0f, 0.0f});
     transform.setRotation(Quat{0.0f, 0.0f, 0.0f});
     transform.setScale(Vec3{2.0f, 3.0f, 4.0f});
     // when
@@ -239,7 +239,7 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.setLocation(Vec3{-5.0f, 2.5f, 10.0f});
+    transform.setTranslation(Vec3{-5.0f, 2.5f, 10.0f});
     // when
     auto wm = transform.worldMatrix();
     // then
@@ -294,7 +294,7 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.setLocation(Vec3{0.0f, 0.0f, 0.0f});
+    transform.setTranslation(Vec3{0.0f, 0.0f, 0.0f});
     transform.setRotation(Quat{0.0f, 90.0f, 0.0f});
     // when
     auto lm = transform.lookAtMatrix();
@@ -314,7 +314,7 @@ namespace mathTest
   TEST_F(FTransformTests, toStringContainsAllSections)
   {
     // given
-    transform.setLocation(Vec3{1.0f, 2.0f, 3.0f});
+    transform.setTranslation(Vec3{1.0f, 2.0f, 3.0f});
     transform.setRotation(Quat{10.0f, 20.0f, 30.0f});
     transform.setScale(Vec3{2.0f, 2.0f, 2.0f});
     // when
@@ -346,7 +346,7 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.setLocation(Vec3{2.0f, -3.0f, 5.0f});
+    transform.setTranslation(Vec3{2.0f, -3.0f, 5.0f});
     // when
     auto lm = transform.lookAtMatrix();
     // then
@@ -365,13 +365,13 @@ namespace mathTest
   {
     // given
     transform.reset();
-    transform.setLocation(Vec3{2.0f, -3.0f, 5.0f});
+    transform.setTranslation(Vec3{2.0f, -3.0f, 5.0f});
     transform.setRotation(Quat{60.0f, 30.0f, 15.0f});
     // when
     auto m = transform.worldMatrix();
     auto res = Transform{m};
     // then
-    EXPECT_TRUE(transform.getLocation().isNearEqual(res.getLocation()));
+    EXPECT_TRUE(transform.getTranslation().isNearEqual(res.getTranslation()));
     EXPECT_TRUE(transform.getRotation().isNearEqual(res.getRotation()));
     EXPECT_TRUE(transform.getScale().isNearEqual(res.getScale()));
  

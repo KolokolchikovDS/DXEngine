@@ -26,35 +26,35 @@ namespace math
 {
   class CTransform final
   {
-    Vec3 m_location;
+    Vec3 m_translation;
     Vec3 m_scale;
     Quat m_rotation;
 
   public:
     //================= CTORS =================
     CTransform() noexcept
-      : m_location{},
+      : m_translation{},
         m_scale{Vec3::one()},
         m_rotation{}
     {
     }
 
     explicit CTransform(const Vec3& location) noexcept
-      : m_location{location},
+      : m_translation{location},
         m_scale{Vec3::one()},
         m_rotation{}
     {
     }
 
-   explicit CTransform(const Vec3& location, const Quat& rotation) noexcept
-      : m_location{location},
+    explicit CTransform(const Vec3& location, const Quat& rotation) noexcept
+      : m_translation{location},
         m_scale{Vec3::one()},
         m_rotation{rotation}
     {
     }
 
     explicit CTransform(const Vec3& location, const Quat& rotation, const Vec3& scale) noexcept
-      : m_location{location},
+      : m_translation{location},
         m_scale{scale},
         m_rotation{rotation}
     {
@@ -66,10 +66,10 @@ namespace math
       XMVECTOR translation;
       XMVECTOR rotation;
       XMVECTOR scale;
-      XMMatrixDecompose(&scale, &rotation,  &translation, matrix.native());
-      m_location = Vec3{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)};
+      XMMatrixDecompose(&scale, &rotation, &translation, matrix.native());
+      m_translation = Vec3{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)};
       m_rotation = Quat::fromSIMD(rotation);
-      m_scale = Vec3{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)};
+      m_scale    = Vec3{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)};
     }
 
     // ================= STANDARD MEMBERS =================
@@ -81,26 +81,29 @@ namespace math
     //================= COMPARE =================
     bool operator==(const CTransform& rhs) const noexcept
     {
-      return std::tie(m_location, m_scale, m_rotation) == std::tie(rhs.m_location, rhs.m_scale, rhs.m_rotation);
+      return std::tie(m_translation, m_scale, m_rotation) == std::tie(rhs.m_translation, rhs.m_scale, rhs.m_rotation);
     }
 
     bool operator!=(const CTransform& rhs) const noexcept { return !((*this) == rhs); }
 
     bool isNearEqual(const CTransform& rhs, float epsilon = 1e-4) const noexcept
     {
-      return m_location.isNearEqual(rhs.m_location, epsilon) && m_scale.isNearEqual(rhs.m_scale, epsilon)
+      return m_translation.isNearEqual(rhs.m_translation, epsilon) && m_scale.isNearEqual(rhs.m_scale, epsilon)
              && m_rotation.isNearEqual(rhs.m_rotation, epsilon);
     }
 
-    // ================= ACCESSORS =================
-    void setLocation(const Vec3& loc) noexcept { m_location = loc; }
-    const Vec3& getLocation() const noexcept { return m_location; }
+    // ================= Methods =================
+    void setTranslation(const Vec3& loc) noexcept { m_translation = loc; }
+    const Vec3& getTranslation() const noexcept { return m_translation; }
     void setRotation(const Quat& rot) noexcept { m_rotation = rot; }
     const Quat& getRotation() const noexcept { return m_rotation; }
     void setScale(const Vec3& scale) noexcept { m_scale = scale; }
     const Vec3& getScale() const noexcept { return m_scale; }
 
-    //================= METHODS =================
+    void addTranslation(const Vec3& loc) noexcept { m_translation += loc; }
+    void addRotation(const Quat& rot) noexcept { m_rotation *= rot; }
+    void addScale(const Vec3& scale) noexcept { m_scale += scale; }
+    
     Vec3 forwardVector() const noexcept { return math::rotatedForwardVec(m_rotation); }
     Vec3 backwardVector() const noexcept { return math::rotatedBackwardVec(m_rotation); }
     Vec3 rightVector() const noexcept { return math::rotatedRightVec(m_rotation); }
@@ -110,25 +113,28 @@ namespace math
 
     CMatrix worldMatrix() const noexcept
     {
-      return createWorldMatrixTRS(m_location, m_rotation, m_scale);
+      return createWorldMatrixTRS(m_translation, m_rotation, m_scale);
     }
 
     CMatrix lookAtMatrix() const noexcept
     {
-      return createLookAtMatrix(m_location, math::rotatedForwardVec(m_rotation), math::rotatedUpVec(m_rotation));
+      return createLookAtMatrix(m_translation, math::rotatedForwardVec(m_rotation), math::rotatedUpVec(m_rotation));
     }
 
     void reset() noexcept
     {
-      m_location = Vec3{};
+      m_translation = Vec3{};
       m_scale    = Vec3::one();
       m_rotation = Quat{};
     }
 
+    void resetLocation() noexcept { m_translation = Vec3::zero(); }
+    void resetRotation() noexcept { m_rotation = Quat{}; }
+    void resetScale() noexcept { m_scale = Vec3::one(); }
 
     FString toString() const
     {
-      return FString("Location: ") + m_location.toString() + FString{"\nRotation: "} + m_rotation.toString()
+      return FString("Location: ") + m_translation.toString() + FString{"\nRotation: "} + m_rotation.toString()
              + FString{"\nScale: "} + m_scale.toString();
     }
   };
