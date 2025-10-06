@@ -28,6 +28,9 @@ target_link_libraries(${TARGET_NAME}
         gtest_main
         Engine.Foundation
         Engine.Runtime.Scene
+        TBB::tbb
+        TBB::tbbmalloc
+        TBB::tbbmalloc_proxy
 )
 
 target_include_directories(${TARGET_NAME} PRIVATE
