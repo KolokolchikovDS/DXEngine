@@ -128,13 +128,13 @@ namespace math
       m_rotation = Quat{};
     }
 
-    void resetLocation() noexcept { m_translation = Vec3::zero(); }
+    void resetTranslation() noexcept { m_translation = Vec3::zero(); }
     void resetRotation() noexcept { m_rotation = Quat{}; }
     void resetScale() noexcept { m_scale = Vec3::one(); }
 
     FString toString() const
     {
-      return FString("Location: ") + m_translation.toString() + FString{"\nRotation: "} + m_rotation.toString()
+      return FString("Translation: ") + m_translation.toString() + FString{"\nRotation: "} + m_rotation.toString()
              + FString{"\nScale: "} + m_scale.toString();
     }
   };

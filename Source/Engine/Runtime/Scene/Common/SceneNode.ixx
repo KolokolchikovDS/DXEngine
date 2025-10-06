@@ -3,8 +3,8 @@ import :Leaf;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
-#include <vector>
-#include <functional>;
+import <cassert>;
+import <ranges>;
 
 
 namespace scene
@@ -12,27 +12,33 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode()                                 = default;
+    CSceneNode(uint64 id, const FString& name)
+      : m_id(id),
+        m_name(name)
+    {
+    }
+
     virtual ~CSceneNode()                        = default;
     CSceneNode(const CSceneNode&)                = delete;
     CSceneNode& operator=(const CSceneNode&)     = delete;
     CSceneNode(CSceneNode&&) noexcept            = delete;
     CSceneNode& operator=(CSceneNode&&) noexcept = delete;
 
+    void update() noexcept;
 
-    void update() noexcept { ensureWorldTransformUpToDate(); }
+    void attachChild(FUniquePtr<CSceneNode>&& pChild);
+    FUniquePtr<CSceneNode> detachChild(uint64 id);
+    void destroyChild(uint64 id);
+
+    uint64 id() const noexcept { return m_id; }
 
     const CSceneNode* parent() const noexcept { return m_parent; }
     size_t childCount() const noexcept { return m_children.size(); }
-    const CSceneNode* getChild(size_t index) const noexcept { return (index < m_children.size()) ? &m_children[index] : nullptr; }
-    void editChild(std::function<void(CSceneNode*)> func);
+    const CSceneNode* getChild(uint64 id) const;
 
-    
-
-    void setName(const FString& name) noexcept { m_name = name; }
     const FString& getName() const noexcept { return m_name; }
 
-    const CSceneLeaf* getLeaf() const noexcept { return m_leaf.get(); }
+    const CSceneLeaf* getLeaf() const noexcept;
     ESceneContentFlags leafContent() const noexcept { return m_leafContent; }
 
     void setLocalTransform(const Transform& trans) noexcept;
@@ -52,13 +58,13 @@ namespace scene
     void resetLocalRotation() noexcept;
     void resetLocalScale() noexcept;
 
-    void setWorldTransform(const Transform& newTransform) noexcept;
-    void setWorldTranslation(const Vec3& newTranslation) noexcept;
-    void setWorldRotation(const Quat& newRotation) noexcept;
-    void setWorldScale(const Vec3& newScale) noexcept;
-    void addWorldTranslation(const Vec3& deltaTrans) noexcept { setWorldTranslation(m_worldTransform.getTranslation() + deltaTrans); }
-    void addWorldRotation(const Quat& deltaRot) noexcept { setWorldRotation(m_worldTransform.getRotation() * deltaRot); }
-    void addWorldScale(const Vec3& deltaScale) noexcept { setWorldScale(m_worldTransform.getScale() + deltaScale); }
+    void setWorldTransform(const Transform& newTransform);
+    void setWorldTranslation(const Vec3& newTranslation);
+    void setWorldRotation(const Quat& newRotation);
+    void setWorldScale(const Vec3& newScale);
+    void addWorldTranslation(const Vec3& deltaTrans) { setWorldTranslation(m_worldTransform.getTranslation() + deltaTrans); }
+    void addWorldRotation(const Quat& deltaRot) { setWorldRotation(m_worldTransform.getRotation() * deltaRot); }
+    void addWorldScale(const Vec3& deltaScale) { setWorldScale(m_worldTransform.getScale() + deltaScale); }
 
     const Transform& getWorldTransform() const noexcept { return m_worldTransform; }
     Vec3 getWorldTranslation() const noexcept { return m_worldTransform.getTranslation(); }
@@ -86,24 +92,86 @@ namespace scene
   private:
     void ensureWorldTransformUpToDate() noexcept;
     void updateWorldTransform() noexcept;
+    void setParent(const CSceneNode* parent) noexcept { m_parent = parent; }
 
 
-    Matrix m_worldTransformMatrix;
-    Transform m_worldTransform;
-    Transform m_localTransform;
-    bool m_transformIsDirty = false;
+    Matrix m_worldTransformMatrix{};
+    Transform m_worldTransform{};
+    Transform m_localTransform{};
+    uint64 m_id             = 0;
+    bool m_transformIsDirty = true;
 
     FString m_name;
-    CSceneNode* m_parent = nullptr;
-    FVector<CSceneNode> m_children;
+    const CSceneNode* m_parent = nullptr;
+    FHashFlatMap<uint64, FUniquePtr<CSceneNode>> m_children;
     FUniquePtr<CSceneLeaf> m_leaf    = nullptr;
     ESceneContentFlags m_leafContent = ESceneContentFlags::None;
   };
 
-  void CSceneNode::editChild(std::function<void(CSceneNode*)> func)
+  void CSceneNode::update() noexcept
   {
-    for (CSceneNode& child : m_children)
-      func(&child);
+    ensureWorldTransformUpToDate();
+    for (const auto& child : std::views::values(m_children))
+      child->update();
+  }
+
+  void CSceneNode::attachChild(FUniquePtr<CSceneNode>&& pChild)
+  {
+    if (!pChild)
+      return;
+
+    assert(pChild.get() != this);
+    assert(pChild->parent() == nullptr && "Attach only orphans");
+
+    const auto id = pChild->id();
+    if (m_children.contains(id))
+    {
+      logWarning("Child with id already exists. Node: ", m_name, " child id: ", id);
+      return;
+    }
+
+    auto [it, inserted] = m_children.emplace(id, std::move(pChild));
+    assert(inserted);
+    auto& childPtr = it->second;
+    childPtr->setParent(this);
+    childPtr->setAndPropagateDirtyTransform();
+  }
+
+  FUniquePtr<CSceneNode> CSceneNode::detachChild(uint64 id)
+  {
+    if (m_children.contains(id))
+    {
+      assert(m_children.at(id)->parent() == this);
+      assert(m_children.at(id).get() != this);
+      auto child = std::move(m_children.at(id));
+      child->setParent(nullptr);
+      m_children.erase(id);
+      return child;
+    }
+    return nullptr;
+  }
+
+  void CSceneNode::destroyChild(uint64 id)
+  {
+    if (auto it = m_children.find(id); it != m_children.end())
+    {
+      it->second->setParent(nullptr);
+      m_children.erase(it);
+    }
+  }
+
+  const CSceneNode* CSceneNode::getChild(uint64 id) const
+  {
+    if (m_children.contains(id))
+      return m_children.at(id).get();
+    return nullptr;
+  }
+
+  const CSceneLeaf* CSceneNode::getLeaf() const noexcept
+  {
+    if (m_leaf)
+      return m_leaf.get();
+    return nullptr;
   }
 
   void CSceneNode::setLocalTransform(const Transform& trans) noexcept
@@ -156,7 +224,7 @@ namespace scene
 
   void CSceneNode::resetLocalTranslation() noexcept
   {
-    m_localTransform.resetLocation();
+    m_localTransform.resetTranslation();
     setAndPropagateDirtyTransform();
   }
 
@@ -172,10 +240,12 @@ namespace scene
     setAndPropagateDirtyTransform();
   }
 
-  void CSceneNode::setWorldTransform(const Transform& newTransform) noexcept
+  void CSceneNode::setWorldTransform(const Transform& newTransform)
   {
+    assert(!m_transformIsDirty && "Node world/state must be up-to-date before setWorld*");
     if (m_parent)
     {
+      assert(!m_parent->m_transformIsDirty);
       const Matrix parentW = m_parent->getWorldMatrix();
       if (const auto oParentInverseMatrix = parentW.inverse(); oParentInverseMatrix.has_value())
       {
@@ -194,21 +264,21 @@ namespace scene
     setAndPropagateDirtyTransform();
   }
 
-  void CSceneNode::setWorldTranslation(const Vec3& newTranslation) noexcept
+  void CSceneNode::setWorldTranslation(const Vec3& newTranslation)
   {
     const auto currWorldTransform = getWorldTransform();
     const Transform wNew{newTranslation, currWorldTransform.getRotation(), currWorldTransform.getScale()};
     setWorldTransform(wNew);
   }
 
-  void CSceneNode::setWorldRotation(const Quat& newRotation) noexcept
+  void CSceneNode::setWorldRotation(const Quat& newRotation)
   {
     const auto currWorldTransform = getWorldTransform();
     const Transform newWorldTransform{currWorldTransform.getTranslation(), newRotation, currWorldTransform.getScale()};
     setWorldTransform(newWorldTransform);
   }
 
-  void CSceneNode::setWorldScale(const Vec3& newScale) noexcept
+  void CSceneNode::setWorldScale(const Vec3& newScale)
   {
     const auto currWorldTransform = getWorldTransform();
     const Transform newWorldTransform{currWorldTransform.getTranslation(), currWorldTransform.getRotation(), newScale};
@@ -217,9 +287,8 @@ namespace scene
 
   void CSceneNode::propagateDirtyTransform() noexcept
   {
-    if (!m_children.empty())
-      for (auto& child : m_children)
-        child.setAndPropagateDirtyTransform();
+    for (const auto& child : std::views::values(m_children))
+      child->setAndPropagateDirtyTransform();
   }
 
   void CSceneNode::updateWorldTransform() noexcept
