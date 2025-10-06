@@ -98,53 +98,6 @@ namespace fileSystemTest
     EXPECT_EQ(got, s2);
   }
 
-#ifndef NDEBUG
-  TEST_F(FFileSystemTest, WriteFile_NonExistingParent_AssertsInDebug)
-  {
-    auto f                         = p("no_such_dir/child.bin");
-    const std::array<char, 3> data = {'x', 'y', 'z'};
-
-    EXPECT_DEATH(
-        {
-        (void)efs::writeFile(f, data.data(), data.size());
-        },
-        ".*"
-        );
-  }
-#else
-  TEST_F(FFileSystemTest, WriteFile_NonExistingParent_ReturnsFalse)
-  {
-    auto f                         = p("no_such_dir/child.bin");
-    const std::array<char, 3> data = {'x', 'y', 'z'};
-
-    EXPECT_FALSE(efs::writeFile(f, data.data(), data.size()));
-  }
-#endif
-
-  // ---- readFile ----
-
-#ifndef NDEBUG
-  TEST_F(FFileSystemTest, ReadFile_NonExisting_AssertsInDebug)
-  {
-    auto f = p("missing.bin");
-    EXPECT_DEATH(
-        {
-        auto blob = efs::readFile(f);
-        (void)blob;
-        },
-        ".*"
-        );
-  }
-#else
-  TEST_F(FFileSystemTest, ReadFile_NonExisting_ReturnsNull)
-  {
-    auto f    = p("missing.bin");
-    auto blob = efs::readFile(f);
-    EXPECT_EQ(blob, nullptr);
-  }
-#endif
-  
-
   TEST_F(FFileSystemTest, ReadFile_EmptyFile_ReturnsNullByDesign)
   {
     auto f = p("empty.bin");

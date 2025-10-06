@@ -320,7 +320,7 @@ namespace mathTest
     // when
     auto s = transform.toString();
     // then
-    EXPECT_NE(s.find("Location:"), std::string::npos);
+    EXPECT_NE(s.find("Translation:"), std::string::npos);
     EXPECT_NE(s.find("Rotation:"), std::string::npos);
     EXPECT_NE(s.find("Scale:"), std::string::npos);
   }

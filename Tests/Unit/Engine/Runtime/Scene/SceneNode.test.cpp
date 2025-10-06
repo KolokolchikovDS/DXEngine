@@ -31,7 +31,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, rootNodeFlag)
   {
     // given
-    auto id = 10u;
+    auto id      = 10u;
     FString name = "root";
 
     // when
@@ -46,9 +46,9 @@ namespace sceneNodeTest
   {
     // given
     auto parentId = 100u;
-    auto childId = 101u;
-    auto parent = makeUniquePtr<CSceneNode>(parentId, "parent", true);
-    auto child = makeUniquePtr<CSceneNode>(childId, "child");
+    auto childId  = 101u;
+    auto parent   = makeUniquePtr<CSceneNode>(parentId, "parent", true);
+    auto child    = makeUniquePtr<CSceneNode>(childId, "child");
     parent->update();
 
     // when
@@ -81,9 +81,9 @@ namespace sceneNodeTest
   {
     // given
     auto parentId = 200u;
-    auto childId = 201u;
-    auto parent = makeUniquePtr<CSceneNode>(parentId, "parent", true);
-    auto child = makeUniquePtr<CSceneNode>(childId, "child");
+    auto childId  = 201u;
+    auto parent   = makeUniquePtr<CSceneNode>(parentId, "parent", true);
+    auto child    = makeUniquePtr<CSceneNode>(childId, "child");
     parent->attachChild(std::move(child));
 
     // when
@@ -94,10 +94,10 @@ namespace sceneNodeTest
     ASSERT_EQ(parent->childCount(), 0u);
   }
 
-   TEST_F(FSceneNodeTest, localTransformAffectsWorldAfterUpdate)
+  TEST_F(FSceneNodeTest, localTransformAffectsWorldAfterUpdate)
   {
     // given
-    auto id = 300u;
+    auto id   = 300u;
     auto node = makeUniquePtr<CSceneNode>(id, "node", true);
     Vec3 expectedTranslation{1.0f, 2.0f, 3.0f};
 
@@ -114,7 +114,7 @@ namespace sceneNodeTest
   {
     // given
     auto parent = makeUniquePtr<CSceneNode>(400u, "parent", true);
-    auto child = makeUniquePtr<CSceneNode>(401u, "child");
+    auto child  = makeUniquePtr<CSceneNode>(401u, "child");
     Vec3 parentT{10.0f, 0.0f, 0.0f};
     Vec3 childLocalT{0.0f, 5.0f, 0.0f};
     auto result = Vec3{10.0f, 5.0f, 0.0f};
@@ -131,7 +131,7 @@ namespace sceneNodeTest
     ASSERT_EQ(childPtr->getWorldTranslation(), result);
   }
 
-  TEST(CSceneNodeTest, setWorldOnRootSetsLocalAndWorld)
+  TEST_F(FSceneNodeTest, setWorldOnRootSetsLocalAndWorld)
   {
     // given
     auto root = makeUniquePtr<CSceneNode>(500u, "root", true);
@@ -147,13 +147,13 @@ namespace sceneNodeTest
     ASSERT_TRUE(root->getLocalTranslation() == worldT);
   }
 
-  TEST(CSceneNodeTest, setWorldOnChildRecomputesLocalFromParent)
+  TEST_F(FSceneNodeTest, setWorldOnChildRecomputesLocalFromParent)
   {
     // given
-    auto res1 = Vec3{20.0f, 0.0f, 0.0f};
-    auto res2 = Vec3{10.0f, 0.0f, 0.0f};
+    auto res1   = Vec3{20.0f, 0.0f, 0.0f};
+    auto res2   = Vec3{10.0f, 0.0f, 0.0f};
     auto parent = makeUniquePtr<CSceneNode>(600u, "parent", true);
-    auto child = makeUniquePtr<CSceneNode>(601u, "child");
+    auto child  = makeUniquePtr<CSceneNode>(601u, "child");
     parent->setLocalTranslation(Vec3{10.0f, 0.0f, 0.0f});
     parent->attachChild(std::move(child));
     parent->update();
@@ -169,12 +169,12 @@ namespace sceneNodeTest
     ASSERT_TRUE(childPtr->getLocalTranslation() == res2);
   }
 
-  TEST(CSceneNodeTest, propagateDirtyMarksSubtreeButNotParent)
+  TEST_F(FSceneNodeTest, propagateDirtyMarksSubtreeButNotParent)
   {
     // given
-    auto root = makeUniquePtr<CSceneNode>(700u, "root", true);
-    auto child = makeUniquePtr<CSceneNode>(701u, "child");
-    auto grand = makeUniquePtr<CSceneNode>(702u, "grand");
+    auto root     = makeUniquePtr<CSceneNode>(700u, "root", true);
+    auto child    = makeUniquePtr<CSceneNode>(701u, "child");
+    auto grand    = makeUniquePtr<CSceneNode>(702u, "grand");
     auto childRaw = child.get();
     auto grandRaw = grand.get();
     child->attachChild(std::move(grand));
@@ -189,5 +189,120 @@ namespace sceneNodeTest
     ASSERT_TRUE(childRaw->isDirty());
     ASSERT_TRUE(grandRaw->isDirty());
   }
-  
+
+  TEST_F(FSceneNodeTest, mathParentScaleAffectsChildTranslation)
+  {
+    // given
+    auto parent = makeUniquePtr<CSceneNode>(1000u, "parent", true);
+    auto child  = makeUniquePtr<CSceneNode>(1001u, "child");
+    parent->setLocalScale(Vec3{2.0f, 2.0f, 2.0f});
+    child->setLocalTranslation(Vec3{1.0f, 2.0f, 3.0f});
+    parent->attachChild(std::move(child));
+
+    // when
+    parent->update();
+
+    // then
+    const auto* childPtr = parent->getChild(1001u);
+    ASSERT_NE(childPtr, nullptr);
+    ASSERT_EQ(childPtr->getWorldTranslation(), Vec3(2.0f, 4.0f, 6.0f));
+  }
+
+  TEST_F(FSceneNodeTest, mathWorldScaleComposesParentTimesChild)
+  {
+    // given
+    auto parent = makeUniquePtr<CSceneNode>(1010u, "parent", true);
+    auto child  = makeUniquePtr<CSceneNode>(1011u, "child");
+    parent->setLocalScale(Vec3{2.0f, 3.0f, 4.0f});
+    child->setLocalScale(Vec3{0.5f, 2.0f, 1.0f});
+    parent->attachChild(std::move(child));
+
+    // when
+    parent->update();
+
+    // then
+    const auto* childPtr = parent->getChild(1011u);
+    ASSERT_NE(childPtr, nullptr);
+    ASSERT_EQ(childPtr->getWorldScale(), Vec3(1.0f, 6.0f, 4.0f));
+  }
+
+  TEST_F(FSceneNodeTest, mathRotation180OnParentAffectsChildTranslation)
+  {
+    // given
+    auto parent    = makeUniquePtr<CSceneNode>(1020u, "parent", true);
+    auto child     = makeUniquePtr<CSceneNode>(1021u, "child");
+    const float pi = 3.14159265358979323846f;
+    parent->setLocalRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi));
+    parent->setLocalTranslation(Vec3{10.0f, 0.0f, 0.0f});
+    child->setLocalTranslation(Vec3{0.0f, 0.0f, 5.0f});
+    parent->attachChild(std::move(child));
+
+    // when
+    parent->update();
+
+    // then
+    const auto* childPtr = parent->getChild(1021u);
+    ASSERT_NE(childPtr, nullptr);
+    ASSERT_EQ(childPtr->getWorldTranslation(), Vec3(10.0f, 0.0f, -5.0f));
+  }
+
+  TEST_F(FSceneNodeTest, mathDirectionVectorsFromWorldRotationOnRoot180Y)
+  {
+    // given
+    auto root = makeUniquePtr<CSceneNode>(1030u, "root", true);
+    root->update();
+    const float pi = 3.14159265358979323846f;
+
+    // when
+    root->setWorldRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi));
+    root->update();
+
+    // then
+    ASSERT_TRUE(root->forwardVector().isNearEqual( Vec3(0.0f, 0.0f, -1.0f)));
+    ASSERT_TRUE(root->rightVector().isNearEqual( Vec3(-1.0f, 0.0f, 0.0f)));
+    ASSERT_TRUE(root->upVector().isNearEqual( Vec3(0.0f, 1.0f, 0.0f)));
+  }
+
+  TEST_F(FSceneNodeTest, mathSetWorldRotationOnChildKeepsWorldOrientationWithRotatedParent)
+  {
+    // given
+    auto parent    = makeUniquePtr<CSceneNode>(1040u, "parent", true);
+    auto child     = makeUniquePtr<CSceneNode>(1041u, "child");
+    const float pi = 3.14159265358979323846f;
+    parent->setLocalRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi));
+    parent->attachChild(std::move(child));
+    parent->update();
+
+    // when
+    auto* childPtr = parent->getChild(1041u);
+    ASSERT_NE(childPtr, nullptr);
+    childPtr->setWorldRotation(createQuatFromAxisAngleRadians(Vec3{1.0f, 0.0f, 0.0f}, pi));
+    parent->update();
+
+    // then
+    ASSERT_TRUE(childPtr->forwardVector().isNearEqual(Vec3(0.0f, 0.0f, -1.0f)));
+    ASSERT_TRUE(childPtr->upVector().isNearEqual(Vec3(0.0f, -1.0f, 0.0f)));
+    ASSERT_TRUE(childPtr->rightVector().isNearEqual(Vec3(1.0f, 0.0f, 0.0f)));
+  }
+
+  TEST_F(FSceneNodeTest, mathTrsCompositionParentSRTChildTranslationAlongLocalForward)
+  {
+    // given
+    auto parent    = makeUniquePtr<CSceneNode>(1050u, "parent", true);
+    auto child     = makeUniquePtr<CSceneNode>(1051u, "child");
+    const float pi = 3.14159265358979323846f;
+    parent->setLocalScale(Vec3{2.0f, 1.0f, 1.0f});
+    parent->setLocalRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi)); // 180 deg around Y
+    parent->setLocalTranslation(Vec3{10.0f, 0.0f, 0.0f});
+    child->setLocalTranslation(Vec3{0.0f, 0.0f, 5.0f});
+    parent->attachChild(std::move(child));
+
+    // when
+    parent->update();
+
+    // then
+    const auto* childPtr = parent->getChild(1051u);
+    ASSERT_NE(childPtr, nullptr);
+    ASSERT_EQ(childPtr->getWorldTranslation(), Vec3(10.0f, 0.0f, -5.0f));
+  }
 }

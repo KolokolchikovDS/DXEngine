@@ -214,7 +214,7 @@ namespace loggerTest
     m_sf.createLog(tr.toString());
     // then
     EXPECT_STREQ(
-        "Location: X: 1.3123 Y: 2.8870001 Z: 3.0111101\nRotation: X: 0.50033587 Y: 0.49966386 Z: -0.50033587 W: 0.49966383\nScale: X: 1 Y: 1 Z: 1",
+        "Translation: X: 1.3123 Y: 2.8870001 Z: 3.0111101\nRotation: X: 0.50033587 Y: 0.49966386 Z: -0.50033587 W: 0.49966383\nScale: X: 1 Y: 1 Z: 1",
         m_sf.getLog());
   }
 

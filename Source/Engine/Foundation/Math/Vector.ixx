@@ -148,7 +148,7 @@ namespace math
 
     bool operator!=(const CVector<T, size>& rhs) const noexcept { return !((*this) == rhs); }
 
-    bool isNearEqual(const CVector<T, size>& rhs, double epsilon = 1e-5) const noexcept
+    bool isNearEqual(const CVector<T, size>& rhs, double epsilon = 1e-6) const noexcept
     {
       for (size_t i = 0; i < size; ++i)
         if (std::abs(m_data[i] - rhs.m_data[i]) > epsilon)
