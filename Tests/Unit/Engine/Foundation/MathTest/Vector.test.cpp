@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 import Engine.Foundation.Math;
 
