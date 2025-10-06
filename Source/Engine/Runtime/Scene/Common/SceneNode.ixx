@@ -12,8 +12,9 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode(uint64 id, const FString& name)
+    CSceneNode(uint64 id, const FString& name, bool isRoot = false)
       : m_id(id),
+        m_isRootNode(isRoot),
         m_name(name)
     {
     }
@@ -35,11 +36,15 @@ namespace scene
     const CSceneNode* parent() const noexcept { return m_parent; }
     size_t childCount() const noexcept { return m_children.size(); }
     const CSceneNode* getChild(uint64 id) const;
+    CSceneNode* getChild(uint64 id);
 
-    const FString& getName() const noexcept { return m_name; }
+    const FString& name() const noexcept { return m_name; }
 
     const CSceneLeaf* getLeaf() const noexcept;
     ESceneContentFlags leafContent() const noexcept { return m_leafContent; }
+
+    bool isDirty() const noexcept { return m_transformIsDirty; }
+    bool isRootNode() const noexcept { return m_isRootNode; }
 
     void setLocalTransform(const Transform& trans) noexcept;
     void setLocalTranslation(const Vec3& pos) noexcept;
@@ -100,6 +105,7 @@ namespace scene
     Transform m_localTransform{};
     uint64 m_id             = 0;
     bool m_transformIsDirty = true;
+    bool m_isRootNode       = false;
 
     FString m_name;
     const CSceneNode* m_parent = nullptr;
@@ -161,6 +167,13 @@ namespace scene
   }
 
   const CSceneNode* CSceneNode::getChild(uint64 id) const
+  {
+    if (m_children.contains(id))
+      return m_children.at(id).get();
+    return nullptr;
+  }
+
+  CSceneNode* CSceneNode::getChild(uint64 id)
   {
     if (m_children.contains(id))
       return m_children.at(id).get();
