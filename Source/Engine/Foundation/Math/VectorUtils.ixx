@@ -3,8 +3,9 @@ module;
 #include <DirectXMath.h>
 
 export module Engine.Foundation.Math:VectorUtils;
-import Engine.Foundation.CoreTypes;
 import :Vector;
+import :Quat;
+import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Random;
 
 

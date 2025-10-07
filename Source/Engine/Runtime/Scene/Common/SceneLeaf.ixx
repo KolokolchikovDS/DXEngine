@@ -3,23 +3,23 @@ import Engine.Foundation.CoreTypes;
 
 namespace scene
 {
-  export enum class ESceneContentFlags : uint8
+  export enum class ESceneContentFlag : uint8
   {
     None,
     OpaqueMesh,
     AlphaTestedMesh,
-    BlendedMesh,
     Light,
-    Camera,
-    Animation
-};
-  
+    Camera
+  };
+
   export class CSceneLeaf
   {
-    public:
+  public:
     CSceneLeaf() = default;
 
+    ESceneContentFlag contentFlag() const noexcept {return m_contentFlag;}
+
   private:
-    
+    ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
   };
 }

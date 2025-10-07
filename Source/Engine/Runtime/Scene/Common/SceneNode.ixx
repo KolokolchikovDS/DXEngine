@@ -13,13 +13,13 @@ namespace scene
   {
   public:
     CSceneNode(uint64 id, const FString& name, bool isRoot = false)
-      : m_id(id),
-        m_isRootNode(isRoot),
+      : m_isRootNode(isRoot),
+        m_id(id),
         m_name(name)
     {
     }
 
-    virtual ~CSceneNode()                        = default;
+    ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
     CSceneNode& operator=(const CSceneNode&)     = delete;
     CSceneNode(CSceneNode&&) noexcept            = delete;
@@ -27,9 +27,14 @@ namespace scene
 
     void update() noexcept;
 
-    void attachChild(FUniquePtr<CSceneNode>&& pChild);
-    FUniquePtr<CSceneNode> detachChild(uint64 id);
+    void attachChild(FUniquePtr<CSceneNode> pChild);
+    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(uint64 id);
     void destroyChild(uint64 id);
+
+    void attachContent(FUniquePtr<CSceneLeaf> content);
+    [[nodiscard]] FUniquePtr<CSceneLeaf> detachContent();
+    const CSceneLeaf* content() const noexcept;
+    ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
 
     uint64 id() const noexcept { return m_id; }
 
@@ -39,9 +44,6 @@ namespace scene
     CSceneNode* getChild(uint64 id);
 
     const FString& name() const noexcept { return m_name; }
-
-    const CSceneLeaf* getLeaf() const noexcept;
-    ESceneContentFlags leafContent() const noexcept { return m_leafContent; }
 
     bool isDirty() const noexcept { return m_transformIsDirty; }
     bool isRootNode() const noexcept { return m_isRootNode; }
@@ -91,27 +93,28 @@ namespace scene
     Vec3 localUpVector() const noexcept { return m_localTransform.upVector(); }
     Vec3 localDownVector() const noexcept { return m_localTransform.downVector(); }
 
-    void propagateDirtyTransform() noexcept;
     void setAndPropagateDirtyTransform() noexcept;
 
   private:
+    void propagateDirtyTransform() noexcept;
     void ensureWorldTransformUpToDate() noexcept;
     void updateWorldTransform() noexcept;
     void setParent(const CSceneNode* parent) noexcept { m_parent = parent; }
 
 
-    Matrix m_worldTransformMatrix{};
     Transform m_worldTransform{};
     Transform m_localTransform{};
-    uint64 m_id             = 0;
-    bool m_transformIsDirty = true;
-    bool m_isRootNode       = false;
+    bool m_transformIsDirty         = true;
+    bool m_isRootNode               = false;
+    ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
+    uint64 m_id                     = 0;
+    Matrix m_worldTransformMatrix{};
 
     FString m_name;
     const CSceneNode* m_parent = nullptr;
     FHashFlatMap<uint64, FUniquePtr<CSceneNode>> m_children;
-    FUniquePtr<CSceneLeaf> m_leaf    = nullptr;
-    ESceneContentFlags m_leafContent = ESceneContentFlags::None;
+
+    FUniquePtr<CSceneLeaf> m_leaf = nullptr;
   };
 
   void CSceneNode::update() noexcept
@@ -121,7 +124,7 @@ namespace scene
       child->update();
   }
 
-  void CSceneNode::attachChild(FUniquePtr<CSceneNode>&& pChild)
+  void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
   {
     if (!pChild)
       return;
@@ -166,6 +169,19 @@ namespace scene
     }
   }
 
+  void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
+  {
+    m_contentFlag = content->contentFlag();
+    m_leaf        = std::move(content);
+  }
+
+  FUniquePtr<CSceneLeaf> CSceneNode::detachContent()
+  {
+    m_contentFlag = ESceneContentFlag::None;
+    auto pLeaf    = FUniquePtr{m_leaf.release()};
+    return pLeaf;
+  }
+
   const CSceneNode* CSceneNode::getChild(uint64 id) const
   {
     if (m_children.contains(id))
@@ -180,7 +196,7 @@ namespace scene
     return nullptr;
   }
 
-  const CSceneLeaf* CSceneNode::getLeaf() const noexcept
+  const CSceneLeaf* CSceneNode::content() const noexcept
   {
     if (m_leaf)
       return m_leaf.get();
