@@ -20,11 +20,11 @@ namespace scene
     {
     }
 
-    virtual ~CSceneLeaf()                     = default;
-    CSceneLeaf(const CSceneLeaf&)             = delete;
-    CSceneLeaf(const CSceneLeaf&&)            = delete;
-    CSceneLeaf& operator=(const CSceneLeaf&)  = delete;
-    CSceneLeaf& operator=(const CSceneLeaf&&) = delete;
+    virtual ~CSceneLeaf()                    = default;
+    CSceneLeaf(const CSceneLeaf&)            = delete;
+    CSceneLeaf(CSceneLeaf&&)                 = delete;
+    CSceneLeaf& operator=(const CSceneLeaf&) = delete;
+    CSceneLeaf& operator=(CSceneLeaf&&)      = delete;
 
     ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
     const FString& name() const noexcept { return m_name; }
