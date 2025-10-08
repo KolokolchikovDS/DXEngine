@@ -76,8 +76,9 @@ namespace scene
       m_projMatrix = math::createPerspectiveFovLH(m_info.verticalFov, m_info.viewportAspect, m_info.zNear, m_info.zFar);
     }
 
-    SPerspectiveCameraInfo m_info;
+    
     math::CMatrix m_projMatrix;
+    SPerspectiveCameraInfo m_info;
   };
 
 
@@ -130,8 +131,9 @@ namespace scene
       m_projMatrix = math::createOrthoLH(width, height, m_info.zNear, m_info.zFar);
     }
 
-    SOrthographicCameraInfo m_info;
+    
     math::CMatrix m_projMatrix;
+    SOrthographicCameraInfo m_info;
   };
 
 
