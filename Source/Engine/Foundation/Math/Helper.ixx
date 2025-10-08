@@ -11,22 +11,22 @@ export namespace math
   inline constexpr float c_pi        = 3.1415926535897932f;
   inline constexpr double c_doublePi = 3.141592653589793238462643383279502884197169399;
 
-  constexpr float degreesToRadians(float degrees) noexcept
+  constexpr float degToRad(float degrees) noexcept
   {
     return degrees * (c_pi / 180.f);
   }
 
-  constexpr double degreesToRadians(double degrees) noexcept
+  constexpr double degToRad(double degrees) noexcept
   {
     return degrees * (c_doublePi / 180.0);
   }
 
-  constexpr float radiansToDegrees(float rad) noexcept
+  constexpr float radToDeg(float rad) noexcept
   {
     return rad * (180.f / c_pi);
   }
 
-  constexpr double radiansToDegrees(double rad) noexcept
+  constexpr double radToDeg(double rad) noexcept
   {
     return rad * (180.0 / c_doublePi);
   }
@@ -57,4 +57,23 @@ export namespace math
       angle -= static_cast<T>(360);
     return angle;
   }
+
+  template <typename T>
+  constexpr T max(T a, T b)
+  {
+    return (b < a) ? a : b;
+  }
+
+  template <typename T>
+  constexpr T min(T a, T b)
+  {
+    return (a < b) ? a : b;
+  }
+
+  template <class T>
+  constexpr T clamp(const T x, const T minValue, const T maxValue)
+  {
+    return max(min(x, maxValue), minValue);
+  }
+  
 }

@@ -25,9 +25,9 @@ export namespace math
   {
     return CMatrix{
         DirectX::XMMatrixRotationRollPitchYaw(
-            degreesToRadians(rotation.m_pitch),
-            degreesToRadians(rotation.m_yaw),
-            degreesToRadians(rotation.m_roll))};
+            degToRad(rotation.m_pitch),
+            degToRad(rotation.m_yaw),
+            degToRad(rotation.m_roll))};
   }
 
   [[nodiscard]] CMatrix createRotationMatrixFromQuat(const Quat& quat) noexcept
@@ -76,7 +76,7 @@ export namespace math
   [[nodiscard]] CMatrix createPerspectiveFovLH(float fovYDeg, float aspect, float zn, float zf) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixPerspectiveFovLH(degreesToRadians(fovYDeg), aspect, zn, zf) };
+    return CMatrix{ XMMatrixPerspectiveFovLH(degToRad(fovYDeg), aspect, zn, zf) };
   }
 
   [[nodiscard]] CMatrix createOrthoLH(float width, float height, float zn, float zf) noexcept
@@ -88,7 +88,7 @@ export namespace math
   [[nodiscard]] CMatrix createRotationAxis(const Vec3& axis, float angleDeg) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixRotationAxis(axis.toSIMD(), degreesToRadians(angleDeg)) };
+    return CMatrix{ XMMatrixRotationAxis(axis.toSIMD(), degToRad(angleDeg)) };
   }
   
 }

@@ -11,7 +11,7 @@ export namespace math
 {
   Quat createQuatFromAxisAngleDegrees(const Vec3& normal, float angleDegrees) noexcept
   {
-    return Quat::fromSIMD(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), degreesToRadians(angleDegrees)));
+    return Quat::fromSIMD(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), degToRad(angleDegrees)));
   }
 
   Quat createQuatFromAxisAngleRadians(const Vec3& normal, float angleRads) noexcept

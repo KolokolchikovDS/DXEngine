@@ -510,7 +510,7 @@ namespace math
     REQUIRES_SIZE_GE(3)
     CVector<T, size> rotateNormalSIMD(const CVector<T, size>& normal, float angleDegrees) const noexcept
     {
-      auto res = rotateDX(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), degreesToRadians(angleDegrees)));
+      auto res = rotateDX(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), degToRad(angleDegrees)));
       return fromSIMD(res);
     }
 
@@ -575,8 +575,8 @@ namespace math
     Rot toRotator() const noexcept
     {
       Rot r;
-      r.yaw()   = radiansToDegrees(std::atan2(x(), z()));
-      r.pitch() = radiansToDegrees(std::atan2(y(), std::sqrt(z() * z() + x() * x())));
+      r.yaw()   = radToDeg(std::atan2(x(), z()));
+      r.pitch() = radToDeg(std::atan2(y(), std::sqrt(z() * z() + x() * x())));
       r.roll()  = 0;
       return r;
     }

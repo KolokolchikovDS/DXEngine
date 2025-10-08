@@ -54,9 +54,9 @@ namespace math
     CQuaternion(T pitch, T yaw, T roll) noexcept
     {
       auto v = DirectX::XMQuaternionRotationRollPitchYaw(
-          degreesToRadians(pitch),
-          degreesToRadians(yaw),
-          degreesToRadians(roll));
+          degToRad(pitch),
+          degToRad(yaw),
+          degToRad(roll));
       m_x = DirectX::XMVectorGetX(v);
       m_y = DirectX::XMVectorGetY(v);
       m_z = DirectX::XMVectorGetZ(v);
