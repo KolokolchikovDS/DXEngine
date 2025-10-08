@@ -277,10 +277,7 @@ namespace scene
       assert(!m_parent->m_transformIsDirty);
       const Matrix parentW = m_parent->getWorldMatrix();
       if (const auto oParentInverseMatrix = parentW.inverse(); oParentInverseMatrix.has_value())
-      {
-        const Matrix localM = newTransform.worldMatrix() * oParentInverseMatrix.value();
-        m_localTransform    = Transform{localM};
-      }
+        m_localTransform                  = Transform{newTransform.worldMatrix() * oParentInverseMatrix.value()};
       else
       {
         logWarning("Parent world matrix is non-invertible. Applied world as local. Node name: ", m_name);
@@ -326,6 +323,7 @@ namespace scene
       m_worldTransformMatrix = m_localTransform.worldMatrix() * m_parent->getWorldMatrix();
     else
       m_worldTransformMatrix = m_localTransform.worldMatrix();
+
     m_worldTransform   = Transform{m_worldTransformMatrix};
     m_transformIsDirty = false;
   }
