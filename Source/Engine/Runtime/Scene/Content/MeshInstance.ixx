@@ -26,9 +26,8 @@ namespace scene
         m_meshInfo(info)
     {
     }
-
     ~CMeshInstance() override = default;
-
+    
     const SMeshInfo& meshInfo() const noexcept { return m_meshInfo; }
 
   private:

@@ -178,7 +178,7 @@ namespace scene
   FUniquePtr<CSceneLeaf> CSceneNode::detachContent()
   {
     m_contentFlag = ESceneContentFlag::None;
-    auto pLeaf    = FUniquePtr{m_leaf.release()};
+    auto pLeaf    = FUniquePtr<CSceneLeaf>{m_leaf.release()};
     return pLeaf;
   }
 

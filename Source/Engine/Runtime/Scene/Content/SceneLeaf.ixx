@@ -25,7 +25,7 @@ namespace scene
     CSceneLeaf(CSceneLeaf&&)                 = delete;
     CSceneLeaf& operator=(const CSceneLeaf&) = delete;
     CSceneLeaf& operator=(CSceneLeaf&&)      = delete;
-
+    
     ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
     const FString& name() const noexcept { return m_name; }
 
