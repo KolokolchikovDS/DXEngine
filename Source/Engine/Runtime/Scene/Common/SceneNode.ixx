@@ -1,5 +1,6 @@
 export module Engine.Runtime.SceneGraph:Node;
 import :Leaf;
+import :IdGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
@@ -12,7 +13,7 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode(uint64 id, const FString& name, bool isRoot = false)
+    CSceneNode(NodeId id, const FString& name, bool isRoot = false)
       : m_isRootNode(isRoot),
         m_id(id),
         m_name(name)
@@ -28,20 +29,20 @@ namespace scene
     void update() noexcept;
 
     void attachChild(FUniquePtr<CSceneNode> pChild);
-    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(uint64 id);
-    void destroyChild(uint64 id);
+    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId id);
+    void destroyChild(NodeId id);
 
     void attachContent(FUniquePtr<CSceneLeaf> content);
     [[nodiscard]] FUniquePtr<CSceneLeaf> detachContent();
     const CSceneLeaf* content() const noexcept;
     ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
 
-    uint64 id() const noexcept { return m_id; }
+    NodeId id() const noexcept { return m_id; }
 
     const CSceneNode* parent() const noexcept { return m_parent; }
     size_t childCount() const noexcept { return m_children.size(); }
-    const CSceneNode* getChild(uint64 id) const;
-    CSceneNode* getChild(uint64 id);
+    const CSceneNode* getChild(NodeId id) const;
+    CSceneNode* getChild(NodeId id);
 
     const FString& name() const noexcept { return m_name; }
 
@@ -104,15 +105,15 @@ namespace scene
 
     Transform m_worldTransform{};
     Transform m_localTransform{};
+    Matrix m_worldTransformMatrix{};
     bool m_transformIsDirty         = true;
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
-    uint64 m_id                     = 0;
-    Matrix m_worldTransformMatrix{};
-
+    NodeId m_id                     = 0;
+    
     FString m_name;
     const CSceneNode* m_parent = nullptr;
-    FHashFlatMap<uint64, FUniquePtr<CSceneNode>> m_children;
+    FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
 
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
   };
@@ -146,7 +147,7 @@ namespace scene
     childPtr->setAndPropagateDirtyTransform();
   }
 
-  FUniquePtr<CSceneNode> CSceneNode::detachChild(uint64 id)
+  FUniquePtr<CSceneNode> CSceneNode::detachChild(NodeId id)
   {
     if (m_children.contains(id))
     {
@@ -160,7 +161,7 @@ namespace scene
     return nullptr;
   }
 
-  void CSceneNode::destroyChild(uint64 id)
+  void CSceneNode::destroyChild(NodeId id)
   {
     if (auto it = m_children.find(id); it != m_children.end())
     {
@@ -182,14 +183,14 @@ namespace scene
     return pLeaf;
   }
 
-  const CSceneNode* CSceneNode::getChild(uint64 id) const
+  const CSceneNode* CSceneNode::getChild(NodeId id) const
   {
     if (m_children.contains(id))
       return m_children.at(id).get();
     return nullptr;
   }
 
-  CSceneNode* CSceneNode::getChild(uint64 id)
+  CSceneNode* CSceneNode::getChild(NodeId id)
   {
     if (m_children.contains(id))
       return m_children.at(id).get();

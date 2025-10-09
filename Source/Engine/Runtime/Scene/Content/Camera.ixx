@@ -139,8 +139,8 @@ namespace scene
 
   float clampFovRad(float fov)
   {
-    const float minF = math::degToRad(1.0f);
-    const float maxF = math::degToRad(175.0f);
+    constexpr float minF = math::degToRad(1.0f);
+    constexpr float maxF = math::degToRad(175.0f);
     return math::clamp(fov, minF, maxF);
   }
 
