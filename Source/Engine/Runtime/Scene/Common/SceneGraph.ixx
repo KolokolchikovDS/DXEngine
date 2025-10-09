@@ -1,7 +1,8 @@
 export module Engine.Runtime.SceneGraph;
 export import :Node;
 export import :Leaf;
-import :IdGenerator;
+
+import Engine.Foundation.CoreTypes;
 
 namespace scene
 {
@@ -10,11 +11,15 @@ namespace scene
   public:
     CSceneGraph()
     {
-      
     }
 
-  private:
     
-    CIdGenerator m_idGenerator;
+
+  private:
+    FUniquePtr<CSceneNode> m_root;
+
+
+    
+
   };
 }

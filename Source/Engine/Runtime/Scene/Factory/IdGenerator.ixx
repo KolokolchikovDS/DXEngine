@@ -1,4 +1,4 @@
-export module Engine.Runtime.SceneGraph:IdGenerator;
+export module Engine.Runtime.SceneNodeFactory:IdGenerator;
 import Engine.Foundation.CoreTypes;
 
 
