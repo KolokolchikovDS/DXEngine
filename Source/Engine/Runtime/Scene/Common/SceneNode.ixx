@@ -28,11 +28,11 @@ namespace scene
 
     void update() noexcept;
 
-    void attachChild(FUniquePtr<CSceneNode> pChild);
-    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId id);
-    void destroyChild(NodeId id);
+    bool attachChild(FUniquePtr<CSceneNode>);
+    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId);
+    void destroyChild(NodeId);
 
-    void attachContent(FUniquePtr<CSceneLeaf> content);
+    void attachContent(FUniquePtr<CSceneLeaf>);
     [[nodiscard]] FUniquePtr<CSceneLeaf> detachContent();
     const CSceneLeaf* content() const noexcept;
     ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
@@ -41,21 +41,21 @@ namespace scene
 
     const CSceneNode* parent() const noexcept { return m_parent; }
     size_t childCount() const noexcept { return m_children.size(); }
-    const CSceneNode* getChild(NodeId id) const;
-    CSceneNode* getChild(NodeId id);
+    const CSceneNode* getChild(NodeId) const;
+    CSceneNode* getChild(NodeId);
 
     const FString& name() const noexcept { return m_name; }
 
     bool isDirty() const noexcept { return m_transformIsDirty; }
     bool isRootNode() const noexcept { return m_isRootNode; }
 
-    void setLocalTransform(const Transform& trans) noexcept;
-    void setLocalTranslation(const Vec3& pos) noexcept;
-    void setLocalRotation(const Quat& rot) noexcept;
-    void setLocalScale(const Vec3& scale) noexcept;
-    void addLocalTranslation(const Vec3& pos) noexcept;
-    void addLocalRotation(const Quat& rot) noexcept;
-    void addLocalScale(const Vec3& scale) noexcept;
+    void setLocalTransform(const Transform&) noexcept;
+    void setLocalTranslation(const Vec3&) noexcept;
+    void setLocalRotation(const Quat&) noexcept;
+    void setLocalScale(const Vec3&) noexcept;
+    void addLocalTranslation(const Vec3&) noexcept;
+    void addLocalRotation(const Quat&) noexcept;
+    void addLocalScale(const Vec3&) noexcept;
 
     const Transform& getLocalTransform() const noexcept { return m_localTransform; }
     Vec3 getLocalTranslation() const noexcept { return m_localTransform.getTranslation(); }
@@ -66,10 +66,10 @@ namespace scene
     void resetLocalRotation() noexcept;
     void resetLocalScale() noexcept;
 
-    void setWorldTransform(const Transform& newTransform);
-    void setWorldTranslation(const Vec3& newTranslation);
-    void setWorldRotation(const Quat& newRotation);
-    void setWorldScale(const Vec3& newScale);
+    void setWorldTransform(const Transform&);
+    void setWorldTranslation(const Vec3&);
+    void setWorldRotation(const Quat&);
+    void setWorldScale(const Vec3&);
     void addWorldTranslation(const Vec3& deltaTrans) { setWorldTranslation(m_worldTransform.getTranslation() + deltaTrans); }
     void addWorldRotation(const Quat& deltaRot) { setWorldRotation(m_worldTransform.getRotation() * deltaRot); }
     void addWorldScale(const Vec3& deltaScale) { setWorldScale(m_worldTransform.getScale() + deltaScale); }
@@ -125,10 +125,10 @@ namespace scene
       child->update();
   }
 
-  void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
+  bool CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
   {
     if (!pChild)
-      return;
+      return false;
 
     assert(pChild.get() != this);
     assert(pChild->parent() == nullptr && "Attach only orphans");
@@ -137,7 +137,7 @@ namespace scene
     if (m_children.contains(id))
     {
       logWarning("Child with id already exists. Node: ", m_name, " child id: ", id);
-      return;
+      return false;
     }
 
     auto [it, inserted] = m_children.emplace(id, std::move(pChild));
@@ -145,6 +145,7 @@ namespace scene
     auto& childPtr = it->second;
     childPtr->setParent(this);
     childPtr->setAndPropagateDirtyTransform();
+    return true;
   }
 
   FUniquePtr<CSceneNode> CSceneNode::detachChild(NodeId id)
