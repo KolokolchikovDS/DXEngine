@@ -1,4 +1,4 @@
-export module Engine.Runtime.SceneNodeFactory:IdGenerator;
+export module Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 
 
@@ -7,7 +7,7 @@ namespace scene
   export using NodeId = uint32;
 
   
-  class CIdGenerator
+  export class CIdGenerator
   {
   public:
     CIdGenerator() = default;

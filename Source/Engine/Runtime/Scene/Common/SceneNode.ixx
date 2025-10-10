@@ -1,6 +1,6 @@
 export module Engine.Runtime.SceneGraph:Node;
 import :Leaf;
-import :IdGenerator;
+import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
