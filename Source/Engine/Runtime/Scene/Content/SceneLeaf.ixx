@@ -6,9 +6,7 @@ namespace scene
   export enum class ESceneContentFlag : uint8
   {
     None,
-    StaticMesh,
-    DynamicMesh,
-    SkeletalMesh,
+    Mesh,
     Light,
     Camera
   };

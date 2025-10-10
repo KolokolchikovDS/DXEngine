@@ -18,19 +18,20 @@ namespace scene
     EAlphaMode alphaMode = EAlphaMode::Opaque;
   };
 
-  export class CMeshInstance : public CSceneLeaf
+  export class CStaticMeshInstance : public CSceneLeaf
   {
   public:
-    explicit CMeshInstance(const SMeshInfo& info, const FString& name)
+    explicit CStaticMeshInstance(const SMeshInfo& info, const FString& name)
       : CSceneLeaf{name, ESceneContentFlag::Mesh},
         m_meshInfo(info)
     {
     }
-    ~CMeshInstance() override = default;
+    ~CStaticMeshInstance() override = default;
     
     const SMeshInfo& meshInfo() const noexcept { return m_meshInfo; }
 
   private:
     SMeshInfo m_meshInfo;
   };
+  
 }

@@ -6,6 +6,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 import <cassert>;
 import <ranges>;
+#include <vector>
 
 
 namespace scene
@@ -13,11 +14,12 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, const FString& name, bool isRoot = false)
+    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false)
       : m_isRootNode(isRoot),
         m_id(id),
         m_name(name)
     {
+      attachContent(std::move(content));
     }
 
     ~CSceneNode()                                = default;
@@ -31,18 +33,17 @@ namespace scene
     bool attachChild(FUniquePtr<CSceneNode>);
     [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId);
     void destroyChild(NodeId);
-
-    void attachContent(FUniquePtr<CSceneLeaf>);
-    [[nodiscard]] FUniquePtr<CSceneLeaf> detachContent();
+    
     const CSceneLeaf* content() const noexcept;
     ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
 
     NodeId id() const noexcept { return m_id; }
-
+    
     const CSceneNode* parent() const noexcept { return m_parent; }
-    size_t childCount() const noexcept { return m_children.size(); }
+    size_t childrenCount() const noexcept { return m_children.size(); }
     const CSceneNode* getChild(NodeId) const;
     CSceneNode* getChild(NodeId);
+    std::vector<CSceneNode*> getChildren();
 
     const FString& name() const noexcept { return m_name; }
 
@@ -102,6 +103,8 @@ namespace scene
     void updateWorldTransform() noexcept;
     void setParent(const CSceneNode* parent) noexcept { m_parent = parent; }
 
+    void attachContent(FUniquePtr<CSceneLeaf>);
+    [[nodiscard]] FUniquePtr<CSceneLeaf> detachContent();
 
     Transform m_worldTransform{};
     Transform m_localTransform{};
@@ -136,7 +139,7 @@ namespace scene
     const auto id = pChild->id();
     if (m_children.contains(id))
     {
-      logWarning("Child with id already exists. Node: ", m_name, " child id: ", id);
+      logWarning("CSceneNode::attachChild - Child with id already exists. Node: ", m_name, " child id: ", id);
       return false;
     }
 
@@ -173,6 +176,10 @@ namespace scene
 
   void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
   {
+    if (!content)
+    {
+      logError("CSceneNode::attachContent - Try attach nullptr content");
+    }
     m_contentFlag = content->contentFlag();
     m_leaf        = std::move(content);
   }
@@ -196,6 +203,17 @@ namespace scene
     if (m_children.contains(id))
       return m_children.at(id).get();
     return nullptr;
+  }
+
+  std::vector<CSceneNode*> CSceneNode::getChildren()
+  {
+    if (m_children.empty())
+      return {};
+    std::vector<CSceneNode*> children;
+    children.reserve(m_children.size());
+    for (const auto& child : std::views::values(m_children))
+      children.push_back(child.get());
+    return children;
   }
 
   const CSceneLeaf* CSceneNode::content() const noexcept
@@ -282,7 +300,7 @@ namespace scene
         m_localTransform                  = Transform{newTransform.worldMatrix() * oParentInverseMatrix.value()};
       else
       {
-        logWarning("Parent world matrix is non-invertible. Applied world as local. Node name: ", m_name);
+        logWarning("CSceneNode::setWorldTransform - Parent world matrix is non-invertible. Applied world as local. Node name: ", m_name);
         m_localTransform = newTransform;
       }
     }

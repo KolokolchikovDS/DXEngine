@@ -74,7 +74,7 @@ namespace sceneNodeTest
     ASSERT_NE(detached, nullptr);
     ASSERT_EQ(detached->parent(), nullptr);
     ASSERT_EQ(parent->getChild(childId), nullptr);
-    ASSERT_EQ(parent->childCount(), 0u);
+    ASSERT_EQ(parent->childrenCount(), 0u);
   }
 
   TEST_F(FSceneNodeTest, destroyChildRemovesFromParent)
@@ -91,7 +91,7 @@ namespace sceneNodeTest
 
     // then
     ASSERT_EQ(parent->getChild(childId), nullptr);
-    ASSERT_EQ(parent->childCount(), 0u);
+    ASSERT_EQ(parent->childrenCount(), 0u);
   }
 
   TEST_F(FSceneNodeTest, localTransformAffectsWorldAfterUpdate)
