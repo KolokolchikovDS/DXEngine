@@ -24,7 +24,7 @@ export using Transform = math::CTransform;
 
 namespace math
 {
-  class CTransform final
+  class alignas(16) CTransform final
   {
     Vec3 m_translation;
     Vec3 m_scale;

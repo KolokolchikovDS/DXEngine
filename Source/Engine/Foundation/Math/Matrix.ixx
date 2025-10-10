@@ -6,7 +6,7 @@ import <optional>;
 
 namespace math
 {
-  export class CMatrix
+  export class alignas(16) CMatrix
   {
     DirectX::XMMATRIX m_data = DirectX::XMMatrixIdentity();
 
@@ -36,11 +36,11 @@ namespace math
     }
 
     //================= ACCESS =================
-    [[nodiscard]] const DirectX::XMMATRIX& native() const noexcept { return m_data; }
-    [[nodiscard]] DirectX::XMVECTOR row0() const noexcept { return m_data.r[0];}
-    [[nodiscard]] DirectX::XMVECTOR row1() const noexcept { return m_data.r[1];}
-    [[nodiscard]] DirectX::XMVECTOR row2() const noexcept { return m_data.r[2];}
-    [[nodiscard]] DirectX::XMVECTOR row3() const noexcept { return m_data.r[3];}
+    [[nodiscard]] DirectX::FXMMATRIX native() const noexcept { return m_data; }
+    [[nodiscard]] DirectX::FXMVECTOR row0() const noexcept { return m_data.r[0];}
+    [[nodiscard]] DirectX::FXMVECTOR row1() const noexcept { return m_data.r[1];}
+    [[nodiscard]] DirectX::FXMVECTOR row2() const noexcept { return m_data.r[2];}
+    [[nodiscard]] DirectX::FXMVECTOR row3() const noexcept { return m_data.r[3];}
     
     //================= METHODS =================
 
