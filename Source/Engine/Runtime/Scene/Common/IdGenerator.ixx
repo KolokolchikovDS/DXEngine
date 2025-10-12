@@ -6,6 +6,8 @@ namespace scene
 {
   export using NodeId = uint32;
 
+  export constexpr NodeId c_undefinedId = 0u;
+  export constexpr NodeId c_rootId = 1u;
   
   export class CIdGenerator
   {
@@ -15,6 +17,6 @@ namespace scene
     NodeId nextId() noexcept { return m_currentId++; }
 
   private:
-    NodeId m_currentId = 0u;
+    NodeId m_currentId = 2u;
   };
 }

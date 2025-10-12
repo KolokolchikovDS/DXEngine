@@ -12,11 +12,10 @@ namespace scene
   public:
     using SceneNodeContainer = FHashFlatMap<NodeId, CSceneNode*>;
     
-    CSceneGraph() = default;
+    CSceneGraph();
 
     void update() noexcept;
     
-    bool attachRoot(FUniquePtr<CSceneNode>);
     bool attachNodeToRoot(FUniquePtr<CSceneNode>);
     bool attachNodeToNode(FUniquePtr<CSceneNode> node, NodeId idDest);
     FUniquePtr<CSceneNode> detachNode(NodeId);
@@ -29,6 +28,7 @@ namespace scene
     void destroySceneGraph();
     
   private:
+    void createRoot();
     bool registerNode(CSceneNode*);
     bool registerContent(SceneNodeContainer&, CSceneNode*, auto regIt);
     void unregisterContent(const CSceneNode*);

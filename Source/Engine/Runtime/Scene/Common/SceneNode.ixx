@@ -6,7 +6,6 @@ import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 import <cassert>;
 import <ranges>;
-#include <vector>
 
 
 namespace scene
@@ -43,7 +42,7 @@ namespace scene
     size_t childrenCount() const noexcept { return m_children.size(); }
     const CSceneNode* getChild(NodeId) const;
     CSceneNode* getChild(NodeId);
-    std::vector<CSceneNode*> getChildren();
+    FVector<CSceneNode*> getChildren();
 
     const FString& name() const noexcept { return m_name; }
 
@@ -177,9 +176,7 @@ namespace scene
   void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
   {
     if (!content)
-    {
       logError("CSceneNode::attachContent - Try attach nullptr content");
-    }
     m_contentFlag = content->contentFlag();
     m_leaf        = std::move(content);
   }
@@ -205,11 +202,11 @@ namespace scene
     return nullptr;
   }
 
-  std::vector<CSceneNode*> CSceneNode::getChildren()
+  FVector<CSceneNode*> CSceneNode::getChildren()
   {
     if (m_children.empty())
       return {};
-    std::vector<CSceneNode*> children;
+    FVector<CSceneNode*> children;
     children.reserve(m_children.size());
     for (const auto& child : std::views::values(m_children))
       children.push_back(child.get());

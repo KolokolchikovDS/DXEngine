@@ -1,33 +1,19 @@
 module Engine.Runtime.SceneGraph;
 import :Leaf;
 import Engine.Foundation.Logger;
+import Engine.Foundation.CoreTypes;
+import Engine.Runtime.IdGenerator;
 import <cassert>;
-#include <memory>
+
+scene::CSceneGraph::CSceneGraph()
+{
+  createRoot();
+}
 
 void scene::CSceneGraph::update() noexcept
 {
   assert(m_root);
   m_root->update();
-}
-
-bool scene::CSceneGraph::attachRoot(FUniquePtr<CSceneNode> pRoot)
-{
-  if (m_root)
-    return false;
-
-  if (!pRoot || !pRoot->isRootNode())
-  {
-    logError("CSceneGraph::attachRoot - pRoot is nullptr or is not RootNode");
-    return false;
-  }
-
-  m_root = std::move(pRoot);
-  if (auto [regIt, res] = m_nodeRegistry.try_emplace(m_root->id(), m_root.get()); res)
-    return true;
-
-  m_root = nullptr;
-  logError("CSceneGraph::attachRoot - Attach root failed");
-  return false;
 }
 
 bool scene::CSceneGraph::attachNodeToRoot(FUniquePtr<CSceneNode> pNode)
@@ -73,6 +59,12 @@ void scene::CSceneGraph::destroySceneGraph()
   m_lights.clear();
   m_emptyNodes.clear();
   m_root.reset();
+}
+
+void scene::CSceneGraph::createRoot()
+{
+  m_root = makeUniquePtr<CSceneNode>(c_rootId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
+  m_nodeRegistry.emplace(m_root->id(), m_root.get());
 }
 
 bool scene::CSceneGraph::registerNode(CSceneNode* pNode)
