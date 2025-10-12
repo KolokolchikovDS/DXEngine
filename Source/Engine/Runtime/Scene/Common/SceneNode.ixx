@@ -6,6 +6,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 import <cassert>;
 import <ranges>;
+import <functional>;
 
 
 namespace scene
@@ -18,7 +19,10 @@ namespace scene
         m_id(id),
         m_name(name)
     {
-      attachContent(std::move(content));
+      if (content)
+        attachContent(std::move(content));
+      else
+        logError("CSceneNode::attachContent - Try attach nullptr content to Node Id: ", m_id);
     }
 
     ~CSceneNode()                                = default;
@@ -32,17 +36,19 @@ namespace scene
     bool attachChild(FUniquePtr<CSceneNode>);
     [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId);
     void destroyChild(NodeId);
-    
+
     const CSceneLeaf* content() const noexcept;
     ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
 
     NodeId id() const noexcept { return m_id; }
-    
+
     const CSceneNode* parent() const noexcept { return m_parent; }
+    bool haveChildren() const noexcept { return !m_children.empty(); }
     size_t childrenCount() const noexcept { return m_children.size(); }
     const CSceneNode* getChild(NodeId) const;
     CSceneNode* getChild(NodeId);
     FVector<CSceneNode*> getChildren();
+    void editChildren(std::function<void(CSceneNode*)> func);
 
     const FString& name() const noexcept { return m_name; }
 
@@ -112,7 +118,7 @@ namespace scene
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
     NodeId m_id                     = 0;
-    
+
     FString m_name;
     const CSceneNode* m_parent = nullptr;
     FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
@@ -175,8 +181,6 @@ namespace scene
 
   void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
   {
-    if (!content)
-      logError("CSceneNode::attachContent - Try attach nullptr content");
     m_contentFlag = content->contentFlag();
     m_leaf        = std::move(content);
   }
@@ -211,6 +215,12 @@ namespace scene
     for (const auto& child : std::views::values(m_children))
       children.push_back(child.get());
     return children;
+  }
+
+  void CSceneNode::editChildren(std::function<void(CSceneNode*)> func)
+  {
+    for (auto pChild : getChildren())
+      func(pChild);
   }
 
   const CSceneLeaf* CSceneNode::content() const noexcept

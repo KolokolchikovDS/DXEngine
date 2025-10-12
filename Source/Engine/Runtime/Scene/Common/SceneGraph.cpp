@@ -12,41 +12,35 @@ scene::CSceneGraph::CSceneGraph()
 
 void scene::CSceneGraph::update() noexcept
 {
-  assert(m_root);
   m_root->update();
 }
 
 bool scene::CSceneGraph::attachNodeToRoot(FUniquePtr<CSceneNode> pNode)
 {
-  assert(m_root);
   return attachNodeToNodeImpl(std::move(pNode), m_root.get());
 }
 
 bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId idDest)
 {
-  assert(pNode && m_root);
-
-  auto destIt = m_nodeRegistry.find(idDest);
-  if (destIt == m_nodeRegistry.end())
-  {
-    logError("CSceneGraph::attachNodeToNode - Destination Node with Id: ", idDest, " not found.");
-    return false;
-  }
-
-  return attachNodeToNodeImpl(std::move(pNode), destIt->second);
+  assert(pNode);
+  if (auto destIt = m_nodeRegistry.find(idDest); destIt != m_nodeRegistry.end())
+    return attachNodeToNodeImpl(std::move(pNode), destIt->second);
+  logError("CSceneGraph::attachNodeToNode - Destination Node with Id: ", idDest, " not found.");
+  return false;
 }
 
-FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(NodeId pNode)
+FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(NodeId id)
 {
-  if (auto it = m_nodeRegistry.find(pNode); it != m_nodeRegistry.end())
+  if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
   {
-    if (!validateDetachNode(it->second))
+    auto [key, pNode] = *it;
+    if (!validateDetachNode(pNode))
       return nullptr;
 
-    unregisterSubTreeNodeContent(it->second);
-    const auto parentId = it->second->parent()->id();
-    auto parent         = m_nodeRegistry.at(parentId);
-    return parent->detachChild(pNode);
+    unregisterSubTreeNodeContent(pNode);
+    const auto parentId = pNode->parent()->id();
+    auto pParent         = m_nodeRegistry.at(parentId);
+    return pParent->detachChild(id);
   }
   return nullptr;
 }
@@ -64,11 +58,25 @@ void scene::CSceneGraph::destroySceneGraph()
 void scene::CSceneGraph::createRoot()
 {
   m_root = makeUniquePtr<CSceneNode>(c_rootId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
+  assert(m_root);
   m_nodeRegistry.emplace(m_root->id(), m_root.get());
 }
 
 bool scene::CSceneGraph::registerNode(CSceneNode* pNode)
 {
+  assert(pNode);
+
+  if (pNode->haveChildren())
+    for (auto children = pNode->getChildren(); auto child : children)
+    {
+      const auto childRegRes = registerNode(child);
+      if (!childRegRes)
+      {
+        logError("CSceneGraph::registerNode Node Id:", child->id(), " Failed to register.");
+        return false;
+      }
+    }
+
   auto [regIt, res] = m_nodeRegistry.try_emplace(pNode->id(), pNode);
   if (!res)
     return false;
@@ -105,7 +113,7 @@ bool scene::CSceneGraph::registerContent(SceneNodeContainer& cont, CSceneNode* p
 void scene::CSceneGraph::unregisterContent(const CSceneNode* pNode)
 {
   assert(pNode);
-  
+
   switch (pNode->contentFlag())
   {
   case ESceneContentFlag::Mesh:
@@ -130,6 +138,24 @@ bool scene::CSceneGraph::validateDetachNode(const CSceneNode* pNode) const
   if (!m_nodeRegistry.contains(id))
   {
     logError("CSceneGraph::validateDetachNode - Node Id: ", id, " not registered");
+    return false;
+  }
+
+  if (id != m_root->id())
+  {
+    logError("CSceneGraph::validateDetachNode - Attempt to detach root node ");
+    return false;
+  }
+
+  if (!pNode->parent())
+  {
+    logError("CSceneGraph::detachNode - Node has no parent");
+    return false;
+  }
+
+  if (!m_nodeRegistry.contains(pNode->parent()->id()))
+  {
+    logError("CSceneGraph::detachNode - Parent node does not registry in m_nodeRegistry");
     return false;
   }
 
@@ -182,7 +208,7 @@ bool scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> child, CSce
     logError("CSceneGraph::attachNodeToNodeImpl - Attempt cyclic attaching");
     return false;
   }
-  
+
   const auto pChild = child.get();
 
   if (parent->attachChild(std::move(child)))
@@ -197,12 +223,9 @@ bool scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> child, CSce
 void scene::CSceneGraph::unregisterSubTreeNodeContent(CSceneNode* pNode)
 {
   assert(pNode);
-  if (pNode->childrenCount() > 0)
-  {
-    auto children = pNode->getChildren();
-    for (const auto& child : children)
+  if (pNode->haveChildren())
+    for (const auto& children = pNode->getChildren(); const auto& child : children)
       unregisterSubTreeNodeContent(child);
-  }
   unregisterContent(pNode);
   m_nodeRegistry.erase(pNode->id());
 }
