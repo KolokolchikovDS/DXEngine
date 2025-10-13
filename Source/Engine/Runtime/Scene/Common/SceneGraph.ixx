@@ -1,6 +1,7 @@
 export module Engine.Runtime.SceneGraph;
 export import :Node;
 export import :Leaf;
+import Engine.Runtime.IdGenerator;
 
 import Engine.Foundation.CoreTypes;
 
@@ -17,7 +18,7 @@ namespace scene
     void update() noexcept;
     
     bool attachNodeToRoot(FUniquePtr<CSceneNode>);
-    bool attachNodeToNode(FUniquePtr<CSceneNode> node, NodeId idDest);
+    bool attachNodeToNode(FUniquePtr<CSceneNode>, NodeId idDest);
     FUniquePtr<CSceneNode> detachNode(NodeId);
     
     const SceneNodeContainer& getAllNodes() const noexcept { return m_nodeRegistry;}
@@ -30,11 +31,13 @@ namespace scene
   private:
     void createRoot();
     bool registerNode(CSceneNode*);
-    bool registerContent(SceneNodeContainer&, CSceneNode*, auto regIt);
+    bool registerContent(SceneNodeContainer&, CSceneNode*);
     void unregisterContent(const CSceneNode*);
-    bool validateDetachNode(const CSceneNode*) const;
-    bool attachNodeToNodeImpl(FUniquePtr<CSceneNode> child, CSceneNode* parent);
+    bool validateAttachingNode(const CSceneNode*, NodeId) const;
+    bool validateDetachingNode(const CSceneNode*) const;
+    bool attachNodeToNodeImpl(FUniquePtr<CSceneNode>, CSceneNode*);
     void unregisterSubTreeNodeContent(CSceneNode*);
+    bool recursiveRegisterChildren(CSceneNode*);
     
     FUniquePtr<CSceneNode> m_root;
     

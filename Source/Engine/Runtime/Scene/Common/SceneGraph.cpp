@@ -23,8 +23,9 @@ bool scene::CSceneGraph::attachNodeToRoot(FUniquePtr<CSceneNode> pNode)
 bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId idDest)
 {
   assert(pNode);
-  if (auto destIt = m_nodeRegistry.find(idDest); destIt != m_nodeRegistry.end())
-    return attachNodeToNodeImpl(std::move(pNode), destIt->second);
+  if (validateAttachingNode(pNode.get(), idDest))
+    return attachNodeToNodeImpl(std::move(pNode), m_nodeRegistry.at(idDest));
+
   logError("CSceneGraph::attachNodeToNode - Destination Node with Id: ", idDest, " not found.");
   return false;
 }
@@ -34,12 +35,12 @@ FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(NodeId id)
   if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
   {
     auto [key, pNode] = *it;
-    if (!validateDetachNode(pNode))
+    if (!validateDetachingNode(pNode))
       return nullptr;
 
     unregisterSubTreeNodeContent(pNode);
     const auto parentId = pNode->parent()->id();
-    auto pParent         = m_nodeRegistry.at(parentId);
+    auto pParent        = m_nodeRegistry.at(parentId);
     return pParent->detachChild(id);
   }
   return nullptr;
@@ -67,46 +68,36 @@ bool scene::CSceneGraph::registerNode(CSceneNode* pNode)
   assert(pNode);
 
   if (pNode->haveChildren())
-    for (auto children = pNode->getChildren(); auto child : children)
-    {
-      const auto childRegRes = registerNode(child);
-      if (!childRegRes)
-      {
-        logError("CSceneGraph::registerNode Node Id:", child->id(), " Failed to register.");
-        return false;
-      }
-    }
+    recursiveRegisterChildren(pNode);
 
-  auto [regIt, res] = m_nodeRegistry.try_emplace(pNode->id(), pNode);
-  if (!res)
-    return false;
-
+  m_nodeRegistry.emplace(pNode->id(), pNode);
+  
   switch (pNode->contentFlag())
   {
   case ESceneContentFlag::Mesh:
-    return registerContent(m_meshes, pNode, regIt);
+    return registerContent(m_meshes, pNode);
 
   case ESceneContentFlag::Camera:
-    return registerContent(m_cameras, pNode, regIt);
+    return registerContent(m_cameras, pNode);
 
   case ESceneContentFlag::Light:
-    return registerContent(m_lights, pNode, regIt);
+    return registerContent(m_lights, pNode);
 
   case ESceneContentFlag::None:
-    return registerContent(m_emptyNodes, pNode, regIt);
+    return registerContent(m_emptyNodes, pNode);
 
   default:
-    m_nodeRegistry.erase(regIt);
+    m_nodeRegistry.erase(pNode->id());
     return false;
   }
 }
 
-bool scene::CSceneGraph::registerContent(SceneNodeContainer& cont, CSceneNode* pNode, auto regIt)
+bool scene::CSceneGraph::registerContent(SceneNodeContainer& cont, CSceneNode* pNode)
 {
   if (auto [it, res] = cont.try_emplace(pNode->id(), pNode); res)
     return true;
 
-  m_nodeRegistry.erase(regIt);
+  m_nodeRegistry.erase(pNode->id());
   return false;
 }
 
@@ -131,7 +122,36 @@ void scene::CSceneGraph::unregisterContent(const CSceneNode* pNode)
   }
 }
 
-bool scene::CSceneGraph::validateDetachNode(const CSceneNode* pNode) const
+bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, NodeId idDest) const
+{
+  if (!m_nodeRegistry.contains(idDest))
+  {
+    logError("CSceneGraph::validateAttachingNode - Destination Node to attaching with Id: ", idDest, " not found.");
+    return false;
+  }
+
+  if (pChild->parent())
+  {
+    logError("CSceneGraph::validateAttachingNode - Child ID: ", pChild->id(), " already attached ");
+    return false;
+  }
+
+  const auto pParent = m_nodeRegistry.at(idDest);
+  if (pParent->parent() && pParent->parent()->id() == pChild->id())
+  {
+    logError("CSceneGraph::validateAttachingNode - Attempt cyclic attaching");
+    return false;
+  }
+
+  if (m_nodeRegistry.contains(pChild->id()))
+  {
+    logError("Node Id: ", pChild->id(), " is already attached");
+    return false;
+  }
+  return true;
+}
+
+bool scene::CSceneGraph::validateDetachingNode(const CSceneNode* pNode) const
 {
   const auto id = pNode->id();
 
@@ -193,30 +213,18 @@ bool scene::CSceneGraph::validateDetachNode(const CSceneNode* pNode) const
   return true;
 }
 
-bool scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> child, CSceneNode* parent)
+bool scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> pChildUnique, CSceneNode* pParent)
 {
-  assert(child && parent);
+  assert(pChildUnique && pParent);
+  
+  const auto pChild = pChildUnique.get();
 
-  if (child->parent())
-  {
-    logError("CSceneGraph::attachNodeToNodeImpl - Child ID: ", child->id(), " already attached ");
-    return false;
-  }
-
-  if (parent->parent() && parent->parent()->id() == child->id())
-  {
-    logError("CSceneGraph::attachNodeToNodeImpl - Attempt cyclic attaching");
-    return false;
-  }
-
-  const auto pChild = child.get();
-
-  if (parent->attachChild(std::move(child)))
+  if (pParent->attachChild(std::move(pChildUnique)))
     if (registerNode(pChild))
       return true;
 
   logError("CSceneGraph::attachNodeToNodeImpl - Can't attach node with Id: ", pChild->id());
-  auto detached = parent->detachChild(pChild->id());
+  auto detached = pParent->detachChild(pChild->id());
   return false;
 }
 
@@ -228,4 +236,18 @@ void scene::CSceneGraph::unregisterSubTreeNodeContent(CSceneNode* pNode)
       unregisterSubTreeNodeContent(child);
   unregisterContent(pNode);
   m_nodeRegistry.erase(pNode->id());
+}
+
+bool scene::CSceneGraph::recursiveRegisterChildren(CSceneNode* pNode)
+{
+  for (auto children = pNode->getChildren(); const auto pChild : children)
+  {
+    const auto childRegRes = registerNode(pChild);
+    if (!childRegRes)
+    {
+      logError("CSceneGraph::registerNode Node Id:", pChild->id(), " Failed to register.");
+      return false;
+    }
+  }
+  return true;
 }
