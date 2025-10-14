@@ -12,7 +12,8 @@ scene::CSceneGraph::CSceneGraph()
 
 void scene::CSceneGraph::update() noexcept
 {
-  m_root->update();
+  if (m_root)
+    m_root->update();
 }
 
 bool scene::CSceneGraph::attachNodeToRoot(FUniquePtr<CSceneNode> pNode)
@@ -25,8 +26,6 @@ bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId i
   assert(pNode);
   if (validateAttachingNode(pNode.get(), idDest))
     return attachNodeToNodeImpl(std::move(pNode), m_nodeRegistry.at(idDest));
-
-  logError("CSceneGraph::attachNodeToNode - Destination Node with Id: ", idDest, " not found.");
   return false;
 }
 
@@ -61,6 +60,7 @@ void scene::CSceneGraph::createRoot()
   m_root = makeUniquePtr<CSceneNode>(c_rootId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
   assert(m_root);
   m_nodeRegistry.emplace(m_root->id(), m_root.get());
+  m_emptyNodes.emplace(m_root->id(), m_root.get());
 }
 
 bool scene::CSceneGraph::registerNode(CSceneNode* pNode)
@@ -71,7 +71,7 @@ bool scene::CSceneGraph::registerNode(CSceneNode* pNode)
     recursiveRegisterChildren(pNode);
 
   m_nodeRegistry.emplace(pNode->id(), pNode);
-  
+
   switch (pNode->contentFlag())
   {
   case ESceneContentFlag::Mesh:
@@ -145,7 +145,7 @@ bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, NodeId 
 
   if (m_nodeRegistry.contains(pChild->id()))
   {
-    logError("Node Id: ", pChild->id(), " is already attached");
+    logError("CSceneGraph::validateAttachingNode - Node Id: ", pChild->id(), " is already attached");
     return false;
   }
   return true;
@@ -157,25 +157,25 @@ bool scene::CSceneGraph::validateDetachingNode(const CSceneNode* pNode) const
 
   if (!m_nodeRegistry.contains(id))
   {
-    logError("CSceneGraph::validateDetachNode - Node Id: ", id, " not registered");
+    logError("CSceneGraph::validateDetachingNode - Node Id: ", id, " not registered");
     return false;
   }
 
-  if (id != m_root->id())
+  if (id == m_root->id())
   {
-    logError("CSceneGraph::validateDetachNode - Attempt to detach root node ");
+    logError("CSceneGraph::validateDetachingNode - Attempt to detach root node ");
     return false;
   }
 
   if (!pNode->parent())
   {
-    logError("CSceneGraph::detachNode - Node has no parent");
+    logError("CSceneGraph::validateDetachingNode - Node has no parent");
     return false;
   }
 
   if (!m_nodeRegistry.contains(pNode->parent()->id()))
   {
-    logError("CSceneGraph::detachNode - Parent node does not registry in m_nodeRegistry");
+    logError("CSceneGraph::validateDetachingNode - Parent node does not registry in m_nodeRegistry");
     return false;
   }
 
@@ -184,28 +184,28 @@ bool scene::CSceneGraph::validateDetachingNode(const CSceneNode* pNode) const
   case ESceneContentFlag::Mesh:
     if (!m_meshes.contains(id))
     {
-      logError("CSceneGraph::validateDetachNode - StaticMesh Id: ", id, " not registered");
+      logError("CSceneGraph::validateDetachingNode - StaticMesh Id: ", id, " not registered");
       return false;
     }
     break;
   case ESceneContentFlag::Camera:
     if (!m_cameras.contains(pNode->id()))
     {
-      logError("CSceneGraph::validateDetachNode - Camera Id: ", id, " not registered");
+      logError("CSceneGraph::validateDetachingNode - Camera Id: ", id, " not registered");
       return false;
     }
     break;
   case ESceneContentFlag::Light:
     if (!m_lights.contains(pNode->id()))
     {
-      logError("CSceneGraph::validateDetachNode - Light Id: ", id, " not registered");
+      logError("CSceneGraph::validateDetachingNode - Light Id: ", id, " not registered");
       return false;
     }
     break;
   case ESceneContentFlag::None:
     if (!m_emptyNodes.contains(pNode->id()))
     {
-      logError("CSceneGraph::validateDetachNode - Empty Node Id: ", id, " not registered");
+      logError("CSceneGraph::validateDetachingNode - Empty Node Id: ", id, " not registered");
       return false;
     }
     break;
@@ -216,7 +216,7 @@ bool scene::CSceneGraph::validateDetachingNode(const CSceneNode* pNode) const
 bool scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> pChildUnique, CSceneNode* pParent)
 {
   assert(pChildUnique && pParent);
-  
+
   const auto pChild = pChildUnique.get();
 
   if (pParent->attachChild(std::move(pChildUnique)))
@@ -240,12 +240,12 @@ void scene::CSceneGraph::unregisterSubTreeNodeContent(CSceneNode* pNode)
 
 bool scene::CSceneGraph::recursiveRegisterChildren(CSceneNode* pNode)
 {
-  for (auto children = pNode->getChildren(); const auto pChild : children)
+  for (const auto& children = pNode->getChildren(); const auto pChild : children)
   {
     const auto childRegRes = registerNode(pChild);
     if (!childRegRes)
     {
-      logError("CSceneGraph::registerNode Node Id:", pChild->id(), " Failed to register.");
+      logError("CSceneGraph::recursiveRegisterChildren Node Id:", pChild->id(), " Failed to register.");
       return false;
     }
   }
