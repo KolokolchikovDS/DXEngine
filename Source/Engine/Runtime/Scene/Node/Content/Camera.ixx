@@ -1,4 +1,4 @@
-export module Engine.Runtime.SceneGraph:Camera;
+export module Engine.Runtime.SceneNode:Camera;
 import :Leaf;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;

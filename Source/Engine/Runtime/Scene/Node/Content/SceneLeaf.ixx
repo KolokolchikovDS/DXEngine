@@ -1,4 +1,4 @@
-export module Engine.Runtime.SceneGraph:Leaf;
+export module Engine.Runtime.SceneNode:Leaf;
 import Engine.Foundation.CoreTypes;
 
 namespace scene

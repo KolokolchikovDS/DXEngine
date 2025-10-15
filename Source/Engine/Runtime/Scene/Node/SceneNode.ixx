@@ -1,5 +1,6 @@
-export module Engine.Runtime.SceneGraph:Node;
+export module Engine.Runtime.SceneNode;
 import :Leaf;
+import Engine.Runtime.SceneNodeChildManager;
 import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
@@ -11,19 +12,12 @@ import <functional>;
 
 namespace scene
 {
+
+  
   export class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false)
-      : m_isRootNode(isRoot),
-        m_id(id),
-        m_name(name)
-    {
-      if (content)
-        attachContent(std::move(content));
-      else
-        logError("CSceneNode::attachContent - Try attach nullptr content to Node Id: ", m_id);
-    }
+    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
 
     ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
@@ -33,6 +27,7 @@ namespace scene
 
     void update() noexcept;
 
+    
     bool attachChild(FUniquePtr<CSceneNode>);
     [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId);
     void destroyChild(NodeId);
@@ -43,8 +38,8 @@ namespace scene
     NodeId id() const noexcept { return m_id; }
 
     const CSceneNode* parent() const noexcept { return m_parent; }
-    bool haveChildren() const noexcept { return !m_children.empty(); }
-    size_t childrenCount() const noexcept { return m_children.size(); }
+    bool haveChildren() const noexcept;
+    size_t childrenCount() const noexcept;
     const CSceneNode* getChild(NodeId) const;
     CSceneNode* getChild(NodeId);
     FVector<CSceneNode*> getChildren();
@@ -121,10 +116,11 @@ namespace scene
 
     FString m_name;
     const CSceneNode* m_parent = nullptr;
-    FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
-
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
+    CSceneNodeChildManager m_childManager;
   };
+
+
 
   void CSceneNode::update() noexcept
   {

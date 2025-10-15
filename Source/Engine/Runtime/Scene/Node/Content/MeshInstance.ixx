@@ -1,4 +1,4 @@
-export module Engine.Runtime.SceneGraph:MeshInstance;
+export module Engine.Runtime.SceneNode:MeshInstance;
 import :Leaf;
 
 namespace scene
