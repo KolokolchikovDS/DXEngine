@@ -6,6 +6,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 import <cassert>;
 import <string>;
+import <optional>;
 
 namespace scene
 {
@@ -39,9 +40,9 @@ namespace scene
     const CSceneNode* child(NodeId) const;
     CSceneNode* child(NodeId);
     FVector<CSceneNode*> children();
-    bool canAttachChild(NodeId) const noexcept;
-    bool canDetachChild(NodeId) const noexcept;
-    const FSet<NodeId>& childrenIdCache() const noexcept;
+    bool canAttachChild(NodeId) const;
+    bool canDetachChild(NodeId) const;
+    std::optional<FVector<NodeId>> subtreeIds() const;
 
     bool isDirty() const noexcept;
     bool isRootNode() const noexcept;
@@ -101,7 +102,6 @@ namespace scene
 
     void attachContent(FUniquePtr<CSceneLeaf>);
 
-
     Transform m_worldTransform{};
     Transform m_localTransform{};
     Matrix m_worldTransformMatrix{};
@@ -115,6 +115,5 @@ namespace scene
     const CSceneNode* m_parent    = nullptr;
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
     FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
-    FSet<NodeId> m_childrenIdCache;
   };
 }

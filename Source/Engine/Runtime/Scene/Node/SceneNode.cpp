@@ -25,13 +25,6 @@ void CSceneNode::update() noexcept
 void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
 {
   const NodeId childId = pChild->id();
-
-  m_childrenIdCache.insert(childId);
-
-  if (pChild->haveChildren())
-    for (auto id : pChild->childrenIdCache())
-      m_childrenIdCache.insert(id);
-
   pChild->setParent(this);
   pChild->setAndPropagateDirtyTransform();
   m_children.emplace(childId, std::move(pChild));
@@ -42,12 +35,6 @@ FUniquePtr<CSceneNode> CSceneNode::detachChild(NodeId id)
   auto pDetachedNode = std::move(m_children.at(id));
   pDetachedNode->setParent(nullptr);
   m_children.erase(id);
-  m_childrenIdCache.erase(id);
-
-  if (pDetachedNode->haveChildren())
-    for (NodeId d : pDetachedNode->childrenIdCache())
-      m_childrenIdCache.erase(d);
-
   return pDetachedNode;
 }
 
@@ -56,14 +43,7 @@ void CSceneNode::destroyChild(NodeId id)
   if (auto it = m_children.find(id); it != m_children.end())
   {
     auto& [nodeId, pDestroyingNode] = *it;
-
-    m_childrenIdCache.erase(id);
-    if (pDestroyingNode->haveChildren())
-      for (NodeId d : pDestroyingNode->childrenIdCache())
-        m_childrenIdCache.erase(d);
-
     pDestroyingNode->setParent(nullptr);
-
     m_children.erase(it);
   }
 }
@@ -84,19 +64,31 @@ size_t CSceneNode::childrenCount() const noexcept
   return m_children.size();
 }
 
-bool CSceneNode::canAttachChild(NodeId id) const noexcept
+bool CSceneNode::canAttachChild(NodeId id) const
 {
   return !m_children.contains(id);
 }
 
-bool CSceneNode::canDetachChild(NodeId id) const noexcept
+bool CSceneNode::canDetachChild(NodeId id) const
 {
   return m_children.contains(id);
 }
 
-const FSet<NodeId>& CSceneNode::childrenIdCache() const noexcept
+std::optional<FVector<NodeId>> CSceneNode::subtreeIds() const noexcept
 {
-  return m_childrenIdCache;
+  if (!haveChildren())
+    return std::nullopt;
+
+  FVector<NodeId> res{};
+  res.reserve(m_children.size() * 2);
+
+  for (const auto& [key, val] : m_children)
+  {
+    res.push_back(key);
+    if (auto oSubChildIds = child->subtreeIds(); oSubChildIds.has_value())
+      res.append_range(oSubChildIds.value());
+  }
+  return res;
 }
 
 const CSceneNode* CSceneNode::child(NodeId id) const
