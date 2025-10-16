@@ -5,9 +5,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 import <cassert>;
-import <ranges>;
-import <functional>;
-
+import <string>;
 
 namespace scene
 {
@@ -43,7 +41,7 @@ namespace scene
     FVector<CSceneNode*> children();
     bool canAttachChild(NodeId) const noexcept;
     bool canDetachChild(NodeId) const noexcept;
-    const FSet<NodeId>& childrenIdCash() const noexcept;
+    const FSet<NodeId>& childrenIdCache() const noexcept;
 
     bool isDirty() const noexcept;
     bool isRootNode() const noexcept;
@@ -117,6 +115,6 @@ namespace scene
     const CSceneNode* m_parent    = nullptr;
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
     FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
-    FSet<NodeId> m_childrenIdCash;
+    FSet<NodeId> m_childrenIdCache;
   };
 }

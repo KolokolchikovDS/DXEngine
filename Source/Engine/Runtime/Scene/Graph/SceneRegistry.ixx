@@ -120,7 +120,7 @@ namespace scene
   {
     assert(pNode);
     if (pNode->haveChildren())
-      for (const auto& children = pNode->getChildren(); const auto& child : children)
+      for (const auto& children = pNode->children(); const auto& child : children)
         unregisterSubTreeNodeContent(child);
     unregisterContent(pNode);
     m_nodeRegistry.erase(pNode->id());
@@ -129,7 +129,7 @@ namespace scene
   bool CSceneRegistry::recursiveRegisterChildren(CSceneNode* pNode)
   {
     assert(pNode);
-    for (const auto& children = pNode->getChildren(); const auto pChild : children)
+    for (const auto& children = pNode->children(); const auto pChild : children)
     {
       const auto childRegRes = registerNode(pChild);
       if (!childRegRes)

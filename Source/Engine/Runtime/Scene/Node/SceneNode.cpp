@@ -1,5 +1,8 @@
 module Engine.Runtime.Scene.Node;
+import Engine.Foundation.CoreTypes;
 import <cassert>;
+import <ranges>;
+import <memory>;
 
 using namespace scene;
 
@@ -21,14 +24,17 @@ void CSceneNode::update() noexcept
 
 void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
 {
-  m_childrenIdCash.insert(pChild->id());
-  
+  const NodeId childId = pChild->id();
+
+  m_childrenIdCache.insert(childId);
+
   if (pChild->haveChildren())
-    m_childrenIdCash.insert(pChild->childrenIdCash().begin(), pChild->childrenIdCash().end());
+    for (auto id : pChild->childrenIdCache())
+      m_childrenIdCache.insert(id);
 
   pChild->setParent(this);
   pChild->setAndPropagateDirtyTransform();
-  m_children.emplace(id, std::move(pChild));
+  m_children.emplace(childId, std::move(pChild));
 }
 
 FUniquePtr<CSceneNode> CSceneNode::detachChild(NodeId id)
@@ -36,11 +42,12 @@ FUniquePtr<CSceneNode> CSceneNode::detachChild(NodeId id)
   auto pDetachedNode = std::move(m_children.at(id));
   pDetachedNode->setParent(nullptr);
   m_children.erase(id);
-  m_childrenIdCash.erase(id);
-  
+  m_childrenIdCache.erase(id);
+
   if (pDetachedNode->haveChildren())
-    m_childrenIdCash.erase(pDetachedNode->childrenIdCash().begin(), pDetachedNode->childrenIdCash().end());
-  
+    for (NodeId d : pDetachedNode->childrenIdCache())
+      m_childrenIdCache.erase(d);
+
   return pDetachedNode;
 }
 
@@ -49,13 +56,14 @@ void CSceneNode::destroyChild(NodeId id)
   if (auto it = m_children.find(id); it != m_children.end())
   {
     auto& [nodeId, pDestroyingNode] = *it;
-    
-    m_childrenIdCash.erase(id);
+
+    m_childrenIdCache.erase(id);
     if (pDestroyingNode->haveChildren())
-      m_childrenIdCash.erase(pDestroyingNode->childrenIdCash().begin(), pDestroyingNode->childrenIdCash().end());
-    
+      for (NodeId d : pDestroyingNode->childrenIdCache())
+        m_childrenIdCache.erase(d);
+
     pDestroyingNode->setParent(nullptr);
-    
+
     m_children.erase(it);
   }
 }
@@ -76,32 +84,32 @@ size_t CSceneNode::childrenCount() const noexcept
   return m_children.size();
 }
 
-bool CSceneNode::canAttachChild(NodeId) const noexcept
+bool CSceneNode::canAttachChild(NodeId id) const noexcept
 {
-  return !m_children.contains(m_id);
+  return !m_children.contains(id);
 }
 
-bool CSceneNode::canDetachChild(NodeId) const noexcept
+bool CSceneNode::canDetachChild(NodeId id) const noexcept
 {
-  return m_children.contains(m_id);
+  return m_children.contains(id);
 }
 
-const FSet<NodeId>& CSceneNode::childrenIdCash() const noexcept
+const FSet<NodeId>& CSceneNode::childrenIdCache() const noexcept
 {
-  return m_childrenIdCash;
+  return m_childrenIdCache;
 }
 
 const CSceneNode* CSceneNode::child(NodeId id) const
 {
-  if (m_children.contains(id))
-    return m_children.at(id).get();
+  if (auto it = m_children.find(id); it != m_children.end())
+    return it->second.get();
   return nullptr;
 }
 
 CSceneNode* CSceneNode::child(NodeId id)
 {
-  if (m_children.contains(id))
-    return m_children.at(id).get();
+  if (auto it = m_children.find(id); it != m_children.end())
+    return it->second.get();
   return nullptr;
 }
 
@@ -116,9 +124,9 @@ FVector<CSceneNode*> CSceneNode::children()
   return children;
 }
 
-std::string_view  CSceneNode::name() const noexcept
+std::string_view CSceneNode::name() const noexcept
 {
-  return m_name.data();
+  return std::string_view{m_name.data(), m_name.size()};
 }
 
 bool CSceneNode::isDirty() const noexcept
