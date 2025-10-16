@@ -14,7 +14,7 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
+    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content = nullptr, bool isRoot = false);
 
     ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
@@ -24,27 +24,29 @@ namespace scene
 
     void update() noexcept;
 
-
-    bool attachChild(FUniquePtr<CSceneNode>);
+    void attachChild(FUniquePtr<CSceneNode>);
     [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId);
     void destroyChild(NodeId);
 
     const CSceneLeaf* content() const noexcept;
-    ESceneContentFlag contentFlag() const noexcept { return m_contentFlag; }
+    ESceneContentFlag contentFlag() const noexcept;
 
-    NodeId id() const noexcept { return m_id; }
+    NodeId id() const noexcept;
+    std::string_view name() const noexcept;
 
-    const CSceneNode* parent() const noexcept { return m_parent; }
+    const CSceneNode* parent() const noexcept;
+
     bool haveChildren() const noexcept;
     size_t childrenCount() const noexcept;
-    const CSceneNode* getChild(NodeId) const;
-    CSceneNode* getChild(NodeId);
-    FVector<CSceneNode*> getChildren();
+    const CSceneNode* child(NodeId) const;
+    CSceneNode* child(NodeId);
+    FVector<CSceneNode*> children();
+    bool canAttachChild(NodeId) const noexcept;
+    bool canDetachChild(NodeId) const noexcept;
+    const FSet<NodeId>& childrenIdCash() const noexcept;
 
-    const FString& name() const noexcept { return m_name; }
-
-    bool isDirty() const noexcept { return m_transformIsDirty; }
-    bool isRootNode() const noexcept { return m_isRootNode; }
+    bool isDirty() const noexcept;
+    bool isRootNode() const noexcept;
 
     void setLocalTransform(const Transform&) noexcept;
     void setLocalTranslation(const Vec3&) noexcept;
@@ -54,10 +56,10 @@ namespace scene
     void addLocalRotation(const Quat&) noexcept;
     void addLocalScale(const Vec3&) noexcept;
 
-    const Transform& getLocalTransform() const noexcept { return m_localTransform; }
-    Vec3 getLocalTranslation() const noexcept { return m_localTransform.getTranslation(); }
-    Quat getLocalRotation() const noexcept { return m_localTransform.getRotation(); }
-    Vec3 getLocalScale() const noexcept { return m_localTransform.getScale(); }
+    const Transform& getLocalTransform() const noexcept;
+    Vec3 getLocalTranslation() const noexcept;
+    Quat getLocalRotation() const noexcept;
+    Vec3 getLocalScale() const noexcept;
     void resetLocalTransform() noexcept;
     void resetLocalTranslation() noexcept;
     void resetLocalRotation() noexcept;
@@ -67,29 +69,29 @@ namespace scene
     void setWorldTranslation(const Vec3&);
     void setWorldRotation(const Quat&);
     void setWorldScale(const Vec3&);
-    void addWorldTranslation(const Vec3& deltaTrans) { setWorldTranslation(m_worldTransform.getTranslation() + deltaTrans); }
-    void addWorldRotation(const Quat& deltaRot) { setWorldRotation(m_worldTransform.getRotation() * deltaRot); }
-    void addWorldScale(const Vec3& deltaScale) { setWorldScale(m_worldTransform.getScale() + deltaScale); }
+    void addWorldTranslation(const Vec3&);
+    void addWorldRotation(const Quat&);
+    void addWorldScale(const Vec3&);
 
-    const Transform& getWorldTransform() const noexcept { return m_worldTransform; }
-    Vec3 getWorldTranslation() const noexcept { return m_worldTransform.getTranslation(); }
-    Quat getWorldRotation() const noexcept { return m_worldTransform.getRotation(); }
-    Vec3 getWorldScale() const noexcept { return m_worldTransform.getScale(); }
-    const Matrix& getWorldMatrix() const noexcept { return m_worldTransformMatrix; }
+    const Transform& getWorldTransform() const noexcept;
+    Vec3 getWorldTranslation() const noexcept;
+    Quat getWorldRotation() const noexcept;
+    Vec3 getWorldScale() const noexcept;
+    const Matrix& getWorldMatrix() const noexcept;
 
-    Vec3 forwardVector() const noexcept { return m_worldTransform.forwardVector(); }
-    Vec3 backwardVector() const noexcept { return m_worldTransform.backwardVector(); }
-    Vec3 rightVector() const noexcept { return m_worldTransform.rightVector(); }
-    Vec3 leftVector() const noexcept { return m_worldTransform.leftVector(); }
-    Vec3 upVector() const noexcept { return m_worldTransform.upVector(); }
-    Vec3 downVector() const noexcept { return m_worldTransform.downVector(); }
+    Vec3 forwardVector() const noexcept;
+    Vec3 backwardVector() const noexcept;
+    Vec3 rightVector() const noexcept;
+    Vec3 leftVector() const noexcept;
+    Vec3 upVector() const noexcept;
+    Vec3 downVector() const noexcept;
 
-    Vec3 localForwardVector() const noexcept { return m_localTransform.forwardVector(); }
-    Vec3 localBackwardVector() const noexcept { return m_localTransform.backwardVector(); }
-    Vec3 localRightVector() const noexcept { return m_localTransform.rightVector(); }
-    Vec3 localLeftVector() const noexcept { return m_localTransform.leftVector(); }
-    Vec3 localUpVector() const noexcept { return m_localTransform.upVector(); }
-    Vec3 localDownVector() const noexcept { return m_localTransform.downVector(); }
+    Vec3 localForwardVector() const noexcept;
+    Vec3 localBackwardVector() const noexcept;
+    Vec3 localRightVector() const noexcept;
+    Vec3 localLeftVector() const noexcept;
+    Vec3 localUpVector() const noexcept;
+    Vec3 localDownVector() const noexcept;
 
     void setAndPropagateDirtyTransform() noexcept;
 
@@ -97,23 +99,24 @@ namespace scene
     void propagateDirtyTransform() noexcept;
     void ensureWorldTransformUpToDate() noexcept;
     void updateWorldTransform() noexcept;
-    void setParent(const CSceneNode* parent) noexcept { m_parent = parent; }
+    void setParent(const CSceneNode* parent) noexcept;
 
     void attachContent(FUniquePtr<CSceneLeaf>);
-    [[nodiscard]] FUniquePtr<CSceneLeaf> detachContent();
 
-    
+
     Transform m_worldTransform{};
     Transform m_localTransform{};
     Matrix m_worldTransformMatrix{};
     bool m_transformIsDirty         = true;
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
+    
     NodeId m_id                     = 0;
-
     FString m_name;
+    
     const CSceneNode* m_parent    = nullptr;
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
     FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
+    FSet<NodeId> m_childrenIdCash;
   };
 }
