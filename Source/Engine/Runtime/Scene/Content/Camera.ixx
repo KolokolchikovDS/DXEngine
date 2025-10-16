@@ -1,5 +1,5 @@
-export module Engine.Runtime.SceneNode:Camera;
-import :Leaf;
+export module Engine.Runtime.Scene.Content:Camera;
+import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 

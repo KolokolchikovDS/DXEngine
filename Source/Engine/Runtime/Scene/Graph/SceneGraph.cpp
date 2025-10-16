@@ -1,9 +1,11 @@
-module Engine.Runtime.SceneGraph;
-import :Leaf;
+module Engine.Runtime.Scene.Graph;
+import :Registry;
+import Engine.Runtime.Scene.Node;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
 import Engine.Runtime.IdGenerator;
 import <cassert>;
+import <memory>;
 
 scene::CSceneGraph::CSceneGraph()
 {

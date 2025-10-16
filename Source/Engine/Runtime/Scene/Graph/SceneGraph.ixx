@@ -1,6 +1,6 @@
-export module Engine.Runtime.SceneGraph;
+export module Engine.Runtime.Scene.Graph;
 import :Registry;
-import Engine.Runtime.SceneNode;
+import Engine.Runtime.Scene.Node;
 
 import Engine.Foundation.CoreTypes;
 

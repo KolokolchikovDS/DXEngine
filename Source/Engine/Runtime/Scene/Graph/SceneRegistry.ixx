@@ -1,9 +1,10 @@
-export module Engine.Runtime.SceneGraph:Registry;
-import :Node;
+export module Engine.Runtime.Scene.Graph:Registry;
+import Engine.Runtime.Scene.Node;
 import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 import <cassert>;
+
 
 namespace scene
 {

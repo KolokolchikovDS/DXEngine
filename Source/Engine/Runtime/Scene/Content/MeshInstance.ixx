@@ -1,5 +1,6 @@
-export module Engine.Runtime.SceneNode:MeshInstance;
-import :Leaf;
+export module Engine.Runtime.Scene.Content:MeshInstance;
+import Engine.Runtime.Scene.Node;
+import Engine.Foundation.CoreTypes;
 
 namespace scene
 {

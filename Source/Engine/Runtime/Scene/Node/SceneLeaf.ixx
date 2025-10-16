@@ -1,16 +1,16 @@
-export module Engine.Runtime.SceneNode:Leaf;
+export module Engine.Runtime.Scene.Node:Leaf;
 import Engine.Foundation.CoreTypes;
 
 namespace scene
 {
-  export enum class ESceneContentFlag : uint8
+  export enum class ESceneContentFlag
   {
     None,
     Mesh,
     Light,
-    Camera
+    Camera,
   };
-
+  
   export class CSceneLeaf
   {
   public:
