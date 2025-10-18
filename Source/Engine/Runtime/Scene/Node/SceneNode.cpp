@@ -135,6 +135,17 @@ FVector<CSceneNode*> CSceneNode::children()
   return children;
 }
 
+FVector<const CSceneNode*> CSceneNode::children() const
+{
+  if (m_children.empty())
+    return {};
+  FVector<const CSceneNode*> children;
+  children.reserve(m_children.size());
+  for (const auto& child : std::views::values(m_children))
+    children.push_back(child.get());
+  return children;
+}
+
 std::string_view CSceneNode::name() const noexcept
 {
   return std::string_view{m_name.data(), m_name.size()};

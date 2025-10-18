@@ -2,36 +2,36 @@ export module Engine.Runtime.Scene.Graph:Registry;
 import Engine.Runtime.Scene.Node;
 import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.Logger;
 import <cassert>;
 
 
 namespace scene
 {
-  class CSceneRegistry
+  export class CSceneRegistry
   {
   public:
-    using SceneNodeContainer = FHashFlatMap<NodeId, CSceneNode*>;
+    using SceneNodeContainer      = FHashFlatMap<NodeId, CSceneNode*>;
+    using SceneNodeConstContainer = FHashFlatMap<NodeId, const CSceneNode*>;
 
-        
-    const SceneNodeContainer& getAllNodes() const noexcept { return m_nodeRegistry;}
-    const SceneNodeContainer& getMeshes() const noexcept { return m_meshes;}
-    const SceneNodeContainer& getCameras() const noexcept { return m_cameras;}
-    const SceneNodeContainer& getLights() const noexcept { return m_lights;}
+    SceneNodeConstContainer& getAllNodes() const noexcept;
+    SceneNodeConstContainer& getMeshes() const noexcept;
+    SceneNodeConstContainer& getCameras() const noexcept;
+    SceneNodeConstContainer& getLights() const noexcept;
+    
+    bool validateRegistryNode(const CSceneNode&) const;
+    void registerNode(CSceneNode&);
 
+    bool validateUnregisterNode(const CSceneNode&) const;
+    void unregisterNode(const CSceneNode&);
 
     CSceneNode* getRegisteredNode(NodeId);
-    bool validateRegistry(const CSceneNode&) const;
-
-    bool registerNode(CSceneNode*);
-    bool registerContent(SceneNodeContainer&, CSceneNode*);
-    void unregisterContent(const CSceneNode*);
-    void unregisterSubTreeNodeContent(CSceneNode*);
-    bool recursiveRegisterChildren(CSceneNode*);
 
     void clear();
 
   private:
+    void recursiveRegisterChildren(CSceneNode&);
+    void recursiveUnregisterChildren(const CSceneNode&);
+
     SceneNodeContainer m_nodeRegistry;
     SceneNodeContainer m_meshes;
     SceneNodeContainer m_cameras;
@@ -40,105 +40,122 @@ namespace scene
   };
 
 
+  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getAllNodes() const noexcept
+  {
+  }
+
+  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getMeshes() const noexcept
+  {
+  }
+
+  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getCameras() const noexcept
+  {
+  }
+
+  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getLights() const noexcept
+  {
+  }
+
+  bool CSceneRegistry::validateRegistryNode(const CSceneNode& node) const
+  {
+    if (!node.haveChildren())
+    {
+      if (m_nodeRegistry.contains(node.id()))
+        return false;
+      return true;
+    }
+
+    for (const auto subtreeIds = node.subtreeIds(); auto id : subtreeIds)
+      if (m_nodeRegistry.contains(id))
+        return false;
+    return true;
+  }
+
+  void CSceneRegistry::registerNode(CSceneNode& node)
+  {
+    const auto id = node.id();
+    m_nodeRegistry.emplace(id, &node);
+
+    switch (node.contentFlag())
+    {
+    case ESceneContentFlag::Mesh:
+      m_meshes.emplace(id, &node);
+      break;
+    case ESceneContentFlag::Camera:
+      m_cameras.emplace(id, &node);
+      break;
+    case ESceneContentFlag::Light:
+      m_lights.emplace(id, &node);
+      break;
+    case ESceneContentFlag::None:
+      m_emptyNodes.emplace(id, &node);
+      break;
+    }
+
+    if (node.haveChildren())
+      recursiveRegisterChildren(node);
+  }
+
+  bool CSceneRegistry::validateUnregisterNode(const CSceneNode& node) const
+  {
+    if (!node.haveChildren())
+    {
+      if (m_nodeRegistry.contains(node.id()))
+        return true;
+      return false;
+    }
+
+    for (const auto subtreeIds = node.subtreeIds(); auto id : subtreeIds)
+      if (!m_nodeRegistry.contains(id))
+        return false;
+    return true;
+  }
+
   CSceneNode* CSceneRegistry::getRegisteredNode(NodeId id)
   {
-    if ( auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
+    if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
       return it->second;
     return nullptr;
   }
 
-  bool CSceneRegistry::validateRegistry(const CSceneNode& node) const
+  void CSceneRegistry::unregisterNode(const CSceneNode& node)
   {
-    if (m_nodeRegistry.contains(node.id()))
-    {
-      logError("Node Id: ", node.id(), " is already attached");
-      return false;
-    }
-    return true;
-  }
+    const auto id = node.id();
 
-  bool CSceneRegistry::registerNode(CSceneNode* pNode)
-  {
-    assert(pNode);
+    m_nodeRegistry.erase(node.id());
 
-    if (pNode->haveChildren())
-      recursiveRegisterChildren(pNode);
-
-    m_nodeRegistry.emplace(pNode->id(), pNode);
-
-    switch (pNode->contentFlag())
+    switch (node.contentFlag())
     {
     case ESceneContentFlag::Mesh:
-      return registerContent(m_meshes, pNode);
-
-    case ESceneContentFlag::Camera:
-      return registerContent(m_cameras, pNode);
-
-    case ESceneContentFlag::Light:
-      return registerContent(m_lights, pNode);
-
-    case ESceneContentFlag::None:
-      return registerContent(m_emptyNodes, pNode);
-
-    default:
-      m_nodeRegistry.erase(pNode->id());
-      return false;
-    }
-  }
-
-  bool CSceneRegistry::registerContent(SceneNodeContainer& cont, CSceneNode* pNode)
-  {
-    if (auto [it, res] = cont.try_emplace(pNode->id(), pNode); res)
-      return true;
-
-    m_nodeRegistry.erase(pNode->id());
-    return false;
-  }
-
-  void CSceneRegistry::unregisterContent(const CSceneNode* pNode)
-  {
-    assert(pNode);
-
-    switch (pNode->contentFlag())
-    {
-    case ESceneContentFlag::Mesh:
-      m_meshes.erase(pNode->id());
+      m_meshes.erase(id);
       break;
     case ESceneContentFlag::Camera:
-      m_cameras.erase(pNode->id());
+      m_cameras.erase(id);
       break;
     case ESceneContentFlag::Light:
-      m_lights.erase(pNode->id());
+      m_lights.erase(id);
       break;
     case ESceneContentFlag::None:
-      m_emptyNodes.erase(pNode->id());
+      m_emptyNodes.erase(id);
       break;
     }
+
+    if (node.haveChildren())
+      recursiveUnregisterChildren(node);
   }
 
-  void CSceneRegistry::unregisterSubTreeNodeContent(CSceneNode* pNode)
+  void CSceneRegistry::recursiveUnregisterChildren(const CSceneNode& node)
   {
-    assert(pNode);
-    if (pNode->haveChildren())
-      for (const auto& children = pNode->children(); const auto& child : children)
-        unregisterSubTreeNodeContent(child);
-    unregisterContent(pNode);
-    m_nodeRegistry.erase(pNode->id());
+    for (const auto& children = node.children(); const auto pChild : children)
+      if (pChild)
+        unregisterNode(*pChild);
   }
 
-  bool CSceneRegistry::recursiveRegisterChildren(CSceneNode* pNode)
+  void CSceneRegistry::recursiveRegisterChildren(CSceneNode& node)
   {
-    assert(pNode);
-    for (const auto& children = pNode->children(); const auto pChild : children)
-    {
-      const auto childRegRes = registerNode(pChild);
-      if (!childRegRes)
-      {
-        logError("CSceneGraph::recursiveRegisterChildren Node Id:", pChild->id(), " Failed to register.");
-        return false;
-      }
-    }
-    return true;
+    for (const auto& children = node.children(); const auto pChild : children)
+      if (pChild)
+        registerNode(*pChild);
   }
 
   void CSceneRegistry::clear()

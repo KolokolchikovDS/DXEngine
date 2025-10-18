@@ -40,7 +40,10 @@ namespace scene
     size_t childrenCount() const noexcept;
     const CSceneNode* child(NodeId) const;
     CSceneNode* child(NodeId);
+    
     FVector<CSceneNode*> children();
+    FVector<const CSceneNode*> children() const;
+    
     bool canAttachChild(NodeId) const;
     bool canDetachChild(NodeId) const;
     
