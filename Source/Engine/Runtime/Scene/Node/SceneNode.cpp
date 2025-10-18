@@ -6,7 +6,7 @@ import <memory>;
 
 using namespace scene;
 
-CSceneNode::CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot)
+CSceneNode::CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> content, bool isRoot)
   : m_isRootNode(isRoot),
     m_id(id),
     m_name(name)
@@ -54,6 +54,13 @@ void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
   m_leaf        = std::move(content);
 }
 
+void CSceneNode::collectSubtreeIds(FVector<NodeId>& out) const
+{
+  out.push_back(m_id);                    
+  for (const auto& child : std::views::values(m_children))
+    child->collectSubtreeIds(out);        
+}
+
 bool CSceneNode::haveChildren() const noexcept
 {
   return !m_children.empty();
@@ -74,20 +81,11 @@ bool CSceneNode::canDetachChild(NodeId id) const
   return m_children.contains(id);
 }
 
-std::optional<FVector<NodeId>> CSceneNode::subtreeIds() const noexcept
+FVector<NodeId> CSceneNode::subtreeIds() const
 {
-  if (!haveChildren())
-    return std::nullopt;
-
-  FVector<NodeId> res{};
-  res.reserve(m_children.size() * 2);
-
-  for (const auto& [key, val] : m_children)
-  {
-    res.push_back(key);
-    if (auto oSubChildIds = child->subtreeIds(); oSubChildIds.has_value())
-      res.append_range(oSubChildIds.value());
-  }
+  FVector<NodeId> res;
+  res.reserve(m_children.size() + 5);
+  collectSubtreeIds(res);
   return res;
 }
 

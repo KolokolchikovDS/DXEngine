@@ -13,7 +13,7 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content = nullptr, bool isRoot = false);
+    CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> content = nullptr, bool isRoot = false);
 
     ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
@@ -42,7 +42,7 @@ namespace scene
     FVector<CSceneNode*> children();
     bool canAttachChild(NodeId) const;
     bool canDetachChild(NodeId) const;
-    std::optional<FVector<NodeId>> subtreeIds() const;
+    FVector<NodeId> subtreeIds() const;
 
     bool isDirty() const noexcept;
     bool isRootNode() const noexcept;
@@ -102,16 +102,18 @@ namespace scene
 
     void attachContent(FUniquePtr<CSceneLeaf>);
 
+    void collectSubtreeIds(FVector<NodeId>& out) const;
+
     Transform m_worldTransform{};
     Transform m_localTransform{};
     Matrix m_worldTransformMatrix{};
     bool m_transformIsDirty         = true;
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
-    
-    NodeId m_id                     = 0;
-    FString m_name;
-    
+
+    NodeId m_id    = 0;
+    FString m_name = "UndefinedName";
+
     const CSceneNode* m_parent    = nullptr;
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
     FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
