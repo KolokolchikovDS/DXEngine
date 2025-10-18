@@ -43,19 +43,19 @@ bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId i
   return true;
 }
 
-FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(NodeId id)
+FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(NodeId)
 {
-  if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
-  {
-    auto [key, pNode] = *it;
-    if (!validateDetachingNode(pNode))
-      return nullptr;
-
-    unregisterSubTreeNodeContent(pNode);
-    const auto parentId = pNode->parent()->id();
-    auto pParent        = m_nodeRegistry.at(parentId);
-    return pParent->detachChild(id);
-  }
+  // if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
+  // {
+  //   auto [key, pNode] = *it;
+  //   if (!validateDetachingNode(pNode))
+  //     return nullptr;
+  //
+  //   unregisterSubTreeNodeContent(pNode);
+  //   const auto parentId = pNode->parent()->id();
+  //   auto pParent        = m_nodeRegistry.at(parentId);
+  //   return pParent->detachChild(id);
+  // }
   return nullptr;
 }
 
@@ -68,8 +68,8 @@ void scene::CSceneGraph::createRoot()
 {
   m_root = makeUniquePtr<CSceneNode>(c_rootId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
   assert(m_root);
-  m_nodeRegistry.emplace(m_root->id(), m_root.get());
-  m_emptyNodes.emplace(m_root->id(), m_root.get());
+  // m_nodeRegistry.emplace(m_root->id(), m_root.get());
+  // m_emptyNodes.emplace(m_root->id(), m_root.get());
 }
 
 
@@ -110,11 +110,11 @@ bool scene::CSceneGraph::validateDetachingNode(const CSceneNode* pNode) const
 {
   const auto id = pNode->id();
 
-  if (!m_nodeRegistry.contains(id))
-  {
-    logError(" Node Id: ", id, " not registered");
-    return false;
-  }
+  // if (!m_nodeRegistry.contains(id))
+  // {
+  //   logError(" Node Id: ", id, " not registered");
+  //   return false;
+  // }
 
   if (id == m_root->id())
   {
@@ -128,43 +128,43 @@ bool scene::CSceneGraph::validateDetachingNode(const CSceneNode* pNode) const
     return false;
   }
 
-  if (!m_nodeRegistry.contains(pNode->parent()->id()))
-  {
-    logError("Parent node does not registry in m_nodeRegistry");
-    return false;
-  }
+  // if (!m_nodeRegistry.contains(pNode->parent()->id()))
+  // {
+  //   logError("Parent node does not registry in m_nodeRegistry");
+  //   return false;
+  // }
 
-  switch (pNode->contentFlag())
-  {
-  case ESceneContentFlag::Mesh:
-    if (!m_meshes.contains(id))
-    {
-      logError("StaticMesh Id: ", id, " not registered");
-      return false;
-    }
-    break;
-  case ESceneContentFlag::Camera:
-    if (!m_cameras.contains(pNode->id()))
-    {
-      logError("Camera Id: ", id, " not registered");
-      return false;
-    }
-    break;
-  case ESceneContentFlag::Light:
-    if (!m_lights.contains(pNode->id()))
-    {
-      logError("Light Id: ", id, " not registered");
-      return false;
-    }
-    break;
-  case ESceneContentFlag::None:
-    if (!m_emptyNodes.contains(pNode->id()))
-    {
-      logError("Empty Node Id: ", id, " not registered");
-      return false;
-    }
-    break;
-  }
+  // switch (pNode->contentFlag())
+  // {
+  // case ESceneContentFlag::Mesh:
+  //   if (!m_meshes.contains(id))
+  //   {
+  //     logError("StaticMesh Id: ", id, " not registered");
+  //     return false;
+  //   }
+  //   break;
+  // case ESceneContentFlag::Camera:
+  //   if (!m_cameras.contains(pNode->id()))
+  //   {
+  //     logError("Camera Id: ", id, " not registered");
+  //     return false;
+  //   }
+  //   break;
+  // case ESceneContentFlag::Light:
+  //   if (!m_lights.contains(pNode->id()))
+  //   {
+  //     logError("Light Id: ", id, " not registered");
+  //     return false;
+  //   }
+  //   break;
+  // case ESceneContentFlag::None:
+  //   if (!m_emptyNodes.contains(pNode->id()))
+  //   {
+  //     logError("Empty Node Id: ", id, " not registered");
+  //     return false;
+  //   }
+  //   break;
+  // }
   return true;
 }
 

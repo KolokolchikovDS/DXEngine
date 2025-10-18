@@ -49,12 +49,12 @@ namespace scene
 
   bool CSceneRegistry::validateRegistry(const CSceneNode& node) const
   {
-    
     if (m_nodeRegistry.contains(node.id()))
     {
       logError("Node Id: ", node.id(), " is already attached");
       return false;
     }
+    return true;
   }
 
   bool CSceneRegistry::registerNode(CSceneNode* pNode)

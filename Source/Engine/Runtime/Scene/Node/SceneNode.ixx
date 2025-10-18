@@ -13,8 +13,9 @@ namespace scene
   export class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> content = nullptr, bool isRoot = false);
-
+    CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
+    CSceneNode(NodeId id, std::string_view name, bool isRoot = false);
+    
     ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
     CSceneNode& operator=(const CSceneNode&)     = delete;
@@ -42,7 +43,9 @@ namespace scene
     FVector<CSceneNode*> children();
     bool canAttachChild(NodeId) const;
     bool canDetachChild(NodeId) const;
+    
     FVector<NodeId> subtreeIds() const;
+    size_t subtreeCount() const noexcept;
 
     bool isDirty() const noexcept;
     bool isRootNode() const noexcept;
@@ -103,6 +106,7 @@ namespace scene
     void attachContent(FUniquePtr<CSceneLeaf>);
 
     void collectSubtreeIds(FVector<NodeId>& out) const;
+    void collectSubtreeCount(size_t& out) const noexcept;
 
     Transform m_worldTransform{};
     Transform m_localTransform{};

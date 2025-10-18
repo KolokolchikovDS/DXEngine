@@ -15,6 +15,13 @@ CSceneNode::CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> 
     attachContent(std::move(content));
 }
 
+CSceneNode::CSceneNode(NodeId id, std::string_view name, bool isRoot)
+: m_isRootNode(isRoot),
+  m_id(id),
+  m_name(name)
+{
+}
+
 void CSceneNode::update() noexcept
 {
   ensureWorldTransformUpToDate();
@@ -61,6 +68,13 @@ void CSceneNode::collectSubtreeIds(FVector<NodeId>& out) const
     child->collectSubtreeIds(out);        
 }
 
+void CSceneNode::collectSubtreeCount(size_t& out) const noexcept
+{
+  out += 1;
+  for (const auto& child : std::views::values(m_children))
+    child->collectSubtreeCount(out); 
+}
+
 bool CSceneNode::haveChildren() const noexcept
 {
   return !m_children.empty();
@@ -84,8 +98,15 @@ bool CSceneNode::canDetachChild(NodeId id) const
 FVector<NodeId> CSceneNode::subtreeIds() const
 {
   FVector<NodeId> res;
-  res.reserve(m_children.size() + 5);
+  res.reserve(subtreeCount() + 1);
   collectSubtreeIds(res);
+  return res;
+}
+
+size_t CSceneNode::subtreeCount() const noexcept
+{
+  size_t res = 0;
+  collectSubtreeCount(res);
   return res;
 }
 
