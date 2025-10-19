@@ -37,7 +37,7 @@ bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId p
   if (!validateAttachingNode(pNode.get(), parentId))
     return false;
 
-  attachNodeToNodeImpl(std::move(pNode), m_registry->getRegisteredNode(parentId));
+  attachNodeToNodeImpl(std::move(pNode), m_registry->nodeMutable(parentId));
   return true;
 }
 
@@ -53,26 +53,6 @@ void scene::CSceneGraph::destroySceneGraph()
   m_registry->clear();
   if (m_root)
     m_root.reset();
-}
-
-scene::CSceneGraph::SceneNodeConstCont scene::CSceneGraph::getAllNodes() const noexcept
-{
-  return m_registry->getAllNodes();
-}
-
-scene::CSceneGraph::SceneNodeConstCont scene::CSceneGraph::getMeshes() const noexcept
-{
-  return m_registry->getMeshes();
-}
-
-scene::CSceneGraph::SceneNodeConstCont scene::CSceneGraph::getCameras() const noexcept
-{
-  return m_registry->getCameras();
-}
-
-scene::CSceneGraph::SceneNodeConstCont scene::CSceneGraph::getLights() const noexcept
-{
-  return m_registry->getLights();
 }
 
 void scene::CSceneGraph::createRoot()
@@ -102,7 +82,7 @@ bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, NodeId 
     return false;
   }
 
-  const auto pRegisteredParent = m_registry->getRegisteredNode(idParent);
+  const auto pRegisteredParent = m_registry->nodeMutable(idParent);
 
   if (!pRegisteredParent)
   {
@@ -148,7 +128,7 @@ bool scene::CSceneGraph::validateDetachingNode(NodeId id) const
     return false;
   }
 
-  const auto pDetachingNode = m_registry->getRegisteredNode(id);
+  const auto pDetachingNode = m_registry->nodeMutable(id);
 
   if (!pDetachingNode)
   {
@@ -168,7 +148,7 @@ bool scene::CSceneGraph::validateDetachingNode(NodeId id) const
     return false;
   }
 
-  const auto pParent = m_registry->getRegisteredNode(pDetachingNode->parent()->id());
+  const auto pParent = m_registry->nodeMutable(pDetachingNode->parent()->id());
 
   if (!pParent)
   {
@@ -199,8 +179,8 @@ void scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> pChildUniqu
 
 FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNodeImpl(NodeId id)
 {
-  auto pDetachingNode = m_registry->getRegisteredNode(id);
-  auto pParentNode    = m_registry->getRegisteredNode(pDetachingNode->parent()->id());
+  auto pDetachingNode = m_registry->nodeMutable(id);
+  auto pParentNode    = m_registry->nodeMutable(pDetachingNode->parent()->id());
   assert(pParentNode && pDetachingNode);
   m_registry->unregisterNode(*pDetachingNode);
   return pParentNode->detachChild(id);
