@@ -48,7 +48,7 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, attachNodeToRoot)
   {
     // given
-    auto id    = 5u;
+    auto id    = 5;
     auto pNode = createNode(id, "node1", ESceneContentFlag::Mesh);
 
     // when
@@ -66,8 +66,8 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, attachNodeToNode)
   {
     // given
-    auto id1    = 5u;
-    auto id2    = 10u;
+    auto id1    = 5;
+    auto id2    = 10;
     auto pNode1 = createNode(id1, "node1", ESceneContentFlag::Mesh);
     auto pNode2 = createNode(id2, "node2", ESceneContentFlag::Light);
 
@@ -92,10 +92,10 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, attachPrebuiltSubtreeToRoot)
   {
     // given
-    const auto rootId = 10u;
-    const auto bId = 11u;
-    const auto cId = 12u;
-    const auto dId = 13u;
+    const auto rootId = 10;
+    const auto bId = 11;
+    const auto cId = 12;
+    const auto dId = 13;
     auto pRootChild = createNode(rootId, "A", ESceneContentFlag::Mesh);
     auto pB         = createNode(bId, "B", ESceneContentFlag::Light);
     auto pC         = createNode(cId, "C", ESceneContentFlag::Camera);
@@ -135,8 +135,8 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, detachLeafNode)
   {
     // given
-    auto idParent = 20u;
-    auto idLeaf   = 21u;
+    auto idParent = 20;
+    auto idLeaf   = 21;
     auto pParent  = createNode(idParent, "P", ESceneContentFlag::Mesh);
     auto pLeaf    = createNode(idLeaf,   "L", ESceneContentFlag::Light);
 
@@ -170,9 +170,9 @@ namespace sceneGraphTest
 
   TEST_F(FSceneGraphTest, detachSubtree)
   {
-    auto pA = createNode(30u, "A", ESceneContentFlag::None);
-    auto pB = createNode(31u, "B", ESceneContentFlag::Mesh);
-    auto pC = createNode(32u, "C", ESceneContentFlag::Camera);
+    auto pA = createNode(30, "A", ESceneContentFlag::None);
+    auto pB = createNode(31, "B", ESceneContentFlag::Mesh);
+    auto pC = createNode(32, "C", ESceneContentFlag::Camera);
 
     pB->attachChild(std::move(pC)); 
     pA->attachChild(std::move(pB)); 
@@ -183,25 +183,25 @@ namespace sceneGraphTest
       ASSERT_EQ(all.size(), 4);
     }
     
-    auto detachedSubtree = pScene->detachNode(31u);
+    auto detachedSubtree = pScene->detachNode(31);
     
     ASSERT_TRUE(detachedSubtree);
-    ASSERT_EQ(detachedSubtree->id(), 31u);
+    ASSERT_EQ(detachedSubtree->id(), 31);
     ASSERT_TRUE(detachedSubtree->haveChildren());
-    ASSERT_TRUE(detachedSubtree->child(32u) != nullptr);
+    ASSERT_TRUE(detachedSubtree->child(32) != nullptr);
 
     auto all = pScene->allNodes();
     ASSERT_EQ(all.size(), 2);           
-    ASSERT_FALSE(all.contains(31u));
-    ASSERT_FALSE(all.contains(32u));
-    ASSERT_TRUE(all.contains(30u));
-    ASSERT_FALSE(all.at(30u)->child(31u));
+    ASSERT_FALSE(all.contains(31));
+    ASSERT_FALSE(all.contains(32));
+    ASSERT_TRUE(all.contains(30));
+    ASSERT_FALSE(all.at(30)->child(31));
     
     ASSERT_TRUE(pScene->attachNodeToRoot(std::move(detachedSubtree)));
     auto all2 = pScene->allNodes();
     ASSERT_EQ(all2.size(), 4);
-    ASSERT_TRUE(all2.contains(31u));
-    ASSERT_TRUE(all2.contains(32u));
+    ASSERT_TRUE(all2.contains(31));
+    ASSERT_TRUE(all2.contains(32));
   }
 
   TEST_F(FSceneGraphTest, attachDuplicateIdFails)
@@ -230,11 +230,11 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, cyclicAttachPrebuiltTreeFails)
   {
     // given
-    auto pX = createNode(200u, "X", ESceneContentFlag::None);
-    auto pY = createNode(201u, "Y", ESceneContentFlag::None);
+    auto pX = createNode(200, "X", ESceneContentFlag::None);
+    auto pY = createNode(201, "Y", ESceneContentFlag::None);
     pX->attachChild(std::move(pY)); 
     
-    auto res = pScene->attachNodeToNode(std::move(pX), 201u);
+    auto res = pScene->attachNodeToNode(std::move(pX), 201);
 
     // then
     ASSERT_FALSE(res);
@@ -244,7 +244,7 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, detachUnknownNodeFails)
   {
     auto before = pScene->allNodes().size();
-    auto out    = pScene->detachNode(999999u);
+    auto out    = pScene->detachNode(999999);
     ASSERT_EQ(out, nullptr);
     ASSERT_EQ(pScene->allNodes().size(), before);
   }
@@ -264,7 +264,7 @@ namespace sceneGraphTest
   {
     ASSERT_TRUE(pScene->attachNodeToRoot(createNode(300u, "A", ESceneContentFlag::Mesh)));
     ASSERT_TRUE(pScene->attachNodeToRoot(createNode(301u, "B", ESceneContentFlag::Light)));
-    ASSERT_GT(pScene->allNodes().size(), 1u);
+    ASSERT_GT(pScene->allNodes().size(), 1);
 
     // when
     pScene->destroySceneGraph();
@@ -275,18 +275,18 @@ namespace sceneGraphTest
 
   TEST_F(FSceneGraphTest, detachAndReattachSubtreeKeepsStructure)
   {
-    auto pP = createNode(400u, "P", ESceneContentFlag::Mesh);
-    auto pQ = createNode(401u, "Q", ESceneContentFlag::Camera);
-    auto pR = createNode(402u, "R", ESceneContentFlag::Light);
+    auto pP = createNode(400, "P", ESceneContentFlag::Mesh);
+    auto pQ = createNode(401, "Q", ESceneContentFlag::Camera);
+    auto pR = createNode(402, "R", ESceneContentFlag::Light);
 
     pQ->attachChild(std::move(pR)); // Q -> R
     ASSERT_TRUE(pScene->attachNodeToRoot(std::move(pP)));
-    ASSERT_TRUE(pScene->attachNodeToNode(std::move(pQ), 400u));
+    ASSERT_TRUE(pScene->attachNodeToNode(std::move(pQ), 400));
     {
       auto all = pScene->allNodes();
       ASSERT_EQ(all.size(), 4);
-      ASSERT_TRUE(all.at(400u)->child(401u));
-      ASSERT_TRUE(all.at(401u)->child(402u));
+      ASSERT_TRUE(all.at(400)->child(401));
+      ASSERT_TRUE(all.at(401)->child(402));
     }
 
     // when:
@@ -307,8 +307,8 @@ namespace sceneGraphTest
     // then
     auto all2 = pScene->allNodes();
     ASSERT_EQ(all2.size(), 4);
-    ASSERT_TRUE(all2.contains(401u));
-    ASSERT_TRUE(all2.contains(402u));
-    ASSERT_TRUE(all2.at(401u)->child(402u));
+    ASSERT_TRUE(all2.contains(401));
+    ASSERT_TRUE(all2.contains(402));
+    ASSERT_TRUE(all2.at(401)->child(402));
   }
 }

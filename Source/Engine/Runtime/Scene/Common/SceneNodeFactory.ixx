@@ -1,4 +1,4 @@
-export module Engine.Runtime.Scene.NodeFactory;
+export module Engine.Runtime.Scene:NodeFactory;
 import Engine.Runtime.IdGenerator;
 
 namespace scene
@@ -7,6 +7,8 @@ namespace scene
   {
   public:
     CSceneNodeFactory() = default;
+
+    
 
   private:
     CIdGenerator m_idGenerator;

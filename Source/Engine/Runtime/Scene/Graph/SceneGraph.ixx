@@ -1,7 +1,6 @@
 export module Engine.Runtime.Scene.Graph;
 import :Registry;
 export import Engine.Runtime.Scene.Node;
-export import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 
 

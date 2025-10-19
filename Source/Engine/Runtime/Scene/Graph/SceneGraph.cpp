@@ -3,7 +3,7 @@ import :Registry;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
-import Engine.Runtime.IdGenerator;
+import Engine.Runtime.Scene.Common;
 import <cassert>;
 import <memory>;
 

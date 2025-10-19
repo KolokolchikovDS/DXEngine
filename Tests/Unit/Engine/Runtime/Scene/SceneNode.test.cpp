@@ -31,7 +31,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, rootNodeFlag)
   {
     // given
-    auto id      = 10u;
+    auto id      = 10;
     FString name = "root";
 
     // when
@@ -45,8 +45,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, attachAndDetachChild)
   {
     // given
-    auto parentId = 100u;
-    auto childId  = 101u;
+    auto parentId = 100;
+    auto childId  = 101;
     auto parent   = makeUniquePtr<CSceneNode>(parentId, "parent", true);
     auto child    = makeUniquePtr<CSceneNode>(childId, "child");
     parent->update();
@@ -74,14 +74,14 @@ namespace sceneNodeTest
     ASSERT_NE(detached, nullptr);
     ASSERT_EQ(detached->parent(), nullptr);
     ASSERT_EQ(parent->child(childId), nullptr);
-    ASSERT_EQ(parent->childrenCount(), 0u);
+    ASSERT_EQ(parent->childrenCount(), 0);
   }
 
   TEST_F(FSceneNodeTest, destroyChildRemovesFromParent)
   {
     // given
-    auto parentId = 200u;
-    auto childId  = 201u;
+    auto parentId = 200;
+    auto childId  = 201;
     auto parent   = makeUniquePtr<CSceneNode>(parentId, "parent", true);
     auto child    = makeUniquePtr<CSceneNode>(childId, "child");
     parent->attachChild(std::move(child));
@@ -91,7 +91,7 @@ namespace sceneNodeTest
 
     // then
     ASSERT_EQ(parent->child(childId), nullptr);
-    ASSERT_EQ(parent->childrenCount(), 0u);
+    ASSERT_EQ(parent->childrenCount(), 0);
   }
 
   TEST_F(FSceneNodeTest, localTransformAffectsWorldAfterUpdate)
@@ -113,8 +113,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, hierarchyWorldCompositionWithTranslations)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(400u, "parent", true);
-    auto child  = makeUniquePtr<CSceneNode>(401u, "child");
+    auto parent = makeUniquePtr<CSceneNode>(400, "parent", true);
+    auto child  = makeUniquePtr<CSceneNode>(401, "child");
     Vec3 parentT{10.0f, 0.0f, 0.0f};
     Vec3 childLocalT{0.0f, 5.0f, 0.0f};
     auto result = Vec3{10.0f, 5.0f, 0.0f};
@@ -126,7 +126,7 @@ namespace sceneNodeTest
     parent->update();
 
     // then
-    const auto* childPtr = parent->child(401u);
+    const auto* childPtr = parent->child(401);
     ASSERT_NE(childPtr, nullptr);
     ASSERT_EQ(childPtr->getWorldTranslation(), result);
   }
@@ -134,7 +134,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, setWorldOnRootSetsLocalAndWorld)
   {
     // given
-    auto root = makeUniquePtr<CSceneNode>(500u, "root", true);
+    auto root = makeUniquePtr<CSceneNode>(500, "root", true);
     root->update();
     Vec3 worldT{3.0f, 4.0f, 5.0f};
 
@@ -172,9 +172,9 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, propagateDirtyMarksSubtreeButNotParent)
   {
     // given
-    auto root     = makeUniquePtr<CSceneNode>(700u, "root", true);
-    auto child    = makeUniquePtr<CSceneNode>(701u, "child");
-    auto grand    = makeUniquePtr<CSceneNode>(702u, "grand");
+    auto root     = makeUniquePtr<CSceneNode>(700, "root", true);
+    auto child    = makeUniquePtr<CSceneNode>(701, "child");
+    auto grand    = makeUniquePtr<CSceneNode>(702, "grand");
     auto childRaw = child.get();
     auto grandRaw = grand.get();
     child->attachChild(std::move(grand));
@@ -193,8 +193,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, mathParentScaleAffectsChildTranslation)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(1000u, "parent", true);
-    auto child  = makeUniquePtr<CSceneNode>(1001u, "child");
+    auto parent = makeUniquePtr<CSceneNode>(1000, "parent", true);
+    auto child  = makeUniquePtr<CSceneNode>(1001, "child");
     parent->setLocalScale(Vec3{2.0f, 2.0f, 2.0f});
     child->setLocalTranslation(Vec3{1.0f, 2.0f, 3.0f});
     parent->attachChild(std::move(child));
@@ -203,7 +203,7 @@ namespace sceneNodeTest
     parent->update();
 
     // then
-    const auto* childPtr = parent->child(1001u);
+    const auto* childPtr = parent->child(1001);
     ASSERT_NE(childPtr, nullptr);
     ASSERT_EQ(childPtr->getWorldTranslation(), Vec3(2.0f, 4.0f, 6.0f));
   }
@@ -211,8 +211,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, mathWorldScaleComposesParentTimesChild)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(1010u, "parent", true);
-    auto child  = makeUniquePtr<CSceneNode>(1011u, "child");
+    auto parent = makeUniquePtr<CSceneNode>(1010, "parent", true);
+    auto child  = makeUniquePtr<CSceneNode>(1011, "child");
     parent->setLocalScale(Vec3{2.0f, 3.0f, 4.0f});
     child->setLocalScale(Vec3{0.5f, 2.0f, 1.0f});
     parent->attachChild(std::move(child));
@@ -221,7 +221,7 @@ namespace sceneNodeTest
     parent->update();
 
     // then
-    const auto* childPtr = parent->child(1011u);
+    const auto* childPtr = parent->child(1011);
     ASSERT_NE(childPtr, nullptr);
     ASSERT_EQ(childPtr->getWorldScale(), Vec3(1.0f, 6.0f, 4.0f));
   }
@@ -229,8 +229,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, mathRotation180OnParentAffectsChildTranslation)
   {
     // given
-    auto parent    = makeUniquePtr<CSceneNode>(1020u, "parent", true);
-    auto child     = makeUniquePtr<CSceneNode>(1021u, "child");
+    auto parent    = makeUniquePtr<CSceneNode>(1020, "parent", true);
+    auto child     = makeUniquePtr<CSceneNode>(1021, "child");
     const float pi = 3.14159265358979323846f;
     parent->setLocalRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi));
     parent->setLocalTranslation(Vec3{10.0f, 0.0f, 0.0f});
@@ -241,7 +241,7 @@ namespace sceneNodeTest
     parent->update();
 
     // then
-    const auto* childPtr = parent->child(1021u);
+    const auto* childPtr = parent->child(1021);
     ASSERT_NE(childPtr, nullptr);
     ASSERT_EQ(childPtr->getWorldTranslation(), Vec3(10.0f, 0.0f, -5.0f));
   }
@@ -249,7 +249,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, mathDirectionVectorsFromWorldRotationOnRoot180Y)
   {
     // given
-    auto root = makeUniquePtr<CSceneNode>(1030u, "root", true);
+    auto root = makeUniquePtr<CSceneNode>(1030, "root", true);
     root->update();
     const float pi = 3.14159265358979323846f;
 
@@ -266,15 +266,15 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, mathSetWorldRotationOnChildKeepsWorldOrientationWithRotatedParent)
   {
     // given
-    auto parent    = makeUniquePtr<CSceneNode>(1040u, "parent", true);
-    auto child     = makeUniquePtr<CSceneNode>(1041u, "child");
+    auto parent    = makeUniquePtr<CSceneNode>(1040, "parent", true);
+    auto child     = makeUniquePtr<CSceneNode>(1041, "child");
     const float pi = 3.14159265358979323846f;
     parent->setLocalRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi));
     parent->attachChild(std::move(child));
     parent->update();
 
     // when
-    auto* childPtr = parent->child(1041u);
+    auto* childPtr = parent->child(1041);
     ASSERT_NE(childPtr, nullptr);
     childPtr->setWorldRotation(createQuatFromAxisAngleRadians(Vec3{1.0f, 0.0f, 0.0f}, pi));
     parent->update();
@@ -288,8 +288,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, mathTrsCompositionParentSRTChildTranslationAlongLocalForward)
   {
     // given
-    auto parent    = makeUniquePtr<CSceneNode>(1050u, "parent", true);
-    auto child     = makeUniquePtr<CSceneNode>(1051u, "child");
+    auto parent    = makeUniquePtr<CSceneNode>(1050, "parent", true);
+    auto child     = makeUniquePtr<CSceneNode>(1051, "child");
     const float pi = 3.14159265358979323846f;
     parent->setLocalScale(Vec3{2.0f, 1.0f, 1.0f});
     parent->setLocalRotation(createQuatFromAxisAngleRadians(Vec3{0.0f, 1.0f, 0.0f}, pi)); // 180 deg around Y
@@ -301,7 +301,7 @@ namespace sceneNodeTest
     parent->update();
 
     // then
-    const auto* childPtr = parent->child(1051u);
+    const auto* childPtr = parent->child(1051);
     ASSERT_NE(childPtr, nullptr);
     ASSERT_EQ(childPtr->getWorldTranslation(), Vec3(10.0f, 0.0f, -5.0f));
   }
@@ -309,12 +309,12 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, getSubtreeIds)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(1050u, "parent", true);
-    auto child1 = makeUniquePtr<CSceneNode>(1051u, "child1");
-    auto child2 = makeUniquePtr<CSceneNode>(1052u, "child2");
-    auto child3 = makeUniquePtr<CSceneNode>(1053u, "child3");
-    auto child4 = makeUniquePtr<CSceneNode>(1054u, "child4");
-    auto child5 = makeUniquePtr<CSceneNode>(1055u, "child5");
+    auto parent = makeUniquePtr<CSceneNode>(1050, "parent", true);
+    auto child1 = makeUniquePtr<CSceneNode>(1051, "child1");
+    auto child2 = makeUniquePtr<CSceneNode>(1052, "child2");
+    auto child3 = makeUniquePtr<CSceneNode>(1053, "child3");
+    auto child4 = makeUniquePtr<CSceneNode>(1054, "child4");
+    auto child5 = makeUniquePtr<CSceneNode>(1055, "child5");
 
     // when
     parent->attachChild(std::move(child1));
@@ -328,23 +328,23 @@ namespace sceneNodeTest
     ASSERT_EQ(subtreeIds.size(), 6);
     ASSERT_EQ(subtreeIds.size(), parent->subtreeCount());
     const FSet<uint32> set{subtreeIds.begin(), subtreeIds.end()};
-    ASSERT_TRUE(set.contains(1050u));
-    ASSERT_TRUE(set.contains(1051u));
-    ASSERT_TRUE(set.contains(1052u));
-    ASSERT_TRUE(set.contains(1053u));
-    ASSERT_TRUE(set.contains(1054u));
-    ASSERT_TRUE(set.contains(1055u));
+    ASSERT_TRUE(set.contains(1050));
+    ASSERT_TRUE(set.contains(1051));
+    ASSERT_TRUE(set.contains(1052));
+    ASSERT_TRUE(set.contains(1053));
+    ASSERT_TRUE(set.contains(1054));
+    ASSERT_TRUE(set.contains(1055));
   }
 
   TEST_F(FSceneNodeTest, getSubtreeIds2)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(1050u, "parent", true);
-    auto child1 = makeUniquePtr<CSceneNode>(1051u, "child1");
-    auto child2 = makeUniquePtr<CSceneNode>(1052u, "child2");
-    auto child3 = makeUniquePtr<CSceneNode>(1053u, "child3");
-    auto child4 = makeUniquePtr<CSceneNode>(1054u, "child4");
-    auto child5 = makeUniquePtr<CSceneNode>(1055u, "child5");
+    auto parent = makeUniquePtr<CSceneNode>(1050, "parent", true);
+    auto child1 = makeUniquePtr<CSceneNode>(1051, "child1");
+    auto child2 = makeUniquePtr<CSceneNode>(1052, "child2");
+    auto child3 = makeUniquePtr<CSceneNode>(1053, "child3");
+    auto child4 = makeUniquePtr<CSceneNode>(1054, "child4");
+    auto child5 = makeUniquePtr<CSceneNode>(1055, "child5");
 
     // when
     child1->attachChild(std::move(child2));
@@ -358,23 +358,23 @@ namespace sceneNodeTest
     ASSERT_EQ(subtreeIds.size(), 6);
     ASSERT_EQ(subtreeIds.size(), parent->subtreeCount());
     const FSet<uint32> set{subtreeIds.begin(), subtreeIds.end()};
-    ASSERT_TRUE(set.contains(1050u));
-    ASSERT_TRUE(set.contains(1051u));
-    ASSERT_TRUE(set.contains(1052u));
-    ASSERT_TRUE(set.contains(1053u));
-    ASSERT_TRUE(set.contains(1054u));
-    ASSERT_TRUE(set.contains(1055u));
+    ASSERT_TRUE(set.contains(1050));
+    ASSERT_TRUE(set.contains(1051));
+    ASSERT_TRUE(set.contains(1052));
+    ASSERT_TRUE(set.contains(1053));
+    ASSERT_TRUE(set.contains(1054));
+    ASSERT_TRUE(set.contains(1055));
   }
 
   TEST_F(FSceneNodeTest, getSubtreeIds3)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(1050u, "parent", true);
-    auto child1 = makeUniquePtr<CSceneNode>(1051u, "child1");
-    auto child2 = makeUniquePtr<CSceneNode>(1052u, "child2");
-    auto child3 = makeUniquePtr<CSceneNode>(1053u, "child3");
-    auto child4 = makeUniquePtr<CSceneNode>(1054u, "child4");
-    auto child5 = makeUniquePtr<CSceneNode>(1055u, "child5");
+    auto parent = makeUniquePtr<CSceneNode>(1050, "parent", true);
+    auto child1 = makeUniquePtr<CSceneNode>(1051, "child1");
+    auto child2 = makeUniquePtr<CSceneNode>(1052, "child2");
+    auto child3 = makeUniquePtr<CSceneNode>(1053, "child3");
+    auto child4 = makeUniquePtr<CSceneNode>(1054, "child4");
+    auto child5 = makeUniquePtr<CSceneNode>(1055, "child5");
 
     // when
     child4->attachChild(std::move(child5));
@@ -389,28 +389,28 @@ namespace sceneNodeTest
     ASSERT_EQ(subtreeIds.size(), 6);
     ASSERT_EQ(subtreeIds.size(), parent->subtreeCount());
     const FSet<uint32> set{subtreeIds.begin(), subtreeIds.end()};
-    ASSERT_TRUE(set.contains(1050u));
-    ASSERT_TRUE(set.contains(1051u));
-    ASSERT_TRUE(set.contains(1052u));
-    ASSERT_TRUE(set.contains(1053u));
-    ASSERT_TRUE(set.contains(1054u));
-    ASSERT_TRUE(set.contains(1055u));
+    ASSERT_TRUE(set.contains(1050));
+    ASSERT_TRUE(set.contains(1051));
+    ASSERT_TRUE(set.contains(1052));
+    ASSERT_TRUE(set.contains(1053));
+    ASSERT_TRUE(set.contains(1054));
+    ASSERT_TRUE(set.contains(1055));
   }
 
   TEST_F(FSceneNodeTest, getSubtreeIds4)
   {
     // given
-    auto parent = makeUniquePtr<CSceneNode>(1050u, "parent", true);
-    auto child1 = makeUniquePtr<CSceneNode>(1051u, "child1");
-    auto child2 = makeUniquePtr<CSceneNode>(1052u, "child2");
-    auto child3 = makeUniquePtr<CSceneNode>(1053u, "child3");
-    auto child4 = makeUniquePtr<CSceneNode>(1054u, "child4");
-    auto child5 = makeUniquePtr<CSceneNode>(1055u, "child5");
-    auto child6 = makeUniquePtr<CSceneNode>(1056u, "child6");
-    auto child7 = makeUniquePtr<CSceneNode>(1057u, "child7");
-    auto child8 = makeUniquePtr<CSceneNode>(1058u, "child8");
-    auto child9 = makeUniquePtr<CSceneNode>(1059u, "child9");
-    auto child10 = makeUniquePtr<CSceneNode>(1060u, "child10");
+    auto parent = makeUniquePtr<CSceneNode>(1050, "parent", true);
+    auto child1 = makeUniquePtr<CSceneNode>(1051, "child1");
+    auto child2 = makeUniquePtr<CSceneNode>(1052, "child2");
+    auto child3 = makeUniquePtr<CSceneNode>(1053, "child3");
+    auto child4 = makeUniquePtr<CSceneNode>(1054, "child4");
+    auto child5 = makeUniquePtr<CSceneNode>(1055, "child5");
+    auto child6 = makeUniquePtr<CSceneNode>(1056, "child6");
+    auto child7 = makeUniquePtr<CSceneNode>(1057, "child7");
+    auto child8 = makeUniquePtr<CSceneNode>(1058, "child8");
+    auto child9 = makeUniquePtr<CSceneNode>(1059, "child9");
+    auto child10 = makeUniquePtr<CSceneNode>(1060, "child10");
 
     // when
     child7->attachChild(std::move(child8));
@@ -430,16 +430,16 @@ namespace sceneNodeTest
     ASSERT_EQ(subtreeIds.size(), 11);
     ASSERT_EQ(subtreeIds.size(), parent->subtreeCount());
     const FSet<uint32> set{subtreeIds.begin(), subtreeIds.end()};
-    ASSERT_TRUE(set.contains(1050u));
-    ASSERT_TRUE(set.contains(1051u));
-    ASSERT_TRUE(set.contains(1052u));
-    ASSERT_TRUE(set.contains(1053u));
-    ASSERT_TRUE(set.contains(1054u));
-    ASSERT_TRUE(set.contains(1055u));
-    ASSERT_TRUE(set.contains(1056u));
-    ASSERT_TRUE(set.contains(1057u));
-    ASSERT_TRUE(set.contains(1058u));
-    ASSERT_TRUE(set.contains(1059u));
-    ASSERT_TRUE(set.contains(1060u));
+    ASSERT_TRUE(set.contains(1050));
+    ASSERT_TRUE(set.contains(1051));
+    ASSERT_TRUE(set.contains(1052));
+    ASSERT_TRUE(set.contains(1053));
+    ASSERT_TRUE(set.contains(1054));
+    ASSERT_TRUE(set.contains(1055));
+    ASSERT_TRUE(set.contains(1056));
+    ASSERT_TRUE(set.contains(1057));
+    ASSERT_TRUE(set.contains(1058));
+    ASSERT_TRUE(set.contains(1059));
+    ASSERT_TRUE(set.contains(1060));
   }
 }
