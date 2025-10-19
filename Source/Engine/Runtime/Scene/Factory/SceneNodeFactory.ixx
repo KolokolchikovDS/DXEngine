@@ -1,4 +1,4 @@
-export module Engine.Runtime.SceneNodeFactory;
+export module Engine.Runtime.Scene.NodeFactory;
 import Engine.Runtime.IdGenerator;
 
 namespace scene

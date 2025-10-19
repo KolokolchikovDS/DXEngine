@@ -55,6 +55,41 @@ void scene::CSceneGraph::destroySceneGraph()
     m_root.reset();
 }
 
+const scene::SceneNodeConstFlatMap& scene::CSceneGraph::allNodes() const noexcept
+{
+  return m_registry->allNodes();
+}
+
+const scene::SceneNodeConstFlatMap& scene::CSceneGraph::meshes() const noexcept
+{
+  return m_registry->meshes();
+}
+
+const scene::SceneNodeConstFlatMap& scene::CSceneGraph::cameras() const noexcept
+{
+  return m_registry->cameras();
+}
+
+const scene::SceneNodeConstFlatMap& scene::CSceneGraph::lights() const noexcept
+{
+  return m_registry->lights();
+}
+
+const scene::SceneNodeConstFlatMap& scene::CSceneGraph::emptyNodes() const noexcept
+{
+  return m_registry->emptyNodes();
+}
+
+const scene::CSceneNode* scene::CSceneGraph::node(NodeId id) const noexcept
+{
+  return m_registry->node(id);
+}
+
+const scene::CSceneNode* scene::CSceneGraph::root() const noexcept
+{
+  return m_registry->node(c_rootId);
+}
+
 void scene::CSceneGraph::createRoot()
 {
   m_root = makeUniquePtr<CSceneNode>(c_rootId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
@@ -110,7 +145,7 @@ bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, NodeId 
       logError("Cyclic attach");
       return false;
     }
-  
+
   if (!m_registry->validateRegistryNode(*pChild))
   {
     logError("Can't registry node Id: ", pChild->id());

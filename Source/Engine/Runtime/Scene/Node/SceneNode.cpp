@@ -6,7 +6,7 @@ import <memory>;
 
 using namespace scene;
 
-CSceneNode::CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> content, bool isRoot)
+CSceneNode::CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot)
   : m_isRootNode(isRoot),
     m_id(id),
     m_name(name)
@@ -15,10 +15,10 @@ CSceneNode::CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> 
     attachContent(std::move(content));
 }
 
-CSceneNode::CSceneNode(NodeId id, std::string_view name, bool isRoot)
-: m_isRootNode(isRoot),
-  m_id(id),
-  m_name(name)
+CSceneNode::CSceneNode(NodeId id, const FString& name, bool isRoot)
+  : m_isRootNode(isRoot),
+    m_id(id),
+    m_name(name)
 {
 }
 
@@ -31,10 +31,16 @@ void CSceneNode::update() noexcept
 
 void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
 {
+  assert(pChild && "null child");
+  assert(pChild->parent() == nullptr);
+  assert(pChild->id() != m_id);
+
   const NodeId childId = pChild->id();
-  pChild->setParent(this);
-  pChild->setAndPropagateDirtyTransform();
+  CSceneNode* pRaw     = pChild.get();
+
   m_children.emplace(childId, std::move(pChild));
+  pRaw->setParent(this);
+  pRaw->setAndPropagateDirtyTransform();
 }
 
 FUniquePtr<CSceneNode> CSceneNode::detachChild(NodeId id)
@@ -63,16 +69,16 @@ void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
 
 void CSceneNode::collectSubtreeIds(FVector<NodeId>& out) const
 {
-  out.push_back(m_id);                    
+  out.push_back(m_id);
   for (const auto& child : std::views::values(m_children))
-    child->collectSubtreeIds(out);        
+    child->collectSubtreeIds(out);
 }
 
 void CSceneNode::collectSubtreeCount(size_t& out) const noexcept
 {
   out += 1;
   for (const auto& child : std::views::values(m_children))
-    child->collectSubtreeCount(out); 
+    child->collectSubtreeCount(out);
 }
 
 bool CSceneNode::haveChildren() const noexcept
@@ -98,7 +104,7 @@ bool CSceneNode::canDetachChild(NodeId id) const
 FVector<NodeId> CSceneNode::subtreeIds() const
 {
   FVector<NodeId> res;
-  res.reserve(subtreeCount() + 1);
+  res.reserve(subtreeCount());
   collectSubtreeIds(res);
   return res;
 }
@@ -124,7 +130,17 @@ CSceneNode* CSceneNode::child(NodeId id)
   return nullptr;
 }
 
-FVector<CSceneNode*> CSceneNode::children()
+const NodeChildrenFlatMap& CSceneNode::children() const noexcept
+{
+  return m_children;
+}
+
+NodeChildrenFlatMap& CSceneNode::children() noexcept
+{
+  return m_children;
+}
+
+FVector<CSceneNode*> CSceneNode::childrenRaw()
 {
   if (m_children.empty())
     return {};
@@ -135,7 +151,7 @@ FVector<CSceneNode*> CSceneNode::children()
   return children;
 }
 
-FVector<const CSceneNode*> CSceneNode::children() const
+FVector<const CSceneNode*> CSceneNode::childrenRaw() const
 {
   if (m_children.empty())
     return {};
@@ -144,6 +160,12 @@ FVector<const CSceneNode*> CSceneNode::children() const
   for (const auto& child : std::views::values(m_children))
     children.push_back(child.get());
   return children;
+}
+
+auto CSceneNode::childrenView() const
+{
+  return std::views::values(m_children)
+         | std::views::transform([](auto& up) { return up.get(); });
 }
 
 std::string_view CSceneNode::name() const noexcept

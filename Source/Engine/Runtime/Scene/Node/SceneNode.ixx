@@ -10,11 +10,14 @@ import <optional>;
 
 namespace scene
 {
-  export class CSceneNode
+  export class CSceneNode;
+  export using NodeChildrenFlatMap = FHashFlatMap<NodeId, FUniquePtr<CSceneNode>>;
+  
+  class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, std::string_view name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
-    CSceneNode(NodeId id, std::string_view name, bool isRoot = false);
+    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
+    CSceneNode(NodeId id, const FString& name, bool isRoot = false);
     
     ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
@@ -40,9 +43,12 @@ namespace scene
     size_t childrenCount() const noexcept;
     const CSceneNode* child(NodeId) const;
     CSceneNode* child(NodeId);
-    
-    FVector<CSceneNode*> children();
-    FVector<const CSceneNode*> children() const;
+
+    const NodeChildrenFlatMap& children() const noexcept;
+    NodeChildrenFlatMap& children() noexcept;
+    FVector<CSceneNode*> childrenRaw();
+    FVector<const CSceneNode*> childrenRaw() const;
+    auto childrenView() const;
     
     bool canAttachChild(NodeId) const;
     bool canDetachChild(NodeId) const;
@@ -123,6 +129,6 @@ namespace scene
 
     const CSceneNode* m_parent    = nullptr;
     FUniquePtr<CSceneLeaf> m_leaf = nullptr;
-    FHashFlatMap<NodeId, FUniquePtr<CSceneNode>> m_children;
+    NodeChildrenFlatMap m_children;
   };
 }

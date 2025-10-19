@@ -50,7 +50,7 @@ namespace scene
   export class CPerspectiveCamera final : public CSceneCamera
   {
   public:
-    explicit CPerspectiveCamera(const FString& name, const SPerspectiveCameraInfo& info)
+    explicit CPerspectiveCamera(const SPerspectiveCameraInfo& info, const FString& name)
       : CSceneCamera(name)
     {
       setCameraInfo(info);
@@ -76,7 +76,7 @@ namespace scene
       m_projMatrix = math::createPerspectiveFovLH(m_info.verticalFov, m_info.viewportAspect, m_info.zNear, m_info.zFar);
     }
 
-    
+
     math::CMatrix m_projMatrix;
     SPerspectiveCameraInfo m_info;
   };
@@ -85,7 +85,7 @@ namespace scene
   export class COrthographicCamera final : public CSceneCamera
   {
   public:
-    explicit COrthographicCamera(const FString& name, const SOrthographicCameraInfo& info)
+    explicit COrthographicCamera(const SOrthographicCameraInfo& info, const FString& name)
       : CSceneCamera(name)
     {
       setCameraInfo(info);
@@ -131,7 +131,7 @@ namespace scene
       m_projMatrix = math::createOrthoLH(width, height, m_info.zNear, m_info.zFar);
     }
 
-    
+
     math::CMatrix m_projMatrix;
     SOrthographicCameraInfo m_info;
   };

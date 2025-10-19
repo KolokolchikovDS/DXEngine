@@ -144,14 +144,14 @@ namespace scene
 
   void CSceneRegistry::recursiveUnregisterChildren(const CSceneNode& node)
   {
-    for (const auto& children = node.children(); const auto pChild : children)
+    for (const auto& children = node.children(); const auto& pChild : std::views::values(children))
       if (pChild)
         unregisterNode(*pChild);
   }
 
   void CSceneRegistry::recursiveRegisterChildren(CSceneNode& node)
   {
-    for (const auto& children = node.children(); const auto pChild : children)
+    for (const auto& children = node.childrenRaw(); const auto pChild : children)
       if (pChild)
         registerNode(*pChild);
   }
