@@ -10,8 +10,6 @@ namespace scene
   export class CSceneGraph
   {
   public:
-    using SceneNodeConstCont = CSceneRegistry::SceneNodeConstContainer;
-    
     CSceneGraph();
 
     void update() noexcept;
@@ -23,10 +21,11 @@ namespace scene
     
     void destroySceneGraph();
 
-    SceneNodeConstCont getAllNodes() const noexcept;
-    SceneNodeConstCont getMeshes() const noexcept;
-    SceneNodeConstCont getCameras() const noexcept;
-    SceneNodeConstCont getLights() const noexcept;
+    const SceneNodeConstFlatMap& allNodes() const noexcept { return m_registry->allNodes(); }
+    const SceneNodeConstFlatMap& meshes() const noexcept { return m_registry->meshes(); }
+    const SceneNodeConstFlatMap& cameras() const noexcept { return m_registry->cameras(); }
+    const SceneNodeConstFlatMap& lights() const noexcept { return m_registry->lights(); }
+    const SceneNodeConstFlatMap& emptyNodes() const noexcept { return m_registry->emptyNodes(); }
     
   private:
     void createRoot();

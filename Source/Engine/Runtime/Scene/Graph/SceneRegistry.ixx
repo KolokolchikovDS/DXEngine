@@ -3,28 +3,33 @@ import Engine.Runtime.Scene.Node;
 import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 import <cassert>;
+import <ranges>;
 
 
 namespace scene
 {
+  export using SceneNodeFlatMap      = FHashFlatMap<NodeId, CSceneNode*>;
+  export using SceneNodeConstFlatMap = FHashFlatMap<NodeId, const CSceneNode*>;
+  
   export class CSceneRegistry
   {
   public:
-    using SceneNodeContainer      = FHashFlatMap<NodeId, CSceneNode*>;
-    using SceneNodeConstContainer = FHashFlatMap<NodeId, const CSceneNode*>;
+    friend class CSceneGraph;
 
-    SceneNodeConstContainer& getAllNodes() const noexcept;
-    SceneNodeConstContainer& getMeshes() const noexcept;
-    SceneNodeConstContainer& getCameras() const noexcept;
-    SceneNodeConstContainer& getLights() const noexcept;
-    
+
+    const SceneNodeConstFlatMap& allNodes() const noexcept { return m_nodeRegistry; }
+    const SceneNodeConstFlatMap& meshes() const noexcept { return m_meshes; }
+    const SceneNodeConstFlatMap& cameras() const noexcept { return m_cameras; }
+    const SceneNodeConstFlatMap& lights() const noexcept { return m_lights; }
+    const SceneNodeConstFlatMap& emptyNodes() const noexcept { return m_emptyNodes; }
+
+    const CSceneNode* node(NodeId) const noexcept;
+
     bool validateRegistryNode(const CSceneNode&) const;
     void registerNode(CSceneNode&);
 
     bool validateUnregisterNode(const CSceneNode&) const;
     void unregisterNode(const CSceneNode&);
-
-    CSceneNode* getRegisteredNode(NodeId);
 
     void clear();
 
@@ -32,28 +37,21 @@ namespace scene
     void recursiveRegisterChildren(CSceneNode&);
     void recursiveUnregisterChildren(const CSceneNode&);
 
-    SceneNodeContainer m_nodeRegistry;
-    SceneNodeContainer m_meshes;
-    SceneNodeContainer m_cameras;
-    SceneNodeContainer m_lights;
-    SceneNodeContainer m_emptyNodes;
+    CSceneNode* nodeMutable(NodeId);
+
+    SceneNodeConstFlatMap m_nodeRegistry;
+    SceneNodeConstFlatMap m_meshes;
+    SceneNodeConstFlatMap m_cameras;
+    SceneNodeConstFlatMap m_lights;
+    SceneNodeConstFlatMap m_emptyNodes;
   };
 
 
-  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getAllNodes() const noexcept
+  const CSceneNode* CSceneRegistry::node(NodeId id) const noexcept
   {
-  }
-
-  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getMeshes() const noexcept
-  {
-  }
-
-  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getCameras() const noexcept
-  {
-  }
-
-  CSceneRegistry::SceneNodeConstContainer& CSceneRegistry::getLights() const noexcept
-  {
+    if (const auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
+      return it->second;
+    return nullptr;
   }
 
   bool CSceneRegistry::validateRegistryNode(const CSceneNode& node) const
@@ -111,10 +109,10 @@ namespace scene
     return true;
   }
 
-  CSceneNode* CSceneRegistry::getRegisteredNode(NodeId id)
+  CSceneNode* CSceneRegistry::nodeMutable(NodeId id)
   {
     if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
-      return it->second;
+      return const_cast<CSceneNode*>(it->second);
     return nullptr;
   }
 
