@@ -28,7 +28,7 @@ namespace scene
     
     const CSceneNode* node(NodeId id) const noexcept;
     const CSceneNode* root() const noexcept;
-
+  
   private:
     void createRoot();
     void attachNodeToNodeImpl(FUniquePtr<CSceneNode>, CSceneNode*);

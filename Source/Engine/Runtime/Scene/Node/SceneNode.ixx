@@ -1,6 +1,5 @@
 export module Engine.Runtime.Scene.Node;
 export import :Leaf;
-import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;

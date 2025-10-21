@@ -1,18 +1,23 @@
 export module Engine.Runtime.Scene;
 import :NodeFactory;
 import Engine.Runtime.Scene.Graph;
-
+import Engine.Runtime.Scene.NodeHandle;
+import Engine.Runtime.Scene.Common;
+import Engine.Foundation.Math;
 
 namespace scene
 {
-  class CScene
+  export class CScene
   {
   public:
     CScene() = default;
 
+    CSceneNodeHandle spawnSceneObject(FString name, Transform worldTransform, FUniquePtr<CSceneLeaf> content);
+    
     
 
   private:
     CSceneGraph m_graph;
+    CSceneNodeFactory m_factory;
   };
 }

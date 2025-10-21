@@ -1,5 +1,5 @@
 export module Engine.Runtime.Scene:NodeFactory;
-import Engine.Runtime.IdGenerator;
+import :IdGenerator;
 
 namespace scene
 {

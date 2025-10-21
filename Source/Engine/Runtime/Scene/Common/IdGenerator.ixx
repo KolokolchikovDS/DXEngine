@@ -1,4 +1,4 @@
-export module Engine.Runtime.IdGenerator;
+export module Engine.Runtime.Scene:IdGenerator;
 import Engine.Foundation.CoreTypes;
 
 

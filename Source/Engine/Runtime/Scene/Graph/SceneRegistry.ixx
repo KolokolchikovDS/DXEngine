@@ -1,6 +1,5 @@
 export module Engine.Runtime.Scene.Graph:Registry;
 import Engine.Runtime.Scene.Node;
-import Engine.Runtime.IdGenerator;
 import Engine.Foundation.CoreTypes;
 import <cassert>;
 import <ranges>;

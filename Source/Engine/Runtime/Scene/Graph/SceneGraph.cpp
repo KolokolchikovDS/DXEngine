@@ -187,7 +187,7 @@ bool scene::CSceneGraph::validateDetachingNode(NodeId id) const
 
   if (!pParent)
   {
-    logError("Parent of defacing node Id: ", id, " not registered");
+    logError("Parent of detaching node Id: ", id, " not registered");
     return false;
   }
 
