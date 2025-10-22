@@ -1,8 +1,7 @@
-export module Engine.Graphics.GraphicsEngine.PrimitiveMeshFactory:GeoGenerator;
+export module Engine.Runtime.Assets.PrimitiveGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
-import Engine.Graphics.GraphicsEngine.Mesh;
-import Engine.Graphics.GraphicsEngine.Vertex;
+import Engine.Foundation.AssetTypes;
 import <algorithm>;
 import <cassert>;
 
@@ -19,9 +18,9 @@ namespace gfx
 
 namespace
 {
-  gfx::SVertex midPoint(const gfx::SVertex& v0, const gfx::SVertex& v1)
+  SVertex midPoint(const SVertex& v0, const SVertex& v1)
   {
-    gfx::SVertex v;
+    SVertex v;
     v.pos     = (v0.pos + v1.pos) * 0.5f;
     v.normal  = ((v0.normal + v1.normal) * 0.5f).normalize();
     v.tangent = ((v0.tangent + v1.tangent) * 0.5f).normalize();
@@ -29,10 +28,10 @@ namespace
     return v;
   }
 
-  void subdivide(gfx::SMeshRawData& meshData)
+  void subdivide(SMeshRawData& meshData)
   {
     // Save a copy of the input geometry.
-    gfx::SMeshRawData inputCopy = meshData;
+    SMeshRawData inputCopy = meshData;
     
     meshData.vertices.resize(0);
     meshData.indices.resize(0);
@@ -50,17 +49,17 @@ namespace
     int32 numTris = (int32)inputCopy.indices.size() / 3;
     for (int32 i = 0; i < numTris; ++i)
     {
-      gfx::SVertex v0 = inputCopy.vertices[inputCopy.indices[i * 3 + 0]];
-      gfx::SVertex v1 = inputCopy.vertices[inputCopy.indices[i * 3 + 1]];
-      gfx::SVertex v2 = inputCopy.vertices[inputCopy.indices[i * 3 + 2]];
+      SVertex v0 = inputCopy.vertices[inputCopy.indices[i * 3 + 0]];
+      SVertex v1 = inputCopy.vertices[inputCopy.indices[i * 3 + 1]];
+      SVertex v2 = inputCopy.vertices[inputCopy.indices[i * 3 + 2]];
 
       //
       // Generate the midpoints.
       //
 
-      gfx::SVertex m0 = midPoint(v0, v1);
-      gfx::SVertex m1 = midPoint(v1, v2);
-      gfx::SVertex m2 = midPoint(v0, v2);
+      SVertex m0 = midPoint(v0, v1);
+      SVertex m1 = midPoint(v1, v2);
+      SVertex m2 = midPoint(v0, v2);
 
       //
       // Add new geometry.
@@ -95,7 +94,7 @@ namespace
       float topRadius,
       float height,
       int32 sliceCount,
-      gfx::SMeshRawData& meshData)
+      SMeshRawData& meshData)
   {
     int32 baseIndex = (int32)meshData.vertices.size();
 
@@ -114,11 +113,11 @@ namespace
       float u     = x / (2.0f * denom) + 0.5f;
       float v     = z / (2.0f * denom) + 0.5f;
 
-      meshData.vertices.push_back(gfx::SVertex(x, y, z, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
+      meshData.vertices.push_back(SVertex(x, y, z, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
     }
 
     // Cap center vertex.
-    meshData.vertices.push_back(gfx::SVertex(0.0f, y, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
+    meshData.vertices.push_back(SVertex(0.0f, y, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
 
     // Index of center vertex.
     int32 centerIndex = (int32)meshData.vertices.size() - 1;
@@ -135,7 +134,7 @@ namespace
       float bottomRadius,
       float height,
       int32 sliceCount,
-      gfx::SMeshRawData& meshData)
+      SMeshRawData& meshData)
   {
     int32 baseIndex = (int32)meshData.vertices.size();
     float y         = -0.5f * height;
@@ -152,11 +151,11 @@ namespace
       float u = x / height + 0.5f;
       float v = z / height + 0.5f;
 
-      meshData.vertices.push_back(gfx::SVertex(x, y, z, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
+      meshData.vertices.push_back(SVertex(x, y, z, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
     }
 
     // Cap center vertex.
-    meshData.vertices.push_back(gfx::SVertex(0.0f, y, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
+    meshData.vertices.push_back(SVertex(0.0f, y, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
 
     // Cache the index of center vertex.
     int32 centerIndex = (int32)meshData.vertices.size() - 1;
@@ -170,7 +169,7 @@ namespace
   }
 }
 
-gfx::SMeshRawData gfx::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
+SMeshRawData gfx::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
 {
   assert(numSubdivisions >=2 && numSubdivisions <=6);
 
@@ -286,7 +285,7 @@ gfx::SMeshRawData gfx::createBoxGeometry(float width, float height, float depth,
   return meshData;
 }
 
-gfx::SMeshRawData gfx::createSphereGeometry(float radius, int32 sliceCount, int32 stackCount)
+SMeshRawData gfx::createSphereGeometry(float radius, int32 sliceCount, int32 stackCount)
 {
   SMeshRawData meshData;
   meshData.vertices.reserve(2 + (stackCount - 1) * (sliceCount + 1));
@@ -371,7 +370,7 @@ gfx::SMeshRawData gfx::createSphereGeometry(float radius, int32 sliceCount, int3
 }
 
 
-gfx::SMeshRawData gfx::createGeosphereGeometry(float radius, int numSubdivisions)
+SMeshRawData gfx::createGeosphereGeometry(float radius, int numSubdivisions)
 {
   SMeshRawData meshData;
 
@@ -433,7 +432,7 @@ gfx::SMeshRawData gfx::createGeosphereGeometry(float radius, int numSubdivisions
     meshData.vertices[i].tangent   = meshData.vertices[i].tangent.normalize();
   }
 
-  auto fixSeams = [](gfx::SMeshRawData& m)
+  auto fixSeams = [](SMeshRawData& m)
   {
     for (size_t t = 0; t + 2 < m.indices.size(); t += 3)
     {
@@ -461,7 +460,7 @@ gfx::SMeshRawData gfx::createGeosphereGeometry(float radius, int numSubdivisions
   return meshData;
 }
 
-gfx::SMeshRawData gfx::createCylinderGeometry(
+SMeshRawData gfx::createCylinderGeometry(
     float bottomRadius,
     float topRadius,
     float height,
@@ -535,7 +534,7 @@ gfx::SMeshRawData gfx::createCylinderGeometry(
 }
 
 
-gfx::SMeshRawData gfx::createGridGeometry(float width, float depth, int32 m, int32 n)
+SMeshRawData gfx::createGridGeometry(float width, float depth, int32 m, int32 n)
 {
   assert(m >= 2 && n >= 2);
   SMeshRawData meshData;

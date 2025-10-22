@@ -23,7 +23,7 @@ gfx::CGraphicsEngine::CGraphicsEngine(HWND windowHandle, int32 width, int32 heig
       m_deviceManager->getGraphicQueue());
 
   m_renderGraph = makeUniquePtr<CRenderGraph>(m_deviceManager->getRhiDevice());
-  m_meshManager = makeUniquePtr<CMeshManager>(m_deviceManager->getRhiDevice());
+  m_meshManager = makeUniquePtr<CAllocatedMeshManager>(m_deviceManager->getRhiDevice());
 }
 
 void gfx::CGraphicsEngine::drawFrame()

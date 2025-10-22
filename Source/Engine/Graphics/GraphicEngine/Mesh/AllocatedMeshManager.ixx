@@ -1,28 +1,19 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.MeshManager;
-import Engine.Graphics.GraphicsEngine.Mesh;
+export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
+import :AllocatedMesh;
 import Engine.Graphics.GraphicsEngine.MeshBufferAllocator;
 import Engine.Graphics.GraphicsEngine.PrimitiveMeshFactory;
 import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  export enum class EPrimitiveType : uint8
-  {
-    Box,
-    Sphere,
-    Geosphere,
-    Cylinder,
-    Grid
-  };
-  
-  export class CMeshManager
+  export class CAllocatedMeshManager
   {
   public:
-    explicit CMeshManager(nvrhi::IDevice*);
+    explicit CAllocatedMeshManager(nvrhi::IDevice*);
 
-    const CMesh* getMesh(const FString& name) const;
+    const CAllocatedMesh* getMesh(const FString& name) const;
 
     [[nodiscard]] bool createMesh(EPrimitiveType, const SBaseCreationData*, const FString& name);
 
@@ -31,6 +22,6 @@ namespace gfx
     
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<FString, FUniquePtr<CMesh>> m_meshes;
+    FHashFlatMap<FString, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
   };
 }

@@ -1,4 +1,3 @@
-
 export module Engine.Graphics.GraphicsEngine.PrimitiveMeshFactory;
 import :GeoGenerator;
 export import :CreationData;

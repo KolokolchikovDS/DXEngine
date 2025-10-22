@@ -1,8 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.Mesh;
-export import :Data;
-import Engine.Graphics.GraphicsEngine.Vertex;
+export module Engine.Graphics.GraphicsEngine.MeshManager:AllocatedMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 
@@ -20,14 +18,14 @@ namespace gfx
   };
 
 
-  export class CMesh
+  export class CAllocatedMesh
   {
   public:
-    CMesh()
+    CAllocatedMesh()
       : m_vertexBufferReallocatedEvent
-        {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &gfx::CMesh::setVertexBuffer)},
+        {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &CAllocatedMesh::setVertexBuffer)},
         m_indexBufferReallocatedEvent
-        {createEventHandler(&getEventStorage().OnIndexBufferReallocated, this, &gfx::CMesh::setIndexBuffer)}
+        {createEventHandler(&getEventStorage().OnIndexBufferReallocated, this, &CAllocatedMesh::setIndexBuffer)}
     {
     }
 

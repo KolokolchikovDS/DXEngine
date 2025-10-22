@@ -23,7 +23,7 @@ namespace gfx
     FUniquePtr<dx12::CD3D12DeviceManager> m_deviceManager;
     FUniquePtr<dx12::CD3D12FrameManager> m_frameManager;
     FUniquePtr<CRenderGraph> m_renderGraph;
-    FUniquePtr<CMeshManager> m_meshManager;
+    FUniquePtr<CAllocatedMeshManager> m_meshManager;
     
     EventHandler<int32, int32> m_windowsResizedEvent;
   };

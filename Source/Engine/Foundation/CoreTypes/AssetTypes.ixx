@@ -1,9 +1,19 @@
-export module Engine.Graphics.GraphicsEngine.Vertex;
+export module Engine.Foundation.AssetTypes;
+import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
-namespace gfx
+export
 {
-  export struct SVertex
+  enum class EPrimitiveType : uint8
+  {
+    Box,
+    Sphere,
+    Geosphere,
+    Cylinder,
+    Grid
+  };
+  
+  struct SVertex
   {
     SVertex() = default;
 
@@ -28,4 +38,15 @@ namespace gfx
     Vec3 tangent;
     Vec2 texUV;
   };
+
+  
+  struct SMeshRawData
+  {
+    using VertexType = SVertex;
+    using IndexType = int32;
+    
+    FVector<VertexType> vertices;
+    FVector<IndexType> indices;    
+  };
+
 }
