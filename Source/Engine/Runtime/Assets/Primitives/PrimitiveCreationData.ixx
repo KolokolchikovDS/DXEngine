@@ -1,7 +1,7 @@
-export module Engine.Graphics.GraphicsEngine.PrimitiveMeshFactory:CreationData;
+export module Engine.Runtime.Assets.PrimitiveCreationData;
 import Engine.Foundation.CoreTypes;
 
-namespace gfx
+namespace asset
 {
   export struct SBaseCreationData
   {

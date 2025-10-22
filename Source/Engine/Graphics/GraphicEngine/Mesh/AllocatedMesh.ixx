@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.MeshManager:AllocatedMesh;
+export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:AllocatedMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 

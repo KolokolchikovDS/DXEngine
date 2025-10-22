@@ -6,7 +6,7 @@ import <algorithm>;
 import <cassert>;
 
 
-namespace gfx
+namespace asset
 {
   export SMeshRawData createBoxGeometry(float width, float height, float depth, int32 numSubdivisions = 2);
   export SMeshRawData createSphereGeometry(float radius, int32 sliceCount, int32 stackCount);
@@ -169,7 +169,7 @@ namespace
   }
 }
 
-SMeshRawData gfx::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
+SMeshRawData asset::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
 {
   assert(numSubdivisions >=2 && numSubdivisions <=6);
 
@@ -285,7 +285,7 @@ SMeshRawData gfx::createBoxGeometry(float width, float height, float depth, int3
   return meshData;
 }
 
-SMeshRawData gfx::createSphereGeometry(float radius, int32 sliceCount, int32 stackCount)
+SMeshRawData asset::createSphereGeometry(float radius, int32 sliceCount, int32 stackCount)
 {
   SMeshRawData meshData;
   meshData.vertices.reserve(2 + (stackCount - 1) * (sliceCount + 1));
@@ -370,7 +370,7 @@ SMeshRawData gfx::createSphereGeometry(float radius, int32 sliceCount, int32 sta
 }
 
 
-SMeshRawData gfx::createGeosphereGeometry(float radius, int numSubdivisions)
+SMeshRawData asset::createGeosphereGeometry(float radius, int numSubdivisions)
 {
   SMeshRawData meshData;
 
@@ -460,7 +460,7 @@ SMeshRawData gfx::createGeosphereGeometry(float radius, int numSubdivisions)
   return meshData;
 }
 
-SMeshRawData gfx::createCylinderGeometry(
+SMeshRawData asset::createCylinderGeometry(
     float bottomRadius,
     float topRadius,
     float height,
@@ -534,7 +534,7 @@ SMeshRawData gfx::createCylinderGeometry(
 }
 
 
-SMeshRawData gfx::createGridGeometry(float width, float depth, int32 m, int32 n)
+SMeshRawData asset::createGridGeometry(float width, float depth, int32 m, int32 n)
 {
   assert(m >= 2 && n >= 2);
   SMeshRawData meshData;
