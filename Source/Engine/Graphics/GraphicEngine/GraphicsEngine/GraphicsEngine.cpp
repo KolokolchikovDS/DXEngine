@@ -1,6 +1,6 @@
 module Engine.Graphics.GraphicsEngine.GraphicsEngine;
 import Engine.Graphics.RHI.DX12.CreationParameters;
-import Engine.Graphics.GraphicsEngine.MeshManager;
+import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.CoreTypes;
 import <memory>;

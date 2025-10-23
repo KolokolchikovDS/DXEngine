@@ -2,7 +2,7 @@ module;
 #include <Windows.h>
 export module Engine.Graphics.GraphicsEngine.GraphicsEngine;
 import Engine.Graphics.GraphicsEngine.RenderGraph;
-import Engine.Graphics.GraphicsEngine.MeshManager;
+import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Foundation.CoreTypes;

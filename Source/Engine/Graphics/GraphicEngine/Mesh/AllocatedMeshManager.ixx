@@ -10,6 +10,7 @@ namespace gfx
 {
   export class CAllocatedMeshManager;
 
+  
   export class CAllocatedMeshHandle
   {
   public:
@@ -17,10 +18,12 @@ namespace gfx
 
   private:
     CAllocatedMeshManager& m_meshManager;
-    
+    EntityId m_id;
   };
 
 
+
+  
   class CAllocatedMeshManager
   {
   public:

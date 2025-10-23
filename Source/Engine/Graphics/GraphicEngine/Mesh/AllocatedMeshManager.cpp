@@ -9,6 +9,5 @@ gfx::CAllocatedMeshManager::CAllocatedMeshManager(nvrhi::IDevice* pDevice)
   : m_device(pDevice)
 {
   m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
-  createBaseGeometryMeshes();
 }
 
