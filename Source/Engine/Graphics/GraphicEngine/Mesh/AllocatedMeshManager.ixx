@@ -7,25 +7,27 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
+  export class CAllocatedMeshManager;
 
-  export struct CAllocatedMeshHandle
+  export class CAllocatedMeshHandle
   {
+  public:
+    CAllocatedMeshHandle();
+
+  private:
+    CAllocatedMeshManager& m_meshManager;
     
   };
 
 
-  
-  
-  export class CAllocatedMeshManager
+  class CAllocatedMeshManager
   {
   public:
     explicit CAllocatedMeshManager(nvrhi::IDevice*);
 
-    
   private:
-    
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<FString, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
+    FHashFlatMap<, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
   };
 }
