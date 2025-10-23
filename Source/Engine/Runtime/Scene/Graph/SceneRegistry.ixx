@@ -1,14 +1,15 @@
 export module Engine.Runtime.Scene.Graph:Registry;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityId;
 import <cassert>;
 import <ranges>;
 
 
 namespace scene
 {
-  export using SceneNodeFlatMap      = FHashFlatMap<NodeId, CSceneNode*>;
-  export using SceneNodeConstFlatMap = FHashFlatMap<NodeId, const CSceneNode*>;
+  export using SceneNodeFlatMap      = FHashFlatMap<EntityId, CSceneNode*>;
+  export using SceneNodeConstFlatMap = FHashFlatMap<EntityId, const CSceneNode*>;
   
   export class CSceneRegistry
   {
@@ -22,7 +23,7 @@ namespace scene
     const SceneNodeConstFlatMap& lights() const noexcept { return m_lights; }
     const SceneNodeConstFlatMap& emptyNodes() const noexcept { return m_emptyNodes; }
 
-    const CSceneNode* node(NodeId) const noexcept;
+    const CSceneNode* node(EntityId) const noexcept;
 
     bool validateRegistryNode(const CSceneNode&) const;
     void registerNode(CSceneNode&);
@@ -36,7 +37,7 @@ namespace scene
     void recursiveRegisterChildren(CSceneNode&);
     void recursiveUnregisterChildren(const CSceneNode&);
 
-    CSceneNode* nodeMutable(NodeId);
+    CSceneNode* nodeMutable(EntityId);
 
     SceneNodeConstFlatMap m_nodeRegistry;
     SceneNodeConstFlatMap m_meshes;
@@ -46,7 +47,7 @@ namespace scene
   };
 
 
-  const CSceneNode* CSceneRegistry::node(NodeId id) const noexcept
+  const CSceneNode* CSceneRegistry::node(EntityId id) const noexcept
   {
     if (const auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
       return it->second;
@@ -108,7 +109,7 @@ namespace scene
     return true;
   }
 
-  CSceneNode* CSceneRegistry::nodeMutable(NodeId id)
+  CSceneNode* CSceneRegistry::nodeMutable(EntityId id)
   {
     if (auto it = m_nodeRegistry.find(id); it != m_nodeRegistry.end())
       return const_cast<CSceneNode*>(it->second);

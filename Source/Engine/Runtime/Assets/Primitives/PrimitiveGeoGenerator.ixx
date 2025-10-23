@@ -46,7 +46,7 @@ namespace
     // *-----*-----*
     // v0    m2     v2
 
-    int32 numTris = (int32)inputCopy.indices.size() / 3;
+    int32 numTris = static_cast<int32>(inputCopy.indices.size()) / 3;
     for (int32 i = 0; i < numTris; ++i)
     {
       SVertex v0 = inputCopy.vertices[inputCopy.indices[i * 3 + 0]];

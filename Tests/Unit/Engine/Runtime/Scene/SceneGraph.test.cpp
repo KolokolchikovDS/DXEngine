@@ -1,7 +1,9 @@
 #include <gtest/gtest.h>
 import Engine.Runtime.Scene.Graph;
-import Engine.Foundation.CoreTypes;
 import Engine.Runtime.Scene.Content;
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityId;
+
 
 namespace sceneGraphTest
 {
@@ -9,7 +11,7 @@ namespace sceneGraphTest
 
   namespace
   {
-    FUniquePtr<CSceneNode> createNode(NodeId id, FString name, ESceneContentFlag content = ESceneContentFlag::None)
+    FUniquePtr<CSceneNode> createNode(EntityId id, FString name, ESceneContentFlag content = ESceneContentFlag::None)
     {
       switch (content)
       {
@@ -48,7 +50,7 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, attachNodeToRoot)
   {
     // given
-    auto id    = 5;
+    auto id    = 1005;
     auto pNode = createNode(id, "node1", ESceneContentFlag::Mesh);
 
     // when
@@ -66,8 +68,8 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, attachNodeToNode)
   {
     // given
-    auto id1    = 5;
-    auto id2    = 10;
+    auto id1    = 1005;
+    auto id2    = 100010;
     auto pNode1 = createNode(id1, "node1", ESceneContentFlag::Mesh);
     auto pNode2 = createNode(id2, "node2", ESceneContentFlag::Light);
 
@@ -92,10 +94,10 @@ namespace sceneGraphTest
   TEST_F(FSceneGraphTest, attachPrebuiltSubtreeToRoot)
   {
     // given
-    const auto rootId = 10;
-    const auto bId = 11;
-    const auto cId = 12;
-    const auto dId = 13;
+    const auto rootId = 1010;
+    const auto bId = 1011;
+    const auto cId = 1012;
+    const auto dId = 1013;
     auto pRootChild = createNode(rootId, "A", ESceneContentFlag::Mesh);
     auto pB         = createNode(bId, "B", ESceneContentFlag::Light);
     auto pC         = createNode(cId, "C", ESceneContentFlag::Camera);
@@ -129,14 +131,14 @@ namespace sceneGraphTest
     const auto* A = all.at(rootId);
     ASSERT_TRUE(A->child(bId));
     ASSERT_TRUE(A->child(cId));
-    ASSERT_TRUE(all.at(11u)->child(dId));
+    ASSERT_TRUE(all.at(bId)->child(dId));
   }
 
   TEST_F(FSceneGraphTest, detachLeafNode)
   {
     // given
-    auto idParent = 20;
-    auto idLeaf   = 21;
+    auto idParent = 1020;
+    auto idLeaf   = 1021;
     auto pParent  = createNode(idParent, "P", ESceneContentFlag::Mesh);
     auto pLeaf    = createNode(idLeaf,   "L", ESceneContentFlag::Light);
 
@@ -206,7 +208,7 @@ namespace sceneGraphTest
 
   TEST_F(FSceneGraphTest, attachDuplicateIdFails)
   {
-    auto id = 100u;
+    auto id = 10100;
     auto n1 = createNode(id, "dupA", ESceneContentFlag::Mesh);
     auto n2 = createNode(id, "dupB", ESceneContentFlag::Light);
 

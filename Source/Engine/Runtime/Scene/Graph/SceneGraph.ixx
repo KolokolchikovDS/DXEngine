@@ -2,6 +2,7 @@ export module Engine.Runtime.Scene.Graph;
 import :Registry;
 export import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityId;
 
 
 namespace scene
@@ -14,9 +15,9 @@ namespace scene
     void update() noexcept;
 
     bool attachNodeToRoot(FUniquePtr<CSceneNode>);
-    bool attachNodeToNode(FUniquePtr<CSceneNode>, NodeId parentId);
+    bool attachNodeToNode(FUniquePtr<CSceneNode>, EntityId parentId);
 
-    FUniquePtr<CSceneNode> detachNode(NodeId);
+    FUniquePtr<CSceneNode> detachNode(EntityId);
 
     void destroySceneGraph();
 
@@ -26,15 +27,15 @@ namespace scene
     const SceneNodeConstFlatMap& lights() const noexcept;
     const SceneNodeConstFlatMap& emptyNodes() const noexcept;
     
-    const CSceneNode* node(NodeId id) const noexcept;
+    const CSceneNode* node(EntityId id) const noexcept;
     const CSceneNode* root() const noexcept;
   
   private:
     void createRoot();
     void attachNodeToNodeImpl(FUniquePtr<CSceneNode>, CSceneNode*);
-    FUniquePtr<CSceneNode> detachNodeImpl(NodeId);
-    bool validateAttachingNode(const CSceneNode*, NodeId) const;
-    bool validateDetachingNode(NodeId) const;
+    FUniquePtr<CSceneNode> detachNodeImpl(EntityId);
+    bool validateAttachingNode(const CSceneNode*, EntityId) const;
+    bool validateDetachingNode(EntityId) const;
 
     FUniquePtr<CSceneRegistry> m_registry;
     FUniquePtr<CSceneNode> m_root;

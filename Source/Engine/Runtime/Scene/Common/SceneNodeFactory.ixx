@@ -1,5 +1,4 @@
 export module Engine.Runtime.Scene:NodeFactory;
-import :IdGenerator;
 
 namespace scene
 {
@@ -11,6 +10,5 @@ namespace scene
     
 
   private:
-    CIdGenerator m_idGenerator;
   };
 }

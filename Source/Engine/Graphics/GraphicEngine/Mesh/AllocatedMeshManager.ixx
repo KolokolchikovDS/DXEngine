@@ -4,6 +4,7 @@ export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import :AllocatedMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityId;
 
 namespace gfx
 {
@@ -28,6 +29,6 @@ namespace gfx
   private:
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
+    FHashFlatMap<EntityId, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
   };
 }

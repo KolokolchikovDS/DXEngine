@@ -3,20 +3,20 @@ export import :Leaf;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
+import Engine.Foundation.EntityId;
 import <cassert>;
 import <string>;
-import <optional>;
 
 namespace scene
 {
   export class CSceneNode;
-  export using NodeChildrenFlatMap = FHashFlatMap<NodeId, FUniquePtr<CSceneNode>>;
+  export using NodeChildrenFlatMap = FHashFlatMap<EntityId, FUniquePtr<CSceneNode>>;
   
   class CSceneNode
   {
   public:
-    CSceneNode(NodeId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
-    CSceneNode(NodeId id, const FString& name, bool isRoot = false);
+    CSceneNode(EntityId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
+    CSceneNode(EntityId id, const FString& name, bool isRoot = false);
     
     ~CSceneNode()                                = default;
     CSceneNode(const CSceneNode&)                = delete;
@@ -27,21 +27,21 @@ namespace scene
     void update() noexcept;
 
     void attachChild(FUniquePtr<CSceneNode>);
-    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(NodeId);
-    void destroyChild(NodeId);
+    [[nodiscard]] FUniquePtr<CSceneNode> detachChild(EntityId);
+    void destroyChild(EntityId);
 
     const CSceneLeaf* content() const noexcept;
     ESceneContentFlag contentFlag() const noexcept;
 
-    NodeId id() const noexcept;
+    EntityId id() const noexcept;
     std::string_view name() const noexcept;
 
     const CSceneNode* parent() const noexcept;
 
     bool haveChildren() const noexcept;
     size_t childrenCount() const noexcept;
-    const CSceneNode* child(NodeId) const;
-    CSceneNode* child(NodeId);
+    const CSceneNode* child(EntityId) const;
+    CSceneNode* child(EntityId);
 
     const NodeChildrenFlatMap& children() const noexcept;
     NodeChildrenFlatMap& children() noexcept;
@@ -49,10 +49,10 @@ namespace scene
     FVector<const CSceneNode*> childrenRaw() const;
     auto childrenView() const;
     
-    bool canAttachChild(NodeId) const;
-    bool canDetachChild(NodeId) const;
+    bool canAttachChild(EntityId) const;
+    bool canDetachChild(EntityId) const;
     
-    FVector<NodeId> subtreeIds() const;
+    FVector<EntityId> subtreeIds() const;
     size_t subtreeCount() const noexcept;
 
     bool isDirty() const noexcept;
@@ -113,7 +113,7 @@ namespace scene
 
     void attachContent(FUniquePtr<CSceneLeaf>);
 
-    void collectSubtreeIds(FVector<NodeId>& out) const;
+    void collectSubtreeIds(FVector<EntityId>& out) const;
     void collectSubtreeCount(size_t& out) const noexcept;
 
     Transform m_worldTransform{};
@@ -123,7 +123,7 @@ namespace scene
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
 
-    NodeId m_id    = 0;
+    EntityId m_id    = 0;
     FString m_name = "UndefinedName";
 
     const CSceneNode* m_parent    = nullptr;

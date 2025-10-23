@@ -14,7 +14,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, defaultNode)
   {
     // given
-    auto id      = 1;
+    auto id      = 10001;
     FString name = "node";
 
     //when
@@ -31,7 +31,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, rootNodeFlag)
   {
     // given
-    auto id      = 10;
+    auto id      = 1010;
     FString name = "root";
 
     // when
@@ -45,8 +45,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, attachAndDetachChild)
   {
     // given
-    auto parentId = 100;
-    auto childId  = 101;
+    auto parentId = 10100;
+    auto childId  = 10101;
     auto parent   = makeUniquePtr<CSceneNode>(parentId, "parent", true);
     auto child    = makeUniquePtr<CSceneNode>(childId, "child");
     parent->update();
@@ -80,8 +80,8 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, destroyChildRemovesFromParent)
   {
     // given
-    auto parentId = 200;
-    auto childId  = 201;
+    auto parentId = 10200;
+    auto childId  = 10201;
     auto parent   = makeUniquePtr<CSceneNode>(parentId, "parent", true);
     auto child    = makeUniquePtr<CSceneNode>(childId, "child");
     parent->attachChild(std::move(child));
@@ -97,7 +97,7 @@ namespace sceneNodeTest
   TEST_F(FSceneNodeTest, localTransformAffectsWorldAfterUpdate)
   {
     // given
-    auto id   = 300u;
+    auto id   = 10300;
     auto node = makeUniquePtr<CSceneNode>(id, "node", true);
     Vec3 expectedTranslation{1.0f, 2.0f, 3.0f};
 

@@ -3,7 +3,7 @@ import :Registry;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
-import Engine.Runtime.Scene.Common;
+import Engine.Foundation.EntityId;
 import <cassert>;
 import <memory>;
 
@@ -29,7 +29,7 @@ bool scene::CSceneGraph::attachNodeToRoot(FUniquePtr<CSceneNode> pNode)
   return attachNodeToNode(std::move(pNode), m_root->id());
 }
 
-bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId parentId)
+bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, EntityId parentId)
 {
   if (!pNode || !m_root)
     return false;
@@ -41,7 +41,7 @@ bool scene::CSceneGraph::attachNodeToNode(FUniquePtr<CSceneNode> pNode, NodeId p
   return true;
 }
 
-FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(NodeId id)
+FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNode(EntityId id)
 {
   if (!validateDetachingNode(id))
     return nullptr;
@@ -80,19 +80,19 @@ const scene::SceneNodeConstFlatMap& scene::CSceneGraph::emptyNodes() const noexc
   return m_registry->emptyNodes();
 }
 
-const scene::CSceneNode* scene::CSceneGraph::node(NodeId id) const noexcept
+const scene::CSceneNode* scene::CSceneGraph::node(EntityId id) const noexcept
 {
   return m_registry->node(id);
 }
 
 const scene::CSceneNode* scene::CSceneGraph::root() const noexcept
 {
-  return m_registry->node(c_rootId);
+  return m_registry->node(c_rootNodeId);
 }
 
 void scene::CSceneGraph::createRoot()
 {
-  m_root = makeUniquePtr<CSceneNode>(c_rootId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
+  m_root = makeUniquePtr<CSceneNode>(c_rootNodeId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
   if (m_root)
     if (m_registry->validateRegistryNode(*m_root))
       m_registry->registerNode(*m_root);
@@ -103,7 +103,7 @@ void scene::CSceneGraph::createRoot()
     }
 }
 
-bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, NodeId idParent) const
+bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, EntityId idParent) const
 {
   if (!pChild)
   {
@@ -155,7 +155,7 @@ bool scene::CSceneGraph::validateAttachingNode(const CSceneNode* pChild, NodeId 
   return true;
 }
 
-bool scene::CSceneGraph::validateDetachingNode(NodeId id) const
+bool scene::CSceneGraph::validateDetachingNode(EntityId id) const
 {
   if (id == m_root->id())
   {
@@ -212,7 +212,7 @@ void scene::CSceneGraph::attachNodeToNodeImpl(FUniquePtr<CSceneNode> pChildUniqu
   pParent->attachChild(std::move(pChildUnique));
 }
 
-FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNodeImpl(NodeId id)
+FUniquePtr<scene::CSceneNode> scene::CSceneGraph::detachNodeImpl(EntityId id)
 {
   auto pDetachingNode = m_registry->nodeMutable(id);
   auto pParentNode    = m_registry->nodeMutable(pDetachingNode->parent()->id());
