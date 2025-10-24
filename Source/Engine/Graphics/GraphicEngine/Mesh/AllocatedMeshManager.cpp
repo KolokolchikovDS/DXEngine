@@ -11,3 +11,25 @@ gfx::CAllocatedMeshManager::CAllocatedMeshManager(nvrhi::IDevice* pDevice)
   m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
 }
 
+std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::allocate(const SMeshRawData& mesh)
+{
+  auto pMesh =  m_meshAllocator->allocateMesh(mesh);
+  
+  if (!pMesh)
+    return std::nullopt;
+
+  auto id = pMesh->id();
+  m_allocatedMeshes.emplace(id, std::move(pMesh));
+  return CAllocatedMeshHandle{id, *this};
+}
+
+bool gfx::CAllocatedMeshManager::contains(EntityId id) const
+{
+  return m_allocatedMeshes.contains(id);
+}
+
+const gfx::CAllocatedMesh* gfx::CAllocatedMeshManager::mesh(EntityId id) const
+{
+  auto it = m_allocatedMeshes.find(id);
+  return it != m_allocatedMeshes.end() ? it->second.get() : nullptr; 
+}
