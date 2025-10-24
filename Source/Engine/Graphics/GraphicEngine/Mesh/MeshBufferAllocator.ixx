@@ -4,6 +4,7 @@ export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:MeshBufferAllo
 import :AllocatedMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetTypes;
+import Engine.Foundation.EntityIdGenerator;
 
 
 namespace gfx
@@ -78,7 +79,7 @@ FUniquePtr<gfx::CAllocatedMesh> gfx::CMeshBufferAllocator::allocateMesh(const SM
   cmd->close();
   m_device->executeCommandList(cmd);
 
-  FUniquePtr<CAllocatedMesh> pMesh = makeUniquePtr<CAllocatedMesh>();
+  FUniquePtr<CAllocatedMesh> pMesh = makeUniquePtr<CAllocatedMesh>(generateEntityId());
   pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);
   pMesh->setIndexDrawingInfo(m_indexBuffer, m_currentBufferIndexCount, data.indices.size());
 
