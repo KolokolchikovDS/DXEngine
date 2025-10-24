@@ -19,17 +19,17 @@ namespace dx12
 
     ~CD3D12DeviceManager() = default;
 
-    nvrhi::IDevice* getRhiDevice() {return m_rhiDevice;}
-    const nvrhi::IDevice* getRhiDevice() const {return m_rhiDevice;}
+    nvrhi::IDevice* rhiDevice() {return m_rhiDevice;}
+    const nvrhi::IDevice* rhiDevice() const {return m_rhiDevice;}
 
-    CD3D12NativeFactory& getNativeFactory() {return m_factory;}
-    const CD3D12NativeFactory& getNativeFactory() const {return m_factory;}
+    CD3D12NativeFactory& nativeFactory() {return m_factory;}
+    const CD3D12NativeFactory& nativeFactory() const {return m_factory;}
 
-    CD3D12NativeDevice& getNativeDevice() {return m_device;}
-    const CD3D12NativeDevice& getNativeDevice() const {return m_device;}
+    CD3D12NativeDevice& nativeDevice() {return m_device;}
+    const CD3D12NativeDevice& nativeDevice() const {return m_device;}
 
-    CD3D12GraphicsQueue& getGraphicQueue() {return m_graphicsQueue;}
-    const CD3D12GraphicsQueue& getGraphicQueue() const {return m_graphicsQueue;}
+    CD3D12GraphicsQueue& graphicQueue() {return m_graphicsQueue;}
+    const CD3D12GraphicsQueue& graphicQueue() const {return m_graphicsQueue;}
     
   private:
     void createRhiDevice();

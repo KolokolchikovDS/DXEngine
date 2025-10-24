@@ -11,7 +11,7 @@ gfx::CAllocatedMeshManager::CAllocatedMeshManager(nvrhi::IDevice* pDevice)
   m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
 }
 
-std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::allocate(const SMeshRawData& mesh)
+std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::registerMesh(const SMeshRawData& mesh)
 {
   auto pMesh =  m_meshAllocator->allocateMesh(mesh);
   

@@ -3,7 +3,7 @@ export module Editor.App;
 import :FpsCounter;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
-import Engine.Graphics.GraphicsEngine.GraphicsEngine;
+import Engine.Graphics.GraphicsEngine;
 import <optional>;
 import <memory>;
 
