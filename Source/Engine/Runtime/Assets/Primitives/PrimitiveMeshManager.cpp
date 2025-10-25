@@ -3,14 +3,11 @@ import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.Logger;
 import <optional>;
 
-namespace
-{
-  FHashFlatMap<EPrimitiveType, EntityId> g_builtInPrimitiveIds{};
-}
 
 asset::CPrimitiveMeshManager::CPrimitiveMeshManager(gfx::CAllocatedMeshManager& resourceManager)
   : m_meshManager(resourceManager)
 {
+  createBuiltInPrimitives();
 }
 
 std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::createBox(const SBoxCreatingData& data)
@@ -45,8 +42,10 @@ std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::createGri
 
 std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::builtInPrimitive(EPrimitiveType type)
 {
-  if (!g_builtInPrimitiveIds.contains(type))
-    
+  if (auto it = m_builtInPrimitiveIds.find(type); it != m_builtInPrimitiveIds.end())
+    if (auto it2 = m_meshHandles.find(it->second); it2 != m_meshHandles.end())
+      return it2->second;
+  return std::nullopt;
 }
 
 std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::primitive(EntityId id)
@@ -59,19 +58,19 @@ std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::primitive
 void asset::CPrimitiveMeshManager::createBuiltInPrimitives()
 {
   if (const auto oBox = createBox(SBoxCreatingData{}); oBox.has_value())
-    g_builtInPrimitiveIds.emplace(EPrimitiveType::Box, oBox.value().id());
+    m_builtInPrimitiveIds.emplace(EPrimitiveType::Box, oBox.value().id());
 
   if (const auto oSphere = createSphere(SSphereCreatingData{}); oSphere.has_value())
-    g_builtInPrimitiveIds.emplace(EPrimitiveType::Sphere, oSphere.value().id());
+    m_builtInPrimitiveIds.emplace(EPrimitiveType::Sphere, oSphere.value().id());
 
   if (const auto oGeoSphere = createGeosphere(SGeosphereCreatingData{}); oGeoSphere.has_value())
-    g_builtInPrimitiveIds.emplace(EPrimitiveType::Geosphere, oGeoSphere.value().id());
+    m_builtInPrimitiveIds.emplace(EPrimitiveType::Geosphere, oGeoSphere.value().id());
 
   if (const auto oCylinder = createCylinder(SCylinderCreatingData{}); oCylinder.has_value())
-    g_builtInPrimitiveIds.emplace(EPrimitiveType::Cylinder, oCylinder.value().id());
+    m_builtInPrimitiveIds.emplace(EPrimitiveType::Cylinder, oCylinder.value().id());
 
   if (const auto oGrid = createGrid(SGridCreatingData{}); oGrid.has_value())
-    g_builtInPrimitiveIds.emplace(EPrimitiveType::Grid, oGrid.value().id());
+    m_builtInPrimitiveIds.emplace(EPrimitiveType::Grid, oGrid.value().id());
 }
 
 std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::emplaceHandle(std::optional<gfx::CAllocatedMeshHandle> oHandle)
@@ -79,6 +78,11 @@ std::optional<gfx::CAllocatedMeshHandle> asset::CPrimitiveMeshManager::emplaceHa
   if (!oHandle.has_value())
   {
     logError("asset::CPrimitiveMeshManager - Allocate primitive mesh failed");
+    return std::nullopt;
+  }
+  if (m_meshHandles.contains(oHandle.value().id()))
+  {
+    logError("asset::CPrimitiveMeshManager - m_meshHandles already contains handle with id ", oHandle.value().id());
     return std::nullopt;
   }
   m_meshHandles.emplace(oHandle.value().id(), oHandle.value());

@@ -6,6 +6,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EntityId;
 import <optional>;
 
+
 namespace asset
 {
   export enum class EPrimitiveType : int32
@@ -30,8 +31,7 @@ namespace asset
 
     std::optional<gfx::CAllocatedMeshHandle> builtInPrimitive(EPrimitiveType);
     std::optional<gfx::CAllocatedMeshHandle> primitive(EntityId);
-    
-    
+  
   private:
     void createBuiltInPrimitives();
     std::optional<gfx::CAllocatedMeshHandle> emplaceHandle(std::optional<gfx::CAllocatedMeshHandle>);
@@ -39,6 +39,6 @@ namespace asset
     gfx::CAllocatedMeshManager& m_meshManager;
 
     FHashFlatMap<EntityId, gfx::CAllocatedMeshHandle> m_meshHandles;
+    FHashFlatMap<EPrimitiveType, EntityId> m_builtInPrimitiveIds{};
   };
-
 }
