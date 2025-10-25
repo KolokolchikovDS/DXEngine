@@ -161,7 +161,7 @@ function(compile_shaders_dx12)
         list(APPEND stamps "${stamp}")
     endforeach()
 
-    # Create or hook up the build target (без ALL)
+    # Create or hook up the build target 
     if(TARGET ${SM_TARGET})
         add_custom_target(${SM_TARGET}_build DEPENDS ${stamps})
         add_dependencies(${SM_TARGET} ${SM_TARGET}_build ${tool_deps})

@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GraphicsEngine.ResourceManager;
-import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
+export import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.AssetTypes;
 import Engine.Foundation.CoreTypes;
 import <optional>;

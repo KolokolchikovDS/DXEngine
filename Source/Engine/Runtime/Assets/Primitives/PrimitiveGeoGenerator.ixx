@@ -1,4 +1,4 @@
-export module Engine.Runtime.Assets.PrimitiveGenerator;
+export module Engine.Runtime.Assets.PrimitiveMeshManager:PrimitiveGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.AssetTypes;

@@ -40,6 +40,7 @@ namespace gfx
     {
     }
 
+    EntityId id() const noexcept { return m_meshId; }
     bool isAlive() const { return m_meshManager.contains(m_meshId); }
     const CAllocatedMesh* resource() const { return m_meshManager.mesh(m_meshId); }
 

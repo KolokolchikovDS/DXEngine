@@ -1,14 +1,9 @@
-export module Engine.Runtime.Assets.PrimitiveCreationData;
+export module Engine.Runtime.Assets.PrimitiveMeshManager:PrimitiveCreationData;
 import Engine.Foundation.CoreTypes;
 
 namespace asset
 {
-  export struct SBaseCreationData
-  {
-    virtual ~SBaseCreationData() = default;
-  };
-  
-  export struct SBoxCreatingData : SBaseCreationData
+  export struct SBoxCreatingData
   {
     float width           = 1.0f;
     float height          = 1.0f;
@@ -16,20 +11,20 @@ namespace asset
     int32 numSubdivisions = 2;
   };
 
-  export struct SSphereCreatingData : SBaseCreationData
+  export struct SSphereCreatingData
   {
     float radius     = 1.0f;
     int32 sliceCount = 20;
     int32 stackCount = 20;
   };
 
-  export struct SGeosphereCreatingData : SBaseCreationData
+  export struct SGeosphereCreatingData
   {
     float radius          = 1.0f;
     int32 numSubdivisions = 6;
   };
 
-  export struct SCylinderCreatingData : SBaseCreationData
+  export struct SCylinderCreatingData
   {
     float bottomRadius = 1.0f;
     float topRadius    = 1.0f;
@@ -38,7 +33,7 @@ namespace asset
     int32 stackCount   = 20;
   };
 
-  export struct SGridCreatingData : SBaseCreationData
+  export struct SGridCreatingData
   {
     float width                = 10.0f;
     float depth                = 10.0f;
