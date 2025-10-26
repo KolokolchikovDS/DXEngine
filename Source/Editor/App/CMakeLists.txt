@@ -1,11 +1,12 @@
 # ================ Editor.App ================
-add_executable(Editor.App)
+set(TARGET_NAME Editor.App)
+add_executable(${TARGET_NAME})
 
-set_target_properties(Editor.App PROPERTIES
+set_target_properties(${TARGET_NAME} PROPERTIES
     LINKER_LANGUAGE CXX
     FOLDER "Editor/App"
 )
-target_compile_features(Editor.App PRIVATE cxx_std_23)
+target_compile_features(${TARGET_NAME} PRIVATE cxx_std_23)
 
 set(APP_BASE_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
@@ -17,7 +18,7 @@ file(GLOB_RECURSE APP_FILES
     "${APP_BASE_DIR}/*.h"
 )
 
-target_sources(Editor.App PRIVATE ${APP_FILES})
+target_sources(${TARGET_NAME} PRIVATE ${APP_FILES})
 
 source_group(TREE "${APP_BASE_DIR}" FILES ${APP_FILES})
 
@@ -26,7 +27,7 @@ if (WIN32)
     set(APP_RC ${RES_DIR}/App.rc)
     set(RES_HDR ${RES_DIR}/resource.h)
 
-    target_sources(Editor.App PRIVATE
+    target_sources(${TARGET_NAME} PRIVATE
         ${APP_RC}
         ${RES_HDR}
     )
@@ -36,12 +37,12 @@ if (WIN32)
         ${RES_HDR}
     )
 
-    target_link_libraries(Editor.App PRIVATE Dwmapi)
-    target_include_directories(Editor.App PRIVATE ${RES_DIR})
+    target_link_libraries(${TARGET_NAME} PRIVATE Dwmapi)
+    target_include_directories(${TARGET_NAME} PRIVATE ${RES_DIR})
 endif()
 
 # ================ LINKS ================
-target_link_libraries(Editor.App PRIVATE 
+target_link_libraries(${TARGET_NAME} PRIVATE 
     Engine.Foundation
     Engine.Platform.Window 
     TBB::tbb

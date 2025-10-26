@@ -19,13 +19,12 @@ namespace asset
   public:
     explicit CMeshManager(gfx::CResourceManager&);
 
-    std::optional<CMeshHandle> createMesh(SMeshRawData, FString);
 
-    std::optional<CMeshHandle> createPrimitiveBoxMesh(const SBoxCreatingData&, const FString&);
-    std::optional<CMeshHandle> createPrimitiveSphereMesh(const SSphereCreatingData&, const FString&);
-    std::optional<CMeshHandle> createPrimitiveGeosphereMesh( const SGeosphereCreatingData&, const FString&);
-    std::optional<CMeshHandle> createPrimitiveCylinderMesh(const SCylinderCreatingData&, const FString&);
-    std::optional<CMeshHandle> createPrimitiveGridMesh(const SGridCreatingData&, const FString&);
+    CMeshHandle createPrimitiveBoxMesh(const SBoxCreatingData&, const FString&);
+    CMeshHandle createPrimitiveSphereMesh(const SSphereCreatingData&, const FString&);
+    CMeshHandle createPrimitiveGeosphereMesh( const SGeosphereCreatingData&, const FString&);
+    CMeshHandle createPrimitiveCylinderMesh(const SCylinderCreatingData&, const FString&);
+    CMeshHandle createPrimitiveGridMesh(const SGridCreatingData&, const FString&);
     
     bool contains(EntityId) const;
     
@@ -39,7 +38,7 @@ namespace asset
     void createBuiltInPrimitives();
     const CMesh* findBuiltInPrimitiveMesh(EPrimitiveType) const;
     void emplaceBuiltInPrimitive(FUniquePtr<CMesh>, EPrimitiveType);
-    std::optional<CMeshHandle> emplaceNewPrimitive(FUniquePtr<CMesh>);
+    CMeshHandle emplaceNewPrimitive(FUniquePtr<CMesh>);
 
     FHashFlatMap<EntityId, FUniquePtr<CMesh>> m_meshes;
     FHashFlatMap<EPrimitiveType, EntityId> m_builtInPrimitiveIds{};
@@ -51,11 +50,16 @@ namespace asset
   {
   public:
     explicit CMeshHandle(EntityId, const CMeshManager&);
+
+    // IResourceHandle
     EntityId id() const override;
     bool exist() const override;
     const core::CEntity* resource() const override;
     core::EResourceType type() const override;
     void clear() override;
+
+    // own
+    const CMesh& mesh() const;
 
   private:
     EntityId m_id;

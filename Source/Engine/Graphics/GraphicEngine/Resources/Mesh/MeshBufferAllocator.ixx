@@ -25,17 +25,17 @@ namespace gfx
     nvrhi::BufferHandle createIndexBuffer(uint64) const;
     void reallocateVertexBuffer(uint64);
     void reallocateIndexBuffer(uint64);
-    
+
     nvrhi::DeviceHandle m_device;
     nvrhi::BufferHandle m_vertexBuffer;
     nvrhi::BufferHandle m_indexBuffer;
     uint64 m_currentBufferVertexCount = 0u;
-    uint64 m_currentBufferIndexCount = 0u;
-    uint64 m_maxBufferVertices = 0u;
-    uint64 m_maxBufferIndexes = 0u;
-    
+    uint64 m_currentBufferIndexCount  = 0u;
+    uint64 m_maxBufferVertices        = 0u;
+    uint64 m_maxBufferIndexes         = 0u;
+
     static constexpr uint64 m_vertexSize = sizeof(SMeshRawData::VertexType);
-    static constexpr uint64 m_indexSize = sizeof(SMeshRawData::IndexType);
+    static constexpr uint64 m_indexSize  = sizeof(SMeshRawData::IndexType);
   };
 }
 
@@ -60,8 +60,6 @@ gfx::CMeshBufferAllocator::~CMeshBufferAllocator()
 FUniquePtr<gfx::CAllocatedMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawData& data, EntityId id)
 {
   assert(!data.vertices.empty() && !data.indices.empty());
-  if (data.vertices.empty() || data.indices.empty())
-    return nullptr;
 
   const uint64 vCount = static_cast<uint64>(data.vertices.size());
   const uint64 iCount = static_cast<uint64>(data.indices.size());
@@ -80,6 +78,8 @@ FUniquePtr<gfx::CAllocatedMesh> gfx::CMeshBufferAllocator::allocateMesh(const SM
   m_device->executeCommandList(cmd);
 
   FUniquePtr<CAllocatedMesh> pMesh = makeUniquePtr<CAllocatedMesh>(id);
+  assert(pMesh);
+  
   pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);
   pMesh->setIndexDrawingInfo(m_indexBuffer, m_currentBufferIndexCount, data.indices.size());
 

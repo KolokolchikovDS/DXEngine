@@ -28,3 +28,5 @@ target_link_libraries(Engine.Foundation PRIVATE
      boost_unordered
      nvrhi
 )
+
+target_include_directories(Engine.Foundation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

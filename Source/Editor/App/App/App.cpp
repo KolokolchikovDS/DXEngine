@@ -30,9 +30,7 @@ std::optional<int32> app::CApp::go()
 
     m_graphicsEngine->drawFrame();
     updateFps();
-    
   }
-  return std::nullopt;
 }
 
 void app::CApp::updateFps()

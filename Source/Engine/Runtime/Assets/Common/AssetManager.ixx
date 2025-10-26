@@ -9,6 +9,10 @@ namespace asset
   {
   public:
     explicit CAssetManager(gfx::CResourceManager&);
+
+
+    CMeshManager& meshManager();
+    const CMeshManager& meshManager() const;
   
   private:
     FUniquePtr<CMeshManager> m_meshManager;

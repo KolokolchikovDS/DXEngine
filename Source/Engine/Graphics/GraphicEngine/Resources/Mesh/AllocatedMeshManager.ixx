@@ -21,12 +21,14 @@ namespace gfx
   public:
     explicit CAllocatedMeshManager(nvrhi::IDevice*);
 
-    std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&);
+    CAllocatedMeshHandle registerMesh(const SMeshRawData&);
 
     bool contains(EntityId) const;
-    const CAllocatedMesh* mesh(EntityId) const;
+    const CAllocatedMesh* allocatedMesh(EntityId) const;
+    std::optional<CAllocatedMeshHandle> allocatedMeshHandle(EntityId) const;
 
   private:
+    std::optional<CAllocatedMeshHandle> tryRegisterMeshUniqueId(const SMeshRawData&);
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
     FHashFlatMap<EntityId, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
@@ -36,24 +38,20 @@ namespace gfx
   class CAllocatedMeshHandle final : public core::IResourceHandle
   {
   public:
-    explicit CAllocatedMeshHandle(EntityId id, CAllocatedMeshManager& meshManager)
+    explicit CAllocatedMeshHandle(EntityId id, const CAllocatedMeshManager& meshManager)
       : m_id{id},
-        m_meshManager{meshManager}
+        m_allocatedMeshManager{meshManager}
     {
     }
 
     EntityId id() const override { return m_id; }
-    bool exist() const override { return m_meshManager.contains(m_id); }
-    const core::CEntity* resource() const override { return m_meshManager.mesh(m_id); }
+    bool exist() const override { return m_allocatedMeshManager.contains(m_id); }
+    const core::CEntity* resource() const override { return m_allocatedMeshManager.allocatedMesh(m_id); }
     core::EResourceType type() const override { return core::EResourceType::GpuMesh; }
-
-    void clear() override
-    {
-      m_id = c_invalidEntityId;
-    }
+    void clear() override { m_id = c_invalidEntityId; }
 
   private:
     EntityId m_id;
-    CAllocatedMeshManager& m_meshManager;
+    const CAllocatedMeshManager& m_allocatedMeshManager;
   };
 }

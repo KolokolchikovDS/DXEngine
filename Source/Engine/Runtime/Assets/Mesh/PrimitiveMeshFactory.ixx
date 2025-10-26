@@ -8,6 +8,7 @@ import Engine.Foundation.EntityId;
 import Engine.Foundation.EntityIdGenerator;
 import Engine.Foundation.Logger;
 import <optional>;
+import <cassert>;
 
 
 namespace asset
@@ -78,14 +79,8 @@ FUniquePtr<asset::CMesh> asset::CPrimitiveMeshFactory::createGrid(const SGridCre
 FUniquePtr<asset::CMesh> asset::CPrimitiveMeshFactory::createMesh(const SMeshRawData& meshRawData, const FString& name) const
 {
   const auto id = generateEntityId();
-
-  auto oGfxHandle = m_allocatedMeshManager.registerMesh(meshRawData);
-  if (!oGfxHandle.has_value())
-  {
-    logError("CPrimitiveMeshFactory::createBox - Can't allocate mesh");
-    return nullptr;
-  }
-
-  auto mesh = makeUniquePtr<CMesh>(name, id, oGfxHandle.value());
+  auto gfxHandle = m_allocatedMeshManager.registerMesh(meshRawData);
+  auto mesh = makeUniquePtr<CMesh>(name, id, gfxHandle);
+  assert(mesh);
   return mesh;
 }
