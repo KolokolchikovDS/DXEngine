@@ -2,6 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityIdGenerator;
 import <memory>;
 
 
@@ -11,8 +12,10 @@ gfx::CAllocatedMeshManager::CAllocatedMeshManager(nvrhi::IDevice* pDevice)
   m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
 }
 
-std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::registerMesh(const SMeshRawData& mesh, EntityId id)
+std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::registerMesh(const SMeshRawData& mesh)
 {
+  const auto id = generateEntityId();
+  
   auto pMesh =  m_meshAllocator->allocateMesh(mesh, id);
   
   if (!pMesh)

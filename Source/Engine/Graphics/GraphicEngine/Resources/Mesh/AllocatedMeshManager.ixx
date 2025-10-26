@@ -21,7 +21,7 @@ namespace gfx
   public:
     explicit CAllocatedMeshManager(nvrhi::IDevice*);
 
-    std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&, EntityId);
+    std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&);
 
     bool contains(EntityId) const;
     const CAllocatedMesh* mesh(EntityId) const;
@@ -43,13 +43,13 @@ namespace gfx
     }
 
     EntityId id() const override { return m_id; }
-    bool exist() const override { return m_meshManager.contains(id()); }
-    const core::CEntity* resource() const override { return m_meshManager.mesh(id()); }
+    bool exist() const override { return m_meshManager.contains(m_id); }
+    const core::CEntity* resource() const override { return m_meshManager.mesh(m_id); }
     core::EResourceType type() const override { return core::EResourceType::GpuMesh; }
 
     void clear() override
     {
-      // TODO: Implement
+      m_id = c_invalidEntityId;
     }
 
   private:

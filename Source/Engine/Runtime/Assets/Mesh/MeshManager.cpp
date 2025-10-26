@@ -6,7 +6,7 @@ asset::CMeshManager::CMeshManager(gfx::CResourceManager& gfxManager)
   createBuiltInPrimitives();
 }
 
-std::optional<asset::CMeshHandle> asset::CMeshManager::createMesh(SMeshRawData , FString )
+std::optional<asset::CMeshHandle> asset::CMeshManager::createMesh(SMeshRawData, FString)
 {
   // TODO: Implement - need 3d model mesh factory
   return std::nullopt;
@@ -54,9 +54,9 @@ bool asset::CMeshManager::contains(EntityId id) const
 
 const asset::CMesh* asset::CMeshManager::mesh(EntityId id) const
 {
-  if (!contains(id))
-    return nullptr;
-  return m_meshes.at(id).get();
+  if (contains(id))
+    return m_meshes.at(id).get();
+  return nullptr;
 }
 
 const asset::CMesh* asset::CMeshManager::builtInPrimitiveMesh(EPrimitiveType type) const
@@ -84,7 +84,7 @@ void asset::CMeshManager::createBuiltInPrimitives()
 {
   if (auto pBox = m_primitiveMeshFactory.createBox(SBoxCreatingData{}, "baseBox"))
     emplaceBuiltInPrimitive(std::move(pBox), EPrimitiveType::Box);
-  
+
   if (auto pSphere = m_primitiveMeshFactory.createSphere(SSphereCreatingData{}, "baseSphere"))
     emplaceBuiltInPrimitive(std::move(pSphere), EPrimitiveType::Sphere);
 
@@ -93,7 +93,7 @@ void asset::CMeshManager::createBuiltInPrimitives()
 
   if (auto pCylinder = m_primitiveMeshFactory.createCylinder(SCylinderCreatingData{}, "baseCylinder"))
     emplaceBuiltInPrimitive(std::move(pCylinder), EPrimitiveType::Cylinder);
-  
+
   if (auto pGrid = m_primitiveMeshFactory.createGrid(SGridCreatingData{}, "baseGrid"))
     emplaceBuiltInPrimitive(std::move(pGrid), EPrimitiveType::Grid);
 }
@@ -148,5 +148,5 @@ core::EResourceType asset::CMeshHandle::type() const
 
 void asset::CMeshHandle::clear()
 {
-  // TODO: Implement
+  m_id = c_invalidEntityId;
 }

@@ -32,9 +32,9 @@ namespace asset
     FUniquePtr<CMesh> createCylinder(const SCylinderCreatingData&, const FString&) const;
     FUniquePtr<CMesh> createGrid(const SGridCreatingData&, const FString&) const;
 
-  private:
     FUniquePtr<CMesh> createMesh(const SMeshRawData&, const FString&) const;
 
+  private:
     gfx::CAllocatedMeshManager& m_allocatedMeshManager;
   };
 }
@@ -79,7 +79,7 @@ FUniquePtr<asset::CMesh> asset::CPrimitiveMeshFactory::createMesh(const SMeshRaw
 {
   const auto id = generateEntityId();
 
-  auto oGfxHandle = m_allocatedMeshManager.registerMesh(meshRawData, id);
+  auto oGfxHandle = m_allocatedMeshManager.registerMesh(meshRawData);
   if (!oGfxHandle.has_value())
   {
     logError("CPrimitiveMeshFactory::createBox - Can't allocate mesh");
