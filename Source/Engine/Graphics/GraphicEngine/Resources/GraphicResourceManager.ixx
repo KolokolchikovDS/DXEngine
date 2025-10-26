@@ -17,8 +17,8 @@ namespace gfx
     std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&);
     
 
-    CAllocatedMeshManager& meshManager() noexcept {return *m_meshManager;}
-    const CAllocatedMeshManager& meshManager() const noexcept {return *m_meshManager;}
+    CAllocatedMeshManager& allocatedMeshManager() noexcept {return *m_meshManager;}
+    const CAllocatedMeshManager& allocatedMeshManager() const noexcept {return *m_meshManager;}
     
   private:
     FUniquePtr<CAllocatedMeshManager> m_meshManager;

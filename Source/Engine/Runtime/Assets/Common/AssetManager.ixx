@@ -1,5 +1,5 @@
 export module Engine.Runtime.Assets.Manager;
-export import Engine.Runtime.Assets.PrimitiveMeshManager;
+export import Engine.Runtime.Assets.MeshManager;
 import Engine.Graphics.GraphicsEngine.ResourceManager;
 import Engine.Foundation.CoreTypes;
 
@@ -10,10 +10,9 @@ namespace asset
   public:
     explicit CAssetManager(gfx::CResourceManager&);
 
-    CPrimitiveMeshManager& primitiveMeshManager() noexcept;
-    const CPrimitiveMeshManager& primitiveMeshManager() const noexcept;
+
 
   private:
-    FUniquePtr<CPrimitiveMeshManager> m_primitiveMeshManager;
+    FUniquePtr<CMeshManager> m_meshManager;
   };
 }

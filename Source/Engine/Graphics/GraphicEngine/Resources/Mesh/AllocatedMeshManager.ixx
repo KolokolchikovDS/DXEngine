@@ -19,7 +19,7 @@ namespace gfx
   public:
     explicit CAllocatedMeshManager(nvrhi::IDevice*);
 
-    std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&);
+    std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&, EntityId);
 
     bool contains(EntityId) const;
     const CAllocatedMesh* mesh(EntityId) const;

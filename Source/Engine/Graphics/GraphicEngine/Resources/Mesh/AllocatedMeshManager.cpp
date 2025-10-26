@@ -11,14 +11,13 @@ gfx::CAllocatedMeshManager::CAllocatedMeshManager(nvrhi::IDevice* pDevice)
   m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
 }
 
-std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::registerMesh(const SMeshRawData& mesh)
+std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::registerMesh(const SMeshRawData& mesh, EntityId id)
 {
   auto pMesh =  m_meshAllocator->allocateMesh(mesh);
   
   if (!pMesh)
     return std::nullopt;
-
-  auto id = pMesh->id();
+  
   m_allocatedMeshes.emplace(id, std::move(pMesh));
   return CAllocatedMeshHandle{id, *this};
 }

@@ -4,15 +4,6 @@ import Engine.Graphics.GraphicsEngine.ResourceManager;
 
 asset::CAssetManager::CAssetManager(gfx::CResourceManager& resourceManager)
 {
-  m_primitiveMeshManager = makeUniquePtr<CPrimitiveMeshManager>(resourceManager.meshManager());
+  m_meshManager = makeUniquePtr<CMeshManager>(resourceManager.allocatedMeshManager());
 }
 
-asset::CPrimitiveMeshManager& asset::CAssetManager::primitiveMeshManager() noexcept
-{
-  return *m_primitiveMeshManager;
-}
-
-const asset::CPrimitiveMeshManager& asset::CAssetManager::primitiveMeshManager() const noexcept
-{
-  return *m_primitiveMeshManager;
-}

@@ -3,8 +3,7 @@ module;
 export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:AllocatedMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
-import Engine.Foundation.Entity;
-import Engine.Foundation.EntityId;
+
 
 
 namespace gfx
@@ -20,12 +19,11 @@ namespace gfx
   };
 
 
-  export class CAllocatedMesh : public core::CEntity
+  export class CAllocatedMesh
   {
   public:
-    explicit CAllocatedMesh(EntityId id)
-      : CEntity{id},
-        m_vertexBufferReallocatedEvent
+    explicit CAllocatedMesh()
+      : m_vertexBufferReallocatedEvent
         {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &CAllocatedMesh::setVertexBuffer)},
         m_indexBufferReallocatedEvent
         {createEventHandler(&getEventStorage().OnIndexBufferReallocated, this, &CAllocatedMesh::setIndexBuffer)}
