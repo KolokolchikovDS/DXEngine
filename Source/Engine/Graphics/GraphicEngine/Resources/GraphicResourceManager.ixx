@@ -13,10 +13,7 @@ namespace gfx
   {
   public:
     explicit CResourceManager(nvrhi::IDevice*);
-
-    std::optional<CAllocatedMeshHandle> registerMesh(const SMeshRawData&);
     
-
     CAllocatedMeshManager& allocatedMeshManager() noexcept {return *m_meshManager;}
     const CAllocatedMeshManager& allocatedMeshManager() const noexcept {return *m_meshManager;}
     

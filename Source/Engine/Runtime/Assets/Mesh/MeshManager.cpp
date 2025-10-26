@@ -6,7 +6,7 @@ asset::CMeshManager::CMeshManager(gfx::CResourceManager& gfxManager)
   createBuiltInPrimitives();
 }
 
-std::optional<asset::CMeshHandle> asset::CMeshManager::createMesh(SMeshRawData data, FString name)
+std::optional<asset::CMeshHandle> asset::CMeshManager::createMesh(SMeshRawData , FString )
 {
   // TODO: Implement - need 3d model mesh factory
   return std::nullopt;
@@ -109,7 +109,7 @@ const asset::CMesh* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiveType
 void asset::CMeshManager::emplaceBuiltInPrimitive(FUniquePtr<CMesh> pMesh, EPrimitiveType type)
 {
   const auto id = pMesh->id();
-  m_builtInPrimitiveIds.emplace(EPrimitiveType::Grid, id);
+  m_builtInPrimitiveIds.emplace(type, id);
   m_meshes.emplace(id, std::move(pMesh));
 }
 

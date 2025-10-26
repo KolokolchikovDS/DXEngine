@@ -4,6 +4,7 @@ export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:MeshBufferAllo
 import :AllocatedMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetTypes;
+import Engine.Foundation.EntityId;
 
 
 namespace gfx
@@ -17,7 +18,7 @@ namespace gfx
     explicit CMeshBufferAllocator(nvrhi::IDevice*);
     ~CMeshBufferAllocator();
 
-    FUniquePtr<CAllocatedMesh> allocateMesh(const SMeshRawData&);
+    FUniquePtr<CAllocatedMesh> allocateMesh(const SMeshRawData&, EntityId);
 
   private:
     nvrhi::BufferHandle createVertexBuffer(uint64) const;
@@ -56,7 +57,7 @@ gfx::CMeshBufferAllocator::~CMeshBufferAllocator()
   m_device = nullptr;
 }
 
-FUniquePtr<gfx::CAllocatedMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawData& data)
+FUniquePtr<gfx::CAllocatedMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRawData& data, EntityId id)
 {
   assert(!data.vertices.empty() && !data.indices.empty());
   if (data.vertices.empty() || data.indices.empty())
@@ -78,7 +79,7 @@ FUniquePtr<gfx::CAllocatedMesh> gfx::CMeshBufferAllocator::allocateMesh(const SM
   cmd->close();
   m_device->executeCommandList(cmd);
 
-  FUniquePtr<CAllocatedMesh> pMesh = makeUniquePtr<CAllocatedMesh>();
+  FUniquePtr<CAllocatedMesh> pMesh = makeUniquePtr<CAllocatedMesh>(id);
   pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);
   pMesh->setIndexDrawingInfo(m_indexBuffer, m_currentBufferIndexCount, data.indices.size());
 

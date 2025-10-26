@@ -13,7 +13,7 @@ gfx::CAllocatedMeshManager::CAllocatedMeshManager(nvrhi::IDevice* pDevice)
 
 std::optional<gfx::CAllocatedMeshHandle> gfx::CAllocatedMeshManager::registerMesh(const SMeshRawData& mesh, EntityId id)
 {
-  auto pMesh =  m_meshAllocator->allocateMesh(mesh);
+  auto pMesh =  m_meshAllocator->allocateMesh(mesh, id);
   
   if (!pMesh)
     return std::nullopt;

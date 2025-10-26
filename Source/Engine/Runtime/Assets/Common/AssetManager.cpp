@@ -4,6 +4,5 @@ import Engine.Graphics.GraphicsEngine.ResourceManager;
 
 asset::CAssetManager::CAssetManager(gfx::CResourceManager& resourceManager)
 {
-  m_meshManager = makeUniquePtr<CMeshManager>(resourceManager.allocatedMeshManager());
+  m_meshManager = makeUniquePtr<CMeshManager>(resourceManager);
 }
-
