@@ -121,19 +121,24 @@ std::optional<asset::CMeshHandle> asset::CMeshManager::emplaceNewPrimitive(FUniq
 }
 
 asset::CMeshHandle::CMeshHandle(EntityId id, const CMeshManager& meshManager)
-  : CEntity{id},
+  : m_id{id},
     m_meshManager{meshManager}
 {
 }
 
+EntityId asset::CMeshHandle::id() const
+{
+  return m_id;
+}
+
 bool asset::CMeshHandle::exist() const
 {
-  return m_meshManager.contains(id());
+  return m_meshManager.contains(m_id);
 }
 
 const core::CEntity* asset::CMeshHandle::resource() const
 {
-  return m_meshManager.mesh(id());
+  return m_meshManager.mesh(m_id);
 }
 
 core::EResourceType asset::CMeshHandle::type() const

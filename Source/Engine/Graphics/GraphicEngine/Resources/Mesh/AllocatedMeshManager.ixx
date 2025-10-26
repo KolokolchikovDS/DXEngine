@@ -33,22 +33,27 @@ namespace gfx
   };
 
 
-  class CAllocatedMeshHandle  final : public core::IResourceHandle, public core::CEntity
+  class CAllocatedMeshHandle final : public core::IResourceHandle
   {
   public:
     explicit CAllocatedMeshHandle(EntityId id, CAllocatedMeshManager& meshManager)
-      : CEntity{id},
+      : m_id{id},
         m_meshManager{meshManager}
     {
     }
 
-    bool exist() const override { return m_meshManager.contains(id());}
-    const CEntity* resource() const override { return m_meshManager.mesh(id()); }
-    core::EResourceType type() const override { return core::EResourceType::GpuMesh;}
-    void clear() override {}
-  
+    EntityId id() const override { return m_id; }
+    bool exist() const override { return m_meshManager.contains(id()); }
+    const core::CEntity* resource() const override { return m_meshManager.mesh(id()); }
+    core::EResourceType type() const override { return core::EResourceType::GpuMesh; }
+
+    void clear() override
+    {
+      // TODO: Implement
+    }
 
   private:
+    EntityId m_id;
     CAllocatedMeshManager& m_meshManager;
   };
 }

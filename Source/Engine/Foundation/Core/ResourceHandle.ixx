@@ -16,6 +16,7 @@ namespace core
   {
   public:
     virtual ~IResourceHandle() = default;
+    virtual EntityId id() const = 0;
     virtual bool exist() const = 0;
     virtual const CEntity* resource() const = 0;
     virtual EResourceType type() const = 0;

@@ -47,16 +47,18 @@ namespace asset
   };
 
 
-  class CMeshHandle final : public core::IResourceHandle, public core::CEntity
+  class CMeshHandle final : public core::IResourceHandle
   {
   public:
     explicit CMeshHandle(EntityId, const CMeshManager&);
+    EntityId id() const override;
     bool exist() const override;
-    const CEntity* resource() const override;
+    const core::CEntity* resource() const override;
     core::EResourceType type() const override;
     void clear() override;
 
   private:
+    EntityId m_id;
     const CMeshManager& m_meshManager;
   };
   
