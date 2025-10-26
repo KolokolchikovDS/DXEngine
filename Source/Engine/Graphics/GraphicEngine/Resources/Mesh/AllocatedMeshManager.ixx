@@ -6,6 +6,8 @@ import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetTypes;
 import Engine.Foundation.EntityId;
+import Engine.Foundation.Entity;
+import Engine.Foundation.IResourceHandle;
 import <optional>;
 
 namespace gfx
@@ -31,21 +33,22 @@ namespace gfx
   };
 
 
-  class CAllocatedMeshHandle
+  class CAllocatedMeshHandle  final : public core::IResourceHandle, public core::CEntity
   {
   public:
     explicit CAllocatedMeshHandle(EntityId id, CAllocatedMeshManager& meshManager)
-      : m_meshId{id},
+      : CEntity{id},
         m_meshManager{meshManager}
     {
     }
 
-    EntityId id() const noexcept { return m_meshId; }
-    bool isAlive() const { return m_meshManager.contains(m_meshId); }
-    const CAllocatedMesh* resource() const { return m_meshManager.mesh(m_meshId); }
+    bool exist() const override { return m_meshManager.contains(id());}
+    const CEntity* resource() const override { return m_meshManager.mesh(id()); }
+    core::EResourceType type() const override { return core::EResourceType::GpuMesh;}
+    void clear() override {}
+  
 
   private:
-    EntityId m_meshId;
     CAllocatedMeshManager& m_meshManager;
   };
 }
