@@ -4,6 +4,7 @@ import :FpsCounter;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
 import Engine.Graphics.GraphicsEngine;
+import Engine.Runtime.Assets.Manager;
 import <optional>;
 import <memory>;
 
@@ -21,7 +22,8 @@ namespace app
     void updateFps();
 
     CFpsCounter m_fpsCounter{};
-    std::unique_ptr<wnd::CWindow> m_window                 = nullptr;
-    std::unique_ptr<gfx::CGraphicsEngine> m_graphicsEngine = nullptr;
+    FUniquePtr<wnd::CWindow> m_window                 = nullptr;
+    FUniquePtr<gfx::CGraphicsEngine> m_graphicsEngine = nullptr;
+    FUniquePtr<asset::CAssetManager> m_assetManager   = nullptr;
   };
 }

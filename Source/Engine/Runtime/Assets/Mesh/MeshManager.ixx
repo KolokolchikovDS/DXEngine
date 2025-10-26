@@ -8,6 +8,7 @@ import Engine.Foundation.EntityId;
 import Engine.Foundation.Entity;
 import Engine.Foundation.IResourceHandle;
 import Engine.Foundation.AssetTypes;
+import <optional>;
 
 namespace asset
 {
@@ -18,8 +19,7 @@ namespace asset
   {
   public:
     explicit CMeshManager(gfx::CResourceManager&);
-
-
+    
     CMeshHandle createPrimitiveBoxMesh(const SBoxCreatingData&, const FString&);
     CMeshHandle createPrimitiveSphereMesh(const SSphereCreatingData&, const FString&);
     CMeshHandle createPrimitiveGeosphereMesh( const SGeosphereCreatingData&, const FString&);

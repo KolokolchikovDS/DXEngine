@@ -5,7 +5,7 @@ import Engine.Foundation.CoreTypes;
 
 namespace asset
 {
-  class CAssetManager
+  export class CAssetManager
   {
   public:
     explicit CAssetManager(gfx::CResourceManager&);

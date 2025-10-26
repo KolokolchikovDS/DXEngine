@@ -40,7 +40,6 @@ namespace asset
   };
 }
 
-
 asset::CPrimitiveMeshFactory::CPrimitiveMeshFactory(gfx::CAllocatedMeshManager& resourceManager)
   : m_allocatedMeshManager(resourceManager)
 {

@@ -1,3 +1,5 @@
+module;
+#include <Core/CheckMacros.h>
 module Editor.App;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
@@ -13,10 +15,15 @@ app::CApp::CApp()
 {
   wnd::SWindowParams windowParams{};
 
-  m_window = makeUniquePtr<wnd::CWindow>(windowParams);
-  assert(m_window);
-
-  m_graphicsEngine = makeUniquePtr<gfx::CGraphicsEngine>(m_window->getHwnd(), m_window->windowWidth(), m_window->windowHeight(), m_window->isFullScreen());
+  m_window         = makeUniquePtr<wnd::CWindow>(windowParams);
+  
+  m_graphicsEngine = makeUniquePtr<gfx::CGraphicsEngine>(
+      m_window->getHwnd(),
+      m_window->windowWidth(),
+      m_window->windowHeight(),
+      m_window->isFullScreen());
+  
+  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphicsEngine->resourceManager());
 }
 
 app::CApp::~CApp() = default;

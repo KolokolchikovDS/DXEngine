@@ -1,3 +1,5 @@
+module;
+#include <Core/CheckMacros.h>
 module Engine.Runtime.Assets.MeshManager;
 import Engine.Foundation.Logger;
 
@@ -7,35 +9,39 @@ asset::CMeshManager::CMeshManager(gfx::CResourceManager& gfxManager)
   createBuiltInPrimitives();
 }
 
-
 asset::CMeshHandle asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
 {
-  if (auto pBox = m_primitiveMeshFactory.createBox(data, name))
-    return emplaceNewPrimitive(std::move((pBox)));
+  auto pBox = m_primitiveMeshFactory.createBox(data, name);
+  CHECK(pBox)
+  return emplaceNewPrimitive(std::move((pBox)));
 }
 
 asset::CMeshHandle asset::CMeshManager::createPrimitiveSphereMesh(const SSphereCreatingData& data, const FString& name)
 {
-  if (auto pSphere = m_primitiveMeshFactory.createSphere(data, name))
-    return emplaceNewPrimitive(std::move((pSphere)));
+  auto pSphere = m_primitiveMeshFactory.createSphere(data, name);
+  CHECK(pSphere)
+  return emplaceNewPrimitive(std::move((pSphere)));
 }
 
 asset::CMeshHandle asset::CMeshManager::createPrimitiveGeosphereMesh(const SGeosphereCreatingData& data, const FString& name)
 {
-  if (auto pGeoSphere = m_primitiveMeshFactory.createGeosphere(data, name))
-    return emplaceNewPrimitive(std::move((pGeoSphere)));
+  auto pGeoSphere = m_primitiveMeshFactory.createGeosphere(data, name);
+  CHECK(pGeoSphere)
+  return emplaceNewPrimitive(std::move((pGeoSphere)));
 }
 
 asset::CMeshHandle asset::CMeshManager::createPrimitiveCylinderMesh(const SCylinderCreatingData& data, const FString& name)
 {
-  if (auto pCylinder = m_primitiveMeshFactory.createCylinder(data, name))
-    return emplaceNewPrimitive(std::move((pCylinder)));
+  auto pCylinder = m_primitiveMeshFactory.createCylinder(data, name);
+  CHECK(pCylinder)
+  return emplaceNewPrimitive(std::move((pCylinder)));
 }
 
 asset::CMeshHandle asset::CMeshManager::createPrimitiveGridMesh(const SGridCreatingData& data, const FString& name)
 {
-  if (auto pGrid = m_primitiveMeshFactory.createGrid(data, name))
-    return emplaceNewPrimitive(std::move((pGrid)));
+  auto pGrid = m_primitiveMeshFactory.createGrid(data, name);
+  CHECK(pGrid)
+  return emplaceNewPrimitive(std::move((pGrid)));
 }
 
 bool asset::CMeshManager::contains(EntityId id) const
@@ -108,9 +114,8 @@ void asset::CMeshManager::emplaceBuiltInPrimitive(FUniquePtr<CMesh> pMesh, EPrim
 asset::CMeshHandle asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMesh> pMesh)
 {
   const auto id = pMesh->id();
-  if (auto [it, res] = m_meshes.try_emplace(id, std::move(pMesh)); res)
-    return CMeshHandle{id, *this};
-  
+  m_meshes.emplace(id, std::move(pMesh));
+  return CMeshHandle{id, *this};
 }
 
 asset::CMeshHandle::CMeshHandle(EntityId id, const CMeshManager& meshManager)
