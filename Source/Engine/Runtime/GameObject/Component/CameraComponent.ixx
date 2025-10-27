@@ -1,9 +1,10 @@
-export module Engine.Runtime.Scene.Content:Camera;
+export module Engine.Runtime.GameObject.CameraComponent;
+import Engine.Runtime.GameObject.BaseComponent;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
-namespace scene
+namespace gameObj
 {
   inline float clampFovRad(float fov);
   inline void validateNearFar(float& zn, float& zf);
@@ -34,29 +35,28 @@ namespace scene
   };
 
 
-  class CSceneCamera : public CSceneLeaf
+  class CCameraComponent : public CBaseComponent
   {
   public:
-    explicit CSceneCamera(const FString& name)
-      : CSceneLeaf(name, ESceneContentFlag::Camera)
+    explicit CCameraComponent(const FString& name)
     {
     }
 
-    ~CSceneCamera() override = default;
+    ~CCameraComponent() override = default;
     virtual const math::CMatrix& projectionMatrix() const = 0;
   };
 
 
-  export class CPerspectiveCamera final : public CSceneCamera
+  export class CPerspectiveCameraComponent final : public CCameraComponent
   {
   public:
-    explicit CPerspectiveCamera(const SPerspectiveCameraInfo& info, const FString& name)
-      : CSceneCamera(name)
+    explicit CPerspectiveCameraComponent(const SPerspectiveCameraInfo& info, const FString& name)
+      : CCameraComponent(name)
     {
       setCameraInfo(info);
     }
 
-    ~CPerspectiveCamera() override = default;
+    ~CPerspectiveCameraComponent() override = default;
 
     void setCameraInfo(const SPerspectiveCameraInfo& info)
     {
@@ -82,16 +82,16 @@ namespace scene
   };
 
 
-  export class COrthographicCamera final : public CSceneCamera
+  export class COrthographicCameraComponent final : public CCameraComponent
   {
   public:
-    explicit COrthographicCamera(const SOrthographicCameraInfo& info, const FString& name)
-      : CSceneCamera(name)
+    explicit COrthographicCameraComponent(const SOrthographicCameraInfo& info, const FString& name)
+      : CCameraComponent(name)
     {
       setCameraInfo(info);
     }
 
-    ~COrthographicCamera() override = default;
+    ~COrthographicCameraComponent() override = default;
 
     void setCameraInfo(const SOrthographicCameraInfo& info)
     {

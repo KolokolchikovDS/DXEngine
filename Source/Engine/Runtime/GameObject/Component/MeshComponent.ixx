@@ -1,8 +1,9 @@
-export module Engine.Runtime.Scene.Content:MeshInstance;
+export module Engine.Runtime.GameObject.MeshComponent;
+import Engine.Runtime.GameObject.BaseComponent;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 
-namespace scene
+namespace gameObj
 {
   export enum class EAlphaMode : uint8
   {
@@ -19,20 +20,19 @@ namespace scene
     EAlphaMode alphaMode = EAlphaMode::Opaque;
   };
 
-  export class CMeshInstance : public CSceneLeaf
+  export class CMeshComponent : public CBaseComponent
   {
   public:
-    explicit CMeshInstance(const SMeshInfo& info, const FString& name)
-      : CSceneLeaf{name, ESceneContentFlag::Mesh},
-        m_meshInfo(info)
+    explicit CMeshComponent(const SMeshInfo& info, const FString& name)
+      : m_meshInfo(info)
     {
     }
-    ~CMeshInstance() override = default;
-    
+
+    ~CMeshComponent() override = default;
+
     const SMeshInfo& meshInfo() const noexcept { return m_meshInfo; }
 
   private:
     SMeshInfo m_meshInfo;
   };
-  
 }
