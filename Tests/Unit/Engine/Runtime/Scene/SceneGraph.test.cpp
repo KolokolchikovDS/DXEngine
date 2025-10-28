@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 import Engine.Runtime.Scene.Graph;
-import Engine.Runtime.Scene.Content;
+import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EntityId;
 
@@ -18,11 +18,11 @@ namespace sceneGraphTest
       case ESceneContentFlag::None:
         return makeUniquePtr<CSceneNode>(id, name);
       case ESceneContentFlag::Mesh:
-        return makeUniquePtr<CSceneNode>(id, name, makeUniquePtr<CMeshInstance>(SMeshInfo{}, "mesh"));
+        return makeUniquePtr<CSceneNode>(id, name, ESceneContentFlag::Mesh);
       case ESceneContentFlag::Light:
-        return makeUniquePtr<CSceneNode>(id, name, makeUniquePtr<CLight>("light"));
+        return makeUniquePtr<CSceneNode>(id, name, ESceneContentFlag::Light);
       case ESceneContentFlag::Camera:
-        return makeUniquePtr<CSceneNode>(id, name, makeUniquePtr<CPerspectiveCamera>(SPerspectiveCameraInfo{}, "camera"));
+        return makeUniquePtr<CSceneNode>(id, name, ESceneContentFlag::Camera);
       default:
         return makeUniquePtr<CSceneNode>(id, name);
       }

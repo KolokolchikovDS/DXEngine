@@ -11,11 +11,7 @@ namespace scene
   {
   public:
     CScene() = default;
-
-    CSceneNodeHandle spawnSceneObject(FString name, Transform worldTransform, FUniquePtr<CSceneLeaf> content);
-    
-    
-
+      
   private:
     CSceneGraph m_graph;
     CSceneNodeFactory m_factory;

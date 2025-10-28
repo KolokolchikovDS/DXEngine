@@ -92,7 +92,7 @@ const scene::CSceneNode* scene::CSceneGraph::root() const noexcept
 
 void scene::CSceneGraph::createRoot()
 {
-  m_root = makeUniquePtr<CSceneNode>(c_rootNodeId, "RootNode", makeUniquePtr<CSceneLeaf>("RootContent"), true);
+  m_root = makeUniquePtr<CSceneNode>(c_rootNodeId, "RootNode", ESceneContentFlag::None, true);
   if (m_root)
     if (m_registry->validateRegistryNode(*m_root))
       m_registry->registerNode(*m_root);

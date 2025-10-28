@@ -7,14 +7,12 @@ import <memory>;
 
 using namespace scene;
 
-CSceneNode::CSceneNode(EntityId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot)
+CSceneNode::CSceneNode(EntityId id, const FString& name, ESceneContentFlag content, bool isRoot)
   : m_isRootNode(isRoot),
+    m_contentFlag(content),
     m_id(id),
     m_name(name)
-{
-  if (content)
-    attachContent(std::move(content));
-}
+{}
 
 CSceneNode::CSceneNode(EntityId id, const FString& name, bool isRoot)
   : m_isRootNode(isRoot),
@@ -60,12 +58,6 @@ void CSceneNode::destroyChild(EntityId id)
     pDestroyingNode->setParent(nullptr);
     m_children.erase(it);
   }
-}
-
-void CSceneNode::attachContent(FUniquePtr<CSceneLeaf> content)
-{
-  m_contentFlag = content->contentFlag();
-  m_leaf        = std::move(content);
 }
 
 void CSceneNode::collectSubtreeIds(FVector<EntityId>& out) const
@@ -182,13 +174,6 @@ bool CSceneNode::isDirty() const noexcept
 bool CSceneNode::isRootNode() const noexcept
 {
   return m_isRootNode;
-}
-
-const CSceneLeaf* CSceneNode::content() const noexcept
-{
-  if (m_leaf)
-    return m_leaf.get();
-  return nullptr;
 }
 
 ESceneContentFlag CSceneNode::contentFlag() const noexcept

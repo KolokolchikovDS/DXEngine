@@ -10,11 +10,20 @@ namespace scene
 {
   export class CSceneNode;
   export using NodeChildrenFlatMap = FHashFlatMap<EntityId, FUniquePtr<CSceneNode>>;
+
+  export enum class ESceneContentFlag
+  {
+    None,
+    Mesh,
+    Light,
+    Camera,
+  };
+
   
   class CSceneNode
   {
   public:
-    CSceneNode(EntityId id, const FString& name, FUniquePtr<CSceneLeaf> content, bool isRoot = false);
+    CSceneNode(EntityId id, const FString& name, ESceneContentFlag content, bool isRoot = false);
     CSceneNode(EntityId id, const FString& name, bool isRoot = false);
     
     ~CSceneNode()                                = default;
@@ -28,8 +37,7 @@ namespace scene
     void attachChild(FUniquePtr<CSceneNode>);
     [[nodiscard]] FUniquePtr<CSceneNode> detachChild(EntityId);
     void destroyChild(EntityId);
-
-    const CSceneLeaf* content() const noexcept;
+    
     ESceneContentFlag contentFlag() const noexcept;
 
     EntityId id() const noexcept;
@@ -110,8 +118,6 @@ namespace scene
     void updateWorldTransform() noexcept;
     void setParent(const CSceneNode* parent) noexcept;
 
-    void attachContent(FUniquePtr<CSceneLeaf>);
-
     void collectSubtreeIds(FVector<EntityId>& out) const;
     void collectSubtreeCount(size_t& out) const noexcept;
 
@@ -126,7 +132,6 @@ namespace scene
     FString m_name = "UndefinedName";
 
     const CSceneNode* m_parent    = nullptr;
-    FUniquePtr<CSceneLeaf> m_leaf = nullptr;
     NodeChildrenFlatMap m_children;
   };
 }
