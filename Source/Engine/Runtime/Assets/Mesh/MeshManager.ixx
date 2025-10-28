@@ -4,9 +4,7 @@ import :PrimitiveMeshFactory;
 import :PrimitiveCreationData;
 import Engine.Graphics.GraphicsEngine.ResourceManager;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityId;
-import Engine.Foundation.Entity;
-import Engine.Foundation.IResourceHandle;
+import Engine.Foundation.EntityExport;
 import Engine.Foundation.AssetTypes;
 import <optional>;
 
@@ -46,7 +44,7 @@ namespace asset
   };
 
 
-  class CMeshHandle final : public core::IResourceHandle
+  class CMeshHandle final : public core::IEntityHandle
   {
   public:
     explicit CMeshHandle(EntityId, const CMeshManager&);
@@ -54,9 +52,8 @@ namespace asset
     // IResourceHandle
     EntityId id() const override;
     bool exist() const override;
-    const core::CEntity* resource() const override;
-    core::EResourceType type() const override;
-    void clear() override;
+    const core::CEntity* entity() const override;
+    core::EEntityType type() const override;
 
     // own
     const CMesh& mesh() const;

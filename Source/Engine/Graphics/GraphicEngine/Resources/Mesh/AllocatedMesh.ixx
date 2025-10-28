@@ -3,8 +3,7 @@ module;
 export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:AllocatedMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
-import Engine.Foundation.EntityId;
-import Engine.Foundation.Entity;
+import Engine.Foundation.EntityExport;
 
 
 namespace gfx

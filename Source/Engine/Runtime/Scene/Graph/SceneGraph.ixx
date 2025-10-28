@@ -2,7 +2,7 @@ export module Engine.Runtime.Scene.Graph;
 import :Registry;
 export import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityId;
+import Engine.Foundation.EntityExport;
 
 
 namespace scene

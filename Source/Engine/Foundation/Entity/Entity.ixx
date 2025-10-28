@@ -1,5 +1,6 @@
 export module Engine.Foundation.Entity;
-import Engine.Foundation.EntityId;
+export import :EntityId;
+export import :Type;
 
 
 namespace core

@@ -1,7 +1,7 @@
 export module Engine.Runtime.Scene.Graph:Registry;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityId;
+import Engine.Foundation.EntityExport;
 import <cassert>;
 import <ranges>;
 

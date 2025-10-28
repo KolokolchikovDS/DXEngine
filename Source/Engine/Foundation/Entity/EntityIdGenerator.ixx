@@ -1,5 +1,5 @@
 export module Engine.Foundation.EntityIdGenerator;
-import Engine.Foundation.EntityId;
+import Engine.Foundation.Entity;
 import <atomic>;
 
 namespace core

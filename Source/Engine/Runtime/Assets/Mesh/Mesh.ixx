@@ -1,8 +1,7 @@
 export module Engine.Runtime.Assets.MeshManager:Mesh;
 import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.Entity;
-import Engine.Foundation.EntityId;
+import Engine.Foundation.EntityExport;
 
 
 namespace asset

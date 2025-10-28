@@ -4,17 +4,17 @@ import Engine.Runtime.GameObject.BaseComponent;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 
-namespace gameObj
+namespace obj
 {
-  export class CMeshComponent : public CBaseComponent
+  export class CPrimitiveComponent : public CBaseComponent
   {
   public:
-    explicit CMeshComponent(const SMeshInfo& info)
+    explicit CPrimitiveComponent(const SMeshInfo& info)
       : m_meshInfo(info)
     {
     }
 
-    ~CMeshComponent() override = default;
+    ~CPrimitiveComponent() override = default;
 
     const SMeshInfo& meshInfo() const noexcept { return m_meshInfo; }
 

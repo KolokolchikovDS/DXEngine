@@ -1,8 +1,14 @@
 export module Engine.Runtime.GameObject.BaseComponent;
 import Engine.Foundation.CoreTypes;
 
-namespace gameObj
+namespace obj
 {
+  export enum class EComponentType
+  {
+    
+  };
+
+  
   export class CBaseComponent
   {
   public:

@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject.MeshComponent:Info;
 import Engine.Foundation.CoreTypes;
 
-namespace gameObj
+namespace obj
 {
   export enum class EAlphaMode : uint8
   {
@@ -17,5 +17,4 @@ namespace gameObj
     bool isVisible       = true;
     EAlphaMode alphaMode = EAlphaMode::Opaque;
   };
-
 }

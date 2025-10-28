@@ -2,7 +2,7 @@ export module Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
-import Engine.Foundation.EntityId;
+import Engine.Foundation.Entity;
 import <cassert>;
 import <string>;
 

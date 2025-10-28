@@ -5,9 +5,8 @@ import :AllocatedMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetTypes;
-import Engine.Foundation.EntityId;
-import Engine.Foundation.Entity;
-import Engine.Foundation.IResourceHandle;
+import Engine.Foundation.EntityExport;
+
 import <optional>;
 
 namespace gfx
@@ -35,7 +34,7 @@ namespace gfx
   };
 
 
-  class CAllocatedMeshHandle final : public core::IResourceHandle
+  class CAllocatedMeshHandle final : public core::IEntityHandle
   {
   public:
     explicit CAllocatedMeshHandle(EntityId id, const CAllocatedMeshManager& meshManager)
@@ -46,9 +45,8 @@ namespace gfx
 
     EntityId id() const override { return m_id; }
     bool exist() const override { return m_allocatedMeshManager.contains(m_id); }
-    const core::CEntity* resource() const override { return m_allocatedMeshManager.allocatedMesh(m_id); }
-    core::EResourceType type() const override { return core::EResourceType::GpuMesh; }
-    void clear() override { m_id = c_invalidEntityId; }
+    const core::CEntity* entity() const override { return m_allocatedMeshManager.allocatedMesh(m_id); }
+    core::EEntityType type() const override { return core::EEntityType::GpuMesh; }
 
   private:
     EntityId m_id;

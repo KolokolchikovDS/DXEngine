@@ -2,7 +2,7 @@
 import Engine.Runtime.Scene.Graph;
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityId;
+import Engine.Foundation.Entity;
 
 
 namespace sceneGraphTest

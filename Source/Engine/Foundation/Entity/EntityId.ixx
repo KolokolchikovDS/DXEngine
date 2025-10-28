@@ -1,4 +1,4 @@
-export module Engine.Foundation.EntityId;
+export module Engine.Foundation.Entity:EntityId;
 import Engine.Foundation.CoreTypes;
 
 export using EntityId = int32;

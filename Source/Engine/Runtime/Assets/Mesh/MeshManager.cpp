@@ -134,19 +134,14 @@ bool asset::CMeshHandle::exist() const
   return m_meshManager.contains(m_id);
 }
 
-const core::CEntity* asset::CMeshHandle::resource() const
+const core::CEntity* asset::CMeshHandle::entity() const
 {
   return m_meshManager.mesh(m_id);
 }
 
-core::EResourceType asset::CMeshHandle::type() const
+core::EEntityType asset::CMeshHandle::type() const
 {
-  return core::EResourceType::AssetMesh;
-}
-
-void asset::CMeshHandle::clear()
-{
-  m_id = c_invalidEntityId;
+  return core::EEntityType::AssetMesh;
 }
 
 const asset::CMesh& asset::CMeshHandle::mesh() const
