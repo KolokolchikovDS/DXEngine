@@ -23,6 +23,7 @@ namespace scene
     const SceneNodeConstFlatMap& lights() const noexcept { return m_lights; }
     const SceneNodeConstFlatMap& emptyNodes() const noexcept { return m_emptyNodes; }
 
+    bool contains(EntityId) const noexcept;
     const CSceneNode* node(EntityId) const noexcept;
 
     bool validateRegistryNode(const CSceneNode&) const;
@@ -46,6 +47,11 @@ namespace scene
     SceneNodeConstFlatMap m_emptyNodes;
   };
 
+
+  bool CSceneRegistry::contains(EntityId id) const noexcept
+  {
+    return m_nodeRegistry.contains(id);
+  }
 
   const CSceneNode* CSceneRegistry::node(EntityId id) const noexcept
   {

@@ -80,6 +80,11 @@ const scene::SceneNodeConstFlatMap& scene::CSceneGraph::emptyNodes() const noexc
   return m_registry->emptyNodes();
 }
 
+bool scene::CSceneGraph::contains(EntityId id) const noexcept
+{
+  return m_registry->contains(id);
+}
+
 const scene::CSceneNode* scene::CSceneGraph::node(EntityId id) const noexcept
 {
   return m_registry->node(id);

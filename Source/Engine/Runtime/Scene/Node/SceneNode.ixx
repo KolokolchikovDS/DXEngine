@@ -19,14 +19,14 @@ namespace scene
     Camera,
   };
 
-  
-  class CSceneNode
+
+  class CSceneNode : public core::CEntity
   {
   public:
     CSceneNode(EntityId id, const FString& name, ESceneContentFlag content, bool isRoot = false);
     CSceneNode(EntityId id, const FString& name, bool isRoot = false);
-    
-    ~CSceneNode()                                = default;
+
+    ~CSceneNode() override                       = default;
     CSceneNode(const CSceneNode&)                = delete;
     CSceneNode& operator=(const CSceneNode&)     = delete;
     CSceneNode(CSceneNode&&) noexcept            = delete;
@@ -37,10 +37,9 @@ namespace scene
     void attachChild(FUniquePtr<CSceneNode>);
     [[nodiscard]] FUniquePtr<CSceneNode> detachChild(EntityId);
     void destroyChild(EntityId);
-    
-    ESceneContentFlag contentFlag() const noexcept;
 
-    EntityId id() const noexcept;
+    ESceneContentFlag contentFlag() const noexcept;
+    
     std::string_view name() const noexcept;
 
     const CSceneNode* parent() const noexcept;
@@ -55,10 +54,10 @@ namespace scene
     FVector<CSceneNode*> childrenRaw();
     FVector<const CSceneNode*> childrenRaw() const;
     auto childrenView() const;
-    
+
     bool canAttachChild(EntityId) const;
     bool canDetachChild(EntityId) const;
-    
+
     FVector<EntityId> subtreeIds() const;
     size_t subtreeCount() const noexcept;
 
@@ -128,10 +127,10 @@ namespace scene
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
 
-    EntityId m_id    = 0;
+    EntityId m_id  = 0;
     FString m_name = "UndefinedName";
 
-    const CSceneNode* m_parent    = nullptr;
+    const CSceneNode* m_parent = nullptr;
     NodeChildrenFlatMap m_children;
   };
 }

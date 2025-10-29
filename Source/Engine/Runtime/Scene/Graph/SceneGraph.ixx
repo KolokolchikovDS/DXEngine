@@ -26,8 +26,9 @@ namespace scene
     const SceneNodeConstFlatMap& cameras() const noexcept;
     const SceneNodeConstFlatMap& lights() const noexcept;
     const SceneNodeConstFlatMap& emptyNodes() const noexcept;
-    
-    const CSceneNode* node(EntityId id) const noexcept;
+
+    bool contains(EntityId) const noexcept;
+    const CSceneNode* node(EntityId) const noexcept;
     const CSceneNode* root() const noexcept;
   
   private:

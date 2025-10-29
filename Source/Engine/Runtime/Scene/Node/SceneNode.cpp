@@ -8,15 +8,16 @@ import <memory>;
 using namespace scene;
 
 CSceneNode::CSceneNode(EntityId id, const FString& name, ESceneContentFlag content, bool isRoot)
-  : m_isRootNode(isRoot),
+  : CEntity{id},
+    m_isRootNode(isRoot),
     m_contentFlag(content),
-    m_id(id),
     m_name(name)
-{}
+{
+}
 
 CSceneNode::CSceneNode(EntityId id, const FString& name, bool isRoot)
-  : m_isRootNode(isRoot),
-    m_id(id),
+  : CEntity{id},
+    m_isRootNode(isRoot),
     m_name(name)
 {
 }
@@ -35,7 +36,7 @@ void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
   assert(pChild->id() != m_id);
 
   const EntityId childId = pChild->id();
-  CSceneNode* pRaw     = pChild.get();
+  CSceneNode* pRaw       = pChild.get();
 
   m_children.emplace(childId, std::move(pChild));
   pRaw->setParent(this);
@@ -179,11 +180,6 @@ bool CSceneNode::isRootNode() const noexcept
 ESceneContentFlag CSceneNode::contentFlag() const noexcept
 {
   return m_contentFlag;
-}
-
-EntityId CSceneNode::id() const noexcept
-{
-  return m_id;
 }
 
 const CSceneNode* CSceneNode::parent() const noexcept

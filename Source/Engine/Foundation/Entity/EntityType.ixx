@@ -6,5 +6,6 @@ namespace core
   {
     GpuMesh,
     AssetMesh,
+    SceneNode,
   };
 }
