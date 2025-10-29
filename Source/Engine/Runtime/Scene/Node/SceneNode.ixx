@@ -2,7 +2,7 @@ export module Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
-import Engine.Foundation.Entity;
+import Engine.Foundation.EntityExport;
 import <cassert>;
 import <string>;
 
@@ -126,8 +126,7 @@ namespace scene
     bool m_transformIsDirty         = true;
     bool m_isRootNode               = false;
     ESceneContentFlag m_contentFlag = ESceneContentFlag::None;
-
-    EntityId m_id  = 0;
+    
     FString m_name = "UndefinedName";
 
     const CSceneNode* m_parent = nullptr;

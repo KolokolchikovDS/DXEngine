@@ -1,6 +1,6 @@
 export module Engine.Runtime.GameObject.SceneComponent;
 
-namespace obj
+namespace object
 {
   class CSceneComponent
   {

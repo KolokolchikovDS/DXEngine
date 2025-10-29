@@ -5,7 +5,7 @@ import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
-namespace obj
+namespace object
 {
   export class CPerspectiveCameraComponent final : public CBaseComponent
   {

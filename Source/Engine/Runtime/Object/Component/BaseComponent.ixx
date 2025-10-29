@@ -1,10 +1,14 @@
 export module Engine.Runtime.GameObject.BaseComponent;
 import Engine.Foundation.CoreTypes;
 
-namespace obj
+namespace object
 {
   export enum class EComponentType
   {
+    Mesh,
+    Camera,
+    Light,
+    Scene,
     
   };
 

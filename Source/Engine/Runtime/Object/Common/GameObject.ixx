@@ -1,6 +1,6 @@
 export module Engine.Runtime.GameObject;
 
-namespace obj
+namespace object
 {
   class CGameObject
   {

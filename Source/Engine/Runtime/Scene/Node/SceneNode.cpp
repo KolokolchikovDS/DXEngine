@@ -33,7 +33,7 @@ void CSceneNode::attachChild(FUniquePtr<CSceneNode> pChild)
 {
   assert(pChild && "null child");
   assert(pChild->parent() == nullptr);
-  assert(pChild->id() != m_id);
+  assert(pChild->id() != id());
 
   const EntityId childId = pChild->id();
   CSceneNode* pRaw       = pChild.get();
@@ -63,7 +63,7 @@ void CSceneNode::destroyChild(EntityId id)
 
 void CSceneNode::collectSubtreeIds(FVector<EntityId>& out) const
 {
-  out.push_back(m_id);
+  out.push_back(id());
   for (const auto& child : std::views::values(m_children))
     child->collectSubtreeIds(out);
 }

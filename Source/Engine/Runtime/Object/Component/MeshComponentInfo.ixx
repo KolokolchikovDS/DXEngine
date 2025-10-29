@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject.MeshComponent:Info;
 import Engine.Foundation.CoreTypes;
 
-namespace obj
+namespace object
 {
   export enum class EAlphaMode : uint8
   {

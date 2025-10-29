@@ -20,7 +20,7 @@ namespace
 }
 
 
-namespace obj
+namespace object
 {
   CPerspectiveCameraComponent::CPerspectiveCameraComponent(const SPerspectiveCameraInfo& info)
   {
