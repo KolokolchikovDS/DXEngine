@@ -19,6 +19,8 @@ namespace scene
     bool exist() const override { return m_graph.contains(m_id); }
     const core::CEntity* entity() const override { return m_graph.node(m_id); }
     core::EEntityType type() const override { return core::EEntityType::SceneNode; }
+
+    
   
   private:
     EntityId m_id;
