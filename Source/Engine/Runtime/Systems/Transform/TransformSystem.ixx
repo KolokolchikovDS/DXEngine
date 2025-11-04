@@ -3,6 +3,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.EntityExport;
 import <ranges>;
+import <optional>;
 
 namespace sys
 {
@@ -20,59 +21,24 @@ namespace sys
     };
 
   public:
-    void addVelocity(EntityId id, const Vec3& vel)
-    {
-      if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
-      {
-        auto& dynamicObject = it->second;
-        dynamicObject.velocity += vel;
-        dynamicObject.isMoving = true;
-      }
-    }
+    void attachDynamicObject(EntityId, Vec3 pos = Vec3::zero(), Rot rot = Rot::zero(), Vec3 scale = Vec3::one());
+    void detachDynamicObject(EntityId);
 
-    void addAngularVelocity(EntityId id, const Rot& angVel)
-    {
-      if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
-      {
-        auto& dynamicObject = it->second;
-        dynamicObject.angularVelocity += angVel;
-        dynamicObject.isRotating = true;
-      }
-    }
+    
+    void addVelocity(EntityId, const Vec3&);
+    void addAngularVelocity(EntityId, const Rot&);
+    
+    void stopMoving(EntityId);
+    void stopRotating(EntityId);
+    
+    void update(float dt) noexcept;
 
-    void stopMoving(EntityId id)
-    {
-      if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
-      {
-        auto& dynamicObject = it->second;
-        dynamicObject.velocity.resetToZero();
-        dynamicObject.isMoving = false;
-      }
-    }
-
-    void stopRotating(EntityId id)
-    {
-      if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
-      {
-        auto& dynamicObject = it->second;
-        dynamicObject.angularVelocity.resetToZero();
-        dynamicObject.isRotating = false;
-      }
-    }
-
-
-    void update(float dt) noexcept
-    {
-      for (auto& data : m_dynamicObjectsData | std::views::values)
-      {
-        if (data.isMoving)
-          data.position += data.velocity * dt;
-
-        if (data.isRotating)
-          data.rotation += data.angularVelocity * dt;
-      }
-    }
-
+    Vec3 position(EntityId) const;
+    Rot rotation(EntityId) const;
+    Quat rotationQuat(EntityId ) const;
+    Vec3 scale(EntityId) const;
+    Matrix worldMatrix(EntityId) const noexcept;
+    
   private:
     FHashFlatMap<EntityId, SDynamicObjectData> m_dynamicObjectsData;
     FHashFlatMap<EntityId, Matrix> m_staticObjectsTransform;

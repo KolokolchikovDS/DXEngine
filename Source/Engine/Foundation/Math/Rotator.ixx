@@ -153,5 +153,10 @@ namespace math
       m_yaw = static_cast<T>(0);
       m_roll = static_cast<T>(0);
     }
+
+    static Rot zero() noexcept
+    {
+      return Rot{};
+    }
   };
 } // namespace math

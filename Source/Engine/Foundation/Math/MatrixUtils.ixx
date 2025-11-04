@@ -49,6 +49,11 @@ export namespace math
     return CMatrix{scale.toScaleMatrix() * rot.toRotationMatrix() * pos.toTranslationMatrix()};
   }
 
+  [[nodiscard]] CMatrix createWorldMatrix(const Vec3& pos, const Rot& rot, const Vec3& scale) noexcept
+  {
+    return CMatrix{scale.toScaleMatrix() * Quat{rot}.toRotationMatrix() * pos.toTranslationMatrix()};
+  }
+
   [[nodiscard]] CMatrix createWorldMatrixTRS(const Vec3& pos, const Quat& rot, const Vec3& scale) noexcept
   {
     using namespace DirectX;
@@ -61,34 +66,45 @@ export namespace math
     };
   }
 
+  [[nodiscard]] CMatrix createWorldMatrixTRS(const Vec3& pos, const Rot& rot, const Vec3& scale) noexcept
+  {
+    using namespace DirectX;
+    return CMatrix{
+        XMMatrixAffineTransformation(
+            scale.toSIMD(),
+            XMVectorZero(),
+            Quat{rot}.toSIMD(),
+            pos.toSIMD())
+    };
+  }
+
   [[nodiscard]] CMatrix createLookToMatrix(const Vec3& eye, const Vec3& dir, const Vec3& up) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixLookToLH(eye.toSIMD(), dir.toSIMD(), up.toSIMD()) };
+    return CMatrix{XMMatrixLookToLH(eye.toSIMD(), dir.toSIMD(), up.toSIMD())};
   }
 
   [[nodiscard]] CMatrix createViewMatrixFromTarget(const Vec3& eye, const Vec3& target, const Vec3& up) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixLookAtLH(eye.toSIMD(), target.toSIMD(), up.toSIMD()) };
+    return CMatrix{XMMatrixLookAtLH(eye.toSIMD(), target.toSIMD(), up.toSIMD())};
   }
 
   [[nodiscard]] CMatrix createPerspectiveFovLH(float fovYDeg, float aspect, float zn, float zf) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixPerspectiveFovLH(degToRad(fovYDeg), aspect, zn, zf) };
+    return CMatrix{XMMatrixPerspectiveFovLH(degToRad(fovYDeg), aspect, zn, zf)};
   }
 
   [[nodiscard]] CMatrix createOrthoLH(float width, float height, float zn, float zf) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixOrthographicLH(width, height, zn, zf) };
+    return CMatrix{XMMatrixOrthographicLH(width, height, zn, zf)};
   }
 
   [[nodiscard]] CMatrix createRotationAxis(const Vec3& axis, float angleDeg) noexcept
   {
     using namespace DirectX;
-    return CMatrix{ XMMatrixRotationAxis(axis.toSIMD(), degToRad(angleDeg)) };
+    return CMatrix{XMMatrixRotationAxis(axis.toSIMD(), degToRad(angleDeg))};
   }
-  
 }
