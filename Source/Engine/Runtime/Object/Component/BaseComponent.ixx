@@ -8,7 +8,7 @@ namespace object
     Mesh,
     Camera,
     Light,
-    Scene,
+    Transform,
     
   };
 

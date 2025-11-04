@@ -1,7 +1,7 @@
 module Engine.Runtime.GameObject.TransformComp;
 
 
-object::CTransformComp::CTransformComp(EntityId ownerId, sys::CTransformSystem& transSys, Vec3 pos, Rot rot, Vec3 scale)
+object::CTransformComp::CTransformComp(EntityId ownerId, sys::CTransformSystem& transSys, const Vec3& pos, const Rot& rot, const Vec3& scale)
   : m_ownerId(ownerId),
     m_transformSystem{transSys}
 {
@@ -33,17 +33,17 @@ Vec3 object::CTransformComp::scale() const
   return m_transformSystem.scale(m_ownerId);
 }
 
-void object::CTransformComp::addVelocity(Vec3 vel)
+void object::CTransformComp::addVelocity(const Vec3& vel)
 {
   m_transformSystem.addVelocity(m_ownerId, vel);
 }
 
-void object::CTransformComp::addAngularVelocity(Rot angVel)
+void object::CTransformComp::addAngularVelocity(const Rot& angVel)
 {
   m_transformSystem.addAngularVelocity(m_ownerId, angVel);
 }
 
-void object::CTransformComp::attachToSystem(Vec3 pos, Rot rot, Vec3 scale)
+void object::CTransformComp::attachToSystem(const Vec3& pos, const Rot& rot, const Vec3& scale)
 {
   m_transformSystem.attachDynamicObject(m_ownerId, pos, rot, scale);
 }

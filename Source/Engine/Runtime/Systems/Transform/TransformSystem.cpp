@@ -1,9 +1,9 @@
 module Engine.Runtime.Systems.Transform;
 import Engine.Foundation.Math;
 
-void sys::CTransformSystem::attachDynamicObject(EntityId id, Vec3 pos, Rot rot, Vec3 scale)
+void sys::CTransformSystem::attachDynamicObject(EntityId id, const Vec3& pos, const Rot& rot, const Vec3& scale)
 {
-  SDynamicObjectData data{.position = pos, .rotation = rot, .scale = scale};
+  SDynamicObjectData data{.rotation = rot, .position = pos,  .scale = scale};
   m_dynamicObjectsData.emplace(id, std::move(data));
 }
 

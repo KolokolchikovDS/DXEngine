@@ -21,7 +21,7 @@ namespace sys
     };
 
   public:
-    void attachDynamicObject(EntityId, Vec3 pos = Vec3::zero(), Rot rot = Rot::zero(), Vec3 scale = Vec3::one());
+    void attachDynamicObject(EntityId, const Vec3& pos = Vec3::zero(), const Rot& rot = Rot::zero(), const Vec3& scale = Vec3::one());
     void detachDynamicObject(EntityId);
 
     
