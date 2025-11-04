@@ -617,6 +617,18 @@ namespace math
 
     CMatrix toScaleMatrix() const noexcept { return CMatrix{DirectX::XMMatrixScalingFromVector(toSIMD())}; }
 
+    void resetToZero()
+    {
+      for (size_t i = 0; i < size; ++i)
+        m_data[i] = static_cast<T>(0);
+    }
+
+    void resetToIdentity()
+    {
+      for (size_t i = 0; i < size; ++i)
+        m_data[i] = static_cast<T>(1);
+    }
+
     //================= STATICS =================
     static CVector<T, size> zero() noexcept { return CVector<T, size>{}; }
 

@@ -146,5 +146,12 @@ namespace math
     {
       return FString("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
     }
+
+    void resetToZero() noexcept
+    {
+      m_pitch = static_cast<T>(0);
+      m_yaw = static_cast<T>(0);
+      m_roll = static_cast<T>(0);
+    }
   };
 } // namespace math
