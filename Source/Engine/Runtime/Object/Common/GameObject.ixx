@@ -21,28 +21,18 @@ namespace object
     template <typename Self>
     auto transformComponent(this Self&& self) noexcept
     {
-      return std::forward<Self>(self).m_transformComp.has_value() ? &std::forward<Self>(self).m_transformComp.value() : nullptr;
+      return self.m_transformComp.has_value() ? &self.m_transformComp.value() : nullptr;
     }
 
     template <typename Self>
     auto renderComponent(this Self&& self) noexcept
     {
-      return std::forward<Self>(self).m_renderComp.has_value() ? &std::forward<Self>(self).m_renderComp.value() : nullptr;
+      return self.m_renderComp.has_value() ? &self.m_renderComp.value() : nullptr;
     }
 
   private:
     std::optional<CTransformComp> m_transformComp;
     std::optional<CRenderComp> m_renderComp;
   };
-
-  void func()
-  {
-    CGameObject obj{1};
-    auto pTrans = obj.transformComponent();
-
-    const CGameObject obj1{1};
-    auto pTrans1 = obj1.transformComponent();
-  }
-  
 }
 
