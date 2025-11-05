@@ -1,4 +1,5 @@
 export module Engine.Runtime.GameObject.RenderComp;
+import Engine.Runtime.GameObject.BaseComp;
 import Engine.Foundation.EntityExport;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Foundation.CoreTypes;
@@ -14,10 +15,13 @@ namespace object
   };
 
 
-  export class CRenderComp
+  export class CRenderComp : public CBaseComp
   {
   public:
-    explicit CRenderComp(asset::CMeshHandle, EntityId);
+    explicit CRenderComp(asset::CMeshHandle mesh)
+      : m_mesh(std::move(mesh))
+    {
+    }
 
     CRenderComp(const CRenderComp&)            = delete;
     CRenderComp& operator=(const CRenderComp&) = delete;
@@ -34,7 +38,6 @@ namespace object
 
   private:
     asset::CMeshHandle m_mesh;
-    EntityId m_ownerId;
     bool m_isVisible       = true;
     EAlphaMode m_alphaMode = EAlphaMode::Opaque;
   };

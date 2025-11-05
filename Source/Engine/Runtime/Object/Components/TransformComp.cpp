@@ -1,9 +1,8 @@
 module Engine.Runtime.GameObject.TransformComp;
 
 
-object::CTransformComp::CTransformComp(EntityId ownerId, sys::CTransformSystem& transSys, const Vec3& pos, const Rot& rot, const Vec3& scale)
-  : m_ownerId(ownerId),
-    m_transformSystem{&transSys}
+object::CTransformComp::CTransformComp(sys::CTransformSystem& transSys, const Vec3& pos, const Rot& rot, const Vec3& scale)
+  : m_transformSystem{&transSys}
 {
   attachToSystem(pos, rot, scale);
 }

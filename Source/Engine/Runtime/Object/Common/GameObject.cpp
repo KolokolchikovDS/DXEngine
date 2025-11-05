@@ -8,11 +8,13 @@ object::CGameObject::CGameObject(EntityId id)
 
 void object::CGameObject::attachTransformComponent(CTransformComp transComp)
 {
+  transComp.setOwner(id());
   m_transformComp = std::move(transComp);
 }
 
 void object::CGameObject::attachRenderComponent(CRenderComp renderComp)
 {
+  renderComp.setOwner(id());
   m_renderComp = std::move(renderComp);
 }
 
