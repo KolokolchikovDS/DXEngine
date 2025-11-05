@@ -17,12 +17,17 @@ namespace object
 
     CTransformComp(const CTransformComp&)            = delete;
     CTransformComp& operator=(const CTransformComp&) = delete;
-    CTransformComp(const CTransformComp&&) noexcept  = default;
 
-    CTransformComp& operator=(CTransformComp&& rhs) noexcept
+    CTransformComp(const CTransformComp&& rhs) noexcept
       : m_transformSystem{rhs.m_transformSystem},
         m_ownerId{rhs.m_ownerId}
     {
+    }
+
+    CTransformComp& operator=(CTransformComp&& rhs) noexcept
+    {
+      m_transformSystem = rhs.m_transformSystem;
+      m_ownerId         = rhs.m_ownerId;
       return *this;
     }
 
@@ -41,7 +46,7 @@ namespace object
     void detachFromSystem();
 
 
-    sys::CTransformSystem& m_transformSystem;
+    sys::CTransformSystem* m_transformSystem;
     EntityId m_ownerId = -1;
   };
 }

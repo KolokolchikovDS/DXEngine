@@ -120,7 +120,7 @@ asset::CMeshHandle asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMesh> pM
 
 asset::CMeshHandle::CMeshHandle(EntityId id, const CMeshManager& meshManager)
   : m_id{id},
-    m_meshManager{meshManager}
+    m_meshManager{&meshManager}
 {
 }
 
@@ -131,12 +131,12 @@ EntityId asset::CMeshHandle::id() const
 
 bool asset::CMeshHandle::exist() const
 {
-  return m_meshManager.contains(m_id);
+  return m_meshManager->contains(m_id);
 }
 
 const core::CEntity* asset::CMeshHandle::entity() const
 {
-  return m_meshManager.mesh(m_id);
+  return m_meshManager->mesh(m_id);
 }
 
 core::EEntityType asset::CMeshHandle::type() const
@@ -146,5 +146,5 @@ core::EEntityType asset::CMeshHandle::type() const
 
 const asset::CMesh& asset::CMeshHandle::mesh() const
 {
-  return *m_meshManager.mesh(m_id);
+  return *m_meshManager->mesh(m_id);
 }

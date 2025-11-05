@@ -10,3 +10,18 @@ void object::CGameObject::attachTransformComponent(CTransformComp transComp)
 {
   m_transformComp = std::move(transComp);
 }
+
+void object::CGameObject::attachRenderComponent(CRenderComp renderComp)
+{
+  m_renderComp = std::move(renderComp);
+}
+
+bool object::CGameObject::haveTransformComponent() const noexcept
+{
+  return m_transformComp.has_value();
+}
+
+bool object::CGameObject::haveRenderComponent() const noexcept
+{
+  return m_renderComp.has_value();
+}
