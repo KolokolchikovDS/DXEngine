@@ -1,17 +1,17 @@
 export module Engine.Runtime.GameObject.CameraComponent;
 import :Info;
-import Engine.Runtime.GameObject.BaseComponent;
+
 import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
 namespace object
 {
-  export class CPerspectiveCameraComponent final : public CBaseComponent
+  export class CPerspectiveCameraComponent final 
   {
   public:
     explicit CPerspectiveCameraComponent(const SPerspectiveCameraInfo& info);
-    ~CPerspectiveCameraComponent() override = default;
+
 
     void setCameraInfo(const SPerspectiveCameraInfo& info);
 
@@ -28,12 +28,11 @@ namespace object
   };
 
 
-  export class COrthographicCameraComponent final : public CBaseComponent
+  export class COrthographicCameraComponent final 
   {
   public:
     explicit COrthographicCameraComponent(const SOrthographicCameraInfo& info);
-
-    ~COrthographicCameraComponent() override = default;
+    
 
     void setCameraInfo(const SOrthographicCameraInfo& info);
 

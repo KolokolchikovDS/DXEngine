@@ -6,7 +6,7 @@ object::CGameObject::CGameObject(EntityId id)
 {
 }
 
-void object::CGameObject::attachTransformComponent(CTransformComp transComp)
+void object::CGameObject::attachTransformComponent(CMovementComp transComp)
 {
   transComp.setOwner(id());
   m_transformComp = std::move(transComp);
