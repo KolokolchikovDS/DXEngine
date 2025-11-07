@@ -10,7 +10,7 @@ namespace object
   export class CPerspectiveCameraComponent final 
   {
   public:
-    explicit CPerspectiveCameraComponent(const SPerspectiveCameraInfo& info);
+    explicit CPerspectiveCameraComponent(const SPerspectiveCameraInfo& info = SPerspectiveCameraInfo{});
 
 
     void setCameraInfo(const SPerspectiveCameraInfo& info);
@@ -31,7 +31,7 @@ namespace object
   export class COrthographicCameraComponent final 
   {
   public:
-    explicit COrthographicCameraComponent(const SOrthographicCameraInfo& info);
+    explicit COrthographicCameraComponent(const SOrthographicCameraInfo& info = SOrthographicCameraInfo{});
     
 
     void setCameraInfo(const SOrthographicCameraInfo& info);

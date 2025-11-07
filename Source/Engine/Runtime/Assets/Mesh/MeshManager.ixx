@@ -49,16 +49,10 @@ namespace asset
   public:
     explicit CMeshHandle(EntityId, const CMeshManager&);
 
-    CMeshHandle(const CMeshHandle&)            = delete;
-    CMeshHandle& operator=(const CMeshHandle&) = delete;
+    CMeshHandle(const CMeshHandle&)            = default;
+    CMeshHandle& operator=(const CMeshHandle&) = default;
     CMeshHandle(CMeshHandle&&)                 = default;
-
-    CMeshHandle& operator=(CMeshHandle&& rhs) noexcept
-    {
-      m_id = rhs.m_id;
-      m_meshManager = rhs.m_meshManager;
-      return *this;
-    }
+    CMeshHandle& operator=(CMeshHandle&& rhs) noexcept = default;
 
     // IResourceHandle
     EntityId id() const override;
