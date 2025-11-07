@@ -1,8 +1,9 @@
+module;
+#include <filesystem>
 module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
-import <filesystem>;
 import <fstream>;
 import <windows.h>;
 

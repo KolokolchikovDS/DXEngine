@@ -25,6 +25,7 @@ source_group(TREE "${BASE_DIR}" FILES ${PROJ_FILES})
 
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
+    Engine.Runtime.GameObject
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

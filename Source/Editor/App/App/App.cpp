@@ -15,15 +15,16 @@ app::CApp::CApp()
 {
   wnd::SWindowParams windowParams{};
 
-  m_window         = makeUniquePtr<wnd::CWindow>(windowParams);
-  
+  m_window = makeUniquePtr<wnd::CWindow>(windowParams);
+
   m_graphicsEngine = makeUniquePtr<gfx::CGraphicsEngine>(
       m_window->getHwnd(),
       m_window->windowWidth(),
       m_window->windowHeight(),
       m_window->isFullScreen());
-  
+
   m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphicsEngine->resourceManager());
+  m_scene        = makeUniquePtr<scene::CScene>();
 }
 
 app::CApp::~CApp() = default;

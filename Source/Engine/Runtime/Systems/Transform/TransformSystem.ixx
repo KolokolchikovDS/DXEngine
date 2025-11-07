@@ -9,7 +9,7 @@ namespace sys
 {
   export class CTransformSystem
   {
-    struct alignas(64) SDynamicObjectData
+    struct SDynamicObjectData
     {
       bool isMoving        = false;
       bool isRotating      = false;

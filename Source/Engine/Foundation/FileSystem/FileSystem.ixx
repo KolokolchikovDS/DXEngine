@@ -1,6 +1,7 @@
+module;
+#include <filesystem>
 export module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
-import <filesystem>;
 import <memory>;
 
 export namespace efs

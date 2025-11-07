@@ -52,5 +52,6 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     Engine.Graphics.GraphicsEngine
     Engine.Runtime.Assets
     Engine.Runtime.Scene
-    Engine.Runtime.Object
+    Engine.Runtime.GameObject
+    Engine.Runtime.GameObjectFactory
 )

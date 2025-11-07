@@ -4,7 +4,6 @@ export module Engine.Graphics.GraphicsEngine.ResourceManager;
 export import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.AssetTypes;
 import Engine.Foundation.CoreTypes;
-import <optional>;
 
 
 namespace gfx

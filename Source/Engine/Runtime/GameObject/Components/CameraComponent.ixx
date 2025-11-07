@@ -1,7 +1,6 @@
 export module Engine.Runtime.GameObject.CameraComponent;
 import :Info;
 
-import Engine.Runtime.Scene.Node;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
