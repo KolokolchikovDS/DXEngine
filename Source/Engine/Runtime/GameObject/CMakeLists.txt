@@ -1,10 +1,10 @@
 # ================ Engine.Runtime.GameObject ================
-set(TARGET_NAME Engine.Runtime.Object)
+set(TARGET_NAME Engine.Runtime.GameObject)
 add_library(${TARGET_NAME} STATIC)
 
 set_target_properties(${TARGET_NAME}  PROPERTIES
     LINKER_LANGUAGE CXX
-    FOLDER "Engine/Runtime/Object"
+    FOLDER "Engine/Runtime/GameObject"
 )
 target_compile_features(${TARGET_NAME}  PRIVATE cxx_std_23)
 
@@ -26,7 +26,6 @@ source_group(TREE "${BASE_DIR}" FILES ${PROJ_FILES})
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Runtime.Assets
-    Engine.Runtime.Scene
     Engine.Runtime.Systems
 ) 
 

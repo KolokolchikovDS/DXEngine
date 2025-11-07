@@ -2,7 +2,7 @@ module Engine.Runtime.GameObject;
 
 
 object::CGameObject::CGameObject(EntityId id)
-  : CEntity{id}
+  : m_id{id}
 {
 }
 
@@ -12,7 +12,7 @@ void object::CGameObject::attachTransformComponent(CMovementComp transComp)
   m_transformComp = std::move(transComp);
 }
 
-void object::CGameObject::attachRenderComponent(CRenderComp renderComp)
+void object::CGameObject::attachRenderComponent(CRenderComponent renderComp)
 {
   renderComp.setOwner(id());
   m_renderComp = std::move(renderComp);

@@ -1,37 +1,33 @@
-export module Engine.Runtime.GameObject.MovementComp;
-import Engine.Runtime.GameObject.BaseComp;
+export module Engine.Runtime.GameObject.MovementComponent;
 import Engine.Foundation.EntityExport;
 import Engine.Runtime.Systems.Transform;
 import Engine.Foundation.Math;
 
 namespace object
 {
-  export class CMovementComp : public CBaseComp
+  export class CMovementComponent
   {
   public:
-    explicit CMovementComp(
-        sys::CTransformSystem& transSys,
+    explicit CMovementComponent(EntityId,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one());
 
-    CMovementComp(const CMovementComp&)            = delete;
-    CMovementComp& operator=(const CMovementComp&) = delete;
+    CMovementComponent(const CMovementComponent&)            = delete;
+    CMovementComponent& operator=(const CMovementComponent&) = delete;
 
-    CMovementComp(const CMovementComp&& rhs) noexcept
-      : m_transformSystem{rhs.m_transformSystem}
-    {
-      setOwner(rhs.m_ownerId);
-    }
+    CMovementComponent(const CMovementComponent&& rhs) noexcept
+      : m_ownerId{rhs.m_ownerId}, m_transformSystem{rhs.m_transformSystem}
+    {}
 
-    CMovementComp& operator=(CMovementComp&& rhs) noexcept
+    CMovementComponent& operator=(CMovementComponent&& rhs) noexcept
     {
       m_transformSystem = rhs.m_transformSystem;
       m_ownerId         = rhs.m_ownerId;
       return *this;
     }
 
-    ~CMovementComp();
+    ~CMovementComponent();
     
     Vec3 position() const;
     Rot rotation() const;
@@ -44,7 +40,8 @@ namespace object
   private:
     void attachToSystem(const Vec3& pos = Vec3::zero(), const Rot& rot = Rot::zero(), const Vec3& scale = Vec3::one());
     void detachFromSystem();
-    
+
+    EntityId m_ownerId = -1;
     sys::CTransformSystem* m_transformSystem;
   };
 }

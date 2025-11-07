@@ -1,8 +1,5 @@
 export module Engine.Runtime.Scene;
-import :NodeFactory;
-import Engine.Runtime.Scene.Graph;
-import Engine.Runtime.Scene.NodeHandle;
-import Engine.Foundation.Math;
+import Engine.Runtime.GameObject;
 import Engine.Foundation.CoreTypes;
 
 namespace scene
@@ -13,7 +10,6 @@ namespace scene
     CScene() = default;
       
   private:
-    CSceneGraph m_graph;
-    CSceneNodeFactory m_factory;
+    FHashFlatMap<EntityId, object::CGameObject> m_gameObjects;
   };
 }

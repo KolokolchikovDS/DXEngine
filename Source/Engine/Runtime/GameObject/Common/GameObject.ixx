@@ -6,13 +6,15 @@ import <optional>;
 
 namespace object
 {
-  export class CGameObject : core::CEntity
+  export class CGameObject
   {
   public:
     explicit CGameObject(EntityId);
 
-    void attachTransformComponent(CMovementComp);
-    void attachRenderComponent(CRenderComp);
+    EntityId id() const noexcept { return m_id; }
+
+    void attachTransformComponent(CMovementComponent);
+    void attachRenderComponent(CRenderComponent);
 
     bool haveTransformComponent() const noexcept;
     bool haveRenderComponent() const noexcept;
@@ -31,7 +33,8 @@ namespace object
     }
 
   private:
-    std::optional<CMovementComp> m_transformComp;
-    std::optional<CRenderComp> m_renderComp;
+    EntityId m_id;
+    std::optional<CMovementComponent> m_transformComp;
+    std::optional<CRenderComponent> m_renderComp;
   };
 }
