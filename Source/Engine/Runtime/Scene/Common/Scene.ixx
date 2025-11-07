@@ -7,7 +7,8 @@ namespace scene
   export class CScene
   {
   public:
-    CScene() = default;
+    CScene()
+    { }
       
   private:
     FHashFlatMap<EntityId, object::CGameObject> m_gameObjects;

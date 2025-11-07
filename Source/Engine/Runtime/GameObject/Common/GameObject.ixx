@@ -1,5 +1,5 @@
 export module Engine.Runtime.GameObject;
-import Engine.Runtime.GameObject.ComponentsExport;
+export import Engine.Runtime.GameObject.ComponentsExport;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EntityExport;
 import Engine.Foundation.EntityIdGenerator;
@@ -50,7 +50,11 @@ namespace object
       return m_render.has_value();
     }
 
-
+    bool haveCameraComponent() const noexcept
+    {
+      return m_render.has_value();
+    }
+    
     template <typename TSelf>
     auto transformComponent(this TSelf&& self) noexcept
     {
@@ -61,6 +65,12 @@ namespace object
     auto renderComponent(this TSelf&& self) noexcept
     {
       return self.m_renderComp.has_value() ? &self.m_renderComp.value() : nullptr;
+    }
+
+    template <typename TSelf>
+   auto cameraComponent(this TSelf&& self) noexcept
+    {
+      return self.m_camera.has_value() ? &self.m_camera.value() : nullptr;
     }
 
   private:
