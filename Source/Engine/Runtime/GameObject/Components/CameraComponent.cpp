@@ -1,4 +1,5 @@
 module Engine.Runtime.GameObject.CameraComponent;
+import Engine.Runtime.Systems.CameraInfo;
 
 namespace 
 {
@@ -22,12 +23,12 @@ namespace
 
 namespace object
 {
-  CPerspectiveCameraComponent::CPerspectiveCameraComponent(const SPerspectiveCameraInfo& info)
+  CPerspectiveCameraComponent::CPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info)
   {
     setCameraInfo(info);
   }
 
-  void CPerspectiveCameraComponent::setCameraInfo(const SPerspectiveCameraInfo& info)
+  void CPerspectiveCameraComponent::setCameraInfo(const sys::SPerspectiveCameraInfo& info)
   {
     m_info             = info;
     m_info.verticalFov = clampFovRad(info.verticalFov);
@@ -35,7 +36,7 @@ namespace object
     updateMatrix();
   }
 
-  const SPerspectiveCameraInfo& CPerspectiveCameraComponent::info() const noexcept
+  const sys::SPerspectiveCameraInfo& CPerspectiveCameraComponent::info() const noexcept
   { return m_info; }
 
   const math::CMatrix& CPerspectiveCameraComponent::projectionMatrix() const
@@ -46,12 +47,12 @@ namespace object
     m_projMatrix = math::createPerspectiveFovLH(m_info.verticalFov, m_info.viewportAspect, m_info.zNear, m_info.zFar);
   }
 
-  COrthographicCameraComponent::COrthographicCameraComponent(const SOrthographicCameraInfo& info)
+  COrthographicCameraComponent::COrthographicCameraComponent(const sys::SOrthographicCameraInfo& info)
   {
     setCameraInfo(info);
   }
 
-  void COrthographicCameraComponent::setCameraInfo(const SOrthographicCameraInfo& info)
+  void COrthographicCameraComponent::setCameraInfo(const sys::SOrthographicCameraInfo& info)
   {
     m_info = info;
     validateNearFar(m_info.zNear, m_info.zFar);
@@ -60,7 +61,7 @@ namespace object
     updateMatrix();
   }
 
-  const SOrthographicCameraInfo& COrthographicCameraComponent::info() const noexcept
+  const sys::SOrthographicCameraInfo& COrthographicCameraComponent::info() const noexcept
   { return m_info; }
 
   const math::CMatrix& COrthographicCameraComponent::projectionMatrix() const
@@ -73,17 +74,17 @@ namespace object
 
     switch (m_info.sizing)
     {
-    case EOrthoSizing::FitHeight:
+    case sys::EOrthoSizing::FitHeight:
       height = m_info.viewHeight;
       width = height * math::max(m_info.viewportAspect, 1e-6f);
       break;
 
-    case EOrthoSizing::FitWidth:
+    case sys::EOrthoSizing::FitWidth:
       width = m_info.viewWidth;
       height = width / math::max(m_info.viewportAspect, 1e-6f);
       break;
 
-    case EOrthoSizing::Explicit:
+    case sys::EOrthoSizing::Explicit:
       break;
     }
 
