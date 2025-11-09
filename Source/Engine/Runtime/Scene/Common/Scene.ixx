@@ -1,6 +1,7 @@
 export module Engine.Runtime.Scene;
 import Engine.Runtime.GameObject;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityExport;
 
 namespace scene
 {

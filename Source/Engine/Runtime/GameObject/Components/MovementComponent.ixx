@@ -1,6 +1,6 @@
 export module Engine.Runtime.GameObject.MovementComponent;
 import Engine.Foundation.EntityExport;
-import Engine.Runtime.Systems.Transform;
+import Engine.Runtime.Systems.Movement;
 import Engine.Foundation.Math;
 
 namespace object
@@ -42,6 +42,6 @@ namespace object
     void detachFromSystem();
 
     EntityId m_ownerId = -1;
-    sys::CTransformSystem* m_transformSystem;
+    sys::CMovementSystem* m_transformSystem;
   };
 }
