@@ -1,5 +1,3 @@
-module;
-#include <optional>
 export module Engine.Runtime.GameObject;
 export import Engine.Runtime.GameObject.ComponentsExport;
 import Engine.Foundation.CoreTypes;
@@ -16,7 +14,7 @@ namespace object
   public:
     explicit CGameObject(sys::CSystemsManager& manager)
       : m_id{generateEntityId()},
-        m_components{m_id, manager}
+        m_components{manager}
     {
     }
 

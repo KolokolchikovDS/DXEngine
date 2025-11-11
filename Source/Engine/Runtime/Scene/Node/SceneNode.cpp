@@ -279,14 +279,9 @@ void CSceneNode::setWorldTransform(const Transform& newTransform)
   if (m_parent)
   {
     assert(!m_parent->m_transformIsDirty);
-    const Matrix parentW = m_parent->getWorldMatrix();
-    if (const auto oParentInverseMatrix = parentW.inverse(); oParentInverseMatrix.has_value())
-      m_localTransform                  = Transform{newTransform.worldMatrix() * oParentInverseMatrix.value()};
-    else
-    {
-      logWarning("CSceneNode::setWorldTransform - Parent world matrix is non-invertible. Applied world as local. Node name: ", m_name);
-      m_localTransform = newTransform;
-    }
+    const Matrix parentW           = m_parent->getWorldMatrix();
+    const auto parentInverseMatrix = parentW.inverse();
+    m_localTransform               = Transform{newTransform.worldMatrix() * parentInverseMatrix};
   }
   else
     m_localTransform = newTransform;

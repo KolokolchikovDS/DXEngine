@@ -6,6 +6,8 @@ import Engine.Foundation.CoreTypes;
 import Engine.Runtime.GameObject.ComponentsExport;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Systems.Render;
+import Engine.Runtime.Systems.Camera;
+import Engine.Foundation.Math;
 import <variant>;
 
 
@@ -24,7 +26,7 @@ namespace object
   export class CComponentContainer
   {
   public:
-    CComponentContainer(EntityId ownerId, sys::CSystemsManager& manager)
+    explicit CComponentContainer(sys::CSystemsManager& manager)
       : m_systemManager(manager)
     {
     }
