@@ -10,21 +10,40 @@ namespace object
   export class CCameraComponent
   {
   public:
-    explicit CCameraComponent(EntityId ownerId, const sys::SPerspectiveCameraInfo& info)
+    explicit CCameraComponent(
+        EntityId ownerId,
+        sys::CCameraSystem& system,
+        const sys::SPerspectiveCameraInfo& info,
+        bool isMainCamera = false)
+      : m_ownerId{ownerId},
+        m_system{&system}
     {
-      
+      m_system->attachCamera(m_ownerId, info, isMainCamera);
     }
 
-    explicit CCameraComponent(EntityId ownerId, const sys::SOrthographicCameraInfo& info)
+    explicit CCameraComponent(
+        EntityId ownerId,
+        sys::CCameraSystem& system,
+        const sys::SOrthographicCameraInfo& info,
+        bool isMainCamera = false)
+      : m_ownerId{ownerId},
+        m_system{&system}
     {
-      
+      m_system->attachCamera(m_ownerId, info, isMainCamera);
     }
 
+    ~CCameraComponent()
+    {
+      m_system->detachCamera(m_ownerId);
+    }
 
+    void setAsMainCamera() noexcept
+    {
+      m_system->setMainCamera(m_ownerId);
+    }
+    
   private:
-    sys::CCameraSystem* m_system;
     EntityId m_ownerId;
+    sys::CCameraSystem* m_system;
   };
-
-  
 }

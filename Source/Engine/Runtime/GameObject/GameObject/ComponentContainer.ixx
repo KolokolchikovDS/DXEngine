@@ -49,15 +49,15 @@ namespace object
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
-    void createPerspectiveCameraComponent(EntityId ownerId, const sys::SPerspectiveCameraInfo& info)
+    void createPerspectiveCameraComponent(EntityId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
-      CCameraComponent cam{ownerId, info};
+      CCameraComponent cam{ownerId, m_systemManager.cameraSystem(), info, isMainCamera};
       m_components.emplace(EComponentType::Camera, std::move(cam));
     }
 
-    void createOrthographicCameraComponent(EntityId ownerId, const sys::SOrthographicCameraInfo& info)
+    void createOrthographicCameraComponent(EntityId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
-      CCameraComponent cam{ownerId, info};
+      CCameraComponent cam{ownerId, m_systemManager.cameraSystem(), info, isMainCamera};
       m_components.emplace(EComponentType::Camera, std::move(cam));
     }
 

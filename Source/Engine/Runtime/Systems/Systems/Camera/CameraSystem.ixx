@@ -12,7 +12,7 @@ namespace sys
   {
   public:
     CCameraSystem() = default;
-    
+
     EntityId mainCameraId() const noexcept { return m_mainCameraId; }
 
     math::CMatrix mainCameraViewMatrix() const
@@ -44,7 +44,21 @@ namespace sys
         return it->second.matrix();
       return math::CMatrix{};
     }
-  
+
+    void detachCamera(EntityId id)
+    {
+      if (m_perspectiveCameras.contains(id))
+        m_perspectiveCameras.erase(id);
+      if (m_orthographicCameras.contains(id))
+        m_orthographicCameras.erase(id);
+    }
+
+    void setMainCamera(EntityId id) noexcept
+    {
+      if (m_perspectiveCameras.contains(id) || m_orthographicCameras.contains(id))
+        m_mainCameraId = id;
+    }
+
   private:
     FHashFlatMap<EntityId, CPerspectiveCameraData> m_perspectiveCameras;
     FHashFlatMap<EntityId, COrthographicCameraData> m_orthographicCameras;

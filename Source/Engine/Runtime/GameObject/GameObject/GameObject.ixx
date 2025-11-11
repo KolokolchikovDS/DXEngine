@@ -35,14 +35,14 @@ namespace object
       m_components.createRenderComponent(m_id, mesh);
     }
 
-    void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info)
+    void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
-      m_components.createPerspectiveCameraComponent(m_id, info);
+      m_components.createPerspectiveCameraComponent(m_id, info, isMainCamera);
     }
 
-    void createOrthographicCameraComponent(const sys::SOrthographicCameraInfo& info)
+    void createOrthographicCameraComponent(const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
-      m_components.createOrthographicCameraComponent(m_id, info);
+      m_components.createOrthographicCameraComponent(m_id, info, isMainCamera);
     }
 
     bool haveComponent(EComponentType type) const
