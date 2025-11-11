@@ -10,6 +10,9 @@ namespace sys
 {
   export class CCameraSystem
   {
+  public:
+    CCameraSystem() = default;
+    
     EntityId mainCameraId() const noexcept { return m_mainCameraId; }
 
     math::CMatrix mainCameraViewMatrix() const
@@ -41,10 +44,7 @@ namespace sys
         return it->second.matrix();
       return math::CMatrix{};
     }
-
-  public:
-    CCameraSystem() = default;
-
+  
   private:
     FHashFlatMap<EntityId, CPerspectiveCameraData> m_perspectiveCameras;
     FHashFlatMap<EntityId, COrthographicCameraData> m_orthographicCameras;

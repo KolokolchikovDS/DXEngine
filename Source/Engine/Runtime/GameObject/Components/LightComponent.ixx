@@ -3,10 +3,10 @@ import Engine.Foundation.CoreTypes;
 
 namespace object
 {
-  export class CLight 
+  export class CLightComponent
   {
   public:
-    explicit CLight()
+    explicit CLightComponent()
     {
     }
   };

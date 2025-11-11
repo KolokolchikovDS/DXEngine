@@ -22,8 +22,8 @@ namespace object
 
 
   private:
-    EntityId m_ownerId;
     sys::CCameraSystem* m_system;
+    EntityId m_ownerId;
   };
 
   

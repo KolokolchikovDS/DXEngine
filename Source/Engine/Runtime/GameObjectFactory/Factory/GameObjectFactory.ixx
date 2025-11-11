@@ -17,8 +17,8 @@ export namespace scene
       const Vec3& scale = Vec3::one())
   {
     object::CGameObject obj{};
-    obj.attachTransformComponent(pos, rot, scale);
-    obj.attachRenderComponent(mesh);
+    obj.createTransformComponent(pos, rot, scale);
+    obj.createRenderComponent(mesh);
     return obj;
   }
 
@@ -28,7 +28,7 @@ export namespace scene
       const Vec3& scale = Vec3::one())
   {
     object::CGameObject obj{};
-    obj.attachTransformComponent(pos, rot, scale);
+    obj.createTransformComponent(pos, rot, scale);
     obj.attachCameraComponent();
     return obj;
   }

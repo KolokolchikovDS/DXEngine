@@ -1,1 +1,0 @@
-export module Engine.Runtime.Systems.DrawingInfo;

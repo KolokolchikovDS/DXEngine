@@ -1,0 +1,68 @@
+export module Engine.Runtime.GameObject:ComponentContainer;
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityExport;
+import Engine.Runtime.Systems.Manager;
+import Engine.Foundation.CoreTypes;
+import Engine.Runtime.GameObject.ComponentsExport;
+import Engine.Runtime.Assets.MeshManager;
+import <variant>;
+
+
+namespace object
+{
+  export enum class EComponentType
+  {
+    Movement,
+    Render,
+    Light,
+    Camera,
+  };
+
+  using ComponentVariant = std::variant<CMovementComponent, CRenderComponent, CCameraComponent, CLightComponent>;
+
+  export class CComponentContainer
+  {
+  public:
+    CComponentContainer(EntityId ownerId, sys::CSystemsManager& manager)
+      : m_manager(manager)
+    {
+    }
+
+    void createMovementComponent(
+        EntityId ownerId,
+        const Vec3& pos   = Vec3::zero(),
+        const Rot& rot    = Rot::zero(),
+        const Vec3& scale = Vec3::one())
+    {
+      CMovementComponent comp{ownerId, &m_manager.movementSystem(), pos, rot, scale};
+      m_components.emplace(EComponentType::Movement, std::move(comp));
+    }
+
+    void createRenderComponent(EntityId ownerId, const asset::CMeshHandle& mesh)
+    {
+      CRenderComponent ren{ownerId, mesh};
+      m_components.emplace(EComponentType::Render, std::move(ren));
+    }
+
+    void createPerspectiveCameraComponent(EntityId ownerId, const sys::SPerspectiveCameraInfo& info)
+    {
+      CCameraComponent cam{ownerId, info};
+      m_components.emplace(EComponentType::Camera, std::move(cam));
+    }
+
+    void createOrthographicCameraComponent(EntityId ownerId, const sys::SOrthographicCameraInfo& info)
+    {
+      CCameraComponent cam{ownerId, info};
+      m_components.emplace(EComponentType::Camera, std::move(cam));
+    }
+    
+    bool haveComponent(EComponentType type) const
+    {
+      return m_components.contains(type);
+    }
+
+  private:
+    sys::CSystemsManager& m_manager;
+    FHashFlatMap<EComponentType, ComponentVariant> m_components;
+  };
+}
