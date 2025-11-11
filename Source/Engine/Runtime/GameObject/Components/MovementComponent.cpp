@@ -10,12 +10,12 @@ object::CMovementComponent::CMovementComponent(
   : m_ownerId{ownerId},
     m_movementSystem{moveSys}
 {
-  attachToSystem(pos, rot, scale);
+  m_movementSystem->attachDynamicObject(m_ownerId, pos, rot, scale);
 }
 
 object::CMovementComponent::~CMovementComponent()
 {
-  detachFromSystem();
+  m_movementSystem->detachDynamicObject(m_ownerId);
 }
 
 Vec3 object::CMovementComponent::position() const
@@ -46,14 +46,4 @@ void object::CMovementComponent::addVelocity(const Vec3& vel)
 void object::CMovementComponent::addAngularVelocity(const Rot& angVel)
 {
   m_movementSystem->addAngularVelocity(m_ownerId, angVel);
-}
-
-void object::CMovementComponent::attachToSystem(const Vec3& pos, const Rot& rot, const Vec3& scale)
-{
-  m_movementSystem->attachDynamicObject(m_ownerId, pos, rot, scale);
-}
-
-void object::CMovementComponent::detachFromSystem()
-{
-  m_movementSystem->detachDynamicObject(m_ownerId);
 }

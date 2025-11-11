@@ -42,9 +42,6 @@ namespace object
     void addAngularVelocity(const Rot&);
 
   private:
-    void attachToSystem(const Vec3& pos = Vec3::zero(), const Rot& rot = Rot::zero(), const Vec3& scale = Vec3::one());
-    void detachFromSystem();
-
     EntityId m_ownerId = -1;
     sys::CMovementSystem* m_movementSystem;
   };

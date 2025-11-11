@@ -5,6 +5,7 @@ import Engine.Runtime.Systems.Manager;
 import Engine.Foundation.CoreTypes;
 import Engine.Runtime.GameObject.ComponentsExport;
 import Engine.Runtime.Assets.MeshManager;
+import Engine.Runtime.Systems.Render;
 import <variant>;
 
 
@@ -24,7 +25,7 @@ namespace object
   {
   public:
     CComponentContainer(EntityId ownerId, sys::CSystemsManager& manager)
-      : m_manager(manager)
+      : m_systemManager(manager)
     {
     }
 
@@ -34,13 +35,17 @@ namespace object
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one())
     {
-      CMovementComponent comp{ownerId, &m_manager.movementSystem(), pos, rot, scale};
+      CMovementComponent comp{ownerId, &m_systemManager.movementSystem(), pos, rot, scale};
       m_components.emplace(EComponentType::Movement, std::move(comp));
     }
 
-    void createRenderComponent(EntityId ownerId, const asset::CMeshHandle& mesh)
+    void createRenderComponent(
+        EntityId ownerId,
+        const asset::CMeshHandle& mesh,
+        bool m_isVisible            = true,
+        sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, mesh};
+      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), mesh, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
@@ -55,14 +60,14 @@ namespace object
       CCameraComponent cam{ownerId, info};
       m_components.emplace(EComponentType::Camera, std::move(cam));
     }
-    
+
     bool haveComponent(EComponentType type) const
     {
       return m_components.contains(type);
     }
 
   private:
-    sys::CSystemsManager& m_manager;
+    sys::CSystemsManager& m_systemManager;
     FHashFlatMap<EComponentType, ComponentVariant> m_components;
   };
 }
