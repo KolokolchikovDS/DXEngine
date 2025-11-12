@@ -3,6 +3,7 @@ import Engine.Runtime.GameObject;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Systems.Manager;
 import Engine.Foundation.Math;
+import Engine.Runtime.Systems.Export;
 
 
 namespace scene
