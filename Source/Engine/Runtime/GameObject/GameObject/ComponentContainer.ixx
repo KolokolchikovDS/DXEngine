@@ -68,8 +68,20 @@ namespace object
       return m_components.contains(type);
     }
 
+    template<typename TComponentHandle>
+    auto getComponentHandle(EComponentType type)
+    {
+      if (m_components.contains(type))
+      {
+        auto& comp = m_components.at(type);
+        return std::get_if<TComponentHandle>(comp);
+      }
+      return {};
+    }
+
   private:
-    sys::CSystemsManager& m_systemManager;
     FHashFlatMap<EComponentType, ComponentVariant> m_components;
+    sys::CSystemsManager& m_systemManager;
+
   };
 }

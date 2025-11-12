@@ -1,11 +1,12 @@
 export module Engine.Runtime.GameObject;
 export import Engine.Runtime.GameObject.ComponentsExport;
+export import :ComponentContainer;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EntityExport;
 import Engine.Foundation.EntityIdGenerator;
 import Engine.Foundation.Math;
 import Engine.Runtime.Assets.MeshManager;
-import :ComponentContainer;
+
 
 namespace object
 {
@@ -48,8 +49,11 @@ namespace object
       return m_components.haveComponent(type);
     }
 
+    
+
   private:
-    EntityId m_id;
     CComponentContainer m_components;
+    EntityId m_id;
+
   };
 }
