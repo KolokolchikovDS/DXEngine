@@ -15,16 +15,16 @@ namespace scene
     {
     }
 
-    object::CGameObject createEmptyObject()
+    object::CGameObject createEmptyObject() 
     {
       return object::CGameObject{m_systemManager};
     }
 
-    object::CGameObject createMesh(
+    object::CGameObject createRenderableGameObject(
         const asset::CMeshHandle& mesh,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
-        const Vec3& scale = Vec3::one())
+        const Vec3& scale = Vec3::one()) 
     {
       object::CGameObject obj{m_systemManager};
       obj.createMovementComponent(pos, rot, scale);
@@ -36,7 +36,7 @@ namespace scene
         const Vec3& pos                         = Vec3::zero(),
         const Rot& rot                          = Rot::zero(),
         const Vec3& scale                       = Vec3::one(),
-        const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{})
+        const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{}) 
     {
       object::CGameObject obj{m_systemManager};
       obj.createMovementComponent(pos, rot, scale);

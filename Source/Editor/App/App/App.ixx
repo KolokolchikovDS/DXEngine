@@ -21,6 +21,7 @@ namespace app
 
   private:
     void updateFps();
+    void createTestScene();
 
     CFpsCounter m_fpsCounter{};
     FUniquePtr<wnd::CWindow> m_window                 = nullptr;
