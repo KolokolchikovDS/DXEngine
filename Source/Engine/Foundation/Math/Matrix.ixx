@@ -6,7 +6,7 @@ import <optional>;
 
 namespace math
 {
-  export class CMatrix
+  export class alignas(16) CMatrix
   {
     DirectX::XMMATRIX m_data = DirectX::XMMatrixIdentity();
 
