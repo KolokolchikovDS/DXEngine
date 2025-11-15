@@ -6,14 +6,17 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  export class CGeometryPass : public IRenderPass
+  export class CGeometryPass final : public IRenderPass
   {
   public:
-    bool init(nvrhi::IDevice*) final;
-    void resize() final;
-    void render(nvrhi::IFramebuffer*) final;
+    bool init(nvrhi::IDevice*) override;
+    void resize() override;
+    void render(nvrhi::IFramebuffer*) override;
 
   private:
+    bool createShaders();
+    bool createInputLayout();
+
     nvrhi::DeviceHandle m_rhiDevice;
     nvrhi::ShaderHandle m_vertexShader;
     nvrhi::ShaderHandle m_pixelShader;

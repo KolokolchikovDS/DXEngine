@@ -8,33 +8,26 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 
 
+namespace
+{
+  bool checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName)
+  {
+    if (handle)
+    {
+      logInfo("Created shader with name: ", shaderName.data());
+      return true;
+    }
+    logError("Failed to create shader with name: ", shaderName.data());
+    return false;
+  }
+}
+
+
 bool gfx::CGeometryPass::init(nvrhi::IDevice* device)
 {
   m_rhiDevice = device;
-
-  std::string_view shaderName = "base";
-
-  auto shaderParh = efs::getDirectoryWithExecutable() / "Shaders";
-  CShaderFactory shaderFactory{m_rhiDevice, shaderParh};
-
-  m_vertexShader = shaderFactory.createShader(shaderName.data(), "main_vs", nullptr, nvrhi::ShaderType::Vertex);
-  m_pixelShader  = shaderFactory.createShader(shaderName.data(), "main_ps", nullptr, nvrhi::ShaderType::Pixel);
-
-  if (m_vertexShader)
-    logInfo("Created vertex shader with name: ", shaderName.data());
-  else
-  {
-    logError("Failed to create vertex shader with name: ", shaderName.data());
+  if (!createShaders())
     return false;
-  }
-
-  if (m_pixelShader)
-    logInfo("Created pixel shader with name: ", shaderName.data());
-  else
-  {
-    logError("Failed to create pixel shader with name: ", shaderName.data());
-    return false;
-  }
 
   m_commandList = m_rhiDevice->createCommandList();
 
@@ -76,4 +69,26 @@ void gfx::CGeometryPass::render(nvrhi::IFramebuffer* framebuffer)
 
   m_commandList->close();
   m_rhiDevice->executeCommandList(m_commandList);
+}
+
+bool gfx::CGeometryPass::createShaders()
+{
+  std::string_view shaderName = "base";
+
+  const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
+  CShaderFactory shaderFactory{m_rhiDevice, shaderPath};
+
+  m_vertexShader = shaderFactory.createShader(shaderName.data(), "main_vs", nullptr, nvrhi::ShaderType::Vertex);
+  m_pixelShader  = shaderFactory.createShader(shaderName.data(), "main_ps", nullptr, nvrhi::ShaderType::Pixel);
+
+  if (!checkShaderHandle(m_vertexShader, shaderName))
+    return false;
+  if (!checkShaderHandle(m_pixelShader, shaderName))
+    return false;
+  return true;
+}
+
+bool gfx::CGeometryPass::createInputLayout()
+{
+  
 }
