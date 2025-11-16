@@ -17,10 +17,11 @@ namespace gfx
     bool createShaders();
     bool createInputLayout();
 
-    nvrhi::DeviceHandle m_rhiDevice;
+    nvrhi::DeviceHandle m_device;
     nvrhi::ShaderHandle m_vertexShader;
     nvrhi::ShaderHandle m_pixelShader;
     nvrhi::GraphicsPipelineHandle m_pipeline;
     nvrhi::CommandListHandle m_commandList;
+    nvrhi::InputLayoutHandle m_inputLayout;
   };
 }

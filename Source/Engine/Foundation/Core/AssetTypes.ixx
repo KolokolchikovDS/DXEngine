@@ -12,6 +12,14 @@ export
     Cylinder,
     Grid
   };
+
+  enum class EVertexAttribute
+  {
+    Position,
+    Normal,
+    Tangent,
+    TexCoord,
+  };
   
   struct SVertex
   {

@@ -4,8 +4,10 @@ module;
 module Engine.Graphics.GraphicsEngine.GeometryPass;
 import Engine.Graphics.GraphicsEngine.IRenderPass;
 import Engine.Graphics.GraphicsEngine.ShaderFactory;
+import Engine.Graphics.GraphicsEngine.Utils;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
+import Engine.Foundation.AssetTypes;
 
 
 namespace
@@ -25,11 +27,13 @@ namespace
 
 bool gfx::CGeometryPass::init(nvrhi::IDevice* device)
 {
-  m_rhiDevice = device;
+  m_device = device;
+  m_commandList = m_device->createCommandList();
+  
   if (!createShaders())
     return false;
 
-  m_commandList = m_rhiDevice->createCommandList();
+  
 
   return true;
 }
@@ -49,7 +53,7 @@ void gfx::CGeometryPass::render(nvrhi::IFramebuffer* framebuffer)
     psoDesc.primType                                      = nvrhi::PrimitiveType::TriangleList;
     psoDesc.renderState.depthStencilState.depthTestEnable = false;
 
-    m_pipeline = m_rhiDevice->createGraphicsPipeline(psoDesc, framebuffer->getFramebufferInfo());
+    m_pipeline = m_device->createGraphicsPipeline(psoDesc, framebuffer->getFramebufferInfo());
   }
 
   m_commandList->open();
@@ -68,7 +72,7 @@ void gfx::CGeometryPass::render(nvrhi::IFramebuffer* framebuffer)
   m_commandList->draw(args);
 
   m_commandList->close();
-  m_rhiDevice->executeCommandList(m_commandList);
+  m_device->executeCommandList(m_commandList);
 }
 
 bool gfx::CGeometryPass::createShaders()
@@ -76,7 +80,7 @@ bool gfx::CGeometryPass::createShaders()
   std::string_view shaderName = "base";
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
-  CShaderFactory shaderFactory{m_rhiDevice, shaderPath};
+  CShaderFactory shaderFactory{m_device, shaderPath};
 
   m_vertexShader = shaderFactory.createShader(shaderName.data(), "main_vs", nullptr, nvrhi::ShaderType::Vertex);
   m_pixelShader  = shaderFactory.createShader(shaderName.data(), "main_ps", nullptr, nvrhi::ShaderType::Pixel);
@@ -90,5 +94,15 @@ bool gfx::CGeometryPass::createShaders()
 
 bool gfx::CGeometryPass::createInputLayout()
 {
-  
+  nvrhi::VertexAttributeDesc attributes[] =
+  {
+      createVertexAttributeDesc(EVertexAttribute::Position, "POS", 0),
+      createVertexAttributeDesc(EVertexAttribute::Normal, "NORMAL", 1),
+      createVertexAttributeDesc(EVertexAttribute::Tangent, "TANGENT", 2),
+      createVertexAttributeDesc(EVertexAttribute::TexCoord, "TEXCOORD", 3),
+  };
+
+  m_inputLayout = m_device->createInputLayout(attributes, std::size(attributes), nullptr);
+
+  return true;
 }
