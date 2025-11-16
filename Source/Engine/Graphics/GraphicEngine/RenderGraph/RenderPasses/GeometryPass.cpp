@@ -25,43 +25,42 @@ namespace
 }
 
 
-bool gfx::CGeometryPass::init(nvrhi::IDevice* device)
+bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
 {
-  m_device = device;
+  m_device      = device;
   m_commandList = m_device->createCommandList();
-  
+
   if (!createShaders())
     return false;
 
-  
+  if (!createInputLayout())
+    return false;
+
+  if (!createBindingLayout())
+    return false;
+
+  if (!createGraphicPipeline(fbInfo))
+    return false;
 
   return true;
 }
 
 void gfx::CGeometryPass::resize()
 {
-  m_pipeline = nullptr;
+  m_graphicsPipeline = nullptr;
 }
 
 void gfx::CGeometryPass::render(nvrhi::IFramebuffer* framebuffer)
 {
-  if (!m_pipeline)
-  {
-    nvrhi::GraphicsPipelineDesc psoDesc;
-    psoDesc.VS                                            = m_vertexShader;
-    psoDesc.PS                                            = m_pixelShader;
-    psoDesc.primType                                      = nvrhi::PrimitiveType::TriangleList;
-    psoDesc.renderState.depthStencilState.depthTestEnable = false;
-
-    m_pipeline = m_device->createGraphicsPipeline(psoDesc, framebuffer->getFramebufferInfo());
-  }
-
+  if (!m_graphicsPipeline)
+    createGraphicPipeline(framebuffer->getFramebufferInfo());
+  
   m_commandList->open();
 
   nvrhi::utils::ClearColorAttachment(m_commandList, framebuffer, 0, nvrhi::Color(0.f));
 
   nvrhi::GraphicsState state;
-  state.pipeline    = m_pipeline;
+  state.pipeline    = m_graphicsPipeline;
   state.framebuffer = framebuffer;
   state.viewport.addViewportAndScissorRect(framebuffer->getFramebufferInfo().getViewport());
 
@@ -102,7 +101,32 @@ bool gfx::CGeometryPass::createInputLayout()
       createVertexAttributeDesc(EVertexAttribute::TexCoord, "TEXCOORD", 0),
   };
 
-  m_inputLayout = m_device->createInputLayout(attributes, std::size(attributes), nullptr);
+  m_inputLayout = m_device->createInputLayout(attributes, static_cast<uint32>(std::size(attributes)), nullptr);
 
-  return true;
+  return m_inputLayout ? true : false;
+}
+
+bool gfx::CGeometryPass::createBindingLayout()
+{
+  auto layoutDesc = nvrhi::BindingLayoutDesc{}
+                    .setVisibility(nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel)
+                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0));
+
+  m_bindingLayout = m_device->createBindingLayout(layoutDesc);
+
+  return m_bindingLayout ? true : false;
+}
+
+bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
+{
+  auto psoDesc = nvrhi::GraphicsPipelineDesc{}
+                 .setInputLayout(m_inputLayout)
+                 .setVertexShader(m_vertexShader)
+                 .setPixelShader(m_pixelShader)
+                 .addBindingLayout(m_bindingLayout)
+                 .setPrimType(nvrhi::PrimitiveType::TriangleList);
+
+  m_graphicsPipeline = m_device->createGraphicsPipeline(psoDesc, fbInfo);
+
+  return m_graphicsPipeline ? true : false;
 }
