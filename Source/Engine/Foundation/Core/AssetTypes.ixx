@@ -41,10 +41,15 @@ export
     {
     }
 
-    Vec3 pos;
-    Vec3 normal;
-    Vec3 tangent;
-    Vec2 texUV;
+    using PosType = Vec3;
+    using NormalType = Vec3;
+    using TangentType = Vec3;
+    using TexCoordType = Vec2;
+
+    PosType pos;
+    NormalType normal;
+    TangentType tangent;
+    TexCoordType texUV;
   };
 
   

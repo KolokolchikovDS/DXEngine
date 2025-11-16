@@ -97,9 +97,9 @@ bool gfx::CGeometryPass::createInputLayout()
   nvrhi::VertexAttributeDesc attributes[] =
   {
       createVertexAttributeDesc(EVertexAttribute::Position, "POS", 0),
-      createVertexAttributeDesc(EVertexAttribute::Normal, "NORMAL", 1),
-      createVertexAttributeDesc(EVertexAttribute::Tangent, "TANGENT", 2),
-      createVertexAttributeDesc(EVertexAttribute::TexCoord, "TEXCOORD", 3),
+      createVertexAttributeDesc(EVertexAttribute::Normal, "NORMAL", 0),
+      createVertexAttributeDesc(EVertexAttribute::Tangent, "TANGENT", 0),
+      createVertexAttributeDesc(EVertexAttribute::TexCoord, "TEXCOORD", 0),
   };
 
   m_inputLayout = m_device->createInputLayout(attributes, std::size(attributes), nullptr);
