@@ -13,15 +13,15 @@ gfx::CRenderer::CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, 
   backBufferParams.backBufferWidth  = width;
   backBufferParams.backBufferHeight = height;
   backBufferParams.startFullscreen  = startFullscreen;
-  
-  m_frameManager                    = makeUniquePtr<dx12::CD3D12FrameManager>(
+
+  m_frameManager = makeUniquePtr<dx12::CD3D12FrameManager>(
       backBufferParams,
       device.rhiDevice(),
       device.nativeFactory(),
       device.nativeDevice(),
       device.graphicQueue());
 
-  m_renderGraph = makeUniquePtr<CRenderGraph>(device.rhiDevice());
+  m_renderGraph = makeUniquePtr<CRenderGraph>(device.rhiDevice(), m_frameManager->framebufferInfo());
 }
 
 void gfx::CRenderer::drawFrame(dx12::CD3D12GraphicsQueue& queue)

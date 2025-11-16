@@ -13,6 +13,6 @@ namespace gfx
 
     virtual bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&) = 0;
     virtual void resize() = 0;
-    virtual void render(nvrhi::IFramebuffer*) = 0;
+    virtual void render(nvrhi::IFramebuffer&) = 0;
   };
 }

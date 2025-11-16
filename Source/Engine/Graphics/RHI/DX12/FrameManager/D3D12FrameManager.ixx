@@ -30,13 +30,15 @@ namespace dx12
     ~CD3D12FrameManager();
 
     void resize(int32 width, int32 height);
-    
+
     bool beginFrame();
-    
+
     bool endFrame(CD3D12GraphicsQueue&);
 
-    nvrhi::IFramebuffer* currentFrameBuffer() { return getFramebuffer(m_currentBufferIndex); }
-    const nvrhi::IFramebuffer* currentFrameBuffer() const { return getFramebuffer(m_currentBufferIndex); }
+    nvrhi::IFramebuffer& currentFrameBuffer() { return getFramebuffer(m_currentBufferIndex); }
+    const nvrhi::IFramebuffer& currentFrameBuffer() const { return getFramebuffer(m_currentBufferIndex); }
+
+    const nvrhi::FramebufferInfo& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
 
     uint32 currentBackBufferIndex() const { return m_currentBufferIndex; }
 
@@ -49,8 +51,8 @@ namespace dx12
     void destroyFrameResources();
     void resizeSwapChain();
 
-    nvrhi::IFramebuffer* getFramebuffer(uint32 index) const;
-    
+    nvrhi::IFramebuffer& getFramebuffer(uint32 index) const;
+
     SBackBufferParams m_backBufferParams;
 
     nvrhi::DeviceHandle m_nvrhiDevice;
@@ -59,15 +61,14 @@ namespace dx12
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc;
     FVector<SFrameContext> m_frameContexts;
     nvrhi::TextureHandle m_depthTexture;
-    
-    uint64 m_frameCount              = 1;
-    int32 m_currentBufferIndex       = 0;
-    bool m_tearingSupported          = false;
-    bool m_isWindowVisible           = true;
-    
+
+    uint64 m_frameCount        = 1;
+    int32 m_currentBufferIndex = 0;
+    bool m_tearingSupported    = false;
+    bool m_isWindowVisible     = true;
+
     std::atomic<bool> m_isNeedResize = false;
 
     nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
-    
   };
 }

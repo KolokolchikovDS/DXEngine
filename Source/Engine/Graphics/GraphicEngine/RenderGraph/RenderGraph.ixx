@@ -9,9 +9,9 @@ namespace gfx
   export class CRenderGraph
   {
   public:
-    CRenderGraph(nvrhi::IDevice* device);
+    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
 
-    void render(nvrhi::IFramebuffer*);
+    void render(nvrhi::IFramebuffer&);
 
     void resize();
 

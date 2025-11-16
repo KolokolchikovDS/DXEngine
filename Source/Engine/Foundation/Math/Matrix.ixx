@@ -8,9 +8,9 @@ namespace math
 {
   export class alignas(16) CMatrix
   {
-    DirectX::XMMATRIX m_data = DirectX::XMMatrixIdentity();
-
   public:
+    using value_type = DirectX::XMMATRIX;
+
     CMatrix() noexcept = default;
 
     constexpr explicit CMatrix(DirectX::FXMMATRIX m) noexcept
@@ -83,6 +83,9 @@ namespace math
     [[nodiscard]] inline bool isIdentity() const noexcept { return DirectX::XMMatrixIsIdentity(m_data); }
     [[nodiscard]] inline bool isNaN() const noexcept { return DirectX::XMMatrixIsNaN(m_data); }
     inline void reset() noexcept { m_data = DirectX::XMMatrixIdentity(); }
+
+  private:
+    value_type m_data = DirectX::XMMatrixIdentity();
   };
 }
 

@@ -286,9 +286,7 @@ void CD3D12FrameManager::resizeSwapChain()
   logInfo("Resize Swap Chain Completed");
 }
 
-nvrhi::IFramebuffer* CD3D12FrameManager::getFramebuffer(uint32 index) const
+nvrhi::IFramebuffer& CD3D12FrameManager::getFramebuffer(uint32 index) const
 {
-  if (index < m_frameContexts.size())
-    return m_frameContexts[index].framebuffer.Get();
-  return nullptr;
+    return *m_frameContexts[index].framebuffer.Get();
 }

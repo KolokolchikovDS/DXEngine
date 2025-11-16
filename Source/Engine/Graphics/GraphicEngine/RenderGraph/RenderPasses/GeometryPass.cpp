@@ -8,6 +8,7 @@ import Engine.Graphics.GraphicsEngine.Utils;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 import Engine.Foundation.AssetTypes;
+import Engine.Foundation.Math;
 
 
 namespace
@@ -42,6 +43,9 @@ bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferIn
   if (!createGraphicPipeline(fbInfo))
     return false;
 
+  if (!createFrameConstantBuffer())
+    return false;
+
   return true;
 }
 
@@ -50,19 +54,19 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::render(nvrhi::IFramebuffer* framebuffer)
+void gfx::CGeometryPass::render(nvrhi::IFramebuffer& framebuffer)
 {
   if (!m_graphicsPipeline)
-    createGraphicPipeline(framebuffer->getFramebufferInfo());
-  
+    createGraphicPipeline(framebuffer.getFramebufferInfo());
+
   m_commandList->open();
 
-  nvrhi::utils::ClearColorAttachment(m_commandList, framebuffer, 0, nvrhi::Color(0.f));
+  nvrhi::utils::ClearColorAttachment(m_commandList, &framebuffer, 0, nvrhi::Color(0.5f));
 
   nvrhi::GraphicsState state;
   state.pipeline    = m_graphicsPipeline;
-  state.framebuffer = framebuffer;
-  state.viewport.addViewportAndScissorRect(framebuffer->getFramebufferInfo().getViewport());
+  state.framebuffer = &framebuffer;
+  state.viewport.addViewportAndScissorRect(framebuffer.getFramebufferInfo().getViewport());
 
   m_commandList->setGraphicsState(state);
 
@@ -102,19 +106,18 @@ bool gfx::CGeometryPass::createInputLayout()
   };
 
   m_inputLayout = m_device->createInputLayout(attributes, static_cast<uint32>(std::size(attributes)), nullptr);
-
-  return m_inputLayout ? true : false;
+  return m_inputLayout != nullptr;
 }
 
 bool gfx::CGeometryPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0));
+                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0))
+                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(1));
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
-
-  return m_bindingLayout ? true : false;
+  return m_bindingLayout != nullptr;
 }
 
 bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
@@ -127,6 +130,19 @@ bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbI
                  .setPrimType(nvrhi::PrimitiveType::TriangleList);
 
   m_graphicsPipeline = m_device->createGraphicsPipeline(psoDesc, fbInfo);
+  return m_graphicsPipeline != nullptr;
+}
 
-  return m_graphicsPipeline ? true : false;
+bool gfx::CGeometryPass::createFrameConstantBuffer()
+{
+  int32 numFrameMatrices = 3;
+
+  auto frameBufferDesc = nvrhi::BufferDesc{}
+                         .setIsConstantBuffer(true)
+                         .setIsVolatile(true)
+                         .setDebugName("Frame Buffer")
+                         .setByteSize(sizeof(Matrix::value_type) * numFrameMatrices);
+
+  m_frameConstantBuffer = m_device->createBuffer(frameBufferDesc);
+  return m_frameConstantBuffer != nullptr;
 }
