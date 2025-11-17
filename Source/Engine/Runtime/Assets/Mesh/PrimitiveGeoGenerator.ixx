@@ -1,7 +1,7 @@
 export module Engine.Runtime.Assets.MeshManager:PrimitiveGenerator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
-import Engine.Foundation.AssetTypes;
+import Engine.Foundation.RenderTypes;
 import <algorithm>;
 import <cassert>;
 

@@ -3,7 +3,7 @@ module;
 export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:MeshBufferAllocator;
 import :AllocatedMesh;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.AssetTypes;
+import Engine.Foundation.RenderTypes;
 
 
 namespace gfx

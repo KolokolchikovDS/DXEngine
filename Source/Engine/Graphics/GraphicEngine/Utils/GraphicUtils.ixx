@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GraphicsEngine.Utils;
-import Engine.Foundation.AssetTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import <string>;
 

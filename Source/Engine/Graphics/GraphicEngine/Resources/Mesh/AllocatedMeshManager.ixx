@@ -4,7 +4,7 @@ export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import :AllocatedMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.AssetTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.EntityExport;
 
 import <optional>;

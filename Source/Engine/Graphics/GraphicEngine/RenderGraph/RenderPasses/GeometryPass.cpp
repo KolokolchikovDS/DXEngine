@@ -7,7 +7,7 @@ import Engine.Graphics.GraphicsEngine.ShaderFactory;
 import Engine.Graphics.GraphicsEngine.Utils;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
-import Engine.Foundation.AssetTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 
 
@@ -80,13 +80,13 @@ void gfx::CGeometryPass::render(nvrhi::IFramebuffer& framebuffer)
 
 bool gfx::CGeometryPass::createShaders()
 {
-  std::string_view shaderName = "base";
+  std::string_view shaderName = "geometry";
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
 
-  m_vertexShader = shaderFactory.createShader(shaderName.data(), "main_vs", nullptr, nvrhi::ShaderType::Vertex);
-  m_pixelShader  = shaderFactory.createShader(shaderName.data(), "main_ps", nullptr, nvrhi::ShaderType::Pixel);
+  m_vertexShader = shaderFactory.createShader(shaderName.data(), "VSMain", nullptr, nvrhi::ShaderType::Vertex);
+  m_pixelShader  = shaderFactory.createShader(shaderName.data(), "PSMain", nullptr, nvrhi::ShaderType::Pixel);
 
   if (!checkShaderHandle(m_vertexShader, shaderName))
     return false;

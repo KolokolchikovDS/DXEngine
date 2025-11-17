@@ -104,12 +104,12 @@ namespace math
     void addRotation(const Quat& rot) noexcept { m_rotation *= rot; }
     void addScale(const Vec3& scale) noexcept { m_scale += scale; }
     
-    Vec3 forwardVector() const noexcept { return math::rotatedForwardVec(m_rotation); }
-    Vec3 backwardVector() const noexcept { return math::rotatedBackwardVec(m_rotation); }
-    Vec3 rightVector() const noexcept { return math::rotatedRightVec(m_rotation); }
-    Vec3 leftVector() const noexcept { return math::rotatedLeftVec(m_rotation); }
-    Vec3 upVector() const noexcept { return math::rotatedUpVec(m_rotation); }
-    Vec3 downVector() const noexcept { return math::rotatedDownVec(m_rotation); }
+    Vec3 forwardVector() const noexcept { return rotatedForwardVec(m_rotation); }
+    Vec3 backwardVector() const noexcept { return rotatedBackwardVec(m_rotation); }
+    Vec3 rightVector() const noexcept { return rotatedRightVec(m_rotation); }
+    Vec3 leftVector() const noexcept { return rotatedLeftVec(m_rotation); }
+    Vec3 upVector() const noexcept { return rotatedUpVec(m_rotation); }
+    Vec3 downVector() const noexcept { return rotatedDownVec(m_rotation); }
 
     CMatrix worldMatrix() const noexcept
     {
@@ -118,7 +118,7 @@ namespace math
 
     CMatrix lookAtMatrix() const noexcept
     {
-      return createLookAtMatrix(m_translation, math::rotatedForwardVec(m_rotation), math::rotatedUpVec(m_rotation));
+      return createLookAtMatrix(m_translation, rotatedForwardVec(m_rotation), rotatedUpVec(m_rotation));
     }
 
     void reset() noexcept

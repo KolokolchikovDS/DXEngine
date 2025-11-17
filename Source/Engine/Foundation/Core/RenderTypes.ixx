@@ -1,4 +1,4 @@
-export module Engine.Foundation.AssetTypes;
+export module Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
@@ -60,6 +60,11 @@ export
     
     FVector<VertexType> vertices;
     FVector<IndexType> indices;    
+  };
+
+  struct SObjectDrawingInfo
+  {
+    
   };
 
 }

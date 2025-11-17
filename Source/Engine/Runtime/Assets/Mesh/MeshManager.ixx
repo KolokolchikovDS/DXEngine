@@ -5,7 +5,7 @@ export import :PrimitiveCreationData;
 import Engine.Graphics.GraphicsEngine.ResourceManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EntityExport;
-import Engine.Foundation.AssetTypes;
+import Engine.Foundation.RenderTypes;
 import <optional>;
 
 namespace asset
