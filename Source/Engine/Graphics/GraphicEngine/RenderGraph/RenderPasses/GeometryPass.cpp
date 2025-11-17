@@ -99,7 +99,7 @@ bool gfx::CGeometryPass::createInputLayout()
 {
   nvrhi::VertexAttributeDesc attributes[] =
   {
-      createVertexAttributeDesc(EVertexAttribute::Position, "POS", 0),
+      createVertexAttributeDesc(EVertexAttribute::Position, "POSITION", 0),
       createVertexAttributeDesc(EVertexAttribute::Normal, "NORMAL", 0),
       createVertexAttributeDesc(EVertexAttribute::Tangent, "TANGENT", 0),
       createVertexAttributeDesc(EVertexAttribute::TexCoord, "TEXCOORD", 0),
