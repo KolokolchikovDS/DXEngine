@@ -9,15 +9,15 @@ namespace asset
   export class CMesh : public core::CEntity
   {
   public:
-    explicit CMesh(const FString& name, EntityId id, gfx::CAllocatedMeshHandle handle)
+    explicit CMesh(const FString& name, EntityId id, EntityId id)
       : CEntity{id},
         m_name{name},
-        m_gfxHandle{handle}
+        m_id{handle}
     {
     }
 
   private:
     FString m_name;
-    gfx::CAllocatedMeshHandle m_gfxHandle;
+    EntityId m_id;
   };
 }
