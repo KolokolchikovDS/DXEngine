@@ -4,7 +4,7 @@ import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Systems.Manager;
 import Engine.Foundation.Math;
 import Engine.Runtime.Systems.Export;
-
+import Engine.Foundation.MeshId;
 
 namespace scene
 {
@@ -22,14 +22,14 @@ namespace scene
     }
 
     object::CGameObject createRenderableGameObject(
-        const asset::CMeshHandle& mesh,
+        core::CMeshId meshID,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one()) 
     {
       object::CGameObject obj{m_systemManager};
       obj.createMovementComponent(pos, rot, scale);
-      obj.createRenderComponent(mesh);
+      obj.createRenderComponent(meshID);
       return obj;
     }
 
