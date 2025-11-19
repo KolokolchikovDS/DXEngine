@@ -5,7 +5,7 @@ import :AllocatedMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.EntityExport;
+import Engine.Foundation.MeshId;
 
 import <optional>;
 
@@ -20,15 +20,15 @@ namespace gfx
   public:
     explicit CAllocatedMeshManager(nvrhi::IDevice*);
 
-    EntityId registerMesh(const SMeshRawData&);
+    core::CMeshId registerMesh(const SMeshRawData&);
 
-    bool contains(EntityId) const;
-    const CAllocatedMesh* allocatedMesh(EntityId) const;
+    bool contains(core::CMeshId) const;
+    const CAllocatedMesh* allocatedMesh(core::CMeshId) const;
 
   private:
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<EntityId, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
+    FHashFlatMap<core::IdType, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
   };
   
 }

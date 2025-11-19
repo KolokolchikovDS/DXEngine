@@ -2,6 +2,8 @@ export module Engine.Foundation.MeshId;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.IdConstants;
 import Engine.Foundation.SequenceIdGenerator;
+import <compare>;
+
 
 namespace core
 {
@@ -15,7 +17,7 @@ namespace core
     {}
 
     auto operator<=>(const CMeshId&) const = default;
-    
+    operator IdType() const { return m_id; }
     static CMeshId invalid() { return CMeshId{c_invalidId}; }
 
   private:

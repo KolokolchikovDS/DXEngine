@@ -2,6 +2,7 @@ export module Engine.Foundation.ObjectId;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.IdConstants;
 import Engine.Foundation.SequenceIdGenerator;
+import <compare>;
 
 
 namespace core
@@ -16,7 +17,7 @@ namespace core
     {}
 
     auto operator<=>(const CObjectId&) const = default;
-    
+    operator IdType() const { return m_id; }
     static CObjectId invalid() { return CObjectId{c_invalidId}; }
 
   private:

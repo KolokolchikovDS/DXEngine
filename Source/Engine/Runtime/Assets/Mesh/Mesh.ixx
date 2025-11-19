@@ -1,23 +1,29 @@
 export module Engine.Runtime.Assets.MeshManager:Mesh;
 import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityExport;
-
+import Engine.Foundation.AssetId;
+import Engine.Foundation.MeshId;
+import <string>;
 
 namespace asset
 {
-  export class CMesh : public core::CEntity
+  export class CMeshAsset
   {
   public:
-    explicit CMesh(const FString& name, EntityId id, EntityId id)
-      : CEntity{id},
-        m_name{name},
-        m_id{handle}
+    explicit CMeshAsset(const FString& name, core::CAssetId assetId, core::CMeshId meshId)
+      : m_name{name},
+        m_assetId{assetId},
+        m_meshId{meshId}
     {
     }
 
+    core::CAssetId assetId() const noexcept { return m_assetId; }
+    core::CMeshId meshId() const noexcept { return m_meshId; }
+    std::string_view name() const noexcept { return m_name; }
+
   private:
     FString m_name;
-    EntityId m_id;
+    core::CAssetId m_assetId;
+    core::CMeshId m_meshId;
   };
 }

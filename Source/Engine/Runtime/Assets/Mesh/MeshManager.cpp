@@ -9,73 +9,58 @@ asset::CMeshManager::CMeshManager(gfx::CResourceManager& gfxManager)
   createBuiltInPrimitives();
 }
 
-asset::CMeshHandle asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
+core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
 {
   auto pBox = m_primitiveMeshFactory.createBox(data, name);
   CHECK(pBox)
   return emplaceNewPrimitive(std::move((pBox)));
 }
 
-asset::CMeshHandle asset::CMeshManager::createPrimitiveSphereMesh(const SSphereCreatingData& data, const FString& name)
+core::CAssetId asset::CMeshManager::createPrimitiveSphereMesh(const SSphereCreatingData& data, const FString& name)
 {
   auto pSphere = m_primitiveMeshFactory.createSphere(data, name);
   CHECK(pSphere)
   return emplaceNewPrimitive(std::move((pSphere)));
 }
 
-asset::CMeshHandle asset::CMeshManager::createPrimitiveGeosphereMesh(const SGeosphereCreatingData& data, const FString& name)
+core::CAssetId asset::CMeshManager::createPrimitiveGeosphereMesh(const SGeosphereCreatingData& data, const FString& name)
 {
   auto pGeoSphere = m_primitiveMeshFactory.createGeosphere(data, name);
   CHECK(pGeoSphere)
   return emplaceNewPrimitive(std::move((pGeoSphere)));
 }
 
-asset::CMeshHandle asset::CMeshManager::createPrimitiveCylinderMesh(const SCylinderCreatingData& data, const FString& name)
+core::CAssetId asset::CMeshManager::createPrimitiveCylinderMesh(const SCylinderCreatingData& data, const FString& name)
 {
   auto pCylinder = m_primitiveMeshFactory.createCylinder(data, name);
   CHECK(pCylinder)
   return emplaceNewPrimitive(std::move((pCylinder)));
 }
 
-asset::CMeshHandle asset::CMeshManager::createPrimitiveGridMesh(const SGridCreatingData& data, const FString& name)
+core::CAssetId asset::CMeshManager::createPrimitiveGridMesh(const SGridCreatingData& data, const FString& name)
 {
   auto pGrid = m_primitiveMeshFactory.createGrid(data, name);
   CHECK(pGrid)
   return emplaceNewPrimitive(std::move((pGrid)));
 }
 
-bool asset::CMeshManager::contains(EntityId id) const
+bool asset::CMeshManager::contains(core::CAssetId id) const
 {
   return m_meshes.contains(id);
 }
 
-const asset::CMesh* asset::CMeshManager::mesh(EntityId id) const
+const asset::CMeshAsset* asset::CMeshManager::mesh(core::CAssetId id) const
 {
   if (contains(id))
     return m_meshes.at(id).get();
-  logError("CMeshManager::mesh - invalid mesh id - ", id);
   return nullptr;
 }
 
-const asset::CMesh* asset::CMeshManager::builtInPrimitiveMesh(EPrimitiveType type) const
+const asset::CMeshAsset* asset::CMeshManager::builtInPrimitiveMesh(EPrimitiveType type) const
 {
   if (const auto pMesh = findBuiltInPrimitiveMesh(type))
     return pMesh;
   return nullptr;
-}
-
-std::optional<asset::CMeshHandle> asset::CMeshManager::builtInPrimitiveMeshHandle(EPrimitiveType type) const
-{
-  if (const auto pMesh = findBuiltInPrimitiveMesh(type))
-    return CMeshHandle{pMesh->id(), *this};
-  return std::nullopt;
-}
-
-std::optional<asset::CMeshHandle> asset::CMeshManager::meshHandle(EntityId id) const
-{
-  if (const auto pMesh = mesh(id))
-    return CMeshHandle{pMesh->id(), *this};
-  return std::nullopt;
 }
 
 void asset::CMeshManager::createBuiltInPrimitives()
@@ -96,7 +81,7 @@ void asset::CMeshManager::createBuiltInPrimitives()
     emplaceBuiltInPrimitive(std::move(pGrid), EPrimitiveType::Grid);
 }
 
-const asset::CMesh* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiveType type) const
+const asset::CMeshAsset* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiveType type) const
 {
   if (const auto it = m_builtInPrimitiveIds.find(type); it != m_builtInPrimitiveIds.end())
     if (const auto it2 = m_meshes.find(it->second); it2 != m_meshes.end())
@@ -104,47 +89,16 @@ const asset::CMesh* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiveType
   return nullptr;
 }
 
-void asset::CMeshManager::emplaceBuiltInPrimitive(FUniquePtr<CMesh> pMesh, EPrimitiveType type)
+void asset::CMeshManager::emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset> pMesh, EPrimitiveType type)
 {
-  const auto id = pMesh->id();
+  const auto id = pMesh->assetId();
   m_builtInPrimitiveIds.emplace(type, id);
   m_meshes.emplace(id, std::move(pMesh));
 }
 
-asset::CMeshHandle asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMesh> pMesh)
+core::CAssetId asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMeshAsset> pMesh)
 {
-  const auto id = pMesh->id();
+  const auto id = pMesh->assetId();
   m_meshes.emplace(id, std::move(pMesh));
-  return CMeshHandle{id, *this};
-}
-
-asset::CMeshHandle::CMeshHandle(EntityId id, const CMeshManager& meshManager)
-  : m_id{id},
-    m_meshManager{&meshManager}
-{
-}
-
-EntityId asset::CMeshHandle::id() const
-{
-  return m_id;
-}
-
-bool asset::CMeshHandle::exist() const
-{
-  return m_meshManager->contains(m_id);
-}
-
-const core::CEntity* asset::CMeshHandle::entity() const
-{
-  return m_meshManager->mesh(m_id);
-}
-
-core::EEntityType asset::CMeshHandle::type() const
-{
-  return core::EEntityType::AssetMesh;
-}
-
-const asset::CMesh& asset::CMeshHandle::mesh() const
-{
-  return *m_meshManager->mesh(m_id);
+  return id;
 }
