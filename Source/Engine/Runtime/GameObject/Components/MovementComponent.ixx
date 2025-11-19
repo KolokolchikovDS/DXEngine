@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject.MovementComponent;
-import Engine.Foundation.EntityExport;
 import Engine.Runtime.Systems.Movement;
 import Engine.Foundation.Math;
+import Engine.Foundation.ObjectId;
 
 namespace object
 {
@@ -9,7 +9,7 @@ namespace object
   {
   public:
     explicit CMovementComponent(
-        EntityId,
+        core::CObjectId,
         sys::CMovementSystem*,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
@@ -42,7 +42,7 @@ namespace object
     void addAngularVelocity(const Rot&);
 
   private:
-    EntityId m_ownerId = -1;
+    core::CObjectId m_ownerId = core::CObjectId::invalid();
     sys::CMovementSystem* m_movementSystem;
   };
 }

@@ -2,7 +2,7 @@ export module Engine.Runtime.GameObject.CameraComponent;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Runtime.Systems.Camera;
-import Engine.Foundation.EntityExport;
+import Engine.Foundation.ObjectId;
 
 
 namespace object
@@ -11,7 +11,7 @@ namespace object
   {
   public:
     explicit CCameraComponent(
-        EntityId ownerId,
+        core::CObjectId ownerId,
         sys::CCameraSystem& system,
         const sys::SPerspectiveCameraInfo& info,
         bool isMainCamera = false)
@@ -22,7 +22,7 @@ namespace object
     }
 
     explicit CCameraComponent(
-        EntityId ownerId,
+        core::CObjectId ownerId,
         sys::CCameraSystem& system,
         const sys::SOrthographicCameraInfo& info,
         bool isMainCamera = false)
@@ -43,7 +43,7 @@ namespace object
     }
     
   private:
-    EntityId m_ownerId;
+    core::CObjectId m_ownerId = core::CObjectId::invalid();
     sys::CCameraSystem* m_system;
   };
 }

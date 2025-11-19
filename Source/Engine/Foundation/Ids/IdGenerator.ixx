@@ -1,6 +1,6 @@
 export module Engine.Foundation.SequenceIdGenerator;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.IdConstants;
+export import Engine.Foundation.IdConstants;
 import <atomic>;
 
 

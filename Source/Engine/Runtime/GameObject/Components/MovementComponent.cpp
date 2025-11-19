@@ -2,7 +2,7 @@ module Engine.Runtime.GameObject.MovementComponent;
 import Engine.Runtime.Systems.Movement;
 
 object::CMovementComponent::CMovementComponent(
-    EntityId ownerId,
+    core::CObjectId ownerId,
     sys::CMovementSystem* moveSys,
     const Vec3& pos,
     const Rot& rot,

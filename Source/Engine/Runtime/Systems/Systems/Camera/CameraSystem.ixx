@@ -2,8 +2,8 @@ export module Engine.Runtime.Systems.Camera;
 export import :Export;
 import :Data;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityExport;
 import Engine.Foundation.Math;
+import Engine.Foundation.ObjectId;
 
 
 namespace sys
@@ -13,14 +13,14 @@ namespace sys
   public:
     CCameraSystem() = default;
 
-    EntityId mainCameraId() const noexcept { return m_mainCameraId; }
+    core::CObjectId mainCameraId() const noexcept { return m_mainCameraId; }
 
     math::CMatrix mainCameraViewMatrix() const
     {
       return projectionMatrix(m_mainCameraId);
     }
 
-    void attachCamera(EntityId id, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
+    void attachCamera(core::CObjectId id, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       CPerspectiveCameraData data(info);
       m_perspectiveCameras.emplace(id, data);
@@ -28,7 +28,7 @@ namespace sys
         m_mainCameraId = id;
     }
 
-    void attachCamera(EntityId id, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
+    void attachCamera(core::CObjectId id, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       COrthographicCameraData data(info);
       m_orthographicCameras.emplace(id, data);
@@ -36,7 +36,7 @@ namespace sys
         m_mainCameraId = id;
     }
 
-    math::CMatrix projectionMatrix(EntityId id) const
+    math::CMatrix projectionMatrix(core::CObjectId id) const
     {
       if (const auto it = m_perspectiveCameras.find(id); it != m_perspectiveCameras.end())
         return it->second.matrix();
@@ -45,7 +45,7 @@ namespace sys
       return math::CMatrix{};
     }
 
-    void detachCamera(EntityId id)
+    void detachCamera(core::CObjectId id)
     {
       if (m_perspectiveCameras.contains(id))
         m_perspectiveCameras.erase(id);
@@ -53,15 +53,15 @@ namespace sys
         m_orthographicCameras.erase(id);
     }
 
-    void setMainCamera(EntityId id) noexcept
+    void setMainCamera(core::CObjectId id) noexcept
     {
       if (m_perspectiveCameras.contains(id) || m_orthographicCameras.contains(id))
         m_mainCameraId = id;
     }
 
   private:
-    FHashFlatMap<EntityId, CPerspectiveCameraData> m_perspectiveCameras;
-    FHashFlatMap<EntityId, COrthographicCameraData> m_orthographicCameras;
-    EntityId m_mainCameraId = -1;
+    FHashFlatMap<core::IdType, CPerspectiveCameraData> m_perspectiveCameras;
+    FHashFlatMap<core::IdType, COrthographicCameraData> m_orthographicCameras;
+    core::CObjectId m_mainCameraId = core::CObjectId::invalid();
   };
 }

@@ -1,7 +1,7 @@
 export module Engine.Runtime.Systems.Movement;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
-import Engine.Foundation.EntityExport;
+import Engine.Foundation.ObjectId;
 import <ranges>;
 import <optional>;
 
@@ -23,25 +23,25 @@ namespace sys
   public:
     CMovementSystem() = default;
     
-    void attachDynamicObject(EntityId, const Vec3& pos = Vec3::zero(), const Rot& rot = Rot::zero(), const Vec3& scale = Vec3::one());
-    void detachDynamicObject(EntityId);
+    void attachDynamicObject(core::CObjectId, const Vec3& pos = Vec3::zero(), const Rot& rot = Rot::zero(), const Vec3& scale = Vec3::one());
+    void detachDynamicObject(core::CObjectId);
     
-    void addVelocity(EntityId, const Vec3&);
-    void addAngularVelocity(EntityId, const Rot&);
+    void addVelocity(core::CObjectId, const Vec3&);
+    void addAngularVelocity(core::CObjectId, const Rot&);
     
-    void stopMoving(EntityId);
-    void stopRotating(EntityId);
+    void stopMoving(core::CObjectId);
+    void stopRotating(core::CObjectId);
     
     void update(float dt) noexcept;
 
-    Vec3 position(EntityId) const;
-    Rot rotation(EntityId) const;
-    Quat rotationQuat(EntityId) const;
-    Vec3 scale(EntityId) const;
-    Matrix worldMatrix(EntityId) const noexcept;
+    Vec3 position(core::CObjectId) const;
+    Rot rotation(core::CObjectId) const;
+    Quat rotationQuat(core::CObjectId) const;
+    Vec3 scale(core::CObjectId) const;
+    Matrix worldMatrix(core::CObjectId) const noexcept;
     
   private:
-    FHashFlatMap<EntityId, SDynamicObjectMovementData> m_dynamicObjectsData;
-    FHashFlatMap<EntityId, Matrix> m_staticObjectsTransform;
+    FHashFlatMap<core::IdType, SDynamicObjectMovementData> m_dynamicObjectsData;
+    FHashFlatMap<core::IdType, Matrix> m_staticObjectsTransform;
   };
 }

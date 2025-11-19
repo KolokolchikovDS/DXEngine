@@ -1,9 +1,10 @@
 export module Engine.Runtime.GameObject.RenderComponent;
-import Engine.Foundation.EntityExport;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Runtime.Systems.Render;
+import Engine.Foundation.IdExport;
 import <utility>;
+
 
 namespace object
 {
@@ -11,15 +12,15 @@ namespace object
   {
   public:
     explicit CRenderComponent(
-        EntityId id,
+        core::CObjectId ownerId,
         sys::CRenderSystem& renderSys,
-        const asset::CMeshHandle& mesh,
+        core::CMeshId meshId,
         bool m_isVisible            = true,
         sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
-      : m_ownerId{id},
+      : m_ownerId{ownerId},
         m_renderSystem{renderSys}
     {
-      m_renderSystem.attachRenderData(m_ownerId, mesh, m_isVisible, m_alphaMode);
+      m_renderSystem.attachRenderData(m_ownerId, meshId, m_isVisible, m_alphaMode);
     }
 
     ~CRenderComponent()
@@ -38,7 +39,7 @@ namespace object
     }
 
   private:
-    EntityId m_ownerId;
+    core::CObjectId m_ownerId;
     sys::CRenderSystem& m_renderSystem;
   };
 }

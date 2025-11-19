@@ -1,6 +1,5 @@
 export module Engine.Runtime.GameObject:ComponentContainer;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityExport;
 import Engine.Runtime.Systems.Manager;
 import Engine.Foundation.CoreTypes;
 import Engine.Runtime.GameObject.ComponentsExport;
@@ -8,6 +7,7 @@ import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Systems.Render;
 import Engine.Runtime.Systems.Camera;
 import Engine.Foundation.Math;
+import Engine.Foundation.IdExport;
 import <variant>;
 
 
@@ -32,7 +32,7 @@ namespace object
     }
 
     void createMovementComponent(
-        EntityId ownerId,
+        core::CObjectId ownerId,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one())
@@ -42,22 +42,22 @@ namespace object
     }
 
     void createRenderComponent(
-        EntityId ownerId,
-        const asset::CMeshHandle& mesh,
+        core::CObjectId ownerId,
+        core::CMeshId meshId,
         bool m_isVisible            = true,
         sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), mesh, m_isVisible, m_alphaMode};
+      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), meshId, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
-    void createPerspectiveCameraComponent(EntityId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
+    void createPerspectiveCameraComponent(core::CObjectId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       CCameraComponent cam{ownerId, m_systemManager.cameraSystem(), info, isMainCamera};
       m_components.emplace(EComponentType::Camera, std::move(cam));
     }
 
-    void createOrthographicCameraComponent(EntityId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
+    void createOrthographicCameraComponent(core::CObjectId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       CCameraComponent cam{ownerId, m_systemManager.cameraSystem(), info, isMainCamera};
       m_components.emplace(EComponentType::Camera, std::move(cam));

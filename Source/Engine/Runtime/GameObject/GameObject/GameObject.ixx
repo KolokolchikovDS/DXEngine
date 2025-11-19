@@ -2,8 +2,8 @@ export module Engine.Runtime.GameObject;
 export import Engine.Runtime.GameObject.ComponentsExport;
 export import :ComponentContainer;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.EntityExport;
-import Engine.Foundation.EntityIdGenerator;
+import Engine.Foundation.ObjectId;
+import Engine.Foundation.MeshId;
 import Engine.Foundation.Math;
 import Engine.Runtime.Assets.MeshManager;
 
@@ -14,12 +14,12 @@ namespace object
   {
   public:
     explicit CGameObject(sys::CSystemsManager& manager)
-      : m_id{generateEntityId()},
+      : m_id{core::CObjectId{}},
         m_components{manager}
     {
     }
 
-    EntityId id() const noexcept { return m_id; }
+    core::CObjectId id() const noexcept { return m_id; }
 
     void createMovementComponent(
         const Vec3& pos   = Vec3::zero(),
@@ -29,9 +29,9 @@ namespace object
       m_components.createMovementComponent(m_id, pos, rot, scale);
     }
 
-    void createRenderComponent(const asset::CMeshHandle& mesh)
+    void createRenderComponent(core::CMeshId meshId)
     {
-      m_components.createRenderComponent(m_id, mesh);
+      m_components.createRenderComponent(m_id, meshId);
     }
 
     void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
@@ -48,12 +48,9 @@ namespace object
     {
       return m_components.haveComponent(type);
     }
-
-    
-
+  
   private:
     CComponentContainer m_components;
-    EntityId m_id;
-
+    core::CObjectId m_id;
   };
 }
