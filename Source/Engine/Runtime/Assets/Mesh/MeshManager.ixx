@@ -26,7 +26,6 @@ namespace asset
     const CMeshAsset* mesh(core::CAssetId) const;
 
     const CMeshAsset* builtInPrimitiveMesh(EPrimitiveType) const;
-    core::CAssetId builtInPrimitiveMeshHandle(EPrimitiveType) const;
 
   private:
     void createBuiltInPrimitives();

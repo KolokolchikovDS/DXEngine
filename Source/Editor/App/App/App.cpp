@@ -59,11 +59,11 @@ void app::CApp::createTestScene()
 {
   m_scene->createMainCamera(Vec3{0.0f, 50.0f, 0.0f}, Rot{-45.0f, 0.0f, 0.0f});
 
-  auto mesh = m_assetManager->meshManager().builtInPrimitiveMeshHandle(asset::EPrimitiveType::Box);
-  if (!mesh.has_value())
+  auto pMesh = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
+  if (!pMesh)
     BROKEN_INVARIANT("BOX Mesh not found")
 
   for (int i = 0; i < 100; ++i)
     for (int j = 0; j < 100; ++j)
-      m_scene->createRenderableGameObject(mesh.value(), Vec3{50.0f * i, 50.0f * j, 0.0f});
+      m_scene->createRenderableGameObject(pMesh->meshId(), Vec3{50.0f * i, 50.0f * j, 0.0f});
 }
