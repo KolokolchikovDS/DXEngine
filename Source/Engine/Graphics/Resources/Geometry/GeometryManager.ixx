@@ -5,7 +5,7 @@ import :GpuMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.MeshId;
+import Engine.Foundation.IdExport;
 import <optional>;
 
 
@@ -16,14 +16,14 @@ namespace gfx
   public:
     explicit CGeometryManager(nvrhi::IDevice*);
 
-    core::CMeshId registerMesh(const SMeshRawData&);
+    core::CGpuMeshId registerMesh(const SMeshRawData&);
 
-    bool contains(core::CMeshId) const;
-    const CGpuMesh* allocatedMesh(core::CMeshId) const;
+    bool contains(core::CGpuMeshId) const;
+    const CGpuMesh* allocatedMesh(core::CGpuMeshId) const;
 
   private:
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<core::CMeshId , FUniquePtr<CGpuMesh>> m_allocatedMeshes;
+    FHashFlatMap<core::CGpuMeshId , FUniquePtr<CGpuMesh>> m_allocatedMeshes;
   };
 }

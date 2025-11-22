@@ -16,7 +16,7 @@ namespace sys
   
   struct SRenderData
   {
-    core::CMeshId meshId;
+    core::CGpuMeshId meshId;
     bool isVisible       = true;
     EAlphaMode alphaMode = EAlphaMode::Opaque;
   };
@@ -27,7 +27,7 @@ namespace sys
   public:
     CRenderSystem() = default;
 
-    void attachRenderData(core::CObjectId ownerId, core::CMeshId meshId,
+    void attachRenderData(core::CObjectId ownerId, core::CGpuMeshId meshId,
         bool m_isVisible            = true,
         sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
     {

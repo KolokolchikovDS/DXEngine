@@ -10,8 +10,9 @@ namespace gfx
   public:
     CInstanceDataManager() = default;
 
-  private:
+    nvrhi::BufferHandle instanceBuffer() const { return m_instanceDataBuffer; }
 
-    nvrhi::BufferHandle m_drawItemConstantBuffer;
+  private:
+    nvrhi::BufferHandle m_instanceDataBuffer;
   };
 }

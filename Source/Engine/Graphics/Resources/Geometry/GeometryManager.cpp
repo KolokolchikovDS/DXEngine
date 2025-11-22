@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.GeometryManager;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.MeshId;
+import Engine.Foundation.IdExport;
 import Engine.Foundation.Logger;
 import <memory>;
 import <cassert>;
@@ -14,7 +14,7 @@ gfx::CGeometryManager::CGeometryManager(nvrhi::IDevice* pDevice)
   m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
 }
 
-core::CMeshId gfx::CGeometryManager::registerMesh(const SMeshRawData& data)
+core::CGpuMeshId gfx::CGeometryManager::registerMesh(const SMeshRawData& data)
 {
   auto pMesh    = m_meshAllocator->allocateMesh(data);
   auto id = pMesh->meshId();
@@ -24,15 +24,15 @@ core::CMeshId gfx::CGeometryManager::registerMesh(const SMeshRawData& data)
     return id;
   }
   logError("Failed to allocate mesh");
-  return core::CMeshId::invalid();
+  return core::CGpuMeshId::invalid();
 }
 
-bool gfx::CGeometryManager::contains(core::CMeshId id) const
+bool gfx::CGeometryManager::contains(core::CGpuMeshId id) const
 {
   return m_allocatedMeshes.contains(id);
 }
 
-const gfx::CGpuMesh* gfx::CGeometryManager::allocatedMesh(core::CMeshId id) const
+const gfx::CGpuMesh* gfx::CGeometryManager::allocatedMesh(core::CGpuMeshId id) const
 {
   auto it = m_allocatedMeshes.find(id);
   return it != m_allocatedMeshes.end() ? it->second.get() : nullptr;

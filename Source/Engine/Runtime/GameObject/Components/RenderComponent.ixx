@@ -14,7 +14,7 @@ namespace object
     explicit CRenderComponent(
         core::CObjectId ownerId,
         sys::CRenderSystem& renderSys,
-        core::CMeshId meshId,
+        core::CGpuMeshId meshId,
         bool m_isVisible            = true,
         sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
       : m_ownerId{ownerId},

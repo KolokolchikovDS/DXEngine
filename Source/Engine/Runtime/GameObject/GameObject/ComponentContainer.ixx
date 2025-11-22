@@ -43,7 +43,7 @@ namespace object
 
     void createRenderComponent(
         core::CObjectId ownerId,
-        core::CMeshId meshId,
+        core::CGpuMeshId meshId,
         bool m_isVisible            = true,
         sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
     {

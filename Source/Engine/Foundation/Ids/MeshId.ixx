@@ -1,6 +1,6 @@
 module;
 #include <boost/container_hash/hash.hpp>
-export module Engine.Foundation.MeshId;
+export module Engine.Foundation.GpuMeshId;
 import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.IdConstants;
 import Engine.Foundation.SequenceIdGenerator;
@@ -10,26 +10,26 @@ namespace core
 {
   CSequenceIdGenerator g_meshIdGenerator{c_startMeshIdGeneration};
   
-  export class CMeshId
+  export class CGpuMeshId
   {
   public:
-    explicit CMeshId()
+    explicit CGpuMeshId()
       : m_id{g_meshIdGenerator.nextId()}
     {}
 
-    auto operator<=>(const CMeshId&) const = default;
+    auto operator<=>(const CGpuMeshId&) const = default;
     explicit operator IdType() const { return m_id; }
-    static CMeshId invalid() { return CMeshId{c_invalidId}; }
+    static CGpuMeshId invalid() { return CGpuMeshId{c_invalidId}; }
 
   private:
-    explicit CMeshId(IdType id)
+    explicit CGpuMeshId(IdType id)
        : m_id{id}
     {}
     
     IdType m_id;
   };
 
-  export std::size_t hash_value(const CMeshId& k)
+  export std::size_t hash_value(const CGpuMeshId& k)
   {
     boost::hash<IdType> hasher;
     return hasher(static_cast<IdType>(k));

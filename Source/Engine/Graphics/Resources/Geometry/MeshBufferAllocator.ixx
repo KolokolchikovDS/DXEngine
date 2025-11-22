@@ -4,7 +4,7 @@ export module Engine.Graphics.GeometryManager:MeshBufferAllocator;
 import :GpuMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.MeshId;
+import Engine.Foundation.IdExport;
 
 namespace gfx
 {
@@ -76,7 +76,7 @@ FUniquePtr<gfx::CGpuMesh> gfx::CMeshBufferAllocator::allocateMesh(const SMeshRaw
   cmd->close();
   m_device->executeCommandList(cmd);
 
-  FUniquePtr<CGpuMesh> pMesh = makeUniquePtr<CGpuMesh>(core::CMeshId{});
+  FUniquePtr<CGpuMesh> pMesh = makeUniquePtr<CGpuMesh>(core::CGpuMeshId{});
   assert(pMesh);
   
   pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);

@@ -3,7 +3,7 @@ module;
 export module Engine.Graphics.GeometryManager:GpuMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
-import Engine.Foundation.MeshId;
+import Engine.Foundation.IdExport;
 
 
 namespace gfx
@@ -22,7 +22,7 @@ namespace gfx
   export class CGpuMesh
   {
   public:
-    explicit CGpuMesh(core::CMeshId id)
+    explicit CGpuMesh(core::CGpuMeshId id)
       : m_id{id},
         m_vertexBufferReallocatedEvent
         {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &CGpuMesh::setVertexBuffer)},
@@ -31,7 +31,7 @@ namespace gfx
     {
     }
 
-    core::CMeshId meshId() const noexcept { return m_id; }
+    core::CGpuMeshId meshId() const noexcept { return m_id; }
     void setVertexBuffer(nvrhi::BufferHandle vertexBuffer) { m_drawingInfo.vertexBuffer = vertexBuffer; }
     void setIndexBuffer(nvrhi::BufferHandle indexBuffer) { m_drawingInfo.indexBuffer = indexBuffer; }
 
@@ -57,7 +57,7 @@ namespace gfx
     }
 
   private:
-    core::CMeshId m_id;
+    core::CGpuMeshId m_id;
     SMeshDrawingInfo m_drawingInfo;
     EventHandler<nvrhi::BufferHandle> m_vertexBufferReallocatedEvent;
     EventHandler<nvrhi::BufferHandle> m_indexBufferReallocatedEvent;

@@ -11,7 +11,7 @@ core::CObjectId scene::CScene::createGameObject()
 }
 
 core::CObjectId scene::CScene::createRenderableGameObject(
-    core::CMeshId meshId,
+    core::CGpuMeshId meshId,
     const Vec3& pos,
     const Rot& rot,
     const Vec3& scale)

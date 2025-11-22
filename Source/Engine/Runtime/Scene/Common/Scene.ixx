@@ -35,7 +35,7 @@ namespace scene
     core::CObjectId createGameObject();
 
     core::CObjectId createRenderableGameObject(
-        core::CMeshId,
+        core::CGpuMeshId,
         const Vec3& = Vec3::zero(),
         const Rot&  = Rot::zero(),
         const Vec3& = Vec3::one());

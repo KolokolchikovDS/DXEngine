@@ -2,8 +2,7 @@ export module Engine.Runtime.GameObject;
 export import Engine.Runtime.GameObject.ComponentsExport;
 export import :ComponentContainer;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.ObjectId;
-import Engine.Foundation.MeshId;
+import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
 import Engine.Runtime.Assets.MeshManager;
 
@@ -29,7 +28,7 @@ namespace object
       m_components.createMovementComponent(m_id, pos, rot, scale);
     }
 
-    void createRenderComponent(core::CMeshId meshId)
+    void createRenderComponent(core::CGpuMeshId meshId)
     {
       m_components.createRenderComponent(m_id, meshId);
     }
