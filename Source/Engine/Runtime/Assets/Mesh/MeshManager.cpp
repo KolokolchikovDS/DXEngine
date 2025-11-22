@@ -3,7 +3,7 @@ module;
 module Engine.Runtime.Assets.MeshManager;
 import Engine.Foundation.Logger;
 
-asset::CMeshManager::CMeshManager(gfx::CBufferManager& gfxManager)
+asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& gfxManager)
   : m_primitiveMeshFactory{gfxManager.geometryManager()}
 {
   createBuiltInPrimitives();

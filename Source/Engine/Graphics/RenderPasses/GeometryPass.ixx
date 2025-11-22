@@ -28,6 +28,5 @@ namespace gfx
     nvrhi::InputLayoutHandle m_inputLayout;
     nvrhi::BindingLayoutHandle m_bindingLayout;
     nvrhi::BufferHandle m_frameConstantBuffer;
-    nvrhi::BufferHandle m_drawItemConstantBuffer;
   };
 }
