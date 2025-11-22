@@ -47,7 +47,7 @@ namespace scene
         const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
 
   private:
-    FHashFlatMap<core::IdType, object::CGameObject> m_gameObjects;
+    FHashFlatMap<core::CObjectId, object::CGameObject> m_gameObjects;
     FUniquePtr<sys::CSystemsManager> m_systemManager;
     FUniquePtr<CGameObjectFactory> m_gameObjectFactory;
   };

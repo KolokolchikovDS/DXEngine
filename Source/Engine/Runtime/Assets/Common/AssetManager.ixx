@@ -9,8 +9,7 @@ namespace asset
   {
   public:
     explicit CAssetManager(gfx::CBufferManager&);
-
-
+    
     CMeshManager& meshManager();
     const CMeshManager& meshManager() const;
   

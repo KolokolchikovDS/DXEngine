@@ -41,7 +41,7 @@ namespace sys
     Matrix worldMatrix(core::CObjectId) const noexcept;
     
   private:
-    FHashFlatMap<core::IdType, SDynamicObjectMovementData> m_dynamicObjectsData;
-    FHashFlatMap<core::IdType, Matrix> m_staticObjectsTransform;
+    FHashFlatMap<core::CObjectId, SDynamicObjectMovementData> m_dynamicObjectsData;
+    FHashFlatMap<core::CObjectId, Matrix> m_staticObjectsTransform;
   };
 }

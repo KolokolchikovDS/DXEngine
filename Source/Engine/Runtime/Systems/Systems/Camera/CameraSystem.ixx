@@ -60,8 +60,8 @@ namespace sys
     }
 
   private:
-    FHashFlatMap<core::IdType, CPerspectiveCameraData> m_perspectiveCameras;
-    FHashFlatMap<core::IdType, COrthographicCameraData> m_orthographicCameras;
+    FHashFlatMap<core::CObjectId, CPerspectiveCameraData> m_perspectiveCameras;
+    FHashFlatMap<core::CObjectId, COrthographicCameraData> m_orthographicCameras;
     core::CObjectId m_mainCameraId = core::CObjectId::invalid();
   };
 }

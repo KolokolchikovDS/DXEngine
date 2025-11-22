@@ -20,7 +20,7 @@ core::CMeshId gfx::CGeometryManager::registerMesh(const SMeshRawData& data)
   auto id = pMesh->meshId();
   if (pMesh)
   {
-    m_allocatedMeshes.try_emplace(id, std::move(pMesh));
+    m_allocatedMeshes.emplace(id, std::move(pMesh));
     return id;
   }
   logError("Failed to allocate mesh");

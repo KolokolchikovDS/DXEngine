@@ -53,6 +53,6 @@ namespace sys
     }
 
   private:
-    FHashFlatMap<core::IdType, SRenderData> m_renderData;
+    FHashFlatMap<core::CObjectId, SRenderData> m_renderData;
   };
 }

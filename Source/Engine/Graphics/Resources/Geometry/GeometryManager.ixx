@@ -24,6 +24,6 @@ namespace gfx
   private:
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<core::IdType, FUniquePtr<CGpuMesh>> m_allocatedMeshes;
+    FHashFlatMap<core::CMeshId , FUniquePtr<CGpuMesh>> m_allocatedMeshes;
   };
 }

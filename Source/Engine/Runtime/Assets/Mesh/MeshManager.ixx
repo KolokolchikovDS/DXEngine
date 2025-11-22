@@ -33,8 +33,8 @@ namespace asset
     void emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset>, EPrimitiveType);
     core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);
 
-    FHashFlatMap<core::IdType, FUniquePtr<CMeshAsset>> m_meshes;
-    FHashFlatMap<EPrimitiveType, core::IdType> m_builtInPrimitiveIds{};
+    FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_meshes;
+    FHashFlatMap<EPrimitiveType, core::CAssetId> m_builtInPrimitiveIds;
     CPrimitiveMeshFactory m_primitiveMeshFactory;
   };
 }
