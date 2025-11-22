@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GpuGeometryManager:MeshBufferAllocator;
+export module Engine.Graphics.GeometryManager:MeshBufferAllocator;
 import :GpuMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;

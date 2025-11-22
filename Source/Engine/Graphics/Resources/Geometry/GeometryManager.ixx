@@ -1,20 +1,20 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GpuGeometryManager;
+export module Engine.Graphics.GeometryManager;
 import :GpuMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.MeshId;
-
 import <optional>;
+
 
 namespace gfx
 {
-  export class CGpuGeometryManager
+  export class CGeometryManager
   {
   public:
-    explicit CGpuGeometryManager(nvrhi::IDevice*);
+    explicit CGeometryManager(nvrhi::IDevice*);
 
     core::CMeshId registerMesh(const SMeshRawData&);
 

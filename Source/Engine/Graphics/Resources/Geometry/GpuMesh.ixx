@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GpuGeometryManager:GpuMesh;
+export module Engine.Graphics.GeometryManager:GpuMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.MeshId;

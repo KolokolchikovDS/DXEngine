@@ -8,7 +8,7 @@ gfx::CGraphics::CGraphics(HWND windowHandle, int32 width, int32 height, bool sta
 {
   m_deviceManager   = makeUniquePtr<dx12::CD3D12DeviceManager>();
   m_renderer        = makeUniquePtr<CRenderer>(*m_deviceManager, windowHandle, width, height, startFullscreen);
-  m_resourceManager = makeUniquePtr<CResourceManager>(m_deviceManager->rhiDevice());
+  m_bufferManager = makeUniquePtr<CBufferManager>(m_deviceManager->rhiDevice());
 }
 
 void gfx::CGraphics::drawFrame()

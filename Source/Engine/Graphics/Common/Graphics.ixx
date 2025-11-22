@@ -2,10 +2,9 @@ module;
 #include <Windows.h>
 export module Engine.Graphics;
 import Engine.Graphics.Renderer;
-import Engine.Graphics.ResourceManager;
+import Engine.Graphics.BufferManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Foundation.CoreTypes;
-import <memory>;
 
 
 namespace gfx
@@ -17,12 +16,12 @@ namespace gfx
 
     void drawFrame();
 
-    CResourceManager& resourceManager() { return *m_resourceManager;}
-    const CResourceManager& resourceManager() const { return *m_resourceManager;}
+    CBufferManager& bufferManager() { return *m_bufferManager;}
+    const CBufferManager& bufferManager() const { return *m_bufferManager;}
     
   private:
     FUniquePtr<dx12::CD3D12DeviceManager> m_deviceManager;
     FUniquePtr<CRenderer> m_renderer;
-    FUniquePtr<CResourceManager> m_resourceManager;
+    FUniquePtr<CBufferManager> m_bufferManager;
   };
 }

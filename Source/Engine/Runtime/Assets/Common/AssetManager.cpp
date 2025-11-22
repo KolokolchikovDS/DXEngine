@@ -1,8 +1,8 @@
 module Engine.Runtime.Assets.Manager;
 import Engine.Foundation.CoreTypes;
-import Engine.Graphics.ResourceManager;
+import Engine.Graphics.BufferManager;
 
-asset::CAssetManager::CAssetManager(gfx::CResourceManager& resourceManager)
+asset::CAssetManager::CAssetManager(gfx::CBufferManager& resourceManager)
 {
   m_meshManager = makeUniquePtr<CMeshManager>(resourceManager);
 }

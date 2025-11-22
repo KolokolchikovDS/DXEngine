@@ -23,7 +23,7 @@ app::CApp::CApp()
       m_window->windowHeight(),
       m_window->isFullScreen());
 
-  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphicsEngine->resourceManager());
+  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphicsEngine->bufferManager());
   m_scene        = makeUniquePtr<scene::CScene>();
   createTestScene();
 }

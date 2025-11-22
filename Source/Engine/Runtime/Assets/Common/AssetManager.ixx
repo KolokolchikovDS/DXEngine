@@ -1,6 +1,6 @@
 export module Engine.Runtime.Assets.Manager;
 export import Engine.Runtime.Assets.MeshManager;
-import Engine.Graphics.ResourceManager;
+import Engine.Graphics.BufferManager;
 import Engine.Foundation.CoreTypes;
 
 namespace asset
@@ -8,7 +8,7 @@ namespace asset
   export class CAssetManager
   {
   public:
-    explicit CAssetManager(gfx::CResourceManager&);
+    explicit CAssetManager(gfx::CBufferManager&);
 
 
     CMeshManager& meshManager();
