@@ -2,7 +2,7 @@ export module Engine.Runtime.Assets.MeshManager;
 export import :Mesh;
 export import :PrimitiveMeshFactory;
 export import :PrimitiveCreationData;
-import Engine.Graphics.GraphicsEngine.ResourceManager;
+import Engine.Graphics.ResourceManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.RenderTypes;

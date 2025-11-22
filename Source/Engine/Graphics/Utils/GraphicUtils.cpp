@@ -1,6 +1,6 @@
 module;
 #include <cstddef>
-module Engine.Graphics.GraphicsEngine.Utils;
+module Engine.Graphics.Utils;
 import <cassert>;
 
 

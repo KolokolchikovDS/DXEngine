@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
-import :AllocatedMesh;
+export module Engine.Graphics.GpuGeometryManager;
+import :GpuMesh;
 import :MeshBufferAllocator;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -11,24 +11,19 @@ import <optional>;
 
 namespace gfx
 {
-  export class CAllocatedMeshManager;
-  export class CAllocatedMeshHandle;
-
-
-  class CAllocatedMeshManager
+  export class CGpuGeometryManager
   {
   public:
-    explicit CAllocatedMeshManager(nvrhi::IDevice*);
+    explicit CGpuGeometryManager(nvrhi::IDevice*);
 
     core::CMeshId registerMesh(const SMeshRawData&);
 
     bool contains(core::CMeshId) const;
-    const CAllocatedMesh* allocatedMesh(core::CMeshId) const;
+    const CGpuMesh* allocatedMesh(core::CMeshId) const;
 
   private:
     nvrhi::DeviceHandle m_device;
     FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<core::IdType, FUniquePtr<CAllocatedMesh>> m_allocatedMeshes;
+    FHashFlatMap<core::IdType, FUniquePtr<CGpuMesh>> m_allocatedMeshes;
   };
-  
 }

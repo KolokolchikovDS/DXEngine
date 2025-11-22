@@ -1,6 +1,6 @@
 module Engine.Runtime.Assets.Manager;
 import Engine.Foundation.CoreTypes;
-import Engine.Graphics.GraphicsEngine.ResourceManager;
+import Engine.Graphics.ResourceManager;
 
 asset::CAssetManager::CAssetManager(gfx::CResourceManager& resourceManager)
 {

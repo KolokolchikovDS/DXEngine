@@ -2,7 +2,7 @@ export module Engine.Runtime.Assets.MeshManager:PrimitiveMeshFactory;
 import :PrimitiveCreationData;
 import :PrimitiveGenerator;
 import :Mesh;
-import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
+import Engine.Graphics.GpuGeometryManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.Logger;
@@ -24,7 +24,7 @@ namespace asset
   export class CPrimitiveMeshFactory
   {
   public:
-    explicit CPrimitiveMeshFactory(gfx::CAllocatedMeshManager& resourceManager);
+    explicit CPrimitiveMeshFactory(gfx::CGpuGeometryManager& resourceManager);
 
     FUniquePtr<CMeshAsset> createBox(const SBoxCreatingData&, const FString&) const;
     FUniquePtr<CMeshAsset> createSphere(const SSphereCreatingData&, const FString&) const;
@@ -35,11 +35,11 @@ namespace asset
     FUniquePtr<CMeshAsset> createMesh(const SMeshRawData&, const FString&) const;
 
   private:
-    gfx::CAllocatedMeshManager& m_allocatedMeshManager;
+    gfx::CGpuGeometryManager& m_allocatedMeshManager;
   };
 }
 
-asset::CPrimitiveMeshFactory::CPrimitiveMeshFactory(gfx::CAllocatedMeshManager& resourceManager)
+asset::CPrimitiveMeshFactory::CPrimitiveMeshFactory(gfx::CGpuGeometryManager& resourceManager)
   : m_allocatedMeshManager(resourceManager)
 {
 }

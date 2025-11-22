@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.AllocatedMeshManager:AllocatedMesh;
+export module Engine.Graphics.GpuGeometryManager:GpuMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.MeshId;
@@ -19,15 +19,15 @@ namespace gfx
   };
 
 
-  export class CAllocatedMesh
+  export class CGpuMesh
   {
   public:
-    explicit CAllocatedMesh(core::CMeshId id)
+    explicit CGpuMesh(core::CMeshId id)
       : m_id{id},
         m_vertexBufferReallocatedEvent
-        {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &CAllocatedMesh::setVertexBuffer)},
+        {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &CGpuMesh::setVertexBuffer)},
         m_indexBufferReallocatedEvent
-        {createEventHandler(&getEventStorage().OnIndexBufferReallocated, this, &CAllocatedMesh::setIndexBuffer)}
+        {createEventHandler(&getEventStorage().OnIndexBufferReallocated, this, &CGpuMesh::setIndexBuffer)}
     {
     }
 

@@ -1,10 +1,10 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
-module Engine.Graphics.GraphicsEngine.GeometryPass;
-import Engine.Graphics.GraphicsEngine.IRenderPass;
-import Engine.Graphics.GraphicsEngine.ShaderFactory;
-import Engine.Graphics.GraphicsEngine.Utils;
+module Engine.Graphics.GeometryPass;
+import Engine.Graphics.IRenderPass;
+import Engine.Graphics.ShaderFactory;
+import Engine.Graphics.Utils;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 import Engine.Foundation.RenderTypes;

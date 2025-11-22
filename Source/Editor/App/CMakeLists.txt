@@ -49,7 +49,7 @@ target_link_libraries(${TARGET_NAME} PRIVATE
     TBB::tbbmalloc
     TBB::tbbmalloc_proxy
     magic_enum
-    Engine.Graphics.GraphicsEngine
+    Engine.Graphics
     Engine.Runtime.Assets
     Engine.Runtime.Scene
     Engine.Runtime.GameObject

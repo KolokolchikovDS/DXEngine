@@ -1,5 +1,5 @@
 export module Engine.Runtime.Assets.MeshManager:Mesh;
-import Engine.Graphics.GraphicsEngine.AllocatedMeshManager;
+import Engine.Graphics.GpuGeometryManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.MeshId;

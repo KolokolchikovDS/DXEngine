@@ -3,7 +3,6 @@ module;
 module Editor.App;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
-import Engine.Graphics.GraphicsEngine;
 import Engine.Runtime.Assets.Manager;
 import <optional>;
 import <memory>;
@@ -18,7 +17,7 @@ app::CApp::CApp()
 
   m_window = makeUniquePtr<wnd::CWindow>(windowParams);
 
-  m_graphicsEngine = makeUniquePtr<gfx::CGraphicsEngine>(
+  m_graphicsEngine = makeUniquePtr<gfx::CGraphics>(
       m_window->getHwnd(),
       m_window->windowWidth(),
       m_window->windowHeight(),

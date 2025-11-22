@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.RenderGraph;
-import Engine.Graphics.GraphicsEngine.IRenderPass;
+export module Engine.Graphics.RenderGraph;
+import Engine.Graphics.IRenderPass;
 import Engine.Foundation.CoreTypes;
 
 namespace gfx

@@ -1,7 +1,7 @@
 module;
 #include <Windows.h>
-export module Engine.Graphics.GraphicsEngine.Renderer;
-import Engine.Graphics.GraphicsEngine.RenderGraph;
+export module Engine.Graphics.Renderer;
+import Engine.Graphics.RenderGraph;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.NativeQueue;

@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GraphicsEngine.IRenderPass;
+export module Engine.Graphics.IRenderPass;
 import Engine.Foundation.CoreTypes;
 
 

@@ -1,19 +1,19 @@
 module;
 #include <Windows.h>
-export module Engine.Graphics.GraphicsEngine;
-import Engine.Graphics.GraphicsEngine.Renderer;
-import Engine.Graphics.GraphicsEngine.ResourceManager;
+export module Engine.Graphics;
+import Engine.Graphics.Renderer;
+import Engine.Graphics.ResourceManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Foundation.CoreTypes;
-
 import <memory>;
+
 
 namespace gfx
 {
-  export class CGraphicsEngine
+  export class CGraphics
   {
   public:
-    CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
+    CGraphics(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
 
     void drawFrame();
 
@@ -25,5 +25,4 @@ namespace gfx
     FUniquePtr<CRenderer> m_renderer;
     FUniquePtr<CResourceManager> m_resourceManager;
   };
-  
 }

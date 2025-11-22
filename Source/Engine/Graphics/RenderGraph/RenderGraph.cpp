@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
-module Engine.Graphics.GraphicsEngine.RenderGraph;
-import Engine.Graphics.GraphicsEngine.GeometryPass;
+module Engine.Graphics.RenderGraph;
+import Engine.Graphics.GeometryPass;
 import <memory>;
 
 
