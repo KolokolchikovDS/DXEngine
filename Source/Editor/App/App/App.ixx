@@ -24,9 +24,9 @@ namespace app
     void createTestScene();
 
     CFpsCounter m_fpsCounter{};
-    FUniquePtr<wnd::CWindow> m_window                 = nullptr;
-    FUniquePtr<gfx::CGraphics> m_graphicsEngine = nullptr;
-    FUniquePtr<asset::CAssetManager> m_assetManager   = nullptr;
-    FUniquePtr<scene::CScene> m_scene                 = nullptr;
+    FUniquePtr<wnd::CWindow> m_window               = nullptr;
+    FUniquePtr<gfx::CGraphics> m_graphics           = nullptr;
+    FUniquePtr<asset::CAssetManager> m_assetManager = nullptr;
+    FUniquePtr<scene::CScene> m_scene               = nullptr;
   };
 }

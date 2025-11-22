@@ -23,13 +23,8 @@ namespace gfx
   {
   public:
     explicit CGpuMesh(core::CGpuMeshId id)
-      : m_id{id},
-        m_vertexBufferReallocatedEvent
-        {createEventHandler(&getEventStorage().OnVertexBufferReallocated, this, &CGpuMesh::setVertexBuffer)},
-        m_indexBufferReallocatedEvent
-        {createEventHandler(&getEventStorage().OnIndexBufferReallocated, this, &CGpuMesh::setIndexBuffer)}
-    {
-    }
+      : m_id{id}
+    {}
 
     core::CGpuMeshId meshId() const noexcept { return m_id; }
     void setVertexBuffer(nvrhi::BufferHandle vertexBuffer) { m_drawingInfo.vertexBuffer = vertexBuffer; }
@@ -59,7 +54,5 @@ namespace gfx
   private:
     core::CGpuMeshId m_id;
     SMeshDrawingInfo m_drawingInfo;
-    EventHandler<nvrhi::BufferHandle> m_vertexBufferReallocatedEvent;
-    EventHandler<nvrhi::BufferHandle> m_indexBufferReallocatedEvent;
   };
 }

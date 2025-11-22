@@ -11,16 +11,16 @@ import <cassert>;
 gfx::CGeometryManager::CGeometryManager(nvrhi::IDevice* pDevice)
   : m_device(pDevice)
 {
-  m_meshAllocator = makeUniquePtr<CMeshBufferAllocator>(m_device);
+  m_meshBuffer = makeUniquePtr<CMeshBuffer>(m_device);
 }
 
 core::CGpuMeshId gfx::CGeometryManager::registerMesh(const SMeshRawData& data)
 {
-  auto pMesh    = m_meshAllocator->allocateMesh(data);
+  auto pMesh    = m_meshBuffer->allocateMesh(data);
   auto id = pMesh->meshId();
   if (pMesh)
   {
-    m_allocatedMeshes.emplace(id, std::move(pMesh));
+    m_gpuMeshes.emplace(id, std::move(pMesh));
     return id;
   }
   logError("Failed to allocate mesh");
@@ -29,11 +29,11 @@ core::CGpuMeshId gfx::CGeometryManager::registerMesh(const SMeshRawData& data)
 
 bool gfx::CGeometryManager::contains(core::CGpuMeshId id) const
 {
-  return m_allocatedMeshes.contains(id);
+  return m_gpuMeshes.contains(id);
 }
 
 const gfx::CGpuMesh* gfx::CGeometryManager::allocatedMesh(core::CGpuMeshId id) const
 {
-  auto it = m_allocatedMeshes.find(id);
-  return it != m_allocatedMeshes.end() ? it->second.get() : nullptr;
+  auto it = m_gpuMeshes.find(id);
+  return it != m_gpuMeshes.end() ? it->second.get() : nullptr;
 }

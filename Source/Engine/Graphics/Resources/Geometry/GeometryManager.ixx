@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryManager;
 import :GpuMesh;
-import :MeshBufferAllocator;
+import :MeshBuffer;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
@@ -23,7 +23,7 @@ namespace gfx
 
   private:
     nvrhi::DeviceHandle m_device;
-    FUniquePtr<CMeshBufferAllocator> m_meshAllocator;
-    FHashFlatMap<core::CGpuMeshId , FUniquePtr<CGpuMesh>> m_allocatedMeshes;
+    FUniquePtr<CMeshBuffer> m_meshBuffer;
+    FHashFlatMap<core::CGpuMeshId, FUniquePtr<CGpuMesh>> m_gpuMeshes;
   };
 }

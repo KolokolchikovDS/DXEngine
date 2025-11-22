@@ -7,7 +7,9 @@ export namespace core
   
   constexpr IdType c_invalidId   = -1;
 
-  constexpr IdType c_startMeshIdGeneration = 1'000;
+  constexpr IdType c_startGpuBufferIdGeneration = 500;
+  constexpr IdType c_startGpuMeshIdGeneration = 1'000;
+ 
   constexpr IdType c_startMaterialIdGeneration = 50'000;
   constexpr IdType c_startAssetIdGeneration = 100'000;
   

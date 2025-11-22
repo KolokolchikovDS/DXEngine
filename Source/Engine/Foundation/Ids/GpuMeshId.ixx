@@ -8,7 +8,7 @@ export import <compare>;
 
 namespace core
 {
-  CSequenceIdGenerator g_meshIdGenerator{c_startMeshIdGeneration};
+  CSequenceIdGenerator g_meshIdGenerator{c_startGpuMeshIdGeneration};
   
   export class CGpuMeshId
   {
