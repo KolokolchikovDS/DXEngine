@@ -11,19 +11,34 @@ import <optional>;
 
 namespace gfx
 {
+  export struct SMeshBuffers
+  {
+    nvrhi::BufferHandle vertexBuffer;
+    nvrhi::BufferHandle indexBuffer;
+  };
+
+
   export class CGeometryManager
   {
   public:
-    explicit CGeometryManager(nvrhi::IDevice*);
+    explicit CGeometryManager(nvrhi::IDevice* pDevice)
+    : m_device(pDevice)
+    {
+      m_staticMeshBuffer = makeUniquePtr<CMeshBuffer>(m_device);
+    }
 
-    core::CGpuMeshId registerMesh(const SMeshRawData&);
-
-    bool contains(core::CGpuMeshId) const;
-    const CGpuMesh* allocatedMesh(core::CGpuMeshId) const;
+    CGpuMesh registerStaticMesh(const SMeshRawData& data)
+    {
+      return  m_staticMeshBuffer->allocateMesh(data);
+    }
+    
+    SMeshBuffers staticGeometryBuffers() const noexcept
+    {
+      return SMeshBuffers{.vertexBuffer = m_staticMeshBuffer->vertexBuffer(), .indexBuffer = m_staticMeshBuffer->indexBuffer()};
+    }
 
   private:
     nvrhi::DeviceHandle m_device;
-    FUniquePtr<CMeshBuffer> m_meshBuffer;
-    FHashFlatMap<core::CGpuMeshId, FUniquePtr<CGpuMesh>> m_gpuMeshes;
+    FUniquePtr<CMeshBuffer> m_staticMeshBuffer;
   };
 }

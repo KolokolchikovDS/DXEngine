@@ -17,7 +17,10 @@ namespace gfx
     explicit CMeshBuffer(nvrhi::IDevice*);
     ~CMeshBuffer();
 
-    FUniquePtr<CGpuMesh> allocateMesh(const SMeshRawData&);
+    CGpuMesh allocateMesh(const SMeshRawData&);
+
+    nvrhi::BufferHandle vertexBuffer() const noexcept { return m_vertexBuffer; }
+    nvrhi::BufferHandle indexBuffer() const noexcept { return m_indexBuffer; }
 
   private:
     nvrhi::BufferHandle createVertexBuffer(uint64) const;
@@ -56,7 +59,7 @@ gfx::CMeshBuffer::~CMeshBuffer()
   m_device = nullptr;
 }
 
-FUniquePtr<gfx::CGpuMesh> gfx::CMeshBuffer::allocateMesh(const SMeshRawData& data)
+gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const SMeshRawData& data)
 {
   assert(!data.vertices.empty() && !data.indices.empty());
 
@@ -75,16 +78,14 @@ FUniquePtr<gfx::CGpuMesh> gfx::CMeshBuffer::allocateMesh(const SMeshRawData& dat
   cmd->writeBuffer(m_indexBuffer, data.indices.data(), iCount * m_indexSize, m_currentBufferIndexCount * m_indexSize);
   cmd->close();
   m_device->executeCommandList(cmd);
-
-  FUniquePtr<CGpuMesh> pMesh = makeUniquePtr<CGpuMesh>(core::CGpuMeshId{});
-  assert(pMesh);
   
-  pMesh->setVertexDrawingInfo(m_vertexBuffer, m_currentBufferVertexCount, vCount);
-  pMesh->setIndexDrawingInfo(m_indexBuffer, m_currentBufferIndexCount, data.indices.size());
+  CGpuMesh mesh{};
+  mesh.setVertexDrawingInfo(m_currentBufferVertexCount, vCount);
+  mesh.setIndexDrawingInfo(m_currentBufferIndexCount, data.indices.size());
 
   m_currentBufferVertexCount += vCount;
   m_currentBufferIndexCount += iCount;
-  return pMesh;
+  return mesh;
 }
 
 nvrhi::BufferHandle gfx::CMeshBuffer::createVertexBuffer(uint64 numVertices) const

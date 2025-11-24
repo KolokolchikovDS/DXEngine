@@ -76,7 +76,7 @@ FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createGrid(const SGr
 
 FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createMesh(const SMeshRawData& meshRawData, const FString& name) const
 {
-  auto meshId = m_allocatedMeshManager.registerMesh(meshRawData);
+  auto meshId = m_allocatedMeshManager.registerStaticMesh(meshRawData);
   auto mesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, meshId);
   assert(mesh);
   return mesh;
