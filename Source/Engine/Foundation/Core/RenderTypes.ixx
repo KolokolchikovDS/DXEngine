@@ -2,7 +2,8 @@ export module Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
-export
+
+export namespace core
 {
   enum class EPrimitiveType : uint8
   {
@@ -62,9 +63,11 @@ export
     FVector<IndexType> indices;    
   };
 
-  struct SObjectDrawingInfo
+  struct SMeshDrawingInfo
   {
-    
+    uint64 vertexStart = 0;
+    uint64 indexStart  = 0;
+    uint64 vertexCount = 0;
+    uint64 indexCount  = 0;
   };
-
 }

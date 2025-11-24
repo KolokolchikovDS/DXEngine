@@ -1,6 +1,7 @@
 export module Engine.Runtime.Assets.MeshManager:Mesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.IdExport;
+import Engine.Graphics.GeometryManager;
 import <string>;
 
 namespace asset
@@ -8,20 +9,20 @@ namespace asset
   export class CMeshAsset
   {
   public:
-    explicit CMeshAsset(const FString& name, core::CAssetId assetId, core::CGpuMeshId meshId)
+    explicit CMeshAsset(const FString& name, core::CAssetId assetId, const gfx::CGpuMesh& gpuMesh)
       : m_name{name},
         m_assetId{assetId},
-        m_meshId{meshId}
+        m_gpuMesh{gpuMesh}
     {
     }
 
-    core::CAssetId assetId() const noexcept { return m_assetId; }
-    core::CGpuMeshId meshId() const noexcept { return m_meshId; }
+    core::CAssetId id() const noexcept { return m_assetId; }
+    
     std::string_view name() const noexcept { return m_name; }
 
   private:
     FString m_name;
     core::CAssetId m_assetId;
-    core::CGpuMeshId m_meshId;
+    gfx::CGpuMesh m_gpuMesh;
   };
 }

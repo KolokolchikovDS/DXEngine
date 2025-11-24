@@ -32,7 +32,7 @@ namespace asset
     FUniquePtr<CMeshAsset> createCylinder(const SCylinderCreatingData&, const FString&) const;
     FUniquePtr<CMeshAsset> createGrid(const SGridCreatingData&, const FString&) const;
 
-    FUniquePtr<CMeshAsset> createMesh(const SMeshRawData&, const FString&) const;
+    FUniquePtr<CMeshAsset> createMesh(const core::SMeshRawData&, const FString&) const;
 
   private:
     gfx::CGeometryManager& m_allocatedMeshManager;
@@ -74,10 +74,10 @@ FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createGrid(const SGr
   return createMesh(meshRawData, name);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createMesh(const SMeshRawData& meshRawData, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
 {
-  auto meshId = m_allocatedMeshManager.registerStaticMesh(meshRawData);
-  auto mesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, meshId);
-  assert(mesh);
-  return mesh;
+  auto mesh = m_allocatedMeshManager.registerStaticMesh(meshRawData);
+  auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);
+  assert(assetMesh);
+  return assetMesh;
 }

@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryManager;
-import :GpuMesh;
+export import :GpuMesh;
 import :MeshBuffer;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -27,7 +27,7 @@ namespace gfx
       m_staticMeshBuffer = makeUniquePtr<CMeshBuffer>(m_device);
     }
 
-    CGpuMesh registerStaticMesh(const SMeshRawData& data)
+    CGpuMesh registerStaticMesh(const core::SMeshRawData& data)
     {
       return  m_staticMeshBuffer->allocateMesh(data);
     }

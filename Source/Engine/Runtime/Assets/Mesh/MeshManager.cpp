@@ -91,14 +91,14 @@ const asset::CMeshAsset* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiv
 
 void asset::CMeshManager::emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset> pMesh, EPrimitiveType type)
 {
-  const auto id = pMesh->assetId();
+  const auto id = pMesh->id();
   m_builtInPrimitiveIds.emplace(type, id);
   m_meshes.emplace(id, std::move(pMesh));
 }
 
 core::CAssetId asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMeshAsset> pMesh)
 {
-  const auto id = pMesh->assetId();
+  const auto id = pMesh->id();
   m_meshes.emplace(id, std::move(pMesh));
   return id;
 }

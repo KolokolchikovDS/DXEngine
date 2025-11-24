@@ -1,22 +1,12 @@
-module;
-#include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryManager:GpuMesh;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.IdExport;
+import Engine.Foundation.RenderTypes;
 
 
 namespace gfx
 {
-  export struct SMeshDrawingInfo
-  {
-    uint64 vertexStart = 0;
-    uint64 indexStart  = 0;
-    uint64 vertexCount = 0;
-    uint64 indexCount  = 0;
-  };
-
-
   export class CGpuMesh
   {
   public:
@@ -35,7 +25,7 @@ namespace gfx
       m_drawingInfo.indexCount  = indexCount;
     }
 
-    const SMeshDrawingInfo& drawingInfo() const noexcept { return m_drawingInfo; }
+    const core::SMeshDrawingInfo& drawingInfo() const noexcept { return m_drawingInfo; }
 
     bool isInitialized() const
     {
@@ -43,6 +33,6 @@ namespace gfx
     }
 
   private:
-    SMeshDrawingInfo m_drawingInfo;
+    core::SMeshDrawingInfo m_drawingInfo;
   };
 }
