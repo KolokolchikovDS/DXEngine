@@ -8,5 +8,5 @@ import <string>;
 
 namespace gfx
 {
-  export nvrhi::VertexAttributeDesc createVertexAttributeDesc(EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
+  export nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
 }

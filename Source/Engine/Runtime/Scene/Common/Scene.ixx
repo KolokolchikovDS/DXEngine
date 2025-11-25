@@ -1,9 +1,12 @@
 export module Engine.Runtime.Scene;
 import :GameObjectFactory;
+
 import Engine.Runtime.GameObject;
-import Engine.Foundation.CoreTypes;
-import Engine.Foundation.ObjectId;
 import Engine.Runtime.Systems.Manager;
+
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
+import Engine.Foundation.ObjectId;
 
 
 namespace scene
@@ -35,7 +38,7 @@ namespace scene
     core::CObjectId createGameObject();
 
     core::CObjectId createRenderableGameObject(
-        core::CGpuMeshId,
+        const core::SMeshDrawingInfo&,
         const Vec3& = Vec3::zero(),
         const Rot&  = Rot::zero(),
         const Vec3& = Vec3::one());

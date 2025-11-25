@@ -1,37 +1,24 @@
 export module Engine.Runtime.Systems.Render;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
 
 
 namespace sys
 {
-  export enum class EAlphaMode
-  {
-    Opaque,
-    AlphaTested,
-    Transparent
-  };
-
-  
-  struct SRenderData
-  {
-    core::CGpuMeshId meshId;
-    bool isVisible       = true;
-    EAlphaMode alphaMode = EAlphaMode::Opaque;
-  };
-
-  
   export class CRenderSystem
   {
   public:
     CRenderSystem() = default;
 
-    void attachRenderData(core::CObjectId ownerId, core::CGpuMeshId meshId,
-        bool m_isVisible            = true,
-        sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
+    void attachRenderData(
+        core::CObjectId ownerId,
+        const core::SMeshDrawingInfo& info,
+        bool m_isVisible             = true,
+        core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      SRenderData data {.meshId = meshId, .isVisible = m_isVisible, .alphaMode = m_alphaMode};
+      core::SRenderData data{.drawingInfo = info, .isVisible = m_isVisible, .alphaMode = m_alphaMode};
       m_renderData.emplace(ownerId, data);
     }
 
@@ -40,7 +27,7 @@ namespace sys
       m_renderData.erase(ownerId);
     }
 
-    void changeAlphaMode(core::CObjectId ownerId, EAlphaMode newMode)
+    void changeAlphaMode(core::CObjectId ownerId, core::EAlphaMode newMode)
     {
       if (m_renderData.contains(ownerId))
         m_renderData.at(ownerId).alphaMode = newMode;
@@ -53,6 +40,6 @@ namespace sys
     }
 
   private:
-    FHashFlatMap<core::CObjectId, SRenderData> m_renderData;
+    FHashFlatMap<core::CObjectId, core::SRenderData> m_renderData;
   };
 }

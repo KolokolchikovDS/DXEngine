@@ -8,8 +8,8 @@ import Engine.Foundation.IdExport;
 
 namespace gfx
 {
-  constexpr uint64 c_defaultBufferVerticesNum = 65'536;
-  constexpr uint64 c_defaultBufferIndexesNum  = 65'536;
+  constexpr uint32 c_defaultBufferVerticesNum = 65'536;
+  constexpr uint32 c_defaultBufferIndexesNum  = 65'536;
 
   export class CMeshBuffer
   {
@@ -17,27 +17,27 @@ namespace gfx
     explicit CMeshBuffer(nvrhi::IDevice*);
     ~CMeshBuffer();
 
-    CGpuMesh allocateMesh(const SMeshRawData&);
+    CGpuMesh allocateMesh(const core::SMeshRawData&);
 
     nvrhi::BufferHandle vertexBuffer() const noexcept { return m_vertexBuffer; }
     nvrhi::BufferHandle indexBuffer() const noexcept { return m_indexBuffer; }
 
   private:
-    nvrhi::BufferHandle createVertexBuffer(uint64) const;
-    nvrhi::BufferHandle createIndexBuffer(uint64) const;
-    void reallocateVertexBuffer(uint64);
-    void reallocateIndexBuffer(uint64);
+    nvrhi::BufferHandle createVertexBuffer(uint32) const;
+    nvrhi::BufferHandle createIndexBuffer(uint32) const;
+    void reallocateVertexBuffer(uint32);
+    void reallocateIndexBuffer(uint32);
 
     nvrhi::DeviceHandle m_device;
     nvrhi::BufferHandle m_vertexBuffer;
     nvrhi::BufferHandle m_indexBuffer;
-    uint64 m_currentBufferVertexCount = 0u;
-    uint64 m_currentBufferIndexCount  = 0u;
-    uint64 m_maxBufferVertices        = 0u;
-    uint64 m_maxBufferIndexes         = 0u;
+    uint32 m_currentBufferVertexCount = 0u;
+    uint32 m_currentBufferIndexCount  = 0u;
+    uint32 m_maxBufferVertices        = 0u;
+    uint32 m_maxBufferIndexes         = 0u;
 
-    static constexpr uint64 m_vertexSize = sizeof(SMeshRawData::VertexType);
-    static constexpr uint64 m_indexSize  = sizeof(SMeshRawData::IndexType);
+    static constexpr uint64 m_vertexSize = sizeof(core::SMeshRawData::VertexType);
+    static constexpr uint64 m_indexSize  = sizeof(core::SMeshRawData::IndexType);
   };
 }
 
@@ -59,12 +59,12 @@ gfx::CMeshBuffer::~CMeshBuffer()
   m_device = nullptr;
 }
 
-gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const SMeshRawData& data)
+gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const core::SMeshRawData& data)
 {
   assert(!data.vertices.empty() && !data.indices.empty());
 
-  const uint64 vCount = static_cast<uint64>(data.vertices.size());
-  const uint64 iCount = static_cast<uint64>(data.indices.size());
+  const uint32 vCount = static_cast<uint32>(data.vertices.size());
+  const uint32 iCount = static_cast<uint32>(data.indices.size());
 
   if (m_currentBufferVertexCount + vCount > m_maxBufferVertices)
     reallocateVertexBuffer(m_currentBufferVertexCount + vCount);
@@ -81,14 +81,14 @@ gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const SMeshRawData& data)
   
   CGpuMesh mesh{};
   mesh.setVertexDrawingInfo(m_currentBufferVertexCount, vCount);
-  mesh.setIndexDrawingInfo(m_currentBufferIndexCount, data.indices.size());
+  mesh.setIndexDrawingInfo(m_currentBufferIndexCount, static_cast<uint32>(data.indices.size()));
 
   m_currentBufferVertexCount += vCount;
   m_currentBufferIndexCount += iCount;
   return mesh;
 }
 
-nvrhi::BufferHandle gfx::CMeshBuffer::createVertexBuffer(uint64 numVertices) const
+nvrhi::BufferHandle gfx::CMeshBuffer::createVertexBuffer(uint32 numVertices) const
 {
   nvrhi::BufferDesc vertexBufferDesc;
   vertexBufferDesc.byteSize       = m_vertexSize * numVertices;
@@ -102,7 +102,7 @@ nvrhi::BufferHandle gfx::CMeshBuffer::createVertexBuffer(uint64 numVertices) con
   return buffer;
 }
 
-nvrhi::BufferHandle gfx::CMeshBuffer::createIndexBuffer(uint64 numIndices) const
+nvrhi::BufferHandle gfx::CMeshBuffer::createIndexBuffer(uint32 numIndices) const
 {
   nvrhi::BufferDesc indexBufferDesc;
   indexBufferDesc.byteSize      = m_indexSize * numIndices;
@@ -116,7 +116,7 @@ nvrhi::BufferHandle gfx::CMeshBuffer::createIndexBuffer(uint64 numIndices) const
   return buffer;
 }
 
-void gfx::CMeshBuffer::reallocateVertexBuffer(uint64 requiredCapacity)
+void gfx::CMeshBuffer::reallocateVertexBuffer(uint32 requiredCapacity)
 {
   m_maxBufferVertices = std::max(requiredCapacity + c_defaultBufferVerticesNum, m_maxBufferVertices * 2);
 
@@ -132,7 +132,7 @@ void gfx::CMeshBuffer::reallocateVertexBuffer(uint64 requiredCapacity)
   m_device->runGarbageCollection();
 }
 
-void gfx::CMeshBuffer::reallocateIndexBuffer(uint64 requiredCapacity)
+void gfx::CMeshBuffer::reallocateIndexBuffer(uint32 requiredCapacity)
 {
   m_maxBufferIndexes = std::max(requiredCapacity + c_defaultBufferIndexesNum, m_maxBufferIndexes * 2);
 

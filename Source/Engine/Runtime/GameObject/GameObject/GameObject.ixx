@@ -1,10 +1,13 @@
 export module Engine.Runtime.GameObject;
-export import Engine.Runtime.GameObject.ComponentsExport;
 export import :ComponentContainer;
+
+export import Engine.Runtime.GameObject.ComponentsExport;
+import Engine.Runtime.Assets.MeshManager;
+
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
-import Engine.Runtime.Assets.MeshManager;
 
 
 namespace object
@@ -28,9 +31,9 @@ namespace object
       m_components.createMovementComponent(m_id, pos, rot, scale);
     }
 
-    void createRenderComponent(core::CGpuMeshId meshId)
+    void createRenderComponent(const core::SMeshDrawingInfo& info)
     {
-      m_components.createRenderComponent(m_id, meshId);
+      m_components.createRenderComponent(m_id, info);
     }
 
     void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)

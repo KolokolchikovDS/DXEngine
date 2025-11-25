@@ -4,38 +4,38 @@ module Engine.Graphics.Utils;
 import <cassert>;
 
 
-nvrhi::VertexAttributeDesc gfx::createVertexAttributeDesc(EVertexAttribute attribute, std::string_view name, int32 bufferIndex)
+nvrhi::VertexAttributeDesc gfx::createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex)
 {
   nvrhi::VertexAttributeDesc result = {};
   result.name                       = name;
   result.arraySize                  = 1;
   result.bufferIndex                = bufferIndex;
-  result.elementStride = sizeof(SVertex);
+  result.elementStride = sizeof(core::SVertex);
 
   switch (attribute)
   {
-  case EVertexAttribute::Position:
+  case core::EVertexAttribute::Position:
   {
     result.format        = nvrhi::Format::RGB32_FLOAT;
-    result.offset        = offsetof(SVertex, pos);
+    result.offset        = offsetof(core::SVertex, pos);
     break;
   }
-  case EVertexAttribute::Normal:
+  case core::EVertexAttribute::Normal:
   {
     result.format        = nvrhi::Format::RGB32_FLOAT;
-    result.offset        = offsetof(SVertex, normal);
+    result.offset        = offsetof(core::SVertex, normal);
     break;
   }
-  case EVertexAttribute::Tangent:
+  case core::EVertexAttribute::Tangent:
   {
     result.format        = nvrhi::Format::RGB32_FLOAT;
-    result.offset        = offsetof(SVertex, tangent);
+    result.offset        = offsetof(core::SVertex, tangent);
     break;
   }
-  case EVertexAttribute::TexCoord:
+  case core::EVertexAttribute::TexCoord:
   {
     result.format        = nvrhi::Format::RG32_FLOAT;
-    result.offset        = offsetof(SVertex, texUV);
+    result.offset        = offsetof(core::SVertex, texUV);
     break;
   }
   default:

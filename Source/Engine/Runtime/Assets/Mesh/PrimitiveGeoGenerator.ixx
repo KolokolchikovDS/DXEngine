@@ -8,19 +8,19 @@ import <cassert>;
 
 namespace asset
 {
-  export SMeshRawData createBoxGeometry(float width, float height, float depth, int32 numSubdivisions = 2);
-  export SMeshRawData createSphereGeometry(float radius, int32 sliceCount, int32 stackCount);
-  export SMeshRawData createGeosphereGeometry(float radius, int numSubdivisions = 6);
-  export SMeshRawData createCylinderGeometry(float bottomRadius, float topRadius, float height, int32 sliceCount, int32 stackCount);
-  export SMeshRawData createGridGeometry(float width, float depth, int32 m, int32 n);
+  export core::SMeshRawData createBoxGeometry(float width, float height, float depth, int32 numSubdivisions = 2);
+  export core::SMeshRawData createSphereGeometry(float radius, int32 sliceCount, int32 stackCount);
+  export core::SMeshRawData createGeosphereGeometry(float radius, int numSubdivisions = 6);
+  export core::SMeshRawData createCylinderGeometry(float bottomRadius, float topRadius, float height, int32 sliceCount, int32 stackCount);
+  export core::SMeshRawData createGridGeometry(float width, float depth, int32 m, int32 n);
 }
 
 
 namespace
 {
-  SVertex midPoint(const SVertex& v0, const SVertex& v1)
+  core::SVertex midPoint(const core::SVertex& v0, const core::SVertex& v1)
   {
-    SVertex v;
+    core::SVertex v;
     v.pos     = (v0.pos + v1.pos) * 0.5f;
     v.normal  = ((v0.normal + v1.normal) * 0.5f).normalize();
     v.tangent = ((v0.tangent + v1.tangent) * 0.5f).normalize();
@@ -28,10 +28,10 @@ namespace
     return v;
   }
 
-  void subdivide(SMeshRawData& meshData)
+  void subdivide(core::SMeshRawData& meshData)
   {
     // Save a copy of the input geometry.
-    SMeshRawData inputCopy = meshData;
+    core::SMeshRawData inputCopy = meshData;
     
     meshData.vertices.resize(0);
     meshData.indices.resize(0);
@@ -49,17 +49,17 @@ namespace
     int32 numTris = static_cast<int32>(inputCopy.indices.size()) / 3;
     for (int32 i = 0; i < numTris; ++i)
     {
-      SVertex v0 = inputCopy.vertices[inputCopy.indices[i * 3 + 0]];
-      SVertex v1 = inputCopy.vertices[inputCopy.indices[i * 3 + 1]];
-      SVertex v2 = inputCopy.vertices[inputCopy.indices[i * 3 + 2]];
+      core::SVertex v0 = inputCopy.vertices[inputCopy.indices[i * 3 + 0]];
+      core::SVertex v1 = inputCopy.vertices[inputCopy.indices[i * 3 + 1]];
+      core::SVertex v2 = inputCopy.vertices[inputCopy.indices[i * 3 + 2]];
 
       //
       // Generate the midpoints.
       //
 
-      SVertex m0 = midPoint(v0, v1);
-      SVertex m1 = midPoint(v1, v2);
-      SVertex m2 = midPoint(v0, v2);
+      core::SVertex m0 = midPoint(v0, v1);
+      core::SVertex m1 = midPoint(v1, v2);
+      core::SVertex m2 = midPoint(v0, v2);
 
       //
       // Add new geometry.
@@ -94,7 +94,7 @@ namespace
       float topRadius,
       float height,
       int32 sliceCount,
-      SMeshRawData& meshData)
+      core::SMeshRawData& meshData)
   {
     int32 baseIndex = (int32)meshData.vertices.size();
 
@@ -113,11 +113,11 @@ namespace
       float u     = x / (2.0f * denom) + 0.5f;
       float v     = z / (2.0f * denom) + 0.5f;
 
-      meshData.vertices.push_back(SVertex(x, y, z, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
+      meshData.vertices.push_back(core::SVertex(x, y, z, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
     }
 
     // Cap center vertex.
-    meshData.vertices.push_back(SVertex(0.0f, y, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
+    meshData.vertices.push_back(core::SVertex(0.0f, y, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
 
     // Index of center vertex.
     int32 centerIndex = (int32)meshData.vertices.size() - 1;
@@ -134,7 +134,7 @@ namespace
       float bottomRadius,
       float height,
       int32 sliceCount,
-      SMeshRawData& meshData)
+      core::SMeshRawData& meshData)
   {
     int32 baseIndex = (int32)meshData.vertices.size();
     float y         = -0.5f * height;
@@ -151,11 +151,11 @@ namespace
       float u = x / height + 0.5f;
       float v = z / height + 0.5f;
 
-      meshData.vertices.push_back(SVertex(x, y, z, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
+      meshData.vertices.push_back(core::SVertex(x, y, z, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, u, v));
     }
 
     // Cap center vertex.
-    meshData.vertices.push_back(SVertex(0.0f, y, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
+    meshData.vertices.push_back(core::SVertex(0.0f, y, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.5f, 0.5f));
 
     // Cache the index of center vertex.
     int32 centerIndex = (int32)meshData.vertices.size() - 1;
@@ -169,54 +169,54 @@ namespace
   }
 }
 
-SMeshRawData asset::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
+core::SMeshRawData asset::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
 {
   assert(numSubdivisions >=2 && numSubdivisions <=6);
 
-  SMeshRawData meshData;
+  core::SMeshRawData meshData;
   meshData.vertices.reserve(24);
 
-  SVertex v[24];
+  core::SVertex v[24];
 
   float w2 = 0.5f * width;
   float h2 = 0.5f * height;
   float d2 = 0.5f * depth;
 
   // Fill in the front face vertex data.
-  v[0] = SVertex(-w2, -h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-  v[1] = SVertex(-w2, +h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-  v[2] = SVertex(+w2, +h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-  v[3] = SVertex(+w2, -h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+  v[0] = core::SVertex(-w2, -h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+  v[1] = core::SVertex(-w2, +h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  v[2] = core::SVertex(+w2, +h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+  v[3] = core::SVertex(+w2, -h2, -d2, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
 
   // Fill in the back face vertex data.
-  v[4] = SVertex(-w2, -h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
-  v[5] = SVertex(+w2, -h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-  v[6] = SVertex(+w2, +h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-  v[7] = SVertex(-w2, +h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+  v[4] = core::SVertex(-w2, -h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+  v[5] = core::SVertex(+w2, -h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+  v[6] = core::SVertex(+w2, +h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  v[7] = core::SVertex(-w2, +h2, +d2, 0.0f, 0.0f, 1.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 
   // Fill in the top face vertex data.
-  v[8]  = SVertex(-w2, +h2, -d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-  v[9]  = SVertex(-w2, +h2, +d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-  v[10] = SVertex(+w2, +h2, +d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
-  v[11] = SVertex(+w2, +h2, -d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+  v[8]  = core::SVertex(-w2, +h2, -d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+  v[9]  = core::SVertex(-w2, +h2, +d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  v[10] = core::SVertex(+w2, +h2, +d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+  v[11] = core::SVertex(+w2, +h2, -d2, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
 
   // Fill in the bottom face vertex data.
-  v[12] = SVertex(-w2, -h2, -d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
-  v[13] = SVertex(+w2, -h2, -d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-  v[14] = SVertex(+w2, -h2, +d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-  v[15] = SVertex(-w2, -h2, +d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+  v[12] = core::SVertex(-w2, -h2, -d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+  v[13] = core::SVertex(+w2, -h2, -d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+  v[14] = core::SVertex(+w2, -h2, +d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  v[15] = core::SVertex(-w2, -h2, +d2, 0.0f, -1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f);
 
   // Fill in the left face vertex data.
-  v[16] = SVertex(-w2, -h2, +d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f);
-  v[17] = SVertex(-w2, +h2, +d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f);
-  v[18] = SVertex(-w2, +h2, -d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f);
-  v[19] = SVertex(-w2, -h2, -d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 1.0f, 1.0f);
+  v[16] = core::SVertex(-w2, -h2, +d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f);
+  v[17] = core::SVertex(-w2, +h2, +d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f);
+  v[18] = core::SVertex(-w2, +h2, -d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 1.0f, 0.0f);
+  v[19] = core::SVertex(-w2, -h2, -d2, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 1.0f, 1.0f);
 
   // Fill in the right face vertex data.
-  v[20] = SVertex(+w2, -h2, -d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f);
-  v[21] = SVertex(+w2, +h2, -d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
-  v[22] = SVertex(+w2, +h2, +d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
-  v[23] = SVertex(+w2, -h2, +d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+  v[20] = core::SVertex(+w2, -h2, -d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f);
+  v[21] = core::SVertex(+w2, +h2, -d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+  v[22] = core::SVertex(+w2, +h2, +d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
+  v[23] = core::SVertex(+w2, -h2, +d2, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 
   meshData.vertices.assign(&v[0], &v[24]);
 
@@ -285,14 +285,14 @@ SMeshRawData asset::createBoxGeometry(float width, float height, float depth, in
   return meshData;
 }
 
-SMeshRawData asset::createSphereGeometry(float radius, int32 sliceCount, int32 stackCount)
+core::SMeshRawData asset::createSphereGeometry(float radius, int32 sliceCount, int32 stackCount)
 {
-  SMeshRawData meshData;
+  core::SMeshRawData meshData;
   meshData.vertices.reserve(2 + (stackCount - 1) * (sliceCount + 1));
   meshData.indices.reserve(6 * (stackCount - 1) * sliceCount);
 
-  SVertex topSVertex(0.0f, +radius, 0.0f, 0.0f, +1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-  SVertex bottomSVertex(0.0f, -radius, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+  core::SVertex topSVertex(0.0f, +radius, 0.0f, 0.0f, +1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+  core::SVertex bottomSVertex(0.0f, -radius, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
   meshData.vertices.push_back(topSVertex);
 
@@ -309,7 +309,7 @@ SMeshRawData asset::createSphereGeometry(float radius, int32 sliceCount, int32 s
     {
       float theta = j * thetaStep;
 
-      SVertex v;
+      core::SVertex v;
 
       // spherical to cartesian
       v.pos.x() = radius * sinf(phi) * cosf(theta);
@@ -370,9 +370,9 @@ SMeshRawData asset::createSphereGeometry(float radius, int32 sliceCount, int32 s
 }
 
 
-SMeshRawData asset::createGeosphereGeometry(float radius, int numSubdivisions)
+core::SMeshRawData asset::createGeosphereGeometry(float radius, int numSubdivisions)
 {
-  SMeshRawData meshData;
+  core::SMeshRawData meshData;
 
   const float X = 0.525731f;
   const float Z = 0.850651f;
@@ -432,7 +432,7 @@ SMeshRawData asset::createGeosphereGeometry(float radius, int numSubdivisions)
     meshData.vertices[i].tangent   = meshData.vertices[i].tangent.normalize();
   }
 
-  auto fixSeams = [](SMeshRawData& m)
+  auto fixSeams = [](core::SMeshRawData& m)
   {
     for (size_t t = 0; t + 2 < m.indices.size(); t += 3)
     {
@@ -460,14 +460,14 @@ SMeshRawData asset::createGeosphereGeometry(float radius, int numSubdivisions)
   return meshData;
 }
 
-SMeshRawData asset::createCylinderGeometry(
+core::SMeshRawData asset::createCylinderGeometry(
     float bottomRadius,
     float topRadius,
     float height,
     int32 sliceCount,
     int32 stackCount)
 {
-  SMeshRawData meshData;
+  core::SMeshRawData meshData;
 
   //
   // Build Stacks.
@@ -490,7 +490,7 @@ SMeshRawData asset::createCylinderGeometry(
     float dTheta = 2.0f * math::c_pi / sliceCount;
     for (int32 j = 0; j <= sliceCount; ++j)
     {
-      SVertex vertex;
+      core::SVertex vertex;
 
       float c = cosf(j * dTheta);
       float s = sinf(j * dTheta);
@@ -534,10 +534,10 @@ SMeshRawData asset::createCylinderGeometry(
 }
 
 
-SMeshRawData asset::createGridGeometry(float width, float depth, int32 m, int32 n)
+core::SMeshRawData asset::createGridGeometry(float width, float depth, int32 m, int32 n)
 {
   assert(m >= 2 && n >= 2);
-  SMeshRawData meshData;
+  core::SMeshRawData meshData;
 
   int32 vertexCount = m * n;
   int32 faceCount   = (m - 1) * (n - 1) * 2;

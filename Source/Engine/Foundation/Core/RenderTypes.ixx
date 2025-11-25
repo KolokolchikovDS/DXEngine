@@ -5,23 +5,7 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
-  enum class EPrimitiveType : uint8
-  {
-    Box,
-    Sphere,
-    Geosphere,
-    Cylinder,
-    Grid
-  };
 
-  enum class EVertexAttribute
-  {
-    Position,
-    Normal,
-    Tangent,
-    TexCoord,
-  };
-  
   struct SVertex
   {
     SVertex() = default;
@@ -65,9 +49,41 @@ export namespace core
 
   struct SMeshDrawingInfo
   {
-    uint64 vertexStart = 0;
-    uint64 indexStart  = 0;
-    uint64 vertexCount = 0;
-    uint64 indexCount  = 0;
+    uint32 vertexStart = 0;
+    uint32 indexStart  = 0;
+    uint32 vertexCount = 0;
+    uint32 indexCount  = 0;
   };
+
+  enum class EPrimitiveType : uint8
+  {
+    Box,
+    Sphere,
+    Geosphere,
+    Cylinder,
+    Grid
+  };
+
+  enum class EVertexAttribute
+  {
+    Position,
+    Normal,
+    Tangent,
+    TexCoord,
+  };
+
+  enum class EAlphaMode
+  {
+    Opaque,
+    AlphaTested,
+    Transparent
+  };
+  
+  struct SRenderData
+  {
+    SMeshDrawingInfo drawingInfo;
+    bool isVisible       = true;
+    EAlphaMode alphaMode = EAlphaMode::Opaque;
+  };
+
 }

@@ -13,13 +13,13 @@ namespace gfx
     explicit CGpuMesh()
     {}
     
-    void setVertexDrawingInfo(uint64 vertexStart, uint64 vertexCount)
+    void setVertexDrawingInfo(uint32 vertexStart, uint32 vertexCount)
     {
       m_drawingInfo.vertexStart  = vertexStart;
       m_drawingInfo.vertexCount  = vertexCount;
     }
 
-    void setIndexDrawingInfo(uint64 indexStart, uint64 indexCount)
+    void setIndexDrawingInfo(uint32 indexStart, uint32 indexCount)
     {
       m_drawingInfo.indexStart  = indexStart;
       m_drawingInfo.indexCount  = indexCount;

@@ -1,10 +1,14 @@
 export module Engine.Runtime.Scene:GameObjectFactory;
+
 import Engine.Runtime.GameObject;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Systems.Manager;
-import Engine.Foundation.Math;
 import Engine.Runtime.Systems.Export;
+
+import Engine.Foundation.Math;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
+
 
 namespace scene
 {
@@ -22,14 +26,14 @@ namespace scene
     }
 
     object::CGameObject createRenderableGameObject(
-        core::CGpuMeshId meshID,
+        const core::SMeshDrawingInfo& info,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one()) const
     {
       object::CGameObject obj{m_systemManager};
       obj.createMovementComponent(pos, rot, scale);
-      obj.createRenderComponent(meshID);
+      obj.createRenderComponent(info);
       return obj;
     }
 

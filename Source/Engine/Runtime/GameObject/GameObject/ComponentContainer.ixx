@@ -1,13 +1,16 @@
 export module Engine.Runtime.GameObject:ComponentContainer;
-import Engine.Foundation.CoreTypes;
+
 import Engine.Runtime.Systems.Manager;
-import Engine.Foundation.CoreTypes;
 import Engine.Runtime.GameObject.ComponentsExport;
 import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Systems.Render;
 import Engine.Runtime.Systems.Camera;
+
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.IdExport;
+
 import <variant>;
 
 
@@ -43,11 +46,11 @@ namespace object
 
     void createRenderComponent(
         core::CObjectId ownerId,
-        core::CGpuMeshId meshId,
-        bool m_isVisible            = true,
-        sys::EAlphaMode m_alphaMode = sys::EAlphaMode::Opaque)
+        const core::SMeshDrawingInfo& info,
+        bool m_isVisible             = true,
+        core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), meshId, m_isVisible, m_alphaMode};
+      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), info, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
@@ -68,7 +71,7 @@ namespace object
       return m_components.contains(type);
     }
 
-    template<typename TComponentHandle>
+    template <typename TComponentHandle>
     auto getComponentHandle(EComponentType type)
     {
       if (m_components.contains(type))
@@ -82,6 +85,5 @@ namespace object
   private:
     FHashFlatMap<EComponentType, ComponentVariant> m_components;
     sys::CSystemsManager& m_systemManager;
-
   };
 }
