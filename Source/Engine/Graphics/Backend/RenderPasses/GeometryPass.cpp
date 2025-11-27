@@ -54,7 +54,7 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::render(nvrhi::IFramebuffer& framebuffer)
+void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(framebuffer.getFramebufferInfo());
@@ -67,8 +67,10 @@ void gfx::CGeometryPass::render(nvrhi::IFramebuffer& framebuffer)
   state.pipeline    = m_graphicsPipeline;
   state.framebuffer = &framebuffer;
   state.viewport.addViewportAndScissorRect(framebuffer.getFramebufferInfo().getViewport());
-
   m_commandList->setGraphicsState(state);
+
+
+  
 
   nvrhi::DrawArguments args;
   args.vertexCount = 3;

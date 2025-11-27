@@ -5,7 +5,6 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
-
   struct SVertex
   {
     SVertex() = default;
@@ -26,9 +25,9 @@ export namespace core
     {
     }
 
-    using PosType = Vec3;
-    using NormalType = Vec3;
-    using TangentType = Vec3;
+    using PosType      = Vec3;
+    using NormalType   = Vec3;
+    using TangentType  = Vec3;
     using TexCoordType = Vec2;
 
     PosType pos;
@@ -37,14 +36,14 @@ export namespace core
     TexCoordType texUV;
   };
 
-  
+
   struct SMeshRawData
   {
     using VertexType = SVertex;
-    using IndexType = int32;
-    
+    using IndexType  = int32;
+
     FVector<VertexType> vertices;
-    FVector<IndexType> indices;    
+    FVector<IndexType> indices;
   };
 
   struct SMeshDrawingInfo
@@ -78,7 +77,7 @@ export namespace core
     AlphaTested,
     Transparent
   };
-  
+
   struct SRenderData
   {
     SMeshDrawingInfo drawingInfo;
@@ -86,4 +85,13 @@ export namespace core
     EAlphaMode alphaMode = EAlphaMode::Opaque;
   };
 
+
+  struct SRenderItem
+  {
+    uint32 vertexStart = 0;
+    uint32 indexStart  = 0;
+    uint32 indexCount  = 0;
+    uint32 instanceId  = 0;
+    uint32 sortKey     = 0;
+  };
 }

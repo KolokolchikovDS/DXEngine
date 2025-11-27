@@ -14,7 +14,7 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
 void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer)
 {
   for (auto& pRenderPass : m_renderPasses)
-    pRenderPass->render(framebuffer);
+    pRenderPass->execute(framebuffer);
 }
 
 void gfx::CRenderGraph::resize()

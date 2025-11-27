@@ -11,7 +11,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&) override;
     void resize() override;
-    void render(nvrhi::IFramebuffer&) override;
+    void execute(nvrhi::IFramebuffer&) override;
 
   private:
     bool createShaders();
