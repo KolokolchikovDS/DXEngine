@@ -23,7 +23,7 @@ namespace app
 
     CFpsCounter m_fpsCounter{};
     FUniquePtr<wnd::CWindow> m_window               = nullptr;
-    FUniquePtr<gfx::CGraphicsEngine> m_graphics           = nullptr;
+    FUniquePtr<gfx::CGraphicsEngine> m_graphics     = nullptr;
     FUniquePtr<asset::CAssetManager> m_assetManager = nullptr;
     FUniquePtr<scene::CScene> m_scene               = nullptr;
   };

@@ -11,7 +11,7 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
     m_renderPasses.push_back(std::move(pGeometryPass));
 }
 
-void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer)
+void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer,  const FVector<core::SRenderItem>& items)
 {
   for (auto& pRenderPass : m_renderPasses)
     pRenderPass->execute(framebuffer);

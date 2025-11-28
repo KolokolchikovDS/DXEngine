@@ -1,8 +1,11 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.RenderGraph;
+
 import Engine.Graphics.IRenderPass;
+
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
@@ -11,7 +14,7 @@ namespace gfx
   public:
     CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
 
-    void render(nvrhi::IFramebuffer&);
+    void render(nvrhi::IFramebuffer&, const FVector<core::SRenderItem>&);
 
     void resize();
 

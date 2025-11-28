@@ -1,7 +1,12 @@
-module Engine.Graphics;
+module Engine.GraphicsEngine;
+
+import Engine.Graphics.RenderFrontend;
+
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.CoreTypes;
+
 import <memory>;
+
 
 gfx::CGraphicsEngine::CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
 {
@@ -10,7 +15,10 @@ gfx::CGraphicsEngine::CGraphicsEngine(HWND windowHandle, int32 width, int32 heig
   m_bufferManager = makeUniquePtr<CGpuBuffersManager>(m_deviceManager->rhiDevice());
 }
 
-void gfx::CGraphicsEngine::drawFrame()
+void gfx::CGraphicsEngine::drawFrame(const scene::CScene& scene)
 {
+  auto renderData = prepareScene(scene);
+
+  
   m_renderer->drawFrame(m_deviceManager->graphicQueue());
 }

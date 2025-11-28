@@ -1,9 +1,13 @@
 module;
 #include <Windows.h>
 export module Engine.GraphicsEngine;
+
 import Engine.Graphics.Renderer;
 import Engine.Graphics.GpuBuffersManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
+
+import Engine.Runtime.Scene;
+
 import Engine.Foundation.CoreTypes;
 
 
@@ -14,7 +18,7 @@ namespace gfx
   public:
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen);
 
-    void drawFrame();
+    void drawFrame(const scene::CScene&);
 
     CGpuBuffersManager& bufferManager() { return *m_bufferManager;}
     const CGpuBuffersManager& bufferManager() const { return *m_bufferManager;}

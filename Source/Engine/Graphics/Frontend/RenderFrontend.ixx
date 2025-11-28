@@ -10,8 +10,10 @@ import <ranges>;
 
 namespace gfx
 {
-  FVector<core::SRenderItem> prepareScene(const scene::CScene& scene)
+  export FVector<core::SRenderItem> prepareScene(const scene::CScene& scene)
   {
+    // TODO: Culling, Bathing etc
+    
     auto isInitializeAndVisible = [](const core::SMeshRenderData& data) { return data.isInitialize && data.isVisible; };
     auto res = scene.renderDataView()
                           | std::views::filter(isInitializeAndVisible)
