@@ -1,10 +1,10 @@
-# ================ Engine.Graphics.Manager ================
-set(TARGET_NAME Engine.Graphics.Manager)
+# ================ Engine.Graphics.Engine ================
+set(TARGET_NAME Engine.Graphics.Engine )
 add_library(${TARGET_NAME} STATIC)
 
 set_target_properties(${TARGET_NAME}  PROPERTIES
     LINKER_LANGUAGE CXX
-    FOLDER "Engine/Graphics/Manager"
+    FOLDER "Engine/Graphics/Engine"
 )
 target_compile_features(${TARGET_NAME}  PRIVATE cxx_std_23)
 

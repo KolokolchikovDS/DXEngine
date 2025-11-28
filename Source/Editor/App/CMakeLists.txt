@@ -22,35 +22,6 @@ target_sources(${TARGET_NAME} PRIVATE ${APP_FILES})
 
 source_group(TREE "${APP_BASE_DIR}" FILES ${APP_FILES})
 
-if (WIN32)
-    set(RES_DIR ${CMAKE_SOURCE_DIR}/Source/Engine/Platform/Window/Resources)
-    set(APP_RC ${RES_DIR}/App.rc)
-    set(RES_HDR ${RES_DIR}/resource.h)
-
-    target_sources(${TARGET_NAME} PRIVATE
-        ${APP_RC}
-        ${RES_HDR}
-    )
-
-    source_group("Resources" FILES
-        ${APP_RC}
-        ${RES_HDR}
-    )
-
-    target_link_libraries(${TARGET_NAME} PRIVATE Dwmapi)
-    target_include_directories(${TARGET_NAME} PRIVATE ${RES_DIR})
-endif()
-
 # ================ LINKS ================
 target_link_libraries(${TARGET_NAME} PRIVATE 
-    Engine.Foundation
-    Engine.Platform.Window 
-    TBB::tbb
-    TBB::tbbmalloc
-    TBB::tbbmalloc_proxy
-    magic_enum
-    Engine.Graphics.Manager
-    Engine.Runtime.Assets
-    Engine.Runtime.Scene
-    Engine.Runtime.GameObject
 )

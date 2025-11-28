@@ -1,4 +1,4 @@
-export module Editor.App:FpsCounter;
+export module Engine.App:FpsCounter;
 import Engine.Foundation.Timer;
 import Engine.Foundation.CoreTypes;
 import <memory>;

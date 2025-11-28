@@ -1,6 +1,6 @@
 module;
 #include <Core/CheckMacros.h>
-module Editor.App;
+module Engine.App;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
 import Engine.Runtime.Assets.Manager;
