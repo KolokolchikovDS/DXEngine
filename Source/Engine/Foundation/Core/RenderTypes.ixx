@@ -46,13 +46,7 @@ export namespace core
     FVector<IndexType> indices;
   };
 
-  struct SMeshDrawingInfo
-  {
-    uint32 vertexStart = 0;
-    uint32 indexStart  = 0;
-    uint32 vertexCount = 0;
-    uint32 indexCount  = 0;
-  };
+
 
   enum class EPrimitiveType : uint8
   {
@@ -78,14 +72,6 @@ export namespace core
     Transparent
   };
 
-  struct SRenderData
-  {
-    SMeshDrawingInfo drawingInfo;
-    bool isVisible       = true;
-    EAlphaMode alphaMode = EAlphaMode::Opaque;
-  };
-
-
   struct SRenderItem
   {
     uint32 vertexStart = 0;
@@ -94,4 +80,15 @@ export namespace core
     uint32 instanceId  = 0;
     uint32 sortKey     = 0;
   };
+  
+  struct SMeshRenderData
+  {
+    SRenderItem renderItem;
+    bool isInitialize = false;
+    bool isVisible       = true;
+    EAlphaMode alphaMode = EAlphaMode::Opaque;
+  };
+
+
+
 }

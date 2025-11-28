@@ -3,7 +3,7 @@ import Engine.Runtime.Assets.MeshManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
-
+import <ranges>;
 
 namespace sys
 {
@@ -14,32 +14,19 @@ namespace sys
 
     void attachRenderData(
         core::CObjectId ownerId,
-        const core::SMeshDrawingInfo& info,
+        const core::SRenderItem& item,
         bool m_isVisible             = true,
-        core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
-    {
-      core::SRenderData data{.drawingInfo = info, .isVisible = m_isVisible, .alphaMode = m_alphaMode};
-      m_renderData.emplace(ownerId, data);
-    }
+        core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque);
 
-    void detachRenderData(core::CObjectId ownerId)
-    {
-      m_renderData.erase(ownerId);
-    }
+    void detachRenderData(core::CObjectId ownerId);
+    void changeAlphaMode(core::CObjectId ownerId, core::EAlphaMode newMode);
+    void changeVisibility(core::CObjectId ownerId, bool isVisible);
 
-    void changeAlphaMode(core::CObjectId ownerId, core::EAlphaMode newMode)
-    {
-      if (m_renderData.contains(ownerId))
-        m_renderData.at(ownerId).alphaMode = newMode;
-    }
-
-    void changeVisibility(core::CObjectId ownerId, bool isVisible)
-    {
-      if (m_renderData.contains(ownerId))
-        m_renderData.at(ownerId).isVisible = isVisible;
-    }
+    bool contains(core::CObjectId id) const noexcept;
+    core::SMeshRenderData objectRenderData(core::CObjectId id) const noexcept;
+    auto renderDataView() const noexcept { return m_renderData | std::views::values; }
 
   private:
-    FHashFlatMap<core::CObjectId, core::SRenderData> m_renderData;
+    FHashFlatMap<core::CObjectId, core::SMeshRenderData> m_renderData;
   };
 }

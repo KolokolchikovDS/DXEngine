@@ -46,11 +46,11 @@ namespace object
 
     void createRenderComponent(
         core::CObjectId ownerId,
-        const core::SMeshDrawingInfo& info,
+        const core::SRenderItem& item,
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), info, m_isVisible, m_alphaMode};
+      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), item, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 

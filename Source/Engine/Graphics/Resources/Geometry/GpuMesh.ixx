@@ -13,26 +13,25 @@ namespace gfx
     explicit CGpuMesh()
     {}
     
-    void setVertexDrawingInfo(uint32 vertexStart, uint32 vertexCount)
+    void setVertexDrawingInfo(uint32 vertexStart )
     {
-      m_drawingInfo.vertexStart  = vertexStart;
-      m_drawingInfo.vertexCount  = vertexCount;
+      m_renderItem.vertexStart  = vertexStart;
     }
 
     void setIndexDrawingInfo(uint32 indexStart, uint32 indexCount)
     {
-      m_drawingInfo.indexStart  = indexStart;
-      m_drawingInfo.indexCount  = indexCount;
+      m_renderItem.indexStart  = indexStart;
+      m_renderItem.indexCount  = indexCount;
     }
 
-    const core::SMeshDrawingInfo& drawingInfo() const noexcept { return m_drawingInfo; }
+    const core::SRenderItem& renderItem() const noexcept { return m_renderItem; }
 
     bool isInitialized() const
     {
-      return m_drawingInfo.vertexCount > 0 && m_drawingInfo.indexCount > 0;
+      return m_renderItem.indexCount > 0;
     }
 
   private:
-    core::SMeshDrawingInfo m_drawingInfo;
+    core::SRenderItem m_renderItem;
   };
 }

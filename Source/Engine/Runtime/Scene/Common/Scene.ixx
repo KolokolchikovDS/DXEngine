@@ -8,6 +8,8 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.ObjectId;
 
+import <ranges>;
+
 
 namespace scene
 {
@@ -20,25 +22,20 @@ namespace scene
       m_gameObjectFactory = makeUniquePtr<CGameObjectFactory>(*m_systemManager);
     }
 
-    void update(float dt) noexcept
-    {
-      m_systemManager->update(dt);
-    }
+    void update(float dt) noexcept;
 
-    bool contains(core::CObjectId id) const
-    {
-      return m_gameObjects.contains(id);
-    }
+    bool contains(core::CObjectId id) const;
+    size_t gameObjectsSize() const noexcept;
+    object::CGameObject* gameObject(core::CObjectId id);
 
-    object::CGameObject* gameObject(core::CObjectId id)
-    {
-      return &m_gameObjects.at(id);
-    }
+    core::SMeshRenderData renderData(core::CObjectId) const noexcept;
+    FVector<core::SMeshRenderData> renderData(FVector<core::CObjectId>) const noexcept;
+    auto renderDataView() const noexcept { return m_systemManager->renderSystem().renderDataView(); }
 
     core::CObjectId createGameObject();
 
     core::CObjectId createRenderableGameObject(
-        const core::SMeshDrawingInfo&,
+        const core::SRenderItem&,
         const Vec3& = Vec3::zero(),
         const Rot&  = Rot::zero(),
         const Vec3& = Vec3::one());

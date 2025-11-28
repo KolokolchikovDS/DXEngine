@@ -31,9 +31,9 @@ namespace object
       m_components.createMovementComponent(m_id, pos, rot, scale);
     }
 
-    void createRenderComponent(const core::SMeshDrawingInfo& info)
+    void createRenderComponent(const core::SRenderItem& item)
     {
-      m_components.createRenderComponent(m_id, info);
+      m_components.createRenderComponent(m_id, item);
     }
 
     void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)

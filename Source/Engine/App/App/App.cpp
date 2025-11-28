@@ -17,7 +17,7 @@ app::CApp::CApp()
 
   m_window = makeUniquePtr<wnd::CWindow>(windowParams);
 
-  m_graphics = makeUniquePtr<gfx::CGraphics>(
+  m_graphics = makeUniquePtr<gfx::CGraphicsEngine>(
       m_window->getHwnd(),
       m_window->windowWidth(),
       m_window->windowHeight(),
@@ -64,5 +64,5 @@ void app::CApp::createTestScene()
 
   for (int i = 0; i < 100; ++i)
     for (int j = 0; j < 100; ++j)
-      m_scene->createRenderableGameObject(pMesh->drawingInfo(), Vec3{50.0f * i, 50.0f * j, 0.0f});
+      m_scene->createRenderableGameObject(pMesh->renderItem(), Vec3{50.0f * i, 50.0f * j, 0.0f});
 }

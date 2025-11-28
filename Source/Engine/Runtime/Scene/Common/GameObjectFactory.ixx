@@ -26,14 +26,14 @@ namespace scene
     }
 
     object::CGameObject createRenderableGameObject(
-        const core::SMeshDrawingInfo& info,
+        const core::SRenderItem& item,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one()) const
     {
       object::CGameObject obj{m_systemManager};
       obj.createMovementComponent(pos, rot, scale);
-      obj.createRenderComponent(info);
+      obj.createRenderComponent(item);
       return obj;
     }
 

@@ -15,13 +15,13 @@ namespace object
     explicit CRenderComponent(
         core::CObjectId ownerId,
         sys::CRenderSystem& renderSys,
-        const core::SMeshDrawingInfo& info,
+        const core::SRenderItem& item,
         bool m_isVisible            = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
       : m_ownerId{ownerId},
         m_renderSystem{renderSys}
     {
-      m_renderSystem.attachRenderData(m_ownerId, info, m_isVisible, m_alphaMode);
+      m_renderSystem.attachRenderData(m_ownerId, item, m_isVisible, m_alphaMode);
     }
 
     ~CRenderComponent()
