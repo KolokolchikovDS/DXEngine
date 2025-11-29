@@ -13,12 +13,15 @@ namespace gfx
   export class CGpuBuffersManager
   {
   public:
-    explicit CGpuBuffersManager(nvrhi::IDevice*);
-    
-    CGeometryManager& geometryManager() noexcept {return *m_geometryManager;}
-    const CGeometryManager& geometryManager() const noexcept {return *m_geometryManager;}
-    
+    explicit CGpuBuffersManager(nvrhi::IDevice* device)
+      : m_geometryManager{device}
+    {
+    }
+
+    CGeometryManager& geometryManager() noexcept { return m_geometryManager; }
+    const CGeometryManager& geometryManager() const noexcept { return m_geometryManager; }
+
   private:
-    FUniquePtr<CGeometryManager> m_geometryManager;
+    CGeometryManager m_geometryManager;
   };
 }

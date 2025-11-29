@@ -8,11 +8,15 @@ namespace gfx
   class CInstanceDataManager
   {
   public:
-    CInstanceDataManager() = default;
+    explicit CInstanceDataManager(nvrhi::IDevice* device)
+      : m_device{device}
+    {
+    }
 
     nvrhi::BufferHandle instanceBuffer() const { return m_instanceDataBuffer; }
 
   private:
+    nvrhi::DeviceHandle m_device;
     nvrhi::BufferHandle m_instanceDataBuffer;
   };
 }

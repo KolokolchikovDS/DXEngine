@@ -75,7 +75,6 @@ void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, SMeshBuffers 
   ibBinding.format = c_indexBufferFormat;
   ibBinding.offset = 0;
   
-  
   nvrhi::GraphicsState state;
   state.pipeline    = m_graphicsPipeline;
   state.framebuffer = &framebuffer;
@@ -83,9 +82,6 @@ void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, SMeshBuffers 
   state.indexBuffer = ibBinding;
   state.viewport.addViewportAndScissorRect(framebuffer.getFramebufferInfo().getViewport());
   m_commandList->setGraphicsState(state);
-
-
-
   
   for (const auto& item : items)
   {
@@ -95,8 +91,7 @@ void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, SMeshBuffers 
     args.vertexCount         = item.indexCount;
     m_commandList->drawIndexed(args);
   }
-
-
+  
   m_commandList->close();
   m_device->executeCommandList(m_commandList);
 }
