@@ -39,7 +39,7 @@ std::optional<int32> app::CApp::go()
 
     updateFps();
     m_scene->update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-    m_graphics->drawFrame();
+    m_graphics->drawFrame(*m_scene);
   }
 }
 

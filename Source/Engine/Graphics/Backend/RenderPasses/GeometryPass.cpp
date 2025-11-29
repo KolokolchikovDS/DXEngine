@@ -2,9 +2,10 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
 module Engine.Graphics.GeometryPass;
-import Engine.Graphics.IRenderPass;
+
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
+
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 import Engine.Foundation.RenderTypes;
@@ -54,7 +55,7 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer)
+void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, const FVector<core::SRenderItem>& items)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(framebuffer.getFramebufferInfo());
@@ -70,11 +71,15 @@ void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer)
   m_commandList->setGraphicsState(state);
 
 
-  
+  for (const auto& item : items)
+  {
+    nvrhi::DrawArguments args;
+    args.startVertexLocation = item.vertexStart;
+    args.startIndexLocation  = item.indexStart;
+    args.vertexCount         = item.indexCount;
+    m_commandList->drawIndexed(args);
+  }
 
-  nvrhi::DrawArguments args;
-  args.vertexCount = 3;
-  m_commandList->draw(args);
 
   m_commandList->close();
   m_device->executeCommandList(m_commandList);

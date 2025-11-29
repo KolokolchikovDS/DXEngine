@@ -1,17 +1,18 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryPass;
-import Engine.Graphics.IRenderPass;
+
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
-  export class CGeometryPass final : public IRenderPass
+  export class CGeometryPass final 
   {
   public:
-    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&) override;
-    void resize() override;
-    void execute(nvrhi::IFramebuffer&) override;
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
+    void resize();
+    void execute(nvrhi::IFramebuffer&, const FVector<core::SRenderItem>&);
 
   private:
     bool createShaders();

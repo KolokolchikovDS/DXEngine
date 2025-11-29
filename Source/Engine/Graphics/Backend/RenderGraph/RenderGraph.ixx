@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.RenderGraph;
 
-import Engine.Graphics.IRenderPass;
+import Engine.Graphics.GeometryPass;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -19,6 +19,6 @@ namespace gfx
     void resize();
 
   private:
-    FVector<FUniquePtr<IRenderPass>> m_renderPasses;
+    CGeometryPass m_geoPass;
   };
 }

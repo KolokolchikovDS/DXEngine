@@ -7,18 +7,15 @@ import <memory>;
 
 gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
 {
-  if (auto pGeometryPass = makeUniquePtr<CGeometryPass>(); pGeometryPass->init(device, fbInfo))
-    m_renderPasses.push_back(std::move(pGeometryPass));
+  m_geoPass.init(device, fbInfo);
 }
 
-void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer,  const FVector<core::SRenderItem>& items)
+void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer, const FVector<core::SRenderItem>& items)
 {
-  for (auto& pRenderPass : m_renderPasses)
-    pRenderPass->execute(framebuffer);
+  m_geoPass.execute(framebuffer, items);
 }
 
 void gfx::CRenderGraph::resize()
 {
-  for (auto& pRenderPass : m_renderPasses)
-    pRenderPass->resize();
+  m_geoPass.resize();
 }
