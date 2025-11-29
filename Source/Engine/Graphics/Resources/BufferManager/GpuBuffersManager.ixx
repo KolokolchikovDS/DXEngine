@@ -1,7 +1,9 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GpuBuffersManager;
+
 export import Engine.Graphics.GeometryManager;
+
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 

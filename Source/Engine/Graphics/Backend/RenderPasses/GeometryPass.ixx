@@ -2,6 +2,8 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryPass;
 
+import Engine.Graphics.Core.Types;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 
@@ -12,7 +14,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
     void resize();
-    void execute(nvrhi::IFramebuffer&, const FVector<core::SRenderItem>&);
+    void execute(nvrhi::IFramebuffer&, SMeshBuffers, const FVector<core::SRenderItem>&);
 
   private:
     bool createShaders();

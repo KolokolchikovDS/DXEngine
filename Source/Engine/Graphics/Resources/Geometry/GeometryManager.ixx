@@ -1,22 +1,21 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryManager;
+
 export import :GpuMesh;
 import :MeshBuffer;
+
+import Engine.Graphics.Core.Types;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
+
 import <optional>;
 
 
 namespace gfx
 {
-  export struct SMeshBuffers
-  {
-    nvrhi::BufferHandle vertexBuffer;
-    nvrhi::BufferHandle indexBuffer;
-  };
-
 
   export class CGeometryManager
   {

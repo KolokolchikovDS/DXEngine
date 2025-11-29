@@ -3,6 +3,7 @@ module;
 #include <nvrhi/utils.h>
 module Engine.Graphics.GeometryPass;
 
+import Engine.Graphics.Core.Constants;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 
@@ -55,7 +56,7 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, const FVector<core::SRenderItem>& items)
+void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(framebuffer.getFramebufferInfo());
@@ -64,13 +65,28 @@ void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, const FVector
 
   nvrhi::utils::ClearColorAttachment(m_commandList, &framebuffer, 0, nvrhi::Color(0.5f));
 
+  nvrhi::VertexBufferBinding  vbBinding;
+  vbBinding.buffer = buffers.vertexBuffer;
+  vbBinding.slot = 0;
+  vbBinding.offset = 0;
+
+  nvrhi::IndexBufferBinding ibBinding;
+  ibBinding.buffer  = buffers.indexBuffer;
+  ibBinding.format = c_indexBufferFormat;
+  ibBinding.offset = 0;
+  
+  
   nvrhi::GraphicsState state;
   state.pipeline    = m_graphicsPipeline;
   state.framebuffer = &framebuffer;
+  state.addVertexBuffer(vbBinding);
+  state.indexBuffer = ibBinding;
   state.viewport.addViewportAndScissorRect(framebuffer.getFramebufferInfo().getViewport());
   m_commandList->setGraphicsState(state);
 
 
+
+  
   for (const auto& item : items)
   {
     nvrhi::DrawArguments args;

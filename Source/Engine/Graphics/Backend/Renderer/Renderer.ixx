@@ -3,6 +3,7 @@ module;
 export module Engine.Graphics.Renderer;
 
 import Engine.Graphics.RenderGraph;
+import Engine.Graphics.Core.Types;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.NativeQueue;
@@ -18,7 +19,7 @@ namespace gfx
   public:
     CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, int32 width, int32 height, bool startFullscreen);
     
-    void drawFrame(dx12::CD3D12GraphicsQueue&, const FVector<core::SRenderItem>&);
+    void drawFrame(dx12::CD3D12GraphicsQueue&, SMeshBuffers, const FVector<core::SRenderItem>&);
 
     void onWindowSizeChanged(int32 width, int32 height);
 

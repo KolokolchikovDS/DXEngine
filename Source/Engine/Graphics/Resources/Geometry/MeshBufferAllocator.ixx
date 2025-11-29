@@ -2,9 +2,13 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryManager:MeshBuffer;
 import :GpuMesh;
+
+import Engine.Graphics.Core.Constants;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
+
 
 namespace gfx
 {
@@ -111,6 +115,7 @@ nvrhi::BufferHandle gfx::CMeshBuffer::createIndexBuffer(uint32 numIndices) const
   indexBufferDesc.isIndexBuffer = true;
   indexBufferDesc.cpuAccess     = nvrhi::CpuAccessMode::None;
   indexBufferDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::IndexBuffer);
+  indexBufferDesc.format = c_indexBufferFormat;
   auto buffer = m_device->createBuffer(indexBufferDesc);
   assert(buffer);
   return buffer;
