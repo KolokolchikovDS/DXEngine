@@ -24,7 +24,6 @@ CD3D12FrameManager::CD3D12FrameManager(
   : m_backBufferParams{creationParams},
     m_nvrhiDevice{rhiDevice}
 {
-  m_frameContexts.resize(m_backBufferParams.swapChainBufferCount);
   createSwapChain(factory, device, queue);
   createRenderTargets();
   createFrameBuffers();
@@ -150,9 +149,6 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 
 void CD3D12FrameManager::createRenderTargets()
 {
-  if (m_frameContexts.size() != m_backBufferParams.swapChainBufferCount)
-    m_frameContexts.resize(m_backBufferParams.swapChainBufferCount);
-
   for (int32 i = 0; i < m_backBufferParams.swapChainBufferCount; i++)
   {
     m_swapChain->GetBuffer(i, IID_PPV_ARGS(&m_frameContexts[i].swapChainBackbuffer)) >> Check;
@@ -247,8 +243,6 @@ void CD3D12FrameManager::destroyFrameResources()
   m_frameFence  = nullptr;
   m_nvrhiDevice = nullptr;
   m_swapChain   = nullptr;
-
-  m_frameContexts.clear();
 }
 
 void CD3D12FrameManager::resizeSwapChain()

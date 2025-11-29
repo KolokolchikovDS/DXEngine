@@ -1,7 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.GeometryManager;
-
 export import :GpuMesh;
 import :MeshBuffer;
 
@@ -16,7 +15,6 @@ import <optional>;
 
 namespace gfx
 {
-
   export class CGeometryManager
   {
   public:

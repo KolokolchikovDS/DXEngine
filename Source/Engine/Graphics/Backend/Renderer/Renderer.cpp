@@ -24,10 +24,18 @@ gfx::CRenderer::CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, 
 {
 }
 
-void gfx::CRenderer::drawFrame(dx12::CD3D12GraphicsQueue& queue, SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
+void gfx::CRenderer::beginFrame()
 {
   m_frameManager.beginFrame();
+}
+
+void gfx::CRenderer::drawFrame(SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
+{
   m_renderGraph.render(m_frameManager.currentFrameBuffer(), buffers, items);
+}
+
+void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)
+{
   m_frameManager.endFrame(queue);
 }
 

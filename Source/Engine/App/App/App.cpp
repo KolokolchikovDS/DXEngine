@@ -23,7 +23,7 @@ app::CApp::CApp()
       m_window->windowHeight(),
       m_window->isFullScreen());
 
-  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->bufferManager());
+  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->geoManager());
   m_scene        = makeUniquePtr<scene::CScene>();
   createTestScene();
 }
@@ -39,7 +39,7 @@ std::optional<int32> app::CApp::go()
 
     updateFps();
     m_scene->update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-    m_graphics->drawFrame(*m_scene);
+    m_graphics->drawScene(*m_scene);
   }
 }
 

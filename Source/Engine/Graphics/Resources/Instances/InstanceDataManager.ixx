@@ -5,7 +5,7 @@ export module Engine.Graphics.InstanceDataManager;
 
 namespace gfx
 {
-  class CInstanceDataManager
+  export class CInstanceDataManager
   {
   public:
     explicit CInstanceDataManager(nvrhi::IDevice* device)
@@ -17,6 +17,7 @@ namespace gfx
 
   private:
     nvrhi::DeviceHandle m_device;
+    
     nvrhi::BufferHandle m_instanceDataBuffer;
   };
 }
