@@ -3,5 +3,5 @@ import Engine.Foundation.CoreTypes;
 
 export namespace core
 {
-  constexpr int32 c_numFrameBuffers = 3;
+  constexpr int8 c_numFrameBuffers = 3;
 }

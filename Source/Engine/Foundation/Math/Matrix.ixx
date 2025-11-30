@@ -6,7 +6,7 @@ import <optional>;
 
 namespace math
 {
-  export class alignas(16) CMatrix
+  export class CMatrix
   {
   public:
     using value_type = DirectX::XMMATRIX;

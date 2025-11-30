@@ -17,8 +17,7 @@ namespace gfx
     auto isInitializeAndVisible = [](const core::SMeshRenderData& data) { return data.isInitialize && data.isVisible; };
     auto extractRenderItem      = [](const core::SMeshRenderData& data) { return data.renderItem; };
 
-    auto res = scene.renderDataView() | std::views::filter(isInitializeAndVisible) | std::views::transform(extractRenderItem)
-               | std::ranges::to<FVector<core::SRenderItem>>();
-    return res;
+    return scene.renderDataView() | std::views::filter(isInitializeAndVisible) | std::views::transform(extractRenderItem)
+           | std::ranges::to<FVector<core::SRenderItem>>();
   }
 }

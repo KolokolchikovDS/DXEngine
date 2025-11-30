@@ -59,7 +59,7 @@ void gfx::CGeometryPass::resize()
 void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
 {
   if (!m_graphicsPipeline)
-    createGraphicPipeline(framebuffer.getFramebufferInfo());
+    createGraphicPipeline(framebuffer.getFramebufferInfo()); // TODO: need async PSO creating
 
   m_commandList->open();
 

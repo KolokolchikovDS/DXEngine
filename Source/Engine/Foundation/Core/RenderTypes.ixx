@@ -26,8 +26,8 @@ export namespace core
     }
 
     using PosType      = Vec3;
-    using NormalType   = Vec3;
-    using TangentType  = Vec3;
+    using NormalType   = Vec3; // TODO: replace to half float
+    using TangentType  = Vec3; // TODO: replace to half float
     using TexCoordType = Vec2;
 
     PosType pos;
