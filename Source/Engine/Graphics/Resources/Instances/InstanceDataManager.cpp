@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.InstanceDataManager;
+import Engine.Foundation.RenderTypes;
 
 gfx::CInstanceDataManager::CInstanceDataManager(nvrhi::IDevice* device)
 : m_device{device}
@@ -12,14 +13,14 @@ gfx::CInstanceDataManager::CInstanceDataManager(nvrhi::IDevice* device)
 nvrhi::BufferHandle gfx::CInstanceDataManager::createBuffer() const
 {
   nvrhi::BufferDesc bd;
-  bd.structStride = sizeof(SInstanceData);
-  bd.byteSize     = c_defaultBufferSize * sizeof(SInstanceData);
+  bd.structStride = sizeof(core::SInstanceData);
+  bd.byteSize     = c_defaultBufferSize * sizeof(core::SInstanceData);
   bd.debugName    = "Instance Data Buffer";
 
   nvrhi::BufferDesc bufferDesc;
-  bufferDesc.byteSize         = sizeof(SInstanceData) * c_defaultBufferSize;
+  bufferDesc.byteSize         = sizeof(core::SInstanceData) * c_defaultBufferSize;
   bufferDesc.debugName        = "Instance Data Buffer";
-  bufferDesc.structStride     = sizeof(SInstanceData);
+  bufferDesc.structStride     = sizeof(core::SInstanceData);
   bufferDesc.canHaveRawViews  = true;
   bufferDesc.canHaveUAVs      = true;
   bufferDesc.initialState     = nvrhi::ResourceStates::ShaderResource;

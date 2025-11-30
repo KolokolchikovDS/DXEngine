@@ -10,11 +10,6 @@ import Engine.Foundation.Math;
 
 namespace gfx
 {
-  struct SInstanceData
-  {
-    Matrix world;
-  };
-
   constexpr int32 c_defaultBufferSize = 500'000;
 
   export class CInstanceDataManager
@@ -31,7 +26,5 @@ namespace gfx
 
     FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_instanceDataBuffer;
     CInstanceIndexManager m_indexManager;
-
-    
   };
 }

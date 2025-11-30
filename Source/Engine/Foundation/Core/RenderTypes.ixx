@@ -89,6 +89,9 @@ export namespace core
     EAlphaMode alphaMode = EAlphaMode::Opaque;
   };
 
-
+  struct SInstanceData
+  {
+    Matrix world;
+  };
 
 }
