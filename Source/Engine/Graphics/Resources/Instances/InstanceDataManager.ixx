@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.InstanceDataManager;
+import :IndexManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Constants;
@@ -52,6 +53,7 @@ namespace gfx
     nvrhi::DeviceHandle m_device;
 
     FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_instanceDataBuffer;
+    CInstanceIndexManager m_indexManager;
     int8 m_currentIndex     = 0;
     const int8 m_numBuffers = core::c_numFrameBuffers;
   };
