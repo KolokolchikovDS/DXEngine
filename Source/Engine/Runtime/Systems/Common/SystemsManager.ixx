@@ -14,9 +14,8 @@ namespace sys
   export class CSystemsManager
   {
   public:
-    
     explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager)
-      : m_instanceDataManager{instanceDataManager}
+      : m_movementSystem{instanceDataManager}
     {
     }
 
@@ -33,7 +32,5 @@ namespace sys
     CMovementSystem m_movementSystem;
     CCameraSystem m_cameraSystem;
     CRenderSystem m_renderSystem;
-
-    gfx::CInstanceDataManager& m_instanceDataManager;
   };
 }

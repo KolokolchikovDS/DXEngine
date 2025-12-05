@@ -6,6 +6,7 @@ import :IndexManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Constants;
 import Engine.Foundation.Math;
+import Engine.Foundation.InstanceId;
 
 
 namespace gfx
@@ -18,7 +19,7 @@ namespace gfx
   public:
     explicit CInstanceDataManager(nvrhi::IDevice* device);
 
-    int32 nextIndex() noexcept
+    core::CInstanceId nextIndex() noexcept
     {
       return m_indexManager.nextIndex();
     }

@@ -1,7 +1,7 @@
 export module Engine.Graphics.InstanceDataManager:IndexManager;
 
 import Engine.Foundation.CoreTypes;
-
+import Engine.Foundation.InstanceId;
 
 namespace gfx
 {
@@ -10,7 +10,7 @@ namespace gfx
   public:
     CInstanceIndexManager() = default;
 
-    int32 nextIndex() noexcept
+    core::CInstanceId nextIndex() noexcept
     {
       if (m_releasedIndices.empty())
         return m_nextFreeIndex++;
@@ -20,19 +20,19 @@ namespace gfx
       return index;
     }
 
-    void releaseIndex(int32 id)
+    void releaseIndex(core::CInstanceId id)
     {
       m_releasedIndices.push(id);
     }
 
     void clear()
     {
-      m_nextFreeIndex = 0;
-      m_releasedIndices = FQueue<int32>{};
+      m_nextFreeIndex = core::CInstanceId{0};
+      m_releasedIndices = FQueue<core::CInstanceId>{};
     }
 
   private:
-    int32 m_nextFreeIndex = 0;
-    FQueue<int32> m_releasedIndices;
+    core::CInstanceId m_nextFreeIndex{0};
+    FQueue<core::CInstanceId> m_releasedIndices;
   };
 }
