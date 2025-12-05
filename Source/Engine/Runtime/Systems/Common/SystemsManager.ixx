@@ -1,7 +1,11 @@
 export module Engine.Runtime.Systems.Manager;
+
 import Engine.Runtime.Systems.Movement;
 import Engine.Runtime.Systems.Camera;
 import Engine.Runtime.Systems.Render;
+
+import Engine.Graphics.InstanceDataManager;
+
 import Engine.Foundation.CoreTypes;
 
 
@@ -10,7 +14,11 @@ namespace sys
   export class CSystemsManager
   {
   public:
-    CSystemsManager() = default;
+    
+    explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager)
+      : m_instanceDataManager{instanceDataManager}
+    {
+    }
 
     void update(float dt) noexcept
     {
@@ -25,5 +33,7 @@ namespace sys
     CMovementSystem m_movementSystem;
     CCameraSystem m_cameraSystem;
     CRenderSystem m_renderSystem;
+
+    gfx::CInstanceDataManager& m_instanceDataManager;
   };
 }

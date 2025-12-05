@@ -87,6 +87,7 @@ export namespace core
     bool isInitialize = false;
     bool isVisible       = true;
     EAlphaMode alphaMode = EAlphaMode::Opaque;
+    int32 instanceId = -1;
   };
 
   struct SInstanceData

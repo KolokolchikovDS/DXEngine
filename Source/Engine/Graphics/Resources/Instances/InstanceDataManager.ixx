@@ -12,12 +12,17 @@ namespace gfx
 {
   constexpr int32 c_defaultBufferSize = 500'000;
 
+
   export class CInstanceDataManager
   {
   public:
     explicit CInstanceDataManager(nvrhi::IDevice* device);
 
-    
+    int32 nextIndex() noexcept
+    {
+      return m_indexManager.nextIndex();
+    }
+
   private:
     nvrhi::BufferHandle createBuffer() const;
 

@@ -36,8 +36,8 @@ namespace gfx
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }
 
-
     CGeometryManager& geoManager() { return m_geometryManager; }
+    CInstanceDataManager& instanceDataManager() { return m_instanceDataManager; }
 
   private:
     dx12::CD3D12DeviceManager m_deviceManager;

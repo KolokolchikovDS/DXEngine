@@ -3,7 +3,7 @@ module;
 export module Engine.Foundation.ObjectId;
 import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.IdConstants;
-import Engine.Foundation.SequenceIdGenerator;
+export import Engine.Foundation.SequenceIdGenerator;
 export import <compare>;
 
 

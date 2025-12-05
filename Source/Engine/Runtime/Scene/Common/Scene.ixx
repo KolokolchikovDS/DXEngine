@@ -16,16 +16,16 @@ namespace scene
   export class CScene
   {
   public:
-    CScene()
+    explicit CScene(FUniquePtr<sys::CSystemsManager> systems)
+      : m_systemManager{std::move(systems)}
     {
-      m_systemManager     = makeUniquePtr<sys::CSystemsManager>();
       m_gameObjectFactory = makeUniquePtr<CGameObjectFactory>(*m_systemManager);
     }
 
     void update(float dt) noexcept;
 
     bool contains(core::CObjectId id) const;
-    size_t gameObjectsSize() const noexcept;
+    size_t gameObjectsNum() const noexcept;
     object::CGameObject* gameObject(core::CObjectId id);
 
     core::SMeshRenderData renderData(core::CObjectId) const noexcept;

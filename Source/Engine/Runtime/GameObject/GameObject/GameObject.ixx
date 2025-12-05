@@ -9,6 +9,7 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
 
+import <atomic>;
 
 namespace object
 {
@@ -16,8 +17,9 @@ namespace object
   {
   public:
     explicit CGameObject(sys::CSystemsManager& manager)
-      : m_id{core::CObjectId{}},
-        m_components{manager}
+      : m_components{manager},
+        m_id{core::CObjectId{}}
+
     {
     }
 
@@ -50,7 +52,7 @@ namespace object
     {
       return m_components.haveComponent(type);
     }
-  
+
   private:
     CComponentContainer m_components;
     core::CObjectId m_id;

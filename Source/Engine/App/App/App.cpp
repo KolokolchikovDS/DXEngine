@@ -4,6 +4,7 @@ module Engine.App;
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
 import Engine.Runtime.Assets.Manager;
+import Engine.Runtime.Systems.Manager;
 import <optional>;
 import <memory>;
 import <cassert>;
@@ -24,7 +25,11 @@ app::CApp::CApp()
       m_window->isFullScreen());
 
   m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->geoManager());
-  m_scene        = makeUniquePtr<scene::CScene>();
+
+  auto systemManager = makeUniquePtr<sys::CSystemsManager>(m_graphics->instanceDataManager());
+  m_scene            = makeUniquePtr<scene::CScene>(std::move(systemManager));
+
+
   createTestScene();
 }
 

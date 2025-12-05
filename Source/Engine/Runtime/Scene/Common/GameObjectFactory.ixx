@@ -2,7 +2,6 @@ export module Engine.Runtime.Scene:GameObjectFactory;
 
 import Engine.Runtime.GameObject;
 import Engine.Runtime.Assets.MeshManager;
-import Engine.Runtime.Systems.Manager;
 import Engine.Runtime.Systems.Export;
 
 import Engine.Foundation.Math;
