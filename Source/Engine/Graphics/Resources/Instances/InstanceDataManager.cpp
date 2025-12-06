@@ -1,5 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <cstring>
 module Engine.Graphics.InstanceDataManager;
 import Engine.Foundation.RenderTypes;
 
@@ -7,13 +8,10 @@ import Engine.Foundation.RenderTypes;
 gfx::CInstanceDataManager::CInstanceDataManager(nvrhi::IDevice* device)
   : m_device{device}
 {
-  for (auto& pBuffer : m_uploadBuffer)
-    pBuffer = createUploadBuffer();
-
   for (int i = 0; i < core::c_numFrameBuffers; ++i)
   {
-    m_uploadBuffer[i] = createUploadBuffer();
-    m_gpuBuffer[i]    = createGpuBuffer();
+    m_uploadBuffers[i] = createUploadBuffer();
+    m_gpuBuffers[i]    = createGpuBuffer();
   }
 }
 
@@ -27,12 +25,23 @@ void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<cor
   assert(index >= 0 && index < 3);
   assert(dataVec.size() < c_defaultBufferSize);
 
-  auto pBuffer = static_cast<core::SGpuInstanceData*>(m_device->mapBuffer(m_uploadBuffer[index], nvrhi::CpuAccessMode::Write));
+  auto pBuffer = m_device->mapBuffer(m_uploadBuffers[index], nvrhi::CpuAccessMode::Write);
+  assert(pBuffer);
+  memcpy(pBuffer, dataVec.data(), dataVec.size() * sizeof(FVector<core::SGpuInstanceData>::value_type));
+  m_device->unmapBuffer(m_uploadBuffers[index]);
 
-  for (const auto& data : dataVec)
-    pBuffer[data.id] = data.worldMatrix;
 
-  m_device->unmapBuffer(m_uploadBuffer[index]);
+  auto commandList = m_device->createCommandList();
+  
+  commandList->copyBuffer(
+      m_gpuBuffers[index],
+      0,
+      m_uploadBuffers[index],
+      0,
+      dataVec.size() * sizeof(FVector<core::SGpuInstanceData>::value_type));
+
+  commandList->setBufferState(m_gpuBuffers[index], nvrhi::ResourceStates::ShaderResource);
+  m_device->executeCommandList(commandList);
 }
 
 nvrhi::BufferHandle gfx::CInstanceDataManager::createUploadBuffer() const
@@ -41,6 +50,7 @@ nvrhi::BufferHandle gfx::CInstanceDataManager::createUploadBuffer() const
   uploadDesc.byteSize     = sizeof(core::SGpuInstanceData) * c_defaultBufferSize;
   uploadDesc.debugName    = "InstanceDataStaging";
   uploadDesc.structStride = sizeof(core::SGpuInstanceData);
+  uploadDesc.cpuAccess = nvrhi::CpuAccessMode::Write;
   uploadDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopySource);
   return m_device->createBuffer(uploadDesc);
 }

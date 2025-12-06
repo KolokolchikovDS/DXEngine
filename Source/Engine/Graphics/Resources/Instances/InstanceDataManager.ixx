@@ -25,6 +25,9 @@ namespace gfx
 
     void updateInstanceData(int8 index, const FVector<core::SCpuInstanceData>& data);
 
+    
+    nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
+    
   private:
     nvrhi::BufferHandle createUploadBuffer() const;
     nvrhi::BufferHandle createGpuBuffer() const;
@@ -32,8 +35,8 @@ namespace gfx
 
     nvrhi::DeviceHandle m_device;
 
-    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_uploadBuffer;
-    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_gpuBuffer;
+    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_uploadBuffers;
+    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_gpuBuffers;
     
     CInstanceIndexManager m_indexManager;
   };
