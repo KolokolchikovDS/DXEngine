@@ -8,6 +8,8 @@ namespace core
   export class CInstanceId
   {
   public:
+    CInstanceId() = default;
+    
     explicit CInstanceId(int32 id)
       : m_id{id}
     {
@@ -24,6 +26,6 @@ namespace core
   
 
   private:
-    int32 m_id;
+    int32 m_id = -1;
   };
 }

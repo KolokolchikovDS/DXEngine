@@ -7,6 +7,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Constants;
 import Engine.Foundation.Math;
 import Engine.Foundation.InstanceId;
+import Engine.Foundation.RenderTypes;
 
 
 namespace gfx
@@ -19,10 +20,10 @@ namespace gfx
   public:
     explicit CInstanceDataManager(nvrhi::IDevice* device);
 
-    core::CInstanceId nextIndex() noexcept
-    {
-      return m_indexManager.nextIndex();
-    }
+    core::CInstanceId reserveInstanceIndex() noexcept;
+
+
+    void updateInstanceData(int8 index, const FVector<core::SCpuInstanceData>& data);
 
   private:
     nvrhi::BufferHandle createBuffer() const;

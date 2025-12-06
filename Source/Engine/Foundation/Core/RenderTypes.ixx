@@ -1,5 +1,6 @@
 export module Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
 
 
@@ -45,9 +46,7 @@ export namespace core
     FVector<VertexType> vertices;
     FVector<IndexType> indices;
   };
-
-
-
+  
   enum class EPrimitiveType : uint8
   {
     Box,
@@ -90,9 +89,15 @@ export namespace core
     int32 instanceId = -1;
   };
 
-  struct SInstanceData
+  struct SCpuInstanceData
   {
-    Matrix world;
+    CInstanceId id;
+    Matrix worldMatix;
+  };
+
+  struct SGpuInstanceData
+  {
+    Matrix worldMatrix;
   };
 
 }

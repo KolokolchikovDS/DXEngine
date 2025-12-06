@@ -5,6 +5,7 @@ import Engine.Graphics.InstanceDataManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;
+import Engine.Foundation.InstanceId;
 
 import <ranges>;
 import <optional>;
@@ -22,6 +23,7 @@ namespace sys
       Vec3 position;
       Vec3 velocity;
       Vec3 scale = Vec3::one();
+      core::CInstanceId id{};
     };
 
   public:
@@ -35,6 +37,7 @@ namespace sys
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one());
+    
     void detachDynamicObject(core::CObjectId);
 
     void addVelocity(core::CObjectId, const Vec3&);
