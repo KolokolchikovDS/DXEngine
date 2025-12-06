@@ -103,3 +103,8 @@ Matrix sys::CMovementSystem::worldMatrix(core::CObjectId id) const noexcept
   }
   return Matrix{};
 }
+
+FVector<core::SCpuInstanceData> sys::CMovementSystem::instanceData() const
+{
+  // TODO: concat static and dynamic objects
+}

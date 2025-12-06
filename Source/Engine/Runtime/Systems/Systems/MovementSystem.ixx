@@ -6,6 +6,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;
 import Engine.Foundation.InstanceId;
+import Engine.Foundation.RenderTypes;
 
 import <ranges>;
 import <optional>;
@@ -31,7 +32,7 @@ namespace sys
       : m_instanceDataManager{instanceDataManager}
     {
     }
-
+    // TODO: Implement Static Objects
     void attachDynamicObject(
         core::CObjectId,
         const Vec3& pos   = Vec3::zero(),
@@ -54,9 +55,11 @@ namespace sys
     Vec3 scale(core::CObjectId) const;
     Matrix worldMatrix(core::CObjectId) const noexcept;
 
+    FVector<core::SCpuInstanceData> instanceData() const;
+
   private:
     FHashFlatMap<core::CObjectId, SDynamicObjectMovementData> m_dynamicObjectsData;
-    FHashFlatMap<core::CObjectId, Matrix> m_staticObjectsTransform;
+    FHashFlatMap<core::CObjectId, Matrix> m_staticObjectsTransform; // TODO:  need save Instance id
 
     gfx::CInstanceDataManager& m_instanceDataManager;
   };

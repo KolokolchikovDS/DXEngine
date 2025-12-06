@@ -29,8 +29,7 @@ void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<cor
   assert(pBuffer);
   memcpy(pBuffer, dataVec.data(), dataVec.size() * sizeof(FVector<core::SGpuInstanceData>::value_type));
   m_device->unmapBuffer(m_uploadBuffers[index]);
-
-
+  
   auto commandList = m_device->createCommandList();
   commandList->open();
   
