@@ -23,7 +23,7 @@ namespace sys
       Vec3 position;
       Vec3 velocity;
       Vec3 scale = Vec3::one();
-      core::CInstanceId id{};
+      core::CInstanceId instanceId{};
     };
 
   public:

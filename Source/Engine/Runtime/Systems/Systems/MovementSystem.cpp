@@ -1,9 +1,11 @@
 module Engine.Runtime.Systems.Movement;
 import Engine.Foundation.Math;
 
+
 void sys::CMovementSystem::attachDynamicObject(core::CObjectId id, const Vec3& pos, const Rot& rot, const Vec3& scale)
 {
-  SDynamicObjectMovementData data{.rotation = rot, .position = pos,  .scale = scale};
+  SDynamicObjectMovementData data{.rotation = rot, .position = pos, .scale = scale,
+                                  .instanceId = m_instanceDataManager.reserveInstanceIndex()};
   m_dynamicObjectsData.emplace(id, std::move(data));
 }
 
@@ -99,5 +101,5 @@ Matrix sys::CMovementSystem::worldMatrix(core::CObjectId id) const noexcept
     auto& dynamicObject = it->second;
     return math::createWorldMatrixTRS(dynamicObject.position, dynamicObject.rotation, dynamicObject.scale);
   }
-   return Matrix{};
+  return Matrix{};
 }

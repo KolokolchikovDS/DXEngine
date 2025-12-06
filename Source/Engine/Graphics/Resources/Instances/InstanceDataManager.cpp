@@ -5,10 +5,16 @@ import Engine.Foundation.RenderTypes;
 
 
 gfx::CInstanceDataManager::CInstanceDataManager(nvrhi::IDevice* device)
-: m_device{device}
+  : m_device{device}
 {
-  for (auto& pBuffer : m_instanceDataBuffer)
-    pBuffer = createBuffer();
+  for (auto& pBuffer : m_uploadBuffer)
+    pBuffer = createUploadBuffer();
+
+  for (int i = 0; i < core::c_numFrameBuffers; ++i)
+  {
+    m_uploadBuffer[i] = createUploadBuffer();
+    m_gpuBuffer[i]    = createGpuBuffer();
+  }
 }
 
 core::CInstanceId gfx::CInstanceDataManager::reserveInstanceIndex() noexcept
@@ -18,29 +24,36 @@ core::CInstanceId gfx::CInstanceDataManager::reserveInstanceIndex() noexcept
 
 void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<core::SCpuInstanceData>& dataVec)
 {
-  auto pBuffer = static_cast<core::SGpuInstanceData*>(m_device->mapBuffer(m_instanceDataBuffer[index], nvrhi::CpuAccessMode::Write));
+  assert(index >= 0 && index < 3);
+  assert(dataVec.size() < c_defaultBufferSize);
+
+  auto pBuffer = static_cast<core::SGpuInstanceData*>(m_device->mapBuffer(m_uploadBuffer[index], nvrhi::CpuAccessMode::Write));
 
   for (const auto& data : dataVec)
-    pBuffer[data.id] = data.worldMatix;
-    
-  m_device->unmapBuffer(m_instanceDataBuffer[index]);
+    pBuffer[data.id] = data.worldMatrix;
+
+  m_device->unmapBuffer(m_uploadBuffer[index]);
 }
 
-nvrhi::BufferHandle gfx::CInstanceDataManager::createBuffer() const
+nvrhi::BufferHandle gfx::CInstanceDataManager::createUploadBuffer() const
 {
-  nvrhi::BufferDesc bd;
-  bd.structStride = sizeof(core::SGpuInstanceData);
-  bd.byteSize     = c_defaultBufferSize * sizeof(core::SGpuInstanceData);
-  bd.debugName    = "Instance Data Buffer";
+  nvrhi::BufferDesc uploadDesc;
+  uploadDesc.byteSize     = sizeof(core::SGpuInstanceData) * c_defaultBufferSize;
+  uploadDesc.debugName    = "InstanceDataStaging";
+  uploadDesc.structStride = sizeof(core::SGpuInstanceData);
+  uploadDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopySource);
+  return m_device->createBuffer(uploadDesc);
+}
 
-  nvrhi::BufferDesc bufferDesc;
-  bufferDesc.byteSize         = sizeof(core::SGpuInstanceData) * c_defaultBufferSize;
-  bufferDesc.debugName        = "Instance Data Buffer";
-  bufferDesc.structStride     = sizeof(core::SGpuInstanceData);
-  bufferDesc.canHaveRawViews  = true;
-  bufferDesc.canHaveUAVs      = true;
-  bufferDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
-  bufferDesc.keepInitialState = true;
-
-  return m_device->createBuffer(bufferDesc);
+nvrhi::BufferHandle gfx::CInstanceDataManager::createGpuBuffer() const
+{
+  nvrhi::BufferDesc gpuDesc;
+  gpuDesc.byteSize     = sizeof(core::SGpuInstanceData) * c_defaultBufferSize;
+  gpuDesc.structStride = sizeof(core::SGpuInstanceData);
+  gpuDesc.debugName    = "InstanceDataVRAM";
+  gpuDesc.cpuAccess    = nvrhi::CpuAccessMode::None;
+  gpuDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+  gpuDesc.canHaveUAVs     = true;
+  gpuDesc.canHaveRawViews = true;
+  return m_device->createBuffer(gpuDesc);
 }

@@ -26,12 +26,15 @@ namespace gfx
     void updateInstanceData(int8 index, const FVector<core::SCpuInstanceData>& data);
 
   private:
-    nvrhi::BufferHandle createBuffer() const;
+    nvrhi::BufferHandle createUploadBuffer() const;
+    nvrhi::BufferHandle createGpuBuffer() const;
 
 
     nvrhi::DeviceHandle m_device;
 
-    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_instanceDataBuffer;
+    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_uploadBuffer;
+    FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_gpuBuffer;
+    
     CInstanceIndexManager m_indexManager;
   };
 }
