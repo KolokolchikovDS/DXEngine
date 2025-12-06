@@ -32,6 +32,7 @@ void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<cor
 
 
   auto commandList = m_device->createCommandList();
+  commandList->open();
   
   commandList->copyBuffer(
       m_gpuBuffers[index],
@@ -42,6 +43,7 @@ void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<cor
 
   commandList->setBufferState(m_gpuBuffers[index], nvrhi::ResourceStates::ShaderResource);
   commandList->close();
+  
   m_device->executeCommandList(commandList); // TODO: Return CommandList instead of executing
 }
 
