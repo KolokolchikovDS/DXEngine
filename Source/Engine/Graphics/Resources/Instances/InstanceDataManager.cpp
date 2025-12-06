@@ -41,7 +41,8 @@ void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<cor
       dataVec.size() * sizeof(FVector<core::SGpuInstanceData>::value_type));
 
   commandList->setBufferState(m_gpuBuffers[index], nvrhi::ResourceStates::ShaderResource);
-  m_device->executeCommandList(commandList);
+  commandList->close();
+  m_device->executeCommandList(commandList); // TODO: Return CommandList instead of executing
 }
 
 nvrhi::BufferHandle gfx::CInstanceDataManager::createUploadBuffer() const
