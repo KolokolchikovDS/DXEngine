@@ -32,8 +32,10 @@ namespace gfx
       m_instanceDataManager.updateInstanceData(bufferIndex, scene.instanceData());
       
       auto items = prepareScene(scene);
+
+      auto frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());
       
-      m_renderer.drawFrame(m_geometryManager.staticGeometryBuffers(), m_instanceDataManager.gpuBuffer(bufferIndex), items);
+      m_renderer.drawFrame(m_geometryManager.staticGeometryBuffers(), m_instanceDataManager.gpuBuffer(bufferIndex), items, frameConstants);
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }

@@ -32,7 +32,7 @@ namespace sys
     math::CMatrix projectionMatrix(core::CObjectId id) const
     {
       if (const auto it = m_perspectiveCameras.find(id); it != m_perspectiveCameras.end())
-        return it->second.matrix();
+        return it->second.projMatrix();
       if (const auto it = m_orthographicCameras.find(id); it != m_orthographicCameras.end())
         return it->second.matrix();
       return math::CMatrix{};

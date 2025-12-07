@@ -11,6 +11,7 @@ import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.CheckError;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Constants;
 import Engine.Foundation.Logger;
 
@@ -42,7 +43,14 @@ namespace dx12
     nvrhi::IFramebuffer& currentFrameBuffer() { return getFramebuffer(m_currentBufferIndex); }
     const nvrhi::IFramebuffer& currentFrameBuffer() const { return getFramebuffer(m_currentBufferIndex); }
 
-    const nvrhi::FramebufferInfo& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
+    const nvrhi::FramebufferInfoEx& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
+
+    core::SWindowDimensions currentFrameBufferDimensions() const
+    {
+      const auto& info = framebufferInfo();
+      core::SWindowDimensions res{.width = static_cast<int32>(info.width), .height = static_cast<int32>(info.height)};
+      return res;
+    }
 
     int8 currentBackBufferIndex() const { return m_currentBufferIndex; }
 

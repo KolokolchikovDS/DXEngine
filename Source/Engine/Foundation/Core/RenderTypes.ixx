@@ -97,5 +97,9 @@ export namespace core
     Matrix worldMatrix;
   };
 
-  
+  struct SWindowDimensions
+  {
+    int32 width;
+    int32 height;
+  };
 }

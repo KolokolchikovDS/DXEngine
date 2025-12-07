@@ -43,7 +43,7 @@ namespace sys
       m_projMatrix = math::createPerspectiveFovLH(m_info.verticalFov, m_info.viewportAspect, m_info.zNear, m_info.zFar);
     }
 
-    math::CMatrix matrix() const noexcept
+    math::CMatrix projMatrix() const noexcept
     {
       return m_projMatrix;
     }
