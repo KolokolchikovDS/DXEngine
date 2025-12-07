@@ -18,7 +18,7 @@ export namespace gfx
     // TODO: Culling, Bathing etc
 
     auto isInitializeAndVisible = [](const core::SMeshRenderData& data) { return data.isInitialize && data.isVisible; };
-    auto extractRenderItem      = [](const core::SMeshRenderData& data) { return SRenderItem{.drawingInfo = data.drawingInfo, .pushConstants.instanceId = 0 }; };
+    auto extractRenderItem      = [](const core::SMeshRenderData& data) { return SRenderItem{.drawingInfo = data.drawingInfo, .pushConstants.instanceId = 0 }; }; // TODO: need to take right InstanceID
 
     return scene.renderDataView() | std::views::filter(isInitializeAndVisible) | std::views::transform(extractRenderItem)
            | std::ranges::to<FVector<SRenderItem>>();
