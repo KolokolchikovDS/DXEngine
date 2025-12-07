@@ -24,9 +24,9 @@ gfx::CRenderer::CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, 
 {
 }
 
-void gfx::CRenderer::beginFrame()
+int8 gfx::CRenderer::beginFrame()
 {
-  m_frameManager.beginFrame();
+  return m_frameManager.beginFrame();
 }
 
 void gfx::CRenderer::drawFrame(SMeshBuffers buffers, const FVector<core::SRenderItem>& items)

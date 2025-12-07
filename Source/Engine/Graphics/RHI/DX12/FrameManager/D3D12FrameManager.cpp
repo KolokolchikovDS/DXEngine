@@ -46,9 +46,9 @@ void CD3D12FrameManager::resize(int32 width, int32 height)
   m_isNeedResize.store(true, std::memory_order_relaxed);
 }
 
-bool CD3D12FrameManager::beginFrame()
+int8 CD3D12FrameManager::beginFrame()
 {
-  m_currentBufferIndex = m_swapChain->GetCurrentBackBufferIndex();
+  m_currentBufferIndex = static_cast<int8>(m_swapChain->GetCurrentBackBufferIndex());
 
   if (auto& frame = m_frameContexts[m_currentBufferIndex]; frame.fenceValue != 0)
     if (m_frameFence->GetCompletedValue() < frame.fenceValue)
@@ -57,12 +57,12 @@ bool CD3D12FrameManager::beginFrame()
       WaitForSingleObject(frame.fenceEvent, INFINITE);
     }
 
-  return true;
+  return m_currentBufferIndex;
 }
 
 bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 {
-  const uint32 prevIndex = m_currentBufferIndex;
+  const int8 prevIndex = m_currentBufferIndex;
 
   UINT presentFlags = 0;
   if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
@@ -141,7 +141,7 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 
   device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence)) >> Check;
 
-  for (int32 bufferIndex                    = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
+  for (int8 bufferIndex                    = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
     m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
 
   logInfo("Created Swap Chain");
@@ -149,7 +149,7 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 
 void CD3D12FrameManager::createRenderTargets()
 {
-  for (int32 i = 0; i < m_backBufferParams.swapChainBufferCount; i++)
+  for (int8 i = 0; i < m_backBufferParams.swapChainBufferCount; i++)
   {
     m_swapChain->GetBuffer(i, IID_PPV_ARGS(&m_frameContexts[i].swapChainBackbuffer)) >> Check;
 
@@ -280,7 +280,7 @@ void CD3D12FrameManager::resizeSwapChain()
   logInfo("Resize Swap Chain Completed");
 }
 
-nvrhi::IFramebuffer& CD3D12FrameManager::getFramebuffer(uint32 index) const
+nvrhi::IFramebuffer& CD3D12FrameManager::getFramebuffer(int8 index) const
 {
     return *m_frameContexts[index].framebuffer.Get();
 }

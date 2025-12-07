@@ -46,9 +46,12 @@ namespace scene
         const Vec3&                        = Vec3::one(),
         const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
 
+    FVector<core::SCpuInstanceData> instanceData() const { return m_systemManager->movementSystem().instanceData(); }
+
   private:
     FHashFlatMap<core::CObjectId, object::CGameObject> m_gameObjects;
-    FUniquePtr<sys::CSystemsManager> m_systemManager;
-    FUniquePtr<CGameObjectFactory> m_gameObjectFactory;
+    
+    FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique to instance
+    FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique to instance
   };
 }

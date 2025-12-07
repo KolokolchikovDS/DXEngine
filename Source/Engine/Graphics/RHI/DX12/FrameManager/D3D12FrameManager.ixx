@@ -35,7 +35,7 @@ namespace dx12
 
     void resize(int32 width, int32 height);
 
-    bool beginFrame();
+    int8 beginFrame();
 
     bool endFrame(CD3D12GraphicsQueue&);
 
@@ -44,7 +44,7 @@ namespace dx12
 
     const nvrhi::FramebufferInfo& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
 
-    uint32 currentBackBufferIndex() const { return m_currentBufferIndex; }
+    int8 currentBackBufferIndex() const { return m_currentBufferIndex; }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
@@ -55,9 +55,9 @@ namespace dx12
     void destroyFrameResources();
     void resizeSwapChain();
 
-    nvrhi::IFramebuffer& getFramebuffer(uint32 index) const;
+    nvrhi::IFramebuffer& getFramebuffer(int8 index) const;
 
-    
+
     SBackBufferParams m_backBufferParams;
     nvrhi::DeviceHandle m_nvrhiDevice;
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;
@@ -65,10 +65,10 @@ namespace dx12
     FArray<SFrameContext, core::c_numFrameBuffers> m_frameContexts;
     nvrhi::TextureHandle m_depthTexture;
 
-    uint64 m_frameCount        = 1;
-    int32 m_currentBufferIndex = 0;
-    bool m_tearingSupported    = false;
-    bool m_isWindowVisible     = true;
+    uint64 m_frameCount       = 1;
+    int8 m_currentBufferIndex = 0;
+    bool m_tearingSupported   = false;
+    bool m_isWindowVisible    = true;
 
     std::atomic<bool> m_isNeedResize = false;
 

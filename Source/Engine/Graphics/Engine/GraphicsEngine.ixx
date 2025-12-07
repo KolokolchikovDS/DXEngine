@@ -27,10 +27,11 @@ namespace gfx
 
     void drawScene(const scene::CScene& scene)
     {
-      m_renderer.beginFrame();
-
+      const auto bufferIndex = m_renderer.beginFrame();
+      
+      m_instanceDataManager.updateInstanceData(bufferIndex, scene.instanceData());
+      
       auto items = prepareScene(scene);
-
       m_renderer.drawFrame(m_geometryManager.staticGeometryBuffers(), items);
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());

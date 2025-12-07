@@ -15,7 +15,7 @@ namespace sys
 {
   export class CMovementSystem
   {
-    struct SDynamicObjectMovementData
+    struct SDynamicObjectMovementData // TODO: separate data
     {
       bool isMoving   = false;
       bool isRotating = false;

@@ -20,7 +20,7 @@ namespace gfx
     CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, int32 width, int32 height, bool startFullscreen);
 
 
-    void beginFrame();
+    int8 beginFrame();
     void drawFrame(SMeshBuffers, const FVector<core::SRenderItem>&);
     void endFrame(dx12::CD3D12GraphicsQueue&);
 
