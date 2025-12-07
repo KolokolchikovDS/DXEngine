@@ -1,6 +1,7 @@
 module Engine.Runtime.Systems.Movement;
 import Engine.Foundation.Math;
 
+import <ranges>;
 
 void sys::CMovementSystem::attachDynamicObject(core::CObjectId id, const Vec3& pos, const Rot& rot, const Vec3& scale)
 {
@@ -119,5 +120,24 @@ Matrix sys::CMovementSystem::worldMatrix(core::CObjectId id) const noexcept
 
 FVector<core::SCpuInstanceData> sys::CMovementSystem::instanceData() const
 {
-  // TODO: concat static and dynamic objects
+  FVector<core::SCpuInstanceData> res;
+  res.reserve(m_staticObjects.size() + m_dynamicObjects.size());
+  
+  for (auto&& data : m_staticObjects)
+    res.push_back(data.second);
+
+  auto dynamicObjectsInstanceDataView = m_dynamicObjects |
+                                        std::views::transform(
+                                            [](auto&& pair)
+                                            {
+                                              return core::SCpuInstanceData{.instanceId = pair.second.instanceId,
+                                                                            .worldMatrix = math::createWorldMatrixTRS(
+                                                                                pair.second.position,
+                                                                                pair.second.rotation,
+                                                                                pair.second.scale).transpose()};
+                                            });
+  for (auto&& data : dynamicObjectsInstanceDataView)
+    res.push_back(data);
+  
+  return res;
 }
