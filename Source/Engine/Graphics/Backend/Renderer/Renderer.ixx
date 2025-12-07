@@ -23,9 +23,13 @@ namespace gfx
 
     // returns current index buffer
     int8 beginFrame();
-
     
-    void drawFrame(SMeshBuffers, nvrhi::BufferHandle, const FVector<core::SMeshDrawingInfo>&);
+    void drawFrame(
+        SMeshBuffers,
+        nvrhi::BufferHandle,
+        const FVector<SRenderItem>&,
+        const SFrameConstants&);
+    
     void endFrame(dx12::CD3D12GraphicsQueue&);
 
     void onWindowSizeChanged(int32 width, int32 height);

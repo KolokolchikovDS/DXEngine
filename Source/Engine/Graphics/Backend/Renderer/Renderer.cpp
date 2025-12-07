@@ -31,9 +31,13 @@ int8 gfx::CRenderer::beginFrame()
   return m_frameManager.beginFrame();
 }
 
-void gfx::CRenderer::drawFrame(SMeshBuffers buffers, nvrhi::BufferHandle instanceDataBuffer, const FVector<core::SMeshDrawingInfo>& items)
+void gfx::CRenderer::drawFrame(
+    SMeshBuffers buffers,
+    nvrhi::BufferHandle instanceDataBuffer,
+    const FVector<SRenderItem>& items,
+    const SFrameConstants& frameConstant)
 {
-  m_renderGraph.render(m_frameManager.currentFrameBuffer(), buffers, instanceDataBuffer, items);
+  m_renderGraph.render(m_frameManager.currentFrameBuffer(), buffers, instanceDataBuffer, items, frameConstant);
 }
 
 void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)

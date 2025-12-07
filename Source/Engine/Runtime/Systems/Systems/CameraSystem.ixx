@@ -1,6 +1,6 @@
 export module Engine.Runtime.Systems.Camera;
 export import :Export;
-import :Data;
+export import :Data;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;
@@ -12,20 +12,13 @@ namespace sys
   {
   public:
     CCameraSystem() = default;
-
-    core::CObjectId mainCameraId() const noexcept { return m_mainCameraId; }
-
-    math::CMatrix mainCameraViewMatrix() const
-    {
-      return projectionMatrix(m_mainCameraId);
-    }
-
+    
     void attachCamera(core::CObjectId id, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       CPerspectiveCameraData data(info);
       m_perspectiveCameras.emplace(id, data);
       if (isMainCamera)
-        m_mainCameraId = id;
+        m_mainPerspectiveCameraId = id;
     }
 
     void attachCamera(core::CObjectId id, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
@@ -33,7 +26,7 @@ namespace sys
       COrthographicCameraData data(info);
       m_orthographicCameras.emplace(id, data);
       if (isMainCamera)
-        m_mainCameraId = id;
+        m_mainOrthographicCameraId = id;
     }
 
     math::CMatrix projectionMatrix(core::CObjectId id) const
@@ -56,12 +49,16 @@ namespace sys
     void setMainCamera(core::CObjectId id) noexcept
     {
       if (m_perspectiveCameras.contains(id) || m_orthographicCameras.contains(id))
-        m_mainCameraId = id;
+        m_mainPerspectiveCameraId = id;
     }
 
+    const CPerspectiveCameraData& mainPerspectiveCamera() const noexcept {return m_perspectiveCameras.at(m_mainPerspectiveCameraId);}
+    const COrthographicCameraData& mainOrthographicCamera() const noexcept {return m_orthographicCameras.at(m_mainOrthographicCameraId);}
+    
   private:
     FHashFlatMap<core::CObjectId, CPerspectiveCameraData> m_perspectiveCameras;
     FHashFlatMap<core::CObjectId, COrthographicCameraData> m_orthographicCameras;
-    core::CObjectId m_mainCameraId = core::CObjectId::invalid();
+    core::CObjectId m_mainPerspectiveCameraId = core::CObjectId::invalid();
+    core::CObjectId m_mainOrthographicCameraId = core::CObjectId::invalid();
   };
 }

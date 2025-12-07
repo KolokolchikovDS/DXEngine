@@ -3,6 +3,7 @@ import :GameObjectFactory;
 
 import Engine.Runtime.GameObject;
 import Engine.Runtime.Systems.Manager;
+import Engine.Runtime.Systems.Camera;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -48,9 +49,14 @@ namespace scene
 
     FVector<core::SCpuInstanceData> instanceData() const { return m_systemManager->movementSystem().instanceData(); }
 
+    const sys::CPerspectiveCameraData& mainPerspectiveCamera() const noexcept
+    {
+      return m_systemManager->cameraSystem().mainPerspectiveCamera();
+    }
+
   private:
     FHashFlatMap<core::CObjectId, object::CGameObject> m_gameObjects;
-    
+
     FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique on instance
     FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique on instance
   };

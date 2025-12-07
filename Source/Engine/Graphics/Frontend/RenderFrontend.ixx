@@ -1,5 +1,7 @@
 export module Engine.Graphics.RenderFrontend;
 
+import Engine.Graphics.Core.Types;
+
 import Engine.Runtime.Scene;
 
 import Engine.Foundation.CoreTypes;
@@ -20,4 +22,10 @@ namespace gfx
     return scene.renderDataView() | std::views::filter(isInitializeAndVisible) | std::views::transform(extractRenderItem)
            | std::ranges::to<FVector<core::SMeshDrawingInfo>>();
   }
+
+  SFrameConstants createFrameConstants(const scene::CScene& scene)
+  {
+    
+  }
+  
 }
