@@ -91,7 +91,7 @@ export namespace core
 
   struct SCpuInstanceData
   {
-    CInstanceId id;
+    CInstanceId instanceId;
     Matrix worldMatrix;
   };
 

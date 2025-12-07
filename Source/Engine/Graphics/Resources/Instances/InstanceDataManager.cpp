@@ -50,7 +50,7 @@ nvrhi::BufferHandle gfx::CInstanceDataManager::createUploadBuffer() const
 {
   nvrhi::BufferDesc uploadDesc;
   uploadDesc.byteSize     = sizeof(core::SGpuInstanceData) * c_defaultBufferSize;
-  uploadDesc.debugName    = "InstanceDataStaging";
+  uploadDesc.debugName    = "InstanceDataUploadBuff";
   uploadDesc.structStride = sizeof(core::SGpuInstanceData);
   uploadDesc.cpuAccess = nvrhi::CpuAccessMode::Write;
   uploadDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopySource);

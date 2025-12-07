@@ -6,17 +6,30 @@ void sys::CMovementSystem::attachDynamicObject(core::CObjectId id, const Vec3& p
 {
   SDynamicObjectMovementData data{.rotation = rot, .position = pos, .scale = scale,
                                   .instanceId = m_instanceDataManager.reserveInstanceIndex()};
-  m_dynamicObjectsData.emplace(id, std::move(data));
+  m_dynamicObjects.emplace(id, std::move(data));
 }
 
 void sys::CMovementSystem::detachDynamicObject(core::CObjectId id)
 {
-  m_dynamicObjectsData.erase(id);
+  m_dynamicObjects.erase(id);
+}
+
+void sys::CMovementSystem::attachStaticObject(core::CObjectId id, const Vec3& pos, const Rot& rot, const Vec3& scale)
+{
+  // TODO: separate static and dynamic objects in InstanceData
+  core::SCpuInstanceData data{.instanceId = m_instanceDataManager.reserveInstanceIndex(),
+                              .worldMatrix = math::createWorldMatrixTRS(pos, rot, scale).transpose()};
+  m_staticObjects.emplace(id, data);
+}
+
+void sys::CMovementSystem::detachStaticObject(core::CObjectId id)
+{
+  m_staticObjects.erase(id);
 }
 
 void sys::CMovementSystem::addVelocity(core::CObjectId id, const Vec3& vel)
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
   {
     auto& dynamicObject = it->second;
     dynamicObject.velocity += vel;
@@ -26,7 +39,7 @@ void sys::CMovementSystem::addVelocity(core::CObjectId id, const Vec3& vel)
 
 void sys::CMovementSystem::addAngularVelocity(core::CObjectId id, const Rot& angVel)
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
   {
     auto& dynamicObject = it->second;
     dynamicObject.angularVelocity += angVel;
@@ -36,7 +49,7 @@ void sys::CMovementSystem::addAngularVelocity(core::CObjectId id, const Rot& ang
 
 void sys::CMovementSystem::stopMoving(core::CObjectId id)
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
   {
     auto& dynamicObject = it->second;
     dynamicObject.velocity.resetToZero();
@@ -46,7 +59,7 @@ void sys::CMovementSystem::stopMoving(core::CObjectId id)
 
 void sys::CMovementSystem::stopRotating(core::CObjectId id)
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
   {
     auto& dynamicObject = it->second;
     dynamicObject.angularVelocity.resetToZero();
@@ -56,7 +69,7 @@ void sys::CMovementSystem::stopRotating(core::CObjectId id)
 
 void sys::CMovementSystem::update(float dt) noexcept
 {
-  for (auto& data : m_dynamicObjectsData | std::views::values)
+  for (auto& data : m_dynamicObjects | std::views::values)
   {
     if (data.isMoving)
       data.position += data.velocity * dt;
@@ -68,35 +81,35 @@ void sys::CMovementSystem::update(float dt) noexcept
 
 Vec3 sys::CMovementSystem::position(core::CObjectId id) const
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
     return it->second.position;
   return Vec3{};
 }
 
 Rot sys::CMovementSystem::rotation(core::CObjectId id) const
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
     return it->second.rotation;
   return Rot{};
 }
 
 Quat sys::CMovementSystem::rotationQuat(core::CObjectId id) const
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
     return Quat{it->second.rotation};
   return Quat{};
 }
 
 Vec3 sys::CMovementSystem::scale(core::CObjectId id) const
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
     return it->second.scale;
   return Vec3::one();
 }
 
 Matrix sys::CMovementSystem::worldMatrix(core::CObjectId id) const noexcept
 {
-  if (auto it = m_dynamicObjectsData.find(id); it != m_dynamicObjectsData.end())
+  if (auto it = m_dynamicObjects.find(id); it != m_dynamicObjects.end())
   {
     auto& dynamicObject = it->second;
     return math::createWorldMatrixTRS(dynamicObject.position, dynamicObject.rotation, dynamicObject.scale);

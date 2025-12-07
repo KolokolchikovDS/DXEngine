@@ -19,6 +19,7 @@ namespace app
     std::optional<int32> go();
 
   private:
+    void gameLoop();
     void updateFps();
     void createTestScene();
 

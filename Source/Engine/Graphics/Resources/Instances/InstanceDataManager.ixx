@@ -21,10 +21,8 @@ namespace gfx
     explicit CInstanceDataManager(nvrhi::IDevice* device);
 
     core::CInstanceId reserveInstanceIndex() noexcept;
-
-
+    
     void updateInstanceData(int8 index, const FVector<core::SCpuInstanceData>& data);
-
     
     nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
     

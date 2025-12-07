@@ -42,10 +42,15 @@ std::optional<int32> app::CApp::go()
     if (const auto oEcode = wnd::CWindow::processMessages(); oEcode.has_value())
       return oEcode.value();
 
-    updateFps();
-    m_scene->update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-    m_graphics->drawScene(*m_scene);
+    gameLoop();
   }
+}
+
+void app::CApp::gameLoop()
+{
+  updateFps();
+  m_scene->update(static_cast<float>(m_fpsCounter.getDeltaTime()));
+  m_graphics->drawScene(*m_scene);
 }
 
 void app::CApp::updateFps()

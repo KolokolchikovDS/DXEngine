@@ -32,14 +32,20 @@ namespace sys
       : m_instanceDataManager{instanceDataManager}
     {
     }
-    // TODO: Implement Static Objects
+
     void attachDynamicObject(
         core::CObjectId,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one());
-    
     void detachDynamicObject(core::CObjectId);
+
+    void attachStaticObject(
+        core::CObjectId,
+        const Vec3& pos   = Vec3::zero(),
+        const Rot& rot    = Rot::zero(),
+        const Vec3& scale = Vec3::one());
+    void detachStaticObject(core::CObjectId);
 
     void addVelocity(core::CObjectId, const Vec3&);
     void addAngularVelocity(core::CObjectId, const Rot&);
@@ -58,8 +64,8 @@ namespace sys
     FVector<core::SCpuInstanceData> instanceData() const;
 
   private:
-    FHashFlatMap<core::CObjectId, SDynamicObjectMovementData> m_dynamicObjectsData;
-    FHashFlatMap<core::CObjectId, Matrix> m_staticObjectsTransform; // TODO:  need save Instance id
+    FHashFlatMap<core::CObjectId, SDynamicObjectMovementData> m_dynamicObjects;
+    FHashFlatMap<core::CObjectId, core::SCpuInstanceData> m_staticObjects;
 
     gfx::CInstanceDataManager& m_instanceDataManager;
   };
