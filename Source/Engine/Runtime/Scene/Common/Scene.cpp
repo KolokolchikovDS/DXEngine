@@ -48,7 +48,7 @@ core::CObjectId scene::CScene::createGameObject()
 }
 
 core::CObjectId scene::CScene::createRenderableGameObject(
-    const core::SRenderItem& item,
+    const core::SMeshDrawingInfo& item,
     const Vec3& pos,
     const Rot& rot,
     const Vec3& scale)

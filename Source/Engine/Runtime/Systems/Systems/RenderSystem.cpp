@@ -4,11 +4,11 @@ import <ranges>;
 
 void sys::CRenderSystem::attachRenderData(
     core::CObjectId ownerId,
-    const core::SRenderItem& item,
+    const core::SMeshDrawingInfo& item,
     bool m_isVisible,
     core::EAlphaMode m_alphaMode)
 {
-  core::SMeshRenderData data{.renderItem = item, .isInitialize = true, .isVisible = m_isVisible, .alphaMode = m_alphaMode};
+  core::SMeshRenderData data{.drawingInfo = item, .isInitialize = true, .isVisible = m_isVisible, .alphaMode = m_alphaMode};
   m_renderData.emplace(ownerId, data);
 }
 

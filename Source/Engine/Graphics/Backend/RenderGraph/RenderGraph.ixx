@@ -16,7 +16,7 @@ namespace gfx
   public:
     CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
 
-    void render(nvrhi::IFramebuffer&, SMeshBuffers,  const FVector<core::SRenderItem>&);
+    void render(nvrhi::IFramebuffer&, SMeshBuffers, nvrhi::BufferHandle, const FVector<core::SMeshDrawingInfo>&);
 
     void resize();
 

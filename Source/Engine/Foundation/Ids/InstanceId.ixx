@@ -23,7 +23,11 @@ namespace core
       ++m_id;
       return res;
     }
-  
+
+    explicit operator int() const
+    {
+      return m_id;
+    }
 
   private:
     int32 m_id = -1;

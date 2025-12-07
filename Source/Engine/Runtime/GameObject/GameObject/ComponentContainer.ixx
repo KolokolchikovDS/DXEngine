@@ -46,7 +46,7 @@ namespace object
 
     void createRenderComponent(
         core::CObjectId ownerId,
-        const core::SRenderItem& item,
+        const core::SMeshDrawingInfo& item,
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {

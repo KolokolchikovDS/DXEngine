@@ -35,7 +35,7 @@ namespace scene
     core::CObjectId createGameObject();
 
     core::CObjectId createRenderableGameObject(
-        const core::SRenderItem&,
+        const core::SMeshDrawingInfo&,
         const Vec3& = Vec3::zero(),
         const Rot&  = Rot::zero(),
         const Vec3& = Vec3::one());
@@ -51,7 +51,7 @@ namespace scene
   private:
     FHashFlatMap<core::CObjectId, object::CGameObject> m_gameObjects;
     
-    FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique to instance
-    FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique to instance
+    FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique on instance
+    FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique on instance
   };
 }

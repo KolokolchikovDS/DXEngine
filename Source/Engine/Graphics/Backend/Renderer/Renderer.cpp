@@ -1,3 +1,5 @@
+module;
+#include <nvrhi/nvrhi.h>
 module Engine.Graphics.Renderer;
 import Engine.Graphics.RenderGraph;
 import Engine.Graphics.RHI.DX12.FrameManager;
@@ -29,9 +31,9 @@ int8 gfx::CRenderer::beginFrame()
   return m_frameManager.beginFrame();
 }
 
-void gfx::CRenderer::drawFrame(SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
+void gfx::CRenderer::drawFrame(SMeshBuffers buffers, nvrhi::BufferHandle instanceDataBuffer, const FVector<core::SMeshDrawingInfo>& items)
 {
-  m_renderGraph.render(m_frameManager.currentFrameBuffer(), buffers, items);
+  m_renderGraph.render(m_frameManager.currentFrameBuffer(), buffers, instanceDataBuffer, items);
 }
 
 void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)

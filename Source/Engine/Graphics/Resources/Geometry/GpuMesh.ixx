@@ -24,7 +24,7 @@ namespace gfx
       m_renderItem.indexCount  = indexCount;
     }
 
-    const core::SRenderItem& renderItem() const noexcept { return m_renderItem; }
+    const core::SMeshDrawingInfo& renderItem() const noexcept { return m_renderItem; }
 
     bool isInitialized() const
     {
@@ -32,6 +32,6 @@ namespace gfx
     }
 
   private:
-    core::SRenderItem m_renderItem;
+    core::SMeshDrawingInfo m_renderItem;
   };
 }

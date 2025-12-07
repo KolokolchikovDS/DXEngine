@@ -12,9 +12,9 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
   m_geoPass.init(device, fbInfo);
 }
 
-void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer, SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
+void gfx::CRenderGraph::render(nvrhi::IFramebuffer& framebuffer, SMeshBuffers buffers, nvrhi::BufferHandle instanceDataBuffer, const FVector<core::SMeshDrawingInfo>& items)
 {
-  m_geoPass.execute(framebuffer, buffers, items);
+  m_geoPass.execute(framebuffer, buffers, instanceDataBuffer, items);
 }
 
 void gfx::CRenderGraph::resize()

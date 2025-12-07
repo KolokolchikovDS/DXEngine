@@ -1,5 +1,6 @@
 module;
 #include <Windows.h>
+#include <nvrhi/nvrhi.h>
 export module Engine.Graphics.Renderer;
 
 import Engine.Graphics.RenderGraph;
@@ -20,8 +21,11 @@ namespace gfx
     CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, int32 width, int32 height, bool startFullscreen);
 
 
+    // returns current index buffer
     int8 beginFrame();
-    void drawFrame(SMeshBuffers, const FVector<core::SRenderItem>&);
+
+    
+    void drawFrame(SMeshBuffers, nvrhi::BufferHandle, const FVector<core::SMeshDrawingInfo>&);
     void endFrame(dx12::CD3D12GraphicsQueue&);
 
     void onWindowSizeChanged(int32 width, int32 height);

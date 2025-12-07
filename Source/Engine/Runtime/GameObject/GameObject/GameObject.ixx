@@ -33,7 +33,7 @@ namespace object
       m_components.createMovementComponent(m_id, pos, rot, scale);
     }
 
-    void createRenderComponent(const core::SRenderItem& item)
+    void createRenderComponent(const core::SMeshDrawingInfo& item)
     {
       m_components.createRenderComponent(m_id, item);
     }

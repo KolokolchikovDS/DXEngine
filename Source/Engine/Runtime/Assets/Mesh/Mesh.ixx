@@ -24,7 +24,7 @@ namespace asset
     core::CAssetId id() const noexcept { return m_assetId; }
     std::string_view name() const noexcept { return m_name; }
 
-    const core::SRenderItem& renderItem() const noexcept { return m_gpuMesh.renderItem(); }
+    const core::SMeshDrawingInfo& renderItem() const noexcept { return m_gpuMesh.renderItem(); }
 
   private:
     FString m_name;

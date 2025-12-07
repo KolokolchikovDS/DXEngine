@@ -4,6 +4,7 @@ module;
 module Engine.Graphics.GeometryPass;
 
 import Engine.Graphics.Core.Constants;
+import Engine.Graphics.Core.Types;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 
@@ -56,42 +57,59 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::execute(nvrhi::IFramebuffer& framebuffer, SMeshBuffers buffers, const FVector<core::SRenderItem>& items)
+void gfx::CGeometryPass::execute(
+    nvrhi::IFramebuffer& framebuffer,
+    SMeshBuffers buffers,
+    nvrhi::BufferHandle instanceDataBuffer,
+    const FVector<SRenderItem>& items,
+    const SFrameConstants& frameConstants)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(framebuffer.getFramebufferInfo()); // TODO: need async PSO creating
 
   m_commandList->open();
 
+  m_commandList->writeBuffer(m_frameConstantBuffer, &frameConstants, sizeof(SFrameConstants));
+
   nvrhi::utils::ClearColorAttachment(m_commandList, &framebuffer, 0, nvrhi::Color(0.5f));
 
-  nvrhi::VertexBufferBinding  vbBinding;
+  nvrhi::VertexBufferBinding vbBinding;
   vbBinding.buffer = buffers.vertexBuffer;
-  vbBinding.slot = 0;
+  vbBinding.slot   = 0;
   vbBinding.offset = 0;
 
   nvrhi::IndexBufferBinding ibBinding;
-  ibBinding.buffer  = buffers.indexBuffer;
+  ibBinding.buffer = buffers.indexBuffer;
   ibBinding.format = c_indexBufferFormat;
   ibBinding.offset = 0;
+  
+  auto bindingSetDesc = nvrhi::BindingSetDesc() // TODO: need create once in init stage
+  .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
+  .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SRenderItemPushConstants)))
+  .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, instanceDataBuffer));
+  
+  nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
   
   nvrhi::GraphicsState state;
   state.pipeline    = m_graphicsPipeline;
   state.framebuffer = &framebuffer;
   state.addVertexBuffer(vbBinding);
   state.indexBuffer = ibBinding;
+  state.addBindingSet(bindingSet);
   state.viewport.addViewportAndScissorRect(framebuffer.getFramebufferInfo().getViewport());
   m_commandList->setGraphicsState(state);
-  
+
   for (const auto& item : items)
   {
+    m_commandList->setPushConstants(&item.pushConstants, sizeof(SRenderItemPushConstants));
+    
     nvrhi::DrawArguments args;
-    args.startVertexLocation = item.vertexStart;
-    args.startIndexLocation  = item.indexStart;
-    args.vertexCount         = item.indexCount;
+    args.startVertexLocation = item.drawingInfo.vertexStart;
+    args.startIndexLocation  = item.drawingInfo.indexStart;
+    args.vertexCount         = item.drawingInfo.indexCount;
     m_commandList->drawIndexed(args);
   }
-  
+
   m_commandList->close();
   m_device->executeCommandList(m_commandList);
 }
@@ -131,8 +149,9 @@ bool gfx::CGeometryPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0))
-                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(1));
+                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // per frame render data
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SRenderItemPushConstants))) // per objects render data
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)); // Instance Buffer
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
@@ -153,13 +172,11 @@ bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbI
 
 bool gfx::CGeometryPass::createFrameConstantBuffer()
 {
-  int32 numFrameMatrices = 3;
-
-  auto frameBufferDesc = nvrhi::BufferDesc{}
-                         .setIsConstantBuffer(true)
-                         .setIsVolatile(true)
-                         .setDebugName("Frame Buffer")
-                         .setByteSize(sizeof(Matrix::value_type) * numFrameMatrices);
+  const auto frameBufferDesc = nvrhi::BufferDesc{}
+                               .setIsConstantBuffer(true)
+                               .setIsVolatile(true)
+                               .setDebugName("FrameConstantBuffer")
+                               .setByteSize(sizeof(SFrameConstants));
 
   m_frameConstantBuffer = m_device->createBuffer(frameBufferDesc);
   return m_frameConstantBuffer != nullptr;

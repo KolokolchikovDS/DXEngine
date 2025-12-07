@@ -25,7 +25,7 @@ namespace scene
     }
 
     object::CGameObject createRenderableGameObject(
-        const core::SRenderItem& item,
+        const core::SMeshDrawingInfo& item,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one()) const
