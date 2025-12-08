@@ -21,16 +21,26 @@ namespace object
     CMovementComponent(const CMovementComponent&)            = delete;
     CMovementComponent& operator=(const CMovementComponent&) = delete;
 
-    CMovementComponent(const CMovementComponent&& rhs) noexcept
+    CMovementComponent(CMovementComponent&& rhs) noexcept
       : m_ownerId{rhs.m_ownerId},
         m_movementSystem{rhs.m_movementSystem}
     {
+      rhs.m_ownerId      = core::CObjectId::invalid();
+      rhs.m_movementSystem = nullptr;
     }
 
     CMovementComponent& operator=(CMovementComponent&& rhs) noexcept
     {
-      m_movementSystem = rhs.m_movementSystem;
-      m_ownerId        = rhs.m_ownerId;
+      if (this != &rhs)
+      {
+        if (isValid())
+          m_movementSystem->detachDynamicObject(m_ownerId); //TODO fix with statics
+
+        m_ownerId            = rhs.m_ownerId;
+        m_movementSystem       = rhs.m_movementSystem;
+        rhs.m_ownerId      = core::CObjectId::invalid();
+        rhs.m_movementSystem = nullptr;
+      }
       return *this;
     }
 
@@ -47,6 +57,9 @@ namespace object
     core::CInstanceId instanceId() const { return m_movementSystem->instanceId(m_ownerId); }
 
   private:
+    bool isValid() const { return m_ownerId != core::CObjectId::invalid() && m_movementSystem != nullptr; }
+
+    
     core::CObjectId m_ownerId = core::CObjectId::invalid();
     sys::CMovementSystem* m_movementSystem;
   };
