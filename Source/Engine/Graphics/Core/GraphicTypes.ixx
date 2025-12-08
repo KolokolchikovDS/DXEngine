@@ -33,11 +33,5 @@ export namespace gfx
   {
     core::SMeshDrawingInfo drawingInfo;
     SRenderItemPushConstants pushConstants;
-
-    SRenderItem(core::SMeshDrawingInfo info, int32 id)
-      : drawingInfo{info},
-        pushConstants{id}
-    {
-    }
   };
 }

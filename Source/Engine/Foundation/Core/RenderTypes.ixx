@@ -84,6 +84,7 @@ export namespace core
     bool isInitialize    = false;
     bool isVisible       = true;
     EAlphaMode alphaMode = EAlphaMode::Opaque;
+    CInstanceId instanceId;
   };
 
   struct SCpuInstanceData
