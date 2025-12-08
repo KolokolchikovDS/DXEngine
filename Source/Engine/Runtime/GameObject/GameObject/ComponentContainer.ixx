@@ -54,7 +54,7 @@ namespace object
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, *m_systemManager.renderSystem(), item, instanceId, m_isVisible, m_alphaMode};
+      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), item, instanceId, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
