@@ -1,9 +1,13 @@
 export module Engine.Runtime.GameObject.RenderComponent;
+
 import Engine.Runtime.Assets.MeshManager;
+import Engine.Runtime.Systems.Render;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Runtime.Systems.Render;
 import Engine.Foundation.IdExport;
+import Engine.Foundation.InstanceId;
+
 import <utility>;
 
 
@@ -16,12 +20,13 @@ namespace object
         core::CObjectId ownerId,
         sys::CRenderSystem& renderSys,
         const core::SMeshDrawingInfo& item,
+        core::CInstanceId instanceId,
         bool m_isVisible            = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
       : m_ownerId{ownerId},
         m_renderSystem{renderSys}
     {
-      m_renderSystem.attachRenderData(m_ownerId, item, m_isVisible, m_alphaMode);
+      m_renderSystem.attachRenderData(m_ownerId, item, instanceId, m_isVisible, m_alphaMode);
     }
 
     ~CRenderComponent()

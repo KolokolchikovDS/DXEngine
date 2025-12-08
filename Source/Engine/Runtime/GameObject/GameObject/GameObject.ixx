@@ -8,6 +8,8 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
+import Engine.Foundation.InstanceId;
+import Engine.Foundation.Logger;
 
 import <atomic>;
 
@@ -35,7 +37,11 @@ namespace object
 
     void createRenderComponent(const core::SMeshDrawingInfo& item)
     {
-      m_components.createRenderComponent(m_id, item);
+      auto pMoveComp = m_components.movementComponent();
+      if (pMoveComp)
+        m_components.createRenderComponent(m_id, item, pMoveComp->instanceId());
+      else
+        logError("Fail to getting a movement component, when render component creating");
     }
 
     void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)

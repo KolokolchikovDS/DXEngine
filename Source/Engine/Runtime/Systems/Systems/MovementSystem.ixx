@@ -63,6 +63,8 @@ namespace sys
 
     FVector<core::SCpuInstanceData> instanceData() const;
 
+    core::CInstanceId instanceId(core::CObjectId id) const;
+
   private:
     FHashFlatMap<core::CObjectId, SDynamicObjectMovementData> m_dynamicObjects;
     FHashFlatMap<core::CObjectId, core::SCpuInstanceData> m_staticObjects;

@@ -141,3 +141,12 @@ FVector<core::SCpuInstanceData> sys::CMovementSystem::instanceData() const
   
   return res;
 }
+
+core::CInstanceId sys::CMovementSystem::instanceId(core::CObjectId id) const
+{
+  if (m_dynamicObjects.contains(id))
+    return m_dynamicObjects.at(id).instanceId;
+  if (m_staticObjects.contains(id))
+    return m_staticObjects.at(id).instanceId;
+  return core::CInstanceId{};
+}

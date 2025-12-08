@@ -5,10 +5,12 @@ import <ranges>;
 void sys::CRenderSystem::attachRenderData(
     core::CObjectId ownerId,
     const core::SMeshDrawingInfo& item,
+    core::CInstanceId instanceId,
     bool m_isVisible,
     core::EAlphaMode m_alphaMode)
 {
-  core::SMeshRenderData data{.drawingInfo = item, .isInitialize = true, .isVisible = m_isVisible, .alphaMode = m_alphaMode};
+  core::SMeshRenderData data{.drawingInfo = item, .isInitialize = true, .isVisible = m_isVisible, .alphaMode = m_alphaMode,
+                             .instanceId = instanceId};
   m_renderData.emplace(ownerId, data);
 }
 

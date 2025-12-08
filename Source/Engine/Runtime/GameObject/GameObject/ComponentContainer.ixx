@@ -10,6 +10,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.IdExport;
+import Engine.Foundation.InstanceId;
 
 import <variant>;
 
@@ -24,8 +25,10 @@ namespace object
     Camera,
   };
 
+
   using ComponentVariant = std::variant<CMovementComponent, CRenderComponent, CCameraComponent, CLightComponent>;
 
+  // TODO: Rework  THIS STUPID CLASS
   export class CComponentContainer
   {
   public:
@@ -47,10 +50,11 @@ namespace object
     void createRenderComponent(
         core::CObjectId ownerId,
         const core::SMeshDrawingInfo& item,
+        core::CInstanceId instanceId,
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), item, m_isVisible, m_alphaMode};
+      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), item, instanceId, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
@@ -71,15 +75,12 @@ namespace object
       return m_components.contains(type);
     }
 
-    template <typename TComponentHandle>
-    auto getComponentHandle(EComponentType type)
+    CMovementComponent* movementComponent()
     {
-      if (m_components.contains(type))
-      {
-        auto& comp = m_components.at(type);
-        return std::get_if<TComponentHandle>(comp);
-      }
-      return {};
+      if (m_components.contains(EComponentType::Movement))
+        if (auto pComp = std::get_if<CMovementComponent>(&m_components.at(EComponentType::Movement)))
+          return pComp;
+      return nullptr;
     }
 
   private:

@@ -1,7 +1,10 @@
 export module Engine.Runtime.GameObject.MovementComponent;
+
 import Engine.Runtime.Systems.Movement;
+
 import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;
+import Engine.Foundation.InstanceId;
 
 namespace object
 {
@@ -40,6 +43,8 @@ namespace object
 
     void addVelocity(const Vec3&);
     void addAngularVelocity(const Rot&);
+
+    core::CInstanceId instanceId() const { return m_movementSystem->instanceId(m_ownerId); }
 
   private:
     core::CObjectId m_ownerId = core::CObjectId::invalid();

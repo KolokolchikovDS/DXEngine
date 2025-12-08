@@ -1,8 +1,12 @@
 export module Engine.Runtime.Systems.Render;
+
 import Engine.Runtime.Assets.MeshManager;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
+import Engine.Foundation.InstanceId;
+
 import <ranges>;
 
 namespace sys
@@ -15,6 +19,7 @@ namespace sys
     void attachRenderData(
         core::CObjectId ownerId,
         const core::SMeshDrawingInfo& item,
+        core::CInstanceId instanceId,
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque);
 
