@@ -12,7 +12,10 @@ namespace sys
   {
   public:
     CCameraSystem() = default;
-    
+
+    CCameraSystem(const CCameraSystem&)            = delete;
+    CCameraSystem& operator=(const CCameraSystem&) = delete;
+
     void attachCamera(core::CObjectId id, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       CPerspectiveCameraData data(info);
@@ -52,13 +55,13 @@ namespace sys
         m_mainPerspectiveCameraId = id;
     }
 
-    const CPerspectiveCameraData& mainPerspectiveCamera() const noexcept {return m_perspectiveCameras.at(m_mainPerspectiveCameraId);}
-    const COrthographicCameraData& mainOrthographicCamera() const noexcept {return m_orthographicCameras.at(m_mainOrthographicCameraId);}
-    
+    const CPerspectiveCameraData& mainPerspectiveCamera() const noexcept { return m_perspectiveCameras.at(m_mainPerspectiveCameraId); }
+    const COrthographicCameraData& mainOrthographicCamera() const noexcept { return m_orthographicCameras.at(m_mainOrthographicCameraId); }
+
   private:
     FHashFlatMap<core::CObjectId, CPerspectiveCameraData> m_perspectiveCameras;
     FHashFlatMap<core::CObjectId, COrthographicCameraData> m_orthographicCameras;
-    core::CObjectId m_mainPerspectiveCameraId = core::CObjectId::invalid();
+    core::CObjectId m_mainPerspectiveCameraId  = core::CObjectId::invalid();
     core::CObjectId m_mainOrthographicCameraId = core::CObjectId::invalid();
   };
 }

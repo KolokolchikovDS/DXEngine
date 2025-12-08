@@ -40,7 +40,7 @@ void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<cor
       0,
       dataVec.size() * sizeof(FVector<core::SGpuInstanceData>::value_type));
 
-  commandList->setBufferState(m_gpuBuffers[index], nvrhi::ResourceStates::ShaderResource);
+  //commandList->setBufferState(m_gpuBuffers[index], nvrhi::ResourceStates::ShaderResource);
   commandList->close();
   
   m_device->executeCommandList(commandList); // TODO: Return CommandList instead of executing

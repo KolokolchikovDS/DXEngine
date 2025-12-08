@@ -16,7 +16,7 @@ size_t scene::CScene::gameObjectsNum() const noexcept
 
 core::SMeshRenderData scene::CScene::renderData(core::CObjectId id) const noexcept
 {
-  return m_systemManager->renderSystem().objectRenderData(id);
+  return m_systemManager->renderSystem()->objectRenderData(id);
 }
 
 FVector<core::SMeshRenderData> scene::CScene::renderData(FVector<core::CObjectId> ids) const noexcept
@@ -24,7 +24,7 @@ FVector<core::SMeshRenderData> scene::CScene::renderData(FVector<core::CObjectId
   FVector<core::SMeshRenderData> res(ids.size());
 
   for (const auto id : ids)
-    res.push_back(m_systemManager->renderSystem().objectRenderData(id));
+    res.push_back(m_systemManager->renderSystem()->objectRenderData(id));
 
   return res;
 }

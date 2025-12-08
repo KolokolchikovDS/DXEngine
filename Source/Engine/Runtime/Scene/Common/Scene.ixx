@@ -17,11 +17,13 @@ namespace scene
   export class CScene
   {
   public:
-    explicit CScene(FUniquePtr<sys::CSystemsManager> systems)
-      : m_systemManager{std::move(systems)}
+    explicit CScene(FUniquePtr<sys::CSystemsManager> systems) : m_systemManager{std::move(systems)}
     {
       m_gameObjectFactory = makeUniquePtr<CGameObjectFactory>(*m_systemManager);
     }
+
+    CScene(const CScene&)            = delete;
+    CScene& operator=(const CScene&) = delete;
 
     void update(float dt) noexcept;
 
@@ -31,7 +33,7 @@ namespace scene
 
     core::SMeshRenderData renderData(core::CObjectId) const noexcept;
     FVector<core::SMeshRenderData> renderData(FVector<core::CObjectId>) const noexcept;
-    auto renderDataView() const noexcept { return m_systemManager->renderSystem().renderDataView(); }
+    auto renderDataView() const noexcept { return m_systemManager->renderSystem()->renderDataView(); }
 
     core::CObjectId createGameObject();
 
@@ -47,17 +49,17 @@ namespace scene
         const Vec3&                        = Vec3::one(),
         const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
 
-    FVector<core::SCpuInstanceData> instanceData() const { return m_systemManager->movementSystem().instanceData(); }
+    FVector<core::SCpuInstanceData> instanceData() const { return m_systemManager->movementSystem()->instanceData(); }
 
     const sys::CPerspectiveCameraData& mainPerspectiveCamera() const noexcept
     {
-      return m_systemManager->cameraSystem().mainPerspectiveCamera();
+      return m_systemManager->cameraSystem()->mainPerspectiveCamera();
     }
 
   private:
     FHashFlatMap<core::CObjectId, object::CGameObject> m_gameObjects;
 
-    FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique on instance
+    FUniquePtr<sys::CSystemsManager> m_systemManager;   // TODO: replace unique on instance
     FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique on instance
   };
 }

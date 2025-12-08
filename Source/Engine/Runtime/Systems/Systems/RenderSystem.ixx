@@ -16,6 +16,9 @@ namespace sys
   public:
     CRenderSystem() = default;
 
+    CRenderSystem(const CRenderSystem&) = delete;
+    CRenderSystem& operator=(const CRenderSystem&) = delete;
+
     void attachRenderData(
         core::CObjectId ownerId,
         const core::SMeshDrawingInfo& item,

@@ -72,7 +72,7 @@ void app::CApp::createTestScene()
   if (!pMesh)
     BROKEN_INVARIANT("BOX Mesh not found")
 
-  for (int i = 0; i < 100; ++i)
-    for (int j = 0; j < 100; ++j)
+  for (int i = 0; i < 3; ++i)
+    for (int j = 0; j < 3; ++j)
       m_scene->createRenderableGameObject(pMesh->renderItem(), Vec3{50.0f * i, 50.0f * j, 0.0f});
 }

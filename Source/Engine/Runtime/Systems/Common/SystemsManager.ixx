@@ -15,22 +15,24 @@ namespace sys
   {
   public:
     explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager)
-      : m_movementSystem{instanceDataManager}
     {
+      m_movementSystem = makeUniquePtr<CMovementSystem>(instanceDataManager);
+      m_cameraSystem = makeUniquePtr<CCameraSystem>();
+      m_renderSystem = makeUniquePtr<CRenderSystem>();
     }
 
-    void update(float dt) noexcept
-    {
-      m_movementSystem.update(dt);
-    }
+    CSystemsManager(const CSystemsManager&)            = delete;
+    CSystemsManager& operator=(const CSystemsManager&) = delete;
 
-    CMovementSystem& movementSystem() noexcept { return m_movementSystem; }
-    CCameraSystem& cameraSystem() noexcept { return m_cameraSystem; }
-    CRenderSystem& renderSystem() noexcept { return m_renderSystem; }
+    void update(float dt) noexcept { m_movementSystem->update(dt); }
+
+    CMovementSystem* movementSystem() noexcept { return m_movementSystem.get(); }
+    CCameraSystem* cameraSystem() noexcept { return m_cameraSystem.get(); }
+    CRenderSystem* renderSystem() noexcept { return m_renderSystem.get(); }
 
   private:
-    CMovementSystem m_movementSystem;
-    CCameraSystem m_cameraSystem;
-    CRenderSystem m_renderSystem;
+    FUniquePtr<CMovementSystem> m_movementSystem;
+    FUniquePtr<CCameraSystem> m_cameraSystem;
+    FUniquePtr<CRenderSystem> m_renderSystem;
   };
 }

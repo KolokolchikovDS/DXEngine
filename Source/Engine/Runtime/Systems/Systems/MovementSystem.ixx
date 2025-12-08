@@ -28,10 +28,10 @@ namespace sys
     };
 
   public:
-    explicit CMovementSystem(gfx::CInstanceDataManager& instanceDataManager)
-      : m_instanceDataManager{instanceDataManager}
-    {
-    }
+    explicit CMovementSystem(gfx::CInstanceDataManager& instanceDataManager) : m_instanceDataManager{instanceDataManager} {}
+
+    CMovementSystem(const CMovementSystem&)            = delete;
+    CMovementSystem& operator=(const CMovementSystem&) = delete;
 
     void attachDynamicObject(
         core::CObjectId,
@@ -40,11 +40,7 @@ namespace sys
         const Vec3& scale = Vec3::one());
     void detachDynamicObject(core::CObjectId);
 
-    void attachStaticObject(
-        core::CObjectId,
-        const Vec3& pos   = Vec3::zero(),
-        const Rot& rot    = Rot::zero(),
-        const Vec3& scale = Vec3::one());
+    void attachStaticObject(core::CObjectId, const Vec3& pos = Vec3::zero(), const Rot& rot = Rot::zero(), const Vec3& scale = Vec3::one());
     void detachStaticObject(core::CObjectId);
 
     void addVelocity(core::CObjectId, const Vec3&);

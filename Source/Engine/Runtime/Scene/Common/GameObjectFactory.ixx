@@ -14,15 +14,12 @@ namespace scene
   export class CGameObjectFactory
   {
   public:
-    explicit CGameObjectFactory(sys::CSystemsManager& manager)
-      : m_systemManager{manager}
-    {
-    }
+    explicit CGameObjectFactory(sys::CSystemsManager& manager) : m_systemManager{manager} {}
 
-    object::CGameObject createEmptyObject() const
-    {
-      return object::CGameObject{m_systemManager};
-    }
+    CGameObjectFactory(const CGameObjectFactory&)            = delete;
+    CGameObjectFactory& operator=(const CGameObjectFactory&) = delete;
+
+    object::CGameObject createEmptyObject() const { return object::CGameObject{m_systemManager}; }
 
     object::CGameObject createRenderableGameObject(
         const core::SMeshDrawingInfo& item,

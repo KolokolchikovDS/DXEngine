@@ -21,7 +21,6 @@ namespace object
     explicit CGameObject(sys::CSystemsManager& manager)
       : m_components{manager},
         m_id{core::CObjectId{}}
-
     {
     }
 
