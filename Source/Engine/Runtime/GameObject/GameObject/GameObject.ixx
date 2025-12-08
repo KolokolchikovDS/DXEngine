@@ -18,10 +18,27 @@ namespace object
   export class CGameObject
   {
   public:
-    explicit CGameObject(sys::CSystemsManager& manager)
-      : m_components{manager},
+    explicit CGameObject(sys::CSystemsManager* pManager)
+      : m_components{pManager},
         m_id{core::CObjectId{}}
     {
+    }
+
+    CGameObject(const CGameObject&)            = delete;
+    CGameObject& operator=(const CGameObject&) = delete;
+
+    CGameObject(CGameObject&& rhs) noexcept
+      : m_components{std::move(rhs.m_components)},
+        m_id{rhs.m_id}
+    {
+      rhs.m_id = core::CObjectId::invalid();
+    }
+
+    CGameObject& operator=(CGameObject&& rhs) noexcept
+    {
+      m_components = std::move(rhs.m_components);
+      m_id         = std::exchange(rhs.m_id, core::CObjectId::invalid());
+      return *this;
     }
 
     core::CObjectId id() const noexcept { return m_id; }
@@ -60,6 +77,6 @@ namespace object
 
   private:
     CComponentContainer m_components;
-    core::CObjectId m_id;
+    core::CObjectId m_id = core::CObjectId::invalid();
   };
 }

@@ -32,7 +32,7 @@ namespace object
   export class CComponentContainer
   {
   public:
-    explicit CComponentContainer(sys::CSystemsManager& manager)
+    explicit CComponentContainer(sys::CSystemsManager* manager)
       : m_systemManager(manager)
     {
     }
@@ -43,7 +43,7 @@ namespace object
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one())
     {
-      CMovementComponent comp{ownerId, m_systemManager.movementSystem(), pos, rot, scale};
+      CMovementComponent comp{ownerId, m_systemManager->movementSystem(), pos, rot, scale};
       m_components.emplace(EComponentType::Movement, std::move(comp));
     }
 
@@ -54,19 +54,19 @@ namespace object
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, m_systemManager.renderSystem(), item, instanceId, m_isVisible, m_alphaMode};
+      CRenderComponent ren{ownerId, m_systemManager->renderSystem(), item, instanceId, m_isVisible, m_alphaMode};
       m_components.emplace(EComponentType::Render, std::move(ren));
     }
 
     void createPerspectiveCameraComponent(core::CObjectId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
-      CCameraComponent cam{ownerId, *m_systemManager.cameraSystem(), info, isMainCamera};
+      CCameraComponent cam{ownerId, *m_systemManager->cameraSystem(), info, isMainCamera};
       m_components.emplace(EComponentType::Camera, std::move(cam));
     }
 
     void createOrthographicCameraComponent(core::CObjectId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
-      CCameraComponent cam{ownerId, *m_systemManager.cameraSystem(), info, isMainCamera};
+      CCameraComponent cam{ownerId, *m_systemManager->cameraSystem(), info, isMainCamera};
       m_components.emplace(EComponentType::Camera, std::move(cam));
     }
 
@@ -85,6 +85,6 @@ namespace object
 
   private:
     FHashFlatMap<EComponentType, ComponentVariant> m_components;
-    sys::CSystemsManager& m_systemManager;
+    sys::CSystemsManager* m_systemManager;
   };
 }
