@@ -16,9 +16,9 @@ namespace object
         const sys::SPerspectiveCameraInfo& info,
         bool isMainCamera = false)
       : m_ownerId{ownerId},
-        m_system{&system}
+        m_cameraSystem{&system}
     {
-      m_system->attachCamera(m_ownerId, info, isMainCamera);
+      m_cameraSystem->attachCamera(m_ownerId, info, isMainCamera);
     }
 
     explicit CCameraComponent(
@@ -27,23 +27,51 @@ namespace object
         const sys::SOrthographicCameraInfo& info,
         bool isMainCamera = false)
       : m_ownerId{ownerId},
-        m_system{&system}
+        m_cameraSystem{&system}
     {
-      m_system->attachCamera(m_ownerId, info, isMainCamera);
+      m_cameraSystem->attachCamera(m_ownerId, info, isMainCamera);
+    }
+
+    CCameraComponent(const CCameraComponent&)            = delete;
+    CCameraComponent& operator=(const CCameraComponent&) = delete;
+
+    CCameraComponent(CCameraComponent&& other) noexcept
+      : m_ownerId(other.m_ownerId),
+        m_cameraSystem(other.m_cameraSystem)
+    {
+      other.m_ownerId      = core::CObjectId::invalid();
+      other.m_cameraSystem = nullptr;
+    }
+
+    CCameraComponent& operator=(CCameraComponent&& other) noexcept
+    {
+      if (this != &other)
+      {
+        if (isValid())
+          m_cameraSystem->detachCamera(m_ownerId);
+
+        m_ownerId            = other.m_ownerId;
+        m_cameraSystem       = other.m_cameraSystem;
+        other.m_ownerId      = core::CObjectId::invalid();
+        other.m_cameraSystem = nullptr;
+      }
+      return *this;
     }
 
     ~CCameraComponent()
     {
-      m_system->detachCamera(m_ownerId);
+      m_cameraSystem->detachCamera(m_ownerId);
     }
 
     void setAsMainCamera() noexcept
     {
-      m_system->setMainCamera(m_ownerId);
+      m_cameraSystem->setMainCamera(m_ownerId);
     }
-    
+
   private:
+    bool isValid() const { return m_ownerId != core::CObjectId::invalid() && m_cameraSystem != nullptr; }
+
     core::CObjectId m_ownerId = core::CObjectId::invalid();
-    sys::CCameraSystem* m_system;
+    sys::CCameraSystem* m_cameraSystem;
   };
 }
