@@ -29,7 +29,7 @@ namespace gfx
     {
       const auto bufferIndex = m_renderer.beginFrame();
       
-      m_instanceDataManager.updateInstanceData(bufferIndex, scene.instanceData());
+      m_instanceDataManager.updateInstanceData(bufferIndex, scene.gpuInstanceData());
       
       auto items = prepareScene(scene);
 

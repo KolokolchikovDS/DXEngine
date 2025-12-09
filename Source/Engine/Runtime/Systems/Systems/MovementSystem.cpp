@@ -117,12 +117,12 @@ Matrix sys::CMovementSystem::worldMatrix(core::CObjectId id) const noexcept
   }
   return Matrix{};
 }
-
-FVector<core::SCpuInstanceData> sys::CMovementSystem::instanceData() const
+// TODO: FIX THIS METHODS !!!!!!!!!!!!!!!!!!!!!!!!!
+FVector<core::SCpuInstanceData> sys::CMovementSystem::cpuInstanceData() const
 {
   FVector<core::SCpuInstanceData> res;
   res.reserve(m_staticObjects.size() + m_dynamicObjects.size());
-  
+
   for (auto&& data : m_staticObjects)
     res.push_back(data.second);
 
@@ -138,7 +138,38 @@ FVector<core::SCpuInstanceData> sys::CMovementSystem::instanceData() const
                                             });
   for (auto&& data : dynamicObjectsInstanceDataView)
     res.push_back(data);
+
+  return res;
+}
+// TODO: FIX THIS METHODS !!!!!!!!!!!!!!!!!!!!!!!!!
+FVector<core::SGpuInstanceData> sys::CMovementSystem::gpuInstanceData() const
+{
+  FVector<core::SGpuInstanceData> res;
+  res.reserve(m_staticObjects.size() + m_dynamicObjects.size());
+
+  auto staticObjectsInstanceDataView = m_staticObjects | std::views::transform(
+                                            [](auto&& pair)
+                                            {
+                                              return core::SGpuInstanceData{
+                                                  .worldMatrix = pair.second.worldMatrix};
+                                            });
   
+  for (auto&& data : staticObjectsInstanceDataView)
+    res.push_back(data);
+
+  auto dynamicObjectsInstanceDataView = m_dynamicObjects |
+                                        std::views::transform(
+                                            [](auto&& pair)
+                                            {
+                                              return core::SGpuInstanceData{
+                                                  .worldMatrix = math::createWorldMatrixTRS(
+                                                      pair.second.position,
+                                                      pair.second.rotation,
+                                                      pair.second.scale).transpose()};
+                                            });
+  for (auto&& data : dynamicObjectsInstanceDataView)
+    res.push_back(data);
+
   return res;
 }
 

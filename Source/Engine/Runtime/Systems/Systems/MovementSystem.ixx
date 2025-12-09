@@ -57,7 +57,8 @@ namespace sys
     Vec3 scale(core::CObjectId) const;
     Matrix worldMatrix(core::CObjectId) const noexcept;
 
-    FVector<core::SCpuInstanceData> instanceData() const;
+    FVector<core::SCpuInstanceData> cpuInstanceData() const;
+    FVector<core::SGpuInstanceData> gpuInstanceData() const;
 
     core::CInstanceId instanceId(core::CObjectId id) const;
 

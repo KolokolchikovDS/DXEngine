@@ -31,7 +31,7 @@ export namespace gfx
            | std::ranges::to<FVector<SRenderItem>>();
   }
 
-  SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
+  SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions) // TODO: remove SWindowDimensions
   {
     SFrameConstants res{};
 
@@ -55,16 +55,20 @@ export namespace gfx
       logError("createFrameConstants = Fail to getting pCameraMovementComponent");
       return res;
     }
-    
-    res.proj = pCameraInfo->projectionMatrix().transpose();
+
+    auto projRow = pCameraInfo->projectionMatrix();
 
     const auto quat = Quat{pCameraMovementComponent->rotation()};
-    res.view        = math::createLookAtMatrix(
+    const auto viewRow    = math::createLookAtMatrix(
         pCameraMovementComponent->position(),
         math::rotatedForwardVec(quat),
         math::rotatedUpVec(quat));
-    
-    res.viewProj = res.proj * res.view;
+
+    const auto viewProjRow = viewRow * projRow;
+
+    res.view     = viewRow.transpose();
+    res.proj     = projRow.transpose();
+    res.viewProj = viewProjRow.transpose();
 
     return res;
   }
