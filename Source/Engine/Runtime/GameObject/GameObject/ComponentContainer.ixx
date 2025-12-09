@@ -17,18 +17,6 @@ import <variant>;
 
 namespace object
 {
-  export enum class EComponentType
-  {
-    Movement,
-    Render,
-    Light,
-    Camera,
-  };
-
-
-  using ComponentVariant = std::variant<CMovementComponent, CRenderComponent, CCameraComponent, CLightComponent>;
-
-  // TODO: Rework  THIS STUPID CLASS
   export class CComponentContainer
   {
   public:
@@ -37,14 +25,37 @@ namespace object
     {
     }
 
+    CComponentContainer(const CComponentContainer&)            = delete;
+    CComponentContainer& operator=(const CComponentContainer&) = delete;
+
+    CComponentContainer(CComponentContainer&& rhs) noexcept
+      : m_movementComponentSlot{std::move(rhs.m_movementComponentSlot)},
+        m_renderComponentSlot{std::move(rhs.m_renderComponentSlot)},
+        m_cameraComponentSlot{std::move(rhs.m_cameraComponentSlot)},
+        m_lightComponentSlot{std::move(rhs.m_lightComponentSlot)},
+        m_systemManager{rhs.m_systemManager}
+    {
+    }
+
+    CComponentContainer& operator=(CComponentContainer&& rhs) noexcept
+    {
+      m_movementComponentSlot = std::exchange(rhs.m_movementComponentSlot, nullptr);
+      m_renderComponentSlot   = std::exchange(rhs.m_renderComponentSlot, nullptr);
+      m_cameraComponentSlot   = std::exchange(rhs.m_cameraComponentSlot, nullptr);
+      m_lightComponentSlot    = std::exchange(rhs.m_lightComponentSlot, nullptr);
+      m_systemManager         = rhs.m_systemManager;
+      return *this;
+    }
+
+    ~CComponentContainer() = default;
+
     void createMovementComponent(
         core::CObjectId ownerId,
         const Vec3& pos   = Vec3::zero(),
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one())
     {
-      CMovementComponent comp{ownerId, m_systemManager->movementSystem(), pos, rot, scale};
-      m_components.emplace(EComponentType::Movement, std::move(comp));
+      m_movementComponentSlot = makeUniquePtr<CMovementComponent>(ownerId, m_systemManager->movementSystem(), pos, rot, scale);
     }
 
     void createRenderComponent(
@@ -54,37 +65,38 @@ namespace object
         bool m_isVisible             = true,
         core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
     {
-      CRenderComponent ren{ownerId, m_systemManager->renderSystem(), item, instanceId, m_isVisible, m_alphaMode};
-      m_components.emplace(EComponentType::Render, std::move(ren));
+      m_renderComponentSlot = makeUniquePtr<CRenderComponent>(
+          ownerId,
+          m_systemManager->renderSystem(),
+          item,
+          instanceId,
+          m_isVisible,
+          m_alphaMode);
     }
 
     void createPerspectiveCameraComponent(core::CObjectId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
-      CCameraComponent cam{ownerId, *m_systemManager->cameraSystem(), info, isMainCamera};
-      m_components.emplace(EComponentType::Camera, std::move(cam));
+      m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, *m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
     void createOrthographicCameraComponent(core::CObjectId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
-      CCameraComponent cam{ownerId, *m_systemManager->cameraSystem(), info, isMainCamera};
-      m_components.emplace(EComponentType::Camera, std::move(cam));
+      m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, *m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
-    bool haveComponent(EComponentType type) const
-    {
-      return m_components.contains(type);
-    }
+    // TODO: createLightComponent
 
-    CMovementComponent* movementComponent()
-    {
-      if (m_components.contains(EComponentType::Movement))
-        if (auto pComp = std::get_if<CMovementComponent>(&m_components.at(EComponentType::Movement)))
-          return pComp;
-      return nullptr;
-    }
+    CMovementComponent* movementComponent() { return m_movementComponentSlot.get(); }
+    CRenderComponent* renderComponent() { return m_renderComponentSlot.get(); }
+    CCameraComponent* cameraComponentI() { return m_cameraComponentSlot.get(); }
+    CLightComponent* lightComponent() { return m_lightComponentSlot.get(); }
 
   private:
-    FHashFlatMap<EComponentType, ComponentVariant> m_components;
+    FUniquePtr<CMovementComponent> m_movementComponentSlot;
+    FUniquePtr<CRenderComponent> m_renderComponentSlot;
+    FUniquePtr<CCameraComponent> m_cameraComponentSlot;
+    FUniquePtr<CLightComponent> m_lightComponentSlot;
+
     sys::CSystemsManager* m_systemManager;
   };
 }

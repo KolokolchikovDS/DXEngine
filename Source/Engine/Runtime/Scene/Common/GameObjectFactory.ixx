@@ -19,7 +19,7 @@ namespace scene
     CGameObjectFactory(const CGameObjectFactory&)            = delete;
     CGameObjectFactory& operator=(const CGameObjectFactory&) = delete;
 
-    object::CGameObject createEmptyObject() const { return object::CGameObject{m_systemManager}; }
+    object::CGameObject createEmptyObject() const { return object::CGameObject{&m_systemManager}; }
 
     object::CGameObject createRenderableGameObject(
         const core::SMeshDrawingInfo& item,
@@ -27,7 +27,7 @@ namespace scene
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one()) const
     {
-      object::CGameObject obj{m_systemManager};
+      object::CGameObject obj{&m_systemManager};
       obj.createMovementComponent(pos, rot, scale);
       obj.createRenderComponent(item);
       return obj;
@@ -39,7 +39,7 @@ namespace scene
         const Vec3& scale                       = Vec3::one(),
         const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{}) const
     {
-      object::CGameObject obj{m_systemManager};
+      object::CGameObject obj{&m_systemManager};
       obj.createMovementComponent(pos, rot, scale);
       obj.createPerspectiveCameraComponent(info, true);
       return obj;

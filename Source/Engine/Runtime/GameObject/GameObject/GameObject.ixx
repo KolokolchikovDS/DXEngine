@@ -69,11 +69,7 @@ namespace object
     {
       m_components.createOrthographicCameraComponent(m_id, info, isMainCamera);
     }
-
-    bool haveComponent(EComponentType type) const
-    {
-      return m_components.haveComponent(type);
-    }
+  
 
   private:
     CComponentContainer m_components;
