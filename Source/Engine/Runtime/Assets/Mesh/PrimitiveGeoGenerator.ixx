@@ -171,8 +171,6 @@ namespace
 
 core::SMeshRawData asset::createBoxGeometry(float width, float height, float depth, int32 numSubdivisions)
 {
-  assert(numSubdivisions >=2 && numSubdivisions <=6);
-
   core::SMeshRawData meshData;
   meshData.vertices.reserve(24);
 

@@ -16,7 +16,7 @@ export namespace gfx
     nvrhi::BufferHandle indexBuffer;
   };
 
-  struct SFrameConstants
+  struct alignas(256) SFrameConstants
   {
     Matrix view;
     Matrix proj;

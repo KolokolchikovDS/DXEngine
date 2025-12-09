@@ -35,19 +35,34 @@ bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferIn
   m_commandList = m_device->createCommandList();
 
   if (!createShaders())
+  {
+    logError("CGeometryPass::init - create shader failed");
     return false;
+  }
 
   if (!createInputLayout())
+  {
+    logError("CGeometryPass::init - create input layout failed");
     return false;
+  }
 
   if (!createBindingLayout())
+  {
+    logError("CGeometryPass::init - create binding layout failed");
     return false;
+  }
 
   if (!createGraphicPipeline(fbInfo))
+  {
+    logError("CGeometryPass::init - create PSO failed");
     return false;
+  }
 
   if (!createFrameConstantBuffer())
+  {
+    logError("CGeometryPass::init - create frame constant buffer failed");
     return false;
+  }
 
   return true;
 }
@@ -82,14 +97,14 @@ void gfx::CGeometryPass::execute(
   ibBinding.buffer = buffers.indexBuffer;
   ibBinding.format = c_indexBufferFormat;
   ibBinding.offset = 0;
-  
+
   auto bindingSetDesc = nvrhi::BindingSetDesc() // TODO: need create once in init stage
-  .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-  .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SRenderItemPushConstants)))
-  .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, instanceDataBuffer));
-  
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
+                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SRenderItemPushConstants)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, instanceDataBuffer));
+
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
-  
+
   nvrhi::GraphicsState state;
   state.pipeline    = m_graphicsPipeline;
   state.framebuffer = &framebuffer;
@@ -102,7 +117,7 @@ void gfx::CGeometryPass::execute(
   for (const auto& item : items)
   {
     m_commandList->setPushConstants(&item.pushConstants, sizeof(SRenderItemPushConstants));
-    
+
     nvrhi::DrawArguments args;
     args.startVertexLocation = item.drawingInfo.vertexStart;
     args.startIndexLocation  = item.drawingInfo.indexStart;
@@ -176,7 +191,9 @@ bool gfx::CGeometryPass::createFrameConstantBuffer()
                                .setIsConstantBuffer(true)
                                .setIsVolatile(true)
                                .setDebugName("FrameConstantBuffer")
-                               .setByteSize(sizeof(SFrameConstants));
+                               .setByteSize(sizeof(SFrameConstants))
+                               .setMaxVersions(3)
+                               .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
 
   m_frameConstantBuffer = m_device->createBuffer(frameBufferDesc);
   return m_frameConstantBuffer != nullptr;

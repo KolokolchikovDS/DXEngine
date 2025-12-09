@@ -8,7 +8,7 @@ namespace asset
     float width           = 1.0f;
     float height          = 1.0f;
     float depth           = 1.0f;
-    int32 numSubdivisions = 2;
+    int32 numSubdivisions = 0;
   };
 
   export struct SSphereCreatingData
