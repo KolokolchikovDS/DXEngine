@@ -7,6 +7,7 @@ import Engine.Runtime.Scene;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.Logger;
 
 import <ranges>;
 
@@ -21,7 +22,7 @@ export namespace gfx
     auto extractRenderItem      = [](const core::SMeshRenderData& data)
     {
       SRenderItem res{};
-      res.drawingInfo = data.drawingInfo;
+      res.drawingInfo              = data.drawingInfo;
       res.pushConstants.instanceId = static_cast<int>(data.instanceId);
       return res;
     };
@@ -32,18 +33,37 @@ export namespace gfx
 
   SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
   {
-    const auto& mainCamera = scene.mainPerspectiveCamera();
-
     SFrameConstants res{};
-    res.view = mainCamera.projMatrix().transpose();
 
-    // TODO: need implement settings
-    res.proj = math::createPerspectiveFovLH(
-        0.25f * math::c_pi,
-        static_cast<float>(window.width) / window.height,
-        1.0f,
-        1000.0f).transpose();
+    const auto pCameraObj = scene.mainPerspectiveCamera();
+    if (!pCameraObj)
+    {
+      logError("createFrameConstants = Fail to getting camera object");
+      return res;
+    }
 
+    const auto pCameraInfo = pCameraObj->components().cameraComponent();
+    if (!pCameraInfo)
+    {
+      logError("createFrameConstants = Fail to getting pCameraInfo");
+      return res;
+    }
+
+    const auto pCameraMovementComponent = pCameraObj->components().movementComponent();
+    if (!pCameraMovementComponent)
+    {
+      logError("createFrameConstants = Fail to getting pCameraMovementComponent");
+      return res;
+    }
+    
+    res.proj = pCameraInfo->projectionMatrix().transpose();
+
+    const auto quat = Quat{pCameraMovementComponent->rotation()};
+    res.view        = math::createLookAtMatrix(
+        pCameraMovementComponent->position(),
+        math::rotatedForwardVec(quat),
+        math::rotatedUpVec(quat));
+    
     res.viewProj = res.proj * res.view;
 
     return res;

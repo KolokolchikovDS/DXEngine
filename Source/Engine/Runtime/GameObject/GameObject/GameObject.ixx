@@ -69,7 +69,9 @@ namespace object
     {
       m_components.createOrthographicCameraComponent(m_id, info, isMainCamera);
     }
-  
+
+    CComponentContainer& components() noexcept { return m_components; }
+    const CComponentContainer& components() const noexcept { return m_components; }
 
   private:
     CComponentContainer m_components;

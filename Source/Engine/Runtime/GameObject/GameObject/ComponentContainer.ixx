@@ -86,9 +86,13 @@ namespace object
 
     // TODO: createLightComponent
 
+    const CMovementComponent* movementComponent() const { return m_movementComponentSlot.get(); }
+    const CRenderComponent* renderComponent() const { return m_renderComponentSlot.get(); }
+    const CCameraComponent* cameraComponent() const { return m_cameraComponentSlot.get(); }
+    const CLightComponent* lightComponent() const { return m_lightComponentSlot.get(); }
     CMovementComponent* movementComponent() { return m_movementComponentSlot.get(); }
     CRenderComponent* renderComponent() { return m_renderComponentSlot.get(); }
-    CCameraComponent* cameraComponentI() { return m_cameraComponentSlot.get(); }
+    CCameraComponent* cameraComponent() { return m_cameraComponentSlot.get(); }
     CLightComponent* lightComponent() { return m_lightComponentSlot.get(); }
 
   private:

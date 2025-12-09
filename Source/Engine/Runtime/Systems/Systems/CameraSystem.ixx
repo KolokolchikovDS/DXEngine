@@ -55,8 +55,10 @@ namespace sys
         m_mainPerspectiveCameraId = id;
     }
 
-    const CPerspectiveCameraData& mainPerspectiveCamera() const noexcept { return m_perspectiveCameras.at(m_mainPerspectiveCameraId); }
-    const COrthographicCameraData& mainOrthographicCamera() const noexcept { return m_orthographicCameras.at(m_mainOrthographicCameraId); }
+    const CPerspectiveCameraData& mainPerspectiveCameraData() const noexcept { return m_perspectiveCameras.at(m_mainPerspectiveCameraId); }
+    const COrthographicCameraData& mainOrthographicCameraData() const noexcept { return m_orthographicCameras.at(m_mainOrthographicCameraId); }
+    core::CObjectId mainPerspectiveCameraId() const noexcept {return m_mainPerspectiveCameraId;}
+    core::CObjectId mainOrthographicCameraId() const noexcept {return m_mainOrthographicCameraId;}
 
   private:
     FHashFlatMap<core::CObjectId, CPerspectiveCameraData> m_perspectiveCameras;

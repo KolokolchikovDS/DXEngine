@@ -8,6 +8,7 @@ import Engine.Runtime.Systems.Camera;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.ObjectId;
+import Engine.Foundation.Logger;
 
 import <ranges>;
 
@@ -17,7 +18,8 @@ namespace scene
   export class CScene
   {
   public:
-    explicit CScene(FUniquePtr<sys::CSystemsManager> systems) : m_systemManager{std::move(systems)}
+    explicit CScene(FUniquePtr<sys::CSystemsManager> systems)
+      : m_systemManager{std::move(systems)}
     {
       m_gameObjectFactory = makeUniquePtr<CGameObjectFactory>(*m_systemManager);
     }
@@ -51,15 +53,19 @@ namespace scene
 
     FVector<core::SCpuInstanceData> instanceData() const { return m_systemManager->movementSystem()->instanceData(); }
 
-    const sys::CPerspectiveCameraData& mainPerspectiveCamera() const noexcept
+    const object::CGameObject* mainPerspectiveCamera() const noexcept
     {
-      return m_systemManager->cameraSystem()->mainPerspectiveCamera();
+      const auto mainCameraId = m_systemManager->cameraSystem()->mainPerspectiveCameraId();
+      if (m_gameObjects.contains(mainCameraId))
+        return &m_gameObjects.at(mainCameraId);
+      logError("CScene::mainPerspectiveCamera - Find camera object failed!");
+      return nullptr;
     }
 
   private:
     FHashFlatMap<core::CObjectId, object::CGameObject> m_gameObjects;
 
-    FUniquePtr<sys::CSystemsManager> m_systemManager;   // TODO: replace unique on instance
+    FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique on instance
     FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique on instance
   };
 }

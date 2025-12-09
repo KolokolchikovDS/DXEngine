@@ -68,6 +68,8 @@ namespace object
       m_cameraSystem->setMainCamera(m_ownerId);
     }
 
+    math::CMatrix projectionMatrix() const { return m_cameraSystem->projectionMatrix(m_ownerId); }
+
   private:
     bool isValid() const { return m_ownerId != core::CObjectId::invalid() && m_cameraSystem != nullptr; }
 
