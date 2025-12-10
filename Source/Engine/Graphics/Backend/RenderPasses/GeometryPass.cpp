@@ -175,11 +175,11 @@ bool gfx::CGeometryPass::createBindingLayout()
 
 bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
 {
-  nvrhi::RasterState rasterState{};
-  rasterState.cullMode = nvrhi::RasterCullMode::None;
+  //nvrhi::RasterState rasterState{};
+  //rasterState.cullMode = nvrhi::RasterCullMode::None;
   
   nvrhi::RenderState renderState{};
-  renderState.rasterState = rasterState;
+  //renderState.rasterState = rasterState;
 
   auto psoDesc = nvrhi::GraphicsPipelineDesc{}
                  .setInputLayout(m_inputLayout)

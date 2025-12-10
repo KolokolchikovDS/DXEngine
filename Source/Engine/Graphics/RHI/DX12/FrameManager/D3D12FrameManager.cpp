@@ -136,12 +136,18 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 
   nvrhi::RefCountPtr<IDXGISwapChain1> pSwapChain1;
   factory.get()->MakeWindowAssociation(m_backBufferParams.windowHandle, DXGI_MWA_NO_ALT_ENTER) >> Check;
-  factory.get()->CreateSwapChainForHwnd(queue.get(), m_backBufferParams.windowHandle, &m_swapChainDesc, nullptr, nullptr, &pSwapChain1) >> Check;
+  factory.get()->CreateSwapChainForHwnd(
+      queue.get(),
+      m_backBufferParams.windowHandle,
+      &m_swapChainDesc,
+      nullptr,
+      nullptr,
+      &pSwapChain1) >> Check;
   pSwapChain1->QueryInterface(IID_PPV_ARGS(&m_swapChain)) >> Check;
 
   device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence)) >> Check;
 
-  for (int8 bufferIndex                    = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
+  for (int8 bufferIndex                     = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
     m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
 
   logInfo("Created Swap Chain");
@@ -164,24 +170,28 @@ void CD3D12FrameManager::createRenderTargets()
     textureDesc.debugName        = "SwapChainBuffer";
     textureDesc.isRenderTarget   = true;
     textureDesc.isUAV            = false;
+    textureDesc.clearValue       = nvrhi::Color(1.f);
     textureDesc.initialState     = nvrhi::ResourceStates::Present;
     textureDesc.keepInitialState = true;
 
     m_frameContexts[i].backbufferTexture =
-        m_nvrhiDevice->createHandleForNativeTexture(nvrhi::ObjectTypes::D3D12_Resource, nvrhi::Object(m_frameContexts[i].swapChainBackbuffer), textureDesc);
+        m_nvrhiDevice->createHandleForNativeTexture(
+            nvrhi::ObjectTypes::D3D12_Resource,
+            nvrhi::Object(m_frameContexts[i].swapChainBackbuffer),
+            textureDesc);
 
     assert(m_frameContexts[i].backbufferTexture != nullptr);
   }
 
   {
     nvrhi::TextureDesc depthDesc;
-    depthDesc.width            = m_backBufferParams.backBufferWidth;
-    depthDesc.height           = m_backBufferParams.backBufferHeight;
-    depthDesc.sampleCount      = 1;
-    depthDesc.format           = nvrhi::Format::D24S8;
-    depthDesc.debugName        = "DepthStencilBuffer";
-    depthDesc.isRenderTarget   = true;
-    depthDesc.isUAV            = false;
+    depthDesc.width          = m_backBufferParams.backBufferWidth;
+    depthDesc.height         = m_backBufferParams.backBufferHeight;
+    depthDesc.sampleCount    = 1;
+    depthDesc.format         = nvrhi::Format::D24S8;
+    depthDesc.debugName      = "DepthStencilBuffer";
+    depthDesc.isRenderTarget = true;
+    depthDesc.isUAV          = false;
     depthDesc.clearValue       = nvrhi::Color(1.f);
     depthDesc.initialState     = nvrhi::ResourceStates::DepthWrite;
     depthDesc.keepInitialState = true;
@@ -282,5 +292,5 @@ void CD3D12FrameManager::resizeSwapChain()
 
 nvrhi::IFramebuffer& CD3D12FrameManager::getFramebuffer(int8 index) const
 {
-    return *m_frameContexts[index].framebuffer.Get();
+  return *m_frameContexts[index].framebuffer.Get();
 }
