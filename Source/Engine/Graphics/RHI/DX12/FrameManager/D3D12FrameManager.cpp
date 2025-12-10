@@ -150,6 +150,12 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
   for (int8 bufferIndex                     = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
     m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
 
+  nvrhi::RefCountPtr<IDXGIFactory> pParentFactory;
+  if (SUCCEEDED(m_swapChain->GetParent(IID_PPV_ARGS(&pParentFactory))))
+  {
+    pParentFactory->MakeWindowAssociation(m_backBufferParams.windowHandle, DXGI_MWA_NO_ALT_ENTER);
+  }
+
   logInfo("Created Swap Chain");
 }
 
