@@ -192,7 +192,7 @@ void CD3D12FrameManager::createRenderTargets()
     depthDesc.debugName      = "DepthStencilBuffer";
     depthDesc.isRenderTarget = true;
     depthDesc.isUAV          = false;
-    depthDesc.clearValue       = nvrhi::Color(1.f);
+    depthDesc.clearValue     = nvrhi::Color(1.0f, 0.0f, 0.0f, 0.0f);
     depthDesc.initialState     = nvrhi::ResourceStates::DepthWrite;
     depthDesc.keepInitialState = true;
 
