@@ -66,13 +66,13 @@ void app::CApp::updateFps()
 
 void app::CApp::createTestScene()
 {
-  m_scene->createMainCamera(Vec3{0.0f, 50.0f, 0.0f}, Rot{-45.0f, 0.0f, 0.0f});
+  m_scene->createMainCamera(Vec3{0.0f, 0.0f, -200.0f}, Rot{0.0f, 0.0f, 0.0f});
 
   auto pMesh = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   if (!pMesh)
     BROKEN_INVARIANT("BOX Mesh not found")
 
-  for (int i = 0; i < 3; ++i)
-    for (int j = 0; j < 3; ++j)
-      m_scene->createRenderableGameObject(pMesh->renderItem(), Vec3{50.0f * i, 50.0f * j, 0.0f});
+  for (int i = 0; i < 10; ++i)
+    for (int j = 0; j < 10; ++j)
+      m_scene->createRenderableGameObject(pMesh->renderItem(), Vec3{50.0f * i, 50.0f * j, 0.0f}, Rot{}, Vec3{10.0f, 10.0f, 10.0f});
 }

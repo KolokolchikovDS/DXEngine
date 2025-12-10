@@ -31,7 +31,7 @@ export namespace gfx
            | std::ranges::to<FVector<SRenderItem>>();
   }
 
-  SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions) // TODO: remove SWindowDimensions
+  SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
   {
     SFrameConstants res{};
 
@@ -55,11 +55,11 @@ export namespace gfx
       logError("createFrameConstants = Fail to getting pCameraMovementComponent");
       return res;
     }
+    const auto aspectRatio = static_cast<float>(window.width) / window.height;
+    const auto projRow           = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, 1000.0f); //TODO: implement settings
 
-    auto projRow = pCameraInfo->projectionMatrix();
-
-    const auto quat = Quat{pCameraMovementComponent->rotation()};
-    const auto viewRow    = math::createLookAtMatrix(
+    const auto quat    = Quat{pCameraMovementComponent->rotation()};
+    const auto viewRow = math::createLookAtMatrix(
         pCameraMovementComponent->position(),
         math::rotatedForwardVec(quat),
         math::rotatedUpVec(quat));

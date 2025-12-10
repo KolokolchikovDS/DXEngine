@@ -9,7 +9,7 @@ namespace sys
   {
     float zNear          = 1.0f;
     float zFar           = 10000.0f;
-    float verticalFov    = math::degToRad(60.0f);
+    float verticalFov    = 60.0f;
     float viewportAspect = 3.0f / 4.0f;
   };
 
