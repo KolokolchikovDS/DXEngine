@@ -56,7 +56,7 @@ export namespace gfx
       return res;
     }
     const auto aspectRatio = static_cast<float>(window.width) / window.height;
-    const auto projRow           = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, 1000.0f); //TODO: implement settings
+    const auto projRow           = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, 100000.0f); //TODO: implement settings
 
     const auto quat    = Quat{pCameraMovementComponent->rotation()};
     const auto viewRow = math::createLookAtMatrix(

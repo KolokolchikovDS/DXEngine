@@ -86,7 +86,8 @@ void gfx::CGeometryPass::execute(
 
   m_commandList->writeBuffer(m_frameConstantBuffer, &frameConstants, sizeof(SFrameConstants));
 
-  nvrhi::utils::ClearColorAttachment(m_commandList, &framebuffer, 0, nvrhi::Color(0.5f));
+  nvrhi::utils::ClearColorAttachment(m_commandList, &framebuffer, 0, nvrhi::Color(1.0f));
+  nvrhi::utils::ClearDepthStencilAttachment(m_commandList, &framebuffer, 1, 0);
 
   nvrhi::VertexBufferBinding vbBinding;
   vbBinding.buffer = buffers.vertexBuffer;
@@ -174,13 +175,20 @@ bool gfx::CGeometryPass::createBindingLayout()
 
 bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
 {
+  nvrhi::RasterState rasterState{};
+  rasterState.cullMode = nvrhi::RasterCullMode::None;
+  
+  nvrhi::RenderState renderState{};
+  renderState.rasterState = rasterState;
+
   auto psoDesc = nvrhi::GraphicsPipelineDesc{}
                  .setInputLayout(m_inputLayout)
                  .setVertexShader(m_vertexShader)
                  .setPixelShader(m_pixelShader)
                  .addBindingLayout(m_bindingLayout)
-                 .setPrimType(nvrhi::PrimitiveType::TriangleList);
-
+                 .setPrimType(nvrhi::PrimitiveType::TriangleList)
+                 .setRenderState(renderState);
+  
   m_graphicsPipeline = m_device->createGraphicsPipeline(psoDesc, fbInfo);
   return m_graphicsPipeline != nullptr;
 }
