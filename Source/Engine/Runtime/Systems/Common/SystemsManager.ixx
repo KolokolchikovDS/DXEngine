@@ -26,11 +26,11 @@ namespace sys
 
     void update() { m_transformSystem->updateDirtyInstanceData(); }
 
-    CTransformSystem* movementSystem() noexcept { return m_transformSystem.get(); }
+    CTransformSystem* transformSystem() noexcept { return m_transformSystem.get(); }
     CCameraSystem* cameraSystem() noexcept { return m_cameraSystem.get(); }
     CRenderSystem* renderSystem() noexcept { return m_renderSystem.get(); }
 
-    const CTransformSystem* movementSystem() const noexcept { return m_transformSystem.get(); }
+    const CTransformSystem* transformSystem() const noexcept { return m_transformSystem.get(); }
     const CCameraSystem* cameraSystem() const noexcept { return m_cameraSystem.get(); }
     const CRenderSystem* renderSystem() const noexcept { return m_renderSystem.get(); }
 

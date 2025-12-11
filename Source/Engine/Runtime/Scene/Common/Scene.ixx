@@ -51,8 +51,8 @@ namespace scene
         const Vec3&                        = Vec3::one(),
         const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
 
-    FVector<core::SCpuInstanceData> cpuInstanceData() const { return m_systemManager->movementSystem()->cpuInstanceData(); }
-    FVector<core::SGpuInstanceData> gpuInstanceData() const { return m_systemManager->movementSystem()->gpuInstanceData(); }
+    FVector<core::SCpuInstanceData> cpuInstanceData() const { return m_systemManager->transformSystem()->cpuInstanceData(); }
+    FVector<core::SGpuInstanceData> gpuInstanceData() const { return m_systemManager->transformSystem()->gpuInstanceData(); }
     
     const object::CGameObject* mainPerspectiveCamera() const noexcept
     {

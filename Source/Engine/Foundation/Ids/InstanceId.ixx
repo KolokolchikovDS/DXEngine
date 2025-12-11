@@ -9,17 +9,17 @@ namespace core
   {
   public:
     CInstanceId() = default;
-    
+
     explicit CInstanceId(int32 id)
       : m_id{id}
     {
     }
 
     auto operator<=>(const CInstanceId&) const = default;
-    
+
     CInstanceId operator++(int)
     {
-      CInstanceId res{m_id} ;
+      CInstanceId res{m_id};
       ++m_id;
       return res;
     }
@@ -28,6 +28,8 @@ namespace core
     {
       return m_id;
     }
+
+    static CInstanceId invalidId() { return CInstanceId{}; }
 
   private:
     int32 m_id = -1;

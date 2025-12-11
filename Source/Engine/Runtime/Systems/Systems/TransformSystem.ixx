@@ -16,7 +16,6 @@ namespace sys
   struct SObjectTransformData
   {
     bool isDirty = false;
-    core::CInstanceId instanceId{};
     Transform transform{};
   };
 
@@ -47,9 +46,8 @@ namespace sys
       assert(intId <= cashSize);
 
       SObjectTransformData data{};
-      data.isDirty    = false;
-      data.transform  = transform;
-      data.instanceId = id;
+      data.isDirty   = false;
+      data.transform = transform;
 
       core::SGpuInstanceData instanceData{transform.worldMatrix()};
 

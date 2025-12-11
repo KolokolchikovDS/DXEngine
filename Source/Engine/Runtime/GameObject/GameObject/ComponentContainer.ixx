@@ -55,7 +55,7 @@ namespace object
         const Rot& rot    = Rot::zero(),
         const Vec3& scale = Vec3::one())
     {
-      m_movementComponentSlot = makeUniquePtr<CMovementComponent>(ownerId, m_systemManager->movementSystem(), pos, rot, scale);
+      m_movementComponentSlot = makeUniquePtr<CMovementComponent>(ownerId, m_systemManager->transformSystem(), pos, rot, scale);
     }
 
     void createRenderComponent(
