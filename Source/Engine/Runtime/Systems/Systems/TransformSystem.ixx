@@ -21,7 +21,7 @@ namespace sys
   };
 
 
-  class CTransformSystem
+  export class CTransformSystem
   {
   public:
     explicit CTransformSystem(gfx::CInstanceDataManager& instanceDataManager)
@@ -101,6 +101,20 @@ namespace sys
 
       return m_objectsTransformData[intId].transform;
     }
+
+    void updateDirtyInstanceData()
+    {
+      assert(m_objectsTransformData.size() == m_gpuInstanceDataCash.size());
+      const auto size = m_objectsTransformData.size();
+
+      for (size_t i = 0; i < size; ++i)
+      {
+        if (const auto& data                   = m_objectsTransformData[i]; data.isDirty) // TODO: implement bit field with dirty flags
+          m_gpuInstanceDataCash[i].worldMatrix = data.transform.worldMatrix();
+      }
+    }
+
+    const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
 
   private:
     FVector<SObjectTransformData> m_objectsTransformData;
