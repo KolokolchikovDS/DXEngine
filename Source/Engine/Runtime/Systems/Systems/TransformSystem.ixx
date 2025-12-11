@@ -49,7 +49,7 @@ namespace sys
       data.isDirty   = false;
       data.transform = transform;
 
-      core::SGpuInstanceData instanceData{transform.worldMatrix()};
+      core::SGpuInstanceData instanceData{transform.worldMatrix().transpose()};
 
       if (intId == objTransformSize && intId == cashSize)
       {
@@ -108,7 +108,7 @@ namespace sys
       for (size_t i = 0; i < size; ++i)
       {
         if (const auto& data                   = m_objectsTransformData[i]; data.isDirty) // TODO: implement bit field with dirty flags
-          m_gpuInstanceDataCash[i].worldMatrix = data.transform.worldMatrix();
+          m_gpuInstanceDataCash[i].worldMatrix = data.transform.worldMatrix().transpose();
       }
     }
 
