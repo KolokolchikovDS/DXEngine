@@ -20,6 +20,11 @@ core::CInstanceId gfx::CInstanceDataManager::reserveInstanceIndex() noexcept
   return m_indexManager.nextIndex();
 }
 
+void gfx::CInstanceDataManager::releaseIndex(core::CInstanceId id)
+{
+  m_indexManager.releaseIndex(id);
+}
+
 void gfx::CInstanceDataManager::updateInstanceData(int8 index, const FVector<core::SGpuInstanceData>& dataVec)
 {
   assert(index >= 0 && index < 3);
