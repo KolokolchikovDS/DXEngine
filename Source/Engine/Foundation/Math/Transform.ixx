@@ -94,11 +94,11 @@ namespace math
 
     // ================= Methods =================
     void setTranslation(const Vec3& loc) noexcept { m_translation = loc; }
-    const Vec3& getTranslation() const noexcept { return m_translation; }
+    const Vec3& translation() const noexcept { return m_translation; }
     void setRotation(const Quat& rot) noexcept { m_rotation = rot; }
-    const Quat& getRotation() const noexcept { return m_rotation; }
+    const Quat& rotation() const noexcept { return m_rotation; }
     void setScale(const Vec3& scale) noexcept { m_scale = scale; }
-    const Vec3& getScale() const noexcept { return m_scale; }
+    const Vec3& scale() const noexcept { return m_scale; }
 
     void addTranslation(const Vec3& loc) noexcept { m_translation += loc; }
     void addRotation(const Quat& rot) noexcept { m_rotation *= rot; }

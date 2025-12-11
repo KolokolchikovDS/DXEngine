@@ -3,10 +3,9 @@ module Engine.Runtime.Scene;
 import <utility>;
 
 
-
-void scene::CScene::update(float dt) noexcept
+void scene::CScene::update(float) noexcept
 {
-  m_systemManager->update(dt);
+  m_systemManager->update();
 }
 
 size_t scene::CScene::gameObjectsNum() const noexcept
@@ -48,24 +47,20 @@ core::CObjectId scene::CScene::createGameObject()
 }
 
 core::CObjectId scene::CScene::createRenderableGameObject(
-    const core::SMeshDrawingInfo& item,
-    const Vec3& pos,
-    const Rot& rot,
-    const Vec3& scale)
+    const Transform& transform,
+    const core::SMeshDrawingInfo& item)
 {
-  auto gameObject = m_gameObjectFactory->createRenderableGameObject(item, pos, rot, scale);
+  auto gameObject = m_gameObjectFactory->createRenderableGameObject(transform, item);
   auto id         = gameObject.id();
   m_gameObjects.emplace(id, std::move(gameObject));
   return id;
 }
 
 core::CObjectId scene::CScene::createMainCamera(
-    const Vec3& pos,
-    const Rot& rot,
-    const Vec3& scale,
+    const Transform& transform,
     const sys::SPerspectiveCameraInfo& info)
 {
-  auto gameObject = m_gameObjectFactory->createMainCamera(pos, rot, scale, info);
+  auto gameObject = m_gameObjectFactory->createMainCamera(transform, info);
   auto id         = gameObject.id();
   m_gameObjects.emplace(id, std::move(gameObject));
   return id;

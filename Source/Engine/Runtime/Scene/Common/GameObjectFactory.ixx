@@ -14,7 +14,10 @@ namespace scene
   export class CGameObjectFactory
   {
   public:
-    explicit CGameObjectFactory(sys::CSystemsManager& manager) : m_systemManager{manager} {}
+    explicit CGameObjectFactory(sys::CSystemsManager& manager)
+      : m_systemManager{manager}
+    {
+    }
 
     CGameObjectFactory(const CGameObjectFactory&)            = delete;
     CGameObjectFactory& operator=(const CGameObjectFactory&) = delete;
@@ -22,25 +25,21 @@ namespace scene
     object::CGameObject createEmptyObject() const { return object::CGameObject{&m_systemManager}; }
 
     object::CGameObject createRenderableGameObject(
-        const core::SMeshDrawingInfo& item,
-        const Vec3& pos   = Vec3::zero(),
-        const Rot& rot    = Rot::zero(),
-        const Vec3& scale = Vec3::one()) const
+        const Transform& transform,
+        const core::SMeshDrawingInfo& item) const
     {
       object::CGameObject obj{&m_systemManager};
-      obj.createMovementComponent(pos, rot, scale);
+      obj.createMovementComponent(transform);
       obj.createRenderComponent(item);
       return obj;
     }
 
     object::CGameObject createMainCamera(
-        const Vec3& pos                         = Vec3::zero(),
-        const Rot& rot                          = Rot::zero(),
-        const Vec3& scale                       = Vec3::one(),
+        const Transform& transform,
         const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{}) const
     {
       object::CGameObject obj{&m_systemManager};
-      obj.createMovementComponent(pos, rot, scale);
+      obj.createMovementComponent(transform);
       obj.createPerspectiveCameraComponent(info, true);
       return obj;
     }

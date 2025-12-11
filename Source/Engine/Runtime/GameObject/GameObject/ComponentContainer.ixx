@@ -49,13 +49,9 @@ namespace object
 
     ~CComponentContainer() = default;
 
-    void createMovementComponent(
-        core::CObjectId ownerId,
-        const Vec3& pos   = Vec3::zero(),
-        const Rot& rot    = Rot::zero(),
-        const Vec3& scale = Vec3::one())
+    void createMovementComponent( const Transform& transform)
     {
-      m_movementComponentSlot = makeUniquePtr<CMovementComponent>(ownerId, m_systemManager->transformSystem(), pos, rot, scale);
+      m_movementComponentSlot = makeUniquePtr<CTransformComponent>(m_systemManager->transformSystem(), transform);
     }
 
     void createRenderComponent(
@@ -86,17 +82,17 @@ namespace object
 
     // TODO: createLightComponent
 
-    const CMovementComponent* movementComponent() const { return m_movementComponentSlot.get(); }
+    const CTransformComponent* movementComponent() const { return m_movementComponentSlot.get(); }
     const CRenderComponent* renderComponent() const { return m_renderComponentSlot.get(); }
     const CCameraComponent* cameraComponent() const { return m_cameraComponentSlot.get(); }
     const CLightComponent* lightComponent() const { return m_lightComponentSlot.get(); }
-    CMovementComponent* movementComponent() { return m_movementComponentSlot.get(); }
+    CTransformComponent* movementComponent() { return m_movementComponentSlot.get(); }
     CRenderComponent* renderComponent() { return m_renderComponentSlot.get(); }
     CCameraComponent* cameraComponent() { return m_cameraComponentSlot.get(); }
     CLightComponent* lightComponent() { return m_lightComponentSlot.get(); }
 
   private:
-    FUniquePtr<CMovementComponent> m_movementComponentSlot;
+    FUniquePtr<CTransformComponent> m_movementComponentSlot;
     FUniquePtr<CRenderComponent> m_renderComponentSlot;
     FUniquePtr<CCameraComponent> m_cameraComponentSlot;
     FUniquePtr<CLightComponent> m_lightComponentSlot;

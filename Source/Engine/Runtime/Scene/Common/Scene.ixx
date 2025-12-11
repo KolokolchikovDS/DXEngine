@@ -39,21 +39,15 @@ namespace scene
 
     core::CObjectId createGameObject();
 
-    core::CObjectId createRenderableGameObject(
-        const core::SMeshDrawingInfo&,
-        const Vec3& = Vec3::zero(),
-        const Rot&  = Rot::zero(),
-        const Vec3& = Vec3::one());
+    core::CObjectId createRenderableGameObject(const Transform&, const core::SMeshDrawingInfo&);
 
-    core::CObjectId createMainCamera(
-        const Vec3&                        = Vec3::zero(),
-        const Rot&                         = Rot::zero(),
-        const Vec3&                        = Vec3::one(),
-        const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
+    core::CObjectId createMainCamera(const Transform&, const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
 
-    FVector<core::SCpuInstanceData> cpuInstanceData() const { return m_systemManager->transformSystem()->cpuInstanceData(); }
-    FVector<core::SGpuInstanceData> gpuInstanceData() const { return m_systemManager->transformSystem()->gpuInstanceData(); }
-    
+    const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept
+    {
+      return m_systemManager->transformSystem()->gpuInstanceData();
+    }
+
     const object::CGameObject* mainPerspectiveCamera() const noexcept
     {
       const auto mainCameraId = m_systemManager->cameraSystem()->mainPerspectiveCameraId();

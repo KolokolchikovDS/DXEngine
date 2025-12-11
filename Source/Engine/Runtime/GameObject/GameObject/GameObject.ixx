@@ -44,11 +44,9 @@ namespace object
     core::CObjectId id() const noexcept { return m_id; }
 
     void createMovementComponent(
-        const Vec3& pos   = Vec3::zero(),
-        const Rot& rot    = Rot::zero(),
-        const Vec3& scale = Vec3::one())
+       const Transform& transform)
     {
-      m_components.createMovementComponent(m_id, pos, rot, scale);
+      m_components.createMovementComponent(transform);
     }
 
     void createRenderComponent(const core::SMeshDrawingInfo& item)
