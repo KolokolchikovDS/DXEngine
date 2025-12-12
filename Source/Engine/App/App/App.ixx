@@ -1,10 +1,14 @@
 export module Engine.App;
 import :FpsCounter;
+
 import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
 import Engine.GraphicsEngine;
+
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Scene;
+import Engine.Runtime.Input;
+
 import <optional>;
 
 
@@ -25,6 +29,7 @@ namespace app
 
     CFpsCounter m_fpsCounter{};
     FUniquePtr<wnd::CWindow> m_window               = nullptr;
+    FUniquePtr<input::CInputSystem> m_inputSystem   = nullptr;
     FUniquePtr<gfx::CGraphicsEngine> m_graphics     = nullptr;
     FUniquePtr<asset::CAssetManager> m_assetManager = nullptr;
     FUniquePtr<scene::CScene> m_scene               = nullptr;

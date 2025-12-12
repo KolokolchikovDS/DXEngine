@@ -4,9 +4,9 @@ import <queue>;
 import <bitset>;
 import <optional>;
 
-export namespace wnd
+namespace wnd
 {
-  class CKeyboard
+  export class CKeyboard
   {
   public:
     class CKeyboardEvent

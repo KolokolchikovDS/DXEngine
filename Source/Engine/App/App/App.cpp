@@ -18,6 +18,8 @@ app::CApp::CApp()
 
   m_window = makeUniquePtr<wnd::CWindow>(windowParams);
 
+  m_inputSystem = makeUniquePtr<input::CInputSystem>(m_window->mouse(), m_window->keyboard());
+
   m_graphics = makeUniquePtr<gfx::CGraphicsEngine>(
       m_window->getHwnd(),
       m_window->windowWidth(),

@@ -4,9 +4,9 @@ import Engine.Foundation.CoreTypes;
 import <queue>;
 
 
-export namespace wnd
+namespace wnd
 {
-  class CMouse
+  export class CMouse
   {
   public:
     class CMouseEvent
