@@ -18,7 +18,7 @@ app::CApp::CApp()
 
   m_window = makeUniquePtr<wnd::CWindow>(windowParams);
 
-  m_inputSystem = makeUniquePtr<input::CInputSystem>(m_window->mouse(), m_window->keyboard());
+  m_inputController = makeUniquePtr<input::CInputController>(m_window->mouse(), m_window->keyboard());
 
   m_graphics = makeUniquePtr<gfx::CGraphicsEngine>(
       m_window->getHwnd(),
@@ -29,7 +29,8 @@ app::CApp::CApp()
   m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->geoManager());
 
   auto systemManager = makeUniquePtr<sys::CSystemsManager>(m_graphics->instanceDataManager());
-  m_scene            = makeUniquePtr<scene::CScene>(std::move(systemManager));
+
+  m_scene = makeUniquePtr<scene::CScene>(std::move(systemManager));
 
 
   createTestScene();

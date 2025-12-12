@@ -5,14 +5,15 @@ import Engine.Platform.Window.Mouse;
 
 namespace input
 {
-  export class CInputSystem
+  export class CInputController
   {
   public:
-    CInputSystem(const wnd::CMouse& mouse, const wnd::CKeyboard& kbd)
+    CInputController(const wnd::CMouse& mouse, const wnd::CKeyboard& kbd)
       : m_mouse{mouse},
         m_keyboard{kbd}
-    {
-    }
+    { }
+
+    void updateInput() {}
 
   private:
     const wnd::CMouse& m_mouse;
