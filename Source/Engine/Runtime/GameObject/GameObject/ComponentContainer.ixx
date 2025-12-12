@@ -1,10 +1,12 @@
 export module Engine.Runtime.GameObject:ComponentContainer;
 
-import Engine.Runtime.Systems.Manager;
 import Engine.Runtime.GameObject.ComponentsExport;
-import Engine.Runtime.Assets.MeshManager;
+
+import Engine.Runtime.Systems.Manager;
 import Engine.Runtime.Systems.Render;
 import Engine.Runtime.Systems.Camera;
+
+import Engine.Runtime.Assets.MeshManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -82,20 +84,29 @@ namespace object
 
     // TODO: createLightComponent
 
-    const CTransformComponent* movementComponent() const { return m_movementComponentSlot.get(); }
-    const CRenderComponent* renderComponent() const { return m_renderComponentSlot.get(); }
-    const CCameraComponent* cameraComponent() const { return m_cameraComponentSlot.get(); }
-    const CLightComponent* lightComponent() const { return m_lightComponentSlot.get(); }
-    CTransformComponent* movementComponent() { return m_movementComponentSlot.get(); }
-    CRenderComponent* renderComponent() { return m_renderComponentSlot.get(); }
-    CCameraComponent* cameraComponent() { return m_cameraComponentSlot.get(); }
-    CLightComponent* lightComponent() { return m_lightComponentSlot.get(); }
+    void createInputComponent()
+    {
+      m_inputComponentSlot = makeUniquePtr<CInputComponent>();
+    }
+
+    const CTransformComponent* movementComponent() const noexcept { return m_movementComponentSlot.get(); }
+    const CRenderComponent* renderComponent() const noexcept { return m_renderComponentSlot.get(); }
+    const CCameraComponent* cameraComponent() const noexcept { return m_cameraComponentSlot.get(); }
+    const CLightComponent* lightComponent() const noexcept { return m_lightComponentSlot.get(); }
+    const CInputComponent* inputComponent() const noexcept { return m_inputComponentSlot.get(); }
+    
+    CTransformComponent* movementComponent() noexcept { return m_movementComponentSlot.get(); }
+    CRenderComponent* renderComponent() noexcept { return m_renderComponentSlot.get(); }
+    CCameraComponent* cameraComponent() noexcept { return m_cameraComponentSlot.get(); }
+    CLightComponent* lightComponent() noexcept { return m_lightComponentSlot.get(); }
+    CInputComponent* inputComponent() noexcept { return m_inputComponentSlot.get(); }
 
   private:
     FUniquePtr<CTransformComponent> m_movementComponentSlot;
     FUniquePtr<CRenderComponent> m_renderComponentSlot;
     FUniquePtr<CCameraComponent> m_cameraComponentSlot;
     FUniquePtr<CLightComponent> m_lightComponentSlot;
+    FUniquePtr<CInputComponent> m_inputComponentSlot;
 
     sys::CSystemsManager* m_systemManager;
   };

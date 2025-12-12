@@ -3,6 +3,7 @@ export module Engine.Runtime.Systems.Manager;
 import Engine.Runtime.Systems.Transform;
 import Engine.Runtime.Systems.Camera;
 import Engine.Runtime.Systems.Render;
+import Engine.Runtime.Systems.Input;
 
 import Engine.Graphics.InstanceDataManager;
 
@@ -19,6 +20,7 @@ namespace sys
       m_transformSystem = makeUniquePtr<CTransformSystem>(instanceDataManager);
       m_cameraSystem    = makeUniquePtr<CCameraSystem>();
       m_renderSystem    = makeUniquePtr<CRenderSystem>();
+      m_inputSystem     = makeUniquePtr<CInputSystem>();
     }
 
     CSystemsManager(const CSystemsManager&)            = delete;
@@ -29,14 +31,17 @@ namespace sys
     CTransformSystem* transformSystem() noexcept { return m_transformSystem.get(); }
     CCameraSystem* cameraSystem() noexcept { return m_cameraSystem.get(); }
     CRenderSystem* renderSystem() noexcept { return m_renderSystem.get(); }
+    CInputSystem* inputSystem() noexcept { return m_inputSystem.get(); }
 
     const CTransformSystem* transformSystem() const noexcept { return m_transformSystem.get(); }
     const CCameraSystem* cameraSystem() const noexcept { return m_cameraSystem.get(); }
     const CRenderSystem* renderSystem() const noexcept { return m_renderSystem.get(); }
+    const CInputSystem* inputSystem() const noexcept { return m_inputSystem.get(); }
 
   private:
     FUniquePtr<CTransformSystem> m_transformSystem;
     FUniquePtr<CCameraSystem> m_cameraSystem;
     FUniquePtr<CRenderSystem> m_renderSystem;
+    FUniquePtr<CInputSystem> m_inputSystem;
   };
 }
