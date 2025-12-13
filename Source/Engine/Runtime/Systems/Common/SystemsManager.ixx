@@ -28,8 +28,9 @@ namespace sys
     CSystemsManager(const CSystemsManager&)            = delete;
     CSystemsManager& operator=(const CSystemsManager&) = delete;
 
-    void update()
+    void update(float dt)
     {
+      m_tickSystem->update(dt);
       m_transformSystem->updateDirtyInstanceData();
     }
 

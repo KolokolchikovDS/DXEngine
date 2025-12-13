@@ -1,15 +1,38 @@
 export module Engine.Runtime.Systems.Tick;
 
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.ObjectId;
+
+import <functional>;
 
 namespace sys
 {
   export class CTickSystem
   {
   public:
+    using TickFunc = std::function<void(float)>;
+
     CTickSystem()
     {
     }
 
+    void attachTick(core::CObjectId id, TickFunc func)
+    {
+      m_objectTicks.emplace(id, std::move(func));
+    }
+
+    void detachTick(core::CObjectId id)
+    {
+      m_objectTicks.erase(id);
+    }
+
+    void update(float dt)
+    {
+      for (auto [_, tickFunc] : m_objectTicks)
+        std::invoke(tickFunc, dt);
+    }
+
   private:
+    FHashFlatMap<core::CObjectId, TickFunc> m_objectTicks;
   };
 }
