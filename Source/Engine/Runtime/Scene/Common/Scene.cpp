@@ -3,9 +3,9 @@ module Engine.Runtime.Scene;
 import <utility>;
 
 
-void scene::CScene::update(float) noexcept
+void scene::CScene::update(float dt) noexcept
 {
-  m_systemManager->update();
+  m_systemManager->update(dt);
 }
 
 size_t scene::CScene::gameObjectsNum() const noexcept

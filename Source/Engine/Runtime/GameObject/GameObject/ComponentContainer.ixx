@@ -86,7 +86,7 @@ namespace object
 
     void createInputComponent()
     {
-      m_inputComponentSlot = makeUniquePtr<CInputComponent>();
+      m_inputComponentSlot = makeUniquePtr<CInputComponent>(*m_systemManager->inputSystem());
     }
 
     const CTickComponent* tickComponent() const noexcept { return m_tickComponentSlot.get(); }
