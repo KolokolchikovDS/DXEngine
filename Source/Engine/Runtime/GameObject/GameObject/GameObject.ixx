@@ -11,7 +11,8 @@ import Engine.Foundation.Math;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Logger;
 
-import <atomic>;
+import <functional>;
+
 
 namespace object
 {
@@ -26,36 +27,41 @@ namespace object
 
     CGameObject(const CGameObject&)            = delete;
     CGameObject& operator=(const CGameObject&) = delete;
-
     CGameObject(CGameObject&& rhs) noexcept
       : m_components{std::move(rhs.m_components)},
         m_id{rhs.m_id}
     {
       rhs.m_id = core::CObjectId::invalid();
     }
-
     CGameObject& operator=(CGameObject&& rhs) noexcept
     {
       m_components = std::move(rhs.m_components);
       m_id         = std::exchange(rhs.m_id, core::CObjectId::invalid());
       return *this;
     }
-
     core::CObjectId id() const noexcept { return m_id; }
 
-    void createMovementComponent(
-       const Transform& transform)
+
+    void createTickComponent(TickFunc func)
+    {
+      m_components.createTickComponent(m_id, std::move(func));
+    }
+
+    void createMovementComponent(const Transform& transform)
     {
       m_components.createMovementComponent(transform);
     }
 
     void createRenderComponent(const core::SMeshDrawingInfo& item)
     {
-      auto pMoveComp = m_components.movementComponent();
-      if (pMoveComp)
+      if (auto pMoveComp = m_components.movementComponent(); pMoveComp)
         m_components.createRenderComponent(m_id, item, pMoveComp->instanceId());
       else
-        logError("Fail to getting a movement component, when render component creating");
+      {
+        createMovementComponent(Transform{});
+        pMoveComp = m_components.movementComponent();
+        m_components.createRenderComponent(m_id, item, pMoveComp->instanceId());
+      }
     }
 
     void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)

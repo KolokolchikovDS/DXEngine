@@ -3,8 +3,9 @@ export module Engine.Runtime.GameObject.TickComponent;
 import Engine.Runtime.Systems.Tick;
 
 import Engine.Foundation.ObjectId;
+import Engine.Foundation.CoreTypes;
 
-
+import <cassert>;
 import <functional>;
 
 namespace object
@@ -12,10 +13,11 @@ namespace object
   export class CTickComponent
   {
   public:
-    CTickComponent(core::CObjectId ownerId, sys::CTickSystem* tickSystem, std::function<void(float)> func)
+    CTickComponent(core::CObjectId ownerId, sys::CTickSystem* tickSystem, TickFunc func)
       : m_ownerId{ownerId},
         m_tickSystem{tickSystem}
     {
+      assert(tickSystem);
       m_tickSystem->attachTick(m_ownerId, std::move(func));
     }
 

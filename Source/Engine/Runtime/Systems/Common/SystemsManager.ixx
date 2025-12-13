@@ -25,8 +25,10 @@ namespace sys
       m_inputSystem     = makeUniquePtr<CInputSystem>();
     }
 
-    CSystemsManager(const CSystemsManager&)            = delete;
-    CSystemsManager& operator=(const CSystemsManager&) = delete;
+    CSystemsManager(const CSystemsManager&)                = delete;
+    CSystemsManager& operator=(const CSystemsManager&)     = delete;
+    CSystemsManager(CSystemsManager&&) noexcept            = delete;
+    CSystemsManager& operator=(CSystemsManager&&) noexcept = delete;
 
     void update(float dt)
     {
@@ -34,11 +36,13 @@ namespace sys
       m_transformSystem->updateDirtyInstanceData();
     }
 
+    CTickSystem* tickSystem() noexcept { return m_tickSystem.get(); }
     CTransformSystem* transformSystem() noexcept { return m_transformSystem.get(); }
     CCameraSystem* cameraSystem() noexcept { return m_cameraSystem.get(); }
     CRenderSystem* renderSystem() noexcept { return m_renderSystem.get(); }
     CInputSystem* inputSystem() noexcept { return m_inputSystem.get(); }
 
+    const CTickSystem* tickSystem() const noexcept { return m_tickSystem.get(); }
     const CTransformSystem* transformSystem() const noexcept { return m_transformSystem.get(); }
     const CCameraSystem* cameraSystem() const noexcept { return m_cameraSystem.get(); }
     const CRenderSystem* renderSystem() const noexcept { return m_renderSystem.get(); }

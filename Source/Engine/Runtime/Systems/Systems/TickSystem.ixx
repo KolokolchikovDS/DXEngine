@@ -10,11 +10,12 @@ namespace sys
   export class CTickSystem
   {
   public:
-    using TickFunc = std::function<void(float)>;
+    CTickSystem() = default;
 
-    CTickSystem()
-    {
-    }
+    CTickSystem(const CTickSystem&)                = delete;
+    CTickSystem& operator=(const CTickSystem&)     = delete;
+    CTickSystem(CTickSystem&&) noexcept            = delete;
+    CTickSystem& operator=(CTickSystem&&) noexcept = delete;
 
     void attachTick(core::CObjectId id, TickFunc func)
     {

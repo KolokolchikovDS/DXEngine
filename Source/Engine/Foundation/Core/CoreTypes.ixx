@@ -234,3 +234,8 @@ export // ints
   using uint32 = std::uint32_t;
   using uint64 = std::uint64_t;
 }
+
+export
+{
+  using TickFunc = std::function<void(float)>;
+}
