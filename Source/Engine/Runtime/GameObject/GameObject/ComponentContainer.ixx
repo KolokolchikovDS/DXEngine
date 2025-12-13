@@ -2,9 +2,7 @@ export module Engine.Runtime.GameObject:ComponentContainer;
 
 import Engine.Runtime.GameObject.ComponentsExport;
 
-import Engine.Runtime.Systems.Manager;
-import Engine.Runtime.Systems.Render;
-import Engine.Runtime.Systems.Camera;
+import Engine.Runtime.Systems.Export;
 
 import Engine.Runtime.Assets.MeshManager;
 
@@ -14,7 +12,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.InstanceId;
 
-import <variant>;
+import <functional>;
 
 
 namespace object
@@ -50,6 +48,11 @@ namespace object
     }
 
     ~CComponentContainer() = default;
+
+    void createTickComponent(core::CObjectId ownerId, std::function<void(float)> tick)
+    {
+      m_tickComponentSlot = makeUniquePtr<CTickComponent>();
+    }
 
     void createMovementComponent(const Transform& transform)
     {
