@@ -49,7 +49,7 @@ export namespace gfx
       return res;
     }
 
-    const auto pCameraMovementComponent = pCameraObj->components().movementComponent();
+    const auto pCameraMovementComponent = pCameraObj->components().transformComponent();
     if (!pCameraMovementComponent)
     {
       logError("createFrameConstants = Fail to getting pCameraMovementComponent");

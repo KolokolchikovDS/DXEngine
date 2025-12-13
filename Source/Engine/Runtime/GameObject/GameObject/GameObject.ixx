@@ -28,14 +28,13 @@ namespace object
     CGameObject(const CGameObject&)            = delete;
     CGameObject& operator=(const CGameObject&) = delete;
     CGameObject(CGameObject&& rhs) noexcept
-      : m_components{std::move(rhs.m_components)},
-        m_id{rhs.m_id}
-    {
-      rhs.m_id = core::CObjectId::invalid();
-    }
+      : m_components{std::exchange(rhs.m_components, CComponentContainer{nullptr})},
+        m_id{std::exchange(rhs.m_id, core::CObjectId::invalid())}
+    { }
+    
     CGameObject& operator=(CGameObject&& rhs) noexcept
     {
-      m_components = std::move(rhs.m_components);
+      m_components = std::exchange(rhs.m_components, CComponentContainer{nullptr});
       m_id         = std::exchange(rhs.m_id, core::CObjectId::invalid());
       return *this;
     }
@@ -54,12 +53,12 @@ namespace object
 
     void createRenderComponent(const core::SMeshDrawingInfo& item)
     {
-      if (auto pMoveComp = m_components.movementComponent(); pMoveComp)
+      if (auto pMoveComp = m_components.transformComponent(); pMoveComp)
         m_components.createRenderComponent(m_id, item, pMoveComp->instanceId());
       else
       {
         createMovementComponent(Transform{});
-        pMoveComp = m_components.movementComponent();
+        pMoveComp = m_components.transformComponent();
         m_components.createRenderComponent(m_id, item, pMoveComp->instanceId());
       }
     }

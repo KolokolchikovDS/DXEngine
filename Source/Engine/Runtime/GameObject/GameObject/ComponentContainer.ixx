@@ -103,14 +103,14 @@ namespace object
     }
 
     const CTickComponent* tickComponent() const noexcept { return m_tickComponentSlot.get(); }
-    const CTransformComponent* movementComponent() const noexcept { return m_transformComponentSlot.get(); }
+    const CTransformComponent* transformComponent() const noexcept { return m_transformComponentSlot.get(); }
     const CRenderComponent* renderComponent() const noexcept { return m_renderComponentSlot.get(); }
     const CCameraComponent* cameraComponent() const noexcept { return m_cameraComponentSlot.get(); }
     const CLightComponent* lightComponent() const noexcept { return m_lightComponentSlot.get(); }
     const CInputComponent* inputComponent() const noexcept { return m_inputComponentSlot.get(); }
 
     CTickComponent* tickComponent() noexcept { return m_tickComponentSlot.get(); }
-    CTransformComponent* movementComponent() noexcept { return m_transformComponentSlot.get(); }
+    CTransformComponent* transformComponent() noexcept { return m_transformComponentSlot.get(); }
     CRenderComponent* renderComponent() noexcept { return m_renderComponentSlot.get(); }
     CCameraComponent* cameraComponent() noexcept { return m_cameraComponentSlot.get(); }
     CLightComponent* lightComponent() noexcept { return m_lightComponentSlot.get(); }

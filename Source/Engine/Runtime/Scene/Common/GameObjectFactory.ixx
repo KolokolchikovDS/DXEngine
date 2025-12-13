@@ -7,6 +7,7 @@ import Engine.Runtime.Systems.Export;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
+import Engine.Foundation.CoreTypes;
 
 
 namespace scene
@@ -22,26 +23,34 @@ namespace scene
     CGameObjectFactory(const CGameObjectFactory&)            = delete;
     CGameObjectFactory& operator=(const CGameObjectFactory&) = delete;
 
-    object::CGameObject createEmptyObject() const { return object::CGameObject{&m_systemManager}; }
+    FUniquePtr<object::CGameObject> createEmptyObject() const { return makeUniquePtr<object::CGameObject>(&m_systemManager); }
 
-    object::CGameObject createRenderableGameObject(
+    FUniquePtr<object::CGameObject> createRenderableGameObject(
         const Transform& transform,
         const core::SMeshDrawingInfo& item) const
     {
-      object::CGameObject obj{&m_systemManager};
-      obj.createMovementComponent(transform);
-      obj.createRenderComponent(item);
-      return obj;
+      auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
+      pObj->createMovementComponent(transform);
+      pObj->createRenderComponent(item);
+
+      pObj->createTickComponent([pObject = pObj.get()](float dt) mutable
+      {
+        auto pTransformComp = pObject->components().transformComponent();
+        if (pTransformComp)
+          pTransformComp->transform().addTranslation(Vec3{-30.0f, -30.0f, 30.0f} * dt);
+      });
+      
+      return pObj;
     }
 
-    object::CGameObject createMainCamera(
+    FUniquePtr<object::CGameObject> createMainCamera(
         const Transform& transform,
         const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{}) const
     {
-      object::CGameObject obj{&m_systemManager};
-      obj.createMovementComponent(transform);
-      obj.createPerspectiveCameraComponent(info, true);
-      return obj;
+      auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
+      pObj->createMovementComponent(transform);
+      pObj->createPerspectiveCameraComponent(info, true);
+      return pObj;
     }
 
   private:
