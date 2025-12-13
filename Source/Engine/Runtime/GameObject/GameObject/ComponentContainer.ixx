@@ -31,7 +31,7 @@ namespace object
     CComponentContainer& operator=(const CComponentContainer&) = delete;
 
     CComponentContainer(CComponentContainer&& rhs) noexcept
-      : m_movementComponentSlot{std::move(rhs.m_movementComponentSlot)},
+      : m_transformComponentSlot{std::move(rhs.m_transformComponentSlot)},
         m_renderComponentSlot{std::move(rhs.m_renderComponentSlot)},
         m_cameraComponentSlot{std::move(rhs.m_cameraComponentSlot)},
         m_lightComponentSlot{std::move(rhs.m_lightComponentSlot)},
@@ -41,19 +41,19 @@ namespace object
 
     CComponentContainer& operator=(CComponentContainer&& rhs) noexcept
     {
-      m_movementComponentSlot = std::exchange(rhs.m_movementComponentSlot, nullptr);
-      m_renderComponentSlot   = std::exchange(rhs.m_renderComponentSlot, nullptr);
-      m_cameraComponentSlot   = std::exchange(rhs.m_cameraComponentSlot, nullptr);
-      m_lightComponentSlot    = std::exchange(rhs.m_lightComponentSlot, nullptr);
-      m_systemManager         = rhs.m_systemManager;
+      m_transformComponentSlot = std::exchange(rhs.m_transformComponentSlot, nullptr);
+      m_renderComponentSlot    = std::exchange(rhs.m_renderComponentSlot, nullptr);
+      m_cameraComponentSlot    = std::exchange(rhs.m_cameraComponentSlot, nullptr);
+      m_lightComponentSlot     = std::exchange(rhs.m_lightComponentSlot, nullptr);
+      m_systemManager          = rhs.m_systemManager;
       return *this;
     }
 
     ~CComponentContainer() = default;
 
-    void createMovementComponent( const Transform& transform)
+    void createMovementComponent(const Transform& transform)
     {
-      m_movementComponentSlot = makeUniquePtr<CTransformComponent>(m_systemManager->transformSystem(), transform);
+      m_transformComponentSlot = makeUniquePtr<CTransformComponent>(m_systemManager->transformSystem(), transform);
     }
 
     void createRenderComponent(
@@ -89,20 +89,23 @@ namespace object
       m_inputComponentSlot = makeUniquePtr<CInputComponent>();
     }
 
-    const CTransformComponent* movementComponent() const noexcept { return m_movementComponentSlot.get(); }
+    const CTickComponent* tickComponent() const noexcept { return m_tickComponentSlot.get(); }
+    const CTransformComponent* movementComponent() const noexcept { return m_transformComponentSlot.get(); }
     const CRenderComponent* renderComponent() const noexcept { return m_renderComponentSlot.get(); }
     const CCameraComponent* cameraComponent() const noexcept { return m_cameraComponentSlot.get(); }
     const CLightComponent* lightComponent() const noexcept { return m_lightComponentSlot.get(); }
     const CInputComponent* inputComponent() const noexcept { return m_inputComponentSlot.get(); }
-    
-    CTransformComponent* movementComponent() noexcept { return m_movementComponentSlot.get(); }
+
+    CTickComponent* tickComponent() noexcept { return m_tickComponentSlot.get(); }
+    CTransformComponent* movementComponent() noexcept { return m_transformComponentSlot.get(); }
     CRenderComponent* renderComponent() noexcept { return m_renderComponentSlot.get(); }
     CCameraComponent* cameraComponent() noexcept { return m_cameraComponentSlot.get(); }
     CLightComponent* lightComponent() noexcept { return m_lightComponentSlot.get(); }
     CInputComponent* inputComponent() noexcept { return m_inputComponentSlot.get(); }
 
   private:
-    FUniquePtr<CTransformComponent> m_movementComponentSlot;
+    FUniquePtr<CTickComponent> m_tickComponentSlot;
+    FUniquePtr<CTransformComponent> m_transformComponentSlot;
     FUniquePtr<CRenderComponent> m_renderComponentSlot;
     FUniquePtr<CCameraComponent> m_cameraComponentSlot;
     FUniquePtr<CLightComponent> m_lightComponentSlot;

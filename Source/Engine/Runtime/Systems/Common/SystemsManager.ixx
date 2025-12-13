@@ -4,6 +4,7 @@ import Engine.Runtime.Systems.Transform;
 import Engine.Runtime.Systems.Camera;
 import Engine.Runtime.Systems.Render;
 import Engine.Runtime.Systems.Input;
+import Engine.Runtime.Systems.Tick;
 
 import Engine.Graphics.InstanceDataManager;
 
@@ -17,6 +18,7 @@ namespace sys
   public:
     explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager)
     {
+      m_tickSystem      = makeUniquePtr<CTickSystem>();
       m_transformSystem = makeUniquePtr<CTransformSystem>(instanceDataManager);
       m_cameraSystem    = makeUniquePtr<CCameraSystem>();
       m_renderSystem    = makeUniquePtr<CRenderSystem>();
@@ -26,7 +28,10 @@ namespace sys
     CSystemsManager(const CSystemsManager&)            = delete;
     CSystemsManager& operator=(const CSystemsManager&) = delete;
 
-    void update() { m_transformSystem->updateDirtyInstanceData(); }
+    void update()
+    {
+      m_transformSystem->updateDirtyInstanceData();
+    }
 
     CTransformSystem* transformSystem() noexcept { return m_transformSystem.get(); }
     CCameraSystem* cameraSystem() noexcept { return m_cameraSystem.get(); }
@@ -39,6 +44,7 @@ namespace sys
     const CInputSystem* inputSystem() const noexcept { return m_inputSystem.get(); }
 
   private:
+    FUniquePtr<CTickSystem> m_tickSystem;
     FUniquePtr<CTransformSystem> m_transformSystem;
     FUniquePtr<CCameraSystem> m_cameraSystem;
     FUniquePtr<CRenderSystem> m_renderSystem;
