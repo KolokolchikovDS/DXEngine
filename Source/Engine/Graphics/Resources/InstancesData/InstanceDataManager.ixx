@@ -12,9 +12,6 @@ import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
-  constexpr int32 c_defaultBufferSize = 500'000;
-
-
   export class CInstanceDataManager
   {
   public:
@@ -23,7 +20,7 @@ namespace gfx
     core::CInstanceId reserveInstanceIndex() noexcept;
     void releaseIndex(core::CInstanceId);
     
-    void updateInstanceData(int8 index, const FVector<core::SGpuInstanceData>& data);
+    void updateInstanceData(int8 bufferIndex, const FVector<core::SGpuInstanceData>& data);
     
     nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
     

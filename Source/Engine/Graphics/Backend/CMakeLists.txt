@@ -33,6 +33,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Graphics.Core
     Engine.Graphics.Frontend
     Engine.Graphics.Resources
+    Engine.Graphics.Utils
     nvrhi
 ) 
 

@@ -36,6 +36,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Graphics.Backend
     Engine.Graphics.Core
     Engine.Graphics.Resources
+    Engine.Graphics.Utils
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

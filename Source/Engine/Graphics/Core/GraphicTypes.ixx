@@ -34,4 +34,9 @@ export namespace gfx
     core::SMeshDrawingInfo drawingInfo;
     SRenderItemPushConstants pushConstants;
   };
+
+  struct SInstanceIndex
+  {
+    int32 index;
+  };
 }

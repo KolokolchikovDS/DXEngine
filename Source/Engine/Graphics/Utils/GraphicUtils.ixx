@@ -1,0 +1,39 @@
+module;
+#include <nvrhi/nvrhi.h>
+export module Engine.Graphics.Utils;
+import Engine.Foundation.RenderTypes;
+import Engine.Foundation.CoreTypes;
+import <string>;
+
+
+export namespace gfx
+{
+   nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
+
+
+  template <typename Type>
+  nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, int32 countTypes, std::string_view name)
+  {
+    nvrhi::BufferDesc uploadDesc;
+    uploadDesc.byteSize     = sizeof(Type) * countTypes;
+    uploadDesc.debugName    = name;
+    uploadDesc.structStride = sizeof(Type);
+    uploadDesc.cpuAccess    = nvrhi::CpuAccessMode::Write;
+    uploadDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopySource);
+    return device->createBuffer(uploadDesc);
+  }
+
+  template <typename Type>
+  nvrhi::BufferHandle createGpuStructuredBuffer(nvrhi::DeviceHandle device, int32 countTypes, std::string_view name)
+  {
+    nvrhi::BufferDesc gpuDesc;
+    gpuDesc.byteSize     = sizeof(Type) * countTypes;
+    gpuDesc.structStride = sizeof(Type);
+    gpuDesc.debugName    = name;
+    gpuDesc.cpuAccess    = nvrhi::CpuAccessMode::None;
+    gpuDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+    gpuDesc.canHaveUAVs     = true;
+    gpuDesc.canHaveRawViews = true;
+    return device->createBuffer(gpuDesc);
+  }
+}

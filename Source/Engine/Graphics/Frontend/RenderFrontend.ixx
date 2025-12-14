@@ -16,7 +16,7 @@ export namespace gfx
 {
   FVector<SRenderItem> prepareScene(const scene::CScene& scene)
   {
-    // TODO: Culling, Bathing etc
+    // TODO: Culling, etc
 
     return FVector<SRenderItem>{}; // TODO: Placeholder
   }
