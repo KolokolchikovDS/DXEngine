@@ -57,7 +57,7 @@ namespace object
       m_transformSystem->addObjectVelocity(m_instanceId, std::move(vel));
     }
 
-    void addObjectAngularVelocity(Quat angularVel)
+    void addObjectAngularVelocity(Rot angularVel)
     {
       m_transformSystem->addObjectAngularVelocity(m_instanceId, std::move(angularVel));
     }

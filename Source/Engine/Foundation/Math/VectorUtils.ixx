@@ -160,5 +160,15 @@ export namespace math
   {
     return Vec4D(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax), getRandDouble(zMin, zMax), getRandDouble(wMin, wMax));
   }
+
+  Rot createRandomRotator(float min, float max)
+  {
+    return Rot{getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max)};
+  }
+
+  Rot createRandomRotator(float pitchMin, float pitchMax, float yawMin, float yawMax, float rollMin, float rollMax)
+  {
+    return Rot{getRandFloat(pitchMin, pitchMax), getRandFloat(yawMin, yawMax), getRandFloat(rollMin, rollMax)};
+  }
   
 }

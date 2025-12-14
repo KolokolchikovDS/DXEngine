@@ -1,10 +1,15 @@
 module;
 #include <Core/CheckMacros.h>
 module Engine.App;
+
 import Engine.Platform.Window.WindowApp;
-import Engine.Foundation.CoreTypes;
+
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Systems.Manager;
+
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
+
 import <optional>;
 import <memory>;
 import <cassert>;
@@ -75,9 +80,10 @@ void app::CApp::createTestScene()
   if (!pMesh)
     BROKEN_INVARIANT("BOX Mesh not found")
 
-  for (int i = 0; i < 200; ++i)
-    for (int j = 0; j < 200; ++j)
-      m_scene->createRenderableGameObject(
-          Transform{Vec3{20.0f * i, 20.0f * j, 0.0f}, Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-          pMesh->renderItem());
+  for (int i = 0; i < 100'000; ++i)
+  {
+    m_scene->createRenderableGameObject(
+       Transform{math::createRandomVec3(-1000.0f, 1000.0f), Rot{}, math::createRandomVec3(3.0f, 30.0f)},
+       pMesh->renderItem());
+  }
 }

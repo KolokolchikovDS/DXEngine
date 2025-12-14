@@ -92,7 +92,7 @@ namespace sys
       m_velocities[sizeTId] = std::move(vel);
     }
 
-    void addObjectAngularVelocity(core::CInstanceId id, Quat angularVel)
+    void addObjectAngularVelocity(core::CInstanceId id, Rot angularVel) // TODO replace on Rotator
     {
       const auto sizeTId = static_cast<size_t>(id);
       assert(sizeTId < m_angularVelocities.size());
@@ -116,7 +116,7 @@ namespace sys
 
       const auto size = m_rotations.size();
       for (int32 i = 0; i < size; ++i)
-        m_rotations[i] *= m_angularVelocities[i]; // TODO: implement quat scale
+        m_rotations[i] *= Quat{m_angularVelocities[i] * dt};
     }
 
     Transform objectTransform(core::CInstanceId id) const
@@ -155,7 +155,7 @@ namespace sys
     FVector<Vec3> m_scales;
 
     FVector<Vec3> m_velocities;
-    FVector<Quat> m_angularVelocities;
+    FVector<Rot> m_angularVelocities;
 
     //FVector<int64> m_dirtyBits;
     FVector<core::SGpuInstanceData> m_gpuInstanceDataCash;
