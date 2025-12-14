@@ -18,6 +18,7 @@ namespace core
       : m_id{g_objectIdGenerator.nextId()}
     {}
 
+    
     auto operator<=>(const CObjectId&) const = default;
     explicit operator IdType() const { return m_id; }
     static CObjectId invalid() { return CObjectId{c_invalidId}; }

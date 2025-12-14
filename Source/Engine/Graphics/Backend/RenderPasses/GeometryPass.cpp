@@ -28,7 +28,6 @@ namespace
   }
 }
 
-
 bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
 {
   m_device      = device;

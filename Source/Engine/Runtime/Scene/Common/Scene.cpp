@@ -13,21 +13,6 @@ size_t scene::CScene::gameObjectsNum() const noexcept
   return m_gameObjects.size();
 }
 
-core::SMeshRenderData scene::CScene::renderData(core::CObjectId id) const noexcept
-{
-  return m_systemManager->renderSystem()->objectRenderData(id);
-}
-
-FVector<core::SMeshRenderData> scene::CScene::renderData(FVector<core::CObjectId> ids) const noexcept
-{
-  FVector<core::SMeshRenderData> res(ids.size());
-
-  for (const auto id : ids)
-    res.push_back(m_systemManager->renderSystem()->objectRenderData(id));
-
-  return res;
-}
-
 bool scene::CScene::contains(core::CObjectId id) const
 {
   return m_gameObjects.contains(id);
@@ -48,9 +33,9 @@ core::CObjectId scene::CScene::createGameObject()
 
 core::CObjectId scene::CScene::createRenderableGameObject(
     const Transform& transform,
-    const core::SMeshDrawingInfo& item)
+    const asset::CMeshAsset* pMeshAsset)
 {
-  auto gameObject = m_gameObjectFactory->createRenderableGameObject(transform, item);
+  auto gameObject = m_gameObjectFactory->createRenderableGameObject(transform, pMeshAsset);
   auto id         = gameObject->id();
   m_gameObjects.emplace(id, std::move(gameObject));
   return id;

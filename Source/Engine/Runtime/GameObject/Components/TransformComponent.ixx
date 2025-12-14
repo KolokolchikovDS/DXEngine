@@ -27,7 +27,7 @@ namespace object
         m_instanceId{rhs.m_instanceId}
     {
       rhs.m_transformSystem = nullptr;
-      m_instanceId          = core::CInstanceId::invalidId();
+      m_instanceId          = core::CInstanceId::invalid();
     }
 
     CTransformComponent& operator=(CTransformComponent&& rhs) noexcept
@@ -65,7 +65,7 @@ namespace object
   private:
     bool isValid() const
     {
-      return m_transformSystem != nullptr && m_instanceId != core::CInstanceId::invalidId();
+      return m_transformSystem != nullptr && m_instanceId != core::CInstanceId::invalid();
     }
 
 

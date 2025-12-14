@@ -10,8 +10,7 @@ namespace gfx
   export class CGpuMesh
   {
   public:
-    explicit CGpuMesh()
-    {}
+    explicit CGpuMesh() = default;
     
     void setVertexDrawingInfo(uint32 vertexStart )
     {

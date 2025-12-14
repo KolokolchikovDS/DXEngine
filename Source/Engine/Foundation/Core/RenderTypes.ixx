@@ -3,6 +3,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
 
+import <tuple>;
 
 export namespace core
 {
@@ -76,6 +77,13 @@ export namespace core
     int32 vertexStart = -1;
     int32 indexStart  = -1;
     int32 indexCount  = -1;
+
+    bool operator ==(const SMeshDrawingInfo& rhs) const noexcept
+    {
+      return std::tie(vertexStart, indexStart, indexCount) == std::tie(rhs.vertexStart, rhs.indexStart, rhs.indexCount);
+    }
+
+    
   };
 
   struct SMeshRenderData

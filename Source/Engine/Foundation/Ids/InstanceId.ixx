@@ -1,3 +1,5 @@
+module;
+#include <boost/container_hash/hash.hpp>
 export module Engine.Foundation.InstanceId;
 import Engine.Foundation.CoreTypes;
 
@@ -36,11 +38,17 @@ namespace core
       return 0;
     }
 
-    static CInstanceId invalidId() { return CInstanceId{}; }
+    static CInstanceId invalid() { return CInstanceId{}; }
 
     bool isValid() const { return m_id >= 0; }
 
   private:
     int32 m_id = -1;
   };
+  
+  export std::size_t hash_value(const CInstanceId& k)
+  {
+    boost::hash<size_t> hasher;
+    return hasher(static_cast<size_t>(k));
+  }
 }

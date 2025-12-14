@@ -76,14 +76,14 @@ void app::CApp::createTestScene()
 {
   m_scene->createMainCamera(Transform{Vec3{0.0f, 0.0f, -200.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
-  auto pMesh = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
+  const auto pMesh = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   if (!pMesh)
     BROKEN_INVARIANT("BOX Mesh not found")
 
   for (int i = 0; i < 100'000; ++i)
   {
     m_scene->createRenderableGameObject(
-       Transform{math::createRandomVec3(-1000.0f, 1000.0f), Rot{}, math::createRandomVec3(3.0f, 30.0f)},
-       pMesh->renderItem());
+        Transform{math::createRandomVec3(-1000.0f, 1000.0f), Rot{}, math::createRandomVec3(3.0f, 30.0f)},
+        pMesh);
   }
 }

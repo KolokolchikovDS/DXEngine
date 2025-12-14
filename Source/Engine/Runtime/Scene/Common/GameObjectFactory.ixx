@@ -27,11 +27,11 @@ namespace scene
 
     FUniquePtr<object::CGameObject> createRenderableGameObject(
         const Transform& transform,
-        const core::SMeshDrawingInfo& item) const
+        const asset::CMeshAsset* pMeshAsset) const
     {
       auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
       pObj->createMovementComponent(transform);
-      pObj->createRenderComponent(item);
+      pObj->createRenderComponent(pMeshAsset);
 
       pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-500.0f, 500.0f));
       pObj->components().transformComponent()->addObjectAngularVelocity(math::createRandomRotator(1.0f, 30.0f));

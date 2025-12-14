@@ -19,38 +19,39 @@ namespace object
     explicit CRenderComponent(
         core::CObjectId ownerId,
         sys::CRenderSystem* renderSys,
-        const core::SMeshDrawingInfo& item,
-        core::CInstanceId instanceId,
-        bool m_isVisible             = true,
-        core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
-      : m_ownerId{ownerId},
+        const asset::CMeshAsset* pMeshAsset,
+        core::CInstanceId instanceId)
+      : m_assetId{pMeshAsset->id()},
+        m_instanceId{instanceId},
         m_renderSystem{renderSys}
     {
-      m_renderSystem->attachRenderData(m_ownerId, item, instanceId, m_isVisible, m_alphaMode);
+      sys::SRenderComponentData data;
+      data.instanceId = m_instanceId;
+      data.pMeshAsset = pMeshAsset;
+
+      m_renderSystem->attachRenderData(std::move(data));
     }
 
     CRenderComponent(const CRenderComponent&)            = delete;
     CRenderComponent& operator=(const CRenderComponent&) = delete;
 
-    CRenderComponent(CRenderComponent&& other) noexcept
-      : m_ownerId(other.m_ownerId),
-        m_renderSystem(other.m_renderSystem)
+    CRenderComponent(CRenderComponent&& rhs) noexcept
+      : m_assetId{std::exchange(rhs.m_assetId, core::CAssetId::invalid())},
+        m_instanceId{std::exchange(rhs.m_instanceId, core::CInstanceId::invalid())},
+        m_renderSystem{std::exchange(rhs.m_renderSystem, nullptr)}
     {
-      other.m_ownerId      = core::CObjectId::invalid();
-      other.m_renderSystem = nullptr;
     }
 
-    CRenderComponent& operator=(CRenderComponent&& other) noexcept
+    CRenderComponent& operator=(CRenderComponent&& rhs) noexcept
     {
-      if (this != &other)
+      if (this != &rhs)
       {
         if (isValid())
-          m_renderSystem->detachRenderData(m_ownerId);
+          m_renderSystem->detachRenderData(m_assetId, m_instanceId);
 
-        m_ownerId            = other.m_ownerId;
-        m_renderSystem       = other.m_renderSystem;
-        other.m_ownerId      = core::CObjectId::invalid();
-        other.m_renderSystem = nullptr;
+        m_assetId      = std::exchange(rhs.m_assetId, core::CAssetId::invalid());
+        m_instanceId   = std::exchange(rhs.m_instanceId, core::CInstanceId::invalid());
+        m_renderSystem = std::exchange(rhs.m_renderSystem, nullptr);
       }
       return *this;
     }
@@ -58,24 +59,18 @@ namespace object
     ~CRenderComponent()
     {
       if (isValid())
-        m_renderSystem->detachRenderData(m_ownerId);
+        m_renderSystem->detachRenderData(m_assetId, m_instanceId);
     }
 
-    void changeAlphaMode(core::EAlphaMode newMode)
-    {
-      m_renderSystem->changeAlphaMode(m_ownerId, newMode);
-    }
-
-    void changeVisibility(bool isVisible)
-    {
-      m_renderSystem->changeVisibility(m_ownerId, isVisible);
-    }
-
+  
   private:
-    bool isValid() const { return m_ownerId != core::CObjectId::invalid() && m_renderSystem != nullptr; }
+    bool isValid() const
+    {
+      return m_assetId != core::CAssetId::invalid() && m_instanceId != core::CInstanceId::invalid() && m_renderSystem != nullptr;
+    }
 
-
-    core::CObjectId m_ownerId;
+    core::CAssetId m_assetId;
+    core::CInstanceId m_instanceId;
     sys::CRenderSystem* m_renderSystem;
   };
 }

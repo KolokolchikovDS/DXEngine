@@ -10,8 +10,6 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.ObjectId;
 import Engine.Foundation.Logger;
 
-import <ranges>;
-
 
 namespace scene
 {
@@ -32,13 +30,9 @@ namespace scene
     bool contains(core::CObjectId id) const;
     size_t gameObjectsNum() const noexcept;
     object::CGameObject* gameObject(core::CObjectId id);
-
-    core::SMeshRenderData renderData(core::CObjectId) const noexcept;
-    FVector<core::SMeshRenderData> renderData(FVector<core::CObjectId>) const noexcept;
-    auto renderDataView() const noexcept { return m_systemManager->renderSystem()->renderDataView(); }
-
+    
     core::CObjectId createGameObject();
-    core::CObjectId createRenderableGameObject(const Transform&, const core::SMeshDrawingInfo&);
+    core::CObjectId createRenderableGameObject(const Transform&, const asset::CMeshAsset*);
     core::CObjectId createMainCamera(const Transform&, const sys::SPerspectiveCameraInfo& = sys::SPerspectiveCameraInfo{});
 
     const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept;

@@ -18,17 +18,7 @@ export namespace gfx
   {
     // TODO: Culling, Bathing etc
 
-    auto isInitializeAndVisible = [](const auto& pair) { return pair.second.isInitialize && pair.second.isVisible; };
-    auto extractRenderItem      = [](const auto& pair)
-    {
-      SRenderItem res{};
-      res.drawingInfo              = pair.second.drawingInfo;
-      res.pushConstants.instanceId = static_cast<int>(pair.second.instanceId);
-      return res;
-    };
-
-    return scene.renderDataView() | std::views::filter(isInitializeAndVisible) | std::views::transform(extractRenderItem)
-           | std::ranges::to<FVector<SRenderItem>>();
+    return FVector<SRenderItem>{}; // TODO: Placeholder
   }
 
   SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)

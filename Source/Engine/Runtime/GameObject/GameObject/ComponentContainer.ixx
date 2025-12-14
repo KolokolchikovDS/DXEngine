@@ -67,19 +67,15 @@ namespace object
 
     void createRenderComponent(
         core::CObjectId ownerId,
-        const core::SMeshDrawingInfo& item,
-        core::CInstanceId instanceId,
-        bool m_isVisible             = true,
-        core::EAlphaMode m_alphaMode = core::EAlphaMode::Opaque)
+        const asset::CMeshAsset* pMeshAsset,
+        core::CInstanceId instanceId)
     {
       if (!m_renderComponentSlot)
         m_renderComponentSlot = makeUniquePtr<CRenderComponent>(
             ownerId,
             m_systemManager->renderSystem(),
-            item,
-            instanceId,
-            m_isVisible,
-            m_alphaMode);
+            pMeshAsset,
+            instanceId);
     }
 
     void createPerspectiveCameraComponent(core::CObjectId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
