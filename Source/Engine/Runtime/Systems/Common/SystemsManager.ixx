@@ -33,6 +33,7 @@ namespace sys
     void update(float dt)
     {
       m_tickSystem->update(dt);
+      m_transformSystem->update(dt);
       m_transformSystem->updateDirtyInstanceData();
     }
 

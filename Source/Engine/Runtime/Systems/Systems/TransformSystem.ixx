@@ -26,6 +26,11 @@ namespace sys
     CTransformSystem(CTransformSystem&&)                 = delete;
     CTransformSystem& operator=(CTransformSystem&&)      = delete;
 
+    void update(float dt)
+    {
+      updateVelocity(dt);
+      updateAngularVelocity(dt);
+    }
 
     core::CInstanceId attachObject(const Transform& transform)
     {
@@ -47,6 +52,8 @@ namespace sys
         m_positions.push_back(transform.translation());
         m_rotations.push_back(transform.rotation());
         m_scales.push_back(transform.scale());
+        m_velocities.emplace_back();
+        m_angularVelocities.emplace_back();
         m_gpuInstanceDataCash.push_back(std::move(instanceData));
       }
       else if (intId < objTransformSize && intId < cashSize)
@@ -54,6 +61,8 @@ namespace sys
         m_positions[intId]           = transform.translation();
         m_rotations[intId]           = transform.rotation();
         m_scales[intId]              = transform.scale();
+        m_velocities[intId]          = {};
+        m_angularVelocities[intId]   = {};
         m_gpuInstanceDataCash[intId] = std::move(instanceData);
       }
       else
@@ -65,15 +74,49 @@ namespace sys
     void detachObject(core::CInstanceId id)
     {
       const auto intId = static_cast<int32>(id);
-
-      assert(m_objectsTransformData.size() > 0);
-      assert(intId >= 0 && intId < static_cast<int32>(m_objectsTransformData.size()));
+      
+      assert(intId >= 0 && intId < static_cast<int32>(m_positions.size()));
 
       m_instanceDataManager.releaseIndex(id);
       m_positions[intId]           = {};
       m_rotations[intId]           = {};
       m_scales[intId]              = {};
       m_gpuInstanceDataCash[intId] = {};
+    }
+
+    void addObjectVelocity(core::CInstanceId id, Vec3 vel)
+    {
+      const auto sizeTId = static_cast<size_t>(id);
+      assert(sizeTId < m_velocities.size());
+
+      m_velocities[sizeTId] = std::move(vel);
+    }
+
+    void addObjectAngularVelocity(core::CInstanceId id, Quat angularVel)
+    {
+      const auto sizeTId = static_cast<size_t>(id);
+      assert(sizeTId < m_angularVelocities.size());
+
+      m_angularVelocities[sizeTId] = std::move(angularVel);
+    }
+
+    void updateVelocity(float dt)
+    {
+      // TODO: implement isMoving bit flags, parallel for or iterate over 4 elements
+
+      const auto size = m_positions.size();
+      for (int32 i = 0; i < size; ++i)
+        m_positions[i] += m_velocities[i] * dt;
+      
+    }
+
+    void updateAngularVelocity(float dt)
+    {
+      // TODO: implement isRotating bit flags, parallel for or iterate over 4 elements
+
+      const auto size = m_rotations.size();
+      for (int32 i = 0; i < size; ++i)
+        m_rotations[i] *= m_angularVelocities[i]; // TODO: implement quat scale
     }
 
     Transform objectTransform(core::CInstanceId id) const
@@ -83,30 +126,30 @@ namespace sys
 
     Transform objectTransform(size_t id) const
     {
-      const auto intId   = static_cast<int32>(id);
+      if (m_positions.size() == 0)
+        return {};
       
-      assert(m_objectsTransformData.size() > 0);
-      assert(intId >= 0 && intId < static_cast<int32>(m_objectsTransformData.size()));
+      const auto intId = static_cast<int32>(id);
+      assert(intId < static_cast<int32>(m_positions.size()));
 
       return Transform{m_positions[id], m_rotations[id], m_scales[id]};
     }
 
     void updateDirtyInstanceData()
     {
-      assert(m_objectsTransformData.size() == m_gpuInstanceDataCash.size());
+      assert(m_positions.size() == m_gpuInstanceDataCash.size());
       const auto size = m_positions.size();
 
       for (size_t i = 0; i < size; ++i)
       {
-        //if (const auto& data                   = m_objectsTransformData[i]; data.isDirty)
-          m_gpuInstanceDataCash[i].worldMatrix = objectTransform(i).worldMatrix().transpose();
+        //if (const auto& data   = m_objectsTransformData[i]; data.isDirty)  TODO: implement bit-fields with dirty bits
+        m_gpuInstanceDataCash[i].worldMatrix = objectTransform(i).worldMatrix().transpose();
       }
     }
 
     const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
 
   private:
-    FVector<int64> m_dirtyBits;
     FVector<Vec3> m_positions;
     FVector<Quat> m_rotations;
     FVector<Vec3> m_scales;
@@ -114,7 +157,9 @@ namespace sys
     FVector<Vec3> m_velocities;
     FVector<Quat> m_angularVelocities;
 
+    //FVector<int64> m_dirtyBits;
     FVector<core::SGpuInstanceData> m_gpuInstanceDataCash;
+
     gfx::CInstanceDataManager& m_instanceDataManager;
   };
 }

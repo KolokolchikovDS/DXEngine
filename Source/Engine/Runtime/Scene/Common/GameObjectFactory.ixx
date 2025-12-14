@@ -32,6 +32,8 @@ namespace scene
       auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
       pObj->createMovementComponent(transform);
       pObj->createRenderComponent(item);
+
+      pObj->components().transformComponent()->addObjectVelocity(Vec3{-30.0f, -30.0f, 30.0f});
       
       return pObj;
     }
