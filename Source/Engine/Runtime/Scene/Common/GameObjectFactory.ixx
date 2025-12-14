@@ -32,13 +32,6 @@ namespace scene
       auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
       pObj->createMovementComponent(transform);
       pObj->createRenderComponent(item);
-
-      pObj->createTickComponent([pObject = pObj.get()](float dt) mutable
-      {
-        auto pTransformComp = pObject->components().transformComponent();
-        if (pTransformComp)
-          pTransformComp->transform().addTranslation(Vec3{-30.0f, -30.0f, 30.0f} * dt);
-      });
       
       return pObj;
     }

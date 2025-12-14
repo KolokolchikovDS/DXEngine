@@ -32,7 +32,7 @@ namespace sys
 
     bool contains(core::CObjectId id) const noexcept;
     core::SMeshRenderData objectRenderData(core::CObjectId id) const noexcept;
-    auto renderDataView() const noexcept { return m_renderData | std::views::values; }
+    auto renderDataView() const noexcept { return m_renderData; }
 
   private:
     FHashFlatMap<core::CObjectId, core::SMeshRenderData> m_renderData;

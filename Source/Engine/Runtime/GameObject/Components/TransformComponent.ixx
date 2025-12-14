@@ -50,8 +50,7 @@ namespace object
 
     core::CInstanceId instanceId() const { return m_instanceId; }
 
-    Transform& transform() { return m_transformSystem->objectTransform(m_instanceId); }
-    const Transform& transform() const { return m_transformSystem->objectTransform(m_instanceId); }
+    Transform transform() const { return m_transformSystem->objectTransform(m_instanceId); }
 
   private:
     bool isValid() const

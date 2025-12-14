@@ -13,13 +13,6 @@ import <cassert>;
 
 namespace sys
 {
-  struct SObjectTransformData
-  {
-    bool isDirty = false;
-    Transform transform{};
-  };
-
-
   export class CTransformSystem
   {
   public:
@@ -38,28 +31,30 @@ namespace sys
     {
       const auto id               = m_instanceDataManager.reserveInstanceIndex();
       const auto intId            = static_cast<int32>(id);
-      const auto objTransformSize = static_cast<int32>(m_objectsTransformData.size());
+      const auto objTransformSize = static_cast<int32>(m_positions.size());
       const auto cashSize         = static_cast<int32>(m_gpuInstanceDataCash.size());
 
       assert(objTransformSize == cashSize);
       assert(intId <= objTransformSize);
       assert(intId <= cashSize);
-
-      SObjectTransformData data{};
-      data.isDirty   = false;
-      data.transform = transform;
+      assert(m_positions.size() == m_rotations.size());
+      assert(m_scales.size() == m_rotations.size());
 
       core::SGpuInstanceData instanceData{transform.worldMatrix().transpose()};
 
       if (intId == objTransformSize && intId == cashSize)
       {
-        m_objectsTransformData.push_back(std::move(data));
+        m_positions.push_back(transform.translation());
+        m_rotations.push_back(transform.rotation());
+        m_scales.push_back(transform.scale());
         m_gpuInstanceDataCash.push_back(std::move(instanceData));
       }
       else if (intId < objTransformSize && intId < cashSize)
       {
-        m_objectsTransformData[intId] = std::move(data);
-        m_gpuInstanceDataCash[intId]  = std::move(instanceData);
+        m_positions[intId]           = transform.translation();
+        m_rotations[intId]           = transform.rotation();
+        m_scales[intId]              = transform.scale();
+        m_gpuInstanceDataCash[intId] = std::move(instanceData);
       }
       else
         BROKEN_INVARIANT("unexpected id")
@@ -75,47 +70,50 @@ namespace sys
       assert(intId >= 0 && intId < static_cast<int32>(m_objectsTransformData.size()));
 
       m_instanceDataManager.releaseIndex(id);
-      m_objectsTransformData[intId] = {};
-      m_gpuInstanceDataCash[intId]  = {};
+      m_positions[intId]           = {};
+      m_rotations[intId]           = {};
+      m_scales[intId]              = {};
+      m_gpuInstanceDataCash[intId] = {};
     }
 
-    Transform& objectTransform(core::CInstanceId id)
+    Transform objectTransform(core::CInstanceId id) const
     {
-      const auto intId = static_cast<int32>(id);
+      return objectTransform(static_cast<size_t>(id));
+    }
 
+    Transform objectTransform(size_t id) const
+    {
+      const auto intId   = static_cast<int32>(id);
+      
       assert(m_objectsTransformData.size() > 0);
       assert(intId >= 0 && intId < static_cast<int32>(m_objectsTransformData.size()));
 
-      m_objectsTransformData[intId].isDirty = true;
-      return m_objectsTransformData[intId].transform;
-    }
-
-    const Transform& objectTransform(core::CInstanceId id) const
-    {
-      const auto intId = static_cast<int32>(id);
-
-      assert(m_objectsTransformData.size() > 0);
-      assert(intId >= 0 && intId < static_cast<int32>(m_objectsTransformData.size()));
-
-      return m_objectsTransformData[intId].transform;
+      return Transform{m_positions[id], m_rotations[id], m_scales[id]};
     }
 
     void updateDirtyInstanceData()
     {
       assert(m_objectsTransformData.size() == m_gpuInstanceDataCash.size());
-      const auto size = m_objectsTransformData.size();
+      const auto size = m_positions.size();
 
       for (size_t i = 0; i < size; ++i)
       {
-        if (const auto& data                   = m_objectsTransformData[i]; data.isDirty) // TODO: implement bit field with dirty flags
-          m_gpuInstanceDataCash[i].worldMatrix = data.transform.worldMatrix().transpose();
+        //if (const auto& data                   = m_objectsTransformData[i]; data.isDirty)
+          m_gpuInstanceDataCash[i].worldMatrix = objectTransform(i).worldMatrix().transpose();
       }
     }
 
     const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
 
   private:
-    FVector<SObjectTransformData> m_objectsTransformData;
+    FVector<int64> m_dirtyBits;
+    FVector<Vec3> m_positions;
+    FVector<Quat> m_rotations;
+    FVector<Vec3> m_scales;
+
+    FVector<Vec3> m_velocities;
+    FVector<Quat> m_angularVelocities;
+
     FVector<core::SGpuInstanceData> m_gpuInstanceDataCash;
     gfx::CInstanceDataManager& m_instanceDataManager;
   };

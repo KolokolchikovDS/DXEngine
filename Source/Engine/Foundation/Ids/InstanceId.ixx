@@ -29,7 +29,16 @@ namespace core
       return m_id;
     }
 
+    explicit operator size_t() const
+    {
+      if (m_id >= 0)
+        return static_cast<size_t>(m_id);
+      return 0;
+    }
+
     static CInstanceId invalidId() { return CInstanceId{}; }
+
+    bool isValid() const { return m_id >= 0; }
 
   private:
     int32 m_id = -1;

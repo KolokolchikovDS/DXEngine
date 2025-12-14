@@ -18,12 +18,12 @@ export namespace gfx
   {
     // TODO: Culling, Bathing etc
 
-    auto isInitializeAndVisible = [](const core::SMeshRenderData& data) { return data.isInitialize && data.isVisible; };
-    auto extractRenderItem      = [](const core::SMeshRenderData& data)
+    auto isInitializeAndVisible = [](const auto& pair) { return pair.second.isInitialize && pair.second.isVisible; };
+    auto extractRenderItem      = [](const auto& pair)
     {
       SRenderItem res{};
-      res.drawingInfo              = data.drawingInfo;
-      res.pushConstants.instanceId = static_cast<int>(data.instanceId);
+      res.drawingInfo              = pair.second.drawingInfo;
+      res.pushConstants.instanceId = static_cast<int>(pair.second.instanceId);
       return res;
     };
 

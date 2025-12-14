@@ -150,8 +150,7 @@ export // BIT CONTAINERS
   using FBitset = std::bitset<N>;
 
   // DynamicBitset — TODO:  placeholder
-  template <typename TBlock = unsigned long long, typename TAlloc = DefaultAllocator<TBlock>>
-  using FDynamicBitset = std::vector<TBlock, TAlloc>;
+  
 }
 
 export // STRING
