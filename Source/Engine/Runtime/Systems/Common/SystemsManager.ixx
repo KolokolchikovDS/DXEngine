@@ -37,17 +37,17 @@ namespace sys
       m_transformSystem->updateDirtyInstanceData();
     }
 
-    CTickSystem* tickSystem() noexcept { return m_tickSystem.get(); }
-    CTransformSystem* transformSystem() noexcept { return m_transformSystem.get(); }
-    CCameraSystem* cameraSystem() noexcept { return m_cameraSystem.get(); }
-    CRenderSystem* renderSystem() noexcept { return m_renderSystem.get(); }
-    CInputSystem* inputSystem() noexcept { return m_inputSystem.get(); }
+    CTickSystem& tickSystem() noexcept { return *m_tickSystem; }
+    CTransformSystem& transformSystem() noexcept { return *m_transformSystem; }
+    CCameraSystem& cameraSystem() noexcept { return *m_cameraSystem; }
+    CRenderSystem& renderSystem() noexcept { return *m_renderSystem; }
+    CInputSystem& inputSystem() noexcept { return *m_inputSystem; }
 
-    const CTickSystem* tickSystem() const noexcept { return m_tickSystem.get(); }
-    const CTransformSystem* transformSystem() const noexcept { return m_transformSystem.get(); }
-    const CCameraSystem* cameraSystem() const noexcept { return m_cameraSystem.get(); }
-    const CRenderSystem* renderSystem() const noexcept { return m_renderSystem.get(); }
-    const CInputSystem* inputSystem() const noexcept { return m_inputSystem.get(); }
+    const CTickSystem& tickSystem() const noexcept { return *m_tickSystem; }
+    const CTransformSystem& transformSystem() const noexcept { return *m_transformSystem; }
+    const CCameraSystem& cameraSystem() const noexcept { return *m_cameraSystem; }
+    const CRenderSystem& renderSystem() const noexcept { return *m_renderSystem; }
+    const CInputSystem& inputSystem() const noexcept { return *m_inputSystem; }
 
   private:
     FUniquePtr<CTickSystem> m_tickSystem;

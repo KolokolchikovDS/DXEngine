@@ -37,6 +37,8 @@ namespace gfx
           data.size());
     }
 
+    nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
+
   private:
     nvrhi::IDevice* m_device;
 

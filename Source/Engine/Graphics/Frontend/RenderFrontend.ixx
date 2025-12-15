@@ -14,11 +14,18 @@ import <ranges>;
 
 export namespace gfx
 {
-  FVector<SRenderItem> prepareScene(const scene::CScene& scene)
+  struct SRenderQueue
   {
-    // TODO: Culling, etc
+    FVector<>
+  };
+  
+  SRenderQueue prepareScene(const scene::CScene& scene)
+  {
+    const auto& batches = scene.systems().renderSystem().meshBatches();
+    
 
-    return FVector<SRenderItem>{}; // TODO: Placeholder
+    
+    return SRenderQueue{};
   }
 
   SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)

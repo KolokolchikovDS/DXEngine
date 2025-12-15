@@ -47,7 +47,8 @@ export namespace gfx
   {
     auto pBuffer = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
     assert(pBuffer);
-    memcpy(pBuffer, data, size * sizeof(FVector<core::SGpuInstanceData>::value_type));
+    
+    memcpy(pBuffer, data, size * sizeof(Type));
     device->unmapBuffer(uploadBuffer);
 
     auto commandList = device->createCommandList();

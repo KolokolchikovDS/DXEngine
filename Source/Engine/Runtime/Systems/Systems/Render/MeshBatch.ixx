@@ -26,19 +26,19 @@ namespace sys
 
     void addInstance(core::CInstanceId id)
     {
-      m_instances.emplace(id);
+      m_instances.push_back(id);
     }
 
-    void removeInstance(core::CInstanceId id)
-    {
-      m_instances.erase(id);
-    }
+    // void removeInstance(core::CInstanceId id)
+    // {
+    //   m_instances.erase(id);
+    // }
 
-    const FHashFlatSet<core::CInstanceId>& instances() const noexcept { return m_instances; }
+    const FVector<core::CInstanceId>& instances() const noexcept { return m_instances; }
     core::SMeshDrawingInfo drawingInfo() const noexcept { return m_drawingInfo; }
 
   private:
-    FHashFlatSet<core::CInstanceId> m_instances;
+    FVector<core::CInstanceId> m_instances;
     core::CAssetId m_relatedAssetId;
     core::SMeshDrawingInfo m_drawingInfo;
   };

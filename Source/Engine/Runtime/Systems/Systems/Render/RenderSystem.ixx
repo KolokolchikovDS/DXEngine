@@ -40,28 +40,39 @@ namespace sys
 
       const auto assetId = data.pMeshAsset->id();
 
-      if (const auto it = m_meshBatches.find(assetId); it != m_meshBatches.end())
-        it->second.addInstance(data.instanceId);
+      if (const auto it = m_indexes.find(assetId); it != m_indexes.end())
+      {
+        const auto index = it->second;
+        assert(index >=0 && index < m_meshBatches.size());
+        m_meshBatches[index].addInstance(data.instanceId);
+      }
       else
       {
         CMeshBatch batch{*data.pMeshAsset};
         batch.addInstance(data.instanceId);
-        m_meshBatches.emplace(assetId, std::move(batch));
+        m_meshBatches.push_back(std::move(batch));
+        m_indexes.emplace(assetId, m_nextIndex++);
       }
     }
 
-    void detachRenderData(core::CAssetId assetId, core::CInstanceId instanceId)
-    {
-      if (const auto it = m_meshBatches.find(assetId); it != m_meshBatches.end())
-        it->second.removeInstance(instanceId);
-    }
+    // void detachRenderData(core::CAssetId assetId, core::CInstanceId instanceId)
+    // {
+    //   if (const auto it = m_indexes.find(assetId); it != m_indexes.end())
+    //   {
+    //     const auto index = it->second;
+    //     assert(index >=0 && index < m_meshBatches.size());
+    //     m_meshBatches[index].removeInstance(instanceId);
+    //   }
+    // }
 
-    const FHashFlatMap<core::CAssetId, CMeshBatch>& meshBatches() const noexcept
+    const FVector<CMeshBatch>& meshBatches() const noexcept
     {
       return m_meshBatches;
     }
 
   private:
-    FHashFlatMap<core::CAssetId, CMeshBatch> m_meshBatches; // TODO: replace on BatchKey
+    FVector<CMeshBatch> m_meshBatches;
+    FHashFlatMap<core::CAssetId, int32> m_indexes; // TODO: replace on BatchKey
+    int32 m_nextIndex = 0;
   };
 }
