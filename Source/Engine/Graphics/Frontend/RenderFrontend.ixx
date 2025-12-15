@@ -16,16 +16,45 @@ import <ranges>;
 
 export namespace gfx
 {
-  struct SRenderQueue
+  struct SRenderBatch
   {
-    
+    SRenderBatch(core::SMeshDrawingInfo inf, int32 first, int32 num)
+      : info{inf},
+        firstInstance{first},
+        numInstances{num}
+    {
+    }
+
+    core::SMeshDrawingInfo info;
+    int32 firstInstance = 0;
+    int32 numInstances  = 0;
   };
+
+  
+  FVector<SRenderBatch> createRenderBatches(const scene::CScene& scene)
+  {
+    const auto& renderSystem = scene.systems().renderSystem();
+    const auto& batches      = renderSystem.meshBatches();
+    
+    FVector<SRenderBatch> res;
+    res.reserve(batches.size());
+
+    int32 firstInstanceCounter = 0; 
+    for (const auto& batch : batches)
+    {
+      res.emplace_back(batch.drawingInfo(), firstInstanceCounter, batch.instanceIndexes().size());
+      firstInstanceCounter += batch.instanceIndexes().size();
+    }
+
+    return res;
+  }
+  
 
   FVector<core::CInstanceId> allRenderableObjectsInstanceId(const scene::CScene& scene)
   {
     const auto& renderSystem = scene.systems().renderSystem();
-    const auto& batches = renderSystem.meshBatches();
-    
+    const auto& batches      = renderSystem.meshBatches();
+
     FVector<core::CInstanceId> res;
     res.reserve(renderSystem.objectsCount());
 
@@ -40,14 +69,11 @@ export namespace gfx
 
     return res;
   }
-  
+
   SRenderQueue prepareScene(const scene::CScene& scene)
   {
-    const auto& batches = scene.systems().renderSystem().meshBatches();
-    
-
-    
-    return SRenderQueue{};
+    SRenderQueue queue{scene.systems().renderSystem().meshBatches()}; // TODO: add culling
+    return queue;
   }
 
   SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
@@ -78,7 +104,7 @@ export namespace gfx
     const auto projRow     = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, 100000.0f); //TODO: implement settings
 
     const auto& transform = pCameraMovementComponent->transform();
-    
+
     const auto viewRow = math::createLookAtMatrix(
         pCameraMovementComponent->transform().translation(),
         transform.forwardVector(),

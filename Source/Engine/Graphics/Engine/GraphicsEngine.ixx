@@ -32,7 +32,6 @@ namespace gfx
       const auto bufferIndex = m_renderer.beginFrame();
 
       m_instanceDataManager.updateInstanceData(bufferIndex, scene.gpuInstanceData());
-
       
       m_instanceIndicesBuffer.updateInstanceIndices(bufferIndex, allRenderableObjectsInstanceId(scene));
 
