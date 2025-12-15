@@ -100,6 +100,7 @@ void gfx::CGeometryPass::execute(SRenderResources resources, SRenderFrameContext
 
   auto bindingSetDesc = nvrhi::BindingSetDesc() // TODO: need create once in init stage
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
+                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SColorIndex)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.instanceIndexesBuffer));
 
@@ -114,8 +115,12 @@ void gfx::CGeometryPass::execute(SRenderResources resources, SRenderFrameContext
   state.viewport.addViewportAndScissorRect(resources.pFrameBuffer->getFramebufferInfo().getViewport());
   m_commandList->setGraphicsState(state);
 
+  SColorIndex colorIndex;
   for (const auto& batch : context.batches)
   {
+    m_commandList->setPushConstants(&colorIndex, sizeof(SColorIndex));
+    colorIndex.index = (colorIndex.index  + 1) % 5;
+    
     nvrhi::DrawArguments args;
     args.startVertexLocation   = batch.info.vertexStart;
     args.startIndexLocation    = batch.info.indexStart;
@@ -165,6 +170,7 @@ bool gfx::CGeometryPass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // per frame render data
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SColorIndex))) // Color Index
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // Instance Buffer
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)); // Instance Indexes Buffer
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);

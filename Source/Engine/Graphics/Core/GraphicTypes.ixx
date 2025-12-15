@@ -51,4 +51,10 @@ export namespace gfx
     SCpuFrameConstants frameConstants;
     FVector<SRenderBatch> batches;
   };
+
+  struct SColorIndex
+  {
+    int32 index = 0;
+    float padding[3];
+  };
 }

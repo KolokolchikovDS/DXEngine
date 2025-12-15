@@ -77,38 +77,37 @@ void app::CApp::createTestScene()
   m_scene->createMainCamera(Transform{Vec3{0.0f, 0.0f, -200.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
   const auto c_objectCount = 1000;
-  const auto minPos = -200.0f;
-  const auto maxPos = 1000.0f;
+
   
   const auto pBoxMesh = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   for (int i = 0; i < c_objectCount; ++i)
     m_scene->createRenderableGameObject(
-        Transform{math::createRandomVec3(minPos, maxPos), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
+        Transform{math::createRandomVec3(-500.0f, 500.0f), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
         pBoxMesh);
 
 
   const auto pCylinder = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Cylinder);
   for (int i = 0; i < c_objectCount; ++i)
     m_scene->createRenderableGameObject(
-        Transform{math::createRandomVec3(minPos, maxPos), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
+        Transform{math::createRandomVec3(-1200.f, 1200.0f), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
         pCylinder);
-
-  const auto pGeosphere = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Geosphere);
-  for (int i = 0; i < c_objectCount; ++i)
-    m_scene->createRenderableGameObject(
-        Transform{math::createRandomVec3(minPos, maxPos), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-        pGeosphere);
-
-  const auto pGrid = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Grid);
-  for (int i = 0; i < c_objectCount; ++i)
-    m_scene->createRenderableGameObject(
-        Transform{math::createRandomVec3(minPos, maxPos), Rot{}, Vec3{10.0f, 10.0f, 1.0f}},
-        pGrid);
-
-  const auto pSphere = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Sphere);
-  for (int i = 0; i < c_objectCount; ++i)
-    m_scene->createRenderableGameObject(
-        Transform{math::createRandomVec3(minPos, maxPos), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-        pSphere);
+  //
+  // const auto pGeosphere = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Geosphere);
+  // for (int i = 0; i < c_objectCount; ++i)
+  //   m_scene->createRenderableGameObject(
+  //       Transform{math::createRandomVec3(0.f, 2000.0f), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
+  //       pGeosphere);
+  //
+  // const auto pGrid = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Grid);
+  // for (int i = 0; i < c_objectCount; ++i)
+  //   m_scene->createRenderableGameObject(
+  //       Transform{math::createRandomVec3(-3000.f, 5000.0f), Rot{}, Vec3{10.0f, 10.0f, 1.0f}},
+  //       pGrid);
+  //
+  // const auto pSphere = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Sphere);
+  // for (int i = 0; i < c_objectCount; ++i)
+  //   m_scene->createRenderableGameObject(
+  //       Transform{math::createRandomVec3(-1770.f, 3000.0f), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
+  //       pSphere);
   
 }
