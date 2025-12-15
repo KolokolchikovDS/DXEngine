@@ -22,9 +22,4 @@ export namespace gfx
     Matrix viewProj;
   };
   
-  struct SInstanceIndex
-  {
-    int32 index;
-  };
-  
 }

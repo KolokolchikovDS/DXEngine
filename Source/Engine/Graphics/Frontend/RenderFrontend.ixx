@@ -3,11 +3,13 @@ export module Engine.Graphics.RenderFrontend;
 import Engine.Graphics.Core.Types;
 
 import Engine.Runtime.Scene;
+import Engine.Runtime.Systems.Render.MeshBatch;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
+import Engine.Foundation.InstanceId;
 
 import <ranges>;
 
@@ -16,8 +18,28 @@ export namespace gfx
 {
   struct SRenderQueue
   {
-    FVector<>
+    
   };
+
+  FVector<core::CInstanceId> allRenderableObjectsInstanceId(const scene::CScene& scene)
+  {
+    const auto& renderSystem = scene.systems().renderSystem();
+    const auto& batches = renderSystem.meshBatches();
+    
+    FVector<core::CInstanceId> res;
+    res.reserve(renderSystem.objectsCount());
+
+    int32 currentStartIndex = 0;
+
+    for (const auto& batch : batches)
+    {
+      const auto& indexes = batch.instanceIndexes();
+      memcpy(res.data() + currentStartIndex, indexes.data(), sizeof(sys::CMeshBatch::instances_type) * indexes.size());
+      currentStartIndex += indexes.size();
+    }
+
+    return res;
+  }
   
   SRenderQueue prepareScene(const scene::CScene& scene)
   {

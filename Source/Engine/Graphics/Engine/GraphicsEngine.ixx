@@ -33,6 +33,9 @@ namespace gfx
 
       m_instanceDataManager.updateInstanceData(bufferIndex, scene.gpuInstanceData());
 
+      
+      m_instanceIndicesBuffer.updateInstanceIndices(bufferIndex, allRenderableObjectsInstanceId(scene));
+
       auto items = prepareScene(scene);
 
       auto frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());

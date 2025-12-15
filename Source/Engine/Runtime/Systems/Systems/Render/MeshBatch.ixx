@@ -12,6 +12,9 @@ namespace sys
   export class CMeshBatch
   {
   public:
+    using instances_type = FVector<core::CInstanceId>::value_type;
+
+    
     explicit CMeshBatch(const asset::CMeshAsset& meshAsset)
       : m_relatedAssetId(meshAsset.id()),
         m_drawingInfo{meshAsset.renderItem()}
@@ -34,7 +37,7 @@ namespace sys
     //   m_instances.erase(id);
     // }
 
-    const FVector<core::CInstanceId>& instances() const noexcept { return m_instances; }
+    const FVector<core::CInstanceId>& instanceIndexes() const noexcept { return m_instances; }
     core::SMeshDrawingInfo drawingInfo() const noexcept { return m_drawingInfo; }
 
   private:

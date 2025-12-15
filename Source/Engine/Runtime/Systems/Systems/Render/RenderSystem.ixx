@@ -40,7 +40,7 @@ namespace sys
 
       const auto assetId = data.pMeshAsset->id();
 
-      if (const auto it = m_indexes.find(assetId); it != m_indexes.end())
+      if (const auto it = m_assetIndexes.find(assetId); it != m_assetIndexes.end())
       {
         const auto index = it->second;
         assert(index >=0 && index < m_meshBatches.size());
@@ -51,9 +51,12 @@ namespace sys
         CMeshBatch batch{*data.pMeshAsset};
         batch.addInstance(data.instanceId);
         m_meshBatches.push_back(std::move(batch));
-        m_indexes.emplace(assetId, m_nextIndex++);
+        m_assetIndexes.emplace(assetId, m_nextIndex++);
       }
+      ++m_objectCount;
     }
+
+    int32 objectsCount() const noexcept { return m_objectCount; }
 
     // void detachRenderData(core::CAssetId assetId, core::CInstanceId instanceId)
     // {
@@ -71,8 +74,9 @@ namespace sys
     }
 
   private:
-    FVector<CMeshBatch> m_meshBatches;
-    FHashFlatMap<core::CAssetId, int32> m_indexes; // TODO: replace on BatchKey
-    int32 m_nextIndex = 0;
+    FVector<CMeshBatch> m_meshBatches; // TODO: replace on Strong Type
+    FHashFlatMap<core::CAssetId, int32> m_assetIndexes; // TODO: replace on BatchKey
+    int32 m_nextIndex   = 0;
+    int32 m_objectCount = 0;
   };
 }
