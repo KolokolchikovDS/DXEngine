@@ -16,21 +16,6 @@ import <ranges>;
 
 export namespace gfx
 {
-  struct SRenderBatch
-  {
-    SRenderBatch(core::SMeshDrawingInfo inf, int32 first, int32 num)
-      : info{inf},
-        firstInstance{first},
-        numInstances{num}
-    {
-    }
-
-    core::SMeshDrawingInfo info;
-    int32 firstInstance = 0;
-    int32 numInstances  = 0;
-  };
-
-  
   FVector<SRenderBatch> createRenderBatches(const scene::CScene& scene)
   {
     const auto& renderSystem = scene.systems().renderSystem();
@@ -69,13 +54,7 @@ export namespace gfx
 
     return res;
   }
-
-  SRenderQueue prepareScene(const scene::CScene& scene)
-  {
-    SRenderQueue queue{scene.systems().renderSystem().meshBatches()}; // TODO: add culling
-    return queue;
-  }
-
+  
   SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
   {
     SFrameConstants res{};

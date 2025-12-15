@@ -8,6 +8,7 @@ import Engine.Graphics.RenderFrontend;
 import Engine.Graphics.GeometryManager;
 import Engine.Graphics.InstanceDataManager;
 import Engine.Graphics.InstanceIndicesBuffer;
+import Engine.Graphics.Core.Types;
 
 import Engine.Runtime.Scene;
 
@@ -35,11 +36,17 @@ namespace gfx
       
       m_instanceIndicesBuffer.updateInstanceIndices(bufferIndex, allRenderableObjectsInstanceId(scene));
 
-      auto items = prepareScene(scene);
+      SRenderResources resources;
+      resources.indexBuffer = m_geometryManager.indexBuffer();
+      resources.vertexBuffer = m_geometryManager.vertexBuffer();
+      resources.instanceBuffer = m_instanceDataManager.gpuBuffer(bufferIndex);
+      resources.instanceIndexesBuffer = m_instanceIndicesBuffer.gpuBuffer(bufferIndex);
 
-      auto frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());
-
-      m_renderer.drawFrame(m_geometryManager.staticGeometryBuffers(), m_instanceDataManager.gpuBuffer(bufferIndex), items, frameConstants);
+      SRenderFrameContext context;
+      context.batches = createRenderBatches(scene);
+      context.frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());
+      
+      m_renderer.drawFrame(std::move(resources), std::move(context));
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }

@@ -31,13 +31,10 @@ int8 gfx::CRenderer::beginFrame()
   return m_frameManager.beginFrame();
 }
 
-void gfx::CRenderer::drawFrame(
-    SMeshBuffers buffers,
-    nvrhi::BufferHandle instanceDataBuffer,
-    const FVector<SRenderItem>& items,
-    const SFrameConstants& frameConstant)
+void gfx::CRenderer::drawFrame(SRenderResources resources, SRenderFrameContext context)
 {
-  m_renderGraph.render(m_frameManager.currentFrameBuffer(), buffers, instanceDataBuffer, items, frameConstant);
+  resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
+  m_renderGraph.render(std::move(resources), std::move(context));
 }
 
 void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)

@@ -19,20 +19,18 @@ namespace gfx
   {
   public:
     explicit CGeometryManager(nvrhi::IDevice* pDevice)
-    : m_device(pDevice)
+      : m_device(pDevice)
     {
       m_staticMeshBuffer = makeUniquePtr<CMeshBuffer>(m_device);
     }
 
     CGpuMesh registerStaticMesh(const core::SMeshRawData& data)
     {
-      return  m_staticMeshBuffer->allocateMesh(data);
+      return m_staticMeshBuffer->allocateMesh(data);
     }
-    
-    SMeshBuffers staticGeometryBuffers() const noexcept
-    {
-      return SMeshBuffers{.vertexBuffer = m_staticMeshBuffer->vertexBuffer(), .indexBuffer = m_staticMeshBuffer->indexBuffer()};
-    }
+
+    nvrhi::BufferHandle vertexBuffer() const noexcept { return m_staticMeshBuffer->vertexBuffer(); }
+    nvrhi::BufferHandle indexBuffer() const noexcept { return m_staticMeshBuffer->indexBuffer(); }
 
   private:
     nvrhi::DeviceHandle m_device;

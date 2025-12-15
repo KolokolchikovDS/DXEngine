@@ -9,10 +9,27 @@ import Engine.Foundation.RenderTypes;
 
 export namespace gfx
 {
-  struct SMeshBuffers
+  struct SRenderBatch
   {
-    nvrhi::BufferHandle vertexBuffer;
-    nvrhi::BufferHandle indexBuffer;
+    SRenderBatch(core::SMeshDrawingInfo inf, int32 first, int32 num)
+      : info{inf},
+        firstInstance{first},
+        numInstances{num}
+    {
+    }
+
+    core::SMeshDrawingInfo info;
+    int32 firstInstance = 0;
+    int32 numInstances  = 0;
+  };
+
+  struct SRenderResources
+  {
+    nvrhi::IFramebuffer* pFrameBuffer         = nullptr;
+    nvrhi::BufferHandle vertexBuffer          = nullptr;
+    nvrhi::BufferHandle indexBuffer           = nullptr;
+    nvrhi::BufferHandle instanceBuffer        = nullptr;
+    nvrhi::BufferHandle instanceIndexesBuffer = nullptr;
   };
 
   struct alignas(256) SFrameConstants
@@ -21,5 +38,10 @@ export namespace gfx
     Matrix proj;
     Matrix viewProj;
   };
-  
+
+  struct SRenderFrameContext
+  {
+    FVector<SRenderBatch> batches;
+    SFrameConstants frameConstants;
+  };
 }
