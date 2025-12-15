@@ -17,7 +17,6 @@ namespace object
   {
   public:
     explicit CRenderComponent(
-        core::CObjectId ownerId,
         sys::CRenderSystem* renderSys,
         const asset::CMeshAsset* pMeshAsset,
         core::CInstanceId instanceId)
@@ -45,9 +44,9 @@ namespace object
     CRenderComponent& operator=(CRenderComponent&& rhs) noexcept
     {
       if (this != &rhs)
-      {
-        if (isValid())
-          m_renderSystem->detachRenderData(m_assetId, m_instanceId);
+      { // TODO: remove comments
+        // if (isValid())
+        //   m_renderSystem->detachRenderData(m_assetId, m_instanceId);
 
         m_assetId      = std::exchange(rhs.m_assetId, core::CAssetId::invalid());
         m_instanceId   = std::exchange(rhs.m_instanceId, core::CInstanceId::invalid());
@@ -57,9 +56,9 @@ namespace object
     }
 
     ~CRenderComponent()
-    {
-      if (isValid())
-        m_renderSystem->detachRenderData(m_assetId, m_instanceId);
+    {// TODO: remove comments
+      // if (isValid())
+      //   m_renderSystem->detachRenderData(m_assetId, m_instanceId);
     }
 
   

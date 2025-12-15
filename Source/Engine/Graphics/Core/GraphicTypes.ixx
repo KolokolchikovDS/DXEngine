@@ -32,7 +32,14 @@ export namespace gfx
     nvrhi::BufferHandle instanceIndexesBuffer = nullptr;
   };
 
-  struct alignas(256) SFrameConstants
+  struct alignas(256) SGpuFrameConstants
+  {
+    Matrix view;
+    Matrix proj;
+    Matrix viewProj;
+  };
+
+  struct SCpuFrameConstants
   {
     Matrix view;
     Matrix proj;
@@ -41,7 +48,7 @@ export namespace gfx
 
   struct SRenderFrameContext
   {
+    SCpuFrameConstants frameConstants;
     FVector<SRenderBatch> batches;
-    SFrameConstants frameConstants;
   };
 }

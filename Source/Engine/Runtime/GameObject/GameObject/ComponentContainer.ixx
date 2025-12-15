@@ -56,24 +56,22 @@ namespace object
     void createTickComponent(core::CObjectId ownerId, TickFunc tick)
     {
       if (!m_tickComponentSlot)
-        m_tickComponentSlot = makeUniquePtr<CTickComponent>(ownerId, m_systemManager->tickSystem(), std::move(tick));
+        m_tickComponentSlot = makeUniquePtr<CTickComponent>(ownerId, &m_systemManager->tickSystem(), std::move(tick));
     }
 
     void createMovementComponent(const Transform& transform)
     {
       if (!m_transformComponentSlot)
-        m_transformComponentSlot = makeUniquePtr<CTransformComponent>(m_systemManager->transformSystem(), transform);
+        m_transformComponentSlot = makeUniquePtr<CTransformComponent>(&m_systemManager->transformSystem(), transform);
     }
 
     void createRenderComponent(
-        core::CObjectId ownerId,
         const asset::CMeshAsset* pMeshAsset,
         core::CInstanceId instanceId)
     {
       if (!m_renderComponentSlot)
         m_renderComponentSlot = makeUniquePtr<CRenderComponent>(
-            ownerId,
-            m_systemManager->renderSystem(),
+            &m_systemManager->renderSystem(),
             pMeshAsset,
             instanceId);
     }
@@ -81,13 +79,13 @@ namespace object
     void createPerspectiveCameraComponent(core::CObjectId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       if (!m_cameraComponentSlot)
-        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, *m_systemManager->cameraSystem(), info, isMainCamera);
+        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
     void createOrthographicCameraComponent(core::CObjectId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       if (!m_cameraComponentSlot)
-        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, *m_systemManager->cameraSystem(), info, isMainCamera);
+        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
     // TODO: createLightComponent
@@ -95,7 +93,7 @@ namespace object
     void createInputComponent()
     {
       if (!m_inputComponentSlot)
-        m_inputComponentSlot = makeUniquePtr<CInputComponent>(*m_systemManager->inputSystem());
+        m_inputComponentSlot = makeUniquePtr<CInputComponent>(m_systemManager->inputSystem());
     }
 
     const CTickComponent* tickComponent() const noexcept { return m_tickComponentSlot.get(); }

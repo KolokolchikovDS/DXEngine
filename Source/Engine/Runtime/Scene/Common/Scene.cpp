@@ -53,12 +53,12 @@ core::CObjectId scene::CScene::createMainCamera(
 
 const FVector<core::SGpuInstanceData>& scene::CScene::gpuInstanceData() const noexcept
 {
-  return m_systemManager->transformSystem()->gpuInstanceData();
+  return m_systemManager->transformSystem().gpuInstanceData();
 }
 
 const object::CGameObject* scene::CScene::mainPerspectiveCamera() const noexcept
 {
-  const auto mainCameraId = m_systemManager->cameraSystem()->mainPerspectiveCameraId();
+  const auto mainCameraId = m_systemManager->cameraSystem().mainPerspectiveCameraId();
       
   if (m_gameObjects.contains(mainCameraId))
     return m_gameObjects.at(mainCameraId).get();

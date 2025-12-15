@@ -78,7 +78,12 @@ void gfx::CGeometryPass::execute(SRenderResources resources, SRenderFrameContext
 
   m_commandList->open();
 
-  m_commandList->writeBuffer(m_frameConstantBuffer, &context.frameConstants, sizeof(SFrameConstants));
+  SGpuFrameConstants gpuFrameConstants{
+      .view = context.frameConstants.view,
+      .proj = context.frameConstants.proj,
+      .viewProj = context.frameConstants.viewProj};
+
+  m_commandList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
   nvrhi::utils::ClearColorAttachment(m_commandList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
   nvrhi::utils::ClearDepthStencilAttachment(m_commandList, resources.pFrameBuffer, 1, 0);
@@ -185,7 +190,7 @@ bool gfx::CGeometryPass::createFrameConstantBuffer() // TODO: move into a separa
                                .setIsConstantBuffer(true)
                                .setIsVolatile(true)
                                .setDebugName("FrameConstantBuffer")
-                               .setByteSize(sizeof(SFrameConstants))
+                               .setByteSize(sizeof(SGpuFrameConstants))
                                .setMaxVersions(3)
                                .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
 

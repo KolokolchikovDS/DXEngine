@@ -54,12 +54,12 @@ namespace object
     void createRenderComponent(const asset::CMeshAsset* pMeshAsset)
     {
       if (auto pMoveComp = m_components.transformComponent(); pMoveComp)
-        m_components.createRenderComponent(m_id, pMeshAsset, pMoveComp->instanceId());
+        m_components.createRenderComponent(pMeshAsset, pMoveComp->instanceId());
       else
       {
         createMovementComponent(Transform{});
         pMoveComp = m_components.transformComponent();
-        m_components.createRenderComponent(m_id, pMeshAsset, pMoveComp->instanceId());
+        m_components.createRenderComponent(pMeshAsset, pMoveComp->instanceId());
       }
     }
 

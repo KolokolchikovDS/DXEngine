@@ -55,9 +55,9 @@ export namespace gfx
     return res;
   }
   
-  SFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
+  SCpuFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
   {
-    SFrameConstants res{};
+    SCpuFrameConstants res{};
 
     const auto pCameraObj = scene.mainPerspectiveCamera();
     if (!pCameraObj)

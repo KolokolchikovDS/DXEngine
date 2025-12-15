@@ -1,4 +1,8 @@
 
+struct InstanceData
+{
+    float4x4 worldMatrix;
+};
 
 cbuffer CBFrame : register(b0)
 {
@@ -7,19 +11,10 @@ cbuffer CBFrame : register(b0)
     float4x4 g_viewProj;
 };
 
-cbuffer PushConstants : register(b1)
-{
-    int instanceId;
-    float padding[3];
-};
-
-
-struct InstanceData
-{
-    float4x4 worldMatrix;
-};
-
 StructuredBuffer<InstanceData> instanceBuffer : register(t0);
+
+StructuredBuffer<int> instaceIndexes : register(t1);
+
 
 struct VSIn
 {
@@ -36,10 +31,11 @@ struct VSOut
 };
 
 
-VSOut VSMain(VSIn vin)
+VSOut VSMain(VSIn vin, uint globalInstanceID : SV_InstanceID)
 {
     VSOut res;
-    float4 posW = mul(float4(vin.posL, 1.0f), instanceBuffer[instanceId].worldMatrix);
+    int instanceIndex = instaceIndexes[globalInstanceID];
+    float4 posW = mul(float4(vin.posL, 1.0f), instanceBuffer[instanceIndex].worldMatrix);
     res.posW = posW.xyz;
     res.posH = mul(posW, g_viewProj);
     return res;
