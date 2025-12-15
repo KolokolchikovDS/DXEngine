@@ -7,6 +7,7 @@ import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RenderFrontend;
 import Engine.Graphics.GeometryManager;
 import Engine.Graphics.InstanceDataManager;
+import Engine.Graphics.InstanceIndicesBuffer;
 
 import Engine.Runtime.Scene;
 
@@ -21,20 +22,21 @@ namespace gfx
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
       : m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen},
         m_geometryManager{m_deviceManager.rhiDevice()},
-        m_instanceDataManager{m_deviceManager.rhiDevice()}
+        m_instanceDataManager{m_deviceManager.rhiDevice()},
+        m_instanceIndicesBuffer{m_deviceManager.rhiDevice()}
     {
     }
 
     void drawScene(const scene::CScene& scene)
     {
       const auto bufferIndex = m_renderer.beginFrame();
-      
+
       m_instanceDataManager.updateInstanceData(bufferIndex, scene.gpuInstanceData());
-      
+
       auto items = prepareScene(scene);
 
       auto frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());
-      
+
       m_renderer.drawFrame(m_geometryManager.staticGeometryBuffers(), m_instanceDataManager.gpuBuffer(bufferIndex), items, frameConstants);
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());
@@ -48,5 +50,6 @@ namespace gfx
     CRenderer m_renderer;
     CGeometryManager m_geometryManager;
     CInstanceDataManager m_instanceDataManager;
+    CInstanceIndicesBuffer m_instanceIndicesBuffer;
   };
 }

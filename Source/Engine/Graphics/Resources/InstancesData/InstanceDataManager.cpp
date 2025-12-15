@@ -27,15 +27,15 @@ void gfx::CInstanceDataManager::releaseIndex(core::CInstanceId id)
   m_indexManager.releaseIndex(id);
 }
 
-void gfx::CInstanceDataManager::updateInstanceData(int8 bufferIndex, const FVector<core::SGpuInstanceData>& dataVec)
+void gfx::CInstanceDataManager::updateInstanceData(int8 bufferIndex, const FVector<core::SGpuInstanceData>& data)
 {
   assert(bufferIndex >= 0 && bufferIndex < 3);
-  assert(dataVec.size() < core::c_maxInstances);
+  assert(data.size() < core::c_maxInstances);
 
-  updateGpuBuffer<FVector<core::SGpuInstanceData>::value_type>(
+  updateGpuBuffer<core::SGpuInstanceData>(
       m_device,
       m_uploadBuffers[bufferIndex],
       m_gpuBuffers[bufferIndex],
-      dataVec.data(),
-      dataVec.size());
+      data.data(),
+      data.size());
 }

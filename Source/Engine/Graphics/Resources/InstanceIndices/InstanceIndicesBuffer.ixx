@@ -26,7 +26,15 @@ namespace gfx
 
     void updateInstanceIndices(int8 bufferIndex, const FVector<SInstanceIndex>& data)
     {
+      assert(bufferIndex >= 0 && bufferIndex < 3);
+      assert(data.size() < core::c_maxInstances);
       
+      updateGpuBuffer<SInstanceIndex>(
+          m_device,
+          m_uploadBuffers[bufferIndex],
+          m_gpuBuffers[bufferIndex],
+          data.data(),
+          data.size());
     }
 
   private:
