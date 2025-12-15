@@ -8,7 +8,7 @@ import <string>;
 
 export namespace gfx
 {
-   nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
+  nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
 
 
   template <typename Type>
@@ -35,5 +35,33 @@ export namespace gfx
     gpuDesc.canHaveUAVs     = true;
     gpuDesc.canHaveRawViews = true;
     return device->createBuffer(gpuDesc);
+  }
+
+  template <typename Type>
+  void updateGpuBuffer(
+      nvrhi::DeviceHandle device,
+      nvrhi::BufferHandle uploadBuffer,
+      nvrhi::BufferHandle gpuBuffer,
+      const void* data,
+      size_t size)
+  {
+    auto pBuffer = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
+    assert(pBuffer);
+    memcpy(pBuffer, data, size * sizeof(FVector<core::SGpuInstanceData>::value_type));
+    device->unmapBuffer(uploadBuffer);
+
+    auto commandList = device->createCommandList();
+    commandList->open();
+
+    commandList->copyBuffer(
+        gpuBuffer,
+        0,
+        uploadBuffer,
+        0,
+        size * sizeof(Type));
+
+    commandList->close();
+
+    device->executeCommandList(commandList);
   }
 }

@@ -25,15 +25,9 @@ namespace gfx
     nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
     
   private:
-    nvrhi::BufferHandle createUploadBuffer() const;
-    nvrhi::BufferHandle createGpuBuffer() const;
-
-
     nvrhi::DeviceHandle m_device;
-
     FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_uploadBuffers;
     FArray<nvrhi::BufferHandle, core::c_numFrameBuffers> m_gpuBuffers;
-    
     CInstanceIndexManager m_indexManager;
   };
 }

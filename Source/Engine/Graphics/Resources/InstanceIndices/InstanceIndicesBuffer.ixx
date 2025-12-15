@@ -24,7 +24,7 @@ namespace gfx
       }
     }
 
-    void updateInstanceIndices()
+    void updateInstanceIndices(int8 bufferIndex, const FVector<SInstanceIndex>& data)
     {
       
     }
