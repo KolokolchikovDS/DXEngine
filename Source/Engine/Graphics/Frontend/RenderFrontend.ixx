@@ -40,8 +40,7 @@ export namespace gfx
     const auto& renderSystem = scene.systems().renderSystem();
     const auto& batches      = renderSystem.meshBatches();
 
-    FVector<core::CInstanceId> res;
-    res.reserve(renderSystem.objectsCount());
+    FVector<core::CInstanceId> res(renderSystem.objectsCount());
 
     int32 currentStartIndex = 0;
 
