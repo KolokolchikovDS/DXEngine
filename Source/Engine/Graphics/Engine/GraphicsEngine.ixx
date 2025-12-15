@@ -39,7 +39,7 @@ namespace gfx
       SRenderResources resources;
       resources.indexBuffer = m_geometryManager.indexBuffer();
       resources.vertexBuffer = m_geometryManager.vertexBuffer();
-      resources.instanceBuffer = m_instanceDataManager.gpuBuffer(bufferIndex);
+      resources.instanceDataBuffer = m_instanceDataManager.gpuBuffer(bufferIndex);
       resources.instanceIndexesBuffer = m_instanceIndicesBuffer.gpuBuffer(bufferIndex);
 
       SRenderFrameContext context;

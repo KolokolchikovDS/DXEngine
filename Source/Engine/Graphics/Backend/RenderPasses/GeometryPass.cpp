@@ -74,49 +74,49 @@ void gfx::CGeometryPass::resize()
 void gfx::CGeometryPass::execute(SRenderResources resources, SRenderFrameContext context)
 {
   if (!m_graphicsPipeline)
-    createGraphicPipeline(framebuffer.getFramebufferInfo()); // TODO: need async PSO creating
+    createGraphicPipeline(resources.pFrameBuffer->getFramebufferInfo()); // TODO: need async PSO creating
 
   m_commandList->open();
 
-  m_commandList->writeBuffer(m_frameConstantBuffer, &frameConstants, sizeof(SFrameConstants));
+  m_commandList->writeBuffer(m_frameConstantBuffer, &context.frameConstants, sizeof(SFrameConstants));
 
-  nvrhi::utils::ClearColorAttachment(m_commandList, &framebuffer, 0, nvrhi::Color(1.0f));
-  nvrhi::utils::ClearDepthStencilAttachment(m_commandList, &framebuffer, 1, 0);
+  nvrhi::utils::ClearColorAttachment(m_commandList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
+  nvrhi::utils::ClearDepthStencilAttachment(m_commandList, resources.pFrameBuffer, 1, 0);
 
   nvrhi::VertexBufferBinding vbBinding;
-  vbBinding.buffer = buffers.vertexBuffer;
+  vbBinding.buffer = resources.vertexBuffer;
   vbBinding.slot   = 0;
   vbBinding.offset = 0;
 
   nvrhi::IndexBufferBinding ibBinding;
-  ibBinding.buffer = buffers.indexBuffer;
+  ibBinding.buffer = resources.indexBuffer;
   ibBinding.format = c_indexBufferFormat;
   ibBinding.offset = 0;
 
   auto bindingSetDesc = nvrhi::BindingSetDesc() // TODO: need create once in init stage
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SRenderItemPushConstants)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, instanceDataBuffer));
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.instanceIndexesBuffer));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
   nvrhi::GraphicsState state;
   state.pipeline    = m_graphicsPipeline;
-  state.framebuffer = &framebuffer;
+  state.framebuffer = resources.pFrameBuffer;
   state.addVertexBuffer(vbBinding);
   state.indexBuffer = ibBinding;
   state.addBindingSet(bindingSet);
-  state.viewport.addViewportAndScissorRect(framebuffer.getFramebufferInfo().getViewport());
+  state.viewport.addViewportAndScissorRect(resources.pFrameBuffer->getFramebufferInfo().getViewport());
   m_commandList->setGraphicsState(state);
 
-  for (const auto& item : items)
+  for (const auto& batch : context.batches)
   {
-    m_commandList->setPushConstants(&item.pushConstants, sizeof(SRenderItemPushConstants));
-
     nvrhi::DrawArguments args;
-    args.startVertexLocation = item.drawingInfo.vertexStart;
-    args.startIndexLocation  = item.drawingInfo.indexStart;
-    args.vertexCount         = item.drawingInfo.indexCount;
+    args.startVertexLocation   = batch.info.vertexStart;
+    args.startIndexLocation    = batch.info.indexStart;
+    args.vertexCount           = batch.info.indexCount;
+    args.instanceCount         = batch.numInstances;
+    args.startInstanceLocation = batch.firstInstance;
     m_commandList->drawIndexed(args);
   }
 
@@ -160,34 +160,26 @@ bool gfx::CGeometryPass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SRenderItemPushConstants))) // per objects render data
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)); // Instance Buffer
-
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // Instance Buffer
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)); // Instance Indexes Buffer
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
 }
 
 bool gfx::CGeometryPass::createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
 {
-  //nvrhi::RasterState rasterState{};
-  //rasterState.cullMode = nvrhi::RasterCullMode::None;
-  
-  nvrhi::RenderState renderState{};
-  //renderState.rasterState = rasterState;
-
   auto psoDesc = nvrhi::GraphicsPipelineDesc{}
                  .setInputLayout(m_inputLayout)
                  .setVertexShader(m_vertexShader)
                  .setPixelShader(m_pixelShader)
                  .addBindingLayout(m_bindingLayout)
-                 .setPrimType(nvrhi::PrimitiveType::TriangleList)
-                 .setRenderState(renderState);
-  
+                 .setPrimType(nvrhi::PrimitiveType::TriangleList);
+
   m_graphicsPipeline = m_device->createGraphicsPipeline(psoDesc, fbInfo);
   return m_graphicsPipeline != nullptr;
 }
 
-bool gfx::CGeometryPass::createFrameConstantBuffer()
+bool gfx::CGeometryPass::createFrameConstantBuffer() // TODO: move into a separate class
 {
   const auto frameBufferDesc = nvrhi::BufferDesc{}
                                .setIsConstantBuffer(true)
