@@ -52,9 +52,10 @@ export namespace gfx
     FVector<SRenderBatch> batches;
   };
 
-  struct SColorIndex
+  struct SPushConstants
   {
-    int32 index = 0;
-    float padding[3];
+    int32 colorIndex = 0;
+    int32 perInstanceOffset = 0;
+    float padding[2];
   };
 }

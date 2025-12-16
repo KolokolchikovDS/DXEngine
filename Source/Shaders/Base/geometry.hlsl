@@ -14,7 +14,8 @@ cbuffer CBFrame : register(b0)
 cbuffer PushConstants : register(b1)
 {
     int g_colorId;
-    float padding[3];
+    int g_perInstanceOffset;
+    float padding[2];
 };
 
 StructuredBuffer<InstanceData> instanceBuffer : register(t0);
@@ -49,7 +50,7 @@ struct VSOut
 VSOut VSMain(VSIn vin, uint globalInstanceID : SV_InstanceID)
 {
     VSOut res;
-    int instanceIndex = instaceIndexes[globalInstanceID];
+    int instanceIndex = instaceIndexes[g_perInstanceOffset + globalInstanceID];
     float4 posW = mul(float4(vin.posL, 1.0f), instanceBuffer[instanceIndex].worldMatrix);
     res.posW = posW.xyz;
     res.posH = mul(posW, g_viewProj);
