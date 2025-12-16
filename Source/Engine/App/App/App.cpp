@@ -76,7 +76,7 @@ void app::CApp::createTestScene()
 {
   m_scene->createMainCamera(Transform{Vec3{0.0f, 0.0f, -200.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
-  const auto c_objectCount = 5000;
+  const auto c_objectCount = 25000;
   const float minCoord = -2000.0f;
   const float maxCoord = 2000.0f;
   
@@ -91,12 +91,13 @@ void app::CApp::createTestScene()
     m_scene->createRenderableGameObject(
         Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
         pCylinder);
-  
-  const auto pGeosphere = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Geosphere);
-  for (int i = 0; i < c_objectCount; ++i)
-    m_scene->createRenderableGameObject(
-        Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-        pGeosphere);
+
+  // TODO: Need fix Geosphere mesh
+  // const auto pGeosphere = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Geosphere);
+  // for (int i = 0; i < c_objectCount; ++i)
+  //   m_scene->createRenderableGameObject(
+  //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
+  //       pGeosphere);
   
   const auto pGrid = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Grid);
   for (int i = 0; i < c_objectCount; ++i)
