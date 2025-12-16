@@ -47,9 +47,8 @@ namespace scene
     const sys::CSystemsManager& systems() const noexcept { return *m_systemManager; }
 
   private:
-    FHashFlatMap<core::CObjectId, FUniquePtr<object::CGameObject>> m_gameObjects;
-
     FUniquePtr<sys::CSystemsManager> m_systemManager; // TODO: replace unique on instance
+    FHashFlatMap<core::CObjectId, FUniquePtr<object::CGameObject>> m_gameObjects;
     FUniquePtr<CGameObjectFactory> m_gameObjectFactory; // TODO: replace unique on instance
   };
 }
