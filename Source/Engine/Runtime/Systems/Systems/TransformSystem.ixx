@@ -129,8 +129,7 @@ namespace sys
       if (m_positions.size() == 0)
         return {};
       
-      const auto intId = static_cast<int32>(id);
-      assert(intId < static_cast<int32>(m_positions.size()));
+      assert(static_cast<int32>(id) < static_cast<int32>(m_positions.size()));
 
       return Transform{m_positions[id], m_rotations[id], m_scales[id]};
     }

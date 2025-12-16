@@ -47,6 +47,7 @@ compile_shaders_dx12(
     OPTIONS "--project=DXEngine --verbose"
     OPTIONS_DEBUG  "-O 0 --PDB --embedPDB"
     OPTIONS_RELEASE "-O 3 --stripReflection"
+    OPTIONS_RELWITHDEBINFO "-O 3 --PDB --embedPDB"
 )
 
 add_dependencies(Shaders Shaders_Compile)

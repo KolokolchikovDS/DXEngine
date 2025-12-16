@@ -36,6 +36,10 @@ target_compile_options(project_warnings INTERFACE
 
 add_library(project_options INTERFACE)
 
+if(MSVC)
+    add_compile_options(/FS)
+endif()
+
 # Compiler options per configuration
 target_compile_options(project_options INTERFACE
     # Debug: no optimizations, max checks
