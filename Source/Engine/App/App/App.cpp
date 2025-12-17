@@ -33,7 +33,7 @@ app::CApp::CApp()
 
   m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->geoManager());
 
-  auto systemManager = makeUniquePtr<sys::CSystemsManager>(m_graphics->instanceDataManager());
+  auto systemManager = makeUniquePtr<sys::CSystemsManager>(m_graphics->instanceDataManager(), *m_inputController);
 
   m_scene = makeUniquePtr<scene::CScene>(std::move(systemManager));
 

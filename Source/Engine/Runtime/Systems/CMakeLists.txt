@@ -27,6 +27,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Runtime.Assets
     Engine.Graphics.Resources
+    Engine.Runtime.Input
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

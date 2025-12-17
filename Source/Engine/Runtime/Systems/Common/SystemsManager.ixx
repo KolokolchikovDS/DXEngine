@@ -5,6 +5,7 @@ import Engine.Runtime.Systems.Camera;
 import Engine.Runtime.Systems.Render;
 import Engine.Runtime.Systems.Input;
 import Engine.Runtime.Systems.Tick;
+import Engine.Runtime.Input;
 
 import Engine.Graphics.InstanceDataManager;
 
@@ -16,13 +17,14 @@ namespace sys
   export class CSystemsManager
   {
   public:
-    explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager)
+    explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager, const input::CInputController& inputController)
     {
       m_tickSystem      = makeUniquePtr<CTickSystem>();
       m_transformSystem = makeUniquePtr<CTransformSystem>(instanceDataManager);
+      
       m_cameraSystem    = makeUniquePtr<CCameraSystem>();
       m_renderSystem    = makeUniquePtr<CRenderSystem>();
-      m_inputSystem     = makeUniquePtr<CInputSystem>();
+      m_inputSystem     = makeUniquePtr<CInputSystem>(inputController);
     }
 
     CSystemsManager(const CSystemsManager&)                = delete;
@@ -49,8 +51,11 @@ namespace sys
     const CInputSystem& inputSystem() const noexcept { return *m_inputSystem; }
 
   private:
+    //updatable systems
     FUniquePtr<CTickSystem> m_tickSystem;
     FUniquePtr<CTransformSystem> m_transformSystem;
+
+    // static systems
     FUniquePtr<CCameraSystem> m_cameraSystem;
     FUniquePtr<CRenderSystem> m_renderSystem;
     FUniquePtr<CInputSystem> m_inputSystem;

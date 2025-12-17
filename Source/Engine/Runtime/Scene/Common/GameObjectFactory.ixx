@@ -43,8 +43,11 @@ namespace scene
         const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{}) const
     {
       auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
+      
       pObj->createMovementComponent(transform);
       pObj->createPerspectiveCameraComponent(info, true);
+
+      
       return pObj;
     }
 
