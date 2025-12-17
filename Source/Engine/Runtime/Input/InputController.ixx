@@ -1,4 +1,4 @@
-export module Engine.Runtime.Input;
+export module Engine.Runtime.Input.Controller;
 
 import Engine.Platform.Window.Keyboard;
 import Engine.Platform.Window.Mouse;

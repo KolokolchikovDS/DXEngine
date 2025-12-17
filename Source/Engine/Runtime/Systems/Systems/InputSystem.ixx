@@ -1,6 +1,6 @@
 export module Engine.Runtime.Systems.Input;
 
-import Engine.Runtime.Input;
+import Engine.Runtime.Input.Controller;
 
 import Engine.Foundation.ObjectId;
 
