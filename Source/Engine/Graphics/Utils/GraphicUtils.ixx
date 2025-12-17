@@ -63,6 +63,6 @@ export namespace gfx
 
     commandList->close();
 
-    device->executeCommandList(commandList);
+    device->executeCommandList(commandList); // TODO: return command list instead execute
   }
 }

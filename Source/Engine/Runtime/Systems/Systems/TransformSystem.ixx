@@ -30,6 +30,7 @@ namespace sys
     {
       updateVelocity(dt);
       updateAngularVelocity(dt);
+      updateDirtyInstanceData();
     }
 
     core::CInstanceId attachObject(const Transform& transform)
@@ -134,6 +135,11 @@ namespace sys
       return Transform{m_positions[id], m_rotations[id], m_scales[id]};
     }
 
+
+
+    const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
+
+  private:
     void updateDirtyInstanceData()
     {
       assert(m_positions.size() == m_gpuInstanceDataCash.size());
@@ -145,10 +151,7 @@ namespace sys
         m_gpuInstanceDataCash[i].worldMatrix = objectTransform(i).worldMatrix().transpose();
       }
     }
-
-    const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
-
-  private:
+    
     FVector<Vec3> m_positions;
     FVector<Quat> m_rotations;
     FVector<Vec3> m_scales;

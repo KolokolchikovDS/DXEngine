@@ -33,8 +33,8 @@ namespace scene
       pObj->createMovementComponent(transform);
       pObj->createRenderComponent(pMeshAsset);
 
-      pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-200.0f, 200.0f));
-      pObj->components().transformComponent()->addObjectAngularVelocity(math::createRandomRotator(1.0f, 30.0f));
+      pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-200.0f, 200.0f)); // TODO: remove this test code
+      pObj->components().transformComponent()->addObjectAngularVelocity(math::createRandomRotator(1.0f, 30.0f)); // TODO: remove this test code
       return pObj;
     }
 

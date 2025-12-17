@@ -34,7 +34,6 @@ namespace sys
     {
       m_tickSystem->update(dt);
       m_transformSystem->update(dt);
-      m_transformSystem->updateDirtyInstanceData();
     }
 
     CTickSystem& tickSystem() noexcept { return *m_tickSystem; }

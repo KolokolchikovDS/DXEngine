@@ -36,6 +36,16 @@ bool wnd::CMouse::isWheelPressed() const noexcept
   return m_isWheelPressed;
 }
 
+int32 wnd::CMouse::wheelDelta() const noexcept
+{
+  return m_wheelDeltaCarry;
+}
+
+bool wnd::CMouse::isWheelRotated() const noexcept
+{
+  return !m_isWheelRest;
+}
+
 wnd::CMouse::CMouseEvent wnd::CMouse::read()
 {
   if (m_buffer.size() > 0)
@@ -72,75 +82,82 @@ void wnd::CMouse::onMouseMove(int32 x_in, int32 y_in)
 {
   m_pos.x() = static_cast<float>(x_in);
   m_pos.y() = static_cast<float>(y_in);
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::Move, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::Move, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onLeftIsPressed()
 {
   m_isLeftPressed = true;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::LPress, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::LPress, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onLeftIsReleased()
 {
   m_isLeftPressed = false;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::LRelease, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::LRelease, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onRightIsPressed()
 {
   m_isRightPressed = true;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::RPress, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::RPress, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onRightIsReleased()
 {
   m_isRightPressed = false;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::RRelease, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::RRelease, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onWheelIsPressed()
 {
   m_isWheelPressed = true;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::MPress, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::MPress, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onWheelIsReleased()
 {
   m_isWheelPressed = false;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::MRelease, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::MRelease, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onWheelUp()
 {
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::WheelUp, *this));
+  m_isWheelRest = false;
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::WheelUp, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onWheelDown()
 {
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::WheelDown, *this));
+  m_isWheelRest = false;
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::WheelDown, *this));
   trimBuffer();
+}
+
+void wnd::CMouse::onWheelAtRest()
+{
+  m_isWheelRest = true;
 }
 
 void wnd::CMouse::onMouseLeave()
 {
   m_isInWindow = false;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::Leave, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::Leave, *this));
   trimBuffer();
 }
 
 void wnd::CMouse::onMouseEnter()
 {
   m_isInWindow = true;
-  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::Type::Enter, *this));
+  m_buffer.push(CMouse::CMouseEvent(CMouseEvent::EType::Enter, *this));
   trimBuffer();
 }
 

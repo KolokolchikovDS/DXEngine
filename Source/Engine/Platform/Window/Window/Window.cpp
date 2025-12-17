@@ -579,6 +579,7 @@ LRESULT CWindow::handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) no
   }
 
   default:
+    m_mouse.onWheelAtRest();
     break;
   }
 

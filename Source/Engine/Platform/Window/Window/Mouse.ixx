@@ -12,7 +12,7 @@ namespace wnd
     class CMouseEvent
     {
     public:
-      enum class Type
+      enum class EType
       {
         LPress,
         LRelease,
@@ -32,7 +32,7 @@ namespace wnd
       {
       }
 
-      CMouseEvent(Type type, const CMouse& parent)
+      CMouseEvent(EType type, const CMouse& parent)
         : m_type{type},
           m_pos{parent.m_pos},
           m_isLeftPressed{parent.m_isLeftPressed},
@@ -41,7 +41,7 @@ namespace wnd
       {
       }
 
-      Type getType() const noexcept { return m_type; }
+      EType getType() const noexcept { return m_type; }
       Vec2 getPosVec() const noexcept { return m_pos; }
       float getPosX() const noexcept { return m_pos.x(); }
       float getPosY() const noexcept { return m_pos.y(); }
@@ -50,14 +50,13 @@ namespace wnd
       bool isWheelPressed() const noexcept { return m_isWheelPressed; }
 
     private:
-      Type m_type = Type::Invalid;
+      EType m_type = EType::Invalid;
       Vec2 m_pos{};
       bool m_isLeftPressed  = false;
       bool m_isRightPressed = false;
       bool m_isWheelPressed = false;
     }; // class MouseEvent
 
-  public:
     CMouse() = default;
     Vec2 getPosVec() const noexcept;
     float getPosX() const noexcept;
@@ -66,6 +65,8 @@ namespace wnd
     bool isLeftPressed() const noexcept;
     bool isRightPressed() const noexcept;
     bool isWheelPressed() const noexcept;
+    int32 wheelDelta() const noexcept;
+    bool isWheelRotated() const noexcept;
     [[nodiscard]] CMouseEvent read();
     bool isEmpty() const noexcept;
     void flush();
@@ -81,6 +82,7 @@ namespace wnd
     void onWheelIsReleased();
     void onWheelUp();
     void onWheelDown();
+    void onWheelAtRest();
     void onMouseLeave();
     void onMouseEnter();
     void onWheelDelta(int32 delta);
@@ -90,11 +92,12 @@ namespace wnd
     FQueue<CMouseEvent> m_buffer{};
     static constexpr size_t m_bufferSize = 16;
     Vec2 m_pos{};
-    static constexpr int32 m_wheelDelta  = 120;
-    int32 m_wheelDeltaCarry = 0;
-    bool m_isLeftPressed    = false;
-    bool m_isRightPressed   = false;
-    bool m_isWheelPressed   = false;
-    bool m_isInWindow       = false;
+    static constexpr int32 m_wheelDelta = 120;
+    int32 m_wheelDeltaCarry             = 0;
+    bool m_isLeftPressed                = false;
+    bool m_isRightPressed               = false;
+    bool m_isWheelPressed               = false;
+    bool m_isInWindow                   = false;
+    bool m_isWheelRest                  = true;;
   };
 }
