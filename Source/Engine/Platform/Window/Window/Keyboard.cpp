@@ -1,7 +1,7 @@
 module Engine.Platform.Window.Keyboard;
 import Engine.Foundation.CoreTypes;
 
-bool wnd::CKeyboard::isKeyPressed(unsigned char keycode)
+bool wnd::CKeyboard::isKeyPressed(unsigned char keycode) const noexcept
 {
   if (keycode >= m_numKeys)
     return false;

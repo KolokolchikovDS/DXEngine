@@ -4,6 +4,7 @@ import Engine.Platform.Window.Keyboard;
 import Engine.Platform.Window.Mouse;
 
 import Engine.Foundation.Math;
+import Engine.Foundation.CoreTypes;
 
 namespace input
 {
@@ -25,7 +26,7 @@ namespace input
     int32 mouseWheelDelta() const noexcept { return m_mouse.wheelDelta(); }
     
     // Keyboard
-    
+    bool isKeyPressed(unsigned char keycode) const noexcept { return m_keyboard.isKeyPressed(keycode); }
 
   private:
     const wnd::CMouse& m_mouse;

@@ -41,7 +41,7 @@ namespace wnd
       unsigned char m_code;
     }; // class KeyboardEvent
 
-    bool isKeyPressed(unsigned char keycode);
+    bool isKeyPressed(unsigned char keycode) const noexcept;
     [[nodiscard]] std::optional<CKeyboardEvent> readKey();
     bool isKeyEmpty() const;
     void flushKey();
