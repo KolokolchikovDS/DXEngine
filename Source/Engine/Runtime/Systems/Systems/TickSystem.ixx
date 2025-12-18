@@ -29,7 +29,7 @@ namespace sys
 
     void update(float dt)
     {
-      for (auto [_, tickFunc] : m_objectTicks)
+      for (auto& [_, tickFunc] : m_objectTicks)
         std::invoke(tickFunc, dt);
     }
 
