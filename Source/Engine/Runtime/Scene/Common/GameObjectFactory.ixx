@@ -1,3 +1,5 @@
+module;
+#include <Core/KeyCode.h>
 export module Engine.Runtime.Scene:GameObjectFactory;
 
 import Engine.Runtime.GameObject;
@@ -60,6 +62,15 @@ namespace scene
 
         input::CKeyboardAction moveLeft{"MoveLeft", input::EKeyboardInputType::ButtonDown, 'A'};
         pInputComp->attachKeyboardAction("MoveLeft", std::move(moveLeft));
+
+        input::CKeyboardAction moveForward{"MoveForward", input::EKeyboardInputType::ButtonDown, 'W'};
+        pInputComp->attachKeyboardAction("MoveForward", std::move(moveForward));
+
+        input::CKeyboardAction moveBackward{"MoveBackward", input::EKeyboardInputType::ButtonDown, 'S'};
+        pInputComp->attachKeyboardAction("MoveBackward", std::move(moveBackward));
+
+        input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
+        pInputComp->attachKeyboardAction("Acceleration", std::move(acceleration));
       }
 
       auto tick = [pObject = pObj.get()](float dt) mutable
@@ -70,17 +81,31 @@ namespace scene
 
         if (auto pInputComp = pObject->components().inputComponent())
         {
-          auto pRight = pInputComp->keyboardAction("MoveRight");
-          auto pLeft  = pInputComp->keyboardAction("MoveLeft");
-          if (!pRight || !pLeft)
+          auto pRight        = pInputComp->keyboardAction("MoveRight");
+          auto pLeft         = pInputComp->keyboardAction("MoveLeft");
+          auto pForward      = pInputComp->keyboardAction("MoveForward");
+          auto pBackward     = pInputComp->keyboardAction("MoveBackward");
+          auto pAcceleration = pInputComp->keyboardAction("Acceleration");
+          if (!pRight || !pLeft || !pForward || !pBackward || !pAcceleration)
             return;
+          
+          float factor = 1.0f;
+          if (pAcceleration->state() == input::EActionState::Triggered)
+            factor = 10.0f;
 
+            const auto transform = pTransformComp->transform();
+
+          Vec3 velocity{};
           if (pRight->state() == input::EActionState::Triggered)
-            pTransformComp->addObjectVelocity(pTransformComp->transform().rightVector() * 50000 * dt);
-          else if (pLeft->state() == input::EActionState::Triggered)
-            pTransformComp->addObjectVelocity(pTransformComp->transform().leftVector() * 50000 * dt);
-          else
-            pTransformComp->addObjectVelocity(Vec3{});
+            velocity += transform.rightVector() * 50000 * dt * factor;
+          if (pLeft->state() == input::EActionState::Triggered)
+            velocity += transform.leftVector() * 50000 * dt * factor;
+          if (pForward->state() == input::EActionState::Triggered)
+            velocity += transform.forwardVector() * 50000 * dt * factor;
+          if (pBackward->state() == input::EActionState::Triggered)
+            velocity += transform.backwardVector() * 50000 * dt * factor;
+
+          pTransformComp->addObjectVelocity(velocity);
         }
       };
 
