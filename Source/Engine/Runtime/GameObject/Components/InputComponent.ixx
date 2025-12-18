@@ -2,6 +2,11 @@ export module Engine.Runtime.GameObject.InputComponent;
 
 import Engine.Runtime.Systems.Input;
 
+import Engine.Runtime.Input.KeyboardAction;
+import Engine.Runtime.Input.MouseAction;
+
+import Engine.Foundation.CoreTypes;
+
 
 namespace object
 {
@@ -9,11 +14,41 @@ namespace object
   {
   public:
     explicit CInputComponent(sys::CInputSystem& inputSystem)
-      : m_inputSystem{inputSystem}
+      : m_inputSystem{&inputSystem}
     {
     }
 
+    void attachKeyboardAction(const FString& name, input::CKeyboardAction action)
+    {
+      m_inputSystem->attachKeyboardAction(name, std::move(action));
+    }
+
+    void attachMouseAction(const FString& name, input::CMouseAction action)
+    {
+      m_inputSystem->attachMouseAction(name, std::move(action));
+    }
+
+    input::CKeyboardAction* keyboardAction(const FString& name)
+    {
+      return m_inputSystem->keyboardAction(name);
+    }
+
+    const input::CKeyboardAction* keyboardAction(const FString& name) const
+    {
+      return m_inputSystem->keyboardAction(name);
+    }
+
+    input::CMouseAction* mouseAction(const FString& name)
+    {
+      return m_inputSystem->mouseAction(name);
+    }
+
+    const input::CMouseAction* mouseAction(const FString& name) const
+    {
+      return m_inputSystem->mouseAction(name);
+    }
+
   private:
-    sys::CInputSystem& m_inputSystem;
+    sys::CInputSystem* m_inputSystem;
   };
 }
