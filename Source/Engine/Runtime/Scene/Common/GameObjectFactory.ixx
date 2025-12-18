@@ -69,6 +69,12 @@ namespace scene
         input::CKeyboardAction moveBackward{"MoveBackward", input::EKeyboardInputType::ButtonDown, 'S'};
         pInputComp->attachKeyboardAction("MoveBackward", std::move(moveBackward));
 
+        input::CKeyboardAction moveUp{"moveUp", input::EKeyboardInputType::ButtonDown, 'E'};
+        pInputComp->attachKeyboardAction("moveUp", std::move(moveUp));
+
+        input::CKeyboardAction moveDown{"moveDown", input::EKeyboardInputType::ButtonDown, 'Q'};
+        pInputComp->attachKeyboardAction("moveDown", std::move(moveDown));
+
         input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
         pInputComp->attachKeyboardAction("Acceleration", std::move(acceleration));
       }
@@ -86,24 +92,32 @@ namespace scene
           auto pForward      = pInputComp->keyboardAction("MoveForward");
           auto pBackward     = pInputComp->keyboardAction("MoveBackward");
           auto pAcceleration = pInputComp->keyboardAction("Acceleration");
-          if (!pRight || !pLeft || !pForward || !pBackward || !pAcceleration)
+          auto pUp           = pInputComp->keyboardAction("moveUp");
+          auto pDown         = pInputComp->keyboardAction("moveDown");
+          if (!pRight || !pLeft || !pForward || !pBackward || !pAcceleration || !pUp || !pDown)
             return;
-          
+
           float factor = 1.0f;
           if (pAcceleration->state() == input::EActionState::Triggered)
             factor = 10.0f;
 
-            const auto transform = pTransformComp->transform();
+          const auto transform = pTransformComp->transform();
 
           Vec3 velocity{};
           if (pRight->state() == input::EActionState::Triggered)
             velocity += transform.rightVector() * 50000 * dt * factor;
           if (pLeft->state() == input::EActionState::Triggered)
             velocity += transform.leftVector() * 50000 * dt * factor;
+
           if (pForward->state() == input::EActionState::Triggered)
             velocity += transform.forwardVector() * 50000 * dt * factor;
           if (pBackward->state() == input::EActionState::Triggered)
             velocity += transform.backwardVector() * 50000 * dt * factor;
+
+          if (pUp->state() == input::EActionState::Triggered)
+            velocity += Vec3{0.0f, 1.0f, 0.0f} * 50000 * dt * factor;
+          if (pDown->state() == input::EActionState::Triggered)
+            velocity += Vec3{0.0f, -1.0f, 0.0f} * 50000 * dt * factor;
 
           pTransformComp->addObjectVelocity(velocity);
         }
