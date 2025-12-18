@@ -76,9 +76,9 @@ void app::CApp::createTestScene()
 {
   m_scene->createMainCamera(Transform{Vec3{0.0f, 0.0f, -200.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
-  const auto c_objectCount = 25000;
-  const float minCoord = -2000.0f;
-  const float maxCoord = 2000.0f;
+  const auto c_objectCount = 100000;
+  const float minCoord = -5000.0f;
+  const float maxCoord = 5000.0f;
   
   const auto pBoxMesh = m_assetManager->meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   for (int i = 0; i < c_objectCount; ++i)
