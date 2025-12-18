@@ -34,6 +34,7 @@ namespace sys
 
     void update(float dt)
     {
+      m_inputSystem->updateInput();
       m_tickSystem->update(dt);
       m_transformSystem->update(dt);
     }
@@ -52,12 +53,12 @@ namespace sys
 
   private:
     //updatable systems
+    FUniquePtr<CInputSystem> m_inputSystem;
     FUniquePtr<CTickSystem> m_tickSystem;
     FUniquePtr<CTransformSystem> m_transformSystem;
-
+    
     // static systems
     FUniquePtr<CCameraSystem> m_cameraSystem;
     FUniquePtr<CRenderSystem> m_renderSystem;
-    FUniquePtr<CInputSystem> m_inputSystem;
   };
 }

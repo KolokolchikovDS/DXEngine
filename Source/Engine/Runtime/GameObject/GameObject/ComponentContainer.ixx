@@ -53,7 +53,7 @@ namespace object
 
     ~CComponentContainer() = default;
 
-    void createTickComponent(core::CObjectId ownerId, TickFunc tick)
+    void createTickComponent(core::CObjectId ownerId, TickFunction tick)
     {
       if (!m_tickComponentSlot)
         m_tickComponentSlot = makeUniquePtr<CTickComponent>(ownerId, &m_systemManager->tickSystem(), std::move(tick));

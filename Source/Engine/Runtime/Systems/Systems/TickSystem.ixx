@@ -17,7 +17,7 @@ namespace sys
     CTickSystem(CTickSystem&&) noexcept            = delete;
     CTickSystem& operator=(CTickSystem&&) noexcept = delete;
 
-    void attachTick(core::CObjectId id, TickFunc func)
+    void attachTick(core::CObjectId id, TickFunction func)
     {
       m_objectTicks.emplace(id, std::move(func));
     }
@@ -34,6 +34,6 @@ namespace sys
     }
 
   private:
-    FHashFlatMap<core::CObjectId, TickFunc> m_objectTicks;
+    FHashFlatMap<core::CObjectId, TickFunction> m_objectTicks;
   };
 }

@@ -236,5 +236,6 @@ export // ints
 
 export
 {
-  using TickFunc = std::function<void(float)>;
+  using TickFunction = std::function<void(float)>;
+
 }

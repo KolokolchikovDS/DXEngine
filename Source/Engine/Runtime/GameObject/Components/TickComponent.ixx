@@ -10,10 +10,12 @@ import <functional>;
 
 namespace object
 {
+
+
   export class CTickComponent
   {
   public:
-    CTickComponent(core::CObjectId ownerId, sys::CTickSystem* tickSystem, TickFunc func)
+    CTickComponent(core::CObjectId ownerId, sys::CTickSystem* tickSystem, TickFunction func)
       : m_ownerId{ownerId},
         m_tickSystem{tickSystem}
     {

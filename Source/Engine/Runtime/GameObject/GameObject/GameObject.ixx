@@ -40,17 +40,17 @@ namespace object
     }
     core::CObjectId id() const noexcept { return m_id; }
 
-
-    void createTickComponent(TickFunc func)
+    // TODO: move components creation to the CComponentContainer
+    void createTickComponent(TickFunction func)
     {
       m_components.createTickComponent(m_id, std::move(func));
     }
-
+    // TODO: move components creation to the CComponentContainer
     void createMovementComponent(const Transform& transform)
     {
       m_components.createMovementComponent(transform);
     }
-
+    // TODO: move components creation to the CComponentContainer
     void createRenderComponent(const asset::CMeshAsset* pMeshAsset)
     {
       if (auto pMoveComp = m_components.transformComponent(); pMoveComp)
@@ -62,12 +62,12 @@ namespace object
         m_components.createRenderComponent(pMeshAsset, pMoveComp->instanceId());
       }
     }
-
+    // TODO: move components creation to the CComponentContainer
     void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       m_components.createPerspectiveCameraComponent(m_id, info, isMainCamera);
     }
-
+    // TODO: move components creation to the CComponentContainer
     void createOrthographicCameraComponent(const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       m_components.createOrthographicCameraComponent(m_id, info, isMainCamera);
