@@ -5,7 +5,6 @@ import Engine.Runtime.Input.Types;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
-import Engine.Foundation.Math;
 
 import <string>;
 
@@ -20,17 +19,15 @@ namespace input
         m_inputType{type},
         m_keyCode{keyCode}
     {
-      if (keyCode == '')
-        logError("Action ", m_name, " = No key code is assigned to the action with the keyboard input type.");
     }
 
-    void update(float dt, const CInputController& controller) noexcept
+    void update(const CInputController& controller) noexcept
     {
       switch (m_inputType)
       {
       case EKeyboardInputType::Undefined:
         break;
-      case EKeyboardInputType::KeyboardButtonDown:
+      case EKeyboardInputType::ButtonDown:
       {
         if (controller.isKeyPressed(m_keyCode))
           m_state = EActionState::Triggered;
@@ -44,7 +41,7 @@ namespace input
         break;
       }
       default:
-      
+        logError("CKeyboardAction ", m_name, "  not implemented input type.");
       }
     }
 

@@ -8,20 +8,17 @@ export namespace input
   enum class EMouseInputType : uint8
   {
     Undefined,
-    MouseMove,
-    MouseWheelRotate,
-    MouseLeftButtonClick,
-    MouseRightButtonClick,
-    MouseWheelButtonClick,
-    MouseLeftButtonDoubleClick,
-    MouseRightButtonDoubleClick,
+    WheelRotate,
+    LeftButtonClick,
+    RightButtonClick,
+    WheelButtonClick,
   };
 
   
   enum class EKeyboardInputType : uint8
   {
     Undefined,
-    KeyboardButtonDown,
+    ButtonDown,
   };
 
   

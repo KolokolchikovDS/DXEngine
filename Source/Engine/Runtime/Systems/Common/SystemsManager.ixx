@@ -5,7 +5,7 @@ import Engine.Runtime.Systems.Camera;
 import Engine.Runtime.Systems.Render;
 import Engine.Runtime.Systems.Input;
 import Engine.Runtime.Systems.Tick;
-import Engine.Runtime.Input;
+import Engine.Runtime.Input.Controller;
 
 import Engine.Graphics.InstanceDataManager;
 
