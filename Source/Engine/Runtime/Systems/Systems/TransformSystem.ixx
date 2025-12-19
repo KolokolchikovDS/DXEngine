@@ -93,6 +93,24 @@ namespace sys
       m_velocities[sizeTId] = std::move(vel);
     }
 
+    void setObjectPosition(core::CInstanceId id, Vec3 pos)
+    {
+      const auto sizeTId = static_cast<size_t>(id);
+      m_positions[sizeTId] = std::move(pos);
+    }
+
+    void setObjectRotation(core::CInstanceId id, Quat rotation)
+    {
+      const auto sizeTId = static_cast<size_t>(id);
+      m_rotations[sizeTId] = std::move(rotation);
+    }
+
+    void setObjectScale(core::CInstanceId id, Vec3 scale)
+    {
+      const auto sizeTId = static_cast<size_t>(id);
+      m_scales[sizeTId] = std::move(scale);
+    }
+
     void addObjectAngularVelocity(core::CInstanceId id, Rot angularVel)
     {
       const auto sizeTId = static_cast<size_t>(id);

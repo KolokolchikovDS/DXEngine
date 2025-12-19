@@ -40,7 +40,7 @@ namespace scene
       pObj->createRenderComponent(pMeshAsset);
 
       //pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-200.0f, 200.0f)); // TODO: remove this test code
-      pObj->components().transformComponent()->addObjectAngularVelocity(math::createRandomRotator(1.0f, 30.0f));
+      pObj->components().transformComponent()->addAngularVelocity(math::createRandomRotator(1.0f, 30.0f));
       // TODO: remove this test code
       return pObj;
     }
@@ -122,7 +122,7 @@ namespace scene
           if (pDown->state() == input::EActionState::Triggered)
             velocity += Vec3{0.0f, -1.0f, 0.0f} * 1000 *  factor;
 
-          pTransformComp->addObjectVelocity(velocity);
+          pTransformComp->addVelocity(velocity);
 
 
           auto pRotate = pInputComp->mouseAction("rotateCamera");
@@ -131,10 +131,10 @@ namespace scene
             const auto direction = pRotate->mouseMovementVec();
             const auto pitch     = direction.y() * 10.0f;
             const auto yaw       = direction.x() * 10.0f;
-            pTransformComp->addObjectAngularVelocity(Rot{pitch, yaw, 0.0});
+            pTransformComp->addAngularVelocity(Rot{pitch, yaw, 0.0});
           }
           else
-            pTransformComp->addObjectAngularVelocity(Rot{});
+            pTransformComp->addAngularVelocity(Rot{});
         }
       };
       

@@ -52,14 +52,29 @@ namespace object
 
     Transform transform() const { return m_transformSystem->objectTransform(m_instanceId); }
 
-    void addObjectVelocity(Vec3 vel)
+    void addVelocity(Vec3 vel)
     {
       m_transformSystem->addObjectVelocity(m_instanceId, std::move(vel));
     }
 
-    void addObjectAngularVelocity(Rot angularVel)
+    void addAngularVelocity(Rot angularVel)
     {
       m_transformSystem->addObjectAngularVelocity(m_instanceId, std::move(angularVel));
+    }
+
+    void setPosition( Vec3 pos)
+    {
+      m_transformSystem->setObjectPosition(m_instanceId, std::move(pos));
+    }
+
+    void setRotation(Quat rotation)
+    {
+      m_transformSystem->setObjectRotation(m_instanceId, std::move(rotation));
+    }
+
+    void setScale(Vec3 scale)
+    {
+      m_transformSystem->setObjectScale(m_instanceId, std::move(scale));
     }
 
   private:
