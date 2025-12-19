@@ -77,9 +77,12 @@ namespace scene
 
         input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
         pInputComp->attachKeyboardAction("Acceleration", std::move(acceleration));
+
+        input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
+        pInputComp->attachMouseAction("rotateCamera", std::move(rotateCamera));
       }
 
-      auto tick = [pObject = pObj.get()](float dt) mutable
+      auto tick = [pObject = pObj.get()](float) mutable
       {
         auto pTransformComp = pObject->components().transformComponent();
         if (!pTransformComp)
@@ -105,28 +108,37 @@ namespace scene
 
           Vec3 velocity{};
           if (pRight->state() == input::EActionState::Triggered)
-            velocity += transform.rightVector() * 50000 * dt * factor;
+            velocity += transform.rightVector() * 1000 *  factor;
           if (pLeft->state() == input::EActionState::Triggered)
-            velocity += transform.leftVector() * 50000 * dt * factor;
+            velocity += transform.leftVector() * 1000 *  factor;
 
           if (pForward->state() == input::EActionState::Triggered)
-            velocity += transform.forwardVector() * 50000 * dt * factor;
+            velocity += transform.forwardVector() * 1000 *  factor;
           if (pBackward->state() == input::EActionState::Triggered)
-            velocity += transform.backwardVector() * 50000 * dt * factor;
+            velocity += transform.backwardVector() * 1000 *  factor;
 
           if (pUp->state() == input::EActionState::Triggered)
-            velocity += Vec3{0.0f, 1.0f, 0.0f} * 50000 * dt * factor;
+            velocity += Vec3{0.0f, 1.0f, 0.0f} * 1000 *  factor;
           if (pDown->state() == input::EActionState::Triggered)
-            velocity += Vec3{0.0f, -1.0f, 0.0f} * 50000 * dt * factor;
+            velocity += Vec3{0.0f, -1.0f, 0.0f} * 1000 *  factor;
 
           pTransformComp->addObjectVelocity(velocity);
+
+
+          auto pRotate = pInputComp->mouseAction("rotateCamera");
+          if (pRotate->state() == input::EActionState::Triggered)
+          {
+            const auto direction = pRotate->mouseMovementVec();
+            const auto pitch     = direction.y() * 10.0f;
+            const auto yaw       = direction.x() * 10.0f;
+            pTransformComp->addObjectAngularVelocity(Rot{pitch, yaw, 0.0});
+          }
+          else
+            pTransformComp->addObjectAngularVelocity(Rot{});
         }
       };
-
-
+      
       pObj->createTickComponent(tick);
-
-
       return pObj;
     }
 

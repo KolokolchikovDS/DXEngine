@@ -104,8 +104,10 @@ namespace input
 
     int32 mouseWheelDelta() const noexcept { return m_mouseWheelDelta; }
     Vec2 mousePosition() const noexcept { return m_mousePos; }
-    Vec2 mouseMovementDirection() const { return (m_mousePos - m_prevMousePos).normalize(); }
-    float mouseMovementDistance() const { return m_mousePos.distance(m_prevMousePos); }
+
+    Vec2 mouseMovementVec() const noexcept { return  m_mousePos - m_prevMousePos;}
+    Vec2 mouseMovementDirection() const noexcept { return mouseMovementVec().normalize(); }
+    float mouseMovementDistance() const noexcept{ return m_mousePos.distance(m_prevMousePos); }
 
     std::string_view name() const noexcept { return std::string_view{m_name}; }
 

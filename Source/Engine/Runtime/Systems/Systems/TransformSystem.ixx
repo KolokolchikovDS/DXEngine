@@ -93,7 +93,7 @@ namespace sys
       m_velocities[sizeTId] = std::move(vel);
     }
 
-    void addObjectAngularVelocity(core::CInstanceId id, Rot angularVel) // TODO replace on Rotator
+    void addObjectAngularVelocity(core::CInstanceId id, Rot angularVel)
     {
       const auto sizeTId = static_cast<size_t>(id);
       assert(sizeTId < m_angularVelocities.size());
