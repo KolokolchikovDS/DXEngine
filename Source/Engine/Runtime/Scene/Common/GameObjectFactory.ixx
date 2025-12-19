@@ -82,7 +82,7 @@ namespace scene
         pInputComp->attachMouseAction("rotateCamera", std::move(rotateCamera));
       }
 
-      auto tick = [pObject = pObj.get()](float) mutable
+      auto tick = [pObject = pObj.get()](float dt) mutable
       {
         auto pTransformComp = pObject->components().transformComponent();
         if (!pTransformComp)
@@ -125,16 +125,18 @@ namespace scene
           pTransformComp->addVelocity(velocity);
 
 
+          const auto  sens = 12.0f;
+
           auto pRotate = pInputComp->mouseAction("rotateCamera");
           if (pRotate->state() == input::EActionState::Triggered)
           {
-            const auto direction = pRotate->mouseMovementVec();
-            const auto pitch     = direction.y() * 10.0f;
-            const auto yaw       = direction.x() * 10.0f;
-            pTransformComp->addAngularVelocity(Rot{pitch, yaw, 0.0});
+            const auto mouseDeltaVec = pRotate->mouseDelta();
+            const auto pitchQuat     = math::createQuatFromAxisAngleDegrees(transform.rightVector(), mouseDeltaVec.y() * sens * dt);
+            const auto yawQuat       = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * sens * dt);
+            const auto rotationQuat = pitchQuat * yawQuat;
+            pTransformComp->setRotation(transform.rotation() * rotationQuat);
           }
-          else
-            pTransformComp->addAngularVelocity(Rot{});
+
         }
       };
       

@@ -152,9 +152,7 @@ namespace sys
 
       return Transform{m_positions[id], m_rotations[id], m_scales[id]};
     }
-
-
-
+    
     const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
 
   private:
