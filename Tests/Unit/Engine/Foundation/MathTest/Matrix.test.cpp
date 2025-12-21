@@ -14,7 +14,6 @@ namespace mathTest
     using math::createRotationMatrixFromRotator;
     using math::createRotationMatrixFromQuat;
     using math::createLookAtMatrix;
-    using math::createWorldMatrix;
     using math::createWorldMatrixTRS;
     using math::createLookToMatrix;
     using math::createViewMatrixFromTarget;
@@ -92,8 +91,8 @@ namespace mathTest
     EXPECT_NEAR(det, 2.f * 3.f * 4.f, 1e-4f);
 
     auto invOpt = m.inverse();
-    ASSERT_TRUE(invOpt != CMatrix{});
-    CMatrix inv = *invOpt;
+    ASSERT_TRUE(!invOpt.isIdentity());
+    CMatrix inv = invOpt;
 
     CMatrix prod = m * inv;
     EXPECT_TRUE(near_equal(prod, CMatrix{XMMatrixIdentity()}));
@@ -110,7 +109,7 @@ namespace mathTest
     EXPECT_NEAR(m.determinant(), 0.f, 1e-6f);
 
     auto invOpt = m.inverse();
-    EXPECT_FALSE(invOpt.has_value());
+    ASSERT_TRUE(invOpt.isIdentity());
 
     CMatrix invUnsafe = m.inverseUnsafe();
     EXPECT_TRUE(invUnsafe.isNaN());
@@ -282,21 +281,5 @@ namespace mathTest
     CMatrix expected{XMMatrixRotationAxis(axis.toSIMD(), XMConvertToRadians(angleDeg))};
     EXPECT_TRUE(near_equal(m, expected));
   }
-
-  TEST(FMatrixUtils, world_trs_matches_world_and_affine)
-  {
-    using namespace DirectX;
-
-    Vec3 s{2.f, 3.f, 4.f};
-    Quat q{};
-    Vec3 t{5.f, 6.f, 7.f};
-
-    CMatrix m1 = createWorldMatrix(t, q, s);
-    CMatrix m2 = createWorldMatrixTRS(t, q, s);
-
-    EXPECT_TRUE(near_equal(m1, m2));
-
-    CMatrix expected{XMMatrixAffineTransformation(s.toSIMD(), XMVectorZero(), q.toSIMD(), t.toSIMD())};
-    EXPECT_TRUE(near_equal(m1, expected));
-  }
+  
 }

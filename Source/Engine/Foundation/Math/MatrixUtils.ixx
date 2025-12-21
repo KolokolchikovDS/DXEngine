@@ -43,17 +43,7 @@ export namespace math
         XMVectorAdd(eyeLocation.toSIMD(), forwardVector.toSIMD()),
         upVector.toSIMD())};
   }
-
-  [[nodiscard]] CMatrix createWorldMatrix(const Vec3& pos, const Quat& rot, const Vec3& scale) noexcept
-  {
-    return CMatrix{pos.toTranslationMatrix() * rot.toRotationMatrix() * scale.toScaleMatrix()};
-  }
-
-  [[nodiscard]] CMatrix createWorldMatrix(const Vec3& pos, const Rot& rot, const Vec3& scale) noexcept
-  {
-    return CMatrix{pos.toTranslationMatrix()  * Quat{rot}.toRotationMatrix() * scale.toScaleMatrix()};
-  }
-
+  
   [[nodiscard]] CMatrix createWorldMatrixTRS(const Vec3& pos, const Quat& rot, const Vec3& scale) noexcept
   {
     using namespace DirectX;

@@ -34,8 +34,7 @@ namespace math
       m_data *= rhs.m_data;
       return *this;
     }
-
-    bool operator==(const CMatrix& rhs) const {return DirectX:}
+    
 
     //================= ACCESS =================
     [[nodiscard]] DirectX::FXMMATRIX native() const noexcept { return m_data; }
