@@ -36,8 +36,8 @@ namespace scene
         const asset::CMeshAsset* pMeshAsset) const
     {
       auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
-      pObj->createMovementComponent(transform);
-      pObj->createRenderComponent(pMeshAsset);
+      pObj->components().createMovementComponent(transform);
+      pObj->components().createRenderComponent(pMeshAsset);
 
       //pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-200.0f, 200.0f)); // TODO: remove this test code
       pObj->components().transformComponent()->addAngularVelocity(math::createRandomRotator(1.0f, 30.0f));
@@ -51,8 +51,8 @@ namespace scene
     {
       auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
 
-      pObj->createMovementComponent(transform);
-      pObj->createPerspectiveCameraComponent(info, true);
+      pObj->components().createMovementComponent(transform);
+      pObj->components().createPerspectiveCameraComponent(info, true);
       pObj->components().createInputComponent();
 
       if (auto pInputComp = pObj->components().inputComponent())
@@ -140,7 +140,7 @@ namespace scene
         }
       };
       
-      pObj->createTickComponent(std::move(tick));
+      pObj->components().createTickComponent(std::move(tick));
       return pObj;
     }
 

@@ -20,8 +20,9 @@ namespace object
   export class CComponentContainer
   {
   public:
-    explicit CComponentContainer(sys::CSystemsManager* manager)
-      : m_systemManager(manager)
+    explicit CComponentContainer(core::CObjectId ownerId, sys::CSystemsManager* manager)
+      : m_ownerId{ownerId},
+        m_systemManager(manager)
     {
     }
 
@@ -29,34 +30,38 @@ namespace object
     CComponentContainer& operator=(const CComponentContainer&) = delete;
 
     CComponentContainer(CComponentContainer&& rhs) noexcept
-      : m_tickComponentSlot{std::exchange(rhs.m_tickComponentSlot, nullptr)},
+      : m_ownerId{std::exchange(rhs.m_ownerId, core::CObjectId{})},
+        m_systemManager{std::exchange(rhs.m_systemManager, nullptr)},
+        m_tickComponentSlot{std::exchange(rhs.m_tickComponentSlot, nullptr)},
         m_transformComponentSlot{std::exchange(rhs.m_transformComponentSlot, nullptr)},
         m_renderComponentSlot{std::exchange(rhs.m_renderComponentSlot, nullptr)},
         m_cameraComponentSlot{std::exchange(rhs.m_cameraComponentSlot, nullptr)},
         m_lightComponentSlot{std::exchange(rhs.m_lightComponentSlot, nullptr)},
-        m_inputComponentSlot(std::exchange(rhs.m_inputComponentSlot, nullptr)),
-        m_systemManager{rhs.m_systemManager}
+        m_inputComponentSlot(std::exchange(rhs.m_inputComponentSlot, nullptr))
+
     {
     }
 
     CComponentContainer& operator=(CComponentContainer&& rhs) noexcept
     {
+      m_ownerId                = std::exchange(rhs.m_ownerId, core::CObjectId{});
+      m_systemManager          = std::exchange(rhs.m_systemManager, nullptr);
       m_tickComponentSlot      = std::exchange(rhs.m_tickComponentSlot, nullptr);
       m_transformComponentSlot = std::exchange(rhs.m_transformComponentSlot, nullptr);
       m_renderComponentSlot    = std::exchange(rhs.m_renderComponentSlot, nullptr);
       m_cameraComponentSlot    = std::exchange(rhs.m_cameraComponentSlot, nullptr);
       m_lightComponentSlot     = std::exchange(rhs.m_lightComponentSlot, nullptr);
       m_inputComponentSlot     = std::exchange(rhs.m_inputComponentSlot, nullptr);
-      m_systemManager          = rhs.m_systemManager;
+
       return *this;
     }
 
     ~CComponentContainer() = default;
 
-    void createTickComponent(core::CObjectId ownerId, TickFunction tick)
+    void createTickComponent(TickFunction tick)
     {
       if (!m_tickComponentSlot)
-        m_tickComponentSlot = makeUniquePtr<CTickComponent>(ownerId, &m_systemManager->tickSystem(), std::move(tick));
+        m_tickComponentSlot = makeUniquePtr<CTickComponent>(m_ownerId, &m_systemManager->tickSystem(), std::move(tick));
     }
 
     void createMovementComponent(const Transform& transform)
@@ -65,27 +70,28 @@ namespace object
         m_transformComponentSlot = makeUniquePtr<CTransformComponent>(&m_systemManager->transformSystem(), transform);
     }
 
-    void createRenderComponent(
-        const asset::CMeshAsset* pMeshAsset,
-        core::CInstanceId instanceId)
+    void createRenderComponent(const asset::CMeshAsset* pMeshAsset)
     {
-      if (!m_renderComponentSlot)
-        m_renderComponentSlot = makeUniquePtr<CRenderComponent>(
-            &m_systemManager->renderSystem(),
-            pMeshAsset,
-            instanceId);
+      if (auto pMoveComp = transformComponent(); pMoveComp)
+        createRenderComponentImpl(pMeshAsset, pMoveComp->instanceId());
+      else
+      {
+        createMovementComponent(Transform{});
+        pMoveComp = transformComponent();
+        createRenderComponentImpl(pMeshAsset, pMoveComp->instanceId());
+      }
     }
 
-    void createPerspectiveCameraComponent(core::CObjectId ownerId, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
+    void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       if (!m_cameraComponentSlot)
-        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
+        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(m_ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
-    void createOrthographicCameraComponent(core::CObjectId ownerId, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
+    void createOrthographicCameraComponent(const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       if (!m_cameraComponentSlot)
-        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
+        m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(m_ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
     // TODO: createLightComponent
@@ -111,13 +117,24 @@ namespace object
     CInputComponent* inputComponent() noexcept { return m_inputComponentSlot.get(); }
 
   private:
+    void createRenderComponentImpl(const asset::CMeshAsset* pMeshAsset, core::CInstanceId instanceId)
+    {
+      if (!m_renderComponentSlot)
+        m_renderComponentSlot = makeUniquePtr<CRenderComponent>(
+            &m_systemManager->renderSystem(),
+            pMeshAsset,
+            instanceId);
+    }
+
+
+    core::CObjectId m_ownerId;
+    sys::CSystemsManager* m_systemManager;
+
     FUniquePtr<CTickComponent> m_tickComponentSlot;
     FUniquePtr<CTransformComponent> m_transformComponentSlot;
     FUniquePtr<CRenderComponent> m_renderComponentSlot;
     FUniquePtr<CCameraComponent> m_cameraComponentSlot;
     FUniquePtr<CLightComponent> m_lightComponentSlot;
     FUniquePtr<CInputComponent> m_inputComponentSlot;
-
-    sys::CSystemsManager* m_systemManager;
   };
 }
