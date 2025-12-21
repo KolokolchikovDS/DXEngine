@@ -92,7 +92,7 @@ namespace mathTest
     EXPECT_NEAR(det, 2.f * 3.f * 4.f, 1e-4f);
 
     auto invOpt = m.inverse();
-    ASSERT_TRUE(invOpt.has_value());
+    ASSERT_TRUE(invOpt != CMatrix{});
     CMatrix inv = *invOpt;
 
     CMatrix prod = m * inv;

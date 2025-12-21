@@ -148,9 +148,6 @@ export // BIT CONTAINERS
 {
   template <std::size_t N>
   using FBitset = std::bitset<N>;
-
-  // DynamicBitset — TODO:  placeholder
-  
 }
 
 export // STRING

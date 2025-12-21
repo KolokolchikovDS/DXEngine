@@ -140,7 +140,7 @@ namespace scene
         }
       };
       
-      pObj->createTickComponent(tick);
+      pObj->createTickComponent(std::move(tick));
       return pObj;
     }
 
