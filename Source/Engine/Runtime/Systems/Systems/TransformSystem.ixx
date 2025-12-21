@@ -1,5 +1,6 @@
 module;
 #include <Core/CheckMacros.h>
+#include "oneapi/tbb.h"
 export module Engine.Runtime.Systems.Transform;
 
 import Engine.Foundation.CoreTypes;
@@ -75,7 +76,7 @@ namespace sys
     void detachObject(core::CInstanceId id)
     {
       const auto intId = static_cast<int32>(id);
-      
+
       assert(intId >= 0 && intId < static_cast<int32>(m_positions.size()));
 
       m_instanceDataManager.releaseIndex(id);
@@ -95,20 +96,20 @@ namespace sys
 
     void setObjectPosition(core::CInstanceId id, Vec3 pos)
     {
-      const auto sizeTId = static_cast<size_t>(id);
+      const auto sizeTId   = static_cast<size_t>(id);
       m_positions[sizeTId] = std::move(pos);
     }
 
     void setObjectRotation(core::CInstanceId id, Quat rotation)
     {
-      const auto sizeTId = static_cast<size_t>(id);
+      const auto sizeTId   = static_cast<size_t>(id);
       m_rotations[sizeTId] = std::move(rotation);
     }
 
     void setObjectScale(core::CInstanceId id, Vec3 scale)
     {
       const auto sizeTId = static_cast<size_t>(id);
-      m_scales[sizeTId] = std::move(scale);
+      m_scales[sizeTId]  = std::move(scale);
     }
 
     void addObjectAngularVelocity(core::CInstanceId id, Rot angularVel)
@@ -121,21 +122,28 @@ namespace sys
 
     void updateVelocity(float dt)
     {
-      // TODO: implement isMoving bit flags, parallel for or iterate over 4 elements
-
-      const auto size = m_positions.size();
-      for (int32 i = 0; i < size; ++i)
-        m_positions[i] += m_velocities[i] * dt;
-      
+      tbb::parallel_for(
+          tbb::blocked_range<size_t>(0, m_positions.size()),
+          [this, dt](const tbb::blocked_range<size_t>& range)
+          {
+            for (size_t i = range.begin(); i != range.end(); ++i)
+            {
+              m_positions[i] += m_velocities[i] * dt;
+            }
+          });
     }
 
     void updateAngularVelocity(float dt)
     {
-      // TODO: implement isRotating bit flags, parallel for or iterate over 4 elements
-
-      const auto size = m_rotations.size();
-      for (int32 i = 0; i < size; ++i)
-        m_rotations[i] *= Quat{m_angularVelocities[i] * dt};
+      tbb::parallel_for(
+          tbb::blocked_range<size_t>(0, m_rotations.size()),
+          [this, dt](const tbb::blocked_range<size_t>& range)
+          {
+            for (size_t i = range.begin(); i != range.end(); ++i)
+            {
+              m_rotations[i] *= Quat{m_angularVelocities[i] * dt};
+            }
+          });
     }
 
     Transform objectTransform(core::CInstanceId id) const
@@ -147,27 +155,30 @@ namespace sys
     {
       if (m_positions.size() == 0)
         return {};
-      
+
       assert(static_cast<int32>(id) < static_cast<int32>(m_positions.size()));
 
       return Transform{m_positions[id], m_rotations[id], m_scales[id]};
     }
-    
+
     const FVector<core::SGpuInstanceData>& gpuInstanceData() const noexcept { return m_gpuInstanceDataCash; }
 
   private:
     void updateDirtyInstanceData()
     {
       assert(m_positions.size() == m_gpuInstanceDataCash.size());
-      const auto size = m_positions.size();
 
-      for (size_t i = 0; i < size; ++i)
-      {
-        //if (const auto& data   = m_objectsTransformData[i]; data.isDirty)  TODO: implement bit-fields with dirty bits
-        m_gpuInstanceDataCash[i].worldMatrix = objectTransform(i).worldMatrix().transpose();
-      }
+      tbb::parallel_for(
+          tbb::blocked_range<size_t>(0, m_positions.size()),
+          [this](const tbb::blocked_range<size_t>& range)
+          {
+            for (size_t i = range.begin(); i != range.end(); ++i)
+            {
+              m_gpuInstanceDataCash[i].worldMatrix = objectTransform(i).worldMatrix().transpose();
+            }
+          });
     }
-    
+
     FVector<Vec3> m_positions;
     FVector<Quat> m_rotations;
     FVector<Vec3> m_scales;

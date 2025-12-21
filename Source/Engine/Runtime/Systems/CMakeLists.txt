@@ -28,6 +28,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Runtime.Assets
     Engine.Graphics.Resources
     Engine.Runtime.Input
+    TBB::tbb
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE
