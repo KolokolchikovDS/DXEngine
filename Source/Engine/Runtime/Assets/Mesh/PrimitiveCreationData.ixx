@@ -14,14 +14,14 @@ namespace asset
   export struct SSphereCreatingData
   {
     float radius     = 1.0f;
-    int32 sliceCount = 20;
-    int32 stackCount = 20;
+    int32 sliceCount = 10;
+    int32 stackCount = 10;
   };
 
   export struct SGeosphereCreatingData
   {
     float radius          = 1.0f;
-    int32 numSubdivisions = 6;
+    int32 numSubdivisions = 2;
   };
 
   export struct SCylinderCreatingData
