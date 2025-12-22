@@ -3,6 +3,7 @@ module;
 export module Engine.Graphics.RenderGraph;
 
 import Engine.Graphics.GeometryPass;
+import Engine.Graphics.ScreenSpaceTextPass;
 import Engine.Graphics.Core.Types;
 
 
@@ -17,11 +18,12 @@ namespace gfx
   public:
     CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
 
-    void render(SRenderResources, SRenderFrameContext);
+    void render(const SRenderResources&, const SRenderFrameContext&);
 
     void resize();
 
   private:
     CGeometryPass m_geoPass;
+    CScreenSpaceTextPass m_ssTextPass;
   };
 }

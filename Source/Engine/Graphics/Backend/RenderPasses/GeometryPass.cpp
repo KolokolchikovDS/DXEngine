@@ -57,7 +57,7 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::execute(SRenderResources resources, SRenderFrameContext context)
+void gfx::CGeometryPass::execute(const SRenderResources& resources, const SRenderFrameContext& context)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(resources.pFrameBuffer->getFramebufferInfo()); // TODO: need async PSO creating

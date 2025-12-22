@@ -46,7 +46,7 @@ namespace gfx
       context.batches = createRenderBatches(scene);
       context.frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());
       
-      m_renderer.drawFrame(std::move(resources), std::move(context));
+      m_renderer.drawFrame(resources, context);
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }

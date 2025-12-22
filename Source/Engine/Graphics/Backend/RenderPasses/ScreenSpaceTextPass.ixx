@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.ScreenSpaceText;
+export module Engine.Graphics.ScreenSpaceTextPass;
 
 import Engine.Foundation.FileSystem;
 import Engine.Graphics.ShaderFactory;
@@ -11,7 +11,7 @@ import Engine.Foundation.Logger;
 
 namespace gfx
 {
-  class CScreenSpaceTextPass
+  export class CScreenSpaceTextPass
   {
   public:
     bool init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)

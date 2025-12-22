@@ -10,14 +10,17 @@ import <memory>;
 gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
 {
   m_geoPass.init(device, fbInfo);
+  m_ssTextPass.init(device, fbInfo);
 }
 
-void gfx::CRenderGraph::render(SRenderResources resources, SRenderFrameContext context)
+void gfx::CRenderGraph::render(const SRenderResources& resources, const SRenderFrameContext& context)
 {
-  m_geoPass.execute(std::move(resources), std::move(context));
+  m_geoPass.execute(resources, context);
+  m_ssTextPass.execute(resources.pFrameBuffer);
 }
 
 void gfx::CRenderGraph::resize()
 {
   m_geoPass.resize();
+  m_ssTextPass.resize();
 }

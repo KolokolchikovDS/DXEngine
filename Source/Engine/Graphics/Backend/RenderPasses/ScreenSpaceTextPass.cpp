@@ -1,2 +1,2 @@
-module Engine.Graphics.ScreenSpaceText;
+module Engine.Graphics.ScreenSpaceTextPass;
 

@@ -1,5 +1,6 @@
 module;
 #include <cstddef>
+#include <nvrhi/nvrhi.h>
 module Engine.Graphics.Utils;
 import <cassert>;
 

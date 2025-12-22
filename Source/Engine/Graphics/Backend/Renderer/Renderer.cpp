@@ -31,10 +31,10 @@ int8 gfx::CRenderer::beginFrame()
   return m_frameManager.beginFrame();
 }
 
-void gfx::CRenderer::drawFrame(SRenderResources resources, SRenderFrameContext context)
+void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameContext& context)
 {
   resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
-  m_renderGraph.render(std::move(resources), std::move(context));
+  m_renderGraph.render(resources, context);
 }
 
 void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)
