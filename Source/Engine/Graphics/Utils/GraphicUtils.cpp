@@ -43,3 +43,14 @@ nvrhi::VertexAttributeDesc gfx::createVertexAttributeDesc(core::EVertexAttribute
   }
   return result;
 }
+
+bool gfx::checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName)
+{
+  if (handle)
+  {
+    logInfo("Created shader with name: ", shaderName.data());
+    return true;
+  }
+  logError("Failed to create shader with name: ", shaderName.data());
+  return false;
+}

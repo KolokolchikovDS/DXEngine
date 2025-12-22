@@ -14,20 +14,6 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 
 
-namespace
-{
-  bool checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName)
-  {
-    if (handle)
-    {
-      logInfo("Created shader with name: ", shaderName.data());
-      return true;
-    }
-    logError("Failed to create shader with name: ", shaderName.data());
-    return false;
-  }
-}
-
 bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
 {
   m_device      = device;

@@ -5,12 +5,20 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import <string>;
 
+import Engine.Foundation.Logger;
+
 
 export namespace gfx
 {
   nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
 
+  bool checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName);
 
+
+
+
+
+  
   template <typename Type>
   nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, int32 countTypes, std::string_view name)
   {

@@ -9,7 +9,7 @@ import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
-  export class CGeometryPass final 
+  export class CGeometryPass 
   {
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
@@ -20,7 +20,7 @@ namespace gfx
     bool createShaders();
     bool createInputLayout();
     bool createBindingLayout();
-    bool createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo);
+    bool createGraphicPipeline(const nvrhi::FramebufferInfo&);
     bool createFrameConstantBuffer();
 
     nvrhi::DeviceHandle m_device;
