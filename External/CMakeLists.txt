@@ -93,3 +93,6 @@ set_target_properties(DXC PROPERTIES
     FOLDER "External/DXC"
 )
 
+# ================ meshoptimizer ================
+add_subdirectory(meshoptimizer)
+set_target_properties(meshoptimizer PROPERTIES FOLDER "External/Meshoptimizer")
