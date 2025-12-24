@@ -14,93 +14,19 @@ namespace gfx
   export class CScreenSpaceTextPass
   {
   public:
-    bool init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
-    {
-      m_device = device;
-      m_commandList = m_device->createCommandList();
-      
-      if (!createShaders())
-      {
-        logError("CScreenSpaceTextPass::init - create shader failed");
-        return false;
-      }
-
-      if (!createGraphicPipeline(fbInfo))
-      {
-        logError("CScreenSpaceTextPass::init - createGraphicPipeline failed");
-        return false;
-      }
-      
-      return true;
-    }
-
-
-    void resize()
-    {
-      m_pipeline = nullptr;
-    }
-
-    void execute(nvrhi::IFramebuffer*  pFrameBuffer)
-    {
-      if (!m_pipeline)
-        createGraphicPipeline(pFrameBuffer->getFramebufferInfo());
-
-      m_commandList->open();
-      
-      nvrhi::MeshletState state;
-      state.pipeline = m_pipeline;
-      state.framebuffer = pFrameBuffer;
-      state.viewport.addViewportAndScissorRect(pFrameBuffer->getFramebufferInfo().getViewport());
-
-      m_commandList->setMeshletState(state);
-        
-      m_commandList->dispatchMesh(1);
-
-      m_commandList->close();
-      m_device->executeCommandList(m_commandList);
-        
-    }
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&);
+    void resize();
+    void execute(const nvrhi::FramebufferInfoEx&);
 
   private:
-    bool createShaders()
-    {
-      std::string_view shaderName = "renderText";
+    bool createShaders();
+    bool createInputLayout();
+    bool createBindingLayout();
+    bool createGraphicPipeline(const nvrhi::FramebufferInfoEx&);
 
-      const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
-      CShaderFactory shaderFactory{m_device, shaderPath};
-      
-      m_meshShader          = shaderFactory.createShader(shaderName.data(), "MS", nullptr, nvrhi::ShaderType::Mesh);
-      m_pixelShader         = shaderFactory.createShader(shaderName.data(), "PS", nullptr, nvrhi::ShaderType::Pixel);
-      
-      if (!checkShaderHandle(m_meshShader, FString{shaderName} + "MS"))
-        return false;
-      if (!checkShaderHandle(m_pixelShader, FString{shaderName} + "PS"))
-        return false;
-      return true;
-    }
-
-    bool createInputLayout()
-    {
-      return true;
-    }
-
-    bool createBindingLayout()
-    {
-      return true;
-    }
-
-    bool createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
-    {
-      nvrhi::MeshletPipelineDesc psoDesc;
-      psoDesc.MS = m_meshShader;
-      psoDesc.PS = m_pixelShader;
-      psoDesc.primType = nvrhi::PrimitiveType::TriangleList;
-      psoDesc.renderState.depthStencilState.depthTestEnable = false;
-      psoDesc.renderState.rasterState.cullMode = nvrhi::RasterCullMode::None;
-      
-      m_pipeline = m_device->createMeshletPipeline(psoDesc, fbInfo);
-      return m_pipeline != nullptr;
-    }
+    bool createTextPassTexture(uint32, uint32);
+    bool initFrameBuffer();
+    bool createResolveTexture(uint32, uint32);
 
     nvrhi::DeviceHandle m_device;
     nvrhi::CommandListHandle m_commandList;
@@ -109,5 +35,9 @@ namespace gfx
     nvrhi::ShaderHandle m_pixelShader;
 
     nvrhi::MeshletPipelineHandle m_pipeline;
+
+    nvrhi::FramebufferHandle m_textFramebuffer;
+    nvrhi::TextureHandle m_renderTextTexture;
+    nvrhi::TextureHandle m_resolveTexture;
   };
 }

@@ -16,7 +16,7 @@ namespace gfx
   export class CRenderGraph
   {
   public:
-    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
+    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&);
 
     void render(const SRenderResources&, const SRenderFrameContext&);
 
