@@ -1,63 +1,119 @@
 
-#define MAX_PRIMS_PER_MESHLET 1
-#define MAX_VERTICES_PER_MESHLET 3
+static const uint SOLID = 0;
+static const uint CONVEX = 1;
+static const uint CONCAVE = 2;
 
-static const float2 g_positions[] = {
-  float2(-0.5, -0.5),
-  float2(0, 0.5),
-  float2(0.5, -0.5)
-};
-
-static const float3 g_colors[] = {
-  float3(1, 0, 0),
-  float3(0, 1, 0),
-  float3(0, 0, 1)	
-};
-
-struct Payload
+static const float2 g_pos[] =
 {
-  int dummy;
+    { +0.000, -1.00 }, // 0
+    { +0.150, -0.50 }, // 1
+    { +0.150, +0.00 }, // 2
+    { +0.150, +0.50 }, // 3
+    { +0.000, +1.00 }, // 4
+    { -0.300, +1.00 }, // 5
+    { -0.165, +0.50 }, // 6
+    { -0.165, +0.00 }, // 7
+    { -0.165, -0.50 }, // 8
+    { -0.300, -1.00 }, // 9
+
 };
 
-struct Vertex
+static const uint3 g_tri[] =
 {
-  float4 pos : SV_Position;
-  float3 color : COLOR;
+    // CONVEX curve triangles
+    { 0, 1, 2 }, // 0
+    { 2, 3, 4 }, // 1
+    // CONCAVE curve triangles
+    { 5, 6, 7 }, // 2
+    { 7, 8, 9 }, // 3
+    // Filled Triangles
+    { 4, 5, 6 }, // 4
+    { 4, 6, 2 }, // 5
+    { 6, 7, 2 }, // 6
+    { 7, 8, 2 }, // 7
+    { 2, 8, 0 }, // 8
+    { 9, 0, 8 }, // 9
 };
 
-groupshared Payload s_payload;
 
-[numthreads(1, 1, 1)]
-void AS(
-        uint globalIdx : SV_DispatchThreadID)
+static uint primAttr[] =
 {
-  s_payload.dummy = 0;
-  DispatchMesh(1, 1, 1, s_payload);
-}
+    CONVEX, //0
+    CONVEX, // 1
+    CONCAVE, // 2
+    CONCAVE, // 3
+    SOLID, // 4
+    SOLID, // 5
+    SOLID, // 6
+    SOLID, // 7
+    SOLID, // 8
+    SOLID, // 9
+};
 
-[numthreads(1,1,1)]
-[outputtopology("triangle")]
+
+struct VertOut
+{
+    float4 position : SV_POSITION;
+};
+
+struct PrimOut
+{
+    uint triangleType : BLENDINDICES0;
+};
+
+struct PixelIn
+{
+    float4 position : SV_POSITION;
+    sample float3 bary : SV_BARYCENTRICS;
+    uint triangleType : BLENDINDICES0;
+};
+
+[NumThreads(128, 1, 1)]
+[OutputTopology("triangle")]
 void MS(
-    uint threadId : SV_GroupThreadID,
-    in payload Payload i_payload,
-    out indices uint3 o_tris[MAX_PRIMS_PER_MESHLET],
-    out vertices Vertex o_verts[MAX_VERTICES_PER_MESHLET])
+    uint tid : SV_GroupThreadID,
+    out indices uint3 outputTriangles[128],
+    out vertices VertOut outputVertices[64],
+    out primitives PrimOut outputPrimAttr[128])
 {
-  SetMeshOutputCounts(3, 1);
-  o_tris[0] = uint3(0, 1, 2);
+    const uint nVerts = sizeof(g_pos) / sizeof(float2);
+    const uint nPrims = sizeof(g_tri) / sizeof(uint3);
 
-  for (uint i = 0; i < 3; i++)
-  {
-    o_verts[i].pos = float4(g_positions[i], 0, 1);
-    o_verts[i].color = g_colors[i];
-  }
+    SetMeshOutputCounts(nVerts, nPrims);
+
+    if (tid < nPrims)
+    {
+        outputTriangles[tid] = g_tri[tid];
+        outputPrimAttr[tid].triangleType = primAttr[tid];
+    }
+    if (tid < nVerts)
+    {
+        outputVertices[tid].position = float4(0.9 * g_pos[tid].xy, 0.0f, 1.0f);
+    }
 }
 
-
-void PS(
-        in Vertex i_vertex,
-        out float4 o_color : SV_Target0
-)
+float2 computeUV(const float3 bary)
 {
-  o_color = float4(i_vertex.color, 1);
+    const float u = bary.x * 0 + bary.y * 0.5f + bary.z * 1;
+    const float v = bary.x * 0 + bary.y * 0.0f + bary.z * 1;
+    return float2(u, v);
+}
+
+float computeQuadraticBezierFunction(const float2 uv)
+{
+    return uv.x * uv.x - uv.y;
+}
+
+float4 PS(PixelIn p) : SV_TARGET
+{
+    const uint t = p.triangleType;
+    const float2 uv = computeUV(p.bary);
+    const float y = computeQuadraticBezierFunction(uv);
+
+    if (((t == CONVEX) && (y > 0.0f)) || ((t == CONCAVE) && (y < 0.0f)))
+    {
+        discard;
+    }
+
+    return float4(1.0f, 0.0f, 0.0f, 1.0f);
 }

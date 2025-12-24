@@ -68,13 +68,10 @@ namespace gfx
 
       const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
       CShaderFactory shaderFactory{m_device, shaderPath};
-
-      m_amplificationShader = shaderFactory.createShader(shaderName.data(), "AS", nullptr, nvrhi::ShaderType::Amplification);
+      
       m_meshShader          = shaderFactory.createShader(shaderName.data(), "MS", nullptr, nvrhi::ShaderType::Mesh);
       m_pixelShader         = shaderFactory.createShader(shaderName.data(), "PS", nullptr, nvrhi::ShaderType::Pixel);
-
-      if (!checkShaderHandle(m_amplificationShader, FString{shaderName} + "AS"))
-        return false;
+      
       if (!checkShaderHandle(m_meshShader, FString{shaderName} + "MS"))
         return false;
       if (!checkShaderHandle(m_pixelShader, FString{shaderName} + "PS"))
@@ -95,7 +92,6 @@ namespace gfx
     bool createGraphicPipeline(const nvrhi::FramebufferInfo& fbInfo)
     {
       nvrhi::MeshletPipelineDesc psoDesc;
-      psoDesc.AS = m_amplificationShader;
       psoDesc.MS = m_meshShader;
       psoDesc.PS = m_pixelShader;
       psoDesc.primType = nvrhi::PrimitiveType::TriangleList;
@@ -108,7 +104,6 @@ namespace gfx
     nvrhi::DeviceHandle m_device;
     nvrhi::CommandListHandle m_commandList;
     
-    nvrhi::ShaderHandle m_amplificationShader;
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;
 
