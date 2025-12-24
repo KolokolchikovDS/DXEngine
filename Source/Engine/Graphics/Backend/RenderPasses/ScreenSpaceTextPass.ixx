@@ -96,7 +96,8 @@ namespace gfx
       psoDesc.PS = m_pixelShader;
       psoDesc.primType = nvrhi::PrimitiveType::TriangleList;
       psoDesc.renderState.depthStencilState.depthTestEnable = false;
-
+      psoDesc.renderState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+      
       m_pipeline = m_device->createMeshletPipeline(psoDesc, fbInfo);
       return m_pipeline != nullptr;
     }
