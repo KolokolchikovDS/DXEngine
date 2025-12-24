@@ -48,13 +48,13 @@ void gfx::CScreenSpaceTextPass::resize()
   m_resolveTexture    = nullptr;
 }
 
-void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& scenefbInfo)
+void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbInfo)
 {
   if (!m_textFramebuffer)
   {
-    createTextPassTexture(scenefbInfo.width, scenefbInfo.height);
+    createTextPassTexture(sceneFbInfo.width, sceneFbInfo.height);
     initFrameBuffer();
-    createResolveTexture(scenefbInfo.width, scenefbInfo.height);
+    createResolveTexture(sceneFbInfo.width, sceneFbInfo.height);
     createGraphicPipeline(m_textFramebuffer->getFramebufferInfo());
   }
 
@@ -73,8 +73,15 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& scenefbI
 
   m_commandList->dispatchMesh(1);
 
+  m_commandList->resolveTexture(m_resolveTexture, nvrhi::TextureSubresourceSet{}, m_renderTextTexture, nvrhi::TextureSubresourceSet{});
+
   m_commandList->close();
   m_device->executeCommandList(m_commandList);
+}
+
+nvrhi::TextureHandle gfx::CScreenSpaceTextPass::resolveTexture() const noexcept
+{
+  return m_resolveTexture;
 }
 
 bool gfx::CScreenSpaceTextPass::createShaders()
