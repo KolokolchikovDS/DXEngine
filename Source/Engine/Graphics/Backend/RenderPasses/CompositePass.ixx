@@ -11,10 +11,14 @@ namespace gfx
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
     void resize();
     void execute(nvrhi::IFramebuffer*, nvrhi::TextureHandle);
-
+  
+  private:
+    bool createShaders();
+    bool createInputLayout();
+    bool createBindingLayout();
+    bool createGraphicPipeline(const nvrhi::FramebufferInfoEx&);
 
     
-  private:
     nvrhi::DeviceHandle m_device;
     nvrhi::CommandListHandle m_commandList;
     
