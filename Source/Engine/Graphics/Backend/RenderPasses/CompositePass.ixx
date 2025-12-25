@@ -5,18 +5,18 @@ export module Engine.Graphics.CompositePass;
 
 namespace gfx
 {
-  class CCompositePass
+  export class CCompositePass
   {
   public:
-    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&);
     void resize();
     void execute(nvrhi::IFramebuffer*, nvrhi::TextureHandle);
   
   private:
     bool createShaders();
-    bool createInputLayout();
     bool createBindingLayout();
     bool createGraphicPipeline(const nvrhi::FramebufferInfoEx&);
+    bool createSampler();
 
     
     nvrhi::DeviceHandle m_device;
@@ -26,8 +26,7 @@ namespace gfx
     nvrhi::ShaderHandle m_pixelShader;
 
     nvrhi::GraphicsPipelineHandle m_graphicsPipeline;
-
-    nvrhi::InputLayoutHandle m_inputLayout;
     nvrhi::BindingLayoutHandle m_bindingLayout;
+    nvrhi::SamplerHandle m_sampler;
   };
 }

@@ -4,6 +4,7 @@ export module Engine.Graphics.RenderGraph;
 
 import Engine.Graphics.GeometryPass;
 import Engine.Graphics.ScreenSpaceTextPass;
+import Engine.Graphics.CompositePass;
 import Engine.Graphics.Core.Types;
 
 
@@ -25,5 +26,6 @@ namespace gfx
   private:
     CGeometryPass m_geoPass;
     CScreenSpaceTextPass m_ssTextPass;
+    CCompositePass m_compositePass;
   };
 }

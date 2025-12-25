@@ -47,7 +47,7 @@ struct VSOut
 };
 
 
-VSOut VSMain(VSIn vin, uint globalInstanceID : SV_InstanceID)
+VSOut VS(VSIn vin, uint globalInstanceID : SV_InstanceID)
 {
     VSOut res;
     int instanceIndex = instaceIndexes[g_perInstanceOffset + globalInstanceID];
@@ -57,7 +57,7 @@ VSOut VSMain(VSIn vin, uint globalInstanceID : SV_InstanceID)
     return res;
 }
 
-float4 PSMain(VSOut vout) : SV_Target
+float4 PS(VSOut vout) : SV_Target
 {
     return g_debugColors[g_colorId];
 }
