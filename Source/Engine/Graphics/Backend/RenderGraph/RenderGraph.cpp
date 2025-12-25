@@ -18,7 +18,7 @@ void gfx::CRenderGraph::render(const SRenderResources& resources, const SRenderF
 {
   m_geoPass.execute(resources, context);
   m_ssTextPass.execute(resources.pFrameBuffer->getFramebufferInfo());
-  m_compositePass.execute(resources.pFrameBuffer, m_ssTextPass.resolveTexture());
+  m_compositePass.execute(resources.pFrameBuffer, m_ssTextPass.resultTexture());
 }
 
 void gfx::CRenderGraph::resize()

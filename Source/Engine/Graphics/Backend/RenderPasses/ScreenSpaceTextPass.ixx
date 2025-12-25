@@ -18,7 +18,7 @@ namespace gfx
     void resize();
     void execute(const nvrhi::FramebufferInfoEx&);
     
-    nvrhi::TextureHandle resolveTexture() const noexcept;
+    nvrhi::TextureHandle resultTexture() const noexcept;
     
   private:
     bool createShaders();
@@ -28,7 +28,6 @@ namespace gfx
 
     bool createTextPassTexture(uint32, uint32);
     bool initFrameBuffer();
-    bool createResolveTexture(uint32, uint32);
 
     nvrhi::DeviceHandle m_device;
     nvrhi::CommandListHandle m_commandList;
@@ -40,6 +39,5 @@ namespace gfx
 
     nvrhi::FramebufferHandle m_textFramebuffer;
     nvrhi::TextureHandle m_renderTextTexture;
-    nvrhi::TextureHandle m_resolveTexture;
   };
 }

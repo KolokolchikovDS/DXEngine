@@ -31,14 +31,7 @@ bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::Frameb
     logError("CScreenSpaceTextPass::init - initFrameBuffer failed");
     return false;
   }
-
-  if (!createResolveTexture(fbInfo.width, fbInfo.height))
-  {
-    logError("CScreenSpaceTextPass::init - createResolveTexture failed");
-    return false;
-  }
-
-
+  
   return true;
 }
 
@@ -47,7 +40,6 @@ void gfx::CScreenSpaceTextPass::resize()
   m_pipeline          = nullptr;
   m_renderTextTexture = nullptr;
   m_textFramebuffer   = nullptr;
-  m_resolveTexture    = nullptr;
 }
 
 void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbInfo)
@@ -56,7 +48,6 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   {
     createTextPassTexture(sceneFbInfo.width, sceneFbInfo.height);
     initFrameBuffer();
-    createResolveTexture(sceneFbInfo.width, sceneFbInfo.height);
     createGraphicPipeline(m_textFramebuffer->getFramebufferInfo());
   }
 
@@ -74,16 +65,15 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   m_commandList->setMeshletState(state);
 
   m_commandList->dispatchMesh(1);
-
-  m_commandList->resolveTexture(m_resolveTexture, nvrhi::TextureSubresourceSet{}, m_renderTextTexture, nvrhi::TextureSubresourceSet{});
+  
 
   m_commandList->close();
   m_device->executeCommandList(m_commandList);
 }
 
-nvrhi::TextureHandle gfx::CScreenSpaceTextPass::resolveTexture() const noexcept
+nvrhi::TextureHandle gfx::CScreenSpaceTextPass::resultTexture() const noexcept
 {
-  return m_resolveTexture;
+  return m_renderTextTexture;
 }
 
 bool gfx::CScreenSpaceTextPass::createShaders()
@@ -129,10 +119,10 @@ bool gfx::CScreenSpaceTextPass::createGraphicPipeline(const nvrhi::FramebufferIn
 bool gfx::CScreenSpaceTextPass::createTextPassTexture(uint32 width, uint32 height)
 {
   nvrhi::TextureDesc textureDesc;
-  textureDesc.dimension = nvrhi::TextureDimension::Texture2DMS;
+  textureDesc.dimension = nvrhi::TextureDimension::Texture2D;
   textureDesc.width          = width;
   textureDesc.height         = height;
-  textureDesc.sampleCount    = 4;
+  textureDesc.sampleCount    = 1;
   textureDesc.sampleQuality  = 0;
   textureDesc.mipLevels      = 1;
   textureDesc.format         = nvrhi::Format::SRGBA8_UNORM;
@@ -153,25 +143,4 @@ bool gfx::CScreenSpaceTextPass::initFrameBuffer()
   fbDesc.addColorAttachment(m_renderTextTexture);
   m_textFramebuffer = m_device->createFramebuffer(fbDesc);
   return m_textFramebuffer != nullptr;
-}
-
-bool gfx::CScreenSpaceTextPass::createResolveTexture(uint32 width, uint32 height)
-{
-  nvrhi::TextureDesc textureDesc;
-  textureDesc.width            = width;
-  textureDesc.height           = height;
-  textureDesc.sampleCount      = 1;
-  textureDesc.sampleQuality    = 0;
-  textureDesc.mipLevels        = 1;
-  textureDesc.format           = nvrhi::Format::SRGBA8_UNORM;
-  textureDesc.debugName        = "Render Text Resolve Texture";
-  textureDesc.isRenderTarget   = true;
-  textureDesc.isShaderResource = true;
-  textureDesc.isUAV            = false;
-  textureDesc.clearValue       = nvrhi::Color(0.f);
-  textureDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::ResolveDest);
-
-  m_resolveTexture = m_device->createTexture(textureDesc);
-
-  return m_resolveTexture != nullptr;
 }
