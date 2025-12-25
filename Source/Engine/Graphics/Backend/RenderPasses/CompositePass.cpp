@@ -109,6 +109,11 @@ bool gfx::CCompositePass::createGraphicPipeline(const nvrhi::FramebufferInfoEx& 
   .setPixelShader(m_pixelShader)
   .addBindingLayout(m_bindingLayout)
   .setPrimType(nvrhi::PrimitiveType::TriangleList);
+  psoDesc.renderState.blendState.targets[0].blendEnable = true;
+  psoDesc.renderState.blendState.targets[0].srcBlend = nvrhi::BlendFactor::SrcAlpha;
+  psoDesc.renderState.blendState.targets[0].destBlend = nvrhi::BlendFactor::InvSrcAlpha;
+  psoDesc.renderState.blendState.targets[0].srcBlendAlpha = nvrhi::BlendFactor::One;
+  psoDesc.renderState.blendState.targets[0].destBlendAlpha = nvrhi::BlendFactor::One;
 
   m_graphicsPipeline = m_device->createGraphicsPipeline(psoDesc, fbInfo);
   return m_graphicsPipeline != nullptr;
