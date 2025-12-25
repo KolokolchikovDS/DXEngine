@@ -1,3 +1,5 @@
+module;
+#include <nvrhi/nvrhi.h>
 module Engine.Graphics.ScreenSpaceTextPass;
 
 import <string>;

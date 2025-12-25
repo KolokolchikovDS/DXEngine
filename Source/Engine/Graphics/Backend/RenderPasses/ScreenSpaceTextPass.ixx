@@ -19,6 +19,7 @@ namespace gfx
     void execute(const nvrhi::FramebufferInfoEx&);
     
     nvrhi::TextureHandle resolveTexture() const noexcept;
+    
   private:
     bool createShaders();
     bool createInputLayout();

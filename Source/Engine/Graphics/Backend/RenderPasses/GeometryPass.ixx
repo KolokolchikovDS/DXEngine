@@ -7,6 +7,7 @@ import Engine.Graphics.Core.Types;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 
+
 namespace gfx
 {
   export class CGeometryPass 
