@@ -1,4 +1,4 @@
-export module Engine.Runtime.CameraFrustum;
+export module Engine.Runtime.Gameplay.Systems.Camera.Frustum;
 
 
 

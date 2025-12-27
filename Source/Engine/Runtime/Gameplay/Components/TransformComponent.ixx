@@ -1,6 +1,6 @@
 export module Engine.Runtime.GameObject.TransformComponent;
 
-import Engine.Runtime.Systems.Transform;
+import Engine.Runtime.Gameplay.Systems.Transform;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;

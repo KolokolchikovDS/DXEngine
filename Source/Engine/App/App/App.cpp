@@ -5,7 +5,8 @@ module Engine.App;
 import Engine.Platform.Window.WindowApp;
 
 import Engine.Runtime.Assets.Manager;
-import Engine.Runtime.Systems.Manager;
+import Engine.Runtime.Gameplay.Systems.Manager;
+import Engine.Runtime.Gameplay.Systems.Tick;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;

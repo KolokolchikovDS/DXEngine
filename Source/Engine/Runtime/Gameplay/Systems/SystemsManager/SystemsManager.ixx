@@ -1,10 +1,11 @@
-export module Engine.Runtime.Systems.Manager;
+export module Engine.Runtime.Gameplay.Systems.Manager;
 
-import Engine.Runtime.Systems.Transform;
-import Engine.Runtime.Systems.Camera;
-import Engine.Runtime.Systems.Render;
-import Engine.Runtime.Systems.Input;
-import Engine.Runtime.Systems.Tick;
+import Engine.Runtime.Gameplay.Systems.Transform;
+import Engine.Runtime.Gameplay.Systems.Camera;
+import Engine.Runtime.Gameplay.Systems.Render;
+import Engine.Runtime.Gameplay.Systems.Input;
+import Engine.Runtime.Gameplay.Systems.Tick;
+
 import Engine.Runtime.Input.Controller;
 
 import Engine.Graphics.InstanceDataManager;

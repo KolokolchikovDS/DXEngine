@@ -1,4 +1,4 @@
-export module Engine.Runtime.Systems.Camera:Export;
+export module Engine.Runtime.Gameplay.Systems.Camera:Export;
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 

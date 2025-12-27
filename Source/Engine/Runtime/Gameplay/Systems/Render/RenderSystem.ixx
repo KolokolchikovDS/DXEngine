@@ -1,6 +1,6 @@
-export module Engine.Runtime.Systems.Render;
+export module Engine.Runtime.Gameplay.Systems.Render;
 
-import Engine.Runtime.Systems.Render.MeshBatch;
+import Engine.Runtime.Gameplay.Systems.Render.MeshBatch;
 
 import Engine.Runtime.Assets.MeshManager;
 

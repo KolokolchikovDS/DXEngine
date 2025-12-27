@@ -1,6 +1,6 @@
 export module Engine.Runtime.GameObject.InputComponent;
 
-import Engine.Runtime.Systems.Input;
+import Engine.Runtime.Gameplay.Systems.Input;
 
 import Engine.Runtime.Input.KeyboardAction;
 import Engine.Runtime.Input.MouseAction;

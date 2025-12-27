@@ -1,7 +1,7 @@
 module;
 #include <Core/CheckMacros.h>
 #include "oneapi/tbb.h"
-export module Engine.Runtime.Systems.Transform;
+export module Engine.Runtime.Gameplay.Systems.Transform;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;

@@ -1,7 +1,8 @@
 export module Engine.Runtime.GameObject.RenderComponent;
 
 import Engine.Runtime.Assets.MeshManager;
-import Engine.Runtime.Systems.Render;
+
+import Engine.Runtime.Gameplay.Systems.Render;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;

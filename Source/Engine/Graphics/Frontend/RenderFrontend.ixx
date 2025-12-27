@@ -3,7 +3,7 @@ export module Engine.Graphics.RenderFrontend;
 import Engine.Graphics.Core.Types;
 
 import Engine.Runtime.Gameplay.Scene;
-import Engine.Runtime.Systems.Render.MeshBatch;
+import Engine.Runtime.Gameplay.Systems.Render.MeshBatch;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;

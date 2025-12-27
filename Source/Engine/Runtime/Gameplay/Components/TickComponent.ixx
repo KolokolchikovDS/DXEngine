@@ -1,6 +1,6 @@
 export module Engine.Runtime.GameObject.TickComponent;
 
-import Engine.Runtime.Systems.Tick;
+import Engine.Runtime.Gameplay.Systems.Tick;
 
 import Engine.Foundation.ObjectId;
 import Engine.Foundation.CoreTypes;

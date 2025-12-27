@@ -1,4 +1,4 @@
-export module Engine.Runtime.Systems.Render.MeshBatch;
+export module Engine.Runtime.Gameplay.Systems.Render.MeshBatch;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;

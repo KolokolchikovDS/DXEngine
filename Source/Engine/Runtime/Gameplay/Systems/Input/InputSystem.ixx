@@ -1,4 +1,4 @@
-export module Engine.Runtime.Systems.Input;
+export module Engine.Runtime.Gameplay.Systems.Input;
 
 import Engine.Runtime.Input.Controller;
 import Engine.Runtime.Input.KeyboardAction;

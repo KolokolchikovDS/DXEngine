@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject.CameraComponent;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
-import Engine.Runtime.Systems.Camera;
+import Engine.Runtime.Gameplay.Systems.Camera;
 import Engine.Foundation.ObjectId;
 
 

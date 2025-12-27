@@ -1,55 +1,27 @@
 module;
 #include <Core/KeyCode.h>
-export module Engine.Runtime.Gameplay.Scene:GameObjectFactory;
+module Engine.Runtime.Gameplay.GameObjectFactory;
 
-import Engine.Runtime.GameObject;
-import Engine.Runtime.Assets.MeshManager;
-import Engine.Runtime.Systems.Export;
-
-import Engine.Runtime.Input.Export;
-
-import Engine.Foundation.Math;
-import Engine.Foundation.RenderTypes;
-import Engine.Foundation.IdExport;
 import Engine.Foundation.CoreTypes;
 
-import <functional>;
-
-
-namespace gameplay
+FUniquePtr<gameplay::CGameObject> gameplay::CGameObjectFactory::createRenderableGameObject(
+    const Transform& transform,
+    const asset::CMeshAsset* pMeshAsset) const
 {
-  export class CGameObjectFactory
-  {
-  public:
-    explicit CGameObjectFactory(gameplay::CSystemsManager& manager)
-      : m_systemManager{manager}
-    {
-    }
+  auto pObj = makeUniquePtr<gameplay::CGameObject>(&m_systemManager);
+  pObj->components().createMovementComponent(transform);
+  pObj->components().createRenderComponent(pMeshAsset);
 
-    CGameObjectFactory(const CGameObjectFactory&)            = delete;
-    CGameObjectFactory& operator=(const CGameObjectFactory&) = delete;
+  //pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-200.0f, 200.0f));
+  pObj->components().transformComponent()->addAngularVelocity(math::createRandomRotator(1.0f, 30.0f));
+  return pObj;
+}
 
-    FUniquePtr<gameplay::CGameObject> createEmptyObject() const { return makeUniquePtr<gameplay::CGameObject>(&m_systemManager); }
-
-    FUniquePtr<gameplay::CGameObject> createRenderableGameObject(
-        const Transform& transform,
-        const asset::CMeshAsset* pMeshAsset) const
-    {
-      auto pObj = makeUniquePtr<gameplay::CGameObject>(&m_systemManager);
-      pObj->components().createMovementComponent(transform);
-      pObj->components().createRenderComponent(pMeshAsset);
-
-      //pObj->components().transformComponent()->addObjectVelocity(math::createRandomVec3(-200.0f, 200.0f)); // TODO: remove this test code
-      pObj->components().transformComponent()->addAngularVelocity(math::createRandomRotator(1.0f, 30.0f));
-      // TODO: remove this test code
-      return pObj;
-    }
-
-    FUniquePtr<gameplay::CGameObject> createMainCamera(
-        const Transform& transform,
-        const gameplay::SPerspectiveCameraInfo& info = gameplay::SPerspectiveCameraInfo{})
-    {
-      auto pObj = makeUniquePtr<gameplay::CGameObject>(&m_systemManager);
+FUniquePtr<gameplay::CGameObject> gameplay::CGameObjectFactory::createMainCamera(
+    const Transform& transform,
+    const SPerspectiveCameraInfo& info)
+ {
+      auto pObj = makeUniquePtr<CGameObject>(&m_systemManager);
 
       pObj->components().createMovementComponent(transform);
       pObj->components().createPerspectiveCameraComponent(info, true);
@@ -143,8 +115,3 @@ namespace gameplay
       pObj->components().createTickComponent(std::move(tick));
       return pObj;
     }
-
-  private:
-    gameplay::CSystemsManager& m_systemManager;
-  };
-}

@@ -1,4 +1,4 @@
-export module Engine.Runtime.Systems.Tick;
+export module Engine.Runtime.Gameplay.Systems.Tick;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.ObjectId;
