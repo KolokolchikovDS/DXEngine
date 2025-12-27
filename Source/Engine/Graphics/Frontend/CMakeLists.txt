@@ -29,7 +29,7 @@ target_compile_definitions(${TARGET_NAME}  PRIVATE
 # ================ LINKS ================
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
-    Engine.Runtime.Scene
+    Engine.Runtime.Gameplay
     Engine.Graphics.Core
     Engine.Graphics.Utils
 ) 

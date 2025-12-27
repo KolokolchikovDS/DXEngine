@@ -1,6 +1,4 @@
 # ================ Runtime ================
-add_subdirectory(Scene)
+add_subdirectory(Gameplay)
 add_subdirectory(Assets)
-add_subdirectory(GameObject) 
-add_subdirectory(Systems) 
 add_subdirectory(Input) 

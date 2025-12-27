@@ -50,7 +50,6 @@ target_link_libraries(${TARGET_NAME} PRIVATE
         TBB::tbbmalloc
         TBB::tbbmalloc_proxy
         Engine.Runtime.Assets
-        Engine.Runtime.Scene
-        Engine.Runtime.GameObject
+        Engine.Runtime.Gameplay
         Engine.Runtime.Input
         )
