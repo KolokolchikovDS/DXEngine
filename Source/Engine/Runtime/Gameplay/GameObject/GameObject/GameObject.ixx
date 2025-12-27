@@ -14,12 +14,12 @@ import Engine.Foundation.Logger;
 import <functional>;
 
 
-namespace object
+namespace gameplay
 {
   export class CGameObject
   {
   public:
-    explicit CGameObject(sys::CSystemsManager* pManager)
+    explicit CGameObject(gameplay::CSystemsManager* pManager)
       : m_id{core::CObjectId{}},
         m_components{m_id, pManager}
     {

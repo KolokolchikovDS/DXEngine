@@ -7,7 +7,7 @@ import Engine.Foundation.RenderTypes;
 
 import Engine.Runtime.Assets.MeshManager;
 
-namespace sys
+namespace gameplay
 {
   export class CMeshBatch
   {

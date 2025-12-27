@@ -9,7 +9,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 
 
-namespace sys
+namespace gameplay
 {
   export class CInputSystem
   {

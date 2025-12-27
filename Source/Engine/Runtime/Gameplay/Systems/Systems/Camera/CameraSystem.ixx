@@ -6,7 +6,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;
 
 
-namespace sys
+namespace gameplay
 {
   export class CCameraSystem
   {
@@ -16,7 +16,7 @@ namespace sys
     CCameraSystem(const CCameraSystem&)            = delete;
     CCameraSystem& operator=(const CCameraSystem&) = delete;
 
-    void attachCamera(core::CObjectId id, const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
+    void attachCamera(core::CObjectId id, const gameplay::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       CPerspectiveCameraData data(info);
       m_perspectiveCameras.emplace(id, data);
@@ -24,7 +24,7 @@ namespace sys
         m_mainPerspectiveCameraId = id;
     }
 
-    void attachCamera(core::CObjectId id, const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
+    void attachCamera(core::CObjectId id, const gameplay::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       COrthographicCameraData data(info);
       m_orthographicCameras.emplace(id, data);

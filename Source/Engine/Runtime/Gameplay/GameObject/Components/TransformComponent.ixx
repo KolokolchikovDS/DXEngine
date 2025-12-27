@@ -6,13 +6,13 @@ import Engine.Foundation.Math;
 import Engine.Foundation.ObjectId;
 import Engine.Foundation.InstanceId;
 
-namespace object
+namespace gameplay
 {
   export class CTransformComponent
   {
   public:
     explicit CTransformComponent(
-        sys::CTransformSystem* transSys,
+        gameplay::CTransformSystem* transSys,
         const Transform& transform)
       : m_transformSystem{transSys}
     {
@@ -84,7 +84,7 @@ namespace object
     }
 
 
-    sys::CTransformSystem* m_transformSystem;
+    gameplay::CTransformSystem* m_transformSystem;
     core::CInstanceId m_instanceId;
   };
 }

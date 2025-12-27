@@ -15,12 +15,12 @@ import Engine.Foundation.InstanceId;
 import <functional>;
 
 
-namespace object
+namespace gameplay
 {
   export class CComponentContainer
   {
   public:
-    explicit CComponentContainer(core::CObjectId ownerId, sys::CSystemsManager* manager)
+    explicit CComponentContainer(core::CObjectId ownerId, gameplay::CSystemsManager* manager)
       : m_ownerId{ownerId},
         m_systemManager(manager)
     {
@@ -82,13 +82,13 @@ namespace object
       }
     }
 
-    void createPerspectiveCameraComponent(const sys::SPerspectiveCameraInfo& info, bool isMainCamera = false)
+    void createPerspectiveCameraComponent(const gameplay::SPerspectiveCameraInfo& info, bool isMainCamera = false)
     {
       if (!m_cameraComponentSlot)
         m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(m_ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
     }
 
-    void createOrthographicCameraComponent(const sys::SOrthographicCameraInfo& info, bool isMainCamera = false)
+    void createOrthographicCameraComponent(const gameplay::SOrthographicCameraInfo& info, bool isMainCamera = false)
     {
       if (!m_cameraComponentSlot)
         m_cameraComponentSlot = makeUniquePtr<CCameraComponent>(m_ownerId, m_systemManager->cameraSystem(), info, isMainCamera);
@@ -128,7 +128,7 @@ namespace object
 
 
     core::CObjectId m_ownerId;
-    sys::CSystemsManager* m_systemManager;
+    gameplay::CSystemsManager* m_systemManager;
 
     FUniquePtr<CTickComponent> m_tickComponentSlot;
     FUniquePtr<CTransformComponent> m_transformComponentSlot;

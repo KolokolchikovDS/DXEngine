@@ -12,7 +12,7 @@ import Engine.Graphics.InstanceDataManager;
 
 import <cassert>;
 
-namespace sys
+namespace gameplay
 {
   export class CTransformSystem
   {

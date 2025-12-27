@@ -4,7 +4,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 
 
-namespace sys
+namespace gameplay
 {
   float clampFovRad(float fov)
   {
@@ -25,12 +25,12 @@ namespace sys
   export class CPerspectiveCameraData
   {
   public:
-    explicit CPerspectiveCameraData(const sys::SPerspectiveCameraInfo& info = SPerspectiveCameraInfo{})
+    explicit CPerspectiveCameraData(const gameplay::SPerspectiveCameraInfo& info = SPerspectiveCameraInfo{})
     {
       setCameraInfo(info);
     }
 
-    void setCameraInfo(const sys::SPerspectiveCameraInfo& info)
+    void setCameraInfo(const gameplay::SPerspectiveCameraInfo& info)
     {
       m_info             = info;
       m_info.verticalFov = clampFovRad(info.verticalFov);
@@ -56,12 +56,12 @@ namespace sys
   export class COrthographicCameraData
   {
   public:
-    explicit COrthographicCameraData(const sys::SOrthographicCameraInfo& info = SOrthographicCameraInfo{})
+    explicit COrthographicCameraData(const gameplay::SOrthographicCameraInfo& info = SOrthographicCameraInfo{})
     {
       setCameraInfo(info);
     }
 
-    void setCameraInfo(const sys::SOrthographicCameraInfo& info)
+    void setCameraInfo(const gameplay::SOrthographicCameraInfo& info)
     {
       m_info = info;
       validateNearFar(m_info.zNear, m_info.zFar);
@@ -77,17 +77,17 @@ namespace sys
 
       switch (m_info.sizing)
       {
-      case sys::EOrthoSizing::FitHeight:
+      case gameplay::EOrthoSizing::FitHeight:
         height = m_info.viewHeight;
         width = height * math::max(m_info.viewportAspect, 1e-6f);
         break;
 
-      case sys::EOrthoSizing::FitWidth:
+      case gameplay::EOrthoSizing::FitWidth:
         width = m_info.viewWidth;
         height = width / math::max(m_info.viewportAspect, 1e-6f);
         break;
 
-      case sys::EOrthoSizing::Explicit:
+      case gameplay::EOrthoSizing::Explicit:
         break;
       }
 

@@ -8,12 +8,12 @@ import Engine.Runtime.Input.MouseAction;
 import Engine.Foundation.CoreTypes;
 
 
-namespace object
+namespace gameplay
 {
   export class CInputComponent
   {
   public:
-    explicit CInputComponent(sys::CInputSystem& inputSystem)
+    explicit CInputComponent(gameplay::CInputSystem& inputSystem)
       : m_inputSystem{&inputSystem}
     {
     }
@@ -49,6 +49,6 @@ namespace object
     }
 
   private:
-    sys::CInputSystem* m_inputSystem;
+    gameplay::CInputSystem* m_inputSystem;
   };
 }

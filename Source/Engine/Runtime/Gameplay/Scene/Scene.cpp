@@ -1,29 +1,29 @@
-module Engine.Runtime.Scene;
+module Engine.Runtime.Gameplay.Scene;
 
 import <utility>;
 
 
-void scene::CScene::update(float dt) noexcept
+void gameplay::CScene::update(float dt) noexcept
 {
   m_systemManager->update(dt);
 }
 
-size_t scene::CScene::gameObjectsNum() const noexcept
+size_t gameplay::CScene::gameObjectsNum() const noexcept
 {
   return m_gameObjects.size();
 }
 
-bool scene::CScene::contains(core::CObjectId id) const
+bool gameplay::CScene::contains(core::CObjectId id) const
 {
   return m_gameObjects.contains(id);
 }
 
-object::CGameObject* scene::CScene::gameObject(core::CObjectId id)
+gameplay::CGameObject* gameplay::CScene::gameObject(core::CObjectId id)
 {
   return m_gameObjects.at(id).get();
 }
 
-core::CObjectId scene::CScene::createGameObject()
+core::CObjectId gameplay::CScene::createGameObject()
 {
   auto gameObject = m_gameObjectFactory->createEmptyObject();
   auto id         = gameObject->id();
@@ -31,7 +31,7 @@ core::CObjectId scene::CScene::createGameObject()
   return id;
 }
 
-core::CObjectId scene::CScene::createRenderableGameObject(
+core::CObjectId gameplay::CScene::createRenderableGameObject(
     const Transform& transform,
     const asset::CMeshAsset* pMeshAsset)
 {
@@ -41,9 +41,9 @@ core::CObjectId scene::CScene::createRenderableGameObject(
   return id;
 }
 
-core::CObjectId scene::CScene::createMainCamera(
+core::CObjectId gameplay::CScene::createMainCamera(
     const Transform& transform,
-    const sys::SPerspectiveCameraInfo& info)
+    const gameplay::SPerspectiveCameraInfo& info)
 {
   auto gameObject = m_gameObjectFactory->createMainCamera(transform, info);
   auto id         = gameObject->id();
@@ -51,12 +51,12 @@ core::CObjectId scene::CScene::createMainCamera(
   return id;
 }
 
-const FVector<core::SGpuInstanceData>& scene::CScene::gpuInstanceData() const noexcept
+const FVector<core::SGpuInstanceData>& gameplay::CScene::gpuInstanceData() const noexcept
 {
   return m_systemManager->transformSystem().gpuInstanceData();
 }
 
-const object::CGameObject* scene::CScene::mainPerspectiveCamera() const noexcept
+const gameplay::CGameObject* gameplay::CScene::mainPerspectiveCamera() const noexcept
 {
   const auto mainCameraId = m_systemManager->cameraSystem().mainPerspectiveCameraId();
       

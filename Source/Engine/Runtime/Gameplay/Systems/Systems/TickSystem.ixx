@@ -5,7 +5,7 @@ import Engine.Foundation.ObjectId;
 
 import <functional>;
 
-namespace sys
+namespace gameplay
 {
   export class CTickSystem
   {

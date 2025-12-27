@@ -5,15 +5,15 @@ import Engine.Runtime.Systems.Camera;
 import Engine.Foundation.ObjectId;
 
 
-namespace object
+namespace gameplay
 {
   export class CCameraComponent
   {
   public:
     explicit CCameraComponent(
         core::CObjectId ownerId,
-        sys::CCameraSystem& system,
-        const sys::SPerspectiveCameraInfo& info,
+        gameplay::CCameraSystem& system,
+        const gameplay::SPerspectiveCameraInfo& info,
         bool isMainCamera = false)
       : m_ownerId{ownerId},
         m_cameraSystem{&system}
@@ -23,8 +23,8 @@ namespace object
 
     explicit CCameraComponent(
         core::CObjectId ownerId,
-        sys::CCameraSystem& system,
-        const sys::SOrthographicCameraInfo& info,
+        gameplay::CCameraSystem& system,
+        const gameplay::SOrthographicCameraInfo& info,
         bool isMainCamera = false)
       : m_ownerId{ownerId},
         m_cameraSystem{&system}
@@ -74,6 +74,6 @@ namespace object
     bool isValid() const { return m_ownerId != core::CObjectId::invalid() && m_cameraSystem != nullptr; }
 
     core::CObjectId m_ownerId = core::CObjectId::invalid();
-    sys::CCameraSystem* m_cameraSystem;
+    gameplay::CCameraSystem* m_cameraSystem;
   };
 }

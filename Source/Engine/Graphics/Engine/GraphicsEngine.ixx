@@ -10,7 +10,7 @@ import Engine.Graphics.InstanceDataManager;
 import Engine.Graphics.InstanceIndicesBuffer;
 import Engine.Graphics.Core.Types;
 
-import Engine.Runtime.Scene;
+import Engine.Runtime.Gameplay.Scene;
 
 import Engine.Foundation.CoreTypes;
 
@@ -28,7 +28,7 @@ namespace gfx
     {
     }
 
-    void drawScene(const scene::CScene& scene)
+    void drawScene(const gameplay::CScene& scene)
     {
       const auto bufferIndex = m_renderer.beginFrame();
 

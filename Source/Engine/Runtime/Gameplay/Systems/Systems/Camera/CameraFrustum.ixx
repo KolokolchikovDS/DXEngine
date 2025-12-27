@@ -2,7 +2,7 @@ export module Engine.Runtime.CameraFrustum;
 
 
 
-namespace sys
+namespace gameplay
 {
   export class CCameraFrustum
   {

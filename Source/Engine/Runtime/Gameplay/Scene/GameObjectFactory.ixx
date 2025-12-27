@@ -1,6 +1,6 @@
 module;
 #include <Core/KeyCode.h>
-export module Engine.Runtime.Scene:GameObjectFactory;
+export module Engine.Runtime.Gameplay.Scene:GameObjectFactory;
 
 import Engine.Runtime.GameObject;
 import Engine.Runtime.Assets.MeshManager;
@@ -16,12 +16,12 @@ import Engine.Foundation.CoreTypes;
 import <functional>;
 
 
-namespace scene
+namespace gameplay
 {
   export class CGameObjectFactory
   {
   public:
-    explicit CGameObjectFactory(sys::CSystemsManager& manager)
+    explicit CGameObjectFactory(gameplay::CSystemsManager& manager)
       : m_systemManager{manager}
     {
     }
@@ -29,13 +29,13 @@ namespace scene
     CGameObjectFactory(const CGameObjectFactory&)            = delete;
     CGameObjectFactory& operator=(const CGameObjectFactory&) = delete;
 
-    FUniquePtr<object::CGameObject> createEmptyObject() const { return makeUniquePtr<object::CGameObject>(&m_systemManager); }
+    FUniquePtr<gameplay::CGameObject> createEmptyObject() const { return makeUniquePtr<gameplay::CGameObject>(&m_systemManager); }
 
-    FUniquePtr<object::CGameObject> createRenderableGameObject(
+    FUniquePtr<gameplay::CGameObject> createRenderableGameObject(
         const Transform& transform,
         const asset::CMeshAsset* pMeshAsset) const
     {
-      auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
+      auto pObj = makeUniquePtr<gameplay::CGameObject>(&m_systemManager);
       pObj->components().createMovementComponent(transform);
       pObj->components().createRenderComponent(pMeshAsset);
 
@@ -45,11 +45,11 @@ namespace scene
       return pObj;
     }
 
-    FUniquePtr<object::CGameObject> createMainCamera(
+    FUniquePtr<gameplay::CGameObject> createMainCamera(
         const Transform& transform,
-        const sys::SPerspectiveCameraInfo& info = sys::SPerspectiveCameraInfo{})
+        const gameplay::SPerspectiveCameraInfo& info = gameplay::SPerspectiveCameraInfo{})
     {
-      auto pObj = makeUniquePtr<object::CGameObject>(&m_systemManager);
+      auto pObj = makeUniquePtr<gameplay::CGameObject>(&m_systemManager);
 
       pObj->components().createMovementComponent(transform);
       pObj->components().createPerspectiveCameraComponent(info, true);
@@ -145,6 +145,6 @@ namespace scene
     }
 
   private:
-    sys::CSystemsManager& m_systemManager;
+    gameplay::CSystemsManager& m_systemManager;
   };
 }

@@ -6,7 +6,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.GraphicsEngine;
 
 import Engine.Runtime.Assets.Manager;
-import Engine.Runtime.Scene;
+import Engine.Runtime.Gameplay.Scene;
 import Engine.Runtime.Input.Controller;
 
 import <optional>;
@@ -32,6 +32,6 @@ namespace app
     FUniquePtr<input::CInputController> m_inputController = nullptr;
     FUniquePtr<gfx::CGraphicsEngine> m_graphics           = nullptr;
     FUniquePtr<asset::CAssetManager> m_assetManager       = nullptr;
-    FUniquePtr<scene::CScene> m_scene                     = nullptr;
+    FUniquePtr<gameplay::CScene> m_scene                     = nullptr;
   };
 }

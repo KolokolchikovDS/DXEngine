@@ -3,7 +3,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 
 
-namespace sys
+namespace gameplay
 {
   export struct SPerspectiveCameraInfo
   {

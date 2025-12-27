@@ -13,7 +13,7 @@ import Engine.Foundation.AssetId;
 import <cassert>;
 
 
-namespace sys
+namespace gameplay
 {
   export struct SRenderComponentData
   {

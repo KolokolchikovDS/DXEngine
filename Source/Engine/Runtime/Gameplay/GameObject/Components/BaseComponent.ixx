@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject.BaseComponent;
 
 
-namespace object
+namespace gameplay
 {
   export class CBaseComponent
   {

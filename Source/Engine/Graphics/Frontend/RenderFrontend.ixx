@@ -2,7 +2,7 @@ export module Engine.Graphics.RenderFrontend;
 
 import Engine.Graphics.Core.Types;
 
-import Engine.Runtime.Scene;
+import Engine.Runtime.Gameplay.Scene;
 import Engine.Runtime.Systems.Render.MeshBatch;
 
 import Engine.Foundation.CoreTypes;
@@ -16,7 +16,7 @@ import <ranges>;
 
 export namespace gfx
 {
-  FVector<SRenderBatch> createRenderBatches(const scene::CScene& scene)
+  FVector<SRenderBatch> createRenderBatches(const gameplay::CScene& scene)
   {
     const auto& renderSystem = scene.systems().renderSystem();
     const auto& batches      = renderSystem.meshBatches();
@@ -35,7 +35,7 @@ export namespace gfx
   }
   
 
-  FVector<core::CInstanceId> allRenderableObjectsInstanceId(const scene::CScene& scene)
+  FVector<core::CInstanceId> allRenderableObjectsInstanceId(const gameplay::CScene& scene)
   {
     const auto& renderSystem = scene.systems().renderSystem();
     const auto& batches      = renderSystem.meshBatches();
@@ -47,14 +47,14 @@ export namespace gfx
     for (const auto& batch : batches)
     {
       const auto& indexes = batch.instanceIndexes();
-      memcpy(res.data() + currentStartIndex, indexes.data(), sizeof(sys::CMeshBatch::instances_type) * indexes.size());
+      memcpy(res.data() + currentStartIndex, indexes.data(), sizeof(gameplay::CMeshBatch::instances_type) * indexes.size());
       currentStartIndex += indexes.size();
     }
 
     return res;
   }
   
-  SCpuFrameConstants createFrameConstants(const scene::CScene& scene, core::SWindowDimensions window)
+  SCpuFrameConstants createFrameConstants(const gameplay::CScene& scene, core::SWindowDimensions window)
   {
     SCpuFrameConstants res{};
 

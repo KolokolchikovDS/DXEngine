@@ -12,7 +12,7 @@ import Engine.Graphics.InstanceDataManager;
 import Engine.Foundation.CoreTypes;
 
 
-namespace sys
+namespace gameplay
 {
   export class CSystemsManager
   {

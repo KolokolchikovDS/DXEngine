@@ -11,20 +11,20 @@ import Engine.Foundation.InstanceId;
 import <utility>;
 
 
-namespace object
+namespace gameplay
 {
   export class CRenderComponent
   {
   public:
     explicit CRenderComponent(
-        sys::CRenderSystem* renderSys,
+        gameplay::CRenderSystem* renderSys,
         const asset::CMeshAsset* pMeshAsset,
         core::CInstanceId instanceId)
       : m_assetId{pMeshAsset->id()},
         m_instanceId{instanceId},
         m_renderSystem{renderSys}
     {
-      sys::SRenderComponentData data;
+      gameplay::SRenderComponentData data;
       data.instanceId = m_instanceId;
       data.pMeshAsset = pMeshAsset;
 
@@ -70,6 +70,6 @@ namespace object
 
     core::CAssetId m_assetId;
     core::CInstanceId m_instanceId;
-    sys::CRenderSystem* m_renderSystem;
+    gameplay::CRenderSystem* m_renderSystem;
   };
 }

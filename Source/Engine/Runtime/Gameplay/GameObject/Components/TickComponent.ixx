@@ -8,14 +8,14 @@ import Engine.Foundation.CoreTypes;
 import <cassert>;
 import <functional>;
 
-namespace object
+namespace gameplay
 {
 
 
   export class CTickComponent
   {
   public:
-    CTickComponent(core::CObjectId ownerId, sys::CTickSystem* tickSystem, TickFunction func)
+    CTickComponent(core::CObjectId ownerId, gameplay::CTickSystem* tickSystem, TickFunction func)
       : m_ownerId{ownerId},
         m_tickSystem{tickSystem}
     {
@@ -56,6 +56,6 @@ namespace object
     bool isValid() const noexcept { return m_ownerId != core::CObjectId::invalid() && m_tickSystem != nullptr; }
 
     core::CObjectId m_ownerId = core::CObjectId::invalid();
-    sys::CTickSystem* m_tickSystem;
+    gameplay::CTickSystem* m_tickSystem;
   };
 }

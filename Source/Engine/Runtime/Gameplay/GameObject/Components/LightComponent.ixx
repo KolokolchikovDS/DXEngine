@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject.LightComponent;
 import Engine.Foundation.CoreTypes;
 
-namespace object
+namespace gameplay
 {
   export class CLightComponent
   {
