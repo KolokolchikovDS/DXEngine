@@ -1,4 +1,4 @@
-export module Engine.Runtime.GameObject.TransformComponent;
+export module Engine.Runtime.Gameplay.Components.Transform;
 
 import Engine.Runtime.Gameplay.Systems.Transform;
 

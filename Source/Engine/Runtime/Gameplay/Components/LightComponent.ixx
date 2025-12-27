@@ -1,4 +1,4 @@
-export module Engine.Runtime.GameObject.LightComponent;
+export module Engine.Runtime.Gameplay.Components.Light;
 import Engine.Foundation.CoreTypes;
 
 namespace gameplay

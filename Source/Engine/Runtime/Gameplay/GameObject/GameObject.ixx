@@ -1,7 +1,7 @@
 export module Engine.Runtime.GameObject;
 export import :ComponentContainer;
 
-export import Engine.Runtime.GameObject.ComponentsExport;
+export import Engine.Runtime.Gameplay.Components.Export;
 import Engine.Runtime.Assets.MeshManager;
 
 import Engine.Foundation.CoreTypes;

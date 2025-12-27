@@ -1,4 +1,4 @@
-export module Engine.Runtime.GameObject.TickComponent;
+export module Engine.Runtime.Gameplay.Components.Tick;
 
 import Engine.Runtime.Gameplay.Systems.Tick;
 

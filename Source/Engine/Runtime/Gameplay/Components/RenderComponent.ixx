@@ -1,4 +1,4 @@
-export module Engine.Runtime.GameObject.RenderComponent;
+export module Engine.Runtime.Gameplay.Components.Render;
 
 import Engine.Runtime.Assets.MeshManager;
 

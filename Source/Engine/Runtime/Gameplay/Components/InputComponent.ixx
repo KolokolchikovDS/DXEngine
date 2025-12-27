@@ -1,4 +1,4 @@
-export module Engine.Runtime.GameObject.InputComponent;
+export module Engine.Runtime.Gameplay.Components.Input;
 
 import Engine.Runtime.Gameplay.Systems.Input;
 
