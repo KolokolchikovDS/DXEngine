@@ -1,8 +1,10 @@
 module;
 #include <Core/KeyCode.h>
 module Engine.Runtime.Gameplay.GameObjectFactory;
+import Engine.Runtime.Input.Export;
 
 import Engine.Foundation.CoreTypes;
+
 
 FUniquePtr<gameplay::CGameObject> gameplay::CGameObjectFactory::createRenderableGameObject(
     const Transform& transform,

@@ -1,11 +1,10 @@
 
 export module Engine.Runtime.Gameplay.GameObjectFactory;
 
-import Engine.Runtime.GameObject;
-import Engine.Runtime.Assets.MeshManager;
+import Engine.Runtime.Gameplay.GameObject;
 import Engine.Runtime.Gameplay.Systems.Export;
 
-import Engine.Runtime.Input.Export;
+import Engine.Runtime.Assets.MeshManager;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;

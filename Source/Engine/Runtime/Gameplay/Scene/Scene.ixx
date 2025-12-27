@@ -1,7 +1,7 @@
 export module Engine.Runtime.Gameplay.Scene;
 
 import Engine.Runtime.Gameplay.GameObjectFactory;
-import Engine.Runtime.GameObject;
+import Engine.Runtime.Gameplay.GameObject;
 import Engine.Runtime.Gameplay.Systems.Export;
 
 import Engine.Foundation.CoreTypes;

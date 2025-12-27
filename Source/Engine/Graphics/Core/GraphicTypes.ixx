@@ -11,7 +11,7 @@ export namespace gfx
 {
   struct SRenderBatch
   {
-    SRenderBatch(core::SMeshDrawingInfo inf, int32 first, int32 num)
+    SRenderBatch(core::SMeshDrawingInfo inf, uint32 first, uint32 num)
       : info{inf},
         firstInstance{first},
         numInstances{num}
@@ -19,8 +19,8 @@ export namespace gfx
     }
 
     core::SMeshDrawingInfo info;
-    int32 firstInstance = 0;
-    int32 numInstances  = 0;
+    uint32 firstInstance = 0;
+    uint32 numInstances  = 0;
   };
 
   struct SRenderResources

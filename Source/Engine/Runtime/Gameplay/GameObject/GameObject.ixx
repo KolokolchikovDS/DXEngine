@@ -1,4 +1,4 @@
-export module Engine.Runtime.GameObject;
+export module Engine.Runtime.Gameplay.GameObject;
 export import :ComponentContainer;
 
 export import Engine.Runtime.Gameplay.Components.Export;
