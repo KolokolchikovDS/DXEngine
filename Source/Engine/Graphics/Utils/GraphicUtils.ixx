@@ -10,67 +10,54 @@ import Engine.Foundation.Logger;
 
 export namespace gfx
 {
-  nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex);
-
-  bool checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName);
-
-
-
-
-
-  
-  template <typename Type>
-  nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, int32 countTypes, std::string_view name)
+  nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex)
   {
-    nvrhi::BufferDesc uploadDesc;
-    uploadDesc.byteSize     = sizeof(Type) * countTypes;
-    uploadDesc.debugName    = name;
-    uploadDesc.structStride = sizeof(Type);
-    uploadDesc.cpuAccess    = nvrhi::CpuAccessMode::Write;
-    uploadDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopySource);
-    return device->createBuffer(uploadDesc);
+    nvrhi::VertexAttributeDesc result = {};
+    result.name                       = name;
+    result.arraySize                  = 1;
+    result.bufferIndex                = bufferIndex;
+    result.elementStride              = sizeof(core::SVertex);
+
+    switch (attribute)
+    {
+    case core::EVertexAttribute::Position:
+    {
+      result.format = nvrhi::Format::RGB32_FLOAT;
+      result.offset = offsetof(core::SVertex, pos);
+      break;
+    }
+    case core::EVertexAttribute::Normal:
+    {
+      result.format = nvrhi::Format::RGB32_FLOAT;
+      result.offset = offsetof(core::SVertex, normal);
+      break;
+    }
+    case core::EVertexAttribute::Tangent:
+    {
+      result.format = nvrhi::Format::RGB32_FLOAT;
+      result.offset = offsetof(core::SVertex, tangent);
+      break;
+    }
+    case core::EVertexAttribute::TexCoord:
+    {
+      result.format = nvrhi::Format::RG32_FLOAT;
+      result.offset = offsetof(core::SVertex, texUV);
+      break;
+    }
+    default:
+      assert(false && "Unsupported EVertexAttribute in createVertexAttributeDesc");
+    }
+    return result;
   }
 
-  template <typename Type>
-  nvrhi::BufferHandle createGpuStructuredBuffer(nvrhi::DeviceHandle device, int32 countTypes, std::string_view name)
+  bool checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName)
   {
-    nvrhi::BufferDesc gpuDesc;
-    gpuDesc.byteSize     = sizeof(Type) * countTypes;
-    gpuDesc.structStride = sizeof(Type);
-    gpuDesc.debugName    = name;
-    gpuDesc.cpuAccess    = nvrhi::CpuAccessMode::None;
-    gpuDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    gpuDesc.canHaveUAVs     = true;
-    gpuDesc.canHaveRawViews = true;
-    return device->createBuffer(gpuDesc);
-  }
-
-  template <typename Type>
-  void updateGpuBuffer(
-      nvrhi::DeviceHandle device,
-      nvrhi::BufferHandle uploadBuffer,
-      nvrhi::BufferHandle gpuBuffer,
-      const void* data,
-      size_t size)
-  {
-    auto pBuffer = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
-    assert(pBuffer);
-    
-    memcpy(pBuffer, data, size * sizeof(Type));
-    device->unmapBuffer(uploadBuffer);
-
-    auto commandList = device->createCommandList();
-    commandList->open();
-
-    commandList->copyBuffer(
-        gpuBuffer,
-        0,
-        uploadBuffer,
-        0,
-        size * sizeof(Type));
-
-    commandList->close();
-
-    device->executeCommandList(commandList); // TODO: return command list instead execute
+    if (handle)
+    {
+      logInfo("Created shader with name: ", shaderName.data());
+      return true;
+    }
+    logError("Failed to create shader with name: ", shaderName.data());
+    return false;
   }
 }

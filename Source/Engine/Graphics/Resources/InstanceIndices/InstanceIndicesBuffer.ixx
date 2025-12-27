@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.InstanceIndicesBuffer;
 
-import Engine.Graphics.Utils;
+import Engine.Graphics.Resources.Utils;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Graphics.Core.Types;
