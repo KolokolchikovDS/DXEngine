@@ -2,10 +2,13 @@ export module Engine.Runtime.Assets.MeshManager;
 export import :Mesh;
 export import :PrimitiveMeshFactory;
 export import :PrimitiveCreationData;
-import Engine.Graphics.GeometryManager;
+
+import Engine.Graphics.Resources.Buffers.GpuMesh;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.RenderTypes;
+
 import <optional>;
 
 namespace asset
@@ -13,7 +16,7 @@ namespace asset
   export class CMeshManager
   {
   public:
-    explicit CMeshManager(gfx::CGeometryManager&);
+    explicit CMeshManager(gfx::CGpuMeshBuffer&);
 
     core::CAssetId createPrimitiveBoxMesh(const SBoxCreatingData&, const FString&);
     core::CAssetId createPrimitiveSphereMesh(const SSphereCreatingData&, const FString&);

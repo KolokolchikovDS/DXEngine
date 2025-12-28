@@ -1,9 +1,9 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GeometryManager:MeshBuffer;
-import :GpuMesh;
+export module Engine.Graphics.Resources.Buffers.GpuMesh;
 
 import Engine.Graphics.Core.Constants;
+import Engine.Foundation.RenderTypes;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -15,13 +15,13 @@ namespace gfx
   constexpr uint32 c_defaultBufferVerticesNum = 65'536;
   constexpr uint32 c_defaultBufferIndexesNum  = 65'536;
 
-  export class CMeshBuffer
+  export class CGpuMeshBuffer
   {
   public:
-    explicit CMeshBuffer(nvrhi::IDevice*);
-    ~CMeshBuffer();
+    explicit CGpuMeshBuffer(nvrhi::IDevice*);
+    ~CGpuMeshBuffer();
 
-    CGpuMesh allocateMesh(const core::SMeshRawData&);
+    core::CGpuMesh allocateMesh(const core::SMeshRawData&);
 
     nvrhi::BufferHandle vertexBuffer() const noexcept { return m_vertexBuffer; }
     nvrhi::BufferHandle indexBuffer() const noexcept { return m_indexBuffer; }
@@ -45,7 +45,7 @@ namespace gfx
   };
 }
 
-gfx::CMeshBuffer::CMeshBuffer(nvrhi::IDevice* device)
+gfx::CGpuMeshBuffer::CGpuMeshBuffer(nvrhi::IDevice* device)
   : m_device{device}
 {
   assert(m_device);
@@ -55,7 +55,7 @@ gfx::CMeshBuffer::CMeshBuffer(nvrhi::IDevice* device)
   m_indexBuffer       = createIndexBuffer(m_maxBufferIndexes);
 }
 
-gfx::CMeshBuffer::~CMeshBuffer()
+gfx::CGpuMeshBuffer::~CGpuMeshBuffer()
 {
   m_vertexBuffer = nullptr;
   m_indexBuffer  = nullptr;
@@ -63,7 +63,7 @@ gfx::CMeshBuffer::~CMeshBuffer()
   m_device = nullptr;
 }
 
-gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const core::SMeshRawData& data)
+core::CGpuMesh gfx::CGpuMeshBuffer::allocateMesh(const core::SMeshRawData& data)
 {
   assert(!data.vertices.empty() && !data.indices.empty());
 
@@ -83,7 +83,7 @@ gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const core::SMeshRawData& data)
   cmd->close();
   m_device->executeCommandList(cmd);
   
-  CGpuMesh mesh{};
+  core::CGpuMesh mesh{};
   mesh.setVertexDrawingInfo(m_currentBufferVertexCount);
   mesh.setIndexDrawingInfo(m_currentBufferIndexCount, static_cast<uint32>(data.indices.size()));
 
@@ -92,7 +92,7 @@ gfx::CGpuMesh gfx::CMeshBuffer::allocateMesh(const core::SMeshRawData& data)
   return mesh;
 }
 
-nvrhi::BufferHandle gfx::CMeshBuffer::createVertexBuffer(uint32 numVertices) const
+nvrhi::BufferHandle gfx::CGpuMeshBuffer::createVertexBuffer(uint32 numVertices) const
 {
   nvrhi::BufferDesc vertexBufferDesc;
   vertexBufferDesc.byteSize       = m_vertexSize * numVertices;
@@ -106,7 +106,7 @@ nvrhi::BufferHandle gfx::CMeshBuffer::createVertexBuffer(uint32 numVertices) con
   return buffer;
 }
 
-nvrhi::BufferHandle gfx::CMeshBuffer::createIndexBuffer(uint32 numIndices) const
+nvrhi::BufferHandle gfx::CGpuMeshBuffer::createIndexBuffer(uint32 numIndices) const
 {
   nvrhi::BufferDesc indexBufferDesc;
   indexBufferDesc.byteSize      = m_indexSize * numIndices;
@@ -121,7 +121,7 @@ nvrhi::BufferHandle gfx::CMeshBuffer::createIndexBuffer(uint32 numIndices) const
   return buffer;
 }
 
-void gfx::CMeshBuffer::reallocateVertexBuffer(uint32 requiredCapacity)
+void gfx::CGpuMeshBuffer::reallocateVertexBuffer(uint32 requiredCapacity)
 {
   m_maxBufferVertices = std::max(requiredCapacity + c_defaultBufferVerticesNum, m_maxBufferVertices * 2);
 
@@ -137,7 +137,7 @@ void gfx::CMeshBuffer::reallocateVertexBuffer(uint32 requiredCapacity)
   m_device->runGarbageCollection();
 }
 
-void gfx::CMeshBuffer::reallocateIndexBuffer(uint32 requiredCapacity)
+void gfx::CGpuMeshBuffer::reallocateIndexBuffer(uint32 requiredCapacity)
 {
   m_maxBufferIndexes = std::max(requiredCapacity + c_defaultBufferIndexesNum, m_maxBufferIndexes * 2);
 

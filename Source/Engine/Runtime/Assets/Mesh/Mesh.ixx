@@ -1,7 +1,5 @@
 export module Engine.Runtime.Assets.MeshManager:Mesh;
 
-import Engine.Graphics.GeometryManager;
-
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
@@ -14,7 +12,7 @@ namespace asset
   export class CMeshAsset
   {
   public:
-    explicit CMeshAsset(const FString& name, core::CAssetId assetId, const gfx::CGpuMesh& gpuMesh)
+    explicit CMeshAsset(const FString& name, core::CAssetId assetId, const core::CGpuMesh& gpuMesh)
       : m_name{name},
         m_assetId{assetId},
         m_gpuMesh{gpuMesh}
@@ -27,7 +25,7 @@ namespace asset
     CMeshAsset(CMeshAsset&& rhs) noexcept
       : m_name{std::exchange(rhs.m_name, {})},
         m_assetId{std::exchange(rhs.m_assetId, core::CAssetId{})},
-        m_gpuMesh{std::exchange(rhs.m_gpuMesh, gfx::CGpuMesh{})}
+        m_gpuMesh{std::exchange(rhs.m_gpuMesh, core::CGpuMesh{})}
     {
     }
 
@@ -35,7 +33,7 @@ namespace asset
     {
       m_name    = std::exchange(rhs.m_name, {});
       m_assetId = std::exchange(rhs.m_assetId, core::CAssetId{});
-      m_gpuMesh = std::exchange(rhs.m_gpuMesh, gfx::CGpuMesh{});
+      m_gpuMesh = std::exchange(rhs.m_gpuMesh, core::CGpuMesh{});
       return *this;
     }
 
@@ -47,6 +45,6 @@ namespace asset
   private:
     FString m_name;
     core::CAssetId m_assetId;
-    gfx::CGpuMesh m_gpuMesh;
+    core::CGpuMesh m_gpuMesh;
   };
 }

@@ -2,7 +2,9 @@ export module Engine.Runtime.Assets.MeshManager:PrimitiveMeshFactory;
 import :PrimitiveCreationData;
 import :PrimitiveGenerator;
 import :Mesh;
-import Engine.Graphics.GeometryManager;
+
+import Engine.Graphics.Resources.Buffers.GpuMesh;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.Logger;
@@ -24,7 +26,7 @@ namespace asset
   export class CPrimitiveMeshFactory
   {
   public:
-    explicit CPrimitiveMeshFactory(gfx::CGeometryManager& resourceManager);
+    explicit CPrimitiveMeshFactory(gfx::CGpuMeshBuffer& resourceManager);
 
     FUniquePtr<CMeshAsset> createBox(const SBoxCreatingData&, const FString&) const;
     FUniquePtr<CMeshAsset> createSphere(const SSphereCreatingData&, const FString&) const;
@@ -35,12 +37,12 @@ namespace asset
     FUniquePtr<CMeshAsset> createMesh(const core::SMeshRawData&, const FString&) const;
 
   private:
-    gfx::CGeometryManager& m_allocatedMeshManager;
+    gfx::CGpuMeshBuffer& m_gpuMeshBuffer;
   };
 }
 
-asset::CPrimitiveMeshFactory::CPrimitiveMeshFactory(gfx::CGeometryManager& resourceManager)
-  : m_allocatedMeshManager(resourceManager)
+asset::CPrimitiveMeshFactory::CPrimitiveMeshFactory(gfx::CGpuMeshBuffer& resourceManager)
+  : m_gpuMeshBuffer(resourceManager)
 {
 }
 
@@ -76,7 +78,7 @@ FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createGrid(const SGr
 
 FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
 {
-  auto mesh = m_allocatedMeshManager.registerStaticMesh(meshRawData);
+  auto mesh = m_gpuMeshBuffer.allocateMesh(meshRawData);
   auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);
   assert(assetMesh);
   return assetMesh;

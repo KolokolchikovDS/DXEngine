@@ -5,10 +5,11 @@ export module Engine.GraphicsEngine;
 import Engine.Graphics.Renderer;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RenderFrontend;
-import Engine.Graphics.GeometryManager;
+import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.InstanceDataManager;
 import Engine.Graphics.InstanceIndicesBuffer;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.Resources.Buffers.GpuMesh;
 
 import Engine.Runtime.Gameplay.Scene;
 
@@ -22,7 +23,7 @@ namespace gfx
   public:
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
       : m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen},
-        m_geometryManager{m_deviceManager.rhiDevice()},
+        m_buffersManager{m_deviceManager.rhiDevice()},
         m_instanceDataManager{m_deviceManager.rhiDevice()},
         m_instanceIndicesBuffer{m_deviceManager.rhiDevice()}
     {
@@ -37,8 +38,8 @@ namespace gfx
       m_instanceIndicesBuffer.updateInstanceIndices(bufferIndex, allRenderableObjectsInstanceId(scene));
 
       SRenderResources resources;
-      resources.indexBuffer = m_geometryManager.indexBuffer();
-      resources.vertexBuffer = m_geometryManager.vertexBuffer();
+      resources.indexBuffer = m_buffersManager.gpuMeshBuffer().indexBuffer();
+      resources.vertexBuffer = m_buffersManager.gpuMeshBuffer().vertexBuffer();
       resources.instanceDataBuffer = m_instanceDataManager.gpuBuffer(bufferIndex);
       resources.instanceIndexesBuffer = m_instanceIndicesBuffer.gpuBuffer(bufferIndex);
 
@@ -51,13 +52,15 @@ namespace gfx
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }
 
-    CGeometryManager& geoManager() { return m_geometryManager; }
+    CGpuMeshBuffer& geoManager() noexcept { return m_buffersManager.gpuMeshBuffer(); }
+    const CGpuMeshBuffer& geoManager() const noexcept { return m_buffersManager.gpuMeshBuffer(); }
+    
     CInstanceDataManager& instanceDataManager() { return m_instanceDataManager; }
 
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
     CRenderer m_renderer;
-    CGeometryManager m_geometryManager;
+    CGpuBuffersManager m_buffersManager;
     CInstanceDataManager m_instanceDataManager;
     CInstanceIndicesBuffer m_instanceIndicesBuffer;
   };

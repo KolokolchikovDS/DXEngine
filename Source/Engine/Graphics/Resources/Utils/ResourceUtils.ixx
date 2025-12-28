@@ -11,8 +11,8 @@ export namespace gfx
   {
     nvrhi::BufferDesc uploadDesc;
     uploadDesc.byteSize     = sizeof(Type) * countTypes;
-    uploadDesc.debugName    = debugName;
     uploadDesc.structStride = sizeof(Type);
+    uploadDesc.debugName    = debugName;
     uploadDesc.cpuAccess    = nvrhi::CpuAccessMode::Write;
     uploadDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopySource);
     return device->createBuffer(uploadDesc);
@@ -40,12 +40,11 @@ export namespace gfx
       const void* data,
       size_t size)
   {
-    auto pBuffer = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
+    auto pMappedBuf = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
     assert(pBuffer);
     
-    memcpy(pBuffer, data, size * sizeof(Type));
-    device->unmapBuffer(uploadBuffer);
-
+    memcpy(pMappedBuf, data, size * sizeof(Type));
+    
     auto commandList = device->createCommandList();
     commandList->open();
 
@@ -59,9 +58,10 @@ export namespace gfx
     commandList->close();
 
     device->executeCommandList(commandList); // TODO: return command list instead execute
+    device->unmapBuffer(uploadBuffer);
   }
   
-  template <typename Type, size_t numBuffs, size_t countTypes >
+  template <typename Type, size_t numBuffs, size_t countTypes>
   class CStructuredBuffer
   {
   public:
@@ -75,7 +75,7 @@ export namespace gfx
       }
     }
 
-    void updateInstanceIndices(int8 bufferIndex, const FVector<Type>& data)
+    void updateBufferData(int8 bufferIndex, const FVector<Type>& data)
     {
       assert(bufferIndex >= 0 && bufferIndex < numBuffs);
       assert(data.size() < countTypes);
