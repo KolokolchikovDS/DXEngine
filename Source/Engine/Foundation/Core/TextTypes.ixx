@@ -3,7 +3,7 @@ export module Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
-namespace core
+export namespace core
 {
   enum class ETextPrimitiveAttr : uint32
   {

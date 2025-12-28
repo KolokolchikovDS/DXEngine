@@ -3,52 +3,24 @@ static const uint SOLID = 0;
 static const uint CONVEX = 1;
 static const uint CONCAVE = 2;
 
-static const float2 g_pos[] =
-{
-    { +0.000, -1.00 }, // 0
-    { +0.150, -0.50 }, // 1
-    { +0.150, +0.00 }, // 2
-    { +0.150, +0.50 }, // 3
-    { +0.000, +1.00 }, // 4
-    { -0.300, +1.00 }, // 5
-    { -0.165, +0.50 }, // 6
-    { -0.165, +0.00 }, // 7
-    { -0.165, -0.50 }, // 8
-    { -0.300, -1.00 }, // 9
-
+struct GlyphletInfo {
+  unsigned int vertexBaseIndex;  
+  unsigned int triangleBaseIndex; 
+  unsigned int vertexCount; 
+  unsigned int primitiveCount; 
 };
 
-static const uint3 g_tri[] =
-{
-    // CONVEX curve triangles
-    { 0, 1, 2 }, // 0
-    { 2, 3, 4 }, // 1
-    // CONCAVE curve triangles
-    { 5, 6, 7 }, // 2
-    { 7, 8, 9 }, // 3
-    // Filled Triangles
-    { 4, 5, 6 }, // 4
-    { 4, 6, 2 }, // 5
-    { 6, 7, 2 }, // 6
-    { 7, 8, 2 }, // 7
-    { 2, 8, 0 }, // 8
-    { 9, 0, 8 }, // 9
+StructuredBuffer<float2> vertexBuffer         : register(t0);
+StructuredBuffer<uint3> indexBuffer           : register(t1);
+StructuredBuffer<uint> perPrimitiveBuffer     : register(t2);
+StructuredBuffer<GlyphletInfo> glyphletBuffer : register(t3);
+
+struct CharacterRenderInfo {
+  float2 pos;       
+  uint   character; 
 };
 
-
-static uint primAttr[] =
-{
-    CONVEX, //0
-    CONVEX, // 1
-    CONCAVE, // 2
-    CONCAVE, // 3
-    SOLID, // 4
-    SOLID, // 5
-    SOLID, // 6
-    SOLID, // 7
-    SOLID, // 8
-    SOLID, // 9
-};
+StructuredBuffer<CharacterRenderInfo> textToRender : register(t4);
 
 
 struct VertOut

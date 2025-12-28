@@ -22,8 +22,7 @@ namespace gfx
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
       : m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen},
         m_buffersManager{m_deviceManager.rhiDevice()}
-    {
-    }
+    { }
 
     void drawScene(const gameplay::CScene& scene)
     {
