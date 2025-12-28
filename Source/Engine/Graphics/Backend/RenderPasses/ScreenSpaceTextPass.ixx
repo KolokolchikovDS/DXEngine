@@ -3,7 +3,7 @@ module;
 export module Engine.Graphics.ScreenSpaceTextPass;
 
 import Engine.Foundation.FileSystem;
-import Engine.Graphics.ShaderFactory;
+import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;
 
 import Engine.Foundation.CoreTypes;

@@ -4,7 +4,7 @@ module Engine.Graphics.CompositePass;
 
 import Engine.Foundation.FileSystem;
 import Engine.Graphics.Utils;
-import Engine.Graphics.ShaderFactory;
+import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Foundation.Logger;
 
 

@@ -5,7 +5,7 @@ module Engine.Graphics.GeometryPass;
 
 import Engine.Graphics.Core.Constants;
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.ShaderFactory;
+import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;
 
 import Engine.Foundation.FileSystem;

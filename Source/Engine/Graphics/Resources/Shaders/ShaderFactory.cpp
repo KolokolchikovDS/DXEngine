@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <ShaderMake/ShaderMake/ShaderBlob.h>
 #include <filesystem>
-module Engine.Graphics.ShaderFactory;
+module Engine.Graphics.Resources.ShaderFactory;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Blob;
 import Engine.Foundation.FileSystem;

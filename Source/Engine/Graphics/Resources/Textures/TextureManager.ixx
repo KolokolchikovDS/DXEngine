@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.TextureManager;
+export module Engine.Graphics.Resources.TextureManager;
 
 
 namespace gfx
