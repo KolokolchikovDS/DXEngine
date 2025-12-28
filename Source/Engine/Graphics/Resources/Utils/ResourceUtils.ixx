@@ -64,6 +64,9 @@ export namespace gfx
   template <typename Type, size_t numBuffs, size_t countTypes>
   class CStructuredBuffer
   {
+    static_assert(numBuffs > 0);
+    static_assert(countTypes > 0);
+    
   public:
     explicit CStructuredBuffer(nvrhi::IDevice* device, const FString& name)
       : m_device{device}

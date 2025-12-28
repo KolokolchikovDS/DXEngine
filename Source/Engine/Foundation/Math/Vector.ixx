@@ -43,6 +43,16 @@ export using Vec2I8  = math::CVector<int8, 2>;
 export using Vec3I8  = math::CVector<int8, 3>;
 export using Vec4I8  = math::CVector<int8, 4>;
 
+export using Vec2UI   = math::CVector<uint32, 2>;
+export using Vec3UI   = math::CVector<uint32, 3>;
+export using Vec4UI   = math::CVector<uint32, 4>;
+export using Vec2UI16 = math::CVector<uint16, 2>;
+export using Vec3UI16 = math::CVector<uint16, 3>;
+export using Vec4UI16 = math::CVector<uint16, 4>;
+export using Vec2UI8  = math::CVector<uint8, 2>;
+export using Vec3UI8  = math::CVector<uint8, 3>;
+export using Vec4UI8  = math::CVector<uint8, 4>;
+
 
 namespace math
 {
@@ -247,7 +257,7 @@ namespace math
     {
       if (scale == static_cast<T>(0))
         return CVector<T, size>{};
-      
+
       CVector r{};
       for (size_t i = 0; i < size; ++i)
         r.m_data[i] = m_data[i] / scale;
@@ -620,13 +630,13 @@ namespace math
     void resetToZero()
     {
       for (size_t i = 0; i < size; ++i)
-        m_data[i] = static_cast<T>(0);
+        m_data[i]   = static_cast<T>(0);
     }
 
     void resetToIdentity()
     {
       for (size_t i = 0; i < size; ++i)
-        m_data[i] = static_cast<T>(1);
+        m_data[i]   = static_cast<T>(1);
     }
 
     //================= STATICS =================

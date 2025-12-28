@@ -54,6 +54,6 @@ namespace gfx
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
     CRenderer m_renderer;
-    CGpuBuffersManager m_buffersManager;
+    CGpuBuffersManager m_buffersManager; // TODO: should be moved to CRenderer
   };
 }

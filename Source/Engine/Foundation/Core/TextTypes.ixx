@@ -5,14 +5,14 @@ import Engine.Foundation.Math;
 
 namespace core
 {
-  enum class EPrimitiveType : uint32
+  enum class ETextPrimitiveAttr : uint32
   {
     Solid = 0,
     Convex = 1,
     Concave = 2
   };
   
-  struct SGlyphInfo
+  struct SGlyphletInfo
   {
     uint32 vertexBaseIndex; 
     uint32 triangleBaseIndex; 
@@ -22,9 +22,9 @@ namespace core
   
   struct SCharacterRenderInfo
   {
-    Vec2 pos; 
-    Vec2 scale; 
-    uint32 color; 
+    Vec2 pos;  // TODO: should be replace to the half float
+    float scale;  // uniform scale TODO: should be replace to the half float
     uint32 glyphIndex;
   };
+  
 }
