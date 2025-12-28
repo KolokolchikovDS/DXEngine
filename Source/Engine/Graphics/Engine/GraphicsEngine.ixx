@@ -7,7 +7,6 @@ import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RenderFrontend;
 import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.InstanceDataManager;
-import Engine.Graphics.InstanceIndicesBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.GpuMesh;
 
@@ -23,9 +22,7 @@ namespace gfx
   public:
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
       : m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen},
-        m_buffersManager{m_deviceManager.rhiDevice()},
-        m_instanceDataManager{m_deviceManager.rhiDevice()},
-        m_instanceIndicesBuffer{m_deviceManager.rhiDevice()}
+        m_buffersManager{m_deviceManager.rhiDevice()}
     {
     }
 
@@ -33,15 +30,15 @@ namespace gfx
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
-      m_instanceDataManager.updateInstanceData(bufferIndex, scene.gpuInstanceData());
+      m_buffersManager.instanceDataBuffer().updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
       
-      m_instanceIndicesBuffer.updateInstanceIndices(bufferIndex, allRenderableObjectsInstanceId(scene));
+      m_buffersManager.instanceIndicesBuffer().updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
 
       SRenderResources resources;
       resources.indexBuffer = m_buffersManager.gpuMeshBuffer().indexBuffer();
       resources.vertexBuffer = m_buffersManager.gpuMeshBuffer().vertexBuffer();
-      resources.instanceDataBuffer = m_instanceDataManager.gpuBuffer(bufferIndex);
-      resources.instanceIndexesBuffer = m_instanceIndicesBuffer.gpuBuffer(bufferIndex);
+      resources.instanceDataBuffer =  m_buffersManager.instanceDataBuffer().gpuBuffer(bufferIndex);
+      resources.instanceIndexesBuffer = m_buffersManager.instanceIndicesBuffer().gpuBuffer(bufferIndex);
 
       SRenderFrameContext context;
       context.batches = createRenderBatches(scene);
@@ -54,14 +51,10 @@ namespace gfx
 
     CGpuMeshBuffer& geoManager() noexcept { return m_buffersManager.gpuMeshBuffer(); }
     const CGpuMeshBuffer& geoManager() const noexcept { return m_buffersManager.gpuMeshBuffer(); }
-    
-    CInstanceDataManager& instanceDataManager() { return m_instanceDataManager; }
-
+  
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
     CRenderer m_renderer;
     CGpuBuffersManager m_buffersManager;
-    CInstanceDataManager m_instanceDataManager;
-    CInstanceIndicesBuffer m_instanceIndicesBuffer;
   };
 }

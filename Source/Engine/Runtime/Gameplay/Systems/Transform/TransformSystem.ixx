@@ -7,8 +7,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.InstanceId;
-
-import Engine.Graphics.InstanceDataManager;
+import Engine.Foundation.InstanceIndexManager;
 
 import <cassert>;
 
@@ -17,10 +16,7 @@ namespace gameplay
   export class CTransformSystem
   {
   public:
-    explicit CTransformSystem(gfx::CInstanceDataManager& instanceDataManager)
-      : m_instanceDataManager{instanceDataManager}
-    {
-    }
+    explicit CTransformSystem() = default;
 
     CTransformSystem(const CTransformSystem&)            = delete;
     CTransformSystem& operator=(const CTransformSystem&) = delete;
@@ -36,7 +32,7 @@ namespace gameplay
 
     core::CInstanceId attachObject(const Transform& transform)
     {
-      const auto id               = m_instanceDataManager.reserveInstanceIndex();
+      const auto id               = m_instanceIndexManager.nextIndex();
       const auto intId            = static_cast<int32>(id);
       const auto objTransformSize = static_cast<int32>(m_positions.size());
       const auto cashSize         = static_cast<int32>(m_gpuInstanceDataCash.size());
@@ -79,7 +75,7 @@ namespace gameplay
 
       assert(intId >= 0 && intId < static_cast<int32>(m_positions.size()));
 
-      m_instanceDataManager.releaseIndex(id);
+      m_instanceIndexManager.releaseIndex(id);
       m_positions[intId]           = {};
       m_rotations[intId]           = {};
       m_scales[intId]              = {};
@@ -189,6 +185,6 @@ namespace gameplay
     //FVector<int64> m_dirtyBits;
     FVector<core::SGpuInstanceData> m_gpuInstanceDataCash;
 
-    gfx::CInstanceDataManager& m_instanceDataManager;
+    core::CInstanceIndexManager m_instanceIndexManager;
   };
 }

@@ -82,7 +82,7 @@ core::CGpuMesh gfx::CGpuMeshBuffer::allocateMesh(const core::SMeshRawData& data)
   cmd->writeBuffer(m_indexBuffer, data.indices.data(), iCount * m_indexSize, m_currentBufferIndexCount * m_indexSize);
   cmd->close();
   m_device->executeCommandList(cmd);
-  
+
   core::CGpuMesh mesh{};
   mesh.setVertexDrawingInfo(m_currentBufferVertexCount);
   mesh.setIndexDrawingInfo(m_currentBufferIndexCount, static_cast<uint32>(data.indices.size()));
@@ -96,7 +96,7 @@ nvrhi::BufferHandle gfx::CGpuMeshBuffer::createVertexBuffer(uint32 numVertices) 
 {
   nvrhi::BufferDesc vertexBufferDesc;
   vertexBufferDesc.byteSize       = m_vertexSize * numVertices;
-  vertexBufferDesc.debugName      = "Static Geo Vertex Buffer";
+  vertexBufferDesc.debugName      = "Vertex Buffer";
   vertexBufferDesc.canHaveUAVs    = false;
   vertexBufferDesc.isVertexBuffer = true;
   vertexBufferDesc.cpuAccess      = nvrhi::CpuAccessMode::None;
@@ -110,13 +110,13 @@ nvrhi::BufferHandle gfx::CGpuMeshBuffer::createIndexBuffer(uint32 numIndices) co
 {
   nvrhi::BufferDesc indexBufferDesc;
   indexBufferDesc.byteSize      = m_indexSize * numIndices;
-  indexBufferDesc.debugName     = "Static Geo Index Buffer";
+  indexBufferDesc.debugName     = "Index Buffer";
   indexBufferDesc.canHaveUAVs   = false;
   indexBufferDesc.isIndexBuffer = true;
   indexBufferDesc.cpuAccess     = nvrhi::CpuAccessMode::None;
   indexBufferDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::IndexBuffer);
   indexBufferDesc.format = c_indexBufferFormat;
-  auto buffer = m_device->createBuffer(indexBufferDesc);
+  auto buffer            = m_device->createBuffer(indexBufferDesc);
   assert(buffer);
   return buffer;
 }

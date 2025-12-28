@@ -34,11 +34,10 @@ app::CApp::CApp()
 
   m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->geoManager());
 
-  auto systemManager = makeUniquePtr<gameplay::CSystemsManager>(m_graphics->instanceDataManager(), *m_inputController);
+  auto systemManager = makeUniquePtr<gameplay::CSystemsManager>(*m_inputController);
 
   m_scene = makeUniquePtr<gameplay::CScene>(std::move(systemManager));
-
-
+  
   createTestScene();
 }
 

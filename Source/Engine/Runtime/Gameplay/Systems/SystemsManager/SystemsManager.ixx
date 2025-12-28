@@ -18,10 +18,10 @@ namespace gameplay
   export class CSystemsManager
   {
   public:
-    explicit CSystemsManager(gfx::CInstanceDataManager& instanceDataManager, const input::CInputController& inputController)
+    explicit CSystemsManager(const input::CInputController& inputController)
     {
       m_tickSystem      = makeUniquePtr<CTickSystem>();
-      m_transformSystem = makeUniquePtr<CTransformSystem>(instanceDataManager);
+      m_transformSystem = makeUniquePtr<CTransformSystem>();
       
       m_cameraSystem    = makeUniquePtr<CCameraSystem>();
       m_renderSystem    = makeUniquePtr<CRenderSystem>();

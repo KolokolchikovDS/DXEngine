@@ -1,16 +1,16 @@
-export module Engine.Graphics.InstanceDataManager:IndexManager;
+export module Engine.Foundation.InstanceIndexManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 
-namespace gfx
+namespace core
 {
   export class CInstanceIndexManager
   {
   public:
     CInstanceIndexManager() = default;
 
-    core::CInstanceId nextIndex() noexcept
+    CInstanceId nextIndex() noexcept
     {
       if (m_releasedIndices.empty())
         return m_nextFreeIndex++;
