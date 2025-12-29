@@ -41,7 +41,7 @@ export namespace gfx
       size_t size)
   {
     auto pMappedBuf = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
-    assert(pBuffer);
+    assert(pMappedBuf);
     
     memcpy(pMappedBuf, data, size * sizeof(Type));
     

@@ -20,8 +20,8 @@ namespace gfx
   {
   public:
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
-      : m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen},
-        m_buffersManager{m_deviceManager.rhiDevice()}
+      : m_buffersManager{m_deviceManager.rhiDevice()},
+        m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
     { }
 
     void drawScene(const gameplay::CScene& scene)
@@ -51,7 +51,8 @@ namespace gfx
   
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
-    CRenderer m_renderer;
     CGpuBuffersManager m_buffersManager; // TODO: should be moved to CRenderer
+    CRenderer m_renderer;
+
   };
 }

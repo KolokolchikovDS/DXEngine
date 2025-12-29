@@ -8,6 +8,7 @@ import Engine.Graphics.Core.Types;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.NativeQueue;
+import Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -18,7 +19,13 @@ namespace gfx
   export class CRenderer
   {
   public:
-    CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, int32 width, int32 height, bool startFullscreen);
+    CRenderer(
+        dx12::CD3D12DeviceManager& device,
+        HWND windowHandle,
+        int32 width,
+        int32 height,
+        bool startFullscreen,
+        const CGpuBuffersManager& buffManager);
 
 
     // returns current index buffer

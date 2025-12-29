@@ -25,6 +25,11 @@ struct CharacterRenderInfo
 
 StructuredBuffer<CharacterRenderInfo> textToRender : register(t4);
 
+cbuffer PushConstants : register(b0)
+{
+    float4x4 projMatrix;
+};
+
 
 struct VertOut
 {
@@ -65,7 +70,7 @@ void MS(
     if (gtid < glyphletInfo.vertexCount)
     {
         float2 position = vertexBuffer[glyphletInfo.vertexBaseIndex + gtid];
-        outputVertices[gtid].position = mul(DynamicConst.transformationMatrix, float4(position, 0.0f, 1.0f));
+        outputVertices[gtid].position = mul(float4(position, 0.0f, 1.0f), projMatrix);
     }
 }
 

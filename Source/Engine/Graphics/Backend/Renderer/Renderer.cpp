@@ -7,7 +7,13 @@ import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.NativeQueue;
 
 
-gfx::CRenderer::CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, int32 width, int32 height, bool startFullscreen)
+gfx::CRenderer::CRenderer(
+    dx12::CD3D12DeviceManager& device,
+    HWND windowHandle,
+    int32 width,
+    int32 height,
+    bool startFullscreen,
+    const CGpuBuffersManager& buffManager)
   : m_frameManager{[&]
                    {
                      dx12::SBackBufferParams backBufferParams;
@@ -21,7 +27,7 @@ gfx::CRenderer::CRenderer(dx12::CD3D12DeviceManager& device, HWND windowHandle, 
                    device.nativeFactory(),
                    device.nativeDevice(),
                    device.graphicQueue()},
-    m_renderGraph{device.rhiDevice(), m_frameManager.framebufferInfo()},
+    m_renderGraph{device.rhiDevice(), m_frameManager.framebufferInfo(), buffManager},
     m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)}
 {
 }

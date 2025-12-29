@@ -7,10 +7,10 @@ import Engine.Graphics.GeometryPass;
 import <memory>;
 
 
-gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo)
+gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
 {
   m_geoPass.init(device, fbInfo);
-  m_ssTextPass.init(device, fbInfo);
+  m_ssTextPass.init(device, fbInfo, buffManager);
   m_compositePass.init(device, fbInfo);
 }
 

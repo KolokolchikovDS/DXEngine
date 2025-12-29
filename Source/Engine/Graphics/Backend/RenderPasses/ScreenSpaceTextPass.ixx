@@ -24,14 +24,14 @@ namespace gfx
   private:
     bool createShaders();
     bool createBindingLayout();
-    bool createGraphicPipeline(const nvrhi::FramebufferInfoEx&);
+    bool createPipeline(const nvrhi::FramebufferInfoEx&);
 
     bool createTextPassTexture(uint32, uint32);
     bool initFrameBuffer();
 
     nvrhi::DeviceHandle m_device;
     nvrhi::CommandListHandle m_commandList;
-    const CGpuBuffersManager& m_buffersManager;
+    const CGpuBuffersManager* m_buffersManager = nullptr;
     
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;

@@ -4,26 +4,22 @@ module Engine.Graphics.ScreenSpaceTextPass;
 
 import Engine.Graphics.Resources.Utils;
 
+import Engine.Foundation.Math;
+
 import <string>;
 
 bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
-  : m_buffersManager{buffManager}
 {
-  m_device      = device;
-  m_commandList = m_device->createCommandList();
+  m_device         = device;
+  m_commandList    = m_device->createCommandList();
+  m_buffersManager = &buffManager;
 
   if (!createShaders())
   {
     logError("CScreenSpaceTextPass::init - create shader failed");
     return false;
   }
-
-  if (!createGraphicPipeline(fbInfo))
-  {
-    logError("CScreenSpaceTextPass::init - createGraphicPipeline failed");
-    return false;
-  }
-
+  
   if (!createTextPassTexture(fbInfo.width, fbInfo.height))
   {
     logError("CScreenSpaceTextPass::init - createTextPassTexture failed");
@@ -35,11 +31,18 @@ bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::Frameb
     return false;
   }
 
-  if (!createBindingLayout)
+  if (!createBindingLayout())
   {
     logError("CScreenSpaceTextPass::init - createBindingLayout failed");
     return false;
   }
+
+  if (!createPipeline(fbInfo))
+  {
+    logError("CScreenSpaceTextPass::init - createGraphicPipeline failed");
+    return false;
+  }
+  
   return true;
 }
 
@@ -56,34 +59,42 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   {
     createTextPassTexture(sceneFbInfo.width, sceneFbInfo.height);
     initFrameBuffer();
-    createGraphicPipeline(m_textFramebuffer->getFramebufferInfo());
+    createPipeline(m_textFramebuffer->getFramebufferInfo());
   }
 
   m_commandList->open();
   m_commandList->clearTextureFloat(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
 
+  const auto width  = static_cast<float>(m_textFramebuffer->getFramebufferInfo().width);
+  const auto height = static_cast<float>(m_textFramebuffer->getFramebufferInfo().height);
+
+  const auto projMatrix = math::createOrthoLH(width, height, 1.0f, 5000.0f).transpose();
+
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_buffersManager.m_glyphVertexBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_buffersManager.m_glyphIndexBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_buffersManager.m_glyphPerPrimitiveBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_buffersManager.m_glypletInfoBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager.m_textRenderQueueBuffer.gpuBuffer(0)));
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_buffersManager->m_glyphVertexBuffer.gpuBuffer(0)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_buffersManager->m_glyphIndexBuffer.gpuBuffer(0)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_buffersManager->m_glyphPerPrimitiveBuffer.gpuBuffer(0)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_buffersManager->m_glypletInfoBuffer.gpuBuffer(0)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->m_textRenderQueueBuffer.gpuBuffer(0)))
+                        .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(Matrix)));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
-  
+
   nvrhi::MeshletState state;
   state.pipeline    = m_pipeline;
   state.framebuffer = m_textFramebuffer;
   state.addBindingSet(bindingSet);
-  
+
   nvrhi::ViewportState viewportState;
-  viewportState.addViewportAndScissorRect(
-      nvrhi::Viewport(float(m_textFramebuffer->getFramebufferInfo().width), float(m_textFramebuffer->getFramebufferInfo().height)));
+
+  viewportState.addViewportAndScissorRect(nvrhi::Viewport(width, height));
   state.viewport = viewportState;
 
   m_commandList->setMeshletState(state);
 
-  m_commandList->dispatchMesh(1);
+  m_commandList->setPushConstants(&projMatrix, sizeof(Matrix));
+
+  m_commandList->dispatchMesh(3);
 
 
   m_commandList->close();
@@ -121,13 +132,14 @@ bool gfx::CScreenSpaceTextPass::createBindingLayout()
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1))
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2))
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3))
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4));
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4))
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(0, sizeof(Matrix)));
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
 }
 
-bool gfx::CScreenSpaceTextPass::createGraphicPipeline(const nvrhi::FramebufferInfoEx& fbInfo)
+bool gfx::CScreenSpaceTextPass::createPipeline(const nvrhi::FramebufferInfoEx& fbInfo)
 {
   nvrhi::MeshletPipelineDesc psoDesc;
   psoDesc.MS                                            = m_meshShader;
@@ -135,7 +147,7 @@ bool gfx::CScreenSpaceTextPass::createGraphicPipeline(const nvrhi::FramebufferIn
   psoDesc.primType                                      = nvrhi::PrimitiveType::TriangleList;
   psoDesc.renderState.depthStencilState.depthTestEnable = false;
   psoDesc.renderState.rasterState.cullMode              = nvrhi::RasterCullMode::None;
-
+  psoDesc.addBindingLayout(m_bindingLayout);
   m_pipeline = m_device->createMeshletPipeline(psoDesc, fbInfo);
   return m_pipeline != nullptr;
 }

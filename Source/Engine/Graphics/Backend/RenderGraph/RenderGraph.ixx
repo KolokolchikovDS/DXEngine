@@ -6,6 +6,7 @@ import Engine.Graphics.GeometryPass;
 import Engine.Graphics.ScreenSpaceTextPass;
 import Engine.Graphics.CompositePass;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.Resources.Buffers.Manager;
 
 
 import Engine.Foundation.CoreTypes;
@@ -17,7 +18,7 @@ namespace gfx
   export class CRenderGraph
   {
   public:
-    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&);
+    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
 
     void render(const SRenderResources&, const SRenderFrameContext&);
 
