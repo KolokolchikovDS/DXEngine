@@ -28,15 +28,14 @@ namespace gfx
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
-      m_buffersManager.instanceDataBuffer().updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
-      
-      m_buffersManager.instanceIndicesBuffer().updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
+      m_buffersManager.m_instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
+      m_buffersManager.m_instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
 
       SRenderResources resources;
-      resources.indexBuffer = m_buffersManager.gpuMeshBuffer().indexBuffer();
-      resources.vertexBuffer = m_buffersManager.gpuMeshBuffer().vertexBuffer();
-      resources.instanceDataBuffer =  m_buffersManager.instanceDataBuffer().gpuBuffer(bufferIndex);
-      resources.instanceIndexesBuffer = m_buffersManager.instanceIndicesBuffer().gpuBuffer(bufferIndex);
+      resources.indexBuffer = m_buffersManager.m_gpuMeshBuffer.indexBuffer();
+      resources.vertexBuffer = m_buffersManager.m_gpuMeshBuffer.vertexBuffer();
+      resources.instanceDataBuffer =  m_buffersManager.m_instanceDataBuffer.gpuBuffer(bufferIndex);
+      resources.instanceIndexesBuffer = m_buffersManager.m_instanceIndicesBuffer.gpuBuffer(bufferIndex);
 
       SRenderFrameContext context;
       context.batches = createRenderBatches(scene);
@@ -47,8 +46,8 @@ namespace gfx
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }
 
-    CGpuMeshBuffer& geoManager() noexcept { return m_buffersManager.gpuMeshBuffer(); }
-    const CGpuMeshBuffer& geoManager() const noexcept { return m_buffersManager.gpuMeshBuffer(); }
+    CGpuMeshBuffer& geoManager() noexcept { return m_buffersManager.m_gpuMeshBuffer; }
+    const CGpuMeshBuffer& geoManager() const noexcept { return m_buffersManager.m_gpuMeshBuffer; }
   
   private:
     dx12::CD3D12DeviceManager m_deviceManager;

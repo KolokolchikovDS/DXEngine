@@ -5,6 +5,7 @@ export module Engine.Graphics.ScreenSpaceTextPass;
 import Engine.Foundation.FileSystem;
 import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;
+import Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
@@ -14,7 +15,7 @@ namespace gfx
   export class CScreenSpaceTextPass
   {
   public:
-    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&);
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
     void resize();
     void execute(const nvrhi::FramebufferInfoEx&);
     
@@ -22,7 +23,6 @@ namespace gfx
     
   private:
     bool createShaders();
-    bool createInputLayout();
     bool createBindingLayout();
     bool createGraphicPipeline(const nvrhi::FramebufferInfoEx&);
 
@@ -31,6 +31,7 @@ namespace gfx
 
     nvrhi::DeviceHandle m_device;
     nvrhi::CommandListHandle m_commandList;
+    const CGpuBuffersManager& m_buffersManager;
     
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;
@@ -39,5 +40,7 @@ namespace gfx
 
     nvrhi::FramebufferHandle m_textFramebuffer;
     nvrhi::TextureHandle m_renderTextTexture;
+
+    nvrhi::BindingLayoutHandle m_bindingLayout;
   };
 }

@@ -3,21 +3,24 @@ static const uint SOLID = 0;
 static const uint CONVEX = 1;
 static const uint CONCAVE = 2;
 
-struct GlyphletInfo {
-  unsigned int vertexBaseIndex;  
-  unsigned int triangleBaseIndex; 
-  unsigned int vertexCount; 
-  unsigned int primitiveCount; 
+struct GlyphletInfo
+{
+    unsigned int vertexBaseIndex;
+    unsigned int triangleBaseIndex;
+    unsigned int vertexCount;
+    unsigned int primitiveCount;
 };
 
-StructuredBuffer<float2> vertexBuffer         : register(t0);
-StructuredBuffer<uint3> indexBuffer           : register(t1);
-StructuredBuffer<uint> perPrimitiveBuffer     : register(t2);
+StructuredBuffer<float2> vertexBuffer : register(t0);
+StructuredBuffer<uint3> indexBuffer : register(t1);
+StructuredBuffer<uint> perPrimitiveBuffer : register(t2);
 StructuredBuffer<GlyphletInfo> glyphletBuffer : register(t3);
 
-struct CharacterRenderInfo {
-  float2 pos;       
-  uint   character; 
+struct CharacterRenderInfo
+{
+    float2 pos;
+    float scale;
+    uint character;
 };
 
 StructuredBuffer<CharacterRenderInfo> textToRender : register(t4);
@@ -43,24 +46,26 @@ struct PixelIn
 [NumThreads(128, 1, 1)]
 [OutputTopology("triangle")]
 void MS(
-    uint tid : SV_GroupThreadID,
+    uint gtid : SV_GroupThreadID,
+    uint gid : SV_GroupID,
     out indices uint3 outputTriangles[128],
-    out vertices VertOut outputVertices[64],
+    out vertices VertOut outputVertices[128],
     out primitives PrimOut outputPrimAttr[128])
 {
-    const uint nVerts = sizeof(g_pos) / sizeof(float2);
-    const uint nPrims = sizeof(g_tri) / sizeof(uint3);
+    const uint glyphIndex = textToRender[gid].character;
+    const GlyphletInfo glyphletInfo = glyphletBuffer[glyphIndex];
+    
+    SetMeshOutputCounts(glyphletInfo.vertexCount, glyphletInfo.primitiveCount);
 
-    SetMeshOutputCounts(nVerts, nPrims);
-
-    if (tid < nPrims)
+    if (gtid < glyphletInfo.primitiveCount)
     {
-        outputTriangles[tid] = g_tri[tid];
-        outputPrimAttr[tid].triangleType = primAttr[tid];
+        outputTriangles[gtid] = indexBuffer[glyphletInfo.triangleBaseIndex + gtid];
+        outputPrimAttr[gtid].triangleType = perPrimitiveBuffer[glyphletInfo.triangleBaseIndex + gtid];
     }
-    if (tid < nVerts)
+    if (gtid < glyphletInfo.vertexCount)
     {
-        outputVertices[tid].position = float4(0.9 * g_pos[tid].xy, 0.0f, 1.0f);
+        float2 position = vertexBuffer[glyphletInfo.vertexBaseIndex + gtid];
+        outputVertices[gtid].position = mul(DynamicConst.transformationMatrix, float4(position, 0.0f, 1.0f));
     }
 }
 
@@ -78,31 +83,32 @@ float computeQuadraticBezierFunction(const float2 uv)
 
 float4 PS(PixelIn p) : SV_TARGET
 {
-  const uint t = p.triangleType;
-  const float2 uv = computeUV(p.bary);
+    const uint t = p.triangleType;
+    const float2 uv = computeUV(p.bary);
   
-  const float y = computeQuadraticBezierFunction(uv);
+    const float y = computeQuadraticBezierFunction(uv);
   
-  float fw = fwidth(y);
+    float fw = fwidth(y);
   
-  float edgeWidth = fw * 1.25; 
+    float edgeWidth = fw * 1.25;
 
-  float alpha = 1.0;
+    float alpha = 1.0;
 
-  if (t == CONVEX)
-  {
-    alpha = 1.0 - smoothstep(0.0, edgeWidth, y);
-  }
-  else if (t == CONCAVE)
-  {
-    alpha = smoothstep(-edgeWidth, 0.0, y);
-  }
-  else 
-  {
-    alpha = 1.0;
-  }
+    if (t == CONVEX)
+    {
+        alpha = 1.0 - smoothstep(0.0, edgeWidth, y);
+    }
+    else if (t == CONCAVE)
+    {
+        alpha = smoothstep(-edgeWidth, 0.0, y);
+    }
+    else
+    {
+        alpha = 1.0;
+    }
   
-  if (alpha <= 0.0f) discard; 
+    if (alpha <= 0.0f)
+        discard;
   
-  return float4(1.0f, 0.0f, 0.0f, alpha);
+    return float4(1.0f, 0.0f, 0.0f, alpha);
 }

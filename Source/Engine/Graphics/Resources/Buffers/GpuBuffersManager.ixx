@@ -18,17 +18,18 @@ import Engine.Foundation.TextTypes;
 
 namespace gfx
 {
+  export using InstanceDataBuffer    = CStructuredBuffer<core::SGpuInstanceData, core::c_numFrameBuffers, core::c_maxInstances>;
+  export using InstanceIndicesBuffer = CStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
+
+  export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, 1024>; // TODO: need calculate vertex count for all Glyphs
+  export using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, 1024>; // TODO: need calculate triangles count for all Glyphs
+  export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::ETextPrimitiveAttr, 1, 1024>;
+  export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, 256>;
+  export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, 1024>;
+
   export class CGpuBuffersManager
   {
   public:
-    using InstanceDataBuffer    = CStructuredBuffer<core::SGpuInstanceData, core::c_numFrameBuffers, core::c_maxInstances>;
-    using InstanceIndicesBuffer = CStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
-
-    using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, 1024>; // TODO: need calculate vertex count for all Glyphs
-    using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, 1024>; // TODO: need calculate triangles count for all Glyphs
-    using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::ETextPrimitiveAttr, 1, 1024>;
-    // TODO: need calculate triangles count for all Glyphs
-
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
         m_gpuMeshBuffer{pDevice},
@@ -36,7 +37,9 @@ namespace gfx
         m_instanceIndicesBuffer{m_device, "Instance Indices "},
         m_glyphVertexBuffer{m_device, "Glyph vertexes "},
         m_glyphIndexBuffer{m_device, "Glyph indexes"},
-        m_glyphPerPrimitiveBuffer{m_device, "Glyph per primitive"}
+        m_glyphPerPrimitiveBuffer{m_device, "Glyph per primitive"},
+        m_glypletInfoBuffer{m_device, "Glyphlet info"},
+        m_textRenderQueueBuffer{m_device, "Text Render Queue"}
     {
       // TODO: remove this test code
       FVector<Vec2> glyphPos =
@@ -87,27 +90,37 @@ namespace gfx
       };
 
       m_glyphPerPrimitiveBuffer.updateBufferData(0, primAttr);
+
+
+      core::SGlyphletInfo braceGlyphletInfo;
+      braceGlyphletInfo.vertexBaseIndex   = 0;
+      braceGlyphletInfo.triangleBaseIndex = 0;
+      braceGlyphletInfo.vertexCount       = 10;
+      braceGlyphletInfo.primitiveCount    = 10;
+      FVector<core::SGlyphletInfo> glyphletInfoVec;
+      glyphletInfoVec.push_back(braceGlyphletInfo);
+      m_glypletInfoBuffer.updateBufferData(0, glyphletInfoVec);
+
+
+      FVector<core::SCharacterRenderInfo> renderQueue;
+      core::SCharacterRenderInfo char1;
+      char1.pos = Vec2{20.0f, 20.0f};
+      char1.scale = 1.0f;
+      char1.glyphIndex = 0;
+      renderQueue.push_back(char1);
+      core::SCharacterRenderInfo char2;
+      char2.pos = Vec2{20.0f, 40.0f};
+      char2.scale = 3.0f;
+      char2.glyphIndex = 0;
+      renderQueue.push_back(char2);
+      core::SCharacterRenderInfo char3;
+      char3.pos = Vec2{60.0f, 100.0f};
+      char3.scale = 5.0f;
+      char3.glyphIndex = 0;
+      renderQueue.push_back(char3);
+      m_textRenderQueueBuffer.updateBufferData(0, renderQueue);
     }
 
-    CGpuMeshBuffer& gpuMeshBuffer() noexcept { return m_gpuMeshBuffer; }
-    const CGpuMeshBuffer& gpuMeshBuffer() const noexcept { return m_gpuMeshBuffer; }
-
-    InstanceDataBuffer& instanceDataBuffer() noexcept { return m_instanceDataBuffer; }
-    const InstanceDataBuffer& instanceDataBuffer() const noexcept { return m_instanceDataBuffer; }
-
-    InstanceIndicesBuffer& instanceIndicesBuffer() noexcept { return m_instanceIndicesBuffer; }
-    const InstanceIndicesBuffer& instanceIndicesBuffer() const noexcept { return m_instanceIndicesBuffer; }
-
-    GlyphVertexBuffer& glyphVertexBuffer() noexcept { return m_glyphVertexBuffer; }
-    const GlyphVertexBuffer& glyphVertexBuffer() const noexcept { return m_glyphVertexBuffer; }
-
-    GlyphIndexBuffer& glyphIndexBuffer() noexcept { return m_glyphIndexBuffer; }
-    const GlyphIndexBuffer& glyphIndexBuffer() const noexcept { return m_glyphIndexBuffer; }
-
-    GlyphPerPrimitiveBuffer& glyphPerPrimitiveBuffer() noexcept { return m_glyphPerPrimitiveBuffer; }
-    const GlyphPerPrimitiveBuffer& glyphPerPrimitiveBuffer() const noexcept { return m_glyphPerPrimitiveBuffer; }
-
-  private:
     nvrhi::DeviceHandle m_device;
 
     CGpuMeshBuffer m_gpuMeshBuffer;
@@ -118,5 +131,7 @@ namespace gfx
     GlyphVertexBuffer m_glyphVertexBuffer;
     GlyphIndexBuffer m_glyphIndexBuffer;
     GlyphPerPrimitiveBuffer m_glyphPerPrimitiveBuffer;
+    GlypletInfoBuffer m_glypletInfoBuffer;
+    TextRenderQueueBuffer m_textRenderQueueBuffer;
   };
 }
