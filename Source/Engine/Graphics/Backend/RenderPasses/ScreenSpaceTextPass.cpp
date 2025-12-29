@@ -68,7 +68,7 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   const auto width  = static_cast<float>(m_textFramebuffer->getFramebufferInfo().width);
   const auto height = static_cast<float>(m_textFramebuffer->getFramebufferInfo().height);
 
-  const auto projMatrix = math::createOrthoLH(width, height, 1.0f, 5000.0f).transpose();
+  const auto projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_buffersManager->m_glyphVertexBuffer.gpuBuffer(0)))
@@ -94,7 +94,7 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
 
   m_commandList->setPushConstants(&projMatrix, sizeof(Matrix));
 
-  m_commandList->dispatchMesh(3);
+  m_commandList->dispatchMesh(5);
 
 
   m_commandList->close();

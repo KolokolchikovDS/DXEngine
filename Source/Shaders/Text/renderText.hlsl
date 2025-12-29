@@ -12,7 +12,7 @@ struct GlyphletInfo
 };
 
 StructuredBuffer<float2> vertexBuffer : register(t0);
-StructuredBuffer<uint3> indexBuffer : register(t1);
+StructuredBuffer<uint> indexBuffer : register(t1);
 StructuredBuffer<uint> perPrimitiveBuffer : register(t2);
 StructuredBuffer<GlyphletInfo> glyphletBuffer : register(t3);
 
@@ -64,12 +64,17 @@ void MS(
 
     if (gtid < glyphletInfo.primitiveCount)
     {
-        outputTriangles[gtid] = indexBuffer[glyphletInfo.triangleBaseIndex + gtid];
+        uint baseIdx = (glyphletInfo.triangleBaseIndex + gtid) * 3;
+
+        outputTriangles[gtid] = uint3(
+        indexBuffer[baseIdx + 0],
+        indexBuffer[baseIdx + 1],
+        indexBuffer[baseIdx + 2]);
         outputPrimAttr[gtid].triangleType = perPrimitiveBuffer[glyphletInfo.triangleBaseIndex + gtid];
     }
     if (gtid < glyphletInfo.vertexCount)
     {
-        float2 position = vertexBuffer[glyphletInfo.vertexBaseIndex + gtid];
+        float2 position = textToRender[gid].pos + vertexBuffer[glyphletInfo.vertexBaseIndex + gtid] * textToRender[gid].scale;
         outputVertices[gtid].position = mul(float4(position, 0.0f, 1.0f), projMatrix);
     }
 }
@@ -90,12 +95,12 @@ float4 PS(PixelIn p) : SV_TARGET
 {
     const uint t = p.triangleType;
     const float2 uv = computeUV(p.bary);
-  
+
     const float y = computeQuadraticBezierFunction(uv);
-  
+
     float fw = fwidth(y);
-  
-    float edgeWidth = fw * 1.25;
+
+    float edgeWidth = min(fw * 1.0, 0.25);
 
     float alpha = 1.0;
 
@@ -107,13 +112,9 @@ float4 PS(PixelIn p) : SV_TARGET
     {
         alpha = smoothstep(-edgeWidth, 0.0, y);
     }
-    else
-    {
-        alpha = 1.0;
-    }
-  
-    if (alpha <= 0.0f)
+    
+    if (alpha <= 0.001f)
         discard;
-  
-    return float4(1.0f, 0.0f, 0.0f, alpha);
+
+    return float4(0.0f, 0.0f, 0.0f, alpha);
 }

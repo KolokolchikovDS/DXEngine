@@ -22,7 +22,7 @@ namespace gfx
   export using InstanceIndicesBuffer = CStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
 
   export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, 1024>; // TODO: need calculate vertex count for all Glyphs
-  export using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, 1024>; // TODO: need calculate triangles count for all Glyphs
+  export using GlyphIndexBuffer        = CStructuredBuffer<uint32, 1, 3072>; // TODO: need calculate triangles count for all Glyphs
   export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::ETextPrimitiveAttr, 1, 1024>;
   export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, 256>;
   export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, 1024>;
@@ -57,21 +57,18 @@ namespace gfx
       };
       m_glyphVertexBuffer.updateBufferData(0, glyphPos);
 
-      const FVector<Vec3UI> glyphTriangles =
+      const FVector<uint32> glyphTriangles =
       {
-          // CONVEX curve triangles
-          {0, 1, 2}, // 0
-          {2, 3, 4}, // 1
-          // CONCAVE curve triangles
-          {5, 6, 7}, // 2
-          {7, 8, 9}, // 3
-          // Filled Triangles
-          {4, 5, 6}, // 4
-          {4, 6, 2}, // 5
-          {6, 7, 2}, // 6
-          {7, 8, 2}, // 7
-          {2, 8, 0}, // 8
-          {9, 0, 8}, // 9
+          {0}, {1}, {2}, 
+          {2}, {3}, {4}, 
+          {5}, {6}, {7}, 
+          {7}, {8}, {9}, 
+          {4}, {5}, {6}, 
+          {4}, {6}, {2}, 
+          {6}, {7}, {2}, 
+          {7}, {8}, {2}, 
+          {2}, {8}, {0}, 
+          {9}, {0}, {8}, 
       };
       m_glyphIndexBuffer.updateBufferData(0, glyphTriangles);
 
@@ -104,20 +101,35 @@ namespace gfx
 
       FVector<core::SCharacterRenderInfo> renderQueue;
       core::SCharacterRenderInfo char1;
-      char1.pos = Vec2{20.0f, 20.0f};
-      char1.scale = 1.0f;
+      char1.pos = Vec2{100.0f, 500.0f};
+      char1.scale = 10.0f;
       char1.glyphIndex = 0;
       renderQueue.push_back(char1);
+      
       core::SCharacterRenderInfo char2;
-      char2.pos = Vec2{20.0f, 40.0f};
-      char2.scale = 3.0f;
+      char2.pos = Vec2{200.0f, 500.0f};
+      char2.scale = 25.0f;
       char2.glyphIndex = 0;
       renderQueue.push_back(char2);
+      
       core::SCharacterRenderInfo char3;
-      char3.pos = Vec2{60.0f, 100.0f};
-      char3.scale = 5.0f;
+      char3.pos = Vec2{300.0f, 500.0f};
+      char3.scale = 50.0f;
       char3.glyphIndex = 0;
       renderQueue.push_back(char3);
+
+      core::SCharacterRenderInfo char4;
+      char4.pos = Vec2{400.0f, 500.0f};
+      char4.scale = 100.0f;
+      char4.glyphIndex = 0;
+      renderQueue.push_back(char4);
+
+      core::SCharacterRenderInfo char5;
+      char5.pos = Vec2{500.0f, 500.0f};
+      char5.scale = 150.0f;
+      char5.glyphIndex = 0;
+      renderQueue.push_back(char5);
+      
       m_textRenderQueueBuffer.updateBufferData(0, renderQueue);
     }
 

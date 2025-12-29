@@ -97,4 +97,10 @@ export namespace math
     using namespace DirectX;
     return CMatrix{XMMatrixRotationAxis(axis.toSIMD(), degToRad(angleDeg))};
   }
+
+  [[nodiscard]] CMatrix createOrthoOffCenterLH(float width, float height) noexcept
+  {
+    using namespace DirectX;
+    return CMatrix{XMMatrixOrthographicOffCenterLH(0.0f, width,  height, 0.0f,  0.0f, 1.0f)};
+  }
 }
