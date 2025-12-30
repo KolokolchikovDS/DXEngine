@@ -13,11 +13,6 @@
 #include <map>
 #include <unordered_map>
 #include <vector>
-#ifdef __EMSCRIPTEN__
-#include "emscripten.h"
-#include "emscripten/val.h"
-#define TTFDEBUG_PRINT(...) {}
-#else
 #include <fstream>
 #ifdef _DEBUG
 #include <stdio.h>
@@ -26,7 +21,7 @@
 #define TTFDEBUG_PRINT(...) {}
 #endif
 #endif
-
+//#define TTF_FONT_PARSER_IMPLEMENTATION
 namespace TTFFontParser {
 	typedef void(*TTF_FONT_MEM_CPY)(void*, const char*);
 #ifdef __cplusplus
