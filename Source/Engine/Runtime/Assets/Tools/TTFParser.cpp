@@ -4,16 +4,9 @@ module;
 #include <unordered_map>
 #include <vector>
 #include <fstream>
-
-#ifdef _DEBUG
-#include <stdio.h>
-#define TTFDEBUG_PRINT(...) printf(__VA_ARGS__)
-#else
-#define TTFDEBUG_PRINT(...) {}
-#endif
-
-
 module Engine.Runtime.Assets.Tools.TTFParser;
+
+import Engine.Foundation.Logger;
 
 namespace asset
 {
@@ -26,17 +19,16 @@ namespace asset
     void get2b_be(void* dst, const char* src);
     void get2b_le(void* dst, const char* src);
     void get1b(void* dst, const char* src);
-    float to_2_14_float(int16_t value);
+    float to_2_14_float(int16 value);
 
     using TTF_FONT_MEM_CPY = void(*)(void*, const char*);
 
-    TTF_FONT_MEM_CPY get2b;
-    TTF_FONT_MEM_CPY get4b;
-    TTF_FONT_MEM_CPY get8b;
-    uint32_t little_endian_test = 0x01234567;
-    bool endian_tested          = false;
-
-
+    thread_local TTF_FONT_MEM_CPY get2b;
+    thread_local TTF_FONT_MEM_CPY get4b;
+    thread_local TTF_FONT_MEM_CPY get8b;
+    thread_local uint32 little_endian_test = 0x01234567;
+    thread_local bool endian_tested          = false;
+    
     struct Flags
     {
       bool xDual;
@@ -65,221 +57,221 @@ namespace asset
 
     struct TTFHeader
     {
-      uint32_t version;
-      uint16_t numTables;
-      uint16_t searchRange;
-      uint16_t entrySelector;
-      uint16_t rangeShift;
+      uint32 version;
+      uint16 numTables;
+      uint16 searchRange;
+      uint16 entrySelector;
+      uint16 rangeShift;
 
-      uint32_t parse(const char* data, uint32_t offset);
+      uint32 parse(const char* data, uint32 offset);
     };
 
     struct TableEntry
     {
-      uint32_t tag;
+      uint32 tag;
       char tagstr[5];
-      uint32_t checkSum;
-      uint32_t offsetPos;
-      uint32_t length;
+      uint32 checkSum;
+      uint32 offsetPos;
+      uint32 length;
 
-      uint32_t parse(const char* data, uint32_t offset);
+      uint32 parse(const char* data, uint32 offset);
     };
 
     struct HeadTable
     {
       float tableVersion;
       float fontRevision;
-      uint32_t checkSumAdjustment;
-      uint32_t magicNumber; //0x5F0F3CF5
-      uint16_t flags;
-      uint16_t unitsPerEm;
+      uint32 checkSumAdjustment;
+      uint32 magicNumber; //0x5F0F3CF5
+      uint16 flags;
+      uint16 unitsPerEm;
       long long createdDate;
       long long modifiedData;
       short xMin;
       short yMin;
       short xMax;
       short yMax;
-      uint16_t macStyle;
-      uint16_t lowestRecPPEM;
+      uint16 macStyle;
+      uint16 lowestRecPPEM;
       short fontDirectionHintl;
       short indexToLocFormat;
       short glyphDataFormat;
 
-      uint32_t parse(const char* data, uint32_t offset);
+      uint32 parse(const char* data, uint32 offset);
     };
 
     struct MaximumProfile
     {
       float version;
-      uint16_t numGlyphs;
-      uint16_t maxPoints;
-      uint16_t maxContours;
-      uint16_t maxCompositePoints;
-      uint16_t maxCompositeContours;
-      uint16_t maxZones;
-      uint16_t maxTwilightPoints;
-      uint16_t maxStorage;
-      uint16_t maxFunctionDefs;
-      uint16_t maxInstructionDefs;
-      uint16_t maxStackElements;
-      uint16_t maxSizeOfInstructions;
-      uint16_t maxComponentElements;
-      uint16_t maxComponentDepth;
+      uint16 numGlyphs;
+      uint16 maxPoints;
+      uint16 maxContours;
+      uint16 maxCompositePoints;
+      uint16 maxCompositeContours;
+      uint16 maxZones;
+      uint16 maxTwilightPoints;
+      uint16 maxStorage;
+      uint16 maxFunctionDefs;
+      uint16 maxInstructionDefs;
+      uint16 maxStackElements;
+      uint16 maxSizeOfInstructions;
+      uint16 maxComponentElements;
+      uint16 maxComponentDepth;
 
-      uint32_t parse(const char* data, uint32_t offset);
+      uint32 parse(const char* data, uint32 offset);
     };
 
     struct NameValue
     {
-      uint16_t platformID;
-      uint16_t encodingID;
-      uint16_t languageID;
-      uint16_t nameID;
-      uint16_t length;
-      uint16_t offset_value;
+      uint16 platformID;
+      uint16 encodingID;
+      uint16 languageID;
+      uint16 nameID;
+      uint16 length;
+      uint16 offset_value;
 
-      uint32_t parse(const char* data, uint32_t offset);
+      uint32 parse(const char* data, uint32 offset);
     };
 
     struct NameTable
     {
-      uint16_t format;
-      uint16_t count;
-      uint16_t stringOffset;
-      std::vector<NameValue> nameRecord;
+      uint16 format;
+      uint16 count;
+      uint16 stringOffset;
+      FVector<NameValue> nameRecord;
 
-      uint32_t parse(
+      uint32 parse(
           const char* data,
-          uint32_t offset,
-          std::unordered_map<uint64_t, std::vector<std::string>>& names,
-          uint16_t max_number_of_names = 25);
+          uint32 offset,
+          FHashMap<uint64_t, FVector<FString>>& names,
+          uint16 max_number_of_names = 25);
     };
 
     struct HHEATable
     {
-      uint16_t majorVersion;
-      uint16_t minorVersion;
-      int16_t Ascender;
-      int16_t Descender;
-      int16_t LineGap;
-      uint16_t advanceWidthMax;
-      int16_t minLeftSideBearing;
-      int16_t minRightSideBearing;
-      int16_t xMaxExtent;
-      int16_t caretSlopeRise;
-      int16_t caretSlopeRun;
-      int16_t caretOffset;
-      int16_t metricDataFormat;
-      uint16_t numberOfHMetrics;
+      uint16 majorVersion;
+      uint16 minorVersion;
+      int16 Ascender;
+      int16 Descender;
+      int16 LineGap;
+      uint16 advanceWidthMax;
+      int16 minLeftSideBearing;
+      int16 minRightSideBearing;
+      int16 xMaxExtent;
+      int16 caretSlopeRise;
+      int16 caretSlopeRun;
+      int16 caretOffset;
+      int16 metricDataFormat;
+      uint16 numberOfHMetrics;
 
-      uint32_t parse(const char* data, uint32_t offset);
+      uint32 parse(const char* data, uint32 offset);
     };
 
     //Copying functions for big and little endian
     void get4b_be(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[0];
-      ((uint8_t*)dst)[1] = src[1];
-      ((uint8_t*)dst)[2] = src[2];
-      ((uint8_t*)dst)[3] = src[3];
+      ((uint8*)dst)[0] = src[0];
+      ((uint8*)dst)[1] = src[1];
+      ((uint8*)dst)[2] = src[2];
+      ((uint8*)dst)[3] = src[3];
     }
 
     void get4b_le(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[3];
-      ((uint8_t*)dst)[1] = src[2];
-      ((uint8_t*)dst)[2] = src[1];
-      ((uint8_t*)dst)[3] = src[0];
+      ((uint8*)dst)[0] = src[3];
+      ((uint8*)dst)[1] = src[2];
+      ((uint8*)dst)[2] = src[1];
+      ((uint8*)dst)[3] = src[0];
     }
 
     void get8b_be(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[0];
-      ((uint8_t*)dst)[1] = src[1];
-      ((uint8_t*)dst)[2] = src[2];
-      ((uint8_t*)dst)[3] = src[3];
-      ((uint8_t*)dst)[4] = src[4];
-      ((uint8_t*)dst)[5] = src[5];
-      ((uint8_t*)dst)[6] = src[6];
-      ((uint8_t*)dst)[7] = src[7];
+      ((uint8*)dst)[0] = src[0];
+      ((uint8*)dst)[1] = src[1];
+      ((uint8*)dst)[2] = src[2];
+      ((uint8*)dst)[3] = src[3];
+      ((uint8*)dst)[4] = src[4];
+      ((uint8*)dst)[5] = src[5];
+      ((uint8*)dst)[6] = src[6];
+      ((uint8*)dst)[7] = src[7];
     }
 
     void get8b_le(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[7];
-      ((uint8_t*)dst)[1] = src[6];
-      ((uint8_t*)dst)[2] = src[5];
-      ((uint8_t*)dst)[3] = src[4];
-      ((uint8_t*)dst)[4] = src[3];
-      ((uint8_t*)dst)[5] = src[2];
-      ((uint8_t*)dst)[6] = src[1];
-      ((uint8_t*)dst)[7] = src[0];
+      ((uint8*)dst)[0] = src[7];
+      ((uint8*)dst)[1] = src[6];
+      ((uint8*)dst)[2] = src[5];
+      ((uint8*)dst)[3] = src[4];
+      ((uint8*)dst)[4] = src[3];
+      ((uint8*)dst)[5] = src[2];
+      ((uint8*)dst)[6] = src[1];
+      ((uint8*)dst)[7] = src[0];
     }
 
     void get2b_be(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[0];
-      ((uint8_t*)dst)[1] = src[1];
+      ((uint8*)dst)[0] = src[0];
+      ((uint8*)dst)[1] = src[1];
     }
 
     void get2b_le(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[1];
-      ((uint8_t*)dst)[1] = src[0];
+      ((uint8*)dst)[0] = src[1];
+      ((uint8*)dst)[1] = src[0];
     }
 
     void get1b(void* dst, const char* src)
     {
-      ((uint8_t*)dst)[0] = src[0];
+      ((uint8*)dst)[0] = src[0];
     }
 
-    float to_2_14_float(int16_t value)
+    float to_2_14_float(int16 value)
     {
       return (float(value & 0x3fff) / float(1 << 14)) + (-2 * ((value >> 15) & 0x1) + ((value >> 14) & 0x1));
     }
 
-    uint32_t TTFHeader::parse(const char* data, uint32_t offset)
+    uint32 TTFHeader::parse(const char* data, uint32 offset)
     {
       get4b(&version, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get2b(&numTables, data + offset);
-      offset += sizeof(uint16_t);
-      /*get2b(&searchRange, data + offset); offset += sizeof(uint16_t);
-      get2b(&entrySelector, data + offset); offset += sizeof(uint16_t);
-      get2b(&rangeShift, data + offset); offset += sizeof(uint16_t);*/
-      offset += sizeof(uint16_t) * 3;
+      offset += sizeof(uint16);
+      /*get2b(&searchRange, data + offset); offset += sizeof(uint16);
+      get2b(&entrySelector, data + offset); offset += sizeof(uint16);
+      get2b(&rangeShift, data + offset); offset += sizeof(uint16);*/
+      offset += sizeof(uint16) * 3;
       return offset;
     }
 
-    uint32_t TableEntry::parse(const char* data, uint32_t offset)
+    uint32 TableEntry::parse(const char* data, uint32 offset)
     {
       get4b(&tag, data + offset);
-      memcpy(tagstr, data + offset, sizeof(uint32_t));
+      memcpy(tagstr, data + offset, sizeof(uint32));
       tagstr[4] = 0;
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get4b(&checkSum, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get4b(&offsetPos, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get4b(&length, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       return offset;
     }
 
-    uint32_t HeadTable::parse(const char* data, uint32_t offset)
+    uint32 HeadTable::parse(const char* data, uint32 offset)
     {
       get4b(&tableVersion, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get4b(&fontRevision, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get4b(&checkSumAdjustment, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get4b(&magicNumber, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get2b(&flags, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&unitsPerEm, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get8b(&createdDate, data + offset);
       offset += sizeof(uint64_t);
       get8b(&modifiedData, data + offset);
@@ -293,9 +285,9 @@ namespace asset
       get2b(&yMax, data + offset);
       offset += sizeof(short);
       get2b(&macStyle, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&lowestRecPPEM, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&fontDirectionHintl, data + offset);
       offset += sizeof(short);
       get2b(&indexToLocFormat, data + offset);
@@ -305,71 +297,71 @@ namespace asset
       return offset;
     }
 
-    uint32_t MaximumProfile::parse(const char* data, uint32_t offset)
+    uint32 MaximumProfile::parse(const char* data, uint32 offset)
     {
       get4b(&version, data + offset);
-      offset += sizeof(uint32_t);
+      offset += sizeof(uint32);
       get2b(&numGlyphs, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxPoints, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxContours, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxCompositePoints, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxCompositeContours, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxZones, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxTwilightPoints, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxStorage, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxFunctionDefs, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxInstructionDefs, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxStackElements, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxSizeOfInstructions, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxComponentElements, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&maxComponentDepth, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       return offset;
     }
 
-    uint32_t NameValue::parse(const char* data, uint32_t offset)
+    uint32 NameValue::parse(const char* data, uint32 offset)
     {
       get2b(&platformID, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&encodingID, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&languageID, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&nameID, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&length, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&offset_value, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       return offset;
     }
 
-    uint32_t NameTable::parse(
+    uint32 NameTable::parse(
         const char* data,
-        uint32_t offset,
-        std::unordered_map<uint64_t, std::vector<std::string>>& names,
-        uint16_t max_number_of_names)
+        uint32 offset,
+        FHashMap<uint64_t, FVector<FString>>& names,
+        uint16 max_number_of_names)
     {
-      uint32_t offset_start = offset;
+      uint32 offset_start = offset;
       get2b(&format, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&count, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&stringOffset, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       nameRecord.resize(count);
       for (auto i = 0; i < count; i++)
       {
@@ -378,7 +370,7 @@ namespace asset
           continue;
         char* new_name_string = new char[nameRecord[i].length];
         memcpy(new_name_string, data + offset_start + stringOffset + nameRecord[i].offset_value, sizeof(char) * nameRecord[i].length);
-        uint16_t string_length = nameRecord[i].length;
+        uint16 string_length = nameRecord[i].length;
         if (new_name_string[0] == 0)
         {
           string_length = string_length >> 1;
@@ -398,37 +390,37 @@ namespace asset
       return offset;
     }
 
-    uint32_t HHEATable::parse(const char* data, uint32_t offset)
+    uint32 HHEATable::parse(const char* data, uint32 offset)
     {
       get2b(&majorVersion, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&minorVersion, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&Ascender, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&Descender, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&LineGap, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&advanceWidthMax, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       get2b(&minLeftSideBearing, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&minRightSideBearing, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&xMaxExtent, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&caretSlopeRise, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&caretSlopeRun, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&caretOffset, data + offset);
-      offset += sizeof(int16_t);
-      offset += sizeof(int16_t) * 4;
+      offset += sizeof(int16);
+      offset += sizeof(int16) * 4;
       get2b(&metricDataFormat, data + offset);
-      offset += sizeof(int16_t);
+      offset += sizeof(int16);
       get2b(&numberOfHMetrics, data + offset);
-      offset += sizeof(uint16_t);
+      offset += sizeof(uint16);
       return offset;
     }
 
@@ -439,65 +431,41 @@ namespace asset
 
     void FontData::FontNameData::from_uint64(uint64_t _value)
     {
-      platformID = uint16_t((_value >> 32) & 0xFFFF);
-      encodingID = uint16_t((_value >> 16) & 0xFFFF);
-      languageID = uint16_t(_value & 0xFFFF);
+      platformID = uint16((_value >> 32) & 0xFFFF);
+      encodingID = uint16((_value >> 16) & 0xFFFF);
+      languageID = uint16(_value & 0xFFFF);
     }
 
 
-    void ttfparser_recv_file_async_callback(void* args, void* data, int length)
+    int8 parse_file(const char* file_name, FontData* font_data)
     {
-      FileAccessDataPack* data_pack = (FileAccessDataPack*)args;
-
-      if (length <= 0)
-        data_pack->callback(data_pack->args, data_pack->font_data, -1);
-      else
-      {
-        int parse_error = parse_data((char*)data, data_pack->font_data);
-        data_pack->callback(data_pack->args, data_pack->font_data, parse_error);
-      }
-      delete data_pack;
-    }
-
-    void ttfparser_recv_file_async_error_callback(void* arg)
-    {
-      FileAccessDataPack* data_pack = (FileAccessDataPack*)arg;
-      data_pack->callback(data_pack->args, data_pack->font_data, -1);
-      delete data_pack;
-    }
-
-
-    int8_t parse_file(const char* file_name, FontData* font_data, TTF_FONT_PARSER_CALLBACK callback, void* args)
-    {
-      std::string data_str;
+      FString data_str;
       std::ifstream file(file_name, std::ifstream::binary);
-      if (file)
+      if (!file)
       {
-        file.seekg(0, std::ios::end);
-        data_str.reserve(file.tellg());
-        file.seekg(0, std::ios::beg);
-        data_str.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-        file.close();
-      }
-      else
-      {
-        callback(args, font_data, -1);
+        logError("File ", file_name, " not exist.");
         return -1;
       }
 
+      file.seekg(0, std::ios::end);
+      data_str.reserve(file.tellg());
+      file.seekg(0, std::ios::beg);
+      data_str.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+      file.close();
+
+
       int error = parse_data(data_str.data(), font_data);
-      callback(args, font_data, error);
       return error;
     }
 
     /*
     * Parse a ttf font and output glyph data into FontData
     */
-    int8_t parse_data(const char* data, FontData* font_data)
+    int8 parse_data(const char* data, FontData* font_data)
     {
       if (endian_tested == false)
       {
-        if (((*((uint8_t*)(&little_endian_test))) == 0x67) == true)
+        if (((*((uint8*)(&little_endian_test))) == 0x67) == true)
         {
           get2b = get2b_le;
           get4b = get4b_le;
@@ -512,11 +480,11 @@ namespace asset
         endian_tested = true;
       }
 
-      uint32_t ptr = 0;
+      uint32 ptr = 0;
       TTFHeader header;
       ptr = header.parse(data, ptr);
-      std::unordered_map<std::string, TableEntry> table_map;
-      for (uint16_t i = 0; i < header.numTables; i++)
+      FHashMap<FString, TableEntry> table_map;
+      for (uint16 i = 0; i < header.numTables; i++)
       {
         TableEntry te;
         ptr                  = te.parse(data, ptr);
@@ -551,12 +519,12 @@ namespace asset
       auto loca_table_entry = table_map.find("loca");
       if (loca_table_entry == table_map.end())
         return -2;
-      std::vector<uint32_t> glyph_index(max_profile.numGlyphs);
-      uint32_t end_of_glyf = 0;
+      FVector<uint32> glyph_index(max_profile.numGlyphs);
+      uint32 end_of_glyf = 0;
       if (head_table.indexToLocFormat == 0)
       {
-        uint32_t byte_offset = loca_table_entry->second.offsetPos;
-        for (uint16_t i = 0; i < max_profile.numGlyphs; i++, byte_offset += sizeof(uint16_t))
+        uint32 byte_offset = loca_table_entry->second.offsetPos;
+        for (uint16 i = 0; i < max_profile.numGlyphs; i++, byte_offset += sizeof(uint16))
         {
           get2b(&glyph_index[i], data + byte_offset);
           glyph_index[i] = glyph_index[i] << 1;
@@ -566,8 +534,8 @@ namespace asset
       }
       else
       {
-        uint32_t byte_offset = loca_table_entry->second.offsetPos;
-        for (uint16_t i = 0; i < max_profile.numGlyphs; i++, byte_offset += sizeof(uint32_t))
+        uint32 byte_offset = loca_table_entry->second.offsetPos;
+        for (uint16 i = 0; i < max_profile.numGlyphs; i++, byte_offset += sizeof(uint32))
         {
           get4b(&glyph_index[i], data + byte_offset);
         }
@@ -577,66 +545,66 @@ namespace asset
       auto cmap_table_entry = table_map.find("cmap");
       if (cmap_table_entry == table_map.end())
         return -2;
-      uint32_t cmap_offset = cmap_table_entry->second.offsetPos + sizeof(uint16_t); //Skip version
-      uint16_t cmap_num_tables;
+      uint32 cmap_offset = cmap_table_entry->second.offsetPos + sizeof(uint16); //Skip version
+      uint16 cmap_num_tables;
       get2b(&cmap_num_tables, data + cmap_offset);
-      cmap_offset += sizeof(uint16_t);
+      cmap_offset += sizeof(uint16);
 
-      std::map<uint32_t, uint16_t> glyph_map;
-      std::map<uint16_t, uint32_t> glyph_reverse_map;
+      std::map<uint32, uint16> glyph_map;
+      std::map<uint16, uint32> glyph_reverse_map;
 
       bool valid_cmap_table = false;
-      for (uint16_t i = 0; i < cmap_num_tables; i++)
+      for (uint16 i = 0; i < cmap_num_tables; i++)
       {
-        uint16_t platformID, encodingID;
-        uint32_t cmap_subtable_offset;
+        uint16 platformID, encodingID;
+        uint32 cmap_subtable_offset;
         get2b(&platformID, data + cmap_offset);
-        cmap_offset += sizeof(uint16_t);
+        cmap_offset += sizeof(uint16);
         get2b(&encodingID, data + cmap_offset);
-        cmap_offset += sizeof(uint16_t);
+        cmap_offset += sizeof(uint16);
         get4b(&cmap_subtable_offset, data + cmap_offset);
-        cmap_offset += sizeof(uint32_t);
+        cmap_offset += sizeof(uint32);
 
         if (!((platformID == 0 && encodingID == 3) || (platformID == 3 && encodingID == 1))) //unsupported encoding
           continue;
 
         cmap_subtable_offset += cmap_table_entry->second.offsetPos;
-        uint16_t format, length;
+        uint16 format, length;
         get2b(&format, data + cmap_subtable_offset);
-        cmap_subtable_offset += sizeof(uint16_t);
+        cmap_subtable_offset += sizeof(uint16);
         get2b(&length, data + cmap_subtable_offset);
-        cmap_subtable_offset += sizeof(uint16_t);
+        cmap_subtable_offset += sizeof(uint16);
 
         if (format != 4)
           continue;
 
-        uint16_t language, segCountX2; // , searchRange, entrySelector, rangeShift;
+        uint16 language, segCountX2; // , searchRange, entrySelector, rangeShift;
         get2b(&language, data + cmap_subtable_offset);
-        cmap_subtable_offset += sizeof(uint16_t);
+        cmap_subtable_offset += sizeof(uint16);
         get2b(&segCountX2, data + cmap_subtable_offset);
-        cmap_subtable_offset += sizeof(uint16_t);
-        //get2b(&searchRange, data + cmap_subtable_offset); cmap_subtable_offset += sizeof(uint16_t);
-        //get2b(&entrySelector, data + cmap_subtable_offset); cmap_subtable_offset += sizeof(uint16_t);
-        //get2b(&rangeShift, data + cmap_subtable_offset); cmap_subtable_offset += sizeof(uint16_t);
-        cmap_subtable_offset += sizeof(uint16_t) * 3;
+        cmap_subtable_offset += sizeof(uint16);
+        //get2b(&searchRange, data + cmap_subtable_offset); cmap_subtable_offset += sizeof(uint16);
+        //get2b(&entrySelector, data + cmap_subtable_offset); cmap_subtable_offset += sizeof(uint16);
+        //get2b(&rangeShift, data + cmap_subtable_offset); cmap_subtable_offset += sizeof(uint16);
+        cmap_subtable_offset += sizeof(uint16) * 3;
 
-        uint16_t segCount = segCountX2 >> 1;
-        std::vector<uint16_t> endCount(segCount), startCount(segCount), idRangeOffset(segCount);
-        std::vector<int16_t> idDelta(segCount);
-        for (uint16_t j = 0; j < segCount; j++)
+        uint16 segCount = segCountX2 >> 1;
+        FVector<uint16> endCount(segCount), startCount(segCount), idRangeOffset(segCount);
+        FVector<int16> idDelta(segCount);
+        for (uint16 j = 0; j < segCount; j++)
         {
           get2b(&endCount[j], data + cmap_subtable_offset);
-          cmap_subtable_offset += sizeof(uint16_t);
+          cmap_subtable_offset += sizeof(uint16);
         }
-        cmap_subtable_offset += sizeof(uint16_t);
-        for (uint16_t j = 0; j < segCount; j++)
+        cmap_subtable_offset += sizeof(uint16);
+        for (uint16 j = 0; j < segCount; j++)
         {
           get2b(&startCount[j], data + cmap_subtable_offset);
-          get2b(&idDelta[j], data + cmap_subtable_offset + sizeof(uint16_t) * segCount);
-          get2b(&idRangeOffset[j], data + cmap_subtable_offset + sizeof(uint16_t) * segCount * 2);
+          get2b(&idDelta[j], data + cmap_subtable_offset + sizeof(uint16) * segCount);
+          get2b(&idRangeOffset[j], data + cmap_subtable_offset + sizeof(uint16) * segCount * 2);
           if (idRangeOffset[j] == 0)
           {
-            for (uint32_t k = startCount[j]; k <= endCount[j]; k++)
+            for (uint32 k = startCount[j]; k <= endCount[j]; k++)
             {
               glyph_map[k]                      = k + idDelta[j];
               glyph_reverse_map[k + idDelta[j]] = k;
@@ -644,48 +612,48 @@ namespace asset
           }
           else
           {
-            uint32_t glyph_address_offset = cmap_subtable_offset + sizeof(uint16_t) * segCount * 2; //idRangeOffset_ptr
-            for (uint32_t k = startCount[j]; k <= endCount[j]; k++)
+            uint32 glyph_address_offset = cmap_subtable_offset + sizeof(uint16) * segCount * 2; //idRangeOffset_ptr
+            for (uint32 k = startCount[j]; k <= endCount[j]; k++)
             {
-              uint32_t glyph_address_index_offset = idRangeOffset[j] + 2 * (k - startCount[j]) + glyph_address_offset;
-              uint16_t& glyph_map_value           = glyph_map[k];
+              uint32 glyph_address_index_offset = idRangeOffset[j] + 2 * (k - startCount[j]) + glyph_address_offset;
+              uint16& glyph_map_value           = glyph_map[k];
               get2b(&glyph_map_value, data + glyph_address_index_offset);
               glyph_map_value += idDelta[j];
               glyph_reverse_map[glyph_map_value] = k;
             }
           }
-          cmap_subtable_offset += sizeof(uint16_t);
+          cmap_subtable_offset += sizeof(uint16);
         }
         valid_cmap_table = true;
         break;
       }
       if (!valid_cmap_table)
-        TTFDEBUG_PRINT("ttf-parser: No valid cmap table found\n");
+        logError("ttf-parser: No valid cmap table found");
 
       HHEATable hhea_table;
       auto hhea_table_entry = table_map.find("hhea");
       if (hhea_table_entry == table_map.end())
         return -2;
-      uint32_t hhea_offset = hhea_table.parse(data, hhea_table_entry->second.offsetPos);
+      uint32 hhea_offset = hhea_table.parse(data, hhea_table_entry->second.offsetPos);
 
       auto glyf_table_entry = table_map.find("glyf");
       if (glyf_table_entry == table_map.end())
         return -2;
-      uint32_t glyf_offset = glyf_table_entry->second.offsetPos;
+      uint32 glyf_offset = glyf_table_entry->second.offsetPos;
 
       auto kern_table_entry = table_map.find("kern");
-      uint32_t kern_offset  = 0;
+      uint32 kern_offset  = 0;
       if (kern_table_entry != table_map.end())
         kern_offset = kern_table_entry->second.offsetPos;
 
       auto hmtx_table_entry = table_map.find("hmtx");
       if (hmtx_table_entry == table_map.end())
         return -2;
-      uint32_t hmtx_offset              = hmtx_table_entry->second.offsetPos;
-      uint16_t last_glyph_advance_width = 0;
+      uint32 hmtx_offset              = hmtx_table_entry->second.offsetPos;
+      uint16 last_glyph_advance_width = 0;
 
-      std::vector<std::vector<uint16_t>> point_index((max_profile.maxContours < 4096) ? max_profile.maxContours : 4096);
-      std::vector<uint16_t> points_per_contour((max_profile.maxContours < 4096) ? max_profile.maxContours : 4096);
+      FVector<FVector<uint16>> point_index((max_profile.maxContours < 4096) ? max_profile.maxContours : 4096);
+      FVector<uint16> points_per_contour((max_profile.maxContours < 4096) ? max_profile.maxContours : 4096);
 
       if (!max_profile.numGlyphs)
         return -1;
@@ -693,7 +661,7 @@ namespace asset
       bool* glyph_loaded = new bool[max_profile.numGlyphs];
       memset(glyph_loaded, 0, sizeof(bool) * max_profile.numGlyphs);
 
-      auto parse_glyph = [&](uint16_t i, auto&& self) -> int8_t
+      auto parse_glyph = [&](uint16 i, auto&& self) -> int8_t
       {
         if (glyph_loaded[i] == true)
           return 1;
@@ -706,9 +674,9 @@ namespace asset
 
         if (i < hhea_table.numberOfHMetrics)
         {
-          get2b(&current_glyph.advance_width, data + hmtx_offset + i * sizeof(uint32_t));
+          get2b(&current_glyph.advance_width, data + hmtx_offset + i * sizeof(uint32));
           last_glyph_advance_width = current_glyph.advance_width;
-          get2b(&current_glyph.left_side_bearing, data + hmtx_offset + i * sizeof(uint32_t) + sizeof(uint16_t));
+          get2b(&current_glyph.left_side_bearing, data + hmtx_offset + i * sizeof(uint32) + sizeof(uint16));
         }
         else
           current_glyph.advance_width = last_glyph_advance_width;
@@ -721,63 +689,63 @@ namespace asset
         if (glyph_index[i] >= end_of_glyf)
           return -1;
 
-        uint32_t current_offset = glyf_offset + glyph_index[i];
+        uint32 current_offset = glyf_offset + glyph_index[i];
 
         get2b(&current_glyph.num_contours, data + current_offset);
-        current_offset += sizeof(int16_t);
+        current_offset += sizeof(int16);
         get2b(&current_glyph.bounding_box[0], data + current_offset);
-        current_offset += sizeof(int16_t);
+        current_offset += sizeof(int16);
         get2b(&current_glyph.bounding_box[1], data + current_offset);
-        current_offset += sizeof(int16_t);
+        current_offset += sizeof(int16);
         get2b(&current_glyph.bounding_box[2], data + current_offset);
-        current_offset += sizeof(int16_t);
+        current_offset += sizeof(int16);
         get2b(&current_glyph.bounding_box[3], data + current_offset);
-        current_offset += sizeof(int16_t);
+        current_offset += sizeof(int16);
 
-        current_glyph.glyph_center.x = (current_glyph.bounding_box[0] + current_glyph.bounding_box[2]) / 2.0f;
-        current_glyph.glyph_center.y = (current_glyph.bounding_box[1] + current_glyph.bounding_box[3]) / 2.0f;
+        current_glyph.glyph_center.x() = (current_glyph.bounding_box[0] + current_glyph.bounding_box[2]) / 2.0f;
+        current_glyph.glyph_center.y() = (current_glyph.bounding_box[1] + current_glyph.bounding_box[3]) / 2.0f;
 
         if (current_glyph.num_contours > 0)
         {
           //Simple glyph
-          std::vector<uint16_t> contour_end(current_glyph.num_contours);
+          FVector<uint16> contour_end(current_glyph.num_contours);
           current_glyph.path_list.resize(current_glyph.num_contours);
-          for (uint16_t j = 0; j < current_glyph.num_contours; j++)
+          for (uint16 j = 0; j < current_glyph.num_contours; j++)
           {
             get2b(&contour_end[j], data + current_offset);
-            current_offset += sizeof(uint16_t);
+            current_offset += sizeof(uint16);
           }
-          for (uint16_t j = 0; j < current_glyph.num_contours; j++)
+          for (uint16 j = 0; j < current_glyph.num_contours; j++)
           {
-            uint16_t num_points = contour_end[j] - (j ? contour_end[j - 1] : -1);
+            uint16 num_points = contour_end[j] - (j ? contour_end[j - 1] : -1);
             if (point_index[j].size() < num_points)
               point_index[j].resize(num_points);
             points_per_contour[j] = num_points;
           }
 
           //Skip instructions
-          uint16_t num_instructions;
+          uint16 num_instructions;
           get2b(&num_instructions, data + current_offset);
-          current_offset += sizeof(uint16_t);
-          current_offset += sizeof(uint8_t) * num_instructions;
+          current_offset += sizeof(uint16);
+          current_offset += sizeof(uint8) * num_instructions;
 
-          uint16_t num_points = contour_end[current_glyph.num_contours - 1] + 1;
-          std::vector<uint8_t> flags(num_points);
-          std::vector<Flags> flagsEnum(num_points);
-          std::vector<uint16_t> contour_index(num_points);
-          uint16_t current_contour_index     = 0;
-          int16_t repeat                     = 0;
-          uint16_t coutour_count_first_point = 0;
-          for (uint16_t j = 0; j < num_points; j++, coutour_count_first_point++)
+          uint16 num_points = contour_end[current_glyph.num_contours - 1] + 1;
+          FVector<uint8> flags(num_points);
+          FVector<Flags> flagsEnum(num_points);
+          FVector<uint16> contour_index(num_points);
+          uint16 current_contour_index     = 0;
+          int16 repeat                     = 0;
+          uint16 coutour_count_first_point = 0;
+          for (uint16 j = 0; j < num_points; j++, coutour_count_first_point++)
           {
             if (repeat == 0)
             {
               get1b(&flags[j], data + current_offset);
-              current_offset += sizeof(uint8_t);
+              current_offset += sizeof(uint8);
               if (flags[j] & 0x8)
               {
                 get1b(&repeat, data + current_offset);
-                current_offset += sizeof(uint8_t);
+                current_offset += sizeof(uint8);
               }
             }
             else
@@ -799,10 +767,10 @@ namespace asset
             contour_index[j]                                              = current_contour_index;
             point_index[current_contour_index][coutour_count_first_point] = j;
           }
-          uint16_t current_flag_size = 1;
-          std::vector<int16_v2> points;
+          uint16 current_flag_size = 1;
+          FVector<int16_v2> points;
           points.resize(num_points);
-          for (uint16_t j = 0; j < num_points; j++)
+          for (uint16 j = 0; j < num_points; j++)
           {
             if (flagsEnum[j].xDual && !flagsEnum[j].xShort)
               points[j].x = j ? points[j - 1].x : 0;
@@ -824,7 +792,7 @@ namespace asset
                 points[j].x += points[j - 1].x;
             }
           }
-          for (uint16_t j = 0; j < num_points; j++)
+          for (uint16 j = 0; j < num_points; j++)
           {
             if (flagsEnum[j].yDual && !flagsEnum[j].yShort)
               points[j].y = j ? points[j - 1].y : 0;
@@ -848,34 +816,34 @@ namespace asset
           }
 
           //Generate contours
-          for (uint16_t j = 0; j < current_glyph.num_contours; j++)
+          for (uint16 j = 0; j < current_glyph.num_contours; j++)
           {
-            const uint16_t& num_points_per_contour = points_per_contour[j];
-            float_v2 prev_point;
-            const uint16_t& point_index_0 = point_index[j][0];
+            const uint16& num_points_per_contour = points_per_contour[j];
+            Vec2 prev_point;
+            const uint16& point_index_0 = point_index[j][0];
             const Flags& flags_0          = flagsEnum[point_index_0];
             //If the first point is off curve
             if (flags_0.offCurve)
             {
-              const uint16_t& point_index_m1 = point_index[j][num_points_per_contour - 1];
+              const uint16& point_index_m1 = point_index[j][num_points_per_contour - 1];
               const Flags& flags_m1          = flagsEnum[point_index_m1];
               const int16_v2& p0             = points[point_index_0];
               const int16_v2& pm1            = points[point_index_m1];
               if (flags_m1.offCurve)
               {
-                prev_point.x = (p0.x + pm1.x) / 2.0f;
-                prev_point.y = (p0.y + pm1.y) / 2.0f;
+                prev_point.x() = (p0.x + pm1.x) / 2.0f;
+                prev_point.y() = (p0.y + pm1.y) / 2.0f;
               }
               else
               {
-                prev_point.x = pm1.x;
-                prev_point.y = pm1.y;
+                prev_point.x() = pm1.x;
+                prev_point.y() = pm1.y;
               }
             }
-            for (uint16_t k = 0; k < num_points_per_contour; k++)
+            for (uint16 k = 0; k < num_points_per_contour; k++)
             {
-              const uint16_t& point_index0 = point_index[j][k % num_points_per_contour];
-              const uint16_t& point_index1 = point_index[j][(k + 1) % num_points_per_contour];
+              const uint16& point_index0 = point_index[j][k % num_points_per_contour];
+              const uint16& point_index1 = point_index[j][(k + 1) % num_points_per_contour];
               const Flags& flags0          = flagsEnum[point_index0];
               const Flags& flags1          = flagsEnum[point_index1];
               const int16_v2& p0           = points[point_index0];
@@ -883,63 +851,63 @@ namespace asset
               Curve curve;
               if (flags0.offCurve)
               {
-                curve.p0.x = prev_point.x;
-                curve.p0.y = prev_point.y;
-                curve.p1.x = p0.x;
-                curve.p1.y = p0.y;
+                curve.p0.x() = prev_point.x();
+                curve.p0.y() = prev_point.y();
+                curve.p1.x() = p0.x;
+                curve.p1.y() = p0.y;
                 if (flags1.offCurve)
                 {
-                  curve.c.x = (p0.x + p1.x) / 2.0f;
-                  curve.c.y = (p0.y + p1.y) / 2.0f;
+                  curve.c.x() = (p0.x + p1.x) / 2.0f;
+                  curve.c.y() = (p0.y + p1.y) / 2.0f;
 
                   prev_point = curve.c;
                 }
                 else
                 {
-                  curve.c.x = p1.x;
-                  curve.c.y = p1.y;
+                  curve.c.x() = p1.x;
+                  curve.c.y() = p1.y;
                   //No change to prev_point
                 }
               }
               else if (!flags1.offCurve)
               {
-                curve.p0.x = p0.x;
-                curve.p0.y = p0.y;
-                curve.p1.x = p1.x;
-                curve.p1.y = p1.y;
-                curve.c.x  = current_glyph.glyph_center.x;
-                curve.c.y  = current_glyph.glyph_center.y;
+                curve.p0.x() = p0.x;
+                curve.p0.y() = p0.y;
+                curve.p1.x() = p1.x;
+                curve.p1.y() = p1.y;
+                curve.c.x()  = current_glyph.glyph_center.x();
+                curve.c.y()  = current_glyph.glyph_center.y();
 
-                prev_point.x = p0.x;
-                prev_point.y = p0.y;
+                prev_point.x() = p0.x;
+                prev_point.y() = p0.y;
               }
               else
               {
-                const uint16_t& point_index2 = point_index[j][(k + 2) % num_points_per_contour];
+                const uint16& point_index2 = point_index[j][(k + 2) % num_points_per_contour];
                 const Flags& flags2          = flagsEnum[point_index2];
                 const int16_v2& p2           = points[point_index2];
                 if (flags2.offCurve)
                 {
-                  curve.p0.x = p0.x;
-                  curve.p0.y = p0.y;
-                  curve.p1.x = p1.x;
-                  curve.p1.y = p1.y;
-                  curve.c.x  = (p1.x + p2.x) / 2.0f;
-                  curve.c.y  = (p1.y + p2.y) / 2.0f;
+                  curve.p0.x() = p0.x;
+                  curve.p0.y() = p0.y;
+                  curve.p1.x() = p1.x;
+                  curve.p1.y() = p1.y;
+                  curve.c.x()  = (p1.x + p2.x) / 2.0f;
+                  curve.c.y()  = (p1.y + p2.y) / 2.0f;
 
                   prev_point = curve.c;
                 }
                 else
                 {
-                  curve.p0.x = p0.x;
-                  curve.p0.y = p0.y;
-                  curve.p1.x = p1.x;
-                  curve.p1.y = p1.y;
-                  curve.c.x  = p2.x;
-                  curve.c.y  = p2.y;
+                  curve.p0.x() = p0.x;
+                  curve.p0.y() = p0.y;
+                  curve.p1.x() = p1.x;
+                  curve.p1.y() = p1.y;
+                  curve.c.x()  = p2.x;
+                  curve.c.y()  = p2.y;
 
-                  prev_point.x = p0.x;
-                  prev_point.y = p0.y;
+                  prev_point.x() = p0.x;
+                  prev_point.y() = p0.y;
                 }
               }
               if (flags0.offCurve || flags1.offCurve)
@@ -960,23 +928,23 @@ namespace asset
           //Composite glyph
           for (auto compound_glyph_index = 0; compound_glyph_index < -current_glyph.num_contours; compound_glyph_index++)
           {
-            uint16_t glyf_flags, glyphIndex;
+            uint16 glyf_flags, glyphIndex;
             do
             {
               get2b(&glyf_flags, data + current_offset);
-              current_offset += sizeof(uint16_t);
+              current_offset += sizeof(uint16);
               get2b(&glyphIndex, data + current_offset);
-              current_offset += sizeof(uint16_t);
+              current_offset += sizeof(uint16);
 
-              int16_t glyf_args1, glyf_args2;
+              int16 glyf_args1, glyf_args2;
               int8_t glyf_args1_u8, glyf_args2_u8;
               bool is_word = false;
               if (glyf_flags & ARG_1_AND_2_ARE_WORDS)
               {
                 get2b(&glyf_args1, data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 get2b(&glyf_args2, data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 is_word = true;
               }
               else
@@ -991,33 +959,33 @@ namespace asset
 
               if (glyf_flags & WE_HAVE_A_SCALE)
               {
-                int16_t xy_value;
+                int16 xy_value;
                 get2b(&xy_value, data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 composite_glyph_element_transformation[0] = to_2_14_float(xy_value);
                 composite_glyph_element_transformation[3] = to_2_14_float(xy_value);
               }
               else if (glyf_flags & WE_HAVE_AN_X_AND_Y_SCALE)
               {
-                int16_t xy_values[2];
+                int16 xy_values[2];
                 get2b(&xy_values[0], data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 get2b(&xy_values[1], data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 composite_glyph_element_transformation[0] = to_2_14_float(xy_values[0]);
                 composite_glyph_element_transformation[3] = to_2_14_float(xy_values[1]);
               }
               else if (glyf_flags & WE_HAVE_A_TWO_BY_TWO)
               {
-                int16_t xy_values[4];
+                int16 xy_values[4];
                 get2b(&xy_values[0], data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 get2b(&xy_values[1], data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 get2b(&xy_values[2], data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 get2b(&xy_values[3], data + current_offset);
-                current_offset += sizeof(int16_t);
+                current_offset += sizeof(int16);
                 composite_glyph_element_transformation[0] = to_2_14_float(xy_values[0]);
                 composite_glyph_element_transformation[1] = to_2_14_float(xy_values[1]);
                 composite_glyph_element_transformation[2] = to_2_14_float(xy_values[2]);
@@ -1043,24 +1011,24 @@ namespace asset
               //Skip instructions
               if (glyf_flags & WE_HAVE_INSTRUCTIONS)
               {
-                uint16_t num_instructions = 0;
+                uint16 num_instructions = 0;
                 get2b(&num_instructions, data + current_offset);
-                current_offset += sizeof(uint16_t);
-                current_offset += sizeof(uint8_t) * num_instructions;
+                current_offset += sizeof(uint16);
+                current_offset += sizeof(uint8) * num_instructions;
               }
 
               if (glyph_loaded[glyphIndex] == false)
               {
                 if (self(glyphIndex, self) < 0)
                 {
-                  TTFDEBUG_PRINT("ttf-parser: bad glyph index %d in composite glyph\n", glyphIndex);
+                  logError("ttf-parser: bad glyph index %d in composite glyph ", glyphIndex);
                   continue;
                 }
               }
               auto glyph_reverse_map_find = glyph_reverse_map.find(glyphIndex);
               if (glyph_reverse_map_find == glyph_reverse_map.end())
               {
-                TTFDEBUG_PRINT("ttf-parser: composite glyph of an unseen glyph %d\n", glyphIndex);
+                logError("ttf-parser: composite glyph of an unseen glyph", glyphIndex);
                 continue;
               }
               const auto glyph_character_index = glyph_reverse_map_find->second;
@@ -1074,31 +1042,31 @@ namespace asset
               auto transform_curve = [&composite_glyph_element_transformation](Curve& _in) -> Curve
               {
                 Curve out;
-                out.p0.x = _in.p0.x * composite_glyph_element_transformation[0] + _in.p0.y * composite_glyph_element_transformation[1] +
+                out.p0.x() = _in.p0.x() * composite_glyph_element_transformation[0] + _in.p0.y() * composite_glyph_element_transformation[1] +
                            composite_glyph_element_transformation[4];
-                out.p0.y = _in.p0.x * composite_glyph_element_transformation[2] + _in.p0.y * composite_glyph_element_transformation[3] +
+                out.p0.y() = _in.p0.x() * composite_glyph_element_transformation[2] + _in.p0.y() * composite_glyph_element_transformation[3] +
                            composite_glyph_element_transformation[5];
-                out.p1.x = _in.p1.x * composite_glyph_element_transformation[0] + _in.p1.y * composite_glyph_element_transformation[1] +
+                out.p1.x() = _in.p1.x() * composite_glyph_element_transformation[0] + _in.p1.y() * composite_glyph_element_transformation[1] +
                            composite_glyph_element_transformation[4];
-                out.p1.y = _in.p1.x * composite_glyph_element_transformation[2] + _in.p1.y * composite_glyph_element_transformation[3] +
+                out.p1.y() = _in.p1.x() * composite_glyph_element_transformation[2] + _in.p1.y() * composite_glyph_element_transformation[3] +
                            composite_glyph_element_transformation[5];
-                out.c.x = _in.c.x * composite_glyph_element_transformation[0] + _in.c.y * composite_glyph_element_transformation[1] +
+                out.c.x() = _in.c.x() * composite_glyph_element_transformation[0] + _in.c.y() * composite_glyph_element_transformation[1] +
                           composite_glyph_element_transformation[4];
-                out.c.y = _in.c.x * composite_glyph_element_transformation[2] + _in.c.y * composite_glyph_element_transformation[3] +
+                out.c.y() = _in.c.x() * composite_glyph_element_transformation[2] + _in.c.y() * composite_glyph_element_transformation[3] +
                           composite_glyph_element_transformation[5];
                 out.is_curve = _in.is_curve;
                 return out;
               };
 
-              uint32_t composite_glyph_path_count = uint32_t(composite_glyph_element.path_list.size());
-              for (uint32_t glyph_point_index = 0; glyph_point_index < composite_glyph_path_count; glyph_point_index++)
+              uint32 composite_glyph_path_count = uint32(composite_glyph_element.path_list.size());
+              for (uint32 glyph_point_index = 0; glyph_point_index < composite_glyph_path_count; glyph_point_index++)
               {
-                std::vector<Curve>& current_curves_list    = composite_glyph_element.path_list[glyph_point_index].geometry;
-                uint32_t composite_glyph_path_curves_count = uint32_t(current_curves_list.size());
+                FVector<Curve>& current_curves_list    = composite_glyph_element.path_list[glyph_point_index].geometry;
+                uint32 composite_glyph_path_curves_count = uint32(current_curves_list.size());
                 Path new_path;
                 if (matched_points == false)
                 {
-                  for (uint32_t glyph_curves_point_index = 0; glyph_curves_point_index < composite_glyph_path_curves_count;
+                  for (uint32 glyph_curves_point_index = 0; glyph_curves_point_index < composite_glyph_path_curves_count;
                        glyph_curves_point_index++)
                   {
                     new_path.geometry.emplace_back(transform_curve(current_curves_list[glyph_curves_point_index]));
@@ -1106,7 +1074,7 @@ namespace asset
                 }
                 else
                 {
-                  TTFDEBUG_PRINT("ttf-parser: unsupported matched points in ttf composite glyph\n");
+                  logError("ttf-parser: unsupported matched points in ttf composite glyph");
                   continue;
                 }
                 current_glyph.path_list.emplace_back(new_path);
@@ -1118,7 +1086,7 @@ namespace asset
         return 0;
       };
 
-      for (uint16_t i = 0; i < max_profile.numGlyphs; i++)
+      for (uint16 i = 0; i < max_profile.numGlyphs; i++)
       {
         parse_glyph(i, parse_glyph);
       }
@@ -1126,53 +1094,53 @@ namespace asset
       delete[] glyph_loaded;
 
       //Kearning table
-      font_data->has_kearning_table = kern_offset ? true : false;
+      font_data->has_kerning_table = kern_offset ? true : false;
       if (kern_offset)
       {
-        uint32_t current_offset = kern_offset;
-        uint16_t kern_table_version, num_kern_subtables;
+        uint32 current_offset = kern_offset;
+        uint16 kern_table_version, num_kern_subtables;
         get2b(&kern_table_version, data + current_offset);
-        current_offset += sizeof(uint16_t);
+        current_offset += sizeof(uint16);
         get2b(&num_kern_subtables, data + current_offset);
-        current_offset += sizeof(uint16_t);
-        uint16_t kern_length       = 0;
-        uint32_t kern_start_offset = current_offset;
-        for (uint16_t kern_subtable_index = 0; kern_subtable_index < num_kern_subtables; kern_subtable_index++)
+        current_offset += sizeof(uint16);
+        uint16 kern_length       = 0;
+        uint32 kern_start_offset = current_offset;
+        for (uint16 kern_subtable_index = 0; kern_subtable_index < num_kern_subtables; kern_subtable_index++)
         {
-          uint16_t kern_version, kern_converage;
+          uint16 kern_version, kern_converage;
           current_offset    = kern_start_offset + kern_length;
           kern_start_offset = current_offset;
           get2b(&kern_version, data + current_offset);
-          current_offset += sizeof(uint16_t);
+          current_offset += sizeof(uint16);
           get2b(&kern_length, data + current_offset);
-          current_offset += sizeof(uint16_t);
+          current_offset += sizeof(uint16);
           if (kern_version != 0)
           {
-            current_offset += kern_length - sizeof(uint16_t) * 3;
+            current_offset += kern_length - sizeof(uint16) * 3;
             continue;
           }
           get2b(&kern_converage, data + current_offset);
-          current_offset += sizeof(uint16_t);
+          current_offset += sizeof(uint16);
 
-          uint16_t num_kern_pairs;
+          uint16 num_kern_pairs;
           get2b(&num_kern_pairs, data + current_offset);
-          current_offset += sizeof(uint16_t);
-          current_offset += sizeof(uint16_t) * 3;
-          for (uint16_t kern_index = 0; kern_index < num_kern_pairs; kern_index++)
+          current_offset += sizeof(uint16);
+          current_offset += sizeof(uint16) * 3;
+          for (uint16 kern_index = 0; kern_index < num_kern_pairs; kern_index++)
           {
-            uint16_t kern_left, kern_right;
-            int16_t kern_value;
+            uint16 kern_left, kern_right;
+            int16 kern_value;
             get2b(&kern_left, data + current_offset);
-            current_offset += sizeof(uint16_t);
+            current_offset += sizeof(uint16);
             get2b(&kern_right, data + current_offset);
-            current_offset += sizeof(uint16_t);
+            current_offset += sizeof(uint16);
             get2b(&kern_value, data + current_offset);
-            current_offset += sizeof(int16_t);
+            current_offset += sizeof(int16);
 
-            const uint32_t kern_left_character_index  = glyph_reverse_map[kern_left];
-            const uint32_t kern_right_character_index = glyph_reverse_map[kern_right];
+            const uint32 kern_left_character_index  = glyph_reverse_map[kern_left];
+            const uint32 kern_right_character_index = glyph_reverse_map[kern_right];
 
-            font_data->kearning_table[(uint64_t(kern_left_character_index) << 32) | uint64_t(kern_right_character_index)] = kern_value;
+            font_data->kerning_table[(uint64_t(kern_left_character_index) << 32) | uint64_t(kern_right_character_index)] = kern_value;
           }
         }
       }
@@ -1185,12 +1153,12 @@ namespace asset
       return 0;
     }
 
-    int16_t get_kearning_offset(FontData* font_data, uint32_t left_glyph, uint32_t right_glyph)
+    int16 get_kerning_offset(FontData* font_data, uint32 left_glyph, uint32 right_glyph)
     {
-      if (font_data->has_kearning_table)
+      if (font_data->has_kerning_table)
       {
-        auto kern_data = font_data->kearning_table.find((uint64_t(left_glyph) << 32) | uint64_t(right_glyph));
-        return (kern_data == font_data->kearning_table.end()) ? 0 : kern_data->second;
+        auto kern_data = font_data->kerning_table.find((uint64_t(left_glyph) << 32) | uint64_t(right_glyph));
+        return (kern_data == font_data->kerning_table.end()) ? 0 : kern_data->second;
       }
       else
         return 0;
