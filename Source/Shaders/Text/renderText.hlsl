@@ -100,8 +100,9 @@ float4 PS(PixelIn p) : SV_TARGET
 
     float fw = fwidth(y);
 
-    float edgeWidth = min(fw * 1.0, 0.25);
+   // float edgeWidth = min(fw * 2.0, 0.5);
 
+   float edgeWidth = fw * 0.8;
     float alpha = 1.0;
 
     if (t == CONVEX)
