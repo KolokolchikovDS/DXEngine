@@ -1,5 +1,7 @@
 export module Engine.Runtime.Assets.Manager;
+
 export import Engine.Runtime.Assets.MeshManager;
+import Engine.Runtime.Assets.Glyph.Manager;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
 
@@ -10,12 +12,23 @@ namespace asset
   export class CAssetManager
   {
   public:
-    explicit CAssetManager(gfx::CGpuMeshBuffer&);
-    
-    CMeshManager& meshManager();
-    const CMeshManager& meshManager() const;
-  
+    explicit CAssetManager(gfx::CGpuMeshBuffer& resourceManager)
+      : m_meshManager{resourceManager}
+    {
+    }
+
+    CMeshManager& meshManager()
+    {
+      return m_meshManager;
+    }
+
+    const CMeshManager& meshManager() const
+    {
+      return m_meshManager;
+    }
+
   private:
-    FUniquePtr<CMeshManager> m_meshManager;
+    CMeshManager m_meshManager;
+    CGlyphManager m_glyphManager;
   };
 }

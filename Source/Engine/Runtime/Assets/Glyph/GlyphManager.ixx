@@ -3,15 +3,21 @@ export module Engine.Runtime.Assets.Glyph.Manager;
 import Engine.Runtime.Assets.Tools.TTFParser;
 
 import Engine.Foundation.FileSystem;
+import Engine.Foundation.Logger;
+
 
 namespace asset
 {
-  class CGlyphManager
+  export class CGlyphManager
   {
   public:
     CGlyphManager()
     {
-      
+      const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
+      const auto path = fontsPath / "Roboto-Light.ttf";
+
+      const auto res = ttf::parse_file(path.string().c_str(), &m_fontData);
+      logWarning("Result parsing ttd file ", res);
     }
 
   private:

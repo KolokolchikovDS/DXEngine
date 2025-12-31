@@ -350,45 +350,59 @@ namespace asset
     }
 
     uint32 NameTable::parse(
-        const char* data,
-        uint32 offset,
-        FHashMap<uint64_t, FVector<FString>>& names,
-        uint16 max_number_of_names)
+    const char* data,
+    uint32 offset,
+    FHashMap<uint64_t, FVector<FString>>& names,
+    uint16 max_number_of_names)
+{
+  uint32 offset_start = offset;
+      
+  get2b(&format, data + offset); offset += sizeof(uint16);
+  get2b(&count, data + offset);  offset += sizeof(uint16);
+  get2b(&stringOffset, data + offset); offset += sizeof(uint16);
+
+  nameRecord.resize(count);
+  for (auto i = 0; i < count; i++)
+  {
+    offset = nameRecord[i].parse(data, offset);
+    
+    if (nameRecord[i].nameID >= max_number_of_names) 
+      continue;
+    
+    std::vector<char> temp_buffer(nameRecord[i].length);
+    
+    memcpy(temp_buffer.data(), data + offset_start + stringOffset + nameRecord[i].offset_value, nameRecord[i].length);
+
+    uint16 string_length = nameRecord[i].length;
+    
+    bool is_wide = (string_length > 0 && temp_buffer[0] == 0);
+    
+    if (is_wide)
     {
-      uint32 offset_start = offset;
-      get2b(&format, data + offset);
-      offset += sizeof(uint16);
-      get2b(&count, data + offset);
-      offset += sizeof(uint16);
-      get2b(&stringOffset, data + offset);
-      offset += sizeof(uint16);
-      nameRecord.resize(count);
-      for (auto i = 0; i < count; i++)
+      string_length = string_length >> 1;
+      for (auto j = 0; j < string_length; j++)
       {
-        offset = nameRecord[i].parse(data, offset);
-        if (nameRecord[i].nameID > max_number_of_names)
-          continue;
-        char* new_name_string = new char[nameRecord[i].length];
-        memcpy(new_name_string, data + offset_start + stringOffset + nameRecord[i].offset_value, sizeof(char) * nameRecord[i].length);
-        uint16 string_length = nameRecord[i].length;
-        if (new_name_string[0] == 0)
-        {
-          string_length = string_length >> 1;
-          for (auto j = 0; j < string_length; j++)
-          {
-            new_name_string[j] = new_name_string[j * 2 + 1];
-          }
-        }
-        const auto current_name_record_index = uint64_t(nameRecord[i].platformID) << 32 | (uint64_t(nameRecord[i].encodingID) << 16) | (
-                                                 uint64_t(nameRecord[i].languageID));
-        auto& current_name_record = names[current_name_record_index];
-        if (!current_name_record.size())
-          current_name_record.resize(25);
-        current_name_record[nameRecord[i].nameID].assign(new_name_string, string_length);
-        delete[] new_name_string;
+        temp_buffer[j] = temp_buffer[j * 2 + 1];
       }
-      return offset;
     }
+
+    const auto current_name_record_index = uint64_t(nameRecord[i].platformID) << 32 | (uint64_t(nameRecord[i].encodingID) << 16) | (uint64_t(nameRecord[i].languageID));
+    
+    auto& current_name_record_vec = names[current_name_record_index];
+    
+    if (current_name_record_vec.size() <= nameRecord[i].nameID)
+    {
+        uint32 new_size = (nameRecord[i].nameID + 1 > max_number_of_names) ? nameRecord[i].nameID + 1 : max_number_of_names;
+        if (new_size <= nameRecord[i].nameID) new_size = nameRecord[i].nameID + 1;
+        
+        current_name_record_vec.resize(new_size);
+    }
+    
+    current_name_record_vec[nameRecord[i].nameID].assign(temp_buffer.data(), string_length);
+    
+  }
+  return offset;
+}
 
     uint32 HHEATable::parse(const char* data, uint32 offset)
     {
