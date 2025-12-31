@@ -32,3 +32,14 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
 target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_SOURCE_DIR}/External"
 )
+
+# ================ ASSETS DEPLOYMENT ================
+set(DESTINATION_DIR "${CMAKE_BINARY_DIR}/out/$<CONFIG>/bin/Resources")
+
+add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/Resources"
+        "${DESTINATION_DIR}"
+    
+    COMMENT "Deploying Engine Resources to binary directory."
+)
