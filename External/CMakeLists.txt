@@ -96,3 +96,8 @@ set_target_properties(DXC PROPERTIES
 # ================ meshoptimizer ================
 add_subdirectory(meshoptimizer)
 set_target_properties(meshoptimizer PROPERTIES FOLDER "External/Meshoptimizer")
+
+# ================ CDT ================
+set(CDT_USE_AS_COMPILED_LIBRARY ON)
+add_subdirectory(CDT)
+set_target_properties(CDT PROPERTIES FOLDER "External/CDT")
