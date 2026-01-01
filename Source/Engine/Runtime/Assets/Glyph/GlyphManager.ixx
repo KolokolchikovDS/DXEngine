@@ -1,3 +1,5 @@
+module;
+#include "CDT.h"
 export module Engine.Runtime.Assets.Glyph.Manager;
 
 import Engine.Runtime.Assets.Tools.TTFParser;
@@ -18,6 +20,9 @@ namespace asset
 
       const auto res = ttf::parse_file(path.string().c_str(), &m_fontData);
       logWarning("Result parsing ttd file ", res);
+
+      CDT::Triangulation<float> cdt;
+      
     }
 
   private:

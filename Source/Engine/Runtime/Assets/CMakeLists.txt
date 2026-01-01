@@ -27,6 +27,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.Resources
     meshoptimizer
+    CDT
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

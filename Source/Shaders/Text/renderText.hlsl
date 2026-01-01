@@ -12,7 +12,7 @@ struct GlyphletInfo
 };
 
 StructuredBuffer<float2> vertexBuffer : register(t0);
-StructuredBuffer<uint> indexBuffer : register(t1);
+StructuredBuffer<uint3> indexBuffer : register(t1);
 StructuredBuffer<uint> perPrimitiveBuffer : register(t2);
 StructuredBuffer<GlyphletInfo> glyphletBuffer : register(t3);
 
@@ -64,13 +64,8 @@ void MS(
 
     if (gtid < glyphletInfo.primitiveCount)
     {
-        uint baseIdx = (glyphletInfo.triangleBaseIndex + gtid) * 3;
-
-        outputTriangles[gtid] = uint3(
-        indexBuffer[baseIdx + 0],
-        indexBuffer[baseIdx + 1],
-        indexBuffer[baseIdx + 2]);
-        outputPrimAttr[gtid].triangleType = perPrimitiveBuffer[glyphletInfo.triangleBaseIndex + gtid];
+      outputTriangles[gtid]             = indexBuffer[glyphletInfo.triangleBaseIndex + gtid];
+      outputPrimAttr[gtid].triangleType = perPrimitiveBuffer[glyphletInfo.triangleBaseIndex + gtid];
     }
     if (gtid < glyphletInfo.vertexCount)
     {

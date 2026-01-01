@@ -22,7 +22,7 @@ namespace gfx
   export using InstanceIndicesBuffer = CStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
 
   export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, 1024>; // TODO: need calculate vertex count for all Glyphs
-  export using GlyphIndexBuffer        = CStructuredBuffer<uint32, 1, 3072>; // TODO: need calculate triangles count for all Glyphs
+  export using GlyphIndexBuffer        = CStructuredBuffer<Vec3I, 1, 1024>; // TODO: need calculate triangles count for all Glyphs
   export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::ETextPrimitiveAttr, 1, 1024>;
   export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, 256>;
   export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, 1024>;
@@ -57,18 +57,18 @@ namespace gfx
       };
       m_glyphVertexBuffer.updateBufferData(0, glyphPos);
 
-      const FVector<uint32> glyphTriangles =
+      const FVector<Vec3I> glyphTriangles =
       {
-          {0}, {1}, {2}, 
-          {2}, {3}, {4}, 
-          {5}, {6}, {7}, 
-          {7}, {8}, {9}, 
-          {4}, {5}, {6}, 
-          {4}, {6}, {2}, 
-          {6}, {7}, {2}, 
-          {7}, {8}, {2}, 
-          {2}, {8}, {0}, 
-          {9}, {0}, {8}, 
+          {0, 1, 2}, 
+          {2, 3, 4}, 
+          {5, 6, 7}, 
+          {7, 8, 9}, 
+          {4, 5, 6}, 
+          {4, 6, 2}, 
+          {6, 7, 2}, 
+          {7, 8, 2}, 
+          {2, 8, 0}, 
+          {9, 0, 8}, 
       };
       m_glyphIndexBuffer.updateBufferData(0, glyphTriangles);
 
