@@ -27,8 +27,8 @@ namespace asset
     thread_local TTF_FONT_MEM_CPY get4b;
     thread_local TTF_FONT_MEM_CPY get8b;
     thread_local uint32 little_endian_test = 0x01234567;
-    thread_local bool endian_tested          = false;
-    
+    thread_local bool endian_tested        = false;
+
     struct Flags
     {
       bool xDual;
@@ -350,59 +350,63 @@ namespace asset
     }
 
     uint32 NameTable::parse(
-    const char* data,
-    uint32 offset,
-    FHashMap<uint64_t, FVector<FString>>& names,
-    uint16 max_number_of_names)
-{
-  uint32 offset_start = offset;
-      
-  get2b(&format, data + offset); offset += sizeof(uint16);
-  get2b(&count, data + offset);  offset += sizeof(uint16);
-  get2b(&stringOffset, data + offset); offset += sizeof(uint16);
-
-  nameRecord.resize(count);
-  for (auto i = 0; i < count; i++)
-  {
-    offset = nameRecord[i].parse(data, offset);
-    
-    if (nameRecord[i].nameID >= max_number_of_names) 
-      continue;
-    
-    std::vector<char> temp_buffer(nameRecord[i].length);
-    
-    memcpy(temp_buffer.data(), data + offset_start + stringOffset + nameRecord[i].offset_value, nameRecord[i].length);
-
-    uint16 string_length = nameRecord[i].length;
-    
-    bool is_wide = (string_length > 0 && temp_buffer[0] == 0);
-    
-    if (is_wide)
+        const char* data,
+        uint32 offset,
+        FHashMap<uint64_t, FVector<FString>>& names,
+        uint16 max_number_of_names)
     {
-      string_length = string_length >> 1;
-      for (auto j = 0; j < string_length; j++)
+      uint32 offset_start = offset;
+
+      get2b(&format, data + offset);
+      offset += sizeof(uint16);
+      get2b(&count, data + offset);
+      offset += sizeof(uint16);
+      get2b(&stringOffset, data + offset);
+      offset += sizeof(uint16);
+
+      nameRecord.resize(count);
+      for (auto i = 0; i < count; i++)
       {
-        temp_buffer[j] = temp_buffer[j * 2 + 1];
-      }
-    }
+        offset = nameRecord[i].parse(data, offset);
 
-    const auto current_name_record_index = uint64_t(nameRecord[i].platformID) << 32 | (uint64_t(nameRecord[i].encodingID) << 16) | (uint64_t(nameRecord[i].languageID));
-    
-    auto& current_name_record_vec = names[current_name_record_index];
-    
-    if (current_name_record_vec.size() <= nameRecord[i].nameID)
-    {
-        uint32 new_size = (nameRecord[i].nameID + 1 > max_number_of_names) ? nameRecord[i].nameID + 1 : max_number_of_names;
-        if (new_size <= nameRecord[i].nameID) new_size = nameRecord[i].nameID + 1;
-        
-        current_name_record_vec.resize(new_size);
+        if (nameRecord[i].nameID >= max_number_of_names)
+          continue;
+
+        std::vector<char> temp_buffer(nameRecord[i].length);
+
+        memcpy(temp_buffer.data(), data + offset_start + stringOffset + nameRecord[i].offset_value, nameRecord[i].length);
+
+        uint16 string_length = nameRecord[i].length;
+
+        bool is_wide = (string_length > 0 && temp_buffer[0] == 0);
+
+        if (is_wide)
+        {
+          string_length = string_length >> 1;
+          for (auto j = 0; j < string_length; j++)
+          {
+            temp_buffer[j] = temp_buffer[j * 2 + 1];
+          }
+        }
+
+        const auto current_name_record_index = uint64_t(nameRecord[i].platformID) << 32 | (uint64_t(nameRecord[i].encodingID) << 16) | (
+                                                 uint64_t(nameRecord[i].languageID));
+
+        auto& current_name_record_vec = names[current_name_record_index];
+
+        if (current_name_record_vec.size() <= nameRecord[i].nameID)
+        {
+          uint32 new_size = (nameRecord[i].nameID + 1 > max_number_of_names) ? nameRecord[i].nameID + 1 : max_number_of_names;
+          if (new_size <= nameRecord[i].nameID)
+            new_size = nameRecord[i].nameID + 1;
+
+          current_name_record_vec.resize(new_size);
+        }
+
+        current_name_record_vec[nameRecord[i].nameID].assign(temp_buffer.data(), string_length);
+      }
+      return offset;
     }
-    
-    current_name_record_vec[nameRecord[i].nameID].assign(temp_buffer.data(), string_length);
-    
-  }
-  return offset;
-}
 
     uint32 HHEATable::parse(const char* data, uint32 offset)
     {
@@ -656,7 +660,7 @@ namespace asset
       uint32 glyf_offset = glyf_table_entry->second.offsetPos;
 
       auto kern_table_entry = table_map.find("kern");
-      uint32 kern_offset  = 0;
+      uint32 kern_offset    = 0;
       if (kern_table_entry != table_map.end())
         kern_offset = kern_table_entry->second.offsetPos;
 
@@ -833,113 +837,105 @@ namespace asset
           for (uint16 j = 0; j < current_glyph.num_contours; j++)
           {
             const uint16& num_points_per_contour = points_per_contour[j];
-            Vec2 prev_point;
-            const uint16& point_index_0 = point_index[j][0];
-            const Flags& flags_0          = flagsEnum[point_index_0];
-            //If the first point is off curve
-            if (flags_0.offCurve)
+            Vec2 current_pen;
+
+            // 1. Determine Start
+            const uint16& start_idx  = point_index[j][0];
+            const Flags& start_flags = flagsEnum[start_idx];
+
+            if (start_flags.offCurve)
             {
-              const uint16& point_index_m1 = point_index[j][num_points_per_contour - 1];
-              const Flags& flags_m1          = flagsEnum[point_index_m1];
-              const int16_v2& p0             = points[point_index_0];
-              const int16_v2& pm1            = points[point_index_m1];
-              if (flags_m1.offCurve)
+              const uint16& end_idx   = point_index[j][num_points_per_contour - 1];
+              const Flags& end_flags  = flagsEnum[end_idx];
+              const int16_v2& p_start = points[start_idx];
+              const int16_v2& p_end   = points[end_idx];
+
+              if (end_flags.offCurve)
               {
-                prev_point.x() = (p0.x + pm1.x) / 2.0f;
-                prev_point.y() = (p0.y + pm1.y) / 2.0f;
+                current_pen.x() = (p_start.x + p_end.x) / 2.0f;
+                current_pen.y() = (p_start.y + p_end.y) / 2.0f;
               }
               else
               {
-                prev_point.x() = pm1.x;
-                prev_point.y() = pm1.y;
+                current_pen.x() = p_end.x;
+                current_pen.y() = p_end.y;
               }
             }
+            else
+            {
+              current_pen.x() = points[start_idx].x;
+              current_pen.y() = points[start_idx].y;
+            }
+
+            // 2. Iterate
             for (uint16 k = 0; k < num_points_per_contour; k++)
             {
-              const uint16& point_index0 = point_index[j][k % num_points_per_contour];
-              const uint16& point_index1 = point_index[j][(k + 1) % num_points_per_contour];
-              const Flags& flags0          = flagsEnum[point_index0];
-              const Flags& flags1          = flagsEnum[point_index1];
-              const int16_v2& p0           = points[point_index0];
-              const int16_v2& p1           = points[point_index1];
-              Curve curve;
-              if (flags0.offCurve)
-              {
-                curve.p0.x() = prev_point.x();
-                curve.p0.y() = prev_point.y();
-                curve.p1.x() = p0.x;
-                curve.p1.y() = p0.y;
-                if (flags1.offCurve)
-                {
-                  curve.c.x() = (p0.x + p1.x) / 2.0f;
-                  curve.c.y() = (p0.y + p1.y) / 2.0f;
+              const uint16& curr_idx = point_index[j][k % num_points_per_contour];
+              const uint16& next_idx = point_index[j][(k + 1) % num_points_per_contour];
 
-                  prev_point = curve.c;
-                }
-                else
-                {
-                  curve.c.x() = p1.x;
-                  curve.c.y() = p1.y;
-                  //No change to prev_point
-                }
-              }
-              else if (!flags1.offCurve)
-              {
-                curve.p0.x() = p0.x;
-                curve.p0.y() = p0.y;
-                curve.p1.x() = p1.x;
-                curve.p1.y() = p1.y;
-                curve.c.x()  = current_glyph.glyph_center.x();
-                curve.c.y()  = current_glyph.glyph_center.y();
+              const int16_v2& p_curr = points[curr_idx];
+              const int16_v2& p_next = points[next_idx];
 
-                prev_point.x() = p0.x;
-                prev_point.y() = p0.y;
-              }
-              else
-              {
-                const uint16& point_index2 = point_index[j][(k + 2) % num_points_per_contour];
-                const Flags& flags2          = flagsEnum[point_index2];
-                const int16_v2& p2           = points[point_index2];
-                if (flags2.offCurve)
-                {
-                  curve.p0.x() = p0.x;
-                  curve.p0.y() = p0.y;
-                  curve.p1.x() = p1.x;
-                  curve.p1.y() = p1.y;
-                  curve.c.x()  = (p1.x + p2.x) / 2.0f;
-                  curve.c.y()  = (p1.y + p2.y) / 2.0f;
+              const Flags& f_curr = flagsEnum[curr_idx];
+              const Flags& f_next = flagsEnum[next_idx];
 
-                  prev_point = curve.c;
-                }
-                else
-                {
-                  curve.p0.x() = p0.x;
-                  curve.p0.y() = p0.y;
-                  curve.p1.x() = p1.x;
-                  curve.p1.y() = p1.y;
-                  curve.c.x()  = p2.x;
-                  curve.c.y()  = p2.y;
-
-                  prev_point.x() = p0.x;
-                  prev_point.y() = p0.y;
-                }
-              }
-              if (flags0.offCurve || flags1.offCurve)
+              if (f_curr.offCurve)
               {
+                Curve curve;
                 curve.is_curve = true;
-                if (flags0.offCurve == false)
-                  k++;
+                curve.start    = current_pen;
+
+                curve.control.x() = p_curr.x;
+                curve.control.y() = p_curr.y;
+
+                if (f_next.offCurve)
+                {
+                  curve.end.x() = (p_curr.x + p_next.x) / 2.0f;
+                  curve.end.y() = (p_curr.y + p_next.y) / 2.0f;
+                }
+                else
+                {
+                  curve.end.x() = p_next.x;
+                  curve.end.y() = p_next.y;
+                }
+                
+                current_pen = curve.end;
+
+                current_glyph.path_list[j].geometry.push_back(std::move(curve));
               }
               else
-                curve.is_curve = false;
-              current_glyph.path_list[j].geometry.push_back(std::move(curve));
+              {
+                if (!f_next.offCurve)
+                {
+                  Curve curve;
+                  curve.is_curve  = false;
+                  curve.start.x() = p_curr.x;
+                  curve.start.y() = p_curr.y;
+
+                  curve.end.x() = p_next.x;
+                  curve.end.y() = p_next.y;
+
+                  curve.control.x() = (curve.start.x() + curve.end.x()) / 2.0f;
+                  curve.control.y() = (curve.start.y() + curve.end.y()) / 2.0f;
+                  
+                  current_pen = curve.end;
+
+                  current_glyph.path_list[j].geometry.push_back(std::move(curve));
+                }
+                else
+                {
+                  current_pen.x() = p_curr.x;
+                  current_pen.y() = p_curr.y;
+                }
+              }
             }
           }
         }
 
         else
         {
-          //Composite glyph
+          // --- COMPOSITE GLYPH PROCESSING ---
+          // A composite glyph is made of references to other glyphs (components)
           for (auto compound_glyph_index = 0; compound_glyph_index < -current_glyph.num_contours; compound_glyph_index++)
           {
             uint16 glyf_flags, glyphIndex;
@@ -950,6 +946,7 @@ namespace asset
               get2b(&glyphIndex, data + current_offset);
               current_offset += sizeof(uint16);
 
+              // 1. Parse Arguments (Offset or Point Matching)
               int16 glyf_args1, glyf_args2;
               int8_t glyf_args1_u8, glyf_args2_u8;
               bool is_word = false;
@@ -969,6 +966,8 @@ namespace asset
                 current_offset += sizeof(int8_t);
               }
 
+              // 2. Parse Transformation Matrix (Scale, Rotation)
+              // Matrix structure: [ ScaleX, Scale01, Scale10, ScaleY, TransX, TransY ]
               float composite_glyph_element_transformation[6] = {1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f};
 
               if (glyf_flags & WE_HAVE_A_SCALE)
@@ -976,8 +975,8 @@ namespace asset
                 int16 xy_value;
                 get2b(&xy_value, data + current_offset);
                 current_offset += sizeof(int16);
-                composite_glyph_element_transformation[0] = to_2_14_float(xy_value);
-                composite_glyph_element_transformation[3] = to_2_14_float(xy_value);
+                composite_glyph_element_transformation[0] = to_2_14_float(xy_value); // Scale X
+                composite_glyph_element_transformation[3] = to_2_14_float(xy_value); // Scale Y
               }
               else if (glyf_flags & WE_HAVE_AN_X_AND_Y_SCALE)
               {
@@ -1006,11 +1005,14 @@ namespace asset
                 composite_glyph_element_transformation[3] = to_2_14_float(xy_values[3]);
               }
 
+              // 3. Calculate Translation (Offset)
               bool matched_points = false;
               if (glyf_flags & ARGS_ARE_XY_VALUES)
               {
                 composite_glyph_element_transformation[4] = float(is_word ? glyf_args1 : glyf_args1_u8);
                 composite_glyph_element_transformation[5] = float(is_word ? glyf_args2 : glyf_args2_u8);
+
+                // If SCALED_COMPONENT_OFFSET is set, scale the translation values
                 if (glyf_flags & SCALED_COMPONENT_OFFSET)
                 {
                   composite_glyph_element_transformation[4] *= composite_glyph_element_transformation[0];
@@ -1019,10 +1021,10 @@ namespace asset
               }
               else
               {
-                matched_points = true;
+                matched_points = true; // This is a legacy feature, often unsupported in simple parsers
               }
 
-              //Skip instructions
+              // Skip instructions
               if (glyf_flags & WE_HAVE_INSTRUCTIONS)
               {
                 uint16 num_instructions = 0;
@@ -1031,43 +1033,49 @@ namespace asset
                 current_offset += sizeof(uint8) * num_instructions;
               }
 
+              // 4. Load the Component Glyph
               if (glyph_loaded[glyphIndex] == false)
               {
+                // Recursively parse the component if not loaded
                 if (self(glyphIndex, self) < 0)
                 {
                   logError("ttf-parser: bad glyph index %d in composite glyph ", glyphIndex);
                   continue;
                 }
               }
+
               auto glyph_reverse_map_find = glyph_reverse_map.find(glyphIndex);
               if (glyph_reverse_map_find == glyph_reverse_map.end())
               {
                 logError("ttf-parser: composite glyph of an unseen glyph", glyphIndex);
                 continue;
               }
+
               const auto glyph_character_index = glyph_reverse_map_find->second;
               if (glyph_character_index == 0)
-              {
-                //TTFDEBUG_PRINT("ttf-parser: null composite %d\n", glyphIndex);
                 continue;
-              }
+
               Glyph& composite_glyph_element = font_data->glyphs[glyph_character_index];
 
-              auto transform_curve = [&composite_glyph_element_transformation](Curve& _in) -> Curve
+              // 5. Transform and Copy Curves
+              // Lambda to apply affine transformation to the new Curve struct
+              auto transform_curve = [&composite_glyph_element_transformation](const Curve& _in) -> Curve
               {
                 Curve out;
-                out.p0.x() = _in.p0.x() * composite_glyph_element_transformation[0] + _in.p0.y() * composite_glyph_element_transformation[1] +
-                           composite_glyph_element_transformation[4];
-                out.p0.y() = _in.p0.x() * composite_glyph_element_transformation[2] + _in.p0.y() * composite_glyph_element_transformation[3] +
-                           composite_glyph_element_transformation[5];
-                out.p1.x() = _in.p1.x() * composite_glyph_element_transformation[0] + _in.p1.y() * composite_glyph_element_transformation[1] +
-                           composite_glyph_element_transformation[4];
-                out.p1.y() = _in.p1.x() * composite_glyph_element_transformation[2] + _in.p1.y() * composite_glyph_element_transformation[3] +
-                           composite_glyph_element_transformation[5];
-                out.c.x() = _in.c.x() * composite_glyph_element_transformation[0] + _in.c.y() * composite_glyph_element_transformation[1] +
-                          composite_glyph_element_transformation[4];
-                out.c.y() = _in.c.x() * composite_glyph_element_transformation[2] + _in.c.y() * composite_glyph_element_transformation[3] +
-                          composite_glyph_element_transformation[5];
+                const float* m = composite_glyph_element_transformation;
+
+                // Transform Start
+                out.start.x() = _in.start.x() * m[0] + _in.start.y() * m[1] + m[4];
+                out.start.y() = _in.start.x() * m[2] + _in.start.y() * m[3] + m[5];
+
+                // Transform Control
+                out.control.x() = _in.control.x() * m[0] + _in.control.y() * m[1] + m[4];
+                out.control.y() = _in.control.x() * m[2] + _in.control.y() * m[3] + m[5];
+
+                // Transform End
+                out.end.x() = _in.end.x() * m[0] + _in.end.y() * m[1] + m[4];
+                out.end.y() = _in.end.x() * m[2] + _in.end.y() * m[3] + m[5];
+
                 out.is_curve = _in.is_curve;
                 return out;
               };
@@ -1075,15 +1083,15 @@ namespace asset
               uint32 composite_glyph_path_count = uint32(composite_glyph_element.path_list.size());
               for (uint32 glyph_point_index = 0; glyph_point_index < composite_glyph_path_count; glyph_point_index++)
               {
-                FVector<Curve>& current_curves_list    = composite_glyph_element.path_list[glyph_point_index].geometry;
+                FVector<Curve>& current_curves_list      = composite_glyph_element.path_list[glyph_point_index].geometry;
                 uint32 composite_glyph_path_curves_count = uint32(current_curves_list.size());
                 Path new_path;
+
                 if (matched_points == false)
                 {
-                  for (uint32 glyph_curves_point_index = 0; glyph_curves_point_index < composite_glyph_path_curves_count;
-                       glyph_curves_point_index++)
+                  for (uint32 k = 0; k < composite_glyph_path_curves_count; k++)
                   {
-                    new_path.geometry.emplace_back(transform_curve(current_curves_list[glyph_curves_point_index]));
+                    new_path.geometry.emplace_back(transform_curve(current_curves_list[k]));
                   }
                 }
                 else

@@ -22,17 +22,17 @@ namespace
 
   struct SCurvedTriangle
   {
-    Vec2 p0;
-    Vec2 c;
-    Vec2 p1;
+    Vec2 start;
+    Vec2 control;
+    Vec2 end;
     bool isConcave = false;
   };
 
   bool isConcaveCurve(const asset::ttf::Curve& curve)
   {
-    const auto dirToEnd      = (curve.p1 - curve.p0).normalize();
+    const auto dirToEnd      = (curve.end - curve.start).normalize();
     const auto parallelToEnd = dirToEnd.parallelProduct();
-    const auto dirToControl  = (curve.c - curve.p0).normalize();
+    const auto dirToControl  = (curve.control - curve.start).normalize();
     if (parallelToEnd.dot(dirToControl) > 0.0f)
       return true;
     return false;
@@ -82,26 +82,26 @@ namespace
     {
       if (isConcaveCurve)
       {
-        points.emplace_back(curve.p0.x(), curve.p0.y());
-        points.emplace_back(curve.c.x(), curve.c.y());
-        points.emplace_back(curve.p1.x(), curve.p1.y());
+        points.emplace_back(curve.start.x(), curve.start.y());
+        points.emplace_back(curve.control.x(), curve.control.y());
+        points.emplace_back(curve.end.x(), curve.end.y());
       }
       else
       {
-        points.emplace_back(curve.p0.x(), curve.p0.y());
-        points.emplace_back(curve.p1.x(), curve.p1.y());
+        points.emplace_back(curve.start.x(), curve.start.y());
+        points.emplace_back(curve.end.x(), curve.end.y());
       }
     }
     else
     {
       if (isConcaveCurve)
       {
-        points.emplace_back(curve.c.x(), curve.c.y());
-        points.emplace_back(curve.p1.x(), curve.p1.y());
+        points.emplace_back(curve.control.x(), curve.control.y());
+        points.emplace_back(curve.end.x(), curve.end.y());
       }
       else
       {
-        points.emplace_back(curve.p1.x(), curve.p1.y());
+        points.emplace_back(curve.end.x(), curve.end.y());
       }
     }
   }
@@ -129,13 +129,13 @@ namespace
           {
             addNewPoints(cdtPoints, curve, true, currVertexIndexInPath);
             addNewEdges(cdtEdges, currVertexIndexInPath, 3, handledCurves, path.geometry.size());
-            curvedTriangles.push_back(SCurvedTriangle{.p0 = curve.p0, .c = curve.c, .p1 = curve.p1, .isConcave = true});
+            curvedTriangles.push_back(SCurvedTriangle{.start = curve.start, .control = curve.control, .end = curve.end, .isConcave = true});
           }
           else
           {
             addNewPoints(cdtPoints, curve, false, currVertexIndexInPath);
             addNewEdges(cdtEdges, currVertexIndexInPath, 2, handledCurves, path.geometry.size());
-            curvedTriangles.push_back(SCurvedTriangle{.p0 = curve.p0, .c = curve.c, .p1 = curve.p1, .isConcave = false});
+            curvedTriangles.push_back(SCurvedTriangle{.start = curve.start, .control = curve.control, .end = curve.end, .isConcave = false});
           }
         }
         else

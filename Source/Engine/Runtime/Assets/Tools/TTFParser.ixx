@@ -20,9 +20,9 @@ namespace asset
 
     export struct Curve
     {
-      Vec2 p0{};
-      Vec2 p1{};
-      Vec2 c{}; //control point if is_curve
+      Vec2 start{};
+      Vec2 control{};
+      Vec2 end{};
       bool is_curve{};
     };
 
