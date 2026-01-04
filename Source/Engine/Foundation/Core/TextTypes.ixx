@@ -26,5 +26,12 @@ export namespace core
     float scale;  // uniform scale TODO: should be replace to the half float
     uint32 glyphIndex;
   };
-  
+
+
+  struct SGlyphMeshData
+  {
+    FVector<Vec2> vertices;
+    FVector<Vec3UI> triangles;
+    FVector<uint32> primitiveTypes;
+  };
 }
