@@ -639,6 +639,13 @@ namespace math
         m_data[i]   = static_cast<T>(1);
     }
 
+    
+    REQUIRES_SIZE_EQ(2)
+    CVector<T, size> parallelProduct() const noexcept
+    {
+      return CVector<T, size>{y(), -x()};
+    }
+
     //================= STATICS =================
     static CVector<T, size> zero() noexcept { return CVector<T, size>{}; }
 
