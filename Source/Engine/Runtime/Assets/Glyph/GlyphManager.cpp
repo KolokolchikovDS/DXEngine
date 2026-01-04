@@ -1,5 +1,6 @@
 module;
 #include "CDT.h"
+#include "CDTUtils.h"
 module Engine.Runtime.Assets.Glyph.Manager;
 
 import Engine.Foundation.TextTypes;
@@ -30,7 +31,7 @@ namespace
     return false;
   }
 
-  void addNewEdgesImpl(FVector<CDT::Edge>& edges, int32 startIndex, int32 numNewPoints, int32 handledCurves, int32 numCurves)
+  void addNewEdgesImpl(std::vector<CDT::Edge>& edges, int32 startIndex, int32 numNewPoints, int32 handledCurves, int32 numCurves)
   {
     if (numNewPoints == 2)
     {
@@ -46,13 +47,12 @@ namespace
   }
 
 
-  void addNewEdges(FVector<CDT::Edge>& edges, int32 startIndex, int32 numNewPoints, int32 handledCurves, int32 numCurves)
+  void addNewEdges(std::vector<CDT::Edge>& edges, int32 startIndex, int32 numNewPoints, int32 handledCurves, int32 numCurves)
   {
-    if (edges.empty())
+    if (startIndex == 0)
       addNewEdgesImpl(edges, startIndex, numNewPoints, handledCurves, numCurves);
     else
     {
-      assert(startIndex > 0);
       edges.emplace_back(startIndex - 1, startIndex);
       addNewEdgesImpl(edges, startIndex, numNewPoints, handledCurves, numCurves);
     }
@@ -62,16 +62,16 @@ namespace
   {
     core::SGlyphMeshData result;
 
-    FVector<CDT::V2d<float>> cdtPoints;
-    FVector<CDT::Edge> cdtEdges;
-    FVector<SCurvedTriangle> curvedTriangles;
+    std::vector<CDT::V2d<float>> cdtPoints;
+    std::vector<CDT::Edge> cdtEdges;
+    std::vector<SCurvedTriangle> curvedTriangles;
 
     int32 glyphIndex = 0;
 
     for (const auto& path : glyph.path_list)
     {
-      int32 currVertexIndexInPath     = 0;
-      int32 handledCurves = 0;
+      int32 currVertexIndexInPath = 0;
+      int32 handledCurves         = 0;
 
       for (const auto& curve : path.geometry)
       {
@@ -113,7 +113,18 @@ namespace
       glyphIndex += currVertexIndexInPath;
     }
 
-    
+
+    CDT::Triangulation<float> cdt{
+        CDT::VertexInsertionOrder::Auto,
+        CDT::IntersectingConstraintEdges::TryResolve,
+        0};
+    CDT::RemoveDuplicatesAndRemapEdges(cdtPoints, cdtEdges);
+    cdt.insertVertices(cdtPoints);
+    cdt.insertEdges(cdtEdges);
+    cdt.eraseOuterTrianglesAndHoles();
+
+    const auto& vertices  = cdt.vertices;
+    const auto& triangles = cdt.triangles;
 
 
     return result;
