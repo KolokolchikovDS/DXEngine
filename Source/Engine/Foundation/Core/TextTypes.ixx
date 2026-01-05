@@ -5,7 +5,7 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
-  enum class ETextPrimitiveAttr : uint32
+  enum class EGlyphPrimitiveType : uint32
   {
     Solid = 0,
     Convex = 1,
@@ -32,6 +32,6 @@ export namespace core
   {
     FVector<Vec2> vertices;
     FVector<Vec3UI> triangles;
-    FVector<uint32> primitiveTypes;
+    FVector<EGlyphPrimitiveType> primitiveTypes;
   };
 }

@@ -23,7 +23,7 @@ namespace gfx
 
   export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, 1024>; // TODO: need calculate vertex count for all Glyphs
   export using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, 1024>; // TODO: need calculate triangles count for all Glyphs
-  export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::ETextPrimitiveAttr, 1, 1024>;
+  export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::EGlyphPrimitiveType, 1, 1024>;
   export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, 256>;
   export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, 1024>;
 
@@ -72,18 +72,18 @@ namespace gfx
       };
       m_glyphIndexBuffer.updateBufferData(0, glyphTriangles);
 
-      FVector<core::ETextPrimitiveAttr> primAttr =
+      FVector<core::EGlyphPrimitiveType> primAttr =
       {
-          core::ETextPrimitiveAttr::Convex, //0
-          core::ETextPrimitiveAttr::Convex, // 1
-          core::ETextPrimitiveAttr::Concave, // 2
-          core::ETextPrimitiveAttr::Concave, // 3
-          core::ETextPrimitiveAttr::Solid, // 4
-          core::ETextPrimitiveAttr::Solid, // 5
-          core::ETextPrimitiveAttr::Solid, // 6
-          core::ETextPrimitiveAttr::Solid, // 7
-          core::ETextPrimitiveAttr::Solid, // 8
-          core::ETextPrimitiveAttr::Solid, // 9
+          core::EGlyphPrimitiveType::Convex, //0
+          core::EGlyphPrimitiveType::Convex, // 1
+          core::EGlyphPrimitiveType::Concave, // 2
+          core::EGlyphPrimitiveType::Concave, // 3
+          core::EGlyphPrimitiveType::Solid, // 4
+          core::EGlyphPrimitiveType::Solid, // 5
+          core::EGlyphPrimitiveType::Solid, // 6
+          core::EGlyphPrimitiveType::Solid, // 7
+          core::EGlyphPrimitiveType::Solid, // 8
+          core::EGlyphPrimitiveType::Solid, // 9
       };
 
       m_glyphPerPrimitiveBuffer.updateBufferData(0, primAttr);

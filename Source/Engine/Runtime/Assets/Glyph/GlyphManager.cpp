@@ -10,6 +10,8 @@ import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
 
 import <cassert>;
+import <ranges>;
+import <optional>;
 
 namespace
 {
@@ -36,15 +38,15 @@ namespace
     return perpToEnd.dot(dirToControl) > 0.0f;
   }
 
-
   core::SGlyphMeshData buildGlyphMesh(const asset::ttf::Glyph& glyph)
   {
     core::SGlyphMeshData result;
+    std::vector<SCurvedTriangle> curvedTriangles;
 
     std::vector<CDT::V2d<float>> cdtPoints;
     std::vector<CDT::Edge> cdtEdges;
-    std::vector<SCurvedTriangle> curvedTriangles;
 
+    // Preparing structures before triangulation
     for (const auto& path : glyph.path_list)
     {
       if (path.geometry.empty())
@@ -97,8 +99,8 @@ namespace
       cdtEdges.emplace_back(currentPointIndex, contourStartIndex);
     }
 
+    // Triangulation
     CDT::RemoveDuplicatesAndRemapEdges(cdtPoints, cdtEdges);
-
     CDT::Triangulation<float> cdt{
         CDT::VertexInsertionOrder::Auto,
         CDT::IntersectingConstraintEdges::TryResolve,
@@ -108,14 +110,58 @@ namespace
     cdt.insertEdges(cdtEdges);
     cdt.eraseOuterTrianglesAndHoles();
 
-    result.vertices.reserve(cdt.vertices.size());
+    result.vertices.reserve(cdt.vertices.size() + curvedTriangles.size() * 3);
     for (const auto& v : cdt.vertices)
       result.vertices.emplace_back(v.x, v.y);
 
-    result.triangles.reserve(cdt.triangles.size());
+    result.triangles.reserve(cdt.triangles.size() + curvedTriangles.size());
     for (const auto& t : cdt.triangles)
+    {
       result.triangles.emplace_back(t.vertices[0], t.vertices[1], t.vertices[2]);
+      result.primitiveTypes.push_back(core::EGlyphPrimitiveType::Solid);
+    }
 
+    // add curved trangles
+    using IndexOpt   = std::optional<int64>;
+    auto indexGetter = [&result](const Vec2& vertex) -> IndexOpt
+    {
+      const auto startIt = std::ranges::find_if(result.vertices, [&vertex](const Vec2& v) { return v.isNearEqual(vertex); });
+      if (startIt != std::ranges::end(result.vertices))
+        return static_cast<int64>(std::distance(std::ranges::begin(result.vertices), startIt));
+      return std::nullopt;
+    };
+
+    auto vertexInserter = [&result](const Vec2& vertex) -> IndexOpt
+    {
+      result.vertices.push_back(vertex);
+      return static_cast<int64>(result.vertices.size() - 1);
+    };
+
+    for (const auto& curTri : curvedTriangles)
+    {
+      const auto startIndex = indexGetter(curTri.start).or_else(
+          [&]
+          {
+            return vertexInserter(curTri.start);
+          });
+
+      const auto controlIndex = indexGetter(curTri.control).or_else(
+          [&]
+          {
+            return vertexInserter(curTri.control);
+          });
+
+      const auto endIndex = indexGetter(curTri.end).or_else(
+          [&]
+          {
+            return vertexInserter(curTri.end);
+          });
+
+      result.triangles.emplace_back(*startIndex, *controlIndex, *endIndex);
+      result.primitiveTypes.push_back(curTri.isConcave == true ? core::EGlyphPrimitiveType::Concave : core::EGlyphPrimitiveType::Convex);
+    }
+
+    assert(result.triangles.size() == result.primitiveTypes.size());
     return result;
   }
 }
