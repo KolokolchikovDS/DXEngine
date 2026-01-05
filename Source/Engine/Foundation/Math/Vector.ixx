@@ -641,7 +641,7 @@ namespace math
 
     
     REQUIRES_SIZE_EQ(2)
-    CVector<T, size> parallelProduct() const noexcept
+    CVector<T, size> perpendicularProduct() const noexcept
     {
       return CVector<T, size>{y(), -x()};
     }

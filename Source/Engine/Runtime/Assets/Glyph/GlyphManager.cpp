@@ -30,81 +30,12 @@ namespace
 
   bool isConcaveCurve(const asset::ttf::Curve& curve)
   {
-    const auto dirToEnd      = (curve.end - curve.start).normalize();
-    const auto parallelToEnd = dirToEnd.parallelProduct();
-    const auto dirToControl  = (curve.control - curve.start).normalize();
-    if (parallelToEnd.dot(dirToControl) > 0.0f)
-      return true;
-    return false;
+    const auto dirToEnd     = (curve.end - curve.start).normalize();
+    const auto perpToEnd    = dirToEnd.perpendicularProduct();
+    const auto dirToControl = (curve.control - curve.start).normalize();
+    return perpToEnd.dot(dirToControl) > 0.0f;
   }
 
-  int32 calculateLastIndex(int32 handledCurves, int32 numCurves, int32 startIndex, int32 indexOffset)
-  {
-    return handledCurves + 1 == numCurves ? 0 : startIndex + indexOffset;
-  }
-
-  void addFirstNewEdges(std::vector<CDT::Edge>& edges, int32& index, int32 numPoints, int32 handledCurves, int32 numCurves)
-  {
-    if (numPoints == 2)
-    {
-      const auto lastIndex = calculateLastIndex(handledCurves, numCurves, index, 1);
-      edges.emplace_back(index, lastIndex);
-      index += 2;
-    }
-    else if (numPoints == 3)
-    {
-      edges.emplace_back(index, index + 1);
-      const auto lastIndex = calculateLastIndex(handledCurves, numCurves, index, 2);
-      edges.emplace_back(index + 1, lastIndex);
-      index += 3;
-    }
-  }
-  
-  void addNewEdges(std::vector<CDT::Edge>& edges, int32& index, int32 numPoints, int32 handledCurves, int32 numCurves)
-  {
-    if (index == 0)
-      addFirstNewEdges(edges, index, numPoints, handledCurves, numCurves);
-    else
-    {
-      edges.emplace_back(index - 1, index);
-      index++;
-      if (numPoints == 3)
-      {
-        const auto lastIndex = calculateLastIndex(handledCurves, numCurves, index, 1);
-        edges.emplace_back(index, lastIndex);
-      }
-    }
-  }
-
-  void addNewPoints(std::vector<CDT::V2d<float>>& points, const asset::ttf::Curve& curve, bool isConcaveCurve, int32 currVertexIndexInPath)
-  {
-    if (currVertexIndexInPath == 0)
-    {
-      if (isConcaveCurve)
-      {
-        points.emplace_back(curve.start.x(), curve.start.y());
-        points.emplace_back(curve.control.x(), curve.control.y());
-        points.emplace_back(curve.end.x(), curve.end.y());
-      }
-      else
-      {
-        points.emplace_back(curve.start.x(), curve.start.y());
-        points.emplace_back(curve.end.x(), curve.end.y());
-      }
-    }
-    else
-    {
-      if (isConcaveCurve)
-      {
-        points.emplace_back(curve.control.x(), curve.control.y());
-        points.emplace_back(curve.end.x(), curve.end.y());
-      }
-      else
-      {
-        points.emplace_back(curve.end.x(), curve.end.y());
-      }
-    }
-  }
 
   core::SGlyphMeshData buildGlyphMesh(const asset::ttf::Glyph& glyph)
   {
@@ -114,67 +45,80 @@ namespace
     std::vector<CDT::Edge> cdtEdges;
     std::vector<SCurvedTriangle> curvedTriangles;
 
-    int32 glyphIndex = 0;
-
     for (const auto& path : glyph.path_list)
     {
-      int32 currVertexIndexInPath = 0;
-      int32 handledCurves         = 0;
+      if (path.geometry.empty())
+        continue;
+
+      uint32 contourStartIndex = static_cast<uint32>(cdtPoints.size());
+      uint32 currentPointIndex = contourStartIndex;
+
+      const auto& firstCurve = path.geometry[0];
+      cdtPoints.push_back({firstCurve.start.x(), firstCurve.start.y()});
+
+      auto pushEdge = [&](uint32_t nextIdx)
+      {
+        cdtEdges.emplace_back(currentPointIndex, nextIdx);
+        currentPointIndex = nextIdx;
+      };
 
       for (const auto& curve : path.geometry)
       {
+        bool isConcave = false;
         if (curve.is_curve)
         {
-          if (isConcaveCurve(curve))
-          {
-            addNewPoints(cdtPoints, curve, true, currVertexIndexInPath);
-            addNewEdges(cdtEdges, currVertexIndexInPath, 3, handledCurves, path.geometry.size());
-            curvedTriangles.push_back(SCurvedTriangle{.start = curve.start, .control = curve.control, .end = curve.end, .isConcave = true});
-          }
-          else
-          {
-            addNewPoints(cdtPoints, curve, false, currVertexIndexInPath);
-            addNewEdges(cdtEdges, currVertexIndexInPath, 2, handledCurves, path.geometry.size());
-            curvedTriangles.push_back(SCurvedTriangle{.start = curve.start, .control = curve.control, .end = curve.end, .isConcave = false});
-          }
+          isConcave = isConcaveCurve(curve);
+          curvedTriangles.push_back(
+              SCurvedTriangle{
+                  .start = curve.start,
+                  .control = curve.control,
+                  .end = curve.end,
+                  .isConcave = isConcave
+              });
+        }
+
+        if (isConcave)
+        {
+          uint32_t controlIdx = static_cast<uint32>(cdtPoints.size());
+          cdtPoints.push_back({curve.control.x(), curve.control.y()});
+          pushEdge(controlIdx);
+
+          uint32_t endIdx = static_cast<uint32>(cdtPoints.size());
+          cdtPoints.push_back({curve.end.x(), curve.end.y()});
+          pushEdge(endIdx);
         }
         else
         {
-          addNewPoints(cdtPoints, curve, false, currVertexIndexInPath);
-          addNewEdges(cdtEdges, currVertexIndexInPath, 2, handledCurves, path.geometry.size());
+          uint32_t endIdx = static_cast<uint32>(cdtPoints.size());
+          cdtPoints.push_back({curve.end.x(), curve.end.y()});
+          pushEdge(endIdx);
         }
-
-        handledCurves++;
       }
-      glyphIndex += currVertexIndexInPath;
+      cdtEdges.emplace_back(currentPointIndex, contourStartIndex);
     }
 
+    CDT::RemoveDuplicatesAndRemapEdges(cdtPoints, cdtEdges);
 
     CDT::Triangulation<float> cdt{
         CDT::VertexInsertionOrder::Auto,
         CDT::IntersectingConstraintEdges::TryResolve,
         0};
-    CDT::RemoveDuplicatesAndRemapEdges(cdtPoints, cdtEdges);
+
     cdt.insertVertices(cdtPoints);
     cdt.insertEdges(cdtEdges);
     cdt.eraseOuterTrianglesAndHoles();
 
+    result.vertices.reserve(cdt.vertices.size());
     for (const auto& v : cdt.vertices)
-    {
-      result.vertices.reserve(cdt.vertices.size());
       result.vertices.emplace_back(v.x, v.y);
-    }
 
+    result.triangles.reserve(cdt.triangles.size());
     for (const auto& t : cdt.triangles)
-    {
-      result.triangles.reserve(cdt.triangles.size());
       result.triangles.emplace_back(t.vertices[0], t.vertices[1], t.vertices[2]);
-    }
 
     return result;
   }
 }
-
 
 asset::CGlyphManager::CGlyphManager()
 {
@@ -189,7 +133,7 @@ asset::CGlyphManager::CGlyphManager()
   FHashFlatMap<uint32, core::SGlyphMeshData> glyphMeshes;
 
   for (const auto& [_, glyph] : fontData.glyphs)
-    if (isCharacterAllowed(glyph.character))
+    if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
       glyphMeshes.emplace(glyph.character, buildGlyphMesh(glyph));
 
 
