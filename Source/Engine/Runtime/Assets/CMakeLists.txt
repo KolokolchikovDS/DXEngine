@@ -28,6 +28,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Graphics.Resources
     meshoptimizer
     CDT
+    TBB::tbb
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

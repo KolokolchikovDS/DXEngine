@@ -1,3 +1,6 @@
+module;
+#include <oneapi/tbb/scalable_allocator.h>
+
 export module Engine.Foundation.TextTypes;
 
 import Engine.Foundation.CoreTypes;
@@ -37,9 +40,11 @@ export namespace core
   struct SFontMetaData
   {
     uint16 unitsPerEm{};
-    int16 Ascender{};
-    int16 Descender{};
-    int16 LineGap{};
+    int16 ascender{};
+    int16 descender{};
+    int16 lineGap{};
+
+    bool operator==(const SFontMetaData&) const noexcept = default;
   };
 
   struct SFontData
@@ -47,5 +52,10 @@ export namespace core
     FString name;
     FHashFlatMap<uint32, SGlyphMeshData> glyphMeshes;
     SFontMetaData metaData;
+
+    bool operator==(const SFontData& rhs) const noexcept
+    {
+      return metaData == rhs.metaData && name.c_str() == rhs.name.c_str();
+    }
   };
 }

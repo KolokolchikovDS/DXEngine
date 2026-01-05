@@ -472,7 +472,7 @@ namespace asset
       file.close();
 
 
-      int error = parse_data(data_str.data(), font_data);
+      int8 error = parse_data(data_str.data(), font_data);
       return error;
     }
 
@@ -785,7 +785,6 @@ namespace asset
             contour_index[j]                                              = current_contour_index;
             point_index[current_contour_index][coutour_count_first_point] = j;
           }
-          uint16 current_flag_size = 1;
           FVector<int16_v2> points;
           points.resize(num_points);
           for (uint16 j = 0; j < num_points; j++)
@@ -1168,9 +1167,9 @@ namespace asset
       }
 
       font_data->meta_data.unitsPerEm = head_table.unitsPerEm;
-      font_data->meta_data.Ascender   = hhea_table.Ascender;
-      font_data->meta_data.Descender  = hhea_table.Descender;
-      font_data->meta_data.LineGap    = hhea_table.LineGap;
+      font_data->meta_data.ascender   = hhea_table.Ascender;
+      font_data->meta_data.descender  = hhea_table.Descender;
+      font_data->meta_data.lineGap    = hhea_table.LineGap;
 
       return 0;
     }

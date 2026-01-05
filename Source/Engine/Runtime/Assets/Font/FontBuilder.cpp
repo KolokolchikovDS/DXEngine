@@ -1,4 +1,5 @@
 module;
+#include <oneapi/tbb/scalable_allocator.h>
 #include "CDT.h"
 #include "CDTUtils.h"
 module Engine.Runtime.Assets.Font.Builder;
@@ -173,7 +174,7 @@ core::SFontData asset::loadFont(const FString& fontName)
   core::SFontData res;
   
   const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
-  const auto path      = fontsPath / fontName;
+  const auto path      = fontsPath / fontName / ".ttf";
 
   ttf::TTFFontData fontData;
 
@@ -186,6 +187,8 @@ core::SFontData asset::loadFont(const FString& fontName)
     if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
       glyphMeshes.emplace(glyph.character, buildGlyphMesh(glyph));
 
-
+  res.name = fontName;
+  res.glyphMeshes = std::move(glyphMeshes);
+  res.metaData = fontData.meta_data;
   return res;
 }
