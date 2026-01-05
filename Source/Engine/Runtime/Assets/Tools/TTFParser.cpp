@@ -442,12 +442,12 @@ namespace asset
       return offset;
     }
 
-    uint64_t FontData::FontNameData::to_uint64() const
+    uint64_t TTFFontData::FontNameData::to_uint64() const
     {
       return (uint64_t(platformID) << 32) | (uint64_t(encodingID) << 16) | uint64_t(languageID);
     }
 
-    void FontData::FontNameData::from_uint64(uint64_t _value)
+    void TTFFontData::FontNameData::from_uint64(uint64_t _value)
     {
       platformID = uint16((_value >> 32) & 0xFFFF);
       encodingID = uint16((_value >> 16) & 0xFFFF);
@@ -455,7 +455,7 @@ namespace asset
     }
 
 
-    int8 parse_file(const char* file_name, FontData* font_data)
+    int8 parse_file(const char* file_name, TTFFontData* font_data)
     {
       FString data_str;
       std::ifstream file(file_name, std::ifstream::binary);
@@ -479,7 +479,7 @@ namespace asset
     /*
     * Parse a ttf font and output glyph data into FontData
     */
-    int8 parse_data(const char* data, FontData* font_data)
+    int8 parse_data(const char* data, TTFFontData* font_data)
     {
       if (endian_tested == false)
       {
@@ -527,7 +527,7 @@ namespace asset
       //iterate through all name table platform, encoding and language combinations
       for (const auto& name_table_iterator : font_data->name_table)
       {
-        FontData::FontNameData font_name_data;
+        TTFFontData::FontNameData font_name_data;
         font_name_data.from_uint64(name_table_iterator.first);
         font_name_data.font_family = name_table_iterator.second[1];
         font_name_data.font_style  = name_table_iterator.second[2];
@@ -1175,7 +1175,7 @@ namespace asset
       return 0;
     }
 
-    int16 get_kerning_offset(FontData* font_data, uint32 left_glyph, uint32 right_glyph)
+    int16 get_kerning_offset(TTFFontData* font_data, uint32 left_glyph, uint32 right_glyph)
     {
       if (font_data->has_kerning_table)
       {

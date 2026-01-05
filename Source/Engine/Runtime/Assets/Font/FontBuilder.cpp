@@ -1,7 +1,9 @@
 module;
 #include "CDT.h"
 #include "CDTUtils.h"
-module Engine.Runtime.Assets.Glyph.Manager;
+module Engine.Runtime.Assets.Font.Builder;
+
+import Engine.Runtime.Assets.Tools.TTFParser;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.FileSystem;
@@ -121,7 +123,7 @@ namespace
       result.primitiveTypes.push_back(core::EGlyphPrimitiveType::Solid);
     }
 
-    // add curved trangles
+    // add curved triangles
     using IndexOpt   = std::optional<int64>;
     auto indexGetter = [&result](const Vec2& vertex) -> IndexOpt
     {
@@ -166,12 +168,14 @@ namespace
   }
 }
 
-asset::CGlyphManager::CGlyphManager()
+core::SFontData asset::loadFont(const FString& fontName)
 {
+  core::SFontData res;
+  
   const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
-  const auto path      = fontsPath / "Roboto-Light.ttf";
+  const auto path      = fontsPath / fontName;
 
-  ttf::FontData fontData;
+  ttf::TTFFontData fontData;
 
   const auto parseResult = ttf::parse_file(path.string().c_str(), &fontData);
   logInfo("Result parsing ttf file ", parseResult);
@@ -183,5 +187,5 @@ asset::CGlyphManager::CGlyphManager()
       glyphMeshes.emplace(glyph.character, buildGlyphMesh(glyph));
 
 
-  CDT::Triangulation<float> cdt;
+  return res;
 }

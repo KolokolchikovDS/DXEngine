@@ -26,12 +26,26 @@ export namespace core
     float scale;  // uniform scale TODO: should be replace to the half float
     uint32 glyphIndex;
   };
-
-
+  
   struct SGlyphMeshData
   {
     FVector<Vec2> vertices;
     FVector<Vec3UI> triangles;
     FVector<EGlyphPrimitiveType> primitiveTypes;
+  };
+
+  struct SFontMetaData
+  {
+    uint16 unitsPerEm{};
+    int16 Ascender{};
+    int16 Descender{};
+    int16 LineGap{};
+  };
+
+  struct SFontData
+  {
+    FString name;
+    FHashFlatMap<uint32, SGlyphMeshData> glyphMeshes;
+    SFontMetaData metaData;
   };
 }

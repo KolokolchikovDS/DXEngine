@@ -1,7 +1,7 @@
 export module Engine.Runtime.Assets.Manager;
 
 export import Engine.Runtime.Assets.MeshManager;
-import Engine.Runtime.Assets.Glyph.Manager;
+import Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
 
@@ -29,6 +29,6 @@ namespace asset
 
   private:
     CMeshManager m_meshManager;
-    CGlyphManager m_glyphManager;
+    CFontManager m_fontManager;
   };
 }

@@ -7,6 +7,7 @@ export module Engine.Runtime.Assets.Tools.TTFParser;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.TextTypes;
 
 namespace asset
 {
@@ -43,15 +44,9 @@ namespace asset
       Vec2 glyph_center{};
     };
 
-    export struct FontMetaData
-    {
-      uint16 unitsPerEm{};
-      int16 Ascender{};
-      int16 Descender{};
-      int16 LineGap{};
-    };
 
-    export struct FontData
+
+    export struct TTFFontData
     {
       struct FontNameData
       {
@@ -75,12 +70,12 @@ namespace asset
       FHashMap<uint64, int16> kerning_table;
 
       FHashMap<uint32, Glyph> glyphs;
-      FontMetaData meta_data;
+      core::SFontMetaData meta_data;
     };
 
     //Function definitions
-    export int8 parse_file(const char* file_name, FontData* font_data);
-    export int8 parse_data(const char* data, FontData* font_data);
-    export int16 get_kerning_offset(FontData* font_data, uint32_t left_glyph, uint32_t right_glyph);
+    export int8 parse_file(const char* file_name, TTFFontData* font_data);
+    export int8 parse_data(const char* data, TTFFontData* font_data);
+    export int16 get_kerning_offset(TTFFontData* font_data, uint32_t left_glyph, uint32_t right_glyph);
   }
 }
