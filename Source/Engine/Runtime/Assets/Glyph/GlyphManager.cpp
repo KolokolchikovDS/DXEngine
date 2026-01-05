@@ -125,9 +125,9 @@ namespace
     using IndexOpt   = std::optional<int64>;
     auto indexGetter = [&result](const Vec2& vertex) -> IndexOpt
     {
-      const auto startIt = std::ranges::find_if(result.vertices, [&vertex](const Vec2& v) { return v.isNearEqual(vertex); });
-      if (startIt != std::ranges::end(result.vertices))
-        return static_cast<int64>(std::distance(std::ranges::begin(result.vertices), startIt));
+      const auto it = std::ranges::find_if(result.vertices, [&vertex](const Vec2& v) { return v.isNearEqual(vertex); });
+      if (it != std::ranges::end(result.vertices))
+        return static_cast<int64>(std::distance(std::ranges::begin(result.vertices), it));
       return std::nullopt;
     };
 
