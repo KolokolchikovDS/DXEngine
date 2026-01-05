@@ -32,7 +32,7 @@ app::CApp::CApp()
       m_window->windowHeight(),
       m_window->isFullScreen());
 
-  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->geoManager());
+  m_assetManager = makeUniquePtr<asset::CAssetManager>(m_graphics->gpuBuffersManager());
 
   auto systemManager = makeUniquePtr<gameplay::CSystemsManager>(*m_inputController);
 

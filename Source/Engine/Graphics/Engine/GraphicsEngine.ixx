@@ -46,8 +46,8 @@ namespace gfx
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }
 
-    CGpuMeshBuffer& geoManager() noexcept { return m_buffersManager.m_gpuMeshBuffer; }
-    const CGpuMeshBuffer& geoManager() const noexcept { return m_buffersManager.m_gpuMeshBuffer; }
+    CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
+    const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
   
   private:
     dx12::CD3D12DeviceManager m_deviceManager;

@@ -18,14 +18,19 @@ import Engine.Foundation.TextTypes;
 
 namespace gfx
 {
+  export constexpr uint32 c_maxGlyphsVertices = 16'384;
+  export constexpr uint32 c_maxGlyphsTriangles = 16'384;
+  export constexpr uint32 c_maxGlyphs = 1024;
+  export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
+  
   export using InstanceDataBuffer    = CStructuredBuffer<core::SGpuInstanceData, core::c_numFrameBuffers, core::c_maxInstances>;
   export using InstanceIndicesBuffer = CStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
 
-  export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, 1024>; // TODO: need calculate vertex count for all Glyphs
-  export using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, 1024>; // TODO: need calculate triangles count for all Glyphs
-  export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::EGlyphPrimitiveType, 1, 1024>;
-  export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, 256>;
-  export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, 1024>;
+  export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, c_maxGlyphsVertices>; 
+  export using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, c_maxGlyphsTriangles>;
+  export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
+  export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
+  export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, c_maxRenderQueueGlyphs>;
 
   export class CGpuBuffersManager
   {
@@ -40,98 +45,7 @@ namespace gfx
         m_glyphPerPrimitiveBuffer{m_device, "Glyph per primitive"},
         m_glypletInfoBuffer{m_device, "Glyphlet info"},
         m_textRenderQueueBuffer{m_device, "Text Render Queue"}
-    {
-      // TODO: remove this test code
-      FVector<Vec2> glyphPos =
-      {
-          {+0.000f, -1.00f},
-          {+0.150f, -0.50f},
-          {+0.150f, +0.00f},
-          {+0.150f, +0.50f},
-          {+0.000f, +1.00f},
-          {-0.300f, +1.00f},
-          {-0.165f, +0.50f},
-          {-0.165f, +0.00f},
-          {-0.165f, -0.50f},
-          {-0.300f, -1.00f},
-      };
-      m_glyphVertexBuffer.updateBufferData(0, glyphPos);
-
-      const FVector<Vec3UI> glyphTriangles =
-      {
-          {0, 1, 2}, 
-          {2, 3, 4}, 
-          {5, 6, 7}, 
-          {7, 8, 9}, 
-          {4, 5, 6}, 
-          {4, 6, 2}, 
-          {6, 7, 2}, 
-          {7, 8, 2}, 
-          {2, 8, 0}, 
-          {9, 0, 8}, 
-      };
-      m_glyphIndexBuffer.updateBufferData(0, glyphTriangles);
-
-      FVector<core::EGlyphPrimitiveType> primAttr =
-      {
-          core::EGlyphPrimitiveType::Convex, //0
-          core::EGlyphPrimitiveType::Convex, // 1
-          core::EGlyphPrimitiveType::Concave, // 2
-          core::EGlyphPrimitiveType::Concave, // 3
-          core::EGlyphPrimitiveType::Solid, // 4
-          core::EGlyphPrimitiveType::Solid, // 5
-          core::EGlyphPrimitiveType::Solid, // 6
-          core::EGlyphPrimitiveType::Solid, // 7
-          core::EGlyphPrimitiveType::Solid, // 8
-          core::EGlyphPrimitiveType::Solid, // 9
-      };
-
-      m_glyphPerPrimitiveBuffer.updateBufferData(0, primAttr);
-
-
-      core::SGlyphletInfo braceGlyphletInfo;
-      braceGlyphletInfo.vertexBaseIndex   = 0;
-      braceGlyphletInfo.triangleBaseIndex = 0;
-      braceGlyphletInfo.vertexCount       = 10;
-      braceGlyphletInfo.primitiveCount    = 10;
-      FVector<core::SGlyphletInfo> glyphletInfoVec;
-      glyphletInfoVec.push_back(braceGlyphletInfo);
-      m_glypletInfoBuffer.updateBufferData(0, glyphletInfoVec);
-
-
-      FVector<core::SCharacterRenderInfo> renderQueue;
-      core::SCharacterRenderInfo char1;
-      char1.pos = Vec2{100.0f, 500.0f};
-      char1.scale = 10.0f;
-      char1.glyphIndex = 0;
-      renderQueue.push_back(char1);
-      
-      core::SCharacterRenderInfo char2;
-      char2.pos = Vec2{200.0f, 500.0f};
-      char2.scale = 25.0f;
-      char2.glyphIndex = 0;
-      renderQueue.push_back(char2);
-      
-      core::SCharacterRenderInfo char3;
-      char3.pos = Vec2{300.0f, 500.0f};
-      char3.scale = 50.0f;
-      char3.glyphIndex = 0;
-      renderQueue.push_back(char3);
-
-      core::SCharacterRenderInfo char4;
-      char4.pos = Vec2{400.0f, 500.0f};
-      char4.scale = 100.0f;
-      char4.glyphIndex = 0;
-      renderQueue.push_back(char4);
-
-      core::SCharacterRenderInfo char5;
-      char5.pos = Vec2{500.0f, 500.0f};
-      char5.scale = 150.0f;
-      char5.glyphIndex = 0;
-      renderQueue.push_back(char5);
-      
-      m_textRenderQueueBuffer.updateBufferData(0, renderQueue);
-    }
+    {}
 
     nvrhi::DeviceHandle m_device;
 

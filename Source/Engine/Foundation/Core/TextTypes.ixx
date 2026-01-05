@@ -55,7 +55,7 @@ export namespace core
 
     bool operator==(const SFontData& rhs) const noexcept
     {
-      return metaData == rhs.metaData && name.c_str() == rhs.name.c_str();
+      return metaData == rhs.metaData && name == rhs.name && glyphMeshes.size() == rhs.glyphMeshes.size();
     }
   };
 }
