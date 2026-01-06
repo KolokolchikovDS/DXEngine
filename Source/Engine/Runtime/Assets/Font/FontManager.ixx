@@ -54,7 +54,9 @@ namespace asset
         glyphlet.vertexCount       = mesh.vertices.size();
         glyphlet.primitiveCount    = mesh.triangles.size();
 
-        vertices.append_range(mesh.vertices);
+        for (const auto& v : mesh.vertices)
+          vertices.push_back(v / result.metaData.unitsPerEm);
+
         triangles.append_range(mesh.triangles);
         primitiveTypes.append_range(mesh.primitiveTypes);
         glyphlets.push_back(std::move(glyphlet));

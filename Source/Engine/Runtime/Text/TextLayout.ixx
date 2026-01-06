@@ -6,6 +6,7 @@ import Engine.Foundation.TextTypes;
 
 import Engine.Runtime.Assets.Font.Manager;
 
+
 namespace text
 {
   export enum class EHorizontalAlign : uint8
@@ -30,7 +31,7 @@ namespace text
   };
 
 
-  export SBakedText bakeText(const FString& text, const core::SFontData& fontData, const STextLayoutOptions& options)
+  export SBakedText bakeText(const FVector<FString>& text, const core::SFontData& fontData, STextLayoutOptions options)
   {
     SBakedText result;
 
