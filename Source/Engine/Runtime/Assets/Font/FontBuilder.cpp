@@ -172,7 +172,7 @@ namespace
 core::SFontRawData asset::loadFont(const FString& fontName)
 {
   core::SFontRawData res;
-  FString fileName = fontName + ".ttf";
+  FString fileName     = fontName + ".ttf";
   const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
   const auto path      = fontsPath / fileName;
 
@@ -181,14 +181,26 @@ core::SFontRawData asset::loadFont(const FString& fontName)
   const auto parseResult = ttf::parse_file(path.string().c_str(), &fontData);
   logInfo("Result parsing ttf file ", parseResult);
 
-  FHashFlatMap<uint32, core::SGlyphMeshData> glyphMeshes;
+  FHashFlatMap<uint32, core::SGlyphRawData> glyphsRawData;
 
   for (const auto& [_, glyph] : fontData.glyphs)
     if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
-      glyphMeshes.emplace(glyph.character, buildGlyphMesh(glyph));
+    {
+      core::SGlyphRawData grd;
+      grd.mesh = buildGlyphMesh(glyph);
 
-  res.name = fontName;
-  res.glyphMeshes = std::move(glyphMeshes);
-  res.metaData = fontData.meta_data;
+      core::SGlyphLayoutData gld{};
+      gld.advanceWidth    = glyph.advance_width;
+      gld.leftSideBearing = glyph.left_side_bearing;
+      gld.glyphCenter     = glyph.glyph_center;
+      
+      grd.layout          = std::move(gld);
+
+      glyphsRawData.emplace(glyph.character, std::move(grd));
+    }
+
+  res.name         = fontName;
+  res.glyphsRawData = std::move(glyphsRawData);
+  res.metaData     = fontData.meta_data;
   return res;
 }

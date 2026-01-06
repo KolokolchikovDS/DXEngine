@@ -18,6 +18,9 @@ import Engine.Foundation.TextTypes;
 
 namespace gfx
 {
+  export using GlyphVertexType   = Vec2;
+  export using GlyphTriangleType = Vec3UI;
+
   export constexpr uint32 c_maxGlyphsVertices    = 16'384;
   export constexpr uint32 c_maxGlyphsTriangles   = 16'384;
   export constexpr uint32 c_maxGlyphs            = 1024;
@@ -28,8 +31,8 @@ namespace gfx
   export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
 
   // TODO: need to implement dynamically resizable buffers.
-  export using GlyphVertexBuffer       = CStaticStructuredBuffer<Vec2, 1, c_maxGlyphsVertices>;
-  export using GlyphIndexBuffer        = CStaticStructuredBuffer<Vec3UI, 1, c_maxGlyphsTriangles>;
+  export using GlyphVertexBuffer       = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
+  export using GlyphTrianglesBuffer    = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
   export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
   export using GlypletInfoBuffer       = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
   export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::SCharacterRenderInfo, 1, c_maxRenderQueueGlyphs>;
@@ -51,7 +54,7 @@ namespace gfx
   {
     explicit STextBuffers(nvrhi::IDevice* pDevice)
       : glyphVertexBuffer{pDevice, "Glyph vertexes "},
-        glyphIndexBuffer{pDevice, "Glyph indexes"},
+        glyphTrianglesBuffer{pDevice, "Glyph triangles"},
         glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive"},
         glypletInfoBuffer{pDevice, "Glyphlet info"},
         textRenderQueueBuffer{pDevice, "Text Render Queue"}
@@ -59,7 +62,7 @@ namespace gfx
     }
 
     GlyphVertexBuffer glyphVertexBuffer;
-    GlyphIndexBuffer glyphIndexBuffer;
+    GlyphTrianglesBuffer glyphTrianglesBuffer;
     GlyphPerPrimitiveBuffer glyphPerPrimitiveBuffer;
     GlypletInfoBuffer glypletInfoBuffer;
     TextRenderQueueBuffer textRenderQueueBuffer;

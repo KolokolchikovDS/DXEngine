@@ -8,6 +8,9 @@ import Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
+
+import <cassert>;
 
 
 namespace asset
@@ -20,11 +23,53 @@ namespace asset
     explicit CFontManager(gfx::STextBuffers& textBuffers)
       : m_textBuffers{textBuffers}
     {
-      m_fontData.emplace(c_testFontName, loadFont(c_testFontName));
+      buildFontGlyphs(c_testFontName);
     }
 
   private:
+    void buildFontGlyphs(const FString& fontName)
+    {
+      auto fontRawData = loadFont(fontName);
+
+      core::SFontData result;
+      result.name     = fontRawData.name;
+      result.metaData = fontRawData.metaData;
+
+      FVector<gfx::GlyphVertexType> vertices;
+      FVector<gfx::GlyphTriangleType> triangles;
+      FVector<core::EGlyphPrimitiveType> primitiveTypes;
+      FVector<core::SGlyphletInfo> glyphlets;
+
+      for (auto& [unicode, rawData] : fontRawData.glyphsRawData)
+      {
+        auto& [mesh, layout] = rawData;
+        assert(mesh.triangles.size() == mesh.primitiveTypes.size());
+
+        core::SGlyphletInfo glyphlet;
+        glyphlet.vertexBaseIndex   = vertices.size();
+        glyphlet.triangleBaseIndex = triangles.size();
+        glyphlet.vertexCount       = mesh.vertices.size();
+        glyphlet.primitiveCount    = mesh.triangles.size();
+
+        vertices.append_range(mesh.vertices);
+        triangles.append_range(mesh.triangles);
+        primitiveTypes.append_range(mesh.primitiveTypes);
+        glyphlets.push_back(std::move(glyphlet));
+
+        result.glyphletIndex.emplace(unicode, glyphlets.size() - 1);
+        result.glyphLayoutData.emplace(unicode, layout);
+      }
+
+      //TODO: Implement loading multiple fonts. Currently, each new font overwrites the buffers of the old one.
+      m_textBuffers.glyphVertexBuffer.updateBufferData(0, vertices);
+      m_textBuffers.glyphTrianglesBuffer.updateBufferData(0, triangles);
+      m_textBuffers.glyphPerPrimitiveBuffer.updateBufferData(0, primitiveTypes);
+      m_textBuffers.glypletInfoBuffer.updateBufferData(0, glyphlets);
+
+      m_fontData.emplace(result.name, std::move(result));
+    }
+
     gfx::STextBuffers& m_textBuffers;
-    FHashFlatMap<FString, core::SFontRawData> m_fontData;
+    FHashFlatMap<FString, core::SFontData> m_fontData;
   };
 }

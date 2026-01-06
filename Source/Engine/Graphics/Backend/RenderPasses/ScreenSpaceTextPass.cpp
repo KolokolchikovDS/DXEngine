@@ -73,7 +73,7 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   const auto& textBuffers = m_buffersManager->textBuffers();
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, textBuffers.glyphVertexBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.glyphIndexBuffer.gpuBuffer(0)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.glyphTrianglesBuffer.gpuBuffer(0)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, textBuffers.glyphPerPrimitiveBuffer.gpuBuffer(0)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, textBuffers.glypletInfoBuffer.gpuBuffer(0)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, textBuffers.textRenderQueueBuffer.gpuBuffer(0)))

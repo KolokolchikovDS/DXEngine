@@ -17,10 +17,10 @@ export namespace core
 
   struct SGlyphletInfo
   {
-    uint32 vertexBaseIndex;
-    uint32 triangleBaseIndex;
-    uint32 vertexCount;
-    uint32 primitiveCount;
+    uint32 vertexBaseIndex{};
+    uint32 triangleBaseIndex{};
+    uint32 vertexCount{};
+    uint32 primitiveCount{};
 
     bool operator==(const SGlyphletInfo&) const noexcept = default;
   };
@@ -49,46 +49,45 @@ export namespace core
     bool operator==(const SFontMetaData&) const noexcept = default;
   };
 
+  struct SGlyphLayoutData
+  {
+    uint16 advanceWidth{};
+    int16 leftSideBearing{};
+    Vec2 glyphCenter{};
+  };
+
+  struct SGlyphRawData
+  {
+    SGlyphMeshData mesh;
+    SGlyphLayoutData layout;
+  };
+  
+  using Unicode = uint32;
+  
   struct SFontRawData
   {
     FString name;
-    FHashFlatMap<uint32, SGlyphMeshData> glyphMeshes;
+    FHashFlatMap<Unicode, SGlyphRawData> glyphsRawData;
     SFontMetaData metaData;
 
     bool operator==(const SFontRawData& rhs) const noexcept
     {
-      return metaData == rhs.metaData && name == rhs.name && glyphMeshes.size() == rhs.glyphMeshes.size();
+      return metaData == rhs.metaData && name == rhs.name;
     }
   };
   
-  struct SGlyphRenderData
-  {
-    SGlyphRenderData(SGlyphletInfo info, uint32 index)
-      : glyphletInfo{info},
-        gpuBufferIndex{index}
-    {
-    }
-
-    SGlyphletInfo glyphletInfo;
-    uint32 gpuBufferIndex;
-
-    bool operator==(const SGlyphRenderData& rhs) const noexcept
-    {
-      return glyphletInfo == rhs.glyphletInfo && gpuBufferIndex == rhs.gpuBufferIndex;
-    }
-  };
-
-  using Unicode = uint32;
+  using GlyphletBufferIndex = uint32;
   
   struct SFontData
   {
     FString name;
     SFontMetaData metaData;
-    FHashFlatMap<Unicode, SGlyphRenderData> glyphMeshes;
-
+    FHashFlatMap<Unicode, SGlyphLayoutData> glyphLayoutData;
+    FHashFlatMap<Unicode, SGlyphLayoutData> glyphletIndex;
+    
     bool operator==(const SFontData& rhs) const noexcept
     {
-      return name == rhs.name && metaData == rhs.metaData && glyphMeshes.size() == rhs.glyphMeshes.size();
+      return name == rhs.name && metaData == rhs.metaData;
     }
   };
 }
