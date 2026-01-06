@@ -111,8 +111,9 @@ namespace
 
     cdt.insertVertices(cdtPoints);
     cdt.insertEdges(cdtEdges);
-    cdt.eraseOuterTrianglesAndHoles();
+    cdt.eraseOuterTriangles();
 
+    
     result.vertices.reserve(cdt.vertices.size() + curvedTriangles.size() * 3);
     for (const auto& v : cdt.vertices)
       result.vertices.emplace_back(v.x, v.y);
