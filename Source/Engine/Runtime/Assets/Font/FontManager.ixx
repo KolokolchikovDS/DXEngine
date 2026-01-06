@@ -57,7 +57,7 @@ namespace asset
         const float scaleFactor = 1.0f / static_cast<float>(result.metaData.unitsPerEm);
         
         for (const auto& v : mesh.vertices)
-          vertices.push_back(v * scaleFactor);
+          vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
 
         triangles.append_range(mesh.triangles);
         primitiveTypes.append_range(mesh.primitiveTypes);
