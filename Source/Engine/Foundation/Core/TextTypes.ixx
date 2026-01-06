@@ -51,8 +51,8 @@ export namespace core
 
   struct SGlyphLayoutData
   {
-    uint16 advanceWidth{};
-    int16 leftSideBearing{};
+    float advanceWidth{};
+    float leftSideBearing{};
     Vec2 glyphCenter{};
   };
 

@@ -54,8 +54,10 @@ namespace asset
         glyphlet.vertexCount       = mesh.vertices.size();
         glyphlet.primitiveCount    = mesh.triangles.size();
 
+        const float scaleFactor = 1.0f / static_cast<float>(result.metaData.unitsPerEm);
+        
         for (const auto& v : mesh.vertices)
-          vertices.push_back(v / result.metaData.unitsPerEm);
+          vertices.push_back(v * scaleFactor);
 
         triangles.append_range(mesh.triangles);
         primitiveTypes.append_range(mesh.primitiveTypes);
@@ -63,8 +65,11 @@ namespace asset
 
         core::SGlyphRenderData grd;
         grd.index  = glyphlets.size() - 1;
-        grd.layout = layout;
-
+        
+        grd.layout.advanceWidth = layout.advanceWidth * scaleFactor;
+        grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;
+        grd.layout.glyphCenter = layout.glyphCenter * scaleFactor;
+        
         result.glyphsRenderData.emplace(unicode, std::move(grd));
       }
 
