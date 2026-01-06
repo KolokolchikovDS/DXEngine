@@ -52,4 +52,5 @@ target_link_libraries(${TARGET_NAME} PRIVATE
         Engine.Runtime.Assets
         Engine.Runtime.Gameplay
         Engine.Runtime.Input
+        Engine.Runtime.Text
         )

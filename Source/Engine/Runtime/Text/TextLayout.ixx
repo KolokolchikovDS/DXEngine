@@ -18,7 +18,7 @@ namespace text
 
   export struct STextLayoutOptions
   {
-    float fontSize = 16.0f;
+    float fontSize = 32.0f;
     float maxWidth = -1.0f;
     Vec2 startPosition;
     EHorizontalAlign hAlign = EHorizontalAlign::Left;
@@ -31,11 +31,12 @@ namespace text
   };
 
 
-  export SBakedText bakeText(const FU32String& text, const core::SFontData& fontData, STextLayoutOptions options)
+  export FVector<core::SCharacterRenderInfo> bakeText(const FU32String& text, const core::SFontData& fontData, STextLayoutOptions options)
   {
-    SBakedText result;
-    result.glyphs.reserve(text.size());
+    FVector<core::SCharacterRenderInfo> result;
+    result.reserve(text.size());
 
+    Vec2 currentOffset;
     for (auto c : text)
     {
       const auto unicode = static_cast<uint32>(c);
@@ -46,11 +47,15 @@ namespace text
         
         core::SCharacterRenderInfo renderInfo;
         // TODO: remove this Test code, need to implement right bake text
-        renderInfo.pos = options.startPosition + Vec2{glyph.layout.advanceWidth, 0.0};
+
+        float xOffset = glyph.layout.leftSideBearing * options.fontSize;
+        currentOffset += Vec2{xOffset, 0.0};
+        renderInfo.pos = options.startPosition + currentOffset;
         renderInfo.scale = options.fontSize;
         renderInfo.glyphIndex = glyph.index;
 
-        result.glyphs.push_back(std::move(renderInfo));
+        result.push_back(std::move(renderInfo));
+        currentOffset += Vec2{glyph.layout.advanceWidth * options.fontSize, 0.0f};
       }
       else
         logWarning("bakeText: character ", c, " was not found");
