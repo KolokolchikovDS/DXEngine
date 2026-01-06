@@ -28,14 +28,15 @@ namespace gfx
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
-      m_buffersManager.m_instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
-      m_buffersManager.m_instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
+      auto& instanceBuffers = m_buffersManager.instanceBuffers();
+      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
+      instanceBuffers.instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
 
       SRenderResources resources;
-      resources.indexBuffer = m_buffersManager.m_gpuMeshBuffer.indexBuffer();
-      resources.vertexBuffer = m_buffersManager.m_gpuMeshBuffer.vertexBuffer();
-      resources.instanceDataBuffer =  m_buffersManager.m_instanceDataBuffer.gpuBuffer(bufferIndex);
-      resources.instanceIndexesBuffer = m_buffersManager.m_instanceIndicesBuffer.gpuBuffer(bufferIndex);
+      resources.indexBuffer = m_buffersManager.meshBuffer().indexBuffer();
+      resources.vertexBuffer = m_buffersManager.meshBuffer().vertexBuffer();
+      resources.instanceDataBuffer =  instanceBuffers.instanceDataBuffer.gpuBuffer(bufferIndex);
+      resources.instanceIndexesBuffer = instanceBuffers.instanceIndicesBuffer.gpuBuffer(bufferIndex);
 
       SRenderFrameContext context;
       context.batches = createRenderBatches(scene);

@@ -18,46 +18,76 @@ import Engine.Foundation.TextTypes;
 
 namespace gfx
 {
-  export constexpr uint32 c_maxGlyphsVertices = 16'384;
-  export constexpr uint32 c_maxGlyphsTriangles = 16'384;
-  export constexpr uint32 c_maxGlyphs = 1024;
+  export constexpr uint32 c_maxGlyphsVertices    = 16'384;
+  export constexpr uint32 c_maxGlyphsTriangles   = 16'384;
+  export constexpr uint32 c_maxGlyphs            = 1024;
   export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
-  
-  export using InstanceDataBuffer    = CStructuredBuffer<core::SGpuInstanceData, core::c_numFrameBuffers, core::c_maxInstances>;
-  export using InstanceIndicesBuffer = CStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
 
-  export using GlyphVertexBuffer       = CStructuredBuffer<Vec2, 1, c_maxGlyphsVertices>; 
-  export using GlyphIndexBuffer        = CStructuredBuffer<Vec3UI, 1, c_maxGlyphsTriangles>;
-  export using GlyphPerPrimitiveBuffer = CStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
-  export using GlypletInfoBuffer       = CStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
-  export using TextRenderQueueBuffer   = CStructuredBuffer<core::SCharacterRenderInfo, 1, c_maxRenderQueueGlyphs>;
+  // TODO: need to implement dynamically resizable buffers.
+  export using InstanceDataBuffer    = CStaticStructuredBuffer<core::SGpuInstanceData, core::c_numFrameBuffers, core::c_maxInstances>;
+  export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
+
+  // TODO: need to implement dynamically resizable buffers.
+  export using GlyphVertexBuffer       = CStaticStructuredBuffer<Vec2, 1, c_maxGlyphsVertices>;
+  export using GlyphIndexBuffer        = CStaticStructuredBuffer<Vec3UI, 1, c_maxGlyphsTriangles>;
+  export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
+  export using GlypletInfoBuffer       = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
+  export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::SCharacterRenderInfo, 1, c_maxRenderQueueGlyphs>;
+
+
+  export struct SInstanceBuffers
+  {
+    explicit SInstanceBuffers(nvrhi::IDevice* pDevice)
+      : instanceDataBuffer{pDevice, "Instance Data "},
+        instanceIndicesBuffer{pDevice, "Instance Indices "}
+    {
+    }
+
+    InstanceDataBuffer instanceDataBuffer;
+    InstanceIndicesBuffer instanceIndicesBuffer;
+  };
+
+  export struct STextBuffers
+  {
+    explicit STextBuffers(nvrhi::IDevice* pDevice)
+      : glyphVertexBuffer{pDevice, "Glyph vertexes "},
+        glyphIndexBuffer{pDevice, "Glyph indexes"},
+        glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive"},
+        glypletInfoBuffer{pDevice, "Glyphlet info"},
+        textRenderQueueBuffer{pDevice, "Text Render Queue"}
+    {
+    }
+
+    GlyphVertexBuffer glyphVertexBuffer;
+    GlyphIndexBuffer glyphIndexBuffer;
+    GlyphPerPrimitiveBuffer glyphPerPrimitiveBuffer;
+    GlypletInfoBuffer glypletInfoBuffer;
+    TextRenderQueueBuffer textRenderQueueBuffer;
+  };
+
 
   export class CGpuBuffersManager
   {
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
-      : m_device{pDevice},
-        m_gpuMeshBuffer{pDevice},
-        m_instanceDataBuffer{m_device, "Instance Data "},
-        m_instanceIndicesBuffer{m_device, "Instance Indices "},
-        m_glyphVertexBuffer{m_device, "Glyph vertexes "},
-        m_glyphIndexBuffer{m_device, "Glyph indexes"},
-        m_glyphPerPrimitiveBuffer{m_device, "Glyph per primitive"},
-        m_glypletInfoBuffer{m_device, "Glyphlet info"},
-        m_textRenderQueueBuffer{m_device, "Text Render Queue"}
-    {}
+      : m_meshBuffer{pDevice},
+        m_instanceBuffers{pDevice},
+        m_textBuffers{pDevice}
+    {
+    }
 
-    nvrhi::DeviceHandle m_device;
+    CGpuMeshBuffer& meshBuffer() noexcept { return m_meshBuffer; }
+    const CGpuMeshBuffer& meshBuffer() const noexcept { return m_meshBuffer; }
 
-    CGpuMeshBuffer m_gpuMeshBuffer;
-    InstanceDataBuffer m_instanceDataBuffer;
-    InstanceIndicesBuffer m_instanceIndicesBuffer;
+    SInstanceBuffers& instanceBuffers() noexcept { return m_instanceBuffers; }
+    const SInstanceBuffers& instanceBuffers() const noexcept { return m_instanceBuffers; }
 
-    // Text buffers
-    GlyphVertexBuffer m_glyphVertexBuffer;
-    GlyphIndexBuffer m_glyphIndexBuffer;
-    GlyphPerPrimitiveBuffer m_glyphPerPrimitiveBuffer;
-    GlypletInfoBuffer m_glypletInfoBuffer;
-    TextRenderQueueBuffer m_textRenderQueueBuffer;
+    STextBuffers& textBuffers() noexcept { return m_textBuffers; }
+    const STextBuffers& textBuffers() const noexcept { return m_textBuffers; }
+
+  private:
+    CGpuMeshBuffer m_meshBuffer;
+    SInstanceBuffers m_instanceBuffers;
+    STextBuffers m_textBuffers;
   };
 }
