@@ -169,9 +169,9 @@ namespace
   }
 }
 
-core::SFontData asset::loadFont(const FString& fontName)
+core::SFontRawData asset::loadFont(const FString& fontName)
 {
-  core::SFontData res;
+  core::SFontRawData res;
   FString fileName = fontName + ".ttf";
   const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
   const auto path      = fontsPath / fileName;

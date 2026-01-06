@@ -17,14 +17,14 @@ namespace asset
   export class CFontManager
   {
   public:
-    explicit CFontManager(gfx::CGpuBuffersManager& buffManager)
-      : m_bufferManager{buffManager}
+    explicit CFontManager(gfx::STextBuffers& textBuffers)
+      : m_textBuffers{textBuffers}
     {
       m_fontData.emplace(c_testFontName, loadFont(c_testFontName));
     }
 
   private:
-    gfx::CGpuBuffersManager& m_bufferManager;
-    FHashFlatMap<FString, core::SFontData> m_fontData;
+    gfx::STextBuffers& m_textBuffers;
+    FHashFlatMap<FString, core::SFontRawData> m_fontData;
   };
 }
