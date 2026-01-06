@@ -26,6 +26,9 @@ namespace asset
       buildFontGlyphs(c_testFontName);
     }
 
+    bool containsFont(const FString& fontName) const { return m_fontData.contains(fontName); }
+    const core::SFontData& fontData(const FString& fontName) const { return m_fontData.at(fontName); }
+
   private:
     void buildFontGlyphs(const FString& fontName)
     {
@@ -56,8 +59,11 @@ namespace asset
         primitiveTypes.append_range(mesh.primitiveTypes);
         glyphlets.push_back(std::move(glyphlet));
 
-        result.glyphletIndex.emplace(unicode, glyphlets.size() - 1);
-        result.glyphLayoutData.emplace(unicode, layout);
+        core::SGlyphRenderData grd;
+        grd.index  = glyphlets.size() - 1;
+        grd.layout = layout;
+
+        result.glyphsRenderData.emplace(unicode, std::move(grd));
       }
 
       //TODO: Implement loading multiple fonts. Currently, each new font overwrites the buffers of the old one.

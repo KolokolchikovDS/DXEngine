@@ -77,13 +77,18 @@ export namespace core
   };
   
   using GlyphletBufferIndex = uint32;
+
+  struct SGlyphRenderData
+  {
+    SGlyphLayoutData layout;
+    GlyphletBufferIndex index;
+  };
   
   struct SFontData
   {
     FString name;
     SFontMetaData metaData;
-    FHashFlatMap<Unicode, SGlyphLayoutData> glyphLayoutData;
-    FHashFlatMap<Unicode, SGlyphLayoutData> glyphletIndex;
+    FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
     
     bool operator==(const SFontData& rhs) const noexcept
     {
