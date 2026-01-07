@@ -50,27 +50,27 @@ app::CApp::CApp()
   text::STextLayoutOptions o1{};
   o1.startPosition = Vec2{100.0f, 100.0f};
   o1.fontSize = 16.0f;
-  auto q1 = text::bakeText(FU32String{U"QWERTY0"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o1);
+  auto q1 = text::bakeText(FU32String{U"1234567890!@#$%^&*()_+=[]{}<>/"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o1);
 
   text::STextLayoutOptions o2{};
-  o2.startPosition = Vec2{200.0f, 200.0f};
+  o2.startPosition = Vec2{100.0f, 200.0f};
   o2.fontSize = 32.0f;
-  auto q2 = text::bakeText(FU32String{U"QWERTY0"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o2);
+  auto q2 = text::bakeText(FU32String{U"1234567890!@#$%^&*()_+=[]{}<>/"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o2);
 
   text::STextLayoutOptions o3{};
-  o3.startPosition = Vec2{300.0f, 300.0f};
+  o3.startPosition = Vec2{100.0f, 300.0f};
   o3.fontSize = 64.0f;
-  auto q3 = text::bakeText(FU32String{U"QWERTY0"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o3);
+  auto q3 = text::bakeText(FU32String{U"1234567890!@#$%^&*()_+=[]{}<>/"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o3);
 
   text::STextLayoutOptions o4{};
-  o4.startPosition = Vec2{500.0f, 500.0f};
+  o4.startPosition = Vec2{100.0f, 500.0f};
   o4.fontSize = 128.0f;
-  auto q4 = text::bakeText(FU32String{U"QW4R130"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o4);
+  auto q4 = text::bakeText(FU32String{U"1234567890"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o4);
 
   text::STextLayoutOptions o5{};
-  o5.startPosition = Vec2{500.0f, 800.0f};
+  o5.startPosition = Vec2{100.0f, 800.0f};
   o5.fontSize = 256.0f;
-  auto q5 = text::bakeText(FU32String{U"Q89Rb20"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o5);
+  auto q5 = text::bakeText(FU32String{U"1234567890"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o5);
 
 
   FVector<core::SCharacterRenderInfo>  queue;

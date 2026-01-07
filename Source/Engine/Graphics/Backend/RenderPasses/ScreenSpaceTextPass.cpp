@@ -95,7 +95,7 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
 
   m_commandList->setPushConstants(&projMatrix, sizeof(Matrix));
 
-  m_commandList->dispatchMesh(35);
+  m_commandList->dispatchMesh(110);
 
 
   m_commandList->close();

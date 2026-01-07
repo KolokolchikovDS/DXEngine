@@ -88,29 +88,14 @@ float computeQuadraticBezierFunction(const float2 uv)
 
 float4 PS(PixelIn p) : SV_TARGET
 {
-    const uint t = p.triangleType;
-    const float2 uv = computeUV(p.bary);
+  const uint   t  = p.triangleType;
+  const float2 uv = computeUV(p.bary);
+  const float  y  = computeQuadraticBezierFunction(uv);
 
-    const float y = computeQuadraticBezierFunction(uv);
+  if (((t == CONVEX) && (y > 0.0f)) || ((t == CONCAVE) && (y < 0.0f)))
+  {
+    discard;
+  }
 
-    float fw = fwidth(y);
-
-   // float edgeWidth = min(fw * 2.0, 0.5);
-
-   float edgeWidth = fw * 0.8;
-    float alpha = 1.0;
-
-    if (t == CONVEX)
-    {
-        alpha = 1.0 - smoothstep(0.0, edgeWidth, y);
-    }
-    else if (t == CONCAVE)
-    {
-        alpha = smoothstep(-edgeWidth, 0.0, y);
-    }
-    
-    if (alpha <= 0.001f)
-        discard;
-
-    return float4(0.0f, 0.0f, 0.0f, alpha);
+  return float4(0, 0, 0, 1);
 }
