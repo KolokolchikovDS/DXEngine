@@ -15,7 +15,7 @@ import <cassert>;
 
 namespace asset
 {
-  export const FString c_testFontName = "Roboto-Light";
+  export const FString c_testFontName = "Roboto-Regular";
 
   export class CFontManager
   {

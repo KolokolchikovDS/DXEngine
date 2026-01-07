@@ -15,9 +15,15 @@ import Engine.Foundation.Math;
 import <cassert>;
 import <ranges>;
 import <optional>;
+import <algorithm>;
 
 namespace
 {
+  bool isNearEqual(const CDT::V2d<float>& p1, const CDT::V2d<float>& p2)
+  {
+    return std::abs(p1.x - p2.x) < 1e-6 && std::abs(p1.y - p2.y) < 1e-6;
+  }
+
   bool isCharacterAllowed(uint32_t unicode)
   {
     if (unicode >= 32 && unicode <= 126)
@@ -67,6 +73,21 @@ namespace
         currentPointIndex = nextIdx;
       };
 
+      auto pointsIndexGetter = [&](const CDT::V2d<float>& p1) -> std::optional<uint32>
+      {
+        const auto it = std::ranges::find_if(cdtPoints, [&p1](const CDT::V2d<float>& p2) { return isNearEqual(p1, p2); });
+        if (it != std::ranges::end(cdtPoints))
+          return static_cast<uint32>(std::distance(std::ranges::begin(cdtPoints), it));
+        return std::nullopt;
+      };
+
+      auto insertPointAndGetIndex = [&](const CDT::V2d<float>& p) -> std::optional<uint32>
+      {
+        uint32 controlIdx = static_cast<uint32>(cdtPoints.size());
+        cdtPoints.push_back({p.x, p.y});
+        return controlIdx;
+      };
+
       for (const auto& curve : path.geometry)
       {
         bool isConcave = false;
@@ -84,26 +105,25 @@ namespace
 
         if (isConcave)
         {
-          uint32_t controlIdx = static_cast<uint32>(cdtPoints.size());
-          cdtPoints.push_back({curve.control.x(), curve.control.y()});
-          pushEdge(controlIdx);
+          auto controlIdx = pointsIndexGetter({curve.control.x(), curve.control.y()}).or_else(
+              [&] { return insertPointAndGetIndex({curve.control.x(), curve.control.y()}); });
+          pushEdge(*controlIdx);
 
-          uint32_t endIdx = static_cast<uint32>(cdtPoints.size());
-          cdtPoints.push_back({curve.end.x(), curve.end.y()});
-          pushEdge(endIdx);
+          auto endIdx = pointsIndexGetter({curve.end.x(), curve.end.y()}).or_else(
+              [&] { return insertPointAndGetIndex({curve.end.x(), curve.end.y()}); });
+          pushEdge(*endIdx);
         }
         else
         {
-          uint32_t endIdx = static_cast<uint32>(cdtPoints.size());
-          cdtPoints.push_back({curve.end.x(), curve.end.y()});
-          pushEdge(endIdx);
+          auto endIdx = pointsIndexGetter({curve.end.x(), curve.end.y()}).or_else(
+              [&] { return insertPointAndGetIndex({curve.end.x(), curve.end.y()}); });
+          pushEdge(*endIdx);
         }
       }
       cdtEdges.emplace_back(currentPointIndex, contourStartIndex);
     }
 
     // Triangulation
-    CDT::RemoveDuplicatesAndRemapEdges(cdtPoints, cdtEdges);
     CDT::Triangulation<float> cdt{
         CDT::VertexInsertionOrder::Auto,
         CDT::IntersectingConstraintEdges::TryResolve,
@@ -111,9 +131,10 @@ namespace
 
     cdt.insertVertices(cdtPoints);
     cdt.insertEdges(cdtEdges);
+    cdt.eraseOuterTrianglesAndHoles();
     cdt.eraseOuterTriangles();
-
     
+
     result.vertices.reserve(cdt.vertices.size() + curvedTriangles.size() * 3);
     for (const auto& v : cdt.vertices)
       result.vertices.emplace_back(v.x, v.y);
@@ -194,14 +215,14 @@ core::SFontRawData asset::loadFont(const FString& fontName)
       gld.advanceWidth    = glyph.advance_width;
       gld.leftSideBearing = glyph.left_side_bearing;
       gld.glyphCenter     = glyph.glyph_center;
-      
-      grd.layout          = std::move(gld);
+
+      grd.layout = std::move(gld);
 
       glyphsRawData.emplace(glyph.character, std::move(grd));
     }
 
-  res.name         = fontName;
+  res.name          = fontName;
   res.glyphsRawData = std::move(glyphsRawData);
-  res.metaData     = fontData.meta_data;
+  res.metaData      = fontData.meta_data;
   return res;
 }
