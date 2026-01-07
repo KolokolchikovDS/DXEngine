@@ -236,6 +236,16 @@ namespace
     assert(result.triangles.size() == result.primitiveTypes.size());
     return result;
   }
+
+  void checkGlyphPrimitivesAndVerticesSize(const core::SGlyphMeshData& mesh, uint32 unicode )
+  {
+    if (mesh.vertices.size() > 128)
+      logWarning("Number of glyph ", unicode, " vertices - ", mesh.vertices.size());
+    if (mesh.triangles.size() > 128)
+      logWarning("Number of glyph ", unicode, " triangles - ", mesh.triangles.size());
+    if (mesh.primitiveTypes.size() > 128)
+      logWarning("Number of glyph ", unicode, " primitiveTypes - ", mesh.primitiveTypes.size());
+  }
 }
 
 core::SFontRawData asset::loadFont(const FString& fontName)
@@ -257,7 +267,8 @@ core::SFontRawData asset::loadFont(const FString& fontName)
     {
       core::SGlyphRawData grd;
       grd.mesh = buildGlyphMesh(glyph);
-
+      checkGlyphPrimitivesAndVerticesSize(grd.mesh, glyph.character);
+      
       core::SGlyphLayoutData gld{};
       gld.advanceWidth    = glyph.advance_width;
       gld.leftSideBearing = glyph.left_side_bearing;
