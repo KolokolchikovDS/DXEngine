@@ -21,7 +21,7 @@ float4 PS(PS_INPUT ps_in) : SV_Target
 {
   float4 color = tText.Sample(sLinear, ps_in.uv);
   
-  float fontGamma = 3.0f;
+  float fontGamma = 1.4f;
   color.a = pow(color.a, 1.0 / fontGamma); 
 
   return color; 

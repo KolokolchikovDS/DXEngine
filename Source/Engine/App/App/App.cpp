@@ -74,22 +74,22 @@ app::CApp::CApp()
 
   text::STextLayoutOptions o4{};
   o4.startPosition = Vec2{20.0f, 500.0f};
-  o4.fontSize = 128.0f;
+  o4.fontSize = 72.0f;
   auto q4 = text::bakeText(FU32String{U"QWERTYUIOP"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o4);
 
   text::STextLayoutOptions o5{};
   o5.startPosition = Vec2{20.0f, 600.0f};
-  o5.fontSize = 128.0f;
+  o5.fontSize = 85.0f;
   auto q5 = text::bakeText(FU32String{U"ASDFGHJKL"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o5);
 
   text::STextLayoutOptions o6{};
   o6.startPosition = Vec2{20.0f, 700.0f};
-  o6.fontSize = 128.0f;
+  o6.fontSize = 95.0f;
   auto q6 = text::bakeText(FU32String{U"ZXCVBNM<>?,./"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o6);
 
   text::STextLayoutOptions o7{};
   o7.startPosition = Vec2{20.0f, 800.0f};
-  o7.fontSize = 128.0f;
+  o7.fontSize = 105.0f;
   auto q7 = text::bakeText(FU32String{U"qwertyuiop"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o7);
 
 
