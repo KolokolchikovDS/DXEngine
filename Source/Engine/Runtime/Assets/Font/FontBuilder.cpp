@@ -19,6 +19,41 @@ import <algorithm>;
 
 namespace
 {
+  float isLeft(const Vec2& a, const Vec2& b, const Vec2& c)
+  {
+    return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
+  }
+
+  int getWindingNumber(const Vec2& p, const std::vector<std::vector<Vec2>>& contours)
+  {
+    int wn = 0;
+    for (const auto& poly : contours)
+    {
+      if (poly.size() < 2)
+        continue;
+
+      for (size_t i = 0; i < poly.size(); ++i)
+      {
+        const Vec2& v1 = poly[i];
+        const Vec2& v2 = poly[(i + 1) % poly.size()];
+
+        if (v1.y() <= p.y())
+        {
+          if (v2.y() > p.y())
+            if (isLeft(v1, v2, p) > 0)
+              ++wn;
+        }
+        else
+        {
+          if (v2.y() <= p.y())
+            if (isLeft(v1, v2, p) < 0)
+              --wn;
+        }
+      }
+    }
+    return wn;
+  }
+  
   bool isNearEqual(const CDT::V2d<float>& p1, const CDT::V2d<float>& p2)
   {
     return std::abs(p1.x - p2.x) < 1e-6 && std::abs(p1.y - p2.y) < 1e-6;
@@ -54,12 +89,17 @@ namespace
 
     std::vector<CDT::V2d<float>> cdtPoints;
     std::vector<CDT::Edge> cdtEdges;
-
-    // Preparing structures before triangulation
+    
+    std::vector<std::vector<Vec2>> allContours;
+    
     for (const auto& path : glyph.path_list)
     {
       if (path.geometry.empty())
         continue;
+      
+      std::vector<Vec2> currentWindingPoly;
+      const auto& startC = path.geometry[0];
+      currentWindingPoly.push_back(startC.start);
 
       uint32 contourStartIndex = static_cast<uint32>(cdtPoints.size());
       uint32 currentPointIndex = contourStartIndex;
@@ -67,7 +107,7 @@ namespace
       const auto& firstCurve = path.geometry[0];
       cdtPoints.push_back({firstCurve.start.x(), firstCurve.start.y()});
 
-      auto pushEdge = [&](uint32_t nextIdx)
+      auto pushEdge = [&](uint32 nextIdx)
       {
         cdtEdges.emplace_back(currentPointIndex, nextIdx);
         currentPointIndex = nextIdx;
@@ -112,15 +152,24 @@ namespace
           auto endIdx = pointsIndexGetter({curve.end.x(), curve.end.y()}).or_else(
               [&] { return insertPointAndGetIndex({curve.end.x(), curve.end.y()}); });
           pushEdge(*endIdx);
+          
+          currentWindingPoly.push_back(curve.control);
+          currentWindingPoly.push_back(curve.end);
         }
         else
         {
           auto endIdx = pointsIndexGetter({curve.end.x(), curve.end.y()}).or_else(
               [&] { return insertPointAndGetIndex({curve.end.x(), curve.end.y()}); });
           pushEdge(*endIdx);
+          
+          currentWindingPoly.push_back(curve.end);
         }
       }
       cdtEdges.emplace_back(currentPointIndex, contourStartIndex);
+      
+      if (!currentWindingPoly.empty()) {
+          allContours.push_back(std::move(currentWindingPoly));
+      }
     }
 
     // Triangulation
@@ -131,10 +180,8 @@ namespace
 
     cdt.insertVertices(cdtPoints);
     cdt.insertEdges(cdtEdges);
-    cdt.eraseOuterTrianglesAndHoles();
-    cdt.eraseOuterTriangles();
+    cdt.eraseOuterTriangles(); 
     
-
     result.vertices.reserve(cdt.vertices.size() + curvedTriangles.size() * 3);
     for (const auto& v : cdt.vertices)
       result.vertices.emplace_back(v.x, v.y);
@@ -142,6 +189,15 @@ namespace
     result.triangles.reserve(cdt.triangles.size() + curvedTriangles.size());
     for (const auto& t : cdt.triangles)
     {
+      Vec2 p0 = result.vertices[t.vertices[0]];
+      Vec2 p1 = result.vertices[t.vertices[1]];
+      Vec2 p2 = result.vertices[t.vertices[2]];
+      Vec2 center = (p0 + p1 + p2) * (1.0f / 3.0f);
+      
+      int wn = getWindingNumber(center, allContours);
+      
+      if (wn == 0) continue; 
+
       result.triangles.emplace_back(t.vertices[0], t.vertices[1], t.vertices[2]);
       result.primitiveTypes.push_back(core::EGlyphPrimitiveType::Solid);
     }
@@ -150,13 +206,13 @@ namespace
     using IndexOpt   = std::optional<int64>;
     auto indexGetter = [&result](const Vec2& vertex) -> IndexOpt
     {
-      const auto it = std::ranges::find_if(result.vertices, [&vertex](const Vec2& v) { return v.isNearEqual(vertex); });
+      const auto it = std::ranges::find_if(result.vertices, [&vertex](const Vec2 &v) { return v.isNearEqual(vertex); });
       if (it != std::ranges::end(result.vertices))
         return static_cast<int64>(std::distance(std::ranges::begin(result.vertices), it));
       return std::nullopt;
     };
 
-    auto vertexInserter = [&result](const Vec2& vertex) -> IndexOpt
+    auto vertexInserter = [&result](const Vec2 &vertex) -> IndexOpt
     {
       result.vertices.push_back(vertex);
       return static_cast<int64>(result.vertices.size() - 1);
@@ -165,22 +221,13 @@ namespace
     for (const auto& curTri : curvedTriangles)
     {
       const auto startIndex = indexGetter(curTri.start).or_else(
-          [&]
-          {
-            return vertexInserter(curTri.start);
-          });
+          [&] { return vertexInserter(curTri.start); });
 
       const auto controlIndex = indexGetter(curTri.control).or_else(
-          [&]
-          {
-            return vertexInserter(curTri.control);
-          });
+          [&] { return vertexInserter(curTri.control); });
 
       const auto endIndex = indexGetter(curTri.end).or_else(
-          [&]
-          {
-            return vertexInserter(curTri.end);
-          });
+          [&] { return vertexInserter(curTri.end); });
 
       result.triangles.emplace_back(*startIndex, *controlIndex, *endIndex);
       result.primitiveTypes.push_back(curTri.isConcave == true ? core::EGlyphPrimitiveType::Concave : core::EGlyphPrimitiveType::Convex);

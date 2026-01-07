@@ -65,12 +65,12 @@ app::CApp::CApp()
   text::STextLayoutOptions o4{};
   o4.startPosition = Vec2{500.0f, 500.0f};
   o4.fontSize = 128.0f;
-  auto q4 = text::bakeText(FU32String{U"QWERTY0"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o4);
+  auto q4 = text::bakeText(FU32String{U"QW4R130"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o4);
 
   text::STextLayoutOptions o5{};
   o5.startPosition = Vec2{500.0f, 800.0f};
   o5.fontSize = 256.0f;
-  auto q5 = text::bakeText(FU32String{U"QWERTY0"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o5);
+  auto q5 = text::bakeText(FU32String{U"Q89Rb20"}, m_assetManager->fontManager().fontData(asset::c_testFontName), o5);
 
 
   FVector<core::SCharacterRenderInfo>  queue;
