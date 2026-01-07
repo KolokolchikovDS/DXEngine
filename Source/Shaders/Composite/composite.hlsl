@@ -19,5 +19,10 @@ PS_INPUT VS(uint vID : SV_VertexID)
 
 float4 PS(PS_INPUT ps_in) : SV_Target
 {
-    return tText.Sample(sLinear, ps_in.uv);
+  float4 color = tText.Sample(sLinear, ps_in.uv);
+  
+  float fontGamma = 3.0f;
+  color.a = pow(color.a, 1.0 / fontGamma); 
+
+  return color; 
 }
