@@ -51,6 +51,7 @@ void gfx::CScreenSpaceTextPass::resize()
   m_pipeline          = nullptr;
   m_renderTextTexture = nullptr;
   m_textFramebuffer   = nullptr;
+  m_msaaTexture       = nullptr;
 }
 
 void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbInfo)
@@ -63,7 +64,7 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   }
 
   m_commandList->open();
-  m_commandList->clearTextureFloat(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
+  m_commandList->clearTextureFloat(m_msaaTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
 
   const auto width  = static_cast<float>(m_textFramebuffer->getFramebufferInfo().width);
   const auto height = static_cast<float>(m_textFramebuffer->getFramebufferInfo().height);
@@ -95,9 +96,9 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
 
   m_commandList->setPushConstants(&projMatrix, sizeof(Matrix));
 
-  m_commandList->dispatchMesh(110);
+  m_commandList->dispatchMesh(255);
 
-
+  m_commandList->resolveTexture(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, m_msaaTexture, nvrhi::TextureSubresourceSet{});
   m_commandList->close();
   m_device->executeCommandList(m_commandList);
 }
@@ -155,21 +156,30 @@ bool gfx::CScreenSpaceTextPass::createPipeline(const nvrhi::FramebufferInfoEx& f
 
 bool gfx::CScreenSpaceTextPass::createTextPassTexture(uint32 width, uint32 height)
 {
-  nvrhi::TextureDesc textureDesc;
-  textureDesc.dimension      = nvrhi::TextureDimension::Texture2D;
-  textureDesc.width          = width;
-  textureDesc.height         = height;
-  textureDesc.sampleCount    = 1;
-  textureDesc.sampleQuality  = 0;
-  textureDesc.mipLevels      = 1;
-  textureDesc.format         = nvrhi::Format::SRGBA8_UNORM;
-  textureDesc.debugName      = "Render Text Texture";
-  textureDesc.isRenderTarget = true;
-  textureDesc.isUAV          = false;
-  textureDesc.clearValue     = nvrhi::Color(0.f);
-  textureDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget);
+  nvrhi::TextureDesc msaaDesc;
+  msaaDesc.dimension      = nvrhi::TextureDimension::Texture2DMS;
+  msaaDesc.width          = width;
+  msaaDesc.height         = height;
+  msaaDesc.sampleCount    = 4; 
+  msaaDesc.sampleQuality  = 0;
+  msaaDesc.mipLevels      = 1;
+  msaaDesc.format         = nvrhi::Format::SRGBA8_UNORM;
+  msaaDesc.debugName      = "Text MSAA Target";
+  msaaDesc.isRenderTarget = true;
+  msaaDesc.isUAV          = false;
+  msaaDesc.clearValue     = nvrhi::Color(0.f);
+  msaaDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget); 
 
-  m_renderTextTexture = m_device->createTexture(textureDesc);
+  m_msaaTexture = m_device->createTexture(msaaDesc);
+
+  if (!m_msaaTexture) return false;
+  
+  nvrhi::TextureDesc resolveDesc = msaaDesc;
+  resolveDesc.dimension = nvrhi::TextureDimension::Texture2D;
+  resolveDesc.sampleCount    = 1; 
+  resolveDesc.debugName      = "Render Text Texture (Resolved)";
+  resolveDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::ShaderResource);
+  m_renderTextTexture = m_device->createTexture(resolveDesc);
 
   return m_renderTextTexture != nullptr;
 }
@@ -177,7 +187,7 @@ bool gfx::CScreenSpaceTextPass::createTextPassTexture(uint32 width, uint32 heigh
 bool gfx::CScreenSpaceTextPass::initFrameBuffer()
 {
   nvrhi::FramebufferDesc fbDesc;
-  fbDesc.addColorAttachment(m_renderTextTexture);
+  fbDesc.addColorAttachment(m_msaaTexture); 
   m_textFramebuffer = m_device->createFramebuffer(fbDesc);
   return m_textFramebuffer != nullptr;
 }

@@ -40,6 +40,7 @@ namespace gfx
 
     nvrhi::FramebufferHandle m_textFramebuffer;
     nvrhi::TextureHandle m_renderTextTexture;
+    nvrhi::TextureHandle m_msaaTexture;
 
     nvrhi::BindingLayoutHandle m_bindingLayout;
   };

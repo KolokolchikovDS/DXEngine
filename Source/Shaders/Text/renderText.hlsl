@@ -44,7 +44,7 @@ struct PrimOut
 struct PixelIn
 {
     float4 position : SV_POSITION;
-    float3 bary : SV_BARYCENTRICS;
+    sample float3 bary : SV_BARYCENTRICS;
     uint triangleType : BLENDINDICES0;
 };
 
@@ -97,5 +97,5 @@ float4 PS(PixelIn p) : SV_TARGET
     discard;
   }
 
-  return float4(0, 0, 0, 1);
+  return float4(0.0f, 0.0f, 0.0f, 1.0f);
 }
