@@ -5,8 +5,8 @@ static const uint CONCAVE = 2;
 
 struct GlyphletInfo
 {
-    unsigned int vertexBaseIndex;
-    unsigned int triangleBaseIndex;
+    unsigned int vertexStartIndex;
+    unsigned int triangleStartIndex;
     unsigned int vertexCount;
     unsigned int primitiveCount;
 };
@@ -64,12 +64,12 @@ void MS(
 
     if (gtid < glyphletInfo.primitiveCount)
     {
-      outputTriangles[gtid]             = indexBuffer[glyphletInfo.triangleBaseIndex + gtid];
-      outputPrimAttr[gtid].triangleType = perPrimitiveBuffer[glyphletInfo.triangleBaseIndex + gtid];
+      outputTriangles[gtid]             = indexBuffer[glyphletInfo.triangleStartIndex + gtid];
+      outputPrimAttr[gtid].triangleType = perPrimitiveBuffer[glyphletInfo.triangleStartIndex + gtid];
     }
     if (gtid < glyphletInfo.vertexCount)
     {
-        float2 position = textToRender[gid].pos + vertexBuffer[glyphletInfo.vertexBaseIndex + gtid] * textToRender[gid].scale;
+        float2 position = textToRender[gid].pos + vertexBuffer[glyphletInfo.vertexStartIndex + gtid] * textToRender[gid].scale;
         outputVertices[gtid].position = mul(float4(position, 0.0f, 1.0f), projMatrix);
     }
 }

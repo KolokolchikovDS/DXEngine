@@ -187,26 +187,24 @@ void CD3D12FrameManager::createRenderTargets()
             textureDesc);
 
     assert(m_frameContexts[i].backbufferTexture != nullptr);
-  }
 
-  {
     nvrhi::TextureDesc depthDesc;
-    depthDesc.width          = m_backBufferParams.backBufferWidth;
-    depthDesc.height         = m_backBufferParams.backBufferHeight;
-    depthDesc.sampleCount    = 1;
-    depthDesc.format         = nvrhi::Format::D24S8;
-    depthDesc.debugName      = "DepthStencilBuffer";
-    depthDesc.isRenderTarget = true;
-    depthDesc.isUAV          = false;
-    depthDesc.clearValue     = nvrhi::Color(1.0f, 0.0f, 0.0f, 0.0f);
+    depthDesc.width            = m_backBufferParams.backBufferWidth;
+    depthDesc.height           = m_backBufferParams.backBufferHeight;
+    depthDesc.sampleCount      = 1;
+    depthDesc.format           = nvrhi::Format::D24S8;
+    depthDesc.debugName        = "DepthStencilBuffer";
+    depthDesc.isRenderTarget   = true;
+    depthDesc.isUAV            = false;
+    depthDesc.clearValue       = nvrhi::Color(1.0f, 0.0f, 0.0f, 0.0f);
     depthDesc.initialState     = nvrhi::ResourceStates::DepthWrite;
     depthDesc.keepInitialState = true;
 
-    m_depthTexture = m_nvrhiDevice->createTexture(depthDesc);
+    m_frameContexts[i].depthTexture = m_nvrhiDevice->createTexture(depthDesc);
 
-    assert(m_depthTexture != nullptr);
+    assert(m_frameContexts[i].depthTexture != nullptr);
   }
-
+  
   logInfo("Created Render Targets");
 }
 
@@ -215,7 +213,7 @@ void CD3D12FrameManager::createFrameBuffers()
   for (uint32 i = 0; i < m_swapChainDesc.BufferCount; i++)
   {
     auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[i].backbufferTexture)
-                                                   .setDepthAttachment(m_depthTexture);
+                                                   .setDepthAttachment(m_frameContexts[i].depthTexture);
 
     m_frameContexts[i].framebuffer = m_nvrhiDevice->createFramebuffer(framebufferDesc);
     assert(m_frameContexts[i].framebuffer != nullptr);
@@ -229,10 +227,11 @@ void CD3D12FrameManager::releaseRenderTargets()
   {
     fc.framebuffer         = nullptr;
     fc.backbufferTexture   = nullptr;
+    fc.depthTexture        = nullptr;
     fc.swapChainBackbuffer = nullptr;
     fc.fenceValue          = 0;
   }
-  m_depthTexture = nullptr;
+
 
   if (m_nvrhiDevice)
   {

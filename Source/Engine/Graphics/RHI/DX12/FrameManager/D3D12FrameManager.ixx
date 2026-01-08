@@ -27,6 +27,7 @@ namespace dx12
       uint64 fenceValue = 0;
       nvrhi::RefCountPtr<ID3D12Resource> swapChainBackbuffer{};
       nvrhi::TextureHandle backbufferTexture{};
+      nvrhi::TextureHandle depthTexture;
       nvrhi::FramebufferHandle framebuffer{};
     };
 
@@ -71,7 +72,7 @@ namespace dx12
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc;
     FArray<SFrameContext, core::c_numFrameBuffers> m_frameContexts;
-    nvrhi::TextureHandle m_depthTexture;
+   
 
     uint64 m_frameCount       = 1;
     int8 m_currentBufferIndex = 0;
