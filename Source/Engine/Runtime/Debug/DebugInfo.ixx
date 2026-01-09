@@ -1,8 +1,9 @@
 export module Engine.Runtime.Debug.Info;
 
 import Engine.Runtime.Text.Layout;
-
 import Engine.Runtime.Assets.Font.Manager;
+
+import Engine.Foundation.CoreTypes;
 
 namespace debug
 {
@@ -31,7 +32,7 @@ namespace debug
     }
 
   private:
-    const FString m_currentFont = "Roboto-Regular";
+    FString m_currentFont = "Roboto-Regular";
     const asset::CFontManager& m_fontManager;
   };
 }

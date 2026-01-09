@@ -53,4 +53,5 @@ target_link_libraries(${TARGET_NAME} PRIVATE
         Engine.Runtime.Gameplay
         Engine.Runtime.Input
         Engine.Runtime.Text
+        Engine.Runtime.Debug
         )
