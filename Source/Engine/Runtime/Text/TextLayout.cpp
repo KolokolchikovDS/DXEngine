@@ -25,7 +25,8 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
 {
   core::SBakedText result;
   result.leftUpCorner = opt.startPosition;
-
+  float right = opt.startPosition.x();
+  
   const auto& glyphsData = font.glyphsRenderData;
 
   float spaceOffset = opt.spaceOffset * opt.fontSize;
@@ -79,10 +80,13 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
           currentPos.x() += spaceOffset;
       }
     }
+    right = currentPos.x() > right ? currentPos.x() : right;
+    
     currentPos.x() = opt.startPosition.x();
     currentPos.y() += rowsOffset;
     prevGlyphInRow = std::nullopt;
   }
 
+  result.rightBottomCorner ={right, currentPos.y()};
   return result;
 }

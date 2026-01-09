@@ -126,6 +126,6 @@ export namespace core
   {
     Vec2 startPosition = {0.0f, 0.0f};
     float fontSize     = 32.0f;
-    float spaceOffset  = 0.4f;
+    float spaceOffset  = 0.3f;
   };
 }
