@@ -68,12 +68,12 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
       auto flushLine = [&](bool newParagraph)
       {
         float xAlignOffset = 0.0f;
-        if (options.textAreaSize.x > 0)
+        if (options.textAreaSize.x() > 0)
         {
           if (options.hAlign == EHorizontalAlign::Center)
-            xAlignOffset = (options.textAreaSize.x - currentLineWidth) * 0.5f;
+            xAlignOffset = (options.textAreaSize.x() - currentLineWidth) * 0.5f;
           else if (options.hAlign == EHorizontalAlign::Right)
-            xAlignOffset = options.textAreaSize.x - currentLineWidth;
+            xAlignOffset = options.textAreaSize.x() - currentLineWidth;
         }
 
         float xPos = 0.0f;
@@ -110,12 +110,12 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
 
         maxLineWidth = std::max(maxLineWidth, currentLineWidth);
 
-        cursor.y += scaledLineHeight;
-        cursor.x = 0.0f;
+        cursor.y() += scaledLineHeight;
+        cursor.x() = 0.0f;
         wordsInCurrentLine.clear();
         currentLineWidth = 0.0f;
 
-        if (options.textAreaSize.y > 0 && cursor.y > options.textAreaSize.y)
+        if (options.textAreaSize.y() > 0 && cursor.y() > options.textAreaSize.y())
         {
           return false;
         }
@@ -140,9 +140,9 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
               spaceW = measureTextWidth(lineText, i, 1, fontData, currentScale);
             }
 
-            if (options.textAreaSize.x > 0 &&
+            if (options.textAreaSize.x() > 0 &&
                 wordsInCurrentLine.size() > 0 &&
-                (currentLineWidth + wordW) > options.textAreaSize.x)
+                (currentLineWidth + wordW) > options.textAreaSize.x())
               if (!flushLine(false))
                 break;
 
@@ -168,10 +168,10 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
       float scale           = currentFontSize / unitsPerEm;
       float lineWidth       = measureTextWidth(lineText, 0, lineText.size(), fontData, scale);
 
-      if (options.textAreaSize.x > 0)
+      if (options.textAreaSize.x() > 0)
       {
         int iterations = 0;
-        while (lineWidth > options.textAreaSize.x && iterations < 20 && currentFontSize > 1.0f)
+        while (lineWidth > options.textAreaSize.x() && iterations < 20 && currentFontSize > 1.0f)
         {
           currentFontSize *= 0.9f;
           scale     = currentFontSize / unitsPerEm;
@@ -183,16 +183,16 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
       float scaledLineHeight = fontLineHeight * scale * options.lineSpacingMultiplier;
 
       float xOffset = 0.0f;
-      if (options.textAreaSize.x > 0)
+      if (options.textAreaSize.x() > 0)
       {
         if (options.hAlign == EHorizontalAlign::Center)
-          xOffset = (options.textAreaSize.x - lineWidth) * 0.5f;
+          xOffset = (options.textAreaSize.x() - lineWidth) * 0.5f;
         else if (options.hAlign == EHorizontalAlign::Right)
-          xOffset = options.textAreaSize.x - lineWidth;
+          xOffset = options.textAreaSize.x() - lineWidth;
       }
 
       Vec2 lineCursor = cursor;
-      lineCursor.x += xOffset;
+      lineCursor.x() += xOffset;
 
       for (auto c : lineText)
       {
@@ -209,7 +209,7 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
             core::SCharacterRenderInfo renderInfo;
             renderInfo.pos = options.startPosition + lineCursor + Vec2{glyph->layout.leftSideBearing * scale, 0.0f};
             // Сдвиг базовой линии
-            renderInfo.pos.y += (fontData.metaData.ascender * scale);
+            renderInfo.pos.y() += (fontData.metaData.ascender * scale);
 
             renderInfo.scale      = currentFontSize;
             renderInfo.glyphIndex = glyph->index;
@@ -219,14 +219,14 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
         else if (unicode == ' ')
           advance = (unitsPerEm * 0.25f) * scale;
 
-        lineCursor.x += advance;
+        lineCursor.x() += advance;
       }
 
       maxLineWidth = std::max(maxLineWidth, lineWidth);
-      cursor.y += scaledLineHeight;
+      cursor.y() += scaledLineHeight;
     }
   }
 
-  result.bounds = {maxLineWidth, cursor.y};
+  result.bounds = {maxLineWidth, cursor.y()};
   return result;
 }

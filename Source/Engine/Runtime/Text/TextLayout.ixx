@@ -27,7 +27,7 @@ namespace text
   export struct STextLayoutOptions
   {
     float fontSize              = 32.0f;
-    Vec2 textAreaSize           = {-1.0f, -1.0f};
+    Vec2 textAreaSize           = {100.0f, 100.0f};
     Vec2 startPosition          = {0.0f, 0.0f};
     EHorizontalAlign hAlign     = EHorizontalAlign::Left;
     ETextLayoutMode layoutMode  = ETextLayoutMode::StaticSizeWordWrap;
