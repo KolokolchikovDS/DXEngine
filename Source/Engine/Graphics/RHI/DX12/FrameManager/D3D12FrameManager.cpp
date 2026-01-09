@@ -62,7 +62,7 @@ void CD3D12FrameManager::resize(int32 width, int32 height)
 int8 CD3D12FrameManager::beginFrame()
 {
   m_currentBufferIndex = static_cast<int8>(m_swapChain->GetCurrentBackBufferIndex());
-  waitForFrame(currentFrameContext(), m_frameFence);
+  waitForFrame(currentFrameContext(), m_fence);
   return m_currentBufferIndex;
 }
 
@@ -82,17 +82,12 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
     return false;
 
   const uint64 signalValue = ++m_frameCount;
-  graphicQueue.get()->Signal(m_frameFence, signalValue) >> Check;
+  graphicQueue.get()->Signal(m_fence, signalValue) >> Check;
   currentFrameContext().fenceValue = signalValue;
 
   if (m_isNeedResize.exchange(false))
   {
-    if (m_frameFence->GetCompletedValue() < signalValue)
-    {
-      HANDLE evt = currentFrameContext().fenceEvent;
-      m_frameFence->SetEventOnCompletion(signalValue, evt) >> Check;
-      WaitForSingleObject(evt, INFINITE);
-    }
+    waitForFrame(currentFrameContext(), m_fence);
     resizeSwapChain();
   }
 
@@ -149,7 +144,7 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
       &pSwapChain1) >> Check;
   pSwapChain1->QueryInterface(IID_PPV_ARGS(&m_swapChain)) >> Check;
 
-  device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_frameFence)) >> Check;
+  device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence)) >> Check;
 
   for (int8 bufferIndex                     = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
     m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
@@ -248,16 +243,12 @@ void CD3D12FrameManager::destroyFrameResources()
 
   for (auto& fc : m_frameContexts)
   {
-    if (fc.fenceEvent && fc.fenceValue != 0 && m_frameFence && m_frameFence->GetCompletedValue() < fc.fenceValue)
-    {
-      m_frameFence->SetEventOnCompletion(fc.fenceValue, fc.fenceEvent) >> Check;
-      WaitForSingleObject(fc.fenceEvent, INFINITE);
-    }
+    waitForFrame(fc, m_fence);
     CloseHandle(fc.fenceEvent);
     fc.fenceEvent = nullptr;
   }
 
-  m_frameFence  = nullptr;
+  m_fence  = nullptr;
   m_nvrhiDevice = nullptr;
   m_swapChain   = nullptr;
 }

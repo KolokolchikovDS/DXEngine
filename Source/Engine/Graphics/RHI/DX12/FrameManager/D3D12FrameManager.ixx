@@ -84,6 +84,6 @@ namespace dx12
 
     std::atomic<bool> m_isNeedResize = false;
 
-    nvrhi::RefCountPtr<ID3D12Fence> m_frameFence;
+    nvrhi::RefCountPtr<ID3D12Fence> m_fence;
   };
 }
