@@ -17,7 +17,7 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
 void gfx::CRenderGraph::render(const SRenderResources& resources, const SRenderFrameContext& context)
 {
   m_geoPass.execute(resources, context);
-  m_ssTextPass.execute(resources.pFrameBuffer->getFramebufferInfo());
+  m_ssTextPass.execute(resources.pFrameBuffer->getFramebufferInfo(), context.text);
   m_compositePass.execute(resources.pFrameBuffer, m_ssTextPass.resultTexture());
 }
 

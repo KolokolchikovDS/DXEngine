@@ -35,7 +35,7 @@ namespace gfx
   export using GlyphTrianglesBuffer    = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
   export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
   export using GlypletInfoBuffer       = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
-  export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::SCharacterRenderInfo, 1, c_maxRenderQueueGlyphs>;
+  export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
 
 
   export struct SInstanceBuffers

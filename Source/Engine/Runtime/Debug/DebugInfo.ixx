@@ -21,7 +21,7 @@ namespace debug
     {
     }
 
-    core::SBakedText getRenderText()
+    core::SBakedText getDebugText() const
     {
       FVector<FU32String> info{
           U"FPS: 90",

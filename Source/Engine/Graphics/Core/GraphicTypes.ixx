@@ -46,10 +46,17 @@ export namespace gfx
     Matrix viewProj;
   };
 
+  struct SScreenSpaceTextContext
+  {
+    Vec2 bounds;
+    int32 glyphCount = 0;
+  };
+
   struct SRenderFrameContext
   {
     SCpuFrameConstants frameConstants;
     FVector<SRenderBatch> batches;
+    SScreenSpaceTextContext text;
   };
 
   struct SPushConstants

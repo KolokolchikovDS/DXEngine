@@ -12,6 +12,7 @@ import Engine.Graphics.Resources.Buffers.GpuMesh;
 import Engine.Runtime.Gameplay.Scene;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.TextTypes;
 
 
 namespace gfx
@@ -24,14 +25,18 @@ namespace gfx
         m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
     { }
 
-    void draw(const gameplay::CScene& scene)
+    void draw(const gameplay::CScene& scene, const core::SBakedText& text)
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
+      // update buffers
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
       instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
       instanceBuffers.instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
+      
+      m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(bufferIndex, text.glyphs);
 
+      // render
       SRenderResources resources;
       resources.indexBuffer = m_buffersManager.meshBuffer().indexBuffer();
       resources.vertexBuffer = m_buffersManager.meshBuffer().vertexBuffer();
@@ -41,6 +46,8 @@ namespace gfx
       SRenderFrameContext context;
       context.batches = createRenderBatches(scene);
       context.frameConstants = createFrameConstants(scene, m_renderer.frameManager().currentFrameBufferDimensions());
+      context.text.bounds = text.bounds;
+      context.text.glyphCount = text.glyphs.size();
       
       m_renderer.drawFrame(resources, context);
 

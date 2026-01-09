@@ -2,13 +2,14 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.ScreenSpaceTextPass;
 
-import Engine.Foundation.FileSystem;
 import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
+import Engine.Foundation.FileSystem;
 
 namespace gfx
 {
@@ -17,7 +18,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
     void resize();
-    void execute(const nvrhi::FramebufferInfoEx&);
+    void execute(const nvrhi::FramebufferInfoEx&, const SScreenSpaceTextContext&);
     
     nvrhi::TextureHandle resultTexture() const noexcept;
     
