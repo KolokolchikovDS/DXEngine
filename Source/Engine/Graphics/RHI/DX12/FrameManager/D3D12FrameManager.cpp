@@ -78,14 +78,7 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
   if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
     presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
 
-  const HRESULT hr = m_swapChain->Present(m_backBufferParams.vsyncEnabled ? 1 : 0, presentFlags);
-
-  if (hr == DXGI_STATUS_OCCLUDED)
-    return false;
-  else if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
-    return false;
-  else if (FAILED(hr))
-    return false;
+  m_swapChain->Present(m_backBufferParams.vsyncEnabled ? 1 : 0, presentFlags);
 
   const uint64 signalValue = ++m_frameCount;
   graphicQueue.get()->Signal(m_fence, signalValue) >> Check;
