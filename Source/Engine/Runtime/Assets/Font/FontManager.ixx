@@ -9,6 +9,7 @@ import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.Logger;
 
 import <cassert>;
 
@@ -34,16 +35,26 @@ namespace asset
     {
       auto fontRawData = loadFont(fontName);
 
+      if (fontRawData.metaData.unitsPerEm == 0)
+      {
+        logError("buildFontGlyphs: build font ", fontName, "failed. UnitsPerEm eq 0.");
+        return;
+      }
+
       core::SFontData result;
-      result.name         = std::move(fontRawData.name);
-      result.metaData     = std::move(fontRawData.metaData);
+      result.name = std::move(fontRawData.name);
 
       FVector<gfx::GlyphVertexType> vertices;
       FVector<gfx::GlyphTriangleType> triangles;
       FVector<core::EGlyphPrimitiveType> primitiveTypes;
       FVector<core::SGlyphletInfo> glyphlets;
 
-      const float scaleFactor = 1.0f / static_cast<float>(result.metaData.unitsPerEm);
+      const float scaleFactor = 1.0f / static_cast<float>(fontRawData.metaData.unitsPerEm);
+
+      result.metaData.unitsPerEm = fontRawData.metaData.unitsPerEm;
+      result.metaData.ascender   = fontRawData.metaData.ascender * scaleFactor;
+      result.metaData.descender  = fontRawData.metaData.descender * scaleFactor;
+      result.metaData.lineGap    = fontRawData.metaData.lineGap * scaleFactor;
 
       for (auto& [key, kern] : fontRawData.kerningTable)
         result.kerningTable.emplace(key, static_cast<float>(kern) * scaleFactor);
@@ -58,8 +69,6 @@ namespace asset
         glyphlet.triangleBaseIndex = triangles.size();
         glyphlet.vertexCount       = mesh.vertices.size();
         glyphlet.primitiveCount    = mesh.triangles.size();
-
-        
 
         for (const auto& v : mesh.vertices)
           vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});

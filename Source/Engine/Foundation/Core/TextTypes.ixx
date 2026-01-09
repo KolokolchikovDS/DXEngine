@@ -39,12 +39,22 @@ export namespace core
     FVector<EGlyphPrimitiveType> primitiveTypes;
   };
 
-  struct SFontMetaData
+  struct SFontRawMetaData
   {
     uint16 unitsPerEm{};
     int16 ascender{};
     int16 descender{};
     int16 lineGap{};
+
+    bool operator==(const SFontRawMetaData&) const noexcept = default;
+  };
+
+  struct SFontMetaData
+  {
+    uint16 unitsPerEm{};
+    float ascender{};
+    float descender{};
+    float lineGap{};
 
     bool operator==(const SFontMetaData&) const noexcept = default;
   };
@@ -68,7 +78,7 @@ export namespace core
   {
     FString name;
     FHashFlatMap<Unicode, SGlyphRawData> glyphsRawData;
-    SFontMetaData metaData;
+    SFontRawMetaData metaData;
     FHashFlatMap<uint64, int16> kerningTable;
 
     bool operator==(const SFontRawData& rhs) const noexcept
@@ -88,7 +98,7 @@ export namespace core
   struct SFontData
   {
     FString name;
-    SFontMetaData metaData;
+    SFontRawMetaData metaData;
     FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
     FHashFlatMap<uint64, float> kerningTable;
     

@@ -70,7 +70,7 @@ namespace asset
       FHashFlatMap<uint64, int16> kerning_table;
 
       FHashFlatMap<uint32, Glyph> glyphs;
-      core::SFontMetaData meta_data;
+      core::SFontRawMetaData meta_data;
     };
 
     //Function definitions

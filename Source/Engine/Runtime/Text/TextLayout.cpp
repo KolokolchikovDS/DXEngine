@@ -1,6 +1,10 @@
 module Engine.Runtime.Text.Layout;
 
-import <cmath>;
+import Engine.Foundation.Math;
+
+import Engine.Runtime.Assets.Font.Manager;
+import Engine.Foundation.Logger;
+
 
 namespace
 {
@@ -15,9 +19,32 @@ namespace
   }
 }
 
-core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SFontData& fontData, core::STextLayoutOptions options)
+core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SFontData& font, core::STextLayoutOptions opt)
 {
   core::SBakedText result;
 
+  const auto& glyphsData = font.glyphsRenderData;
+
+  Vec2 currenPos = opt.startPosition;
+ 
+
+  for (const FU32String& line : lines)
+  {
+      for (auto c : line)
+      {
+        if (auto glyphIt = glyphsData.find(static_cast<core::Unicode>(c)); glyphIt != glyphsData.end())
+        {
+          
+        }
+        else if (c == ' ')
+        {
+          
+        }
+        
+      }
+
+    
+  }
+  
   return result;
 }
