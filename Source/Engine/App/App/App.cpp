@@ -28,7 +28,8 @@ app::CApp::CApp()
                m_window.windowHeight(),
                m_window.isFullScreen()},
     m_assetManager{m_graphics.gpuBuffersManager()},
-    m_scene{makeUniquePtr<gameplay::CSystemsManager>(m_inputController)}
+    m_scene{makeUniquePtr<gameplay::CSystemsManager>(m_inputController)},
+    m_debugInfo{m_assetManager.fontManager(), m_scene, m_graphics}
 {
   createTestScene();
 }
@@ -50,7 +51,7 @@ void app::CApp::gameLoop()
 {
   updateFps();
   m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.drawScene(m_scene);
+  m_graphics.draw(m_scene);
 }
 
 void app::CApp::updateFps()

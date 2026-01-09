@@ -39,9 +39,9 @@ namespace
   }
 }
 
-text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SFontData& fontData, STextLayoutOptions options)
+core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SFontData& fontData, core::STextLayoutOptions options)
 {
-  SBakedText result;
+  core::SBakedText result;
   size_t totalChars = 0;
   for (const auto& line : lines)
     totalChars += line.size();
@@ -55,7 +55,7 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
 
   for (const auto& lineText : lines)
   {
-    if (options.layoutMode == ETextLayoutMode::StaticSizeWordWrap)
+    if (options.layoutMode == core::ETextLayoutMode::StaticSizeWordWrap)
     {
       float currentScale     = options.fontSize / unitsPerEm;
       float scaledLineHeight = fontLineHeight * currentScale * options.lineSpacingMultiplier;
@@ -70,9 +70,9 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
         float xAlignOffset = 0.0f;
         if (options.textAreaSize.x() > 0)
         {
-          if (options.hAlign == EHorizontalAlign::Center)
+          if (options.hAlign == core::EHorizontalAlign::Center)
             xAlignOffset = (options.textAreaSize.x() - currentLineWidth) * 0.5f;
-          else if (options.hAlign == EHorizontalAlign::Right)
+          else if (options.hAlign == core::EHorizontalAlign::Right)
             xAlignOffset = options.textAreaSize.x() - currentLineWidth;
         }
 
@@ -162,7 +162,7 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
       flushLine(true);
     }
 
-    else if (options.layoutMode == ETextLayoutMode::DynamicSizeShrinkToFit)
+    else if (options.layoutMode == core::ETextLayoutMode::DynamicSizeShrinkToFit)
     {
       float currentFontSize = options.fontSize;
       float scale           = currentFontSize / unitsPerEm;
@@ -185,9 +185,9 @@ text::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
       float xOffset = 0.0f;
       if (options.textAreaSize.x() > 0)
       {
-        if (options.hAlign == EHorizontalAlign::Center)
+        if (options.hAlign == core::EHorizontalAlign::Center)
           xOffset = (options.textAreaSize.x() - lineWidth) * 0.5f;
-        else if (options.hAlign == EHorizontalAlign::Right)
+        else if (options.hAlign == core::EHorizontalAlign::Right)
           xOffset = options.textAreaSize.x() - lineWidth;
       }
 

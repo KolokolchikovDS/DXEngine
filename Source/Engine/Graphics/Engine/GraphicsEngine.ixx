@@ -1,6 +1,6 @@
 module;
 #include <Windows.h>
-export module Engine.GraphicsEngine;
+export module Engine.Graphics.Engine;
 
 import Engine.Graphics.Renderer;
 import Engine.Graphics.RHI.DX12.DeviceManager;
@@ -24,7 +24,7 @@ namespace gfx
         m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
     { }
 
-    void drawScene(const gameplay::CScene& scene)
+    void draw(const gameplay::CScene& scene)
     {
       const auto bufferIndex = m_renderer.beginFrame();
 

@@ -95,4 +95,34 @@ export namespace core
       return name == rhs.name && metaData == rhs.metaData;
     }
   };
+
+  struct SBakedText
+  {
+    FVector<SCharacterRenderInfo> glyphs;
+    Vec2 bounds;
+  };
+
+  enum class EHorizontalAlign : uint8
+  {
+    Left,
+    Right,
+    Center,
+  };
+
+  enum class ETextLayoutMode : uint8
+  {
+    StaticSizeWordWrap,
+    DynamicSizeShrinkToFit
+  };
+
+  struct STextLayoutOptions
+  {
+    float fontSize              = 32.0f;
+    Vec2 textAreaSize           = {100.0f, 100.0f};
+    Vec2 startPosition          = {0.0f, 0.0f};
+    EHorizontalAlign hAlign     = EHorizontalAlign::Left;
+    ETextLayoutMode layoutMode  = ETextLayoutMode::StaticSizeWordWrap;
+    float lineSpacingMultiplier = 1.0f;
+  };
+  
 }

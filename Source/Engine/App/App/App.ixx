@@ -5,7 +5,7 @@ import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
 
-import Engine.GraphicsEngine;
+import  Engine.Graphics.Engine;
 
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Gameplay.Scene;
@@ -36,5 +36,6 @@ namespace app
     gfx::CGraphicsEngine m_graphics;
     asset::CAssetManager m_assetManager;
     gameplay::CScene m_scene;
+    debug::CDebugInfo m_debugInfo;
   };
 }
