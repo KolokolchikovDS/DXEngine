@@ -61,9 +61,9 @@ export namespace core
     SGlyphMeshData mesh;
     SGlyphLayoutData layout;
   };
-  
+
   using Unicode = uint32;
-  
+
   struct SFontRawData
   {
     FString name;
@@ -75,7 +75,7 @@ export namespace core
       return metaData == rhs.metaData && name == rhs.name;
     }
   };
-  
+
   using GlyphletBufferIndex = uint32;
 
   struct SGlyphRenderData
@@ -83,13 +83,13 @@ export namespace core
     SGlyphLayoutData layout;
     GlyphletBufferIndex index;
   };
-  
+
   struct SFontData
   {
     FString name;
     SFontMetaData metaData;
     FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
-    
+
     bool operator==(const SFontData& rhs) const noexcept
     {
       return name == rhs.name && metaData == rhs.metaData;
@@ -109,22 +109,10 @@ export namespace core
     Center,
   };
 
-  enum class ETextLayoutMode : uint8
-  {
-    StaticSizeWordWrap,
-    DynamicSizeShrinkToFit
-  };
-
   struct STextLayoutOptions
   {
-    float fontSize              = 32.0f;
-    Vec2 textAreaSize           = {100.0f, 100.0f};
-    Vec2 startPosition          = {0.0f, 0.0f};
-    EHorizontalAlign hAlign     = EHorizontalAlign::Left;
-    ETextLayoutMode layoutMode  = ETextLayoutMode::StaticSizeWordWrap;
-    float lineSpacingMultiplier = 1.0f;
-    float letterSpacing = 0.0f; 
-    bool pixelSnap = true; 
+    float fontSize     = 32.0f;
+    Vec2 textAreaSize  = {100.0f, 100.0f};
+    Vec2 startPosition = {0.0f, 0.0f};
   };
-  
 }

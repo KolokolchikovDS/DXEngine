@@ -32,10 +32,7 @@ namespace debug
       core::STextLayoutOptions opt;
       opt.fontSize      = 24.0f;
       opt.textAreaSize  = {500.0f, 500.0f};
-      opt.startPosition = {50.0f, 50.0f};
-      opt.letterSpacing = 1.0f; 
-      opt.pixelSnap = true;  
-
+      opt.startPosition = {100.0f, 100.0f};
       return text::bakeText(info, m_fontManager.fontData(m_currentFont), opt);
     }
 
