@@ -186,22 +186,40 @@ CWindow::CWindow(const SWindowParams& params)
 
   DWORD style   = WS_OVERLAPPEDWINDOW;
   DWORD exStyle = 0;
+  int showCmd   = SW_SHOW;
+  int winX      = 0, winY = 0, winW = 0, winH = 0;
 
-  int winX = 0, winY = 0, winW = 0, winH = 0;
-
-  if (m_windowParams.isFullScreen || m_windowParams.isBorderless)
+  if (m_windowParams.isFullScreen)
   {
-    style   = WS_POPUP;
-    exStyle = WS_EX_APPWINDOW;
+    if (m_windowParams.isBorderless)
+    {
+      style   = WS_POPUP;
+      exStyle = WS_EX_APPWINDOW;
 
-    const RECT& r = mon.rcMonitor;
-    winX          = r.left;
-    winY          = r.top;
-    winW          = r.right - r.left;
-    winH          = r.bottom - r.top;
+      const RECT& r = mon.rcMonitor;
+      winX          = r.left;
+      winY          = r.top;
+      winW          = r.right - r.left;
+      winH          = r.bottom - r.top;
+    }
+    else
+    {
+      style            = WS_OVERLAPPEDWINDOW;
+      showCmd          = SW_MAXIMIZE;
+      const RECT& work = mon.rcWork;
+      winX             = work.left;
+      winY             = work.top;
+      winW             = work.right - work.left;
+      winH             = work.bottom - work.top;
+    }
   }
   else
   {
+    if (m_windowParams.isBorderless)
+      style = WS_POPUP;
+    else
+      style = WS_OVERLAPPEDWINDOW;
+
     LONG desiredClientW = m_windowParams.windowWidth > 0 ? m_windowParams.windowWidth : 1280;
     LONG desiredClientH = m_windowParams.windowHeight > 0 ? m_windowParams.windowHeight : 720;
 
@@ -209,7 +227,6 @@ CWindow::CWindow(const SWindowParams& params)
 
     if (!AdjustWindowRectExForDpi(&outer, style, FALSE, exStyle, dpiX))
       AdjustWindowRectEx(&outer, style, FALSE, exStyle);
-
 
     winW = outer.right - outer.left;
     winH = outer.bottom - outer.top;
@@ -253,6 +270,11 @@ CWindow::CWindow(const SWindowParams& params)
     return;
   }
 
+  ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 132));
+
+  ShowWindow(m_wndHandle, showCmd);
+  UpdateWindow(m_wndHandle);
+
   RECT cr{};
   GetClientRect(m_wndHandle, &cr);
   m_windowParams.windowWidth  = cr.right - cr.left;
@@ -265,10 +287,6 @@ CWindow::CWindow(const SWindowParams& params)
       m_windowParams.windowHeight,
       ", DPI: ",
       m_dpiX);
-
-  ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 132));
-  ShowWindow(m_wndHandle, SW_SHOW);
-  UpdateWindow(m_wndHandle);
 }
 
 CWindow::~CWindow()

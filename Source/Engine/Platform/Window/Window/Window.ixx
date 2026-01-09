@@ -16,7 +16,7 @@ namespace wnd
 {
   export struct SWindowParams
   {
-    bool isFullScreen        = false;
+    bool isFullScreen        = true;
     bool isBorderless        = false;
     int32 windowWidth        = 1800;
     int32 windowHeight       = 1200;
