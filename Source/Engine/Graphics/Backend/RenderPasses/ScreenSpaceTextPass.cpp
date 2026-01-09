@@ -96,6 +96,8 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
 
   m_commandList->setPushConstants(&projMatrix, sizeof(Matrix));
 
+  // TODO: We need to run the Amplification Shader instead of the Mesh Shader to count the vertices and primitives in a glyph.
+  // TODO: The number of dispatch calls should be calculated based on the text-rendering queue for this frame.
   m_commandList->dispatchMesh(255);
 
   m_commandList->resolveTexture(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, m_msaaTexture, nvrhi::TextureSubresourceSet{});
