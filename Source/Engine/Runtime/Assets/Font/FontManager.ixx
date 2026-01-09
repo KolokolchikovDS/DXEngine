@@ -37,12 +37,16 @@ namespace asset
       core::SFontData result;
       result.name         = std::move(fontRawData.name);
       result.metaData     = std::move(fontRawData.metaData);
-      result.kerningTable = std::move(fontRawData.kerningTable);
 
       FVector<gfx::GlyphVertexType> vertices;
       FVector<gfx::GlyphTriangleType> triangles;
       FVector<core::EGlyphPrimitiveType> primitiveTypes;
       FVector<core::SGlyphletInfo> glyphlets;
+
+      const float scaleFactor = 1.0f / static_cast<float>(result.metaData.unitsPerEm);
+
+      for (auto& [key, kern] : fontRawData.kerningTable)
+        result.kerningTable.emplace(key, static_cast<float>(kern) * scaleFactor);
 
       for (auto& [unicode, rawData] : fontRawData.glyphsRawData)
       {
@@ -55,7 +59,7 @@ namespace asset
         glyphlet.vertexCount       = mesh.vertices.size();
         glyphlet.primitiveCount    = mesh.triangles.size();
 
-        const float scaleFactor = 1.0f / static_cast<float>(result.metaData.unitsPerEm);
+        
 
         for (const auto& v : mesh.vertices)
           vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});

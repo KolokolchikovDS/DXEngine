@@ -90,7 +90,7 @@ export namespace core
     FString name;
     SFontMetaData metaData;
     FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
-    FHashFlatMap<uint64, int16> kerningTable;
+    FHashFlatMap<uint64, float> kerningTable;
     
     bool operator==(const SFontData& rhs) const noexcept
     {
