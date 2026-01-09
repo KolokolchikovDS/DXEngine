@@ -61,6 +61,12 @@ void CD3D12FrameManager::resize(int32 width, int32 height)
 
 int8 CD3D12FrameManager::beginFrame()
 {
+  if (m_isNeedResize.exchange(false))
+  {
+    waitForFrame(currentFrameContext(), m_fence);
+    resizeSwapChain();
+  }
+  
   m_currentBufferIndex = static_cast<int8>(m_swapChain->GetCurrentBackBufferIndex());
   waitForFrame(currentFrameContext(), m_fence);
   return m_currentBufferIndex;
@@ -84,13 +90,7 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
   const uint64 signalValue = ++m_frameCount;
   graphicQueue.get()->Signal(m_fence, signalValue) >> Check;
   currentFrameContext().fenceValue = signalValue;
-
-  if (m_isNeedResize.exchange(false))
-  {
-    waitForFrame(currentFrameContext(), m_fence);
-    resizeSwapChain();
-  }
-
+  
   m_nvrhiDevice->runGarbageCollection();
   return true;
 }
