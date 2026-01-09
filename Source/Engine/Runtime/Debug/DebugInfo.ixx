@@ -30,9 +30,11 @@ namespace debug
           U"Primitives Count - 15547"};
 
       core::STextLayoutOptions opt;
-      opt.fontSize      = 20.0f;
+      opt.fontSize      = 24.0f;
       opt.textAreaSize  = {500.0f, 500.0f};
       opt.startPosition = {50.0f, 50.0f};
+      opt.letterSpacing = 1.0f; 
+      opt.pixelSnap = true;  
 
       return text::bakeText(info, m_fontManager.fontData(m_currentFont), opt);
     }

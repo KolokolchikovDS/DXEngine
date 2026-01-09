@@ -1,5 +1,6 @@
 module Engine.Runtime.Text.Layout;
 
+import <cmath>;
 
 namespace
 {
@@ -24,18 +25,26 @@ namespace
     return nullptr;
   }
 
-  float measureTextWidth(const FU32String& text, size_t start, size_t len, const core::SFontData& fontData, float fontSize)
+  float measureTextWidth(
+      const FU32String& text,
+      size_t start,
+      size_t len,
+      const core::SFontData& fontData,
+      const core::STextLayoutOptions& options,
+      float fontSize)
   {
     float width = 0.0f;
     for (size_t i = start; i < start + len && i < text.size(); ++i)
     {
       const uint32 unicode = static_cast<uint32>(text[i]);
+      float advance        = 0.0f;
       if (const auto* glyph = getGlyph(fontData, unicode))
-        width += glyph->layout.advanceWidth * fontSize;
+        advance             = glyph->layout.advanceWidth * fontSize;
       else if (unicode == ' ')
-        width += 0.25f * fontSize;
+        advance = 0.4f * fontSize;
+      width += advance + options.letterSpacing;
     }
-    return width;
+    return width > 0 ? width : 0.0f;
   }
 }
 
@@ -98,9 +107,13 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
                 core::SCharacterRenderInfo renderInfo;
                 float xOffset = glyph->layout.leftSideBearing * currentFontSize;
 
-                renderInfo.pos = options.startPosition + cursor + Vec2{xAlignOffset + xPos + xOffset, 0.0f};
-                
-                // renderInfo.pos.y() += (fontData.metaData.ascender / (float)fontData.metaData.unitsPerEm) * currentFontSize;
+                Vec2 finalPos = options.startPosition + cursor + Vec2{xAlignOffset + xPos + xOffset, 0.0f};
+                if (options.pixelSnap)
+                {
+                  finalPos.x() = std::round(finalPos.x());
+                  finalPos.y() = std::round(finalPos.y());
+                }
+                renderInfo.pos = finalPos;
 
                 renderInfo.scale      = currentFontSize;
                 renderInfo.glyphIndex = glyph->index;
@@ -108,10 +121,9 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
               }
             }
             else if (unicode == ' ')
-            {
-              advance = 0.25f * currentFontSize;
-            }
-            xPos += advance;
+              advance = 0.4f * currentFontSize;
+
+            xPos += advance + options.letterSpacing;
           }
         }
 
@@ -137,11 +149,11 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
           if (i > wordStart)
           {
             size_t len  = i - wordStart;
-            float wordW = measureTextWidth(lineText, wordStart, len, fontData, currentFontSize);
+            float wordW = measureTextWidth(lineText, wordStart, len, fontData, options, currentFontSize);
 
             float spaceW = 0.0f;
             if (isSpace)
-              spaceW = measureTextWidth(lineText, i, 1, fontData, currentFontSize);
+              spaceW = measureTextWidth(lineText, i, 1, fontData, options, currentFontSize);
 
             if (options.textAreaSize.x() > 0 &&
                 wordsInCurrentLine.size() > 0 &&
@@ -156,7 +168,7 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
           }
           else if (isSpace)
           {
-            float spaceW = measureTextWidth(lineText, i, 1, fontData, currentFontSize);
+            float spaceW = measureTextWidth(lineText, i, 1, fontData, options, currentFontSize);
             wordsInCurrentLine.push_back({i, 1, spaceW});
             currentLineWidth += spaceW;
           }
@@ -168,15 +180,15 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
     else if (options.layoutMode == core::ETextLayoutMode::DynamicSizeShrinkToFit)
     {
       float currentFontSize = options.fontSize;
-      float lineWidth       = measureTextWidth(lineText, 0, lineText.size(), fontData, currentFontSize);
-      
+      float lineWidth       = measureTextWidth(lineText, 0, lineText.size(), fontData, options, currentFontSize);
+
       if (options.textAreaSize.x() > 0)
       {
         int iterations = 0;
         while (lineWidth > options.textAreaSize.x() && iterations < 20 && currentFontSize > 1.0f)
         {
           currentFontSize *= 0.9f;
-          lineWidth = measureTextWidth(lineText, 0, lineText.size(), fontData, currentFontSize);
+          lineWidth = measureTextWidth(lineText, 0, lineText.size(), fontData, options, currentFontSize);
           iterations++;
         }
       }
@@ -207,18 +219,24 @@ core::SBakedText text::bakeText(const FVector<FU32String>& lines, const core::SF
           if (unicode != ' ')
           {
             core::SCharacterRenderInfo renderInfo;
-            renderInfo.pos        = options.startPosition + lineCursor + Vec2{glyph->layout.leftSideBearing * currentFontSize, 0.0f};
+
+            Vec2 finalPos = options.startPosition + lineCursor + Vec2{glyph->layout.leftSideBearing * currentFontSize, 0.0f};
+            if (options.pixelSnap)
+            {
+              finalPos.x() = std::round(finalPos.x());
+              finalPos.y() = std::round(finalPos.y());
+            }
+            renderInfo.pos        = finalPos;
             renderInfo.scale      = currentFontSize;
             renderInfo.glyphIndex = glyph->index;
             result.glyphs.push_back(renderInfo);
           }
         }
         else if (unicode == ' ')
-        {
           advance = 0.25f * currentFontSize;
-        }
 
-        lineCursor.x() += advance;
+
+        lineCursor.x() += advance + options.letterSpacing;
       }
 
       maxLineWidth = std::max(maxLineWidth, lineWidth);

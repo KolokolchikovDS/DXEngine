@@ -123,6 +123,8 @@ export namespace core
     EHorizontalAlign hAlign     = EHorizontalAlign::Left;
     ETextLayoutMode layoutMode  = ETextLayoutMode::StaticSizeWordWrap;
     float lineSpacingMultiplier = 1.0f;
+    float letterSpacing = 0.0f; 
+    bool pixelSnap = true; 
   };
   
 }
