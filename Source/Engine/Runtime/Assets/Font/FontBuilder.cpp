@@ -282,5 +282,6 @@ core::SFontRawData asset::loadFont(const FString& fontName)
   res.name          = fontName;
   res.glyphsRawData = std::move(glyphsRawData);
   res.metaData      = fontData.meta_data;
+  res.kerningTable  = std::move(fontData.kerning_table);
   return res;
 }

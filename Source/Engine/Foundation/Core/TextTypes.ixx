@@ -69,6 +69,7 @@ export namespace core
     FString name;
     FHashFlatMap<Unicode, SGlyphRawData> glyphsRawData;
     SFontMetaData metaData;
+    FHashFlatMap<uint64, int16> kerningTable;
 
     bool operator==(const SFontRawData& rhs) const noexcept
     {
@@ -89,7 +90,8 @@ export namespace core
     FString name;
     SFontMetaData metaData;
     FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
-
+    FHashFlatMap<uint64, int16> kerningTable;
+    
     bool operator==(const SFontData& rhs) const noexcept
     {
       return name == rhs.name && metaData == rhs.metaData;

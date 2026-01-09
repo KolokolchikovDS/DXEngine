@@ -15,7 +15,7 @@ import <cassert>;
 
 namespace asset
 {
-  export const FString c_testFontName = "Roboto-Regular";
+  export const FString c_testFontName = "OpenSans-Regular";
 
   export class CFontManager
   {
@@ -35,8 +35,9 @@ namespace asset
       auto fontRawData = loadFont(fontName);
 
       core::SFontData result;
-      result.name     = fontRawData.name;
-      result.metaData = fontRawData.metaData;
+      result.name         = std::move(fontRawData.name);
+      result.metaData     = std::move(fontRawData.metaData);
+      result.kerningTable = std::move(fontRawData.kerningTable);
 
       FVector<gfx::GlyphVertexType> vertices;
       FVector<gfx::GlyphTriangleType> triangles;
@@ -55,7 +56,7 @@ namespace asset
         glyphlet.primitiveCount    = mesh.triangles.size();
 
         const float scaleFactor = 1.0f / static_cast<float>(result.metaData.unitsPerEm);
-        
+
         for (const auto& v : mesh.vertices)
           vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
 
@@ -64,12 +65,12 @@ namespace asset
         glyphlets.push_back(std::move(glyphlet));
 
         core::SGlyphRenderData grd;
-        grd.index  = glyphlets.size() - 1;
-        
-        grd.layout.advanceWidth = layout.advanceWidth * scaleFactor;
+        grd.index = glyphlets.size() - 1;
+
+        grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
         grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;
-        grd.layout.glyphCenter = layout.glyphCenter * scaleFactor;
-        
+        grd.layout.glyphCenter     = layout.glyphCenter * scaleFactor;
+
         result.glyphsRenderData.emplace(unicode, std::move(grd));
       }
 

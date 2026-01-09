@@ -67,9 +67,9 @@ namespace asset
       FHashMap<uint64, FVector<FString>> name_table; //name table per language or platform
 
       bool has_kerning_table = false;
-      FHashMap<uint64, int16> kerning_table;
+      FHashFlatMap<uint64, int16> kerning_table;
 
-      FHashMap<uint32, Glyph> glyphs;
+      FHashFlatMap<uint32, Glyph> glyphs;
       core::SFontMetaData meta_data;
     };
 

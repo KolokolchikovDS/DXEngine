@@ -33,7 +33,7 @@ namespace debug
       opt.fontSize      = 24.0f;
       opt.textAreaSize  = {500.0f, 500.0f};
       opt.startPosition = {100.0f, 100.0f};
-      return text::bakeText(info, m_fontManager.fontData(m_currentFont), opt);
+      return text::bakeText(info, m_fontManager.fontData(asset::c_testFontName), opt);
     }
 
   private:
