@@ -98,10 +98,10 @@ export namespace core
   struct SFontData
   {
     FString name;
-    SFontRawMetaData metaData;
+    SFontMetaData metaData;
     FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
     FHashFlatMap<uint64, float> kerningTable;
-    
+
     bool operator==(const SFontData& rhs) const noexcept
     {
       return name == rhs.name && metaData == rhs.metaData;
@@ -111,7 +111,8 @@ export namespace core
   struct SBakedText
   {
     FVector<SCharacterRenderInfo> glyphs;
-    Vec2 bounds;
+    Vec2 leftUpCorner;
+    Vec2 rightBottomCorner;
   };
 
   enum class EHorizontalAlign : uint8
@@ -123,8 +124,8 @@ export namespace core
 
   struct STextLayoutOptions
   {
-    float fontSize     = 32.0f;
-    Vec2 textAreaSize  = {100.0f, 100.0f};
     Vec2 startPosition = {0.0f, 0.0f};
+    float fontSize     = 32.0f;
+    float spaceOffset  = 0.4f;
   };
 }

@@ -1161,7 +1161,7 @@ namespace asset
             const uint32 kern_left_character_index  = glyph_reverse_map[kern_left];
             const uint32 kern_right_character_index = glyph_reverse_map[kern_right];
 
-            font_data->kerning_table[(uint64_t(kern_left_character_index) << 32) | uint64_t(kern_right_character_index)] = kern_value;
+            font_data->kerning_table[(uint64(kern_left_character_index) << 32) | uint64(kern_right_character_index)] = kern_value;
           }
         }
       }

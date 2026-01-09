@@ -16,7 +16,7 @@ import <cassert>;
 
 namespace asset
 {
-  export const FString c_testFontName = "OpenSans-Regular";
+  export const FString c_testFontName = "OpenSans-Semibold";
 
   export class CFontManager
   {
@@ -37,7 +37,7 @@ namespace asset
 
       if (fontRawData.metaData.unitsPerEm == 0)
       {
-        logError("buildFontGlyphs: build font ", fontName, "failed. UnitsPerEm eq 0.");
+        logError("buildFontGlyphs: build font ", fontName, "failed. UnitsPerEm is equal 0.");
         return;
       }
 
@@ -53,7 +53,7 @@ namespace asset
 
       result.metaData.unitsPerEm = fontRawData.metaData.unitsPerEm;
       result.metaData.ascender   = fontRawData.metaData.ascender * scaleFactor;
-      result.metaData.descender  = fontRawData.metaData.descender * scaleFactor;
+      result.metaData.descender  = fontRawData.metaData.descender * scaleFactor * -1.0f;
       result.metaData.lineGap    = fontRawData.metaData.lineGap * scaleFactor;
 
       for (auto& [key, kern] : fontRawData.kerningTable)

@@ -26,12 +26,13 @@ namespace debug
       FVector<FU32String> info{
           U"FPS: 90",
           U"MSPF: 6.044",
-          U"Vertex Count - 50'000",
-          U"Primitives Count - 15547"};
+          U"Vertex Count: 50'000",
+          U"Primitives Count: 15'547"
+          U" ",
+          U"SCENE INFO"};
 
       core::STextLayoutOptions opt;
-      opt.fontSize      = 24.0f;
-      opt.textAreaSize  = {500.0f, 500.0f};
+      opt.fontSize      = 20.0f;
       opt.startPosition = {100.0f, 100.0f};
       return text::bakeText(info, m_fontManager.fontData(asset::c_testFontName), opt);
     }
