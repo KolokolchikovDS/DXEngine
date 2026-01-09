@@ -15,6 +15,19 @@ import <atomic>;
 
 using namespace dx12;
 
+namespace 
+{
+  void waitForFrame(const SFrameContext& fc, nvrhi::RefCountPtr<ID3D12Fence> fence)
+  {
+    if (fc.fenceValue != 0)
+      if (fence->GetCompletedValue() < fc.fenceValue)
+      {
+        fence->SetEventOnCompletion(fc.fenceValue, fc.fenceEvent) >> Check;
+        WaitForSingleObject(fc.fenceEvent, INFINITE);
+      }
+  }
+}
+
 CD3D12FrameManager::CD3D12FrameManager(
     const SBackBufferParams& creationParams,
     nvrhi::IDevice* rhiDevice,
@@ -49,21 +62,12 @@ void CD3D12FrameManager::resize(int32 width, int32 height)
 int8 CD3D12FrameManager::beginFrame()
 {
   m_currentBufferIndex = static_cast<int8>(m_swapChain->GetCurrentBackBufferIndex());
-
-  if (auto& frame = m_frameContexts[m_currentBufferIndex]; frame.fenceValue != 0)
-    if (m_frameFence->GetCompletedValue() < frame.fenceValue)
-    {
-      m_frameFence->SetEventOnCompletion(frame.fenceValue, frame.fenceEvent) >> Check;
-      WaitForSingleObject(frame.fenceEvent, INFINITE);
-    }
-
+  waitForFrame(currentFrameContext(), m_frameFence);
   return m_currentBufferIndex;
 }
 
 bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 {
-  const int8 prevIndex = m_currentBufferIndex;
-
   UINT presentFlags = 0;
   if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
     presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
@@ -79,13 +83,13 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 
   const uint64 signalValue = ++m_frameCount;
   graphicQueue.get()->Signal(m_frameFence, signalValue) >> Check;
-  m_frameContexts[prevIndex].fenceValue = signalValue;
+  currentFrameContext().fenceValue = signalValue;
 
   if (m_isNeedResize.exchange(false))
   {
     if (m_frameFence->GetCompletedValue() < signalValue)
     {
-      HANDLE evt = m_frameContexts[prevIndex].fenceEvent;
+      HANDLE evt = currentFrameContext().fenceEvent;
       m_frameFence->SetEventOnCompletion(signalValue, evt) >> Check;
       WaitForSingleObject(evt, INFINITE);
     }
@@ -229,10 +233,8 @@ void CD3D12FrameManager::releaseRenderTargets()
     fc.backbufferTexture   = nullptr;
     fc.depthTexture        = nullptr;
     fc.swapChainBackbuffer = nullptr;
-    fc.fenceValue          = 0;
   }
-
-
+  
   if (m_nvrhiDevice)
   {
     m_nvrhiDevice->waitForIdle();
@@ -295,7 +297,17 @@ void CD3D12FrameManager::resizeSwapChain()
   logInfo("Resize Swap Chain Completed");
 }
 
-nvrhi::IFramebuffer& CD3D12FrameManager::getFramebuffer(int8 index) const
+nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(int8 index) const
 {
   return *m_frameContexts[index].framebuffer.Get();
+}
+
+SFrameContext& CD3D12FrameManager::currentFrameContext()
+{
+  return m_frameContexts[m_currentBufferIndex];
+}
+
+SFrameContext& CD3D12FrameManager::frameContext(int8 index)
+{
+  return m_frameContexts[index];
 }

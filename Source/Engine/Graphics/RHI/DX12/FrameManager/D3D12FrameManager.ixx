@@ -19,17 +19,19 @@ import <atomic>;
 
 namespace dx12
 {
+  struct SFrameContext
+  {
+    HANDLE fenceEvent = nullptr;
+    uint64 fenceValue = 0;
+    nvrhi::RefCountPtr<ID3D12Resource> swapChainBackbuffer{};
+    nvrhi::TextureHandle backbufferTexture{};
+    nvrhi::TextureHandle depthTexture;
+    nvrhi::FramebufferHandle framebuffer{};
+  };
+
+  
   export class CD3D12FrameManager
   {
-    struct SFrameContext
-    {
-      HANDLE fenceEvent = nullptr;
-      uint64 fenceValue = 0;
-      nvrhi::RefCountPtr<ID3D12Resource> swapChainBackbuffer{};
-      nvrhi::TextureHandle backbufferTexture{};
-      nvrhi::TextureHandle depthTexture;
-      nvrhi::FramebufferHandle framebuffer{};
-    };
 
   public:
     CD3D12FrameManager(const SBackBufferParams&, nvrhi::IDevice*, CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
@@ -41,8 +43,8 @@ namespace dx12
 
     bool endFrame(CD3D12GraphicsQueue&);
 
-    nvrhi::IFramebuffer& currentFrameBuffer() { return getFramebuffer(m_currentBufferIndex); }
-    const nvrhi::IFramebuffer& currentFrameBuffer() const { return getFramebuffer(m_currentBufferIndex); }
+    nvrhi::IFramebuffer& currentFrameBuffer() { return framebuffer(m_currentBufferIndex); }
+    const nvrhi::IFramebuffer& currentFrameBuffer() const { return framebuffer(m_currentBufferIndex); }
 
     const nvrhi::FramebufferInfoEx& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
 
@@ -64,7 +66,9 @@ namespace dx12
     void destroyFrameResources();
     void resizeSwapChain();
 
-    nvrhi::IFramebuffer& getFramebuffer(int8 index) const;
+    nvrhi::IFramebuffer& framebuffer(int8 index) const;
+    SFrameContext& currentFrameContext();
+    SFrameContext& frameContext(int8 index);
 
 
     SBackBufferParams m_backBufferParams;
@@ -72,8 +76,7 @@ namespace dx12
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc;
     FArray<SFrameContext, core::c_numFrameBuffers> m_frameContexts;
-   
-
+    
     uint64 m_frameCount       = 1;
     int8 m_currentBufferIndex = 0;
     bool m_tearingSupported   = false;
