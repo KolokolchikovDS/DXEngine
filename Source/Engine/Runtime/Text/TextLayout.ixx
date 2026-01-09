@@ -11,6 +11,5 @@ import <algorithm>;
 
 namespace text
 {
-
   export core::SBakedText bakeText(const FVector<FU32String>& lines, const core::SFontData& fontData, core::STextLayoutOptions options);
 }
