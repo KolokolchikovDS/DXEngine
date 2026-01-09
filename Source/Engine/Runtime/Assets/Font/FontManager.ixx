@@ -16,7 +16,7 @@ import <cassert>;
 
 namespace asset
 {
-  export const FString c_testFontName = "OpenSans-Semibold";
+  export const FString c_testFontName = "PTS76F";
 
   export class CFontManager
   {
