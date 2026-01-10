@@ -24,7 +24,7 @@ namespace debug
     {
     }
 
-    core::SBakedText getDebugText(std::optional<int32> oFps) const
+    const FVector<core::SCharacterRenderInfo>& getDebugText(std::optional<int32> oFps) const
     {
       if (oFps.has_value())
       {

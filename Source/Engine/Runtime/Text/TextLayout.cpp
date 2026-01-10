@@ -23,13 +23,12 @@ namespace
 
 core::SBakedLine text::bakeLine(const FU32String& line, const core::SFontData& font, STextLayoutOptions opt)
 {
-  // TODO: Need reserve and using pool allocator
   core::SBakedLine result;
+  result.glyphs.reserve(line.size());
 
   const auto& glyphsData = font.glyphsRenderData;
 
   float spaceOffset = opt.spaceOffset * opt.fontSize;
-  float rowsOffset  = (font.metaData.ascender + font.metaData.descender) * opt.fontSize;
 
   Vec2 currentPos = opt.startPosition;
   std::optional<core::Unicode> prevGlyphInRow;
