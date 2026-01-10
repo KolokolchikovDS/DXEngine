@@ -64,6 +64,11 @@ namespace dx12
 
     m_pDevice->SetName(L"Device");
 
+    D3D12_FEATURE_DATA_D3D12_OPTIONS9 featureData = {};
+    m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS8, &featureData, sizeof(featureData));
+    if (!featureData.MeshShaderPipelineStatsSupported)
+      logError("MeshShaderPipelineStats is not supported");
+
 #if defined(_DEBUG)
     nvrhi::RefCountPtr<ID3D12InfoQueue> pInfoQueue = nullptr;
     if (m_pDevice)
