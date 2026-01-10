@@ -20,12 +20,14 @@ namespace app
     void stop() noexcept { m_timer->stop(); }
     bool isStopped() const noexcept { return m_timer->isStopped(); }
 
-
-    std::optional<int32> calculateFps()
+    void tick() noexcept
     {
       m_timer->tick();
       ++m_frameCount;
-
+    }
+    
+    std::optional<int32> calculateFps()
+    {
       if ((m_timer->getTotalTime() - m_timeElapsed) >= 1.0)
       {
         m_fps        = m_frameCount;

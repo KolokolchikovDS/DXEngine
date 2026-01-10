@@ -108,11 +108,10 @@ export namespace core
     }
   };
 
-  struct SBakedText
+  struct SBakedLine
   {
     FVector<SCharacterRenderInfo> glyphs;
-    Vec2 leftUpCorner;
-    Vec2 rightBottomCorner;
+    float width;
   };
 
   enum class EHorizontalAlign : uint8
@@ -120,12 +119,5 @@ export namespace core
     Left,
     Right,
     Center,
-  };
-
-  struct STextLayoutOptions
-  {
-    Vec2 startPosition = {0.0f, 0.0f};
-    float fontSize     = 32.0f;
-    float spaceOffset  = 0.3f;
   };
 }

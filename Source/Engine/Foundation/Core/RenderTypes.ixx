@@ -7,6 +7,13 @@ import <tuple>;
 
 export namespace core
 {
+  struct AABB2D
+  {
+    Vec2 min;
+    Vec2 max;
+  };
+
+  
   struct SVertex
   {
     SVertex() = default;
@@ -27,9 +34,9 @@ export namespace core
     {
     }
 
-    using PosType      = Vec3;
-    using NormalType   = Vec3; // TODO: replace to half float
-    using TangentType  = Vec3; // TODO: replace to half float
+    using PosType      = Vec3; // TODO: replace to half float.
+    using NormalType   = Vec3; // TODO: replace to half float.
+    using TangentType  = Vec3; // TODO: replace to half float.
     using TexCoordType = Vec2;
 
     PosType pos;

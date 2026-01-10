@@ -3,8 +3,16 @@ export module Engine.Runtime.Text.Layout;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 
+import Engine.Foundation.Math;
 
 namespace text
 {
-  export core::SBakedText bakeText(const FVector<FU32String>& lines, const core::SFontData& font, core::STextLayoutOptions opt);
+  export struct STextLayoutOptions
+  {
+    Vec2 startPosition = {0.0f, 0.0f};
+    float fontSize     = 32.0f;
+    float spaceOffset  = 0.3f;
+  };
+
+  export core::SBakedLine bakeLine(const FU32String&, const core::SFontData&, STextLayoutOptions);
 }

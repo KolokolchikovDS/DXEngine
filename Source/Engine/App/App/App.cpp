@@ -49,9 +49,10 @@ std::optional<int32> app::CApp::go()
 
 void app::CApp::gameLoop()
 {
+  m_fpsCounter.tick();
   updateFps();
   m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_scene, m_debugInfo.getDebugText());
+  m_graphics.draw(m_scene, m_debugInfo.getDebugText(m_fpsCounter.calculateFps()));
 }
 
 void app::CApp::updateFps()
@@ -69,7 +70,7 @@ void app::CApp::createTestScene()
 {
   m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -6000.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
-  const auto c_objectCount = 50'000;
+  const auto c_objectCount = 25'000;
   const float minCoord     = -5000.0f;
   const float maxCoord     = 5000.0f;
 

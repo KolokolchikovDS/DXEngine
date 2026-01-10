@@ -10,7 +10,7 @@ import  Engine.Graphics.Engine;
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Gameplay.Scene;
 import Engine.Runtime.Input.Controller;
-import Engine.Runtime.Debug.Info;
+import Engine.Runtime.Debug.InfoBuilder;
 
 import <optional>;
 
@@ -36,6 +36,6 @@ namespace app
     gfx::CGraphicsEngine m_graphics;
     asset::CAssetManager m_assetManager;
     gameplay::CScene m_scene;
-    debug::CDebugInfo m_debugInfo;
+    debug::CDebugInfoBuilder m_debugInfo;
   };
 }
