@@ -20,8 +20,7 @@ namespace debug
       : m_options{opts},
         m_font{font}
     {
-      m_spaceWidth = opts.spaceOffset * opts.fontSize;
-      m_bakedGlyphs.reserve(staticPart.size() + dynamicPart.size());
+      m_bakedGlyphs.resize(staticPart.size() + dynamicPart.size());
       setStaticPart(staticPart);
       setDynamicPart(dynamicPart);
     }
@@ -55,7 +54,7 @@ namespace debug
     }
 
     const FVector<core::SCharacterRenderInfo>& bakedGlyphs() const noexcept { return m_bakedGlyphs; }
-    float lineWidth() const noexcept { return m_staticPartWidth + m_spaceWidth + m_dynamicPartWidth;}
+    float lineWidth() const noexcept { return m_staticPartWidth + m_dynamicPartWidth;}
 
   private:
     void bakeStaticPart()
@@ -68,7 +67,7 @@ namespace debug
     void bakeDynamicPart()
     {
       auto dOpts = m_options;
-      dOpts.startPosition += Vec2{m_staticPartWidth + m_spaceWidth, 0.0f};
+      dOpts.startPosition += Vec2{m_staticPartWidth, 0.0f};
       auto bakedLine = text::bakeLine(m_dynamicPart, m_font, dOpts);
       m_bakedGlyphs.insert_range(m_bakedGlyphs.begin() + m_staticPart.size(), std::move(bakedLine.glyphs));
       m_dynamicPartWidth = bakedLine.width;
@@ -81,6 +80,5 @@ namespace debug
     const core::SFontData& m_font;
     float m_staticPartWidth  = 0.0f;
     float m_dynamicPartWidth = 0.0f;
-    float m_spaceWidth = 1.0f;
   };
 }

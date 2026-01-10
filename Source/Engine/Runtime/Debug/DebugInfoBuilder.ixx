@@ -22,29 +22,29 @@ namespace debug
         m_scene{scene},
         m_gfx{gfx}
     {
-    }
-
-    const FVector<core::SCharacterRenderInfo>& getDebugText(std::optional<int32> oFps) const
-    {
-      if (oFps.has_value())
-      {
-        const auto fps  = oFps.value();
-        const auto mspf = (fps > 0) ? (1000.0 / fps) : 0.0;
-      }
-
-      FVector<FU32String> info{
-          {U"FPS: 90"},
-          {U"MSPF: 6.044"},
-          {U"Vertex Count: 50'000"},
-          {U"Primitives Count: 15'547"},
-          {U" "},
-          {U"SCENE INFO"}
+      FVector<CDebugRawString> strings{
+          CDebugRawString{U"FPS:", U"90"},
+          CDebugRawString{U"MSPF:", U"6.044"},
+          CDebugRawString{U"Vertex Count:", U"50'000"},
+          CDebugRawString{U"Primitives Count:", U"15'547"}
       };
 
       text::STextLayoutOptions opt;
       opt.fontSize      = 22.0f;
       opt.startPosition = {100.0f, 100.0f};
-      return text::bakeLine(info, m_fontManager.fontData(asset::c_testFontName), opt);
+
+      m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
+    }
+
+    FVector<core::SCharacterRenderInfo> getDebugText(std::optional<int32> oFps) const
+    {
+      // if (oFps.has_value())
+      // {
+      //   const auto fps  = oFps.value();
+      //   const auto mspf = (fps > 0) ? (1000.0 / fps) : 0.0;
+      // }
+
+      return m_textContainer.debugText();
     }
 
   private:

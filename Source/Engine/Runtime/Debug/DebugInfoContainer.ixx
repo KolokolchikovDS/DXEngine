@@ -16,7 +16,9 @@ namespace debug
   export class CDebugInfoContainer
   {
   public:
-    CDebugInfoContainer(const FVector<CDebugRawString>& strs, const text::STextLayoutOptions& opts, const core::SFontData& font)
+    CDebugInfoContainer() = default;
+
+    void initDebugInfo(const FVector<CDebugRawString>& strs, const text::STextLayoutOptions& opts, const core::SFontData& font)
     {
       m_perRowOffset = (font.metaData.ascender + font.metaData.descender) * opts.fontSize;
       m_debugStrings.reserve(strs.size());
@@ -25,13 +27,15 @@ namespace debug
       {
         auto rowOpt = opts;
         rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * i};
-        m_debugStrings.emplace_back(strs[i].staticPart, strs[i].dynamicPart, rowOpt, font);
-        glyphsSize += strs[i].staticPart.size() + strs[i].dynamicPart.size();
+        
+        const auto& str = strs[i];
+        m_debugStrings.emplace_back(str.staticPart, str.dynamicPart, rowOpt, font);
+        glyphsSize += str.staticPart.size() + str.dynamicPart.size();
       }
       m_glyphsSize = glyphsSize + 10;
     }
-
-    FVector<core::SCharacterRenderInfo> debugText() const noexcept
+    
+    FVector<core::SCharacterRenderInfo> debugText() const
     {
       FVector<core::SCharacterRenderInfo> res;
       res.reserve(m_glyphsSize);
