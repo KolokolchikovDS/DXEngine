@@ -34,7 +34,7 @@ namespace gameplay
     void update(float dt) noexcept;
 
     bool contains(core::CObjectId id) const;
-    size_t gameObjectsNum() const noexcept;
+    size_t gameObjectsCount() const noexcept;
     CGameObject* gameObject(core::CObjectId id);
 
     core::CObjectId createGameObject();

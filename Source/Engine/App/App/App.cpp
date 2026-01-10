@@ -50,9 +50,9 @@ std::optional<int32> app::CApp::go()
 void app::CApp::gameLoop()
 {
   m_fpsCounter.tick();
-  updateFps();
+  //updateFps();
   m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_scene, m_debugInfo.getDebugText(m_fpsCounter.calculateFps()));
+  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps()));
 }
 
 void app::CApp::updateFps()

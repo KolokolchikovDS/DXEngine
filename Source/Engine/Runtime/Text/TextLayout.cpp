@@ -45,7 +45,7 @@ core::SBakedLine text::bakeLine(const FU32String& line, const core::SFontData& f
       if (prevGlyphInRow.has_value())
       {
         float offset = kerningOffset(font.kerningTable, *prevGlyphInRow, unicode);
-        if (offset > 0.05f)
+        if (offset > 0.1f)
         {
           currentPos.x() += -offset * opt.fontSize;
           glyphResult.pos = currentPos;
@@ -74,6 +74,6 @@ core::SBakedLine text::bakeLine(const FU32String& line, const core::SFontData& f
         currentPos.x() += spaceOffset;
     }
   }
-  result.width = currentPos.x();
+  result.width = currentPos.x() - opt.startPosition.x();
   return result;
 }

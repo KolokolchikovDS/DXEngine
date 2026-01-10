@@ -8,7 +8,7 @@ void gameplay::CScene::update(float dt) noexcept
   m_systemManager->update(dt);
 }
 
-size_t gameplay::CScene::gameObjectsNum() const noexcept
+size_t gameplay::CScene::gameObjectsCount() const noexcept
 {
   return m_gameObjects.size();
 }

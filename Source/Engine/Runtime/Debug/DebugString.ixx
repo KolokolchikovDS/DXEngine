@@ -20,7 +20,6 @@ namespace debug
       : m_options{opts},
         m_font{font}
     {
-      m_bakedGlyphs.resize(staticPart.size() + dynamicPart.size());
       setStaticPart(staticPart);
       setDynamicPart(dynamicPart);
     }
@@ -53,30 +52,41 @@ namespace debug
       return true;
     }
 
-    const FVector<core::SCharacterRenderInfo>& bakedGlyphs() const noexcept { return m_bakedGlyphs; }
-    float lineWidth() const noexcept { return m_staticPartWidth + m_dynamicPartWidth;}
+    FVector<core::SCharacterRenderInfo> bakedGlyphs() const noexcept
+    {
+      FVector<core::SCharacterRenderInfo> res;
+      res.reserve(m_staticGlyphs.size() + m_dynamicGlyphs.size());
+      res.append_range(m_staticGlyphs);
+      res.append_range(m_dynamicGlyphs);
+      return res;
+    }
+
+    float lineWidth() const noexcept { return m_staticPartWidth + m_dynamicPartWidth; }
 
   private:
     void bakeStaticPart()
     {
+      m_staticGlyphs.clear();
       auto bakedLine = text::bakeLine(m_staticPart, m_font, m_options);
-      m_bakedGlyphs.insert_range(m_bakedGlyphs.begin(), std::move(bakedLine.glyphs));
+      m_staticGlyphs.append_range(std::move(bakedLine.glyphs));
       m_staticPartWidth = bakedLine.width;
     }
 
     void bakeDynamicPart()
     {
+      m_dynamicGlyphs.clear();
       auto dOpts = m_options;
-      dOpts.startPosition += Vec2{m_staticPartWidth, 0.0f};
+      dOpts.startPosition += Vec2{m_options.staticPartWidth, 0.0f};
       auto bakedLine = text::bakeLine(m_dynamicPart, m_font, dOpts);
-      m_bakedGlyphs.insert_range(m_bakedGlyphs.begin() + m_staticPart.size(), std::move(bakedLine.glyphs));
+      m_dynamicGlyphs.append_range(std::move(bakedLine.glyphs));
       m_dynamicPartWidth = bakedLine.width;
     }
 
     FU32String m_staticPart;
     FU32String m_dynamicPart;
     text::STextLayoutOptions m_options;
-    FVector<core::SCharacterRenderInfo> m_bakedGlyphs;
+    FVector<core::SCharacterRenderInfo> m_staticGlyphs;
+    FVector<core::SCharacterRenderInfo> m_dynamicGlyphs;
     const core::SFontData& m_font;
     float m_staticPartWidth  = 0.0f;
     float m_dynamicPartWidth = 0.0f;

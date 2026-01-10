@@ -80,4 +80,32 @@ export namespace utils
       return asciiToWide(buf.data(), len);
     }
   }
+
+  template <typename T>
+    requires std::is_arithmetic_v<T>
+  FU32String toU32String(
+      T value,
+      std::chars_format fmt = std::chars_format::general,
+      int precision         = 6)
+  {
+    char buf[128];
+    std::to_chars_result res;
+
+    if constexpr (std::is_integral_v<T>)
+      res = std::to_chars(buf, buf + sizeof(buf), value);
+    else
+      res = std::to_chars(buf, buf + sizeof(buf), value, fmt, precision);
+
+    if (res.ec != std::errc{})
+      return FU32String{};
+
+    const size_t length = static_cast<size_t>(res.ptr - buf);
+
+    FU32String out(length, U'\0');
+
+    for (size_t i = 0; i < length; ++i)
+      out[i]      = static_cast<char32_t>(buf[i]);
+
+    return out;
+  }
 }

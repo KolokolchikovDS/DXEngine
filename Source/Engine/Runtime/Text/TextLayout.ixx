@@ -11,7 +11,8 @@ namespace text
   {
     Vec2 startPosition = {0.0f, 0.0f};
     float fontSize     = 32.0f;
-    float spaceOffset  = 0.3f;
+    float spaceOffset  = 0.4f;
+    float staticPartWidth = 150.0f;
   };
 
   export core::SBakedLine bakeLine(const FU32String&, const core::SFontData&, STextLayoutOptions);

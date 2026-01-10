@@ -25,7 +25,7 @@ namespace app
       m_timer->tick();
       ++m_frameCount;
     }
-    
+
     std::optional<int32> calculateFps()
     {
       if ((m_timer->getTotalTime() - m_timeElapsed) >= 1.0)
@@ -42,6 +42,6 @@ namespace app
     std::unique_ptr<timer::CTimer> m_timer = nullptr;
     double m_timeElapsed                   = 0.0;
     int32 m_frameCount                     = 0;
-    int32 m_fps                           = 0;
+    int32 m_fps                            = 0;
   };
 }
