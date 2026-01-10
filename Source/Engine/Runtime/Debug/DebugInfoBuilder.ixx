@@ -16,9 +16,10 @@ import <optional>;
 
 namespace debug
 {
-  // TODO: Use pool allocators.
+  // TODO: Use pool allocators including in all nested classes
   // TODO: Compare numeric values before converting them to strings.
   // TODO: Prepare debug information for Debug mode and ReleaseWithDebugInfo.
+  // TODO: need to use a more reliable way of setting data than indexing.
   export class CDebugInfoBuilder
   {
   public:
@@ -52,7 +53,8 @@ namespace debug
       }
 
       m_textContainer.setRowDynamicPart(3, utils::toU32String(m_scene.gameObjectsCount()));
-
+      
+      
       return m_textContainer.debugText();
     }
 
