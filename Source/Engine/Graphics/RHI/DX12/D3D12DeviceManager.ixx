@@ -19,8 +19,8 @@ namespace dx12
 
     ~CD3D12DeviceManager() = default;
 
-    nvrhi::IDevice* rhiDevice() {return m_rhiDevice;}
-    const nvrhi::IDevice* rhiDevice() const {return m_rhiDevice;}
+    nvrhi::DeviceHandle rhiDevice() {return m_rhiDevice;}
+    nvrhi::DeviceHandle rhiDevice() const {return m_rhiDevice;}
 
     CD3D12NativeFactory& nativeFactory() {return m_factory;}
     const CD3D12NativeFactory& nativeFactory() const {return m_factory;}

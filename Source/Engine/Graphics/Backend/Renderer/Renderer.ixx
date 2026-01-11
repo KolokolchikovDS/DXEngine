@@ -8,6 +8,7 @@ import Engine.Graphics.Core.Types;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.NativeQueue;
+import Engine.Graphics.RHI.DX12.PipelineStats;
 import Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
@@ -27,7 +28,6 @@ namespace gfx
         bool startFullscreen,
         const CGpuBuffersManager& buffManager);
 
-
     // returns current index buffer
     int8 beginFrame();
 
@@ -43,5 +43,8 @@ namespace gfx
     dx12::CD3D12FrameManager m_frameManager;
     CRenderGraph m_renderGraph;
     EventHandler<int32, int32> m_windowsResizedEvent;
+    dx12::CD3D12PipelineStats m_pipelineStats;
+    
+    int8 m_frameIndex = 0;
   };
 }

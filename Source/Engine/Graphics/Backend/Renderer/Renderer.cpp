@@ -28,13 +28,15 @@ gfx::CRenderer::CRenderer(
                    device.nativeDevice(),
                    device.graphicQueue()},
     m_renderGraph{device.rhiDevice(), m_frameManager.framebufferInfo(), buffManager},
-    m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)}
+    m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)},
+    m_pipelineStats{device.rhiDevice()}
 {
 }
 
 int8 gfx::CRenderer::beginFrame()
 {
-  return m_frameManager.beginFrame();
+  m_frameIndex = m_frameManager.beginFrame();
+  return m_frameIndex;
 }
 
 void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameContext& context)

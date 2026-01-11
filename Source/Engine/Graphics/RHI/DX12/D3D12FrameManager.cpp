@@ -30,7 +30,7 @@ namespace
 
 CD3D12FrameManager::CD3D12FrameManager(
     const SBackBufferParams& creationParams,
-    nvrhi::IDevice* rhiDevice,
+    nvrhi::DeviceHandle rhiDevice,
     CD3D12NativeFactory& factory,
     CD3D12NativeDevice& device,
     CD3D12GraphicsQueue& queue)

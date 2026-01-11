@@ -13,7 +13,7 @@ namespace dx12
   export class CD3D12PipelineStats
   {
   public:
-    void init(nvrhi::IDevice* device)
+    explicit CD3D12PipelineStats(nvrhi::IDevice* device)
     {
       auto d3d12Device = (ID3D12Device*)device->getNativeObject(nvrhi::ObjectTypes::D3D12_Device);
 

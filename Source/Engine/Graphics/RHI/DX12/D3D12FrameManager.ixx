@@ -34,7 +34,7 @@ namespace dx12
   {
 
   public:
-    CD3D12FrameManager(const SBackBufferParams&, nvrhi::IDevice*, CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
+    CD3D12FrameManager(const SBackBufferParams&, nvrhi::DeviceHandle, CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
     ~CD3D12FrameManager();
 
     void resize(int32 width, int32 height);
