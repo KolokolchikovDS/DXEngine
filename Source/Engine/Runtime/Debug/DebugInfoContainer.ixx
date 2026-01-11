@@ -1,3 +1,5 @@
+module;
+#include <tbb/scalable_allocator.h>
 export module Engine.Runtime.Debug.InfoBuilder:Container;
 import :DebugLine;
 
@@ -11,6 +13,11 @@ namespace debug
   {
     FU32String staticPart;
     FU32String dynamicPart;
+
+    bool operator==(const CDebugRawString& rhs) const noexcept
+    {
+      return staticPart.c_str() == rhs.staticPart.c_str();
+    }
   };
 
   export class CDebugInfoContainer
@@ -27,14 +34,15 @@ namespace debug
       {
         auto rowOpt = opts;
         rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * i};
-        
+
         const auto& str = strs[i];
+        m_stringIndexes.emplace(str.staticPart, m_debugStrings.size());
         m_debugStrings.emplace_back(str.staticPart, str.dynamicPart, rowOpt, font);
         glyphsSize += str.staticPart.size() + str.dynamicPart.size();
       }
       m_glyphsSize = glyphsSize + 10;
     }
-    
+
     FVector<core::SCharacterRenderInfo> debugText() const
     {
       FVector<core::SCharacterRenderInfo> res;
@@ -44,14 +52,19 @@ namespace debug
       return res;
     }
 
-    void setRowDynamicPart(uint16 row, const FU32String& str)
+    void setRowDynamicPart(const FU32String& staticPart, const FU32String& newDynamicPart)
     {
-      if (row >= m_debugStrings.size())
-        return;
-      m_debugStrings[row].setDynamicPart(str);
+      if (auto it = m_stringIndexes.find(staticPart); it != m_stringIndexes.end())
+      {
+        auto& [_, index] = *it;
+        if (index >= m_debugStrings.size())
+          return;
+        m_debugStrings[index].setDynamicPart(newDynamicPart);
+      }
     }
 
   private:
+    FHashFlatMap<FU32String, uint32> m_stringIndexes;
     FVector<CDebugLine> m_debugStrings;
     uint16 m_glyphsSize  = 0;
     float m_perRowOffset = 10.0f;

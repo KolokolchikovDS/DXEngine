@@ -16,10 +16,28 @@ import <optional>;
 
 namespace debug
 {
+  CDebugRawString g_fps{U"FPS: ", U"90"};
+  CDebugRawString g_mspf{U"MSPF: ", U"6.044"};
+  CDebugRawString g_space0{U"", U""};
+  CDebugRawString g_sceneObjects{U"Scene Objects: ", U"50'000"};
+  CDebugRawString g_space1{U"", U""};
+  CDebugRawString g_pipelineStats{U"Pipeline Stats:", U""};
+  CDebugRawString g_iaVert{U"IAVertices", U"0"};
+  CDebugRawString g_iaPrim{U"IAPrimitives", U"0"};
+  CDebugRawString g_vsInvocations{U"VSInvocations", U"0"};
+  CDebugRawString g_cInvoctaions{U"CInvocations", U"0"};
+  CDebugRawString g_cPrimitives{U"CPrimitives", U"0"};
+  CDebugRawString g_psInvocations{U"PSInvocations", U"0"};
+  CDebugRawString g_csInvocations{U"CSInvocations", U"0"};
+  CDebugRawString g_asInvocations{U"ASInvocations", U"0"};
+  CDebugRawString g_msInvocations{U"MSInvocations", U"0"};
+  CDebugRawString g_msPrim{U"MSPrimitives", U"0"};
+
+
   // TODO: Use pool allocators including in all nested classes
   // TODO: Compare numeric values before converting them to strings.
   // TODO: Prepare debug information for Debug mode and ReleaseWithDebugInfo.
-  // TODO: need to use a more reliable way of setting data than indexing.
+  // TODO: Replace all lines with U32 to char.
   export class CDebugInfoBuilder
   {
   public:
@@ -29,32 +47,54 @@ namespace debug
         m_gfx{gfx}
     {
       FVector<CDebugRawString> strings{
-          CDebugRawString{U"FPS: ", U"90"},
-          CDebugRawString{U"MSPF: ", U"6.044"},
-          CDebugRawString{U"", U""},
-          CDebugRawString{U"Scene Objects: ", U"50'000"},
+          g_fps,
+          g_mspf,
+          g_space0,
+          g_sceneObjects,
+          g_space1,
+          g_pipelineStats,
+          g_iaVert,
+          g_iaPrim,
+          g_vsInvocations,
+          g_cInvoctaions,
+          g_cPrimitives,
+          g_psInvocations,
+          g_csInvocations,
+          g_asInvocations,
+          g_msInvocations,
+          g_msPrim
       };
 
       text::STextLayoutOptions opt;
-      opt.fontSize      = 22.0f;
-      opt.startPosition = {100.0f, 100.0f};
+      opt.fontSize        = 22.0f;
+      opt.startPosition   = {100.0f, 100.0f};
       opt.staticPartWidth = 200.0f;
+      opt.spaceOffset     = 0.3f;
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
     }
 
-    FVector<core::SCharacterRenderInfo> debugText(std::optional<int32> oFps)
+    FVector<core::SCharacterRenderInfo> debugText(std::optional<int32> oFps, const core::SPipelineStatistics& pipeStats)
     {
       if (oFps.has_value())
       {
         const auto fps = oFps.value();
-        m_textContainer.setRowDynamicPart(0, utils::toU32String(fps));
+        m_textContainer.setRowDynamicPart(g_fps.staticPart, utils::toU32String(fps));
         const auto mspf = (fps > 0) ? (1000.0 / fps) : 0.0;
-        m_textContainer.setRowDynamicPart(1, utils::toU32String(mspf));
+        m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(mspf));
       }
+      m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.gameObjectsCount()));
 
-      m_textContainer.setRowDynamicPart(3, utils::toU32String(m_scene.gameObjectsCount()));
-      
-      
+      m_textContainer.setRowDynamicPart(g_iaVert.staticPart, utils::toU32String(pipeStats.IAVertices));
+      m_textContainer.setRowDynamicPart(g_iaPrim.staticPart, utils::toU32String(pipeStats.IAPrimitives));
+      m_textContainer.setRowDynamicPart(g_vsInvocations.staticPart, utils::toU32String(pipeStats.VSInvocations));
+      m_textContainer.setRowDynamicPart(g_cInvoctaions.staticPart, utils::toU32String(pipeStats.CInvocations));
+      m_textContainer.setRowDynamicPart(g_cPrimitives.staticPart, utils::toU32String(pipeStats.CPrimitives));
+      m_textContainer.setRowDynamicPart(g_psInvocations.staticPart, utils::toU32String(pipeStats.PSInvocations));
+      m_textContainer.setRowDynamicPart(g_csInvocations.staticPart, utils::toU32String(pipeStats.CSInvocations));
+      m_textContainer.setRowDynamicPart(g_asInvocations.staticPart, utils::toU32String(pipeStats.ASInvocations));
+      m_textContainer.setRowDynamicPart(g_msInvocations.staticPart, utils::toU32String(pipeStats.MSInvocations));
+      m_textContainer.setRowDynamicPart(g_msPrim.staticPart, utils::toU32String(pipeStats.MSPrimitives));
+
       return m_textContainer.debugText();
     }
 

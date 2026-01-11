@@ -46,9 +46,9 @@ void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameCo
   
   auto cmdList = m_device->createCommandList();
   cmdList->open();
-  
+  m_pipelineStats.begin(cmdList, m_frameIndex);
   m_renderGraph.render(cmdList, resources, context);
-  
+  m_pipelineStats.end(cmdList, m_frameIndex);
   cmdList->close();
   m_device->executeCommandList(cmdList);
 }

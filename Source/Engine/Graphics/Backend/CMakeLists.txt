@@ -35,6 +35,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Graphics.Resources
     Engine.Graphics.Utils
     nvrhi
+    TBB::tbb
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

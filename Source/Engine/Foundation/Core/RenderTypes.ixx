@@ -148,15 +148,15 @@ export namespace core
 
   struct SPipelineStatistics
   {
-    uint64 IAVertices;
-    uint64 IAPrimitives;
-    uint64 VSInvocations;
-    uint64 CInvocations;
-    uint64 CPrimitives;
-    uint64 PSInvocations;
-    uint64 CSInvocations;
-    uint64 ASInvocations;
-    uint64 MSInvocations;
-    uint64 MSPrimitives;
+    uint64 IAVertices{};
+    uint64 IAPrimitives{};
+    uint64 VSInvocations{};
+    uint64 CInvocations{};
+    uint64 CPrimitives{};
+    uint64 PSInvocations{};
+    uint64 CSInvocations{};
+    uint64 ASInvocations{};
+    uint64 MSInvocations{};
+    uint64 MSPrimitives{};
   };
 }

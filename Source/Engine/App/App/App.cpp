@@ -52,7 +52,7 @@ void app::CApp::gameLoop()
   m_fpsCounter.tick();
   //updateFps();
   m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps()));
+  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps(), m_graphics.gfxStats()));
 }
 
 void app::CApp::updateFps()

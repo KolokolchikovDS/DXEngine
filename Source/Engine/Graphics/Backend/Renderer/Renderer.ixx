@@ -39,6 +39,8 @@ namespace gfx
 
     const dx12::CD3D12FrameManager& frameManager() const { return m_frameManager; }
 
+    const core::SPipelineStatistics& stats() const noexcept { return m_pipelineStats.stats(); }
+
   private:
     dx12::CD3D12FrameManager m_frameManager;
     CRenderGraph m_renderGraph;

@@ -19,11 +19,10 @@ namespace dx12
 
       D3D12_QUERY_HEAP_DESC heapDesc = {};
       heapDesc.Count                 = 1;
-      heapDesc.Type                  = D3D12_QUERY_HEAP_TYPE_PIPELINE_STATISTICS;
+      heapDesc.Type                  = D3D12_QUERY_HEAP_TYPE_PIPELINE_STATISTICS1;
       d3d12Device->CreateQueryHeap(&heapDesc, IID_PPV_ARGS(&m_queryHeap));
 
       uint64 bufferSize = sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1) * core::c_numFrameBuffers;
-      bufferSize        = (bufferSize + 255) & ~255;
 
       D3D12_RESOURCE_DESC resDesc = {};
       resDesc.Dimension           = D3D12_RESOURCE_DIMENSION_BUFFER;
@@ -47,67 +46,73 @@ namespace dx12
           );
     }
 
-    void begin(nvrhi::ICommandList* cmdList)
+    void begin(nvrhi::ICommandList* cmdList, int32 frameIndex)
     {
+      readStats(frameIndex);
+
       if (auto d3d12CmdList = (ID3D12GraphicsCommandList*)cmdList->getNativeObject(nvrhi::ObjectTypes::D3D12_GraphicsCommandList))
-        d3d12CmdList->BeginQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_PIPELINE_STATISTICS, 0);
+        d3d12CmdList->BeginQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_PIPELINE_STATISTICS1, 0);
     }
 
     void end(nvrhi::ICommandList* cmdList, int32 frameIndex)
     {
       if (auto d3d12CmdList = (ID3D12GraphicsCommandList*)cmdList->getNativeObject(nvrhi::ObjectTypes::D3D12_GraphicsCommandList))
       {
-        d3d12CmdList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_PIPELINE_STATISTICS, 0);
+        d3d12CmdList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_PIPELINE_STATISTICS1, 0);
 
         d3d12CmdList->ResolveQueryData(
             m_queryHeap.Get(),
-            D3D12_QUERY_TYPE_PIPELINE_STATISTICS,
+            D3D12_QUERY_TYPE_PIPELINE_STATISTICS1,
             0,
             1,
             m_readbackBuffer.Get(),
-            frameIndex
+            frameIndex * sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1)
             );
       }
     }
 
-    core::SPipelineStatistics getStats(int32 frameIndex)
+    const core::SPipelineStatistics& stats() const noexcept
+    {
+      return m_stats;
+    }
+
+  private:
+    void readStats(int8 frameIndex)
     {
       if (m_frameCounter < 3)
-        return {};
-
+      {
+        ++m_frameCounter;
+        return;
+      }
+      
       uint64 offset = frameIndex * sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1);
 
       D3D12_RANGE readRange                        = {offset, offset + sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1)};
       D3D12_QUERY_DATA_PIPELINE_STATISTICS1* pData = nullptr;
 
-       core::SPipelineStatistics result = {};
-
       if (SUCCEEDED(m_readbackBuffer->Map(0, &readRange, (void**)&pData)))
       {
         auto* statsData = reinterpret_cast<D3D12_QUERY_DATA_PIPELINE_STATISTICS1*>((uint8_t*)pData + offset);
 
-        result.IAVertices    = statsData->IAVertices;
-        result.IAPrimitives  = statsData->IAPrimitives;
-        result.VSInvocations = statsData->VSInvocations;
-        result.CInvocations  = statsData->CInvocations;
-        result.CPrimitives   = statsData->CPrimitives;
-        result.PSInvocations = statsData->PSInvocations;
-        result.CSInvocations = statsData->CSInvocations;
-        result.ASInvocations = statsData->ASInvocations;
-        result.MSInvocations = statsData->MSInvocations;
-        result.MSPrimitives  = statsData->MSPrimitives;
+        m_stats.IAVertices    = statsData->IAVertices;
+        m_stats.IAPrimitives  = statsData->IAPrimitives;
+        m_stats.VSInvocations = statsData->VSInvocations;
+        m_stats.CInvocations  = statsData->CInvocations;
+        m_stats.CPrimitives   = statsData->CPrimitives;
+        m_stats.PSInvocations = statsData->PSInvocations;
+        m_stats.CSInvocations = statsData->CSInvocations;
+        m_stats.ASInvocations = statsData->ASInvocations;
+        m_stats.MSInvocations = statsData->MSInvocations;
+        m_stats.MSPrimitives  = statsData->MSPrimitives;
 
         D3D12_RANGE writeRange = {0, 0};
         m_readbackBuffer->Unmap(0, &writeRange);
       }
-
-      ++m_frameCounter;
-      return result;
     }
 
-  private:
+    core::SPipelineStatistics m_stats{};
     nvrhi::RefCountPtr<ID3D12QueryHeap> m_queryHeap;
     nvrhi::RefCountPtr<ID3D12Resource> m_readbackBuffer;
-    int m_frameCounter = 0;
+    int m_frameCounter = -1;
   };
 }

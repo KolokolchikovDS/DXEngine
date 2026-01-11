@@ -13,6 +13,7 @@ import Engine.Runtime.Gameplay.Scene;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.RenderTypes;
 
 
 namespace gfx
@@ -56,6 +57,8 @@ namespace gfx
 
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
+
+    const core::SPipelineStatistics& gfxStats() const noexcept {return  m_renderer.stats(); }
   
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
