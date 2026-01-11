@@ -32,13 +32,13 @@ namespace debug
           CDebugRawString{U"FPS: ", U"90"},
           CDebugRawString{U"MSPF: ", U"6.044"},
           CDebugRawString{U"", U""},
-          CDebugRawString{U"Objects: ", U"50'000"},
+          CDebugRawString{U"Scene Objects: ", U"50'000"},
       };
 
       text::STextLayoutOptions opt;
       opt.fontSize      = 22.0f;
       opt.startPosition = {100.0f, 100.0f};
-
+      opt.staticPartWidth = 200.0f;
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
     }
 

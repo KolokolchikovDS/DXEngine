@@ -143,6 +143,20 @@ export namespace core
     }
 
   private:
-    core::SMeshDrawingInfo m_renderItem;
+    SMeshDrawingInfo m_renderItem;
+  };
+
+  struct SPipelineStatistics
+  {
+    uint64 IAVertices;
+    uint64 IAPrimitives;
+    uint64 VSInvocations;
+    uint64 CInvocations;
+    uint64 CPrimitives;
+    uint64 PSInvocations;
+    uint64 CSInvocations;
+    uint64 ASInvocations;
+    uint64 MSInvocations;
+    uint64 MSPrimitives;
   };
 }
