@@ -29,6 +29,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     meshoptimizer
     CDT
     TBB::tbb
+    fastgltf
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

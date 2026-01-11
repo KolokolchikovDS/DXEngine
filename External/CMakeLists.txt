@@ -101,3 +101,13 @@ set_target_properties(meshoptimizer PROPERTIES FOLDER "External/Meshoptimizer")
 set(CDT_USE_AS_COMPILED_LIBRARY ON)
 add_subdirectory(CDT)
 set_target_properties(CDT PROPERTIES FOLDER "External/CDT")
+
+# ================ fastgltf ================
+set(FASTGLTF_COMPILE_AS_CPP20 YES)
+set(FASTGLTF_ENABLE_CPP_MODULES NO)
+set(FASTGLTF_ENABLE_TESTS NO)
+set(FASTGLTF_ENABLE_EXAMPLES NO)
+set(FASTGLTF_ENABLE_DOCS NO)
+set(FASTGLTF_ENABLE_GLTF_RS NO)
+add_subdirectory(fastgltf)
+set_target_properties(fastgltf PROPERTIES FOLDER "External/FastGLTF")
