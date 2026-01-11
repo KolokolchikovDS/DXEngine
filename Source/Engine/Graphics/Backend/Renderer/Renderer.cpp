@@ -29,7 +29,8 @@ gfx::CRenderer::CRenderer(
                    device.graphicQueue()},
     m_renderGraph{device.rhiDevice(), m_frameManager.framebufferInfo(), buffManager},
     m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)},
-    m_pipelineStats{device.rhiDevice()}
+    m_pipelineStats{device.rhiDevice()},
+    m_device{device.rhiDevice()}
 {
 }
 
@@ -42,7 +43,14 @@ int8 gfx::CRenderer::beginFrame()
 void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameContext& context)
 {
   resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
-  m_renderGraph.render(resources, context);
+  
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+  
+  m_renderGraph.render(cmdList, resources, context);
+  
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
 }
 
 void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)

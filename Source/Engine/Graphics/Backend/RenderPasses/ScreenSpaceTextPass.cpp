@@ -11,7 +11,6 @@ import <string>;
 bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
 {
   m_device         = device;
-  m_commandList    = m_device->createCommandList();
   m_buffersManager = &buffManager;
 
   if (!createShaders())
@@ -54,7 +53,7 @@ void gfx::CScreenSpaceTextPass::resize()
   m_msaaTexture       = nullptr;
 }
 
-void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbInfo, const SScreenSpaceTextContext& textContext)
+void gfx::CScreenSpaceTextPass::execute(nvrhi::CommandListHandle cmdList, const nvrhi::FramebufferInfoEx& sceneFbInfo, const SScreenSpaceTextContext& textContext)
 {
   if (textContext.glyphCount == 0)
     return;
@@ -65,9 +64,8 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
     initFrameBuffer();
     createPipeline(m_textFramebuffer->getFramebufferInfo());
   }
-
-  m_commandList->open();
-  m_commandList->clearTextureFloat(m_msaaTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
+  
+  cmdList->clearTextureFloat(m_msaaTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
 
   const auto width  = static_cast<float>(m_textFramebuffer->getFramebufferInfo().width);
   const auto height = static_cast<float>(m_textFramebuffer->getFramebufferInfo().height);
@@ -95,17 +93,15 @@ void gfx::CScreenSpaceTextPass::execute(const nvrhi::FramebufferInfoEx& sceneFbI
   viewportState.addViewportAndScissorRect(nvrhi::Viewport(width, height));
   state.viewport = viewportState;
 
-  m_commandList->setMeshletState(state);
+  cmdList->setMeshletState(state);
 
-  m_commandList->setPushConstants(&projMatrix, sizeof(Matrix));
+  cmdList->setPushConstants(&projMatrix, sizeof(Matrix));
 
   // TODO: We need to run the Amplification Shader instead of the Mesh Shader to count the vertices and primitives in a glyph.
   // TODO: The number of dispatch calls should be calculated based on the text-rendering queue for this frame.
-  m_commandList->dispatchMesh(textContext.glyphCount);
+  cmdList->dispatchMesh(textContext.glyphCount);
 
-  m_commandList->resolveTexture(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, m_msaaTexture, nvrhi::TextureSubresourceSet{});
-  m_commandList->close();
-  m_device->executeCommandList(m_commandList);
+  cmdList->resolveTexture(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, m_msaaTexture, nvrhi::TextureSubresourceSet{});
 }
 
 nvrhi::TextureHandle gfx::CScreenSpaceTextPass::resultTexture() const noexcept

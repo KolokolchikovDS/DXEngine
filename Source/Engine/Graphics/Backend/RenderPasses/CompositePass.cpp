@@ -11,8 +11,6 @@ import Engine.Foundation.Logger;
 bool gfx::CCompositePass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo)
 {
   m_device      = device;
-  m_commandList = m_device->createCommandList();
-
   
   if (!createShaders())
   {
@@ -46,12 +44,10 @@ void gfx::CCompositePass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CCompositePass::execute(nvrhi::IFramebuffer* pFramebuffer, nvrhi::TextureHandle textTexture)
+void gfx::CCompositePass::execute(nvrhi::CommandListHandle cmdList, nvrhi::IFramebuffer* pFramebuffer, nvrhi::TextureHandle textTexture)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(pFramebuffer->getFramebufferInfo());
-
-   m_commandList->open();
   
   auto bindingSetDesc = nvrhi::BindingSetDesc() 
                         .addItem(nvrhi::BindingSetItem::Texture_SRV(0, textTexture, textTexture->getDesc().format))
@@ -64,14 +60,11 @@ void gfx::CCompositePass::execute(nvrhi::IFramebuffer* pFramebuffer, nvrhi::Text
   state.framebuffer = pFramebuffer;
   state.addBindingSet(bindingSet);
   state.viewport.addViewportAndScissorRect(pFramebuffer->getFramebufferInfo().getViewport());
-  m_commandList->setGraphicsState(state);
+  cmdList->setGraphicsState(state);
   
   nvrhi::DrawArguments args;
   args.vertexCount = 3;
-  m_commandList->draw(args);
-
-  m_commandList->close();
-  m_device->executeCommandList(m_commandList);
+  cmdList->draw(args);
 }
 
 bool gfx::CCompositePass::createShaders()

@@ -44,7 +44,7 @@ namespace gfx
     CRenderGraph m_renderGraph;
     EventHandler<int32, int32> m_windowsResizedEvent;
     dx12::CD3D12PipelineStats m_pipelineStats;
-    
+    nvrhi::DeviceHandle m_device;
     int8 m_frameIndex = 0;
   };
 }

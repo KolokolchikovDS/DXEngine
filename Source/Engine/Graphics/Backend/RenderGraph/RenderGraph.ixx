@@ -20,7 +20,7 @@ namespace gfx
   public:
     CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
 
-    void render(const SRenderResources&, const SRenderFrameContext&);
+    void render(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&);
 
     void resize();
 

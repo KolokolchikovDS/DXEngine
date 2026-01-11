@@ -14,11 +14,11 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
   m_compositePass.init(device, fbInfo);
 }
 
-void gfx::CRenderGraph::render(const SRenderResources& resources, const SRenderFrameContext& context)
+void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList,const SRenderResources& resources, const SRenderFrameContext& context)
 {
-  m_geoPass.execute(resources, context);
-  m_ssTextPass.execute(resources.pFrameBuffer->getFramebufferInfo(), context.text);
-  m_compositePass.execute(resources.pFrameBuffer, m_ssTextPass.resultTexture());
+  m_geoPass.execute(cmdList, resources, context);
+  m_ssTextPass.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), context.text);
+  m_compositePass.execute(cmdList, resources.pFrameBuffer, m_ssTextPass.resultTexture());
 }
 
 void gfx::CRenderGraph::resize()

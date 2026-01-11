@@ -17,8 +17,7 @@ import Engine.Foundation.Math;
 bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo)
 {
   m_device      = device;
-  m_commandList = m_device->createCommandList();
-
+  
   if (!createShaders())
   {
     logError("CGeometryPass::init - create shader failed");
@@ -57,22 +56,20 @@ void gfx::CGeometryPass::resize()
   m_graphicsPipeline = nullptr;
 }
 
-void gfx::CGeometryPass::execute(const SRenderResources& resources, const SRenderFrameContext& context)
+void gfx::CGeometryPass::execute(nvrhi::CommandListHandle cmdList, const SRenderResources& resources, const SRenderFrameContext& context)
 {
   if (!m_graphicsPipeline)
     createGraphicPipeline(resources.pFrameBuffer->getFramebufferInfo()); // TODO: need async PSO creating
-
-  m_commandList->open();
-
+  
   SGpuFrameConstants gpuFrameConstants{
       .view = context.frameConstants.view,
       .proj = context.frameConstants.proj,
       .viewProj = context.frameConstants.viewProj};
 
-  m_commandList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
+  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
-  nvrhi::utils::ClearColorAttachment(m_commandList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
-  nvrhi::utils::ClearDepthStencilAttachment(m_commandList, resources.pFrameBuffer, 1, 0);
+  nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
+  nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
 
   nvrhi::VertexBufferBinding vbBinding;
   vbBinding.buffer = resources.vertexBuffer;
@@ -99,14 +96,14 @@ void gfx::CGeometryPass::execute(const SRenderResources& resources, const SRende
   state.indexBuffer = ibBinding;
   state.addBindingSet(bindingSet);
   state.viewport.addViewportAndScissorRect(resources.pFrameBuffer->getFramebufferInfo().getViewport());
-  m_commandList->setGraphicsState(state);
+  cmdList->setGraphicsState(state);
 
   SPushConstants pushConstants;
   for (const auto& batch : context.batches)
   {
   
     pushConstants.perInstanceOffset = batch.firstInstance;
-    m_commandList->setPushConstants(&pushConstants, sizeof(SPushConstants));
+    cmdList->setPushConstants(&pushConstants, sizeof(SPushConstants));
     pushConstants.colorIndex = (pushConstants.colorIndex  + 1) % 5;
 
     
@@ -115,11 +112,8 @@ void gfx::CGeometryPass::execute(const SRenderResources& resources, const SRende
     args.startIndexLocation    = batch.info.indexStart;
     args.vertexCount           = batch.info.indexCount;
     args.instanceCount         = batch.numInstances;
-    m_commandList->drawIndexed(args);
+    cmdList->drawIndexed(args);
   }
-
-  m_commandList->close();
-  m_device->executeCommandList(m_commandList);
 }
 
 bool gfx::CGeometryPass::createShaders()

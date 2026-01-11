@@ -15,7 +15,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&);
     void resize();
-    void execute(const SRenderResources&, const SRenderFrameContext&);
+    void execute(nvrhi::CommandListHandle,const SRenderResources&, const SRenderFrameContext&);
 
   private:
     bool createShaders();
@@ -28,7 +28,6 @@ namespace gfx
     nvrhi::ShaderHandle m_vertexShader;
     nvrhi::ShaderHandle m_pixelShader;
     nvrhi::GraphicsPipelineHandle m_graphicsPipeline;
-    nvrhi::CommandListHandle m_commandList;
     nvrhi::InputLayoutHandle m_inputLayout;
     nvrhi::BindingLayoutHandle m_bindingLayout;
     nvrhi::BufferHandle m_frameConstantBuffer;
