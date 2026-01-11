@@ -92,15 +92,60 @@ export namespace utils
     std::to_chars_result res;
 
     if constexpr (std::is_integral_v<T>)
+    {
       res = std::to_chars(buf, buf + sizeof(buf), value);
+
+      if (res.ec != std::errc{})
+        return FU32String{};
+
+      const size_t fullLength = static_cast<size_t>(res.ptr - buf);
+
+      const bool isNegative   = (buf[0] == '-');
+      const size_t digitStart = isNegative ? 1 : 0;
+      const size_t digitCount = fullLength - digitStart;
+
+
+      if (digitCount > 4)
+      {
+        const size_t separators = (digitCount - 1) / 3;
+        const size_t newLength  = fullLength + separators;
+
+        FU32String out(newLength, U'\0');
+
+        size_t readIdx   = fullLength;
+        size_t writeIdx  = newLength;
+        int groupCounter = 0;
+
+        while (readIdx > digitStart)
+        {
+          --readIdx;
+          --writeIdx;
+
+          if (groupCounter == 3)
+          {
+            out[writeIdx] = U'\'';
+            --writeIdx;
+            groupCounter = 0;
+          }
+
+          out[writeIdx] = static_cast<char32_t>(buf[readIdx]);
+          ++groupCounter;
+        }
+
+        if (isNegative)
+          out[0] = U'-';
+
+        return out;
+      }
+    }
     else
       res = std::to_chars(buf, buf + sizeof(buf), value, fmt, precision);
+
 
     if (res.ec != std::errc{})
       return FU32String{};
 
     const size_t length = static_cast<size_t>(res.ptr - buf);
-
     FU32String out(length, U'\0');
 
     for (size_t i = 0; i < length; ++i)
