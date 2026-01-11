@@ -29,6 +29,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 
 #================ SUBDIRECTORY ================
 add_subdirectory(External)
+add_subdirectory(Resources)
 add_subdirectory(Source)
 add_subdirectory(Tests)
 
