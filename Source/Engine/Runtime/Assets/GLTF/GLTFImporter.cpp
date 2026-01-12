@@ -9,20 +9,53 @@ import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 
+import <concepts>;
+
 namespace
 {
+  template <typename T>
+  void checkVecAndResize(FVector<T>& vec, size_t vertexCount, T defaultValue )
+  {
+    if (vec.size() == 0 || vec.size() < vertexCount)
+      vec.resize(vertexCount, defaultValue);
+  }
+
+
+  using AttributeGetterFunc = std::function<void(const fastgltf::Asset&, const fastgltf::Accessor&)>;
+
+  template <typename TVec>
+    requires std::is_same_v<TVec, Vec2> || std::is_same_v<TVec, Vec3>
+  void processAttribute(
+      const fastgltf::Asset& asset,
+      const fastgltf::Primitive& primitive,
+      std::string_view attrName,
+      AttributeGetterFunc func)
+  {
+    if (auto it = primitive.findAttribute(attrName); it != primitive.attributes.end())
+    {
+      const auto& accessor = asset.accessors[it->accessorIndex];
+      if (accessor.bufferViewIndex.has_value())
+      {
+        func(asset, accessor);
+        return;
+      }
+    }
+    logWarning(attrName, " accessor does not have value or attribute");
+  }
+
+
   core::SMeshRawData processPrimitive(
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive,
-      const asset::SGltfImportOptions& options)
+      const asset::SGltfImportOptions&)
   {
     core::SMeshRawData result;
 
-    std::vector<Vec3> positions;
-    std::vector<Vec3> normals;
-    std::vector<Vec3> tangents;
-    std::vector<Vec2> uvs;
-    std::vector<uint32> indices;
+    FVector<Vec3> positions;
+    FVector<Vec3> normals;
+    FVector<Vec3> tangents;
+    FVector<Vec2> uvs;
+    FVector<uint32> indices;
 
     if (primitive.indicesAccessor.has_value())
     {
@@ -31,105 +64,87 @@ namespace
       fastgltf::copyFromAccessor<uint32>(asset, accessor, indices.data());
     }
 
-    // POSITION
-    if (auto it = primitive.findAttribute("POSITION"); it != primitive.attributes.end())
-    {
-      const auto& accessor = asset.accessors[it->accessorIndex];
-      if (accessor.bufferViewIndex.has_value())
-      {
-        positions.resize(accessor.count);
+    processAttribute<Vec3>(
+        asset,
+        primitive,
+        "POSITION",
+        [&positions](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        {
+          positions.resize(acc.count);
 
-        fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
-            asset,
-            accessor,
-            [&](fastgltf::math::fvec3 pos, std::size_t idx)
-            {
-              positions[idx] = Vec3{pos.x(), pos.y(), pos.z()};
-            });
-      }
-      else
-        logError("POSITION accessor does not have value");
+          fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
+              ass,
+              acc,
+              [&](fastgltf::math::fvec3 pos, std::size_t idx)
+              {
+                positions[idx] = Vec3{pos.x(), pos.y(), pos.z()};
+              });
+        });
+
+    if (positions.size() == 0)
+    {
+      logError("Mesh does not have vertex positions");
+      return {};
     }
 
     auto vertexCount = positions.size();
 
     // NORMAL
-    if (auto it = primitive.findAttribute("NORMAL"); it != primitive.attributes.end())
-    {
-      const auto& accessor = asset.accessors[it->accessorIndex];
-      if (accessor.bufferViewIndex.has_value())
-      {
-        normals.resize(vertexCount);
-        fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
-            asset,
-            accessor,
-            [&](fastgltf::math::fvec3 pos, std::size_t idx)
-            {
-              normals[idx] = Vec3{pos.x(), pos.y(), pos.z()};
-            });
-      }
-      else
-      {
-        logError("NORMAL accessor does not have value");
-        normals.resize(vertexCount, {0, 1, 0});
-      }
-    }
-    else
-    {
-      normals.resize(vertexCount, {0, 1, 0});
-    }
+    processAttribute<Vec3>(
+        asset,
+        primitive,
+        "NORMAL",
+        [&normals](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        {
+          normals.resize(acc.count);
+
+          fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
+              ass,
+              acc,
+              [&](fastgltf::math::fvec3 pos, std::size_t idx)
+              {
+                normals[idx] = Vec3{pos.x(), pos.y(), pos.z()};
+              });
+        });
+    checkVecAndResize(normals, vertexCount, {0.0f, 0.0f, 1.0f});
 
     // TEXCOORD_0
-    if (auto it = primitive.findAttribute("TEXCOORD_0"); it != primitive.attributes.end())
-    {
-      const auto& accessor = asset.accessors[it->accessorIndex];
-      if (accessor.bufferViewIndex.has_value())
-      {
-        uvs.resize(vertexCount);
-        fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
-            asset,
-            accessor,
-            [&](fastgltf::math::fvec2 pos, std::size_t idx)
-            {
-              uvs[idx] = Vec2{pos.x(), pos.y()};
-            });
-      }
-      else
-      {
-        logError("TEXCOORD_0 accessor does not have value");
-        uvs.resize(vertexCount, {0, 0});
-      }
-    }
-    else
-    {
-      uvs.resize(vertexCount, {0, 0});
-    }
+    processAttribute<Vec2>(
+        asset,
+        primitive,
+        "TEXCOORD_0",
+        [&uvs](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        {
+          uvs.resize(acc.count);
+
+          fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
+              ass,
+              acc,
+              [&](fastgltf::math::fvec2 pos, std::size_t idx)
+              {
+                uvs[idx] = Vec2{pos.x(), pos.y()};
+              });
+        });
+    checkVecAndResize(uvs, vertexCount, {0.0f, 0.0f});
 
     // TANGENT
-    if (auto it = primitive.findAttribute("TANGENT"); it != primitive.attributes.end())
-    {
-      const auto& accessor = asset.accessors[it->accessorIndex];
-      if (accessor.bufferViewIndex.has_value())
-      {
-        normals.resize(vertexCount);
-        fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
-            asset,
-            accessor,
-            [&](fastgltf::math::fvec3 pos, std::size_t idx)
-            {
-              tangents[idx] = Vec3{pos.x(), pos.y(), pos.z()};
-            });
-      }
-      else
-      {
-        logError("TANGENT accessor does not have value");
-        tangents.resize(vertexCount, {0, 1, 0});
-      }
-    }
-    else
-    {
-      tangents.resize(vertexCount, {0, 1, 0});
-    }
+    processAttribute<Vec3>(
+        asset,
+        primitive,
+        "TANGENT",
+        [&tangents](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        {
+          tangents.resize(acc.count);
+
+          fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
+              ass,
+              acc,
+              [&](fastgltf::math::fvec3 pos, std::size_t idx)
+              {
+                tangents[idx] = Vec3{pos.x(), pos.y(), pos.z()};
+              });
+        });
+    checkVecAndResize(tangents, vertexCount, {0.0f, 1.0f, 0.0f});
 
     result.indices.resize(indices.size());
     std::memcpy(result.indices.data(), indices.data(), sizeof(std::vector<uint32>::value_type) * indices.size());
