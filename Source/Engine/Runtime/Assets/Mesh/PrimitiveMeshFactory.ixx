@@ -1,4 +1,4 @@
-export module Engine.Runtime.Assets.MeshManager:PrimitiveMeshFactory;
+export module Engine.Runtime.Assets.MeshManager:MeshFactory;
 import :PrimitiveCreationData;
 import :PrimitiveGenerator;
 import :Mesh;
@@ -23,10 +23,10 @@ namespace asset
     Grid,
   };
 
-  export class CPrimitiveMeshFactory
+  export class CMeshFactory
   {
   public:
-    explicit CPrimitiveMeshFactory(gfx::CGpuMeshBuffer& resourceManager);
+    explicit CMeshFactory(gfx::CGpuMeshBuffer& resourceManager);
 
     FUniquePtr<CMeshAsset> createBox(const SBoxCreatingData&, const FString&) const;
     FUniquePtr<CMeshAsset> createSphere(const SSphereCreatingData&, const FString&) const;
@@ -41,42 +41,42 @@ namespace asset
   };
 }
 
-asset::CPrimitiveMeshFactory::CPrimitiveMeshFactory(gfx::CGpuMeshBuffer& resourceManager)
+asset::CMeshFactory::CMeshFactory(gfx::CGpuMeshBuffer& resourceManager)
   : m_gpuMeshBuffer(resourceManager)
 {
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createBox(const SBoxCreatingData& data, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createBox(const SBoxCreatingData& data, const FString& name) const
 {
   const auto meshRawData = createBoxGeometry(data.width, data.height, data.depth, data.numSubdivisions);
   return createMesh(meshRawData, name);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createSphere(const SSphereCreatingData& data, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createSphere(const SSphereCreatingData& data, const FString& name) const
 {
   const auto meshRawData = createSphereGeometry(data.radius, data.sliceCount, data.stackCount);
   return createMesh(meshRawData, name);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createGeosphere(const SGeosphereCreatingData& data, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createGeosphere(const SGeosphereCreatingData& data, const FString& name) const
 {
   const auto meshRawData = createGeosphereGeometry(data.radius, data.numSubdivisions);
   return createMesh(meshRawData, name);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createCylinder(const SCylinderCreatingData& data, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createCylinder(const SCylinderCreatingData& data, const FString& name) const
 {
   const auto meshRawData = createCylinderGeometry(data.bottomRadius, data.topRadius, data.height, data.sliceCount, data.stackCount);
   return createMesh(meshRawData, name);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createGrid(const SGridCreatingData& data, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createGrid(const SGridCreatingData& data, const FString& name) const
 {
   const auto meshRawData = createGridGeometry(data.width, data.depth, data.widthPrimitivesCount, data.depthPrimitivesCount);
   return createMesh(meshRawData, name);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CPrimitiveMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
 {
   auto mesh = m_gpuMeshBuffer.allocateMesh(meshRawData);
   auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);

@@ -1,6 +1,6 @@
 export module Engine.Runtime.Assets.MeshManager;
 export import :Mesh;
-export import :PrimitiveMeshFactory;
+export import :MeshFactory;
 export import :PrimitiveCreationData;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
@@ -26,7 +26,7 @@ namespace asset
 
     bool contains(core::CAssetId) const;
 
-    const CMeshAsset* mesh(core::CAssetId) const;
+    const CMeshAsset* mesh(const FString& meshName) const;
 
     const CMeshAsset* builtInPrimitiveMesh(EPrimitiveType) const;
 
@@ -36,8 +36,9 @@ namespace asset
     void emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset>, EPrimitiveType);
     core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);
 
-    FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_meshes;
+    FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
+    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_loadedMeshes;
     FHashFlatMap<EPrimitiveType, core::CAssetId> m_builtInPrimitiveIds;
-    CPrimitiveMeshFactory m_primitiveMeshFactory;
+    CMeshFactory m_meshFactory;
   };
 }
