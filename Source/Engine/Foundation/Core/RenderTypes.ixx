@@ -49,7 +49,7 @@ export namespace core
   struct SMeshRawData
   {
     using VertexType = SVertex;
-    using IndexType  = int32;
+    using IndexType  = uint32;
 
     FVector<VertexType> vertices;
     FVector<IndexType> indices;

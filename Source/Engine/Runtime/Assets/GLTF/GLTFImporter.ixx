@@ -9,6 +9,8 @@ export module Engine.Runtime.Assets.GLTFfImporter;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
+import Engine.Foundation.FileSystem;
+import Engine.Foundation.Math;
 
 import <vector>;
 import <filesystem>;
@@ -24,20 +26,30 @@ namespace asset
     bool generateTangents    = false;
   };
 
-  export std::vector<core::SMeshRawData> loadMeshFromGltfFile(const std::filesystem::path&, SGltfImportOptions = {});
-
+  export std::vector<core::SMeshRawData> loadMeshFromGltfFileImpl(const std::filesystem::path&, SGltfImportOptions = {});
+  export std::vector<core::SMeshRawData> loadMeshFromGltfFile(const FString& name);
 
   std::vector<core::SMeshRawData> processAsset(const fastgltf::Asset&, const SGltfImportOptions&);
   core::SMeshRawData processPrimitive(const fastgltf::Asset&, const fastgltf::Primitive&, const SGltfImportOptions&);
 
-  std::vector<core::SMeshRawData> loadMeshFromGltfFile(const std::filesystem::path& path, SGltfImportOptions options)
+  std::vector<core::SMeshRawData> loadMeshFromGltfFile(const FString& name)
   {
+    FString fileName     = name + ".gltf"; //TODO:: add .glb
+    const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
+    const auto path      = fontsPath / fileName;
+
     if (!std::filesystem::exists(path))
     {
       logError("Failed to find ", path.c_str());
       return {};
     }
+    
+    return loadMeshFromGltfFileImpl(path);
+  }
+  
 
+  std::vector<core::SMeshRawData> loadMeshFromGltfFileImpl(const std::filesystem::path& path, SGltfImportOptions options)
+  {
     fastgltf::Parser parser{};
 
     auto data = fastgltf::GltfDataBuffer::FromPath(path);
@@ -47,13 +59,7 @@ namespace asset
       return {};
     }
 
-    constexpr auto gltfOptions =
-        fastgltf::Options::DontRequireValidAssetMember |
-        fastgltf::Options::LoadExternalBuffers |
-        fastgltf::Options::LoadExternalImages |
-        fastgltf::Options::GenerateMeshIndices;
-
-    auto asset = parser.loadGltf(data.get(), path.parent_path(), gltfOptions);
+    auto asset = parser.loadGltf(data.get(), path.parent_path(), fastgltf::Options::LoadExternalBuffers);
     if (asset.error() != fastgltf::Error::None)
     {
       logError(fastgltf::getErrorMessage(asset.error()));
@@ -76,7 +82,7 @@ namespace asset
 
   core::SMeshRawData processPrimitive(const fastgltf::Asset& asset, const fastgltf::Primitive& primitive, const SGltfImportOptions& options)
   {
-    core::SMeshRawData rawData;
+    core::SMeshRawData result;
 
     std::vector<Vec3> positions;
     std::vector<Vec3> normals;
@@ -191,9 +197,18 @@ namespace asset
       tangents.resize(vertexCount, {0, 1, 0});
     }
 
-    rawData.indices.resize(indices.size());
-    rawData.vertices.resize(vertexCount);
+    result.indices.resize(indices.size());
+    std::memcpy(result.indices.data(), indices.data(),  sizeof(std::vector<uint32>::value_type) * indices.size());
+    
+    result.vertices.resize(vertexCount);
+    for (int i = 0; i < vertexCount; ++i)
+    {
+      result.vertices[i].pos = std::move(positions[i]);
+      result.vertices[i].normal = std::move(normals[i]);
+      result.vertices[i].texUV = std::move(uvs[i]);
+      result.vertices[i].tangent = std::move(tangents[i]);
+    }
 
-    return rawData;
+    return result;
   }
 }

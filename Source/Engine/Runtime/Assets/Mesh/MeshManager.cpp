@@ -1,12 +1,18 @@
 module;
 #include <Core/CheckMacros.h>
+
 module Engine.Runtime.Assets.MeshManager;
+import Engine.Runtime.Assets.GLTFfImporter;
+
 import Engine.Foundation.Logger;
+
 
 asset::CMeshManager::CMeshManager(gfx::CGpuMeshBuffer& geoManager)
   : m_primitiveMeshFactory{geoManager}
 {
   createBuiltInPrimitives();
+
+  auto res = loadMeshFromGltfFile("Duck");
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
