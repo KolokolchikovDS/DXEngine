@@ -3,7 +3,9 @@ module;
 
 module Engine.Runtime.Assets.MeshManager;
 import :Mesh;
+
 import Engine.Runtime.Assets.GLTFfImporter;
+import Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Logger;
 
@@ -17,6 +19,9 @@ asset::CMeshManager::CMeshManager(gfx::CGpuMeshBuffer& geoManager)
 
   FString testMeshName = "Duck";
   auto res = loadMeshFromGltfFile(testMeshName);
+  
+  buildMeshlets(res.front());
+  
   m_loadedMeshes.emplace(testMeshName, m_meshFactory.createMesh(res.front(), testMeshName));
 }
 
