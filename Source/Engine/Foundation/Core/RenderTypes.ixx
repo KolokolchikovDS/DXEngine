@@ -160,10 +160,10 @@ export namespace core
 
   struct SMeshlet
   {
-    uint32 vertexOffset;
-    uint32 triangleOffset;
-    uint32 vertexCount;
-    uint32 triangleCount;
+    uint32 vertexOffset{};
+    uint32 triangleOffset{};
+    uint32 vertexCount{};
+    uint32 triangleCount{};
   };
 
   struct SMeshletGeometry
@@ -172,5 +172,14 @@ export namespace core
     FVector<SMeshlet> meshlets;
     FVector<uint32> meshletVertices;
     FVector<uint32> meshletTriangles;
+  };
+
+  struct SMeshletRenderItem
+  {
+    uint32 verticesOffset{};
+    uint32 meshletOffset{};
+    uint32 meshletCount{};
+    uint32 meshletVerticesOffset{};
+    uint32 meshletTrianglesOffset{};
   };
 }

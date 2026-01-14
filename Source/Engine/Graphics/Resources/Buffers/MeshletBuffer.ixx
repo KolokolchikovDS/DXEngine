@@ -11,9 +11,10 @@ import Engine.Foundation.RenderTypes;
 namespace gfx
 {
   constexpr uint32 c_initialVerticesCapacity         = 1'048'576;
-  constexpr uint32 c_initialMeshletsCapacity         = 1'048'576;
-  constexpr uint32 c_initialMeshletVerticesCapacity  = 1'048'576;
-  constexpr uint32 c_initialMeshletTrianglesCapacity = 1'048'576;
+  constexpr uint32 c_initialMeshletsCapacity         = 262'144;
+  constexpr uint32 c_initialMeshletVerticesCapacity  = 262'144;
+  constexpr uint32 c_initialMeshletTrianglesCapacity = 262'144;
+
 
   export class CMeshletBuffer
   {
@@ -25,6 +26,17 @@ namespace gfx
         m_meshletVerticesBuffer{device, "Meshlet Vertices Buffer", c_initialMeshletVerticesCapacity},
         m_meshletTrianglesBuffer{device, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity}
     {
+    }
+
+    core::SMeshletRenderItem allocateMesh(const core::SMeshletGeometry& meshletGeo)
+    {
+      core::SMeshletRenderItem res;
+      res.verticesOffset         = m_verticesBuffer.appendData(meshletGeo.vertices);
+      res.meshletCount           = meshletGeo.meshlets.size();
+      res.meshletOffset          = m_meshletsBuffer.appendData(meshletGeo.meshlets);
+      res.meshletVerticesOffset  = m_meshletVerticesBuffer.appendData(meshletGeo.meshletVertices);
+      res.meshletTrianglesOffset = m_meshletTrianglesBuffer.appendData(meshletGeo.meshletTriangles);
+      return res;
     }
 
   private:
