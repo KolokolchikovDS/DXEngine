@@ -31,11 +31,16 @@ namespace gfx
   export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
 
   // TODO: need to implement dynamically resizable buffers.
-  export using GlyphVertexBuffer       = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
-  export using GlyphTrianglesBuffer    = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
+  export using GlyphVertexBuffer = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
+  export using GlyphTrianglesBuffer = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
   export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
-  export using GlypletInfoBuffer       = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
-  export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
+  export using GlypletInfoBuffer = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
+  export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
+
+  // TODO: test code, need resizable buffers
+  export using MeshletBuffer          = CStaticStructuredBuffer<core::SMeshlet, 1, 16384>;
+  export using MeshletVerticesBuffer  = CStaticStructuredBuffer<uint32, 1, 128000>;
+  export using MeshletTrianglesBuffer = CStaticStructuredBuffer<uint32, 1, 128000>;
 
 
   export struct SInstanceBuffers
@@ -68,6 +73,20 @@ namespace gfx
     TextRenderQueueBuffer textRenderQueueBuffer;
   };
 
+  export struct SMeshletBuffers
+  {
+    explicit SMeshletBuffers(nvrhi::IDevice* pDevice)
+      : m_meshletBuffer{pDevice, "Meshlets"},
+        m_meshletVerticesBuffer{pDevice, "Meshlet Vertices"},
+        m_meshletTrianglesBuffer{pDevice, "Meshlet Triangles"}
+    {
+    }
+
+    MeshletBuffer m_meshletBuffer;
+    MeshletVerticesBuffer m_meshletVerticesBuffer;
+    MeshletTrianglesBuffer m_meshletTrianglesBuffer;
+  };
+
 
   export class CGpuBuffersManager
   {
@@ -75,7 +94,8 @@ namespace gfx
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_meshBuffer{pDevice},
         m_instanceBuffers{pDevice},
-        m_textBuffers{pDevice}
+        m_textBuffers{pDevice},
+        m_meshletBuffers{pDevice}
     {
     }
 
@@ -88,9 +108,13 @@ namespace gfx
     STextBuffers& textBuffers() noexcept { return m_textBuffers; }
     const STextBuffers& textBuffers() const noexcept { return m_textBuffers; }
 
+    SMeshletBuffers& meshletBuffers() noexcept { return m_meshletBuffers; }
+    const SMeshletBuffers& meshletBuffers() const noexcept { return m_meshletBuffers; }
+
   private:
     CGpuMeshBuffer m_meshBuffer;
     SInstanceBuffers m_instanceBuffers;
     STextBuffers m_textBuffers;
+    SMeshletBuffers m_meshletBuffers;
   };
 }
