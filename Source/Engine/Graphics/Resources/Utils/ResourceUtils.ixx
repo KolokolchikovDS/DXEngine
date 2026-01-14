@@ -60,43 +60,4 @@ export namespace gfx
     device->executeCommandList(commandList); // TODO: return command list instead execute
     device->unmapBuffer(uploadBuffer);
   }
-  
-  template <typename Type, size_t numBuffs, size_t countTypes>
-  class CStaticStructuredBuffer
-  {
-    static_assert(numBuffs > 0);
-    static_assert(countTypes > 0);
-    
-  public:
-    explicit CStaticStructuredBuffer(nvrhi::IDevice* device, const FString& name)
-      : m_device{device}
-    {
-      for (int i = 0; i < numBuffs; ++i)
-      {
-        m_uploadBuffers[i] = createUploadBuffer<Type>(m_device, countTypes, name + "UploadBuffer");
-        m_gpuBuffers[i]    = createGpuStructuredBuffer<Type>(m_device, countTypes, name + "StructuredBuffer");
-      }
-    }
-
-    void updateBufferData(int8 bufferIndex, const FVector<Type>& data)
-    {
-      assert(bufferIndex >= 0 && bufferIndex < numBuffs);
-      assert(data.size() < countTypes);
-      
-      updateGpuBuffer<Type>(
-          m_device,
-          m_uploadBuffers[bufferIndex],
-          m_gpuBuffers[bufferIndex],
-          data.data(),
-          data.size());
-    }
-
-    nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
-
-  private:
-    nvrhi::IDevice* m_device;
-
-    FArray<nvrhi::BufferHandle, numBuffs> m_uploadBuffers;
-    FArray<nvrhi::BufferHandle, numBuffs> m_gpuBuffers;
-  };
 }

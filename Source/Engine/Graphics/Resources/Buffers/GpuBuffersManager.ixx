@@ -4,7 +4,7 @@ export module Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
 import Engine.Graphics.Resources.Utils;
-
+import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
 import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.InstanceId;
@@ -37,12 +37,7 @@ namespace gfx
   export using GlypletInfoBuffer = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
   export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
 
-  // TODO: test code, need resizable buffers
-  export using MeshletBuffer          = CStaticStructuredBuffer<core::SMeshlet, 1, 16384>;
-  export using MeshletVerticesBuffer  = CStaticStructuredBuffer<uint32, 1, 128000>;
-  export using MeshletTrianglesBuffer = CStaticStructuredBuffer<uint32, 1, 128000>;
-
-
+  
   export struct SInstanceBuffers
   {
     explicit SInstanceBuffers(nvrhi::IDevice* pDevice)
@@ -72,30 +67,14 @@ namespace gfx
     GlypletInfoBuffer glypletInfoBuffer;
     TextRenderQueueBuffer textRenderQueueBuffer;
   };
-
-  export struct SMeshletBuffers
-  {
-    explicit SMeshletBuffers(nvrhi::IDevice* pDevice)
-      : m_meshletBuffer{pDevice, "Meshlets"},
-        m_meshletVerticesBuffer{pDevice, "Meshlet Vertices"},
-        m_meshletTrianglesBuffer{pDevice, "Meshlet Triangles"}
-    {
-    }
-
-    MeshletBuffer m_meshletBuffer;
-    MeshletVerticesBuffer m_meshletVerticesBuffer;
-    MeshletTrianglesBuffer m_meshletTrianglesBuffer;
-  };
-
-
+  
   export class CGpuBuffersManager
   {
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_meshBuffer{pDevice},
         m_instanceBuffers{pDevice},
-        m_textBuffers{pDevice},
-        m_meshletBuffers{pDevice}
+        m_textBuffers{pDevice}
     {
     }
 
@@ -107,14 +86,11 @@ namespace gfx
 
     STextBuffers& textBuffers() noexcept { return m_textBuffers; }
     const STextBuffers& textBuffers() const noexcept { return m_textBuffers; }
-
-    SMeshletBuffers& meshletBuffers() noexcept { return m_meshletBuffers; }
-    const SMeshletBuffers& meshletBuffers() const noexcept { return m_meshletBuffers; }
+  
 
   private:
     CGpuMeshBuffer m_meshBuffer;
     SInstanceBuffers m_instanceBuffers;
     STextBuffers m_textBuffers;
-    SMeshletBuffers m_meshletBuffers;
   };
 }
