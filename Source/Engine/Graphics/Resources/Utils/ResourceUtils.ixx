@@ -7,7 +7,7 @@ import Engine.Foundation.CoreTypes;
 export namespace gfx
 {
   template <typename Type>
- nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, int32 countTypes, const FString& debugName)
+  nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, int32 countTypes, const FString& debugName)
   {
     nvrhi::BufferDesc uploadDesc;
     uploadDesc.byteSize     = sizeof(Type) * countTypes;
@@ -42,9 +42,9 @@ export namespace gfx
   {
     auto pMappedBuf = device->mapBuffer(uploadBuffer, nvrhi::CpuAccessMode::Write);
     assert(pMappedBuf);
-    
+
     memcpy(pMappedBuf, data, size * sizeof(Type));
-    
+
     auto commandList = device->createCommandList();
     commandList->open();
 
@@ -59,5 +59,53 @@ export namespace gfx
 
     device->executeCommandList(commandList); // TODO: return command list instead execute
     device->unmapBuffer(uploadBuffer);
+  }
+
+  template <typename Type>
+  void copyGpuBuffer(
+      nvrhi::DeviceHandle device,
+      nvrhi::BufferHandle destBuffer,
+      nvrhi::BufferHandle srcBuffer,
+      size_t countToCopy)
+  {
+    if (countToCopy == 0)
+      return;
+
+    auto commandList = device->createCommandList();
+    commandList->open();
+
+    commandList->copyBuffer(
+        destBuffer,
+        0,
+        srcBuffer,
+        0,
+        countToCopy * sizeof(Type));
+
+    commandList->close();
+    device->executeCommandList(commandList);
+  }
+
+  template <typename Type>
+  void writeToGpuBuffer(
+      nvrhi::DeviceHandle device,
+      nvrhi::BufferHandle gpuBuffer,
+      const void* data,
+      size_t count,
+      size_t destOffsetIndex = 0)
+  {
+    if (count == 0)
+      return;
+
+    auto commandList = device->createCommandList();
+    commandList->open();
+
+    commandList->writeBuffer(
+        gpuBuffer,
+        data,
+        count * sizeof(Type),
+        destOffsetIndex * sizeof(Type));
+
+    commandList->close();
+    device->executeCommandList(commandList);
   }
 }
