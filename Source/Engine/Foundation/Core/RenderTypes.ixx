@@ -13,7 +13,7 @@ export namespace core
     Vec2 max;
   };
 
-  
+
   struct SVertex
   {
     SVertex() = default;
@@ -89,8 +89,6 @@ export namespace core
     {
       return std::tie(vertexStart, indexStart, indexCount) == std::tie(rhs.vertexStart, rhs.indexStart, rhs.indexCount);
     }
-
-    
   };
 
   struct SMeshRenderData
@@ -123,16 +121,16 @@ export namespace core
   {
   public:
     explicit CGpuMesh() = default;
-    
-    void setVertexDrawingInfo(uint32 vertexStart )
+
+    void setVertexDrawingInfo(uint32 vertexStart)
     {
-      m_renderItem.vertexStart  = vertexStart;
+      m_renderItem.vertexStart = vertexStart;
     }
 
     void setIndexDrawingInfo(uint32 indexStart, uint32 indexCount)
     {
-      m_renderItem.indexStart  = indexStart;
-      m_renderItem.indexCount  = indexCount;
+      m_renderItem.indexStart = indexStart;
+      m_renderItem.indexCount = indexCount;
     }
 
     const core::SMeshDrawingInfo& renderItem() const noexcept { return m_renderItem; }
@@ -158,5 +156,21 @@ export namespace core
     uint64 ASInvocations{};
     uint64 MSInvocations{};
     uint64 MSPrimitives{};
+  };
+
+  struct SMeshlet
+  {
+    uint32 vertexOffset;
+    uint32 triangleOffset;
+    uint32 vertexCount;
+    uint32 triangleCount;
+  };
+
+  struct SMeshletGeometry
+  {
+    FVector<SVertex> vertices;
+    FVector<SMeshlet> meshlets;
+    FVector<uint32> meshletVertices;
+    FVector<uint32> meshletTriangles;
   };
 }

@@ -11,8 +11,10 @@ namespace asset
   constexpr size_t c_maxTriangles = 124;
   constexpr float c_coneWeight    = 0.0f;
 
-  export void buildMeshlets(const core::SMeshRawData& mesh)
+  export core::SMeshletGeometry buildMeshlets(const core::SMeshRawData& mesh)
   {
+    core::SMeshletGeometry result;
+    
     FVector<meshopt_Meshlet> meshlets;
     FVector<uint32> meshletVertices;
     FVector<uint8> meshletTriangles;
@@ -41,13 +43,14 @@ namespace asset
     meshletVertices.resize(last.vertex_offset + last.vertex_count);
     meshletTriangles.resize(last.triangle_offset + last.triangle_count * 3);
     meshlets.resize(meshletCount);
-
-    // repack meshletTriangles to  uin32
-    FVector<uint32> meshletTrianglesU32;
-    meshletTrianglesU32.reserve(meshlets.size());
+    
+    
+    result.meshletTriangles.reserve(meshlets.size());
+    result.meshlets.reserve(meshlets.size());
+    
     for (auto& m : meshlets)
     {
-      uint32 triangleOffset = static_cast<uint32>(meshletTrianglesU32.size());
+      uint32 triangleOffset = static_cast<uint32>(result.meshletTriangles.size());
       
       for (uint32 i = 0; i < m.triangle_count; ++i)
       {
@@ -61,10 +64,21 @@ namespace asset
         uint32 packed = ((static_cast<uint32>(vIdx0) & 0xFF) << 0) |
                           ((static_cast<uint32>(vIdx1) & 0xFF) << 8) |
                           ((static_cast<uint32>(vIdx2) & 0xFF) << 16);
-        meshletTrianglesU32.push_back(packed);
+        result.meshletTriangles.push_back(packed);
       }
       
       m.triangle_offset = triangleOffset;
+
+      core::SMeshlet em;
+      em.triangleCount = m.triangle_count;
+      em.triangleOffset = m.triangle_offset;
+      em.vertexCount = m.vertex_count;
+      em.vertexOffset = m.vertex_offset;
+      result.meshlets.push_back(em);
     }
+    
+    result.vertices = std::move(mesh.vertices);
+    result.meshletVertices = std::move(meshletVertices);
+    return result;
   }
 }
