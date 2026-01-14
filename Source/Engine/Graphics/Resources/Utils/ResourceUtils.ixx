@@ -7,7 +7,7 @@ import Engine.Foundation.CoreTypes;
 export namespace gfx
 {
   template <typename Type>
-  nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, int32 countTypes, const FString& debugName)
+  nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
   {
     nvrhi::BufferDesc uploadDesc;
     uploadDesc.byteSize     = sizeof(Type) * countTypes;
@@ -19,7 +19,7 @@ export namespace gfx
   }
 
   template <typename Type>
-  nvrhi::BufferHandle createGpuStructuredBuffer(nvrhi::DeviceHandle device, int32 countTypes, const FString& debugName)
+  nvrhi::BufferHandle createGpuStructuredBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
   {
     nvrhi::BufferDesc gpuDesc;
     gpuDesc.byteSize     = sizeof(Type) * countTypes;

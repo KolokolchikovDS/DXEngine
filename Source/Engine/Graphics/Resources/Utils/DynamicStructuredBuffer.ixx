@@ -16,14 +16,14 @@ namespace gfx
     explicit CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity = 1024);
 
     size_t appendData(const FVector<Type>& data);
-    
+
     nvrhi::BufferHandle gpuBuffer() const noexcept { return m_gpuBuffer; }
     size_t size() const noexcept { return m_currentCount; }
     size_t capacity() const noexcept { return m_capacity; }
 
   private:
     void resize(size_t neededCapacity);
-    
+
     nvrhi::IDevice* m_device;
     FString m_debugName;
 
@@ -33,7 +33,7 @@ namespace gfx
     nvrhi::BufferHandle m_gpuBuffer;
   };
 
-
+  
   template <typename Type>
   CDynamicStructuredBuffer<Type>::CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity)
     : m_device{device},
@@ -42,9 +42,7 @@ namespace gfx
       m_currentCount{0}
   {
     if (m_capacity > 0)
-    {
       m_gpuBuffer = createGpuStructuredBuffer<Type>(m_device, m_capacity, m_debugName);
-    }
   }
 
   template <typename Type>
