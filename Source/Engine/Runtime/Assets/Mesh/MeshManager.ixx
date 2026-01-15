@@ -4,6 +4,7 @@ export import :MeshFactory;
 export import :PrimitiveCreationData;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
+import Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
@@ -16,7 +17,7 @@ namespace asset
   export class CMeshManager
   {
   public:
-    explicit CMeshManager(gfx::CGpuMeshBuffer&);
+    explicit CMeshManager(gfx::CGpuBuffersManager&);
 
     core::CAssetId createPrimitiveBoxMesh(const SBoxCreatingData&, const FString&);
     core::CAssetId createPrimitiveSphereMesh(const SSphereCreatingData&, const FString&);
@@ -27,7 +28,6 @@ namespace asset
     bool contains(core::CAssetId) const;
 
     const CMeshAsset* mesh(const FString& meshName) const;
-
     const CMeshAsset* builtInPrimitiveMesh(EPrimitiveType) const;
 
   private:
@@ -36,8 +36,11 @@ namespace asset
     void emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset>, EPrimitiveType);
     core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);
 
+    gfx::CGpuBuffersManager& m_bufferManager;
+    
     FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
-    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_loadedMeshes;
+    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
+    
     FHashFlatMap<EPrimitiveType, core::CAssetId> m_builtInPrimitiveIds;
     CMeshFactory m_meshFactory;
   };

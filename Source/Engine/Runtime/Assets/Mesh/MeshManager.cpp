@@ -12,17 +12,23 @@ import Engine.Foundation.Logger;
 import <optional>;
 
 
-asset::CMeshManager::CMeshManager(gfx::CGpuMeshBuffer& geoManager)
-  : m_meshFactory{geoManager}
+asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
+  : m_bufferManager{manager},
+    m_meshFactory{manager.meshBuffer()}
 {
   createBuiltInPrimitives();
 
   FString testMeshName = "Duck";
-  auto res = loadMeshFromGltfFile(testMeshName);
-  
-  buildMeshlets(res.front());
-  
-  m_loadedMeshes.emplace(testMeshName, m_meshFactory.createMesh(res.front(), testMeshName));
+  auto res             = loadMeshFromGltfFile(testMeshName);
+  auto mesh            = m_meshFactory.createMesh(res.front(), testMeshName);
+
+
+  // TODO: Need refactor this test code
+  auto meshletGeo = buildMeshlets(res.front());
+  auto meshletRI = m_bufferManager.meshletBuffer().allocateMesh(meshletGeo);
+  mesh->setMeshletRenderItem(meshletRI);
+
+  m_meshes.emplace(testMeshName, std::move(mesh));
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
@@ -67,7 +73,7 @@ bool asset::CMeshManager::contains(core::CAssetId id) const
 
 const asset::CMeshAsset* asset::CMeshManager::mesh(const FString& meshName) const
 {
-  if (auto it = m_loadedMeshes.find(meshName); it != m_loadedMeshes.end())
+  if (auto it = m_meshes.find(meshName); it != m_meshes.end())
     return it->second.get();
   return nullptr;;
 }

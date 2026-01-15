@@ -42,9 +42,18 @@ namespace asset
 
     const core::SMeshDrawingInfo& renderItem() const noexcept { return m_gpuMesh.renderItem(); }
 
+    void setMeshletRenderItem(const core::SMeshletRenderItem& mri)
+    {
+      m_meshletRenderItem = mri;
+    }
+
+    const core::SMeshletRenderItem& meshletRenderItem() const noexcept { return m_meshletRenderItem; }
+
   private:
     FString m_name;
     core::CAssetId m_assetId;
+    // TODO: Need refac this
     core::CGpuMesh m_gpuMesh;
+    core::SMeshletRenderItem m_meshletRenderItem;
   };
 }
