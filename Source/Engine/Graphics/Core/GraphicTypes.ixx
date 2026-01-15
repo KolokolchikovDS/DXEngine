@@ -75,5 +75,6 @@ export namespace gfx
     uint32 meshletOffset;
     uint32 meshletVerticesOffset;
     uint32 meshletTrianglesOffset;
+    float padding[3];
   };
 }

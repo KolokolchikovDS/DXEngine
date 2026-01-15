@@ -13,24 +13,24 @@ file(GLOB_RECURSE CONFIG_FILES
     "${BASE_DIR}/*.cfg"
 )
 
-add_custom_target(Shaders SOURCES
+add_library(Shaders OBJECT
     ${SHADER_FILES}
     ${CONFIG_FILES}
 )
-source_group(TREE "${BASE_DIR}" FILES
-    ${SHADER_FILES}
-    ${CONFIG_FILES}
+
+set_target_properties(Shaders PROPERTIES 
+    FOLDER "Shaders"
+    LINKER_LANGUAGE CXX
 )
-set_target_properties(Shaders PROPERTIES FOLDER "Shaders")
+
+
+target_include_directories(Shaders PRIVATE "${BASE_DIR}")
 
 set_source_files_properties(${SHADER_FILES}
     PROPERTIES
-        HEADER_FILE_ONLY TRUE
+        HEADER_FILE_ONLY TRUE   
         VS_TOOL_OVERRIDE "None" 
-        VS_SHADER_INCLUDE_DIRECTORIES "${BASE_DIR}"
 )
-
-target_sources(Shaders PRIVATE ${SHADER_FILES})
 
 # ================ Shaders Compile ================
 include(CompileShaders.cmake)
@@ -44,7 +44,7 @@ compile_shaders_dx12(
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
     SOURCES ${SHADER_FILES}
-    INCLUDES ${CMAKE_SOURCE_DIR}/Shaders ${CMAKE_SOURCE_DIR}/Shaders/include
+    INCLUDES "${BASE_DIR}" 
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"
     OPTIONS "--project=DXEngine --verbose"

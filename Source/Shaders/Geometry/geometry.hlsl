@@ -1,21 +1,13 @@
-
-struct InstanceData
-{
-    float4x4 worldMatrix;
-};
+#include <Include/Common/Common.hlsli>
 
 cbuffer CBFrame : register(b0)
 {
-    float4x4 g_view;
-    float4x4 g_proj;
-    float4x4 g_viewProj;
+  FrameData g_frame;
 };
 
 cbuffer PushConstants : register(b1)
 {
-    int g_colorId;
-    int g_perInstanceOffset;
-    float padding[2];
+  PerInstanceData g_perInstance;
 };
 
 StructuredBuffer<InstanceData> instanceBuffer : register(t0);
@@ -50,14 +42,14 @@ struct VSOut
 VSOut VS(VSIn vin, uint globalInstanceID : SV_InstanceID)
 {
     VSOut res;
-    int instanceIndex = instaceIndexes[g_perInstanceOffset + globalInstanceID];
+    int instanceIndex = instaceIndexes[g_perInstance.perInstanceOffset + globalInstanceID];
     float4 posW = mul(float4(vin.posL, 1.0f), instanceBuffer[instanceIndex].worldMatrix);
     res.posW = posW.xyz;
-    res.posH = mul(posW, g_viewProj);
+    res.posH = mul(posW, g_frame.viewProj);
     return res;
 }
 
 float4 PS(VSOut vout) : SV_Target
 {
-    return g_debugColors[g_colorId];
+    return g_debugColors[g_perInstance.colorId];
 }
