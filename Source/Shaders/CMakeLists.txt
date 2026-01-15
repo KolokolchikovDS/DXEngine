@@ -27,7 +27,10 @@ set_source_files_properties(${SHADER_FILES}
     PROPERTIES
         HEADER_FILE_ONLY TRUE
         VS_TOOL_OVERRIDE "None" 
+        VS_SHADER_INCLUDE_DIRECTORIES "${BASE_DIR}"
 )
+
+target_sources(Shaders PRIVATE ${SHADER_FILES})
 
 # ================ Shaders Compile ================
 include(CompileShaders.cmake)

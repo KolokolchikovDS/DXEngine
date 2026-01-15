@@ -122,8 +122,8 @@ bool gfx::CMeshletGPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // c0: per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SMeshletPushConstants))) //c1
+                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SMeshletPushConstants))) //b1
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: Instance Data
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: Instance Indexes
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: Vertices
