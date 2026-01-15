@@ -18,7 +18,7 @@ bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::Frameb
     logError("CScreenSpaceTextPass::init - create shader failed");
     return false;
   }
-  
+
   if (!createTextPassTexture(fbInfo.width, fbInfo.height))
   {
     logError("CScreenSpaceTextPass::init - createTextPassTexture failed");
@@ -41,7 +41,7 @@ bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::Frameb
     logError("CScreenSpaceTextPass::init - createGraphicPipeline failed");
     return false;
   }
-  
+
   return true;
 }
 
@@ -53,18 +53,21 @@ void gfx::CScreenSpaceTextPass::resize()
   m_msaaTexture       = nullptr;
 }
 
-void gfx::CScreenSpaceTextPass::execute(nvrhi::CommandListHandle cmdList, const nvrhi::FramebufferInfoEx& sceneFbInfo, const SScreenSpaceTextContext& textContext)
+void gfx::CScreenSpaceTextPass::execute(
+    nvrhi::CommandListHandle cmdList,
+    const nvrhi::FramebufferInfoEx& sceneFbInfo,
+    const SScreenSpaceTextContext& textContext)
 {
   if (textContext.glyphCount == 0)
     return;
-  
+
   if (!m_textFramebuffer)
   {
     createTextPassTexture(sceneFbInfo.width, sceneFbInfo.height);
     initFrameBuffer();
     createPipeline(m_textFramebuffer->getFramebufferInfo());
   }
-  
+
   cmdList->clearTextureFloat(m_msaaTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
 
   const auto width  = static_cast<float>(m_textFramebuffer->getFramebufferInfo().width);
@@ -73,13 +76,13 @@ void gfx::CScreenSpaceTextPass::execute(nvrhi::CommandListHandle cmdList, const 
   const auto projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
 
   const auto& textBuffers = m_buffersManager->textBuffers();
-  auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, textBuffers.glyphVertexBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.glyphTrianglesBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, textBuffers.glyphPerPrimitiveBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, textBuffers.glypletInfoBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, textBuffers.textRenderQueueBuffer.gpuBuffer(0)))
-                        .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(Matrix)));
+  auto bindingSetDesc     = nvrhi::BindingSetDesc()
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, textBuffers.glyphVertexBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.glyphTrianglesBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, textBuffers.glyphPerPrimitiveBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, textBuffers.glypletInfoBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, textBuffers.textRenderQueueBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(Matrix)));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -161,7 +164,7 @@ bool gfx::CScreenSpaceTextPass::createTextPassTexture(uint32 width, uint32 heigh
   msaaDesc.dimension      = nvrhi::TextureDimension::Texture2DMS;
   msaaDesc.width          = width;
   msaaDesc.height         = height;
-  msaaDesc.sampleCount    = 4; 
+  msaaDesc.sampleCount    = 4;
   msaaDesc.sampleQuality  = 0;
   msaaDesc.mipLevels      = 1;
   msaaDesc.format         = nvrhi::Format::SRGBA8_UNORM;
@@ -169,16 +172,17 @@ bool gfx::CScreenSpaceTextPass::createTextPassTexture(uint32 width, uint32 heigh
   msaaDesc.isRenderTarget = true;
   msaaDesc.isUAV          = false;
   msaaDesc.clearValue     = nvrhi::Color(0.f);
-  msaaDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget); 
+  msaaDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget);
 
   m_msaaTexture = m_device->createTexture(msaaDesc);
 
-  if (!m_msaaTexture) return false;
-  
+  if (!m_msaaTexture)
+    return false;
+
   nvrhi::TextureDesc resolveDesc = msaaDesc;
-  resolveDesc.dimension = nvrhi::TextureDimension::Texture2D;
-  resolveDesc.sampleCount    = 1; 
-  resolveDesc.debugName      = "Render Text Texture (Resolved)";
+  resolveDesc.dimension          = nvrhi::TextureDimension::Texture2D;
+  resolveDesc.sampleCount        = 1;
+  resolveDesc.debugName          = "Render Text Texture (Resolved)";
   resolveDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::ShaderResource);
   m_renderTextTexture = m_device->createTexture(resolveDesc);
 
@@ -188,7 +192,7 @@ bool gfx::CScreenSpaceTextPass::createTextPassTexture(uint32 width, uint32 heigh
 bool gfx::CScreenSpaceTextPass::initFrameBuffer()
 {
   nvrhi::FramebufferDesc fbDesc;
-  fbDesc.addColorAttachment(m_msaaTexture); 
+  fbDesc.addColorAttachment(m_msaaTexture);
   m_textFramebuffer = m_device->createFramebuffer(fbDesc);
   return m_textFramebuffer != nullptr;
 }

@@ -11,14 +11,16 @@ export namespace gfx
 {
   struct SRenderBatch
   {
-    SRenderBatch(core::SMeshDrawingInfo inf, uint32 first, uint32 num)
+    SRenderBatch(core::SMeshDrawingInfo inf, const core::SMeshletRenderItem& meshletRI, uint32 first, uint32 num)
       : info{inf},
+        meshletRenderItem{meshletRI},
         firstInstance{first},
         numInstances{num}
     {
     }
 
     core::SMeshDrawingInfo info;
+    core::SMeshletRenderItem meshletRenderItem;
     uint32 firstInstance = 0;
     uint32 numInstances  = 0;
   };
@@ -61,8 +63,17 @@ export namespace gfx
 
   struct SPushConstants
   {
-    int32 colorIndex = 0;
+    int32 colorIndex        = 0;
     int32 perInstanceOffset = 0;
     float padding[2];
+  };
+
+  struct SMeshletPushConstants
+  {
+    uint32 instanceOffset;
+    uint32 verticesOffset;
+    uint32 meshletOffset;
+    uint32 meshletVerticesOffset;
+    uint32 meshletTrianglesOffset;
   };
 }

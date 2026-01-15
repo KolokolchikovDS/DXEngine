@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Runtime.Graphic.MeshletBuffer;
+export module Engine.Graphic.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
 
@@ -38,6 +38,11 @@ namespace gfx
       res.meshletTrianglesOffset = m_meshletTrianglesBuffer.appendData(meshletGeo.meshletTriangles);
       return res;
     }
+
+    nvrhi::BufferHandle verticesBuffer() const { return m_verticesBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle meshletVerticesBuffer() const { return m_meshletVerticesBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(); }
 
   private:
     nvrhi::DeviceHandle m_device;

@@ -3,7 +3,7 @@ module;
 export module Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
-import Engine.Runtime.Graphic.MeshletBuffer;
+import Engine.Graphic.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
 import Engine.Graphics.Core.Types;
