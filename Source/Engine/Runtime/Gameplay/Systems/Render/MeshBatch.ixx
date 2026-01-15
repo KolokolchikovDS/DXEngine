@@ -14,17 +14,18 @@ namespace gameplay
   public:
     using instances_type = FVector<core::CInstanceId>::value_type;
 
-    
+
     explicit CMeshBatch(const asset::CMeshAsset& meshAsset)
       : m_relatedAssetId(meshAsset.id()),
-        m_drawingInfo{meshAsset.renderItem()}
+        m_drawingInfo{meshAsset.renderItem()},
+        m_meshletRenderItem{meshAsset.meshletRenderItem()}
     {
     }
 
-    CMeshBatch(const CMeshBatch&) = delete;
+    CMeshBatch(const CMeshBatch&)            = delete;
     CMeshBatch& operator=(const CMeshBatch&) = delete;
 
-    CMeshBatch(CMeshBatch&&) noexcept = default;
+    CMeshBatch(CMeshBatch&&) noexcept            = default;
     CMeshBatch& operator=(CMeshBatch&&) noexcept = default;
 
     void addInstance(core::CInstanceId id)
@@ -39,10 +40,12 @@ namespace gameplay
 
     const FVector<core::CInstanceId>& instanceIndexes() const noexcept { return m_instances; }
     core::SMeshDrawingInfo drawingInfo() const noexcept { return m_drawingInfo; }
+    core::SMeshletRenderItem meshletInfo()  const noexcept { return m_meshletRenderItem; }
 
   private:
     FVector<core::CInstanceId> m_instances;
     core::CAssetId m_relatedAssetId;
     core::SMeshDrawingInfo m_drawingInfo;
+    core::SMeshletRenderItem m_meshletRenderItem;
   };
 }

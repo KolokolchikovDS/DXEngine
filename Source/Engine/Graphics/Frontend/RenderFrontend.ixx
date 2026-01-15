@@ -27,7 +27,7 @@ export namespace gfx
     uint32 firstInstanceCounter = 0; 
     for (const auto& batch : batches)
     {
-      res.emplace_back(batch.drawingInfo(), firstInstanceCounter, batch.instanceIndexes().size());
+      res.emplace_back(batch.drawingInfo(), batch.meshletInfo(), firstInstanceCounter, batch.instanceIndexes().size());
       firstInstanceCounter += static_cast<uint32>(batch.instanceIndexes().size());
     }
 
