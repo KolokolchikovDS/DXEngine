@@ -1,9 +1,13 @@
 
+
 struct FrameData
 {
   float4x4 view;
   float4x4 proj;
   float4x4 viewProj;
+  uint instanceCount;
+  uint meshletCount;
+  float padding[2];
 };
 
 
@@ -35,7 +39,7 @@ struct Meshlet
   uint triangleCount;
 };
 
-struct SMeshletPushConstants
+struct MeshletPushConstants
 {
   uint instanceOffset;
   uint verticesOffset;
