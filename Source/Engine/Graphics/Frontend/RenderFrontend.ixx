@@ -18,20 +18,26 @@ export namespace gfx
   {
     const auto& renderSystem = scene.systems().renderSystem();
     const auto& batches      = renderSystem.meshBatches();
-    
+
     FVector<SRenderBatch> res;
     res.reserve(batches.size());
 
-    uint32 firstInstanceCounter = 0; 
+    uint32 firstInstanceCounter = 0;
     for (const auto& batch : batches)
     {
-      res.emplace_back(batch.drawingInfo(), batch.meshletInfo(), firstInstanceCounter, batch.instanceIndexes().size());
+      SRenderBatch rb;
+      rb.meshRenderItem    = batch.drawingInfo();
+      rb.meshletRenderItem = batch.meshletInfo();
+      rb.instanceOffset     = firstInstanceCounter;
+      rb.instanceCount      = batch.instanceIndexes().size();
+
+      res.push_back(std::move(rb));
       firstInstanceCounter += static_cast<uint32>(batch.instanceIndexes().size());
     }
 
     return res;
   }
-  
+
   FVector<core::CInstanceId> allRenderableObjectsInstanceId(const gameplay::CScene& scene)
   {
     const auto& renderSystem = scene.systems().renderSystem();
@@ -50,7 +56,7 @@ export namespace gfx
 
     return res;
   }
-  
+
   SCpuFrameConstants createFrameConstants(const gameplay::CScene& scene, core::SWindowDimensions window)
   {
     SCpuFrameConstants res{};

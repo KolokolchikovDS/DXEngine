@@ -2,9 +2,11 @@ module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.CompositePass;
 
-import Engine.Foundation.FileSystem;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Resources.ShaderFactory;
+
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 
 
@@ -69,7 +71,7 @@ void gfx::CCompositePass::execute(nvrhi::CommandListHandle cmdList, nvrhi::IFram
 
 bool gfx::CCompositePass::createShaders()
 {
-  const std::string_view shaderName = "composite";
+  FString shaderName = "composite";
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};

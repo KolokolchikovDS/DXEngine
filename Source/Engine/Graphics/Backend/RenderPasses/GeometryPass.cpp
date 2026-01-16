@@ -102,23 +102,23 @@ void gfx::CGeometryPass::execute(nvrhi::CommandListHandle cmdList, const SRender
   for (const auto& batch : context.batches)
   {
   
-    pushConstants.perInstanceOffset = batch.firstInstance;
+    pushConstants.perInstanceOffset = batch.instanceOffset;
     cmdList->setPushConstants(&pushConstants, sizeof(SPushConstants));
     pushConstants.colorIndex = (pushConstants.colorIndex  + 1) % 5;
 
     
     nvrhi::DrawArguments args;
-    args.startVertexLocation   = batch.info.vertexStart;
-    args.startIndexLocation    = batch.info.indexStart;
-    args.vertexCount           = batch.info.indexCount;
-    args.instanceCount         = batch.numInstances;
+    args.startVertexLocation   = batch.meshRenderItem.vertexStart;
+    args.startIndexLocation    = batch.meshRenderItem.indexStart;
+    args.vertexCount           = batch.meshRenderItem.indexCount;
+    args.instanceCount         = batch.instanceCount;
     cmdList->drawIndexed(args);
   }
 }
 
 bool gfx::CGeometryPass::createShaders()
 {
-  std::string_view shaderName = "geometry";
+  FString shaderName = "geometry";
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};

@@ -11,18 +11,10 @@ export namespace gfx
 {
   struct SRenderBatch
   {
-    SRenderBatch(core::SMeshDrawingInfo inf, const core::SMeshletRenderItem& meshletRI, uint32 first, uint32 num)
-      : info{inf},
-        meshletRenderItem{meshletRI},
-        firstInstance{first},
-        numInstances{num}
-    {
-    }
-
-    core::SMeshDrawingInfo info;
+    core::SMeshDrawingInfo meshRenderItem;
     core::SMeshletRenderItem meshletRenderItem;
-    uint32 firstInstance = 0;
-    uint32 numInstances  = 0;
+    uint32 instanceOffset = 0;
+    uint32 instanceCount  = 0;
   };
 
   struct SRenderResources

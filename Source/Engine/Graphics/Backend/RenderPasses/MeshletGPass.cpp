@@ -88,16 +88,15 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
 
   for (const auto& batch : context.batches)
   {
-    auto mRI = batch.meshletRenderItem;
+    pushConstants.meshletOffset  = batch.meshletRenderItem.meshletOffset;
+    pushConstants.meshletCount   = batch.meshletRenderItem.meshletCount;
+    pushConstants.instanceOffset = batch.instanceOffset;
+    pushConstants.instanceCount = batch.instanceCount;
 
-    pushConstants.instanceOffset         = batch.firstInstance;
-    pushConstants.verticesOffset         = mRI.verticesOffset;
-    pushConstants.meshletOffset          = mRI.meshletOffset;
-    pushConstants.meshletVerticesOffset  = mRI.meshletVerticesOffset;
-    pushConstants.meshletTrianglesOffset = mRI.meshletTrianglesOffset;
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
-    cmdList->dispatchMesh(mRI.meshletCount, 1, 1);
+    const auto dispatchXSize = (pushConstants.meshletCount * pushConstants.instanceOffset) / 32 + 1;
+    cmdList->dispatchMesh(dispatchXSize, 1, 1);
   }
 }
 
