@@ -25,7 +25,7 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 
   // TODO: Need refactor this test code
   auto meshletGeo = buildMeshlets(res.front());
-  auto meshletRI = m_bufferManager.meshletBuffer().allocateMesh(meshletGeo);
+  auto meshletRI = m_bufferManager.meshletBuffer().allocateMesh(std::move(meshletGeo));
   mesh->setMeshletRenderItem(meshletRI);
 
   m_meshes.emplace(testMeshName, std::move(mesh));

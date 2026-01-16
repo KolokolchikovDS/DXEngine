@@ -5,15 +5,11 @@ struct FrameData
   float4x4 view;
   float4x4 proj;
   float4x4 viewProj;
-  uint instanceCount;
-  uint meshletCount;
-  float padding[2];
 };
 
 
 struct PerInstanceData
 {
-  int colorId;
   int perInstanceOffset;
   float padding[2];
 };
@@ -39,12 +35,10 @@ struct Meshlet
   uint triangleCount;
 };
 
-struct MeshletPushConstants
+struct InstancedMeshletPushConstants
 {
-  uint instanceOffset;
-  uint verticesOffset;
   uint meshletOffset;
-  uint meshletVerticesOffset;
-  uint meshletTrianglesOffset;
-  float3 padding;
+  uint meshletCount;
+  uint instanceOffset;
+  uint instanceCount;
 };

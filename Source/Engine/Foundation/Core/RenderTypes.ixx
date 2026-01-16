@@ -176,10 +176,7 @@ export namespace core
 
   struct SMeshletRenderItem
   {
-    uint32 verticesOffset{};
     uint32 meshletOffset{};
     uint32 meshletCount{};
-    uint32 meshletVerticesOffset{};
-    uint32 meshletTrianglesOffset{};
   };
 }

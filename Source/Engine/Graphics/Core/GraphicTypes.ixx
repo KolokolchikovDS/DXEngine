@@ -51,7 +51,7 @@ export namespace gfx
   struct SScreenSpaceTextContext
   {
     Vec2 bounds;
-    int32 glyphCount = 0;
+    int32 glyphCount{};
   };
 
   struct SRenderFrameContext
@@ -63,18 +63,16 @@ export namespace gfx
 
   struct SPushConstants
   {
-    int32 colorIndex        = 0;
-    int32 perInstanceOffset = 0;
+    int32 colorIndex{};
+    int32 perInstanceOffset{};
     float padding[2];
   };
 
-  struct SMeshletPushConstants
+  struct SInstancedMeshletPushConstants
   {
-    uint32 instanceOffset;
-    uint32 verticesOffset;
-    uint32 meshletOffset;
-    uint32 meshletVerticesOffset;
-    uint32 meshletTrianglesOffset;
-    float padding[3];
+    uint32 meshletOffset{};
+    uint32 meshletCount{};
+    uint32 instanceOffset{};
+    uint32 instanceCount{};
   };
 }

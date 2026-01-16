@@ -7,11 +7,11 @@ cbuffer CBFrame : register(b0)
 
 cbuffer PushConstants : register(b1)
 {
-  MeshletPushConstants g_instance;
+  InstancedMeshletPushConstants g_instance;
 };
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<uint> g_instanceInds : register(t1);
+StructuredBuffer<uint> g_instanceIndices : register(t1);
 
 StructuredBuffer<Vertex> g_vertices : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t3);

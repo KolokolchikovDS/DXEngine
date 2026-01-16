@@ -25,6 +25,7 @@ namespace gfx
 
     nvrhi::DeviceHandle m_device;
     const CGpuBuffersManager* m_buffersManager = nullptr;
+    nvrhi::ShaderHandle m_amplShader;
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;
     nvrhi::MeshletPipelineHandle m_pipeline;

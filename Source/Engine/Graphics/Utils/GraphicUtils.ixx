@@ -50,14 +50,14 @@ export namespace gfx
     return result;
   }
 
-  bool checkShaderHandle(nvrhi::ShaderHandle handle, std::string_view shaderName)
+  bool checkShaderHandle(nvrhi::ShaderHandle handle, const FString& shaderName)
   {
     if (handle)
     {
-      logInfo("Created shader with name: ", shaderName.data());
+      logInfo("Created shader with name: ", shaderName);
       return true;
     }
-    logError("Failed to create shader with name: ", shaderName.data());
+    logError("Failed to create shader with name: ", shaderName);
     return false;
   }
 }
