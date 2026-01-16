@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphic.MeshletBuffer;
+export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
 

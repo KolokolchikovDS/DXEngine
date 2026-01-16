@@ -44,10 +44,10 @@ void AS(
 {
   bool visible = false;
 
-  uint instanceIndex = dtid / g_framePass.meshletCount;
-  uint meshletIndex  = dtid % g_framePass.meshletCount;
+  uint instanceIndex = dtid / g_instance.meshletCount;
+  uint meshletIndex  = dtid % g_instance.meshletCount;
 
-  if ((instanceIndex < g_framePass.instanceCount) && (meshletIndex < g_framePass.meshletCount))
+  if ((instanceIndex < g_instance.instanceCount) && (meshletIndex < g_instance.meshletCount))
   {
     visible                         = true;
     s_payload.instanceIndices[gtid] = instanceIndex;

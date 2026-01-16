@@ -6,7 +6,7 @@ module Engine.Graphics.MeshletGPass;
 import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
-import Engine.Graphic.MeshletBuffer;
+import Engine.Graphics.MeshletBuffer;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
@@ -67,6 +67,7 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
   const auto& meshletBuffer = m_buffersManager->meshletBuffer();
   auto bindingSetDesc       = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
+                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.instanceIndexesBuffer))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.verticesBuffer()))
@@ -91,11 +92,11 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
     pushConstants.meshletOffset  = batch.meshletRenderItem.meshletOffset;
     pushConstants.meshletCount   = batch.meshletRenderItem.meshletCount;
     pushConstants.instanceOffset = batch.instanceOffset;
-    pushConstants.instanceCount = batch.instanceCount;
+    pushConstants.instanceCount  = batch.instanceCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
-    const auto dispatchXSize = (pushConstants.meshletCount * pushConstants.instanceOffset) / 32 + 1;
+    const auto dispatchXSize = (pushConstants.meshletCount * pushConstants.instanceCount) / 32 + 1;
     cmdList->dispatchMesh(dispatchXSize, 1, 1);
   }
 }
@@ -111,7 +112,7 @@ bool gfx::CMeshletGPass::createShaders()
   m_meshShader  = shaderFactory.createShader(shaderName.data(), "MS", nullptr, nvrhi::ShaderType::Mesh);
   m_pixelShader = shaderFactory.createShader(shaderName.data(), "PS", nullptr, nvrhi::ShaderType::Pixel);
 
-  if (!checkShaderHandle(m_meshShader, FString{shaderName} + "AS"))
+  if (!checkShaderHandle(m_amplShader, FString{shaderName} + "AS"))
     return false;
   if (!checkShaderHandle(m_meshShader, FString{shaderName} + "MS"))
     return false;

@@ -10,7 +10,7 @@ import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
-  class CMeshletGPass
+  export class CMeshletGPass
   {
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CGpuBuffersManager&);
