@@ -29,8 +29,8 @@ struct MeshOutput
 
 struct Payload
 {
-  uint instanceIndices[AS_GROUP_SIZE];
-  uint meshletIndices[AS_GROUP_SIZE];
+  min16uint instanceIndices[AS_GROUP_SIZE];
+  min16uint meshletIndices[AS_GROUP_SIZE];
 };
 
 groupshared Payload s_payload;
@@ -49,8 +49,8 @@ void AS(
 
   if ((instanceIndex < g_instance.instanceCount) && (meshletIndex < g_instance.meshletCount))
   {
-    visible                         = true;
-    uint slotIdx = WavePrefixCountBits(visible);
+    visible                            = true;
+    uint slotIdx                       = WavePrefixCountBits(visible);
     s_payload.instanceIndices[slotIdx] = instanceIndex;
     s_payload.meshletIndices[slotIdx]  = meshletIndex;
   }
@@ -71,7 +71,7 @@ void MS(
 {
   uint localInstanceIndex = payload.instanceIndices[gid];
   uint localMeshletIndex  = payload.meshletIndices[gid];
-  
+
   uint globalInstanceIndex = g_instance.instanceOffset + 1 + localInstanceIndex;
   uint globalMeshletIndex  = g_instance.meshletOffset + localMeshletIndex;
 
