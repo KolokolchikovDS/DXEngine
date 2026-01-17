@@ -50,8 +50,9 @@ void AS(
   if ((instanceIndex < g_instance.instanceCount) && (meshletIndex < g_instance.meshletCount))
   {
     visible                         = true;
-    s_payload.instanceIndices[gtid] = instanceIndex;
-    s_payload.meshletIndices[gtid]  = meshletIndex;
+    uint slotIdx = WavePrefixCountBits(visible);
+    s_payload.instanceIndices[slotIdx] = instanceIndex;
+    s_payload.meshletIndices[slotIdx]  = meshletIndex;
   }
 
   uint visibleCount = WaveActiveCountBits(visible);
@@ -68,10 +69,13 @@ void MS(
     out indices uint3      triangles[128],
     out vertices MeshOutput vertices[64])
 {
-  uint instanceIndex = payload.instanceIndices[gid];
-  uint meshletIndex  = payload.meshletIndices[gid];
+  uint localInstanceIndex = payload.instanceIndices[gid];
+  uint localMeshletIndex  = payload.meshletIndices[gid];
+  
+  uint globalInstanceIndex = g_instance.instanceOffset + 1 + localInstanceIndex;
+  uint globalMeshletIndex  = g_instance.meshletOffset + localMeshletIndex;
 
-  Meshlet m = g_meshlets[meshletIndex];
+  Meshlet m = g_meshlets[globalMeshletIndex];
   SetMeshOutputCounts(m.vertexCount, m.triangleCount);
 
   if (gtid < m.triangleCount)
@@ -88,14 +92,14 @@ void MS(
     uint vertexIndex = m.vertexOffset + gtid;
     vertexIndex      = g_meshletVertices[vertexIndex];
 
-    float4x4 mvp = mul(g_instanceData[instanceIndex].worldMatrix, g_framePass.viewProj);
+    float4x4 mvp = mul(g_instanceData[globalInstanceIndex].worldMatrix, g_framePass.viewProj);
 
     vertices[gtid].posH = mul(float4(g_vertices[vertexIndex].posL, 1.0), mvp);
 
     float3 color = float3(
-        float(meshletIndex & 1),
-        float(meshletIndex & 3) / 4,
-        float(meshletIndex & 7) / 8);
+        float(globalMeshletIndex & 1),
+        float(globalMeshletIndex & 3) / 4,
+        float(globalMeshletIndex & 7) / 8);
     vertices[gtid].color = color;
   }
 }

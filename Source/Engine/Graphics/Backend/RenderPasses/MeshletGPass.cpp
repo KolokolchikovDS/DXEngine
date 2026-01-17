@@ -61,7 +61,7 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
   };
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
-  nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(0.2f, 0.2f, 0.2f, 1.0f));
+  nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
   nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
 
   const auto& meshletBuffer = m_buffersManager->meshletBuffer();

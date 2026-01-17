@@ -75,7 +75,7 @@ void app::CApp::createTestScene()
   const float maxCoord     = 5000.0f;
 
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
-  for (int i = 0; i < 10; ++i)
+  for (int i = 0; i < 5000; ++i)
     m_scene.createRenderableGameObject(
         Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{1.0f, 1.0f, 1.0f}},
         pDuckMesh);

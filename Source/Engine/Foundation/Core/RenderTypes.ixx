@@ -7,13 +7,6 @@ import <tuple>;
 
 export namespace core
 {
-  struct AABB2D
-  {
-    Vec2 min;
-    Vec2 max;
-  };
-
-
   struct SVertex
   {
     SVertex() = default;
