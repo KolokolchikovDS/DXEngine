@@ -51,5 +51,5 @@ VSOut VS(VSIn vin, uint globalInstanceID : SV_InstanceID)
 
 float4 PS(VSOut vout) : SV_Target
 {
-    return g_debugColors[g_perInstance.colorId];
+    return float4(1.0f, 1.0f, 0.0f, 1.0f);
 }
