@@ -11,16 +11,16 @@ struct FrustumPlane
 struct  FrustumCone
 {
   float3 tip;
-  float height{};
+  float height;
   float3 direction;
-  float angle{};
+  float angle;
 };
 
 struct  FrustumData
 {
   FrustumPlane planes[6];
   FrustumCone cone;
-  float4 sphere{};
+  float4 sphere;
 };
 
 struct FrameData
@@ -28,6 +28,7 @@ struct FrameData
   float4x4 view;
   float4x4 proj;
   float4x4 viewProj;
+  FrustumData frustum;
 };
 
 

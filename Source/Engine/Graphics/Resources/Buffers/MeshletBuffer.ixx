@@ -6,7 +6,7 @@ import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-
+import Engine.Foundation.Math;
 
 namespace gfx
 {
@@ -23,6 +23,7 @@ namespace gfx
       : m_device(device),
         m_verticesBuffer{device, "Meshlet Vertex Buffer", c_initialVerticesCapacity},
         m_meshletsBuffer{device, "Meshlets Buffer", c_initialMeshletsCapacity},
+        m_meshletBounds{device, "Meshlet Bounds Buffer", c_initialMeshletsCapacity},
         m_meshletVerticesBuffer{device, "Meshlet Vertices Buffer", c_initialMeshletVerticesCapacity},
         m_meshletTrianglesBuffer{device, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity}
     {
@@ -30,25 +31,26 @@ namespace gfx
 
     core::SMeshletRenderItem allocateMesh(core::SMeshletGeometry meshletGeo)
     {
-      const auto globalVertexBase          = static_cast<uint32>(m_verticesBuffer.size());
-      const auto globalMeshletVerticesBase = static_cast<uint32>(m_meshletVerticesBuffer.size());
-      const auto globalMeshletTrianglesBase= static_cast<uint32>(m_meshletTrianglesBuffer.size());
-      const auto globalMeshletBase         = static_cast<uint32>(m_meshletsBuffer.size());
+      const auto globalVertexBase           = static_cast<uint32>(m_verticesBuffer.size());
+      const auto globalMeshletVerticesBase  = static_cast<uint32>(m_meshletVerticesBuffer.size());
+      const auto globalMeshletTrianglesBase = static_cast<uint32>(m_meshletTrianglesBuffer.size());
+      const auto globalMeshletBase          = static_cast<uint32>(m_meshletsBuffer.size());
 
       for (auto& vertexIndex : meshletGeo.meshletVertices)
         vertexIndex += globalVertexBase;
 
       for (auto& meshlet : meshletGeo.meshlets)
       {
-        meshlet.vertexOffset   += globalMeshletVerticesBase;
+        meshlet.vertexOffset += globalMeshletVerticesBase;
         meshlet.triangleOffset += globalMeshletTrianglesBase;
       }
-      
+
       m_verticesBuffer.appendData(meshletGeo.vertices);
       m_meshletVerticesBuffer.appendData(meshletGeo.meshletVertices);
       m_meshletsBuffer.appendData(meshletGeo.meshlets);
+      m_meshletBounds.appendData(meshletGeo.meshletBounds);
       m_meshletTrianglesBuffer.appendData(meshletGeo.meshletTriangles);
-      
+
       core::SMeshletRenderItem res;
       res.meshletOffset = globalMeshletBase;
       res.meshletCount  = static_cast<uint32>(meshletGeo.meshlets.size());
@@ -57,6 +59,7 @@ namespace gfx
 
     nvrhi::BufferHandle verticesBuffer() const { return m_verticesBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBounds.gpuBuffer(); }
     nvrhi::BufferHandle meshletVerticesBuffer() const { return m_meshletVerticesBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(); }
 
@@ -65,6 +68,7 @@ namespace gfx
 
     CDynamicStructuredBuffer<core::SVertex> m_verticesBuffer;
     CDynamicStructuredBuffer<core::SMeshlet> m_meshletsBuffer;
+    CDynamicStructuredBuffer<Vec4> m_meshletBounds;
     CDynamicStructuredBuffer<uint32> m_meshletVerticesBuffer;
     CDynamicStructuredBuffer<uint32> m_meshletTrianglesBuffer;
   };

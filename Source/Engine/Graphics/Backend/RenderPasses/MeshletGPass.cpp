@@ -73,8 +73,9 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.instanceIndexesBuffer))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.verticesBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletVerticesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletTrianglesBuffer()));
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletBoundsBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletVerticesBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletTrianglesBuffer()));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -133,8 +134,9 @@ bool gfx::CMeshletGPass::createBindingLayout()
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: Instance Indexes
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: Vertices
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: Meshlets
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlet Vertex Indexes
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)); // t5: Meshlet Triangle Indexes
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlet Bounds 
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: Meshlet Vertex Indexes
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)); // t6: Meshlet Triangle Indexes
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;

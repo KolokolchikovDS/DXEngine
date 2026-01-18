@@ -15,8 +15,9 @@ StructuredBuffer<uint> g_instanceIndices : register(t1);
 
 StructuredBuffer<Vertex> g_vertices : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t3);
-StructuredBuffer<uint> g_meshletVertices : register(t4);
-StructuredBuffer<uint> g_meshletTriangles : register(t5);
+StructuredBuffer<float4> g_meshletBounds : register(t4);
+StructuredBuffer<uint> g_meshletVertices : register(t5);
+StructuredBuffer<uint> g_meshletTriangles : register(t6);
 
 
 struct MeshOutput
@@ -29,8 +30,8 @@ struct MeshOutput
 
 struct Payload
 {
-  min16uint instanceIndices[AS_GROUP_SIZE];
-  min16uint meshletIndices[AS_GROUP_SIZE];
+  uint instanceIndices[AS_GROUP_SIZE];
+  uint meshletIndices[AS_GROUP_SIZE];
 };
 
 groupshared Payload s_payload;

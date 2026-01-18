@@ -14,11 +14,10 @@ namespace asset
   export core::SMeshletGeometry buildMeshlets(const core::SMeshRawData& mesh)
   {
     core::SMeshletGeometry result;
-    
+
     FVector<meshopt_Meshlet> meshlets;
     FVector<uint32> meshletVertices;
     FVector<uint8> meshletTriangles;
-
     const size_t maxMeshlets = meshopt_buildMeshletsBound(mesh.indices.size(), c_maxVertices, c_maxTriangles);
 
     meshlets.resize(maxMeshlets);
@@ -43,15 +42,24 @@ namespace asset
     meshletVertices.resize(last.vertex_offset + last.vertex_count);
     meshletTriangles.resize(last.triangle_offset + last.triangle_count * 3);
     meshlets.resize(meshletCount);
-    
-    
+
+
     result.meshletTriangles.reserve(meshlets.size());
     result.meshlets.reserve(meshlets.size());
-    
+
     for (auto& m : meshlets)
     {
-      uint32 triangleOffset = static_cast<uint32>(result.meshletTriangles.size());
+      auto bounds = meshopt_computeMeshletBounds(
+          &meshletVertices[m.vertex_offset],
+          &meshletTriangles[m.triangle_offset],
+          m.triangle_count,
+          &mesh.vertices.data()->pos.m_data[0],
+          mesh.vertices.size(),
+          sizeof(core::SVertex));
+      result.meshletBounds.push_back(Vec4{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius});
+
       
+      uint32 triangleOffset = static_cast<uint32>(result.meshletTriangles.size());
       for (uint32 i = 0; i < m.triangle_count; ++i)
       {
         uint32 i0 = 3 * i + 0 + m.triangle_offset;
@@ -62,22 +70,22 @@ namespace asset
         uint8 vIdx1   = meshletTriangles[i1];
         uint8 vIdx2   = meshletTriangles[i2];
         uint32 packed = ((static_cast<uint32>(vIdx0) & 0xFF) << 0) |
-                          ((static_cast<uint32>(vIdx1) & 0xFF) << 8) |
-                          ((static_cast<uint32>(vIdx2) & 0xFF) << 16);
+                        ((static_cast<uint32>(vIdx1) & 0xFF) << 8) |
+                        ((static_cast<uint32>(vIdx2) & 0xFF) << 16);
         result.meshletTriangles.push_back(packed);
       }
-      
+
       m.triangle_offset = triangleOffset;
 
       core::SMeshlet em;
-      em.triangleCount = m.triangle_count;
+      em.triangleCount  = m.triangle_count;
       em.triangleOffset = m.triangle_offset;
-      em.vertexCount = m.vertex_count;
-      em.vertexOffset = m.vertex_offset;
+      em.vertexCount    = m.vertex_count;
+      em.vertexOffset   = m.vertex_offset;
       result.meshlets.push_back(em);
     }
-    
-    result.vertices = std::move(mesh.vertices);
+
+    result.vertices        = std::move(mesh.vertices);
     result.meshletVertices = std::move(meshletVertices);
     return result;
   }

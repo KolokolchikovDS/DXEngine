@@ -163,6 +163,7 @@ export namespace core
   {
     FVector<SVertex> vertices;
     FVector<SMeshlet> meshlets;
+    FVector<Vec4> meshletBounds;
     FVector<uint32> meshletVertices;
     FVector<uint32> meshletTriangles;
   };
