@@ -54,11 +54,12 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
   if (!m_pipeline)
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
 
-  SGpuFrameConstants gpuFrameConstants{
-      .view = context.frameConstants.view,
-      .proj = context.frameConstants.proj,
-      .viewProj = context.frameConstants.viewProj
-  };
+  SGpuFrameConstants gpuFrameConstants{};
+      gpuFrameConstants.view = context.frameConstants.view;
+      gpuFrameConstants.proj = context.frameConstants.proj;
+      gpuFrameConstants.viewProj = context.frameConstants.viewProj;
+      gpuFrameConstants.frustum = context.frameConstants.frustum;
+  
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
   nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));

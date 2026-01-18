@@ -1,5 +1,28 @@
 
 
+struct FrustumPlane
+ {
+   float3 normal;
+   float padding;
+   float3 position;
+   float padding1;
+ };
+
+struct  FrustumCone
+{
+  float3 tip;
+  float height{};
+  float3 direction;
+  float angle{};
+};
+
+struct  FrustumData
+{
+  FrustumPlane planes[6];
+  FrustumCone cone;
+  float4 sphere{};
+};
+
 struct FrameData
 {
   float4x4 view;

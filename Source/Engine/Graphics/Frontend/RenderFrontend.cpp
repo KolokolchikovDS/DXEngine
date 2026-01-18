@@ -4,157 +4,87 @@ import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 
 import <cmath>;
+import <algorithm>;
 
 namespace
 {
-  gfx::SFrustumCone createFrustumCone(const Matrix& camViewProjInv, Vec3 cameraPos, Vec3 cameraDir, float farClip)
-  {
-    gfx::SFrustumCone cone;
+  constexpr auto c_csNearTL = Vec4(-1, 1, 0, 1);
+  constexpr auto c_csNearBL = Vec4(-1, -1, 0, 1);
+  constexpr auto c_csNearBR = Vec4(1, -1, 0, 1);
+  constexpr auto c_csNearTR = Vec4(1, 1, 0, 1);
+  constexpr auto c_csFarTL  = Vec4(-1, 1, 1, 1);
+  constexpr auto c_csFarBL  = Vec4(-1, -1, 1, 1);
+  constexpr auto c_csFarBR  = Vec4(1, -1, 1, 1);
+  constexpr auto c_csFarTR  = Vec4(1, 1, 1, 1);
 
-    cone.tip       = cameraPos;
-    cone.direction = cameraDir;
-    cone.height    = farClip;
-    
-    auto csFarTL = Vec3(-1, 1, 1);
-    auto csFarBL = Vec3(-1, -1, 1);
-    auto csFarBR = Vec3(1, -1, 1);
-    auto csFarTR = Vec3(1, 1, 1);
 
-    auto farTL4 = Vec4(csFarTL.x(), csFarTL.y(), csFarTL.z(), 1.0f) * camViewProjInv;
-    auto farBL4 = Vec4(csFarBL.x(), csFarBL.y(), csFarBL.z(), 1.0f) * camViewProjInv;
-    auto farBR4 = Vec4(csFarBR.x(), csFarBR.y(), csFarBR.z(), 1.0f) * camViewProjInv;
-    auto farTR4 = Vec4(csFarTR.x(), csFarTR.y(), csFarTR.z(), 1.0f) * camViewProjInv;
-    
-    farTL4 /= farTL4.w();
-    farBL4 /= farBL4.w();
-    farBR4 /= farBR4.w();
-    farTR4 /= farTR4.w();
-    
-    Vec3 farTL(farTL4.x(), farTL4.y(), farTL4.z());
-    Vec3 farBL(farBL4.x(), farBL4.y(), farBL4.z());
-    Vec3 farBR(farBR4.x(), farBR4.y(), farBR4.z());
-    Vec3 farTR(farTR4.x(), farTR4.y(), farTR4.z());
-    
-    auto farCenter = (farTL + farBL + farBR + farTR) / 4.0f;
-    
-    float r = farCenter.distance(farTL); 
-    
-    cone.angle = 2.0f * std::atan(r / farClip);
-    return cone;
-  }
-  
   gfx::SFrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
     gfx::SFrustumData res;
 
-    auto invVP = camViewProj.inverse();
+    const auto invVP = camViewProj.inverse();
 
-    auto csNearTL = Vec3(-1, 1, 0);
-    auto csNearBL = Vec3(-1, -1, 0);
-    auto csNearBR = Vec3(1, -1, 0);
-    auto csNearTR = Vec3(1, 1, 0);
+    Vec3 corners[8];
+    const Vec4* clipSpaceCorners[8] = {
+        &c_csNearTL, &c_csNearBL, &c_csNearBR, &c_csNearTR,
+        &c_csFarTL, &c_csFarBL, &c_csFarBR, &c_csFarTR
+    };
 
-    auto csFarTL = Vec3(-1, 1, 1);
-    auto csFarBL = Vec3(-1, -1, 1);
-    auto csFarBR = Vec3(1, -1, 1);
-    auto csFarTR = Vec3(1, 1, 1);
-
-    auto nearTL = Vec4(csNearTL.x(), csNearTL.y(), csNearTL.z(), 1.0f) * invVP;
-    auto nearBL = Vec4(csNearBL.x(), csNearBL.y(), csNearBL.z(), 1.0f) * invVP;
-    auto nearBR = Vec4(csNearBR.x(), csNearBR.y(), csNearBR.z(), 1.0f) * invVP;
-    auto nearTR = Vec4(csNearTR.x(), csNearTR.y(), csNearTR.z(), 1.0f) * invVP;
-
-    auto farTL = Vec4(csFarTL.x(), csFarTL.y(), csFarTL.z(), 1.0f) * invVP;
-    auto farBL = Vec4(csFarBL.x(), csFarBL.y(), csFarBL.z(), 1.0f) * invVP;
-    auto farBR = Vec4(csFarBR.x(), csFarBR.y(), csFarBR.z(), 1.0f) * invVP;
-    auto farTR = Vec4(csFarTR.x(), csFarTR.y(), csFarTR.z(), 1.0f) * invVP;
-
-    nearTL /= nearTL.w();
-    nearBL /= nearBL.w();
-    nearBR /= nearBR.w();
-    nearTR /= nearTR.w();
-
-    farTL /= farTL.w();
-    farBL /= farBL.w();
-    farBR /= farBR.w();
-    farTR /= farTR.w();
-
+    for (int i = 0; i < 8; ++i)
     {
-      auto nearH = (nearTL + nearBL) / 2.0f;
-      auto farH  = (farTL + farBL) / 2.0f;
-      auto u     = (farH - nearH).normalize();
-      auto v     = (nearTL - nearBL).normalize();
-      auto w     = u.crossSIMD(v).normalize();
-
-      auto pLeft      = &res.planes[gfx::FRUSTUM_PLANE_LEFT];
-      pLeft->normal   = Vec3{w.x(), w.y(), w.z()};
-      auto pos        = (nearH + farH) / 2.0f;
-      pLeft->position = Vec3{pos.x(), pos.y(), pos.z()};
+      auto point4 = (*clipSpaceCorners[i]) * invVP;
+      float invW = 1.0f / point4.w();
+      corners[i] = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
     }
-
-    {
-      auto nearH = (nearTR + nearBR) / 2.0f;
-      auto farH  = (farTR + farBR) / 2.0f;
-      auto u     = (farH - nearH).normalize();
-      auto v     = (nearBR - nearTR).normalize();
-      auto w     = u.crossSIMD(v).normalize();
-
-      auto pRight      = &res.planes[gfx::FRUSTUM_PLANE_RIGHT];
-      pRight->normal   = Vec3{w.x(), w.y(), w.z()};
-      auto pos         = (nearH + farH) / 2.0f;
-      pRight->position = Vec3{pos.x(), pos.y(), pos.z()};
-    }
-
-    {
-      auto nearH = (nearTL + nearTR) / 2.0f;
-      auto farH  = (farTL + farTR) / 2.0f;
-      auto u     = (farH - nearH).normalize();
-      auto v     = (nearTR - nearTL).normalize();
-      auto w     = u.crossSIMD(v).normalize();
-
-      auto pTop      = &res.planes[gfx::FRUSTUM_PLANE_TOP];
-      pTop->normal   = Vec3{w.x(), w.y(), w.z()};
-      auto pos       = (nearH + farH) / 2.0f;
-      pTop->position = Vec3{pos.x(), pos.y(), pos.z()};
-    }
-
-    {
-      auto nearH = (nearBL + nearBR) / 2.0f;
-      auto farH  = (farBL + farBR) / 2.0f;
-      auto u     = (farH - nearH).normalize();
-      auto v     = (nearBL - nearBR).normalize();
-      auto w     = u.crossSIMD(v).normalize();
-
-      auto pBottom      = &res.planes[gfx::FRUSTUM_PLANE_BOTTOM];
-      pBottom->normal   = Vec3{w.x(), w.y(), w.z()};
-      auto pos          = (nearH + farH) / 2.0f;
-      pBottom->position = Vec3{pos.x(), pos.y(), pos.z()};
-    }
-
-    {
-      auto u = (nearTR - nearTL).normalize();
-      auto v = (nearTL - nearBL).normalize();
-      auto w = u.crossSIMD(v).normalize();
-
-      auto pNear      = &res.planes[gfx::FRUSTUM_PLANE_NEAR];
-      pNear->normal   = Vec3{w.x(), w.y(), w.z()};
-      auto pos        = (nearTL + nearBR) / 2.0f;
-      pNear->position = Vec3{pos.x(), pos.y(), pos.z()};
-    }
-
-    {
-      auto u = (farTL - farTR).normalize();
-      auto v = (farTL - farBL).normalize();
-      auto w = u.crossSIMD(v).normalize();
-
-      auto pFar      = &res.planes[gfx::FRUSTUM_PLANE_FAR];
-      pFar->normal   = Vec3{w.x(), w.y(), w.z()};
-      auto pos       = (farTL + farBR) / 2.0f;
-      pFar->position = Vec3{pos.x(), pos.y(), pos.z()};
-    }
-
-    res.cone = createFrustumCone(invVP, cameraPos, cameraDir, farClip);
     
+    const auto& nTL = corners[0];
+    const auto& nBL = corners[1];
+    const auto& nBR = corners[2];
+    const auto& nTR = corners[3];
+    const auto& fTL = corners[4];
+    const auto& fBL = corners[5];
+    const auto& fBR = corners[6];
+    const auto& fTR = corners[7];
+    
+    auto computePlane = [&](int planeIndex, const Vec3& p1, const Vec3& p2, const Vec3& p3)
+    {
+      auto u = (p2 - p1).normalize();
+      auto v = (p3 - p1).normalize();
+      auto w = u.crossSIMD(v).normalize();
+
+      res.planes[planeIndex].normal = w;
+      auto mid                        = (p1 + p2 + p3) / 3.0f;
+      res.planes[planeIndex].position = mid;
+      res.planes[planeIndex].padding  = 0.0f;
+      res.planes[planeIndex].padding1 = 0.0f;
+    };
+    
+    computePlane(gfx::FRUSTUM_PLANE_LEFT, nTL, fTL, nBL);
+    computePlane(gfx::FRUSTUM_PLANE_RIGHT, nTR, nBR, fTR);
+    computePlane(gfx::FRUSTUM_PLANE_TOP, nTL, nTR, fTL);
+    computePlane(gfx::FRUSTUM_PLANE_BOTTOM, nBL, fBL, nBR);
+    computePlane(gfx::FRUSTUM_PLANE_NEAR, nTL, nTR, nBL);
+    computePlane(gfx::FRUSTUM_PLANE_FAR, fTR, fTL, fBR);
+    
+    res.cone.tip       = cameraPos;
+    res.cone.direction = cameraDir;
+    res.cone.height    = farClip;
+    
+    auto farCenter = (fTL + fBL + fBR + fTR) / 4.0f;
+    float coneRadius = farCenter.distance(fTL);
+    res.cone.angle   = 2.0f * std::atan(coneRadius / farClip);
+    auto nearCenter  = (nTL + nBL + nBR + nTR) / 4.0f;
+    auto totalCenter = (nearCenter + farCenter) / 2.0f;
+
+    float maxDistSq = 0.0f;
+    for (const auto& p : corners)
+    {
+      float d2 = totalCenter.distanceSq(p);
+      if (d2 > maxDistSq)
+        maxDistSq = d2;
+    }
+
+    res.sphere = Vec4(totalCenter.x(), totalCenter.y(), totalCenter.z(), std::sqrt(maxDistSq));
     return res;
   }
 }
@@ -228,8 +158,8 @@ gfx::SCpuFrameConstants gfx::createFrameConstants(const gameplay::CScene& scene,
   }
 
   constexpr float farClip = 100000.0f; //TODO: implement settings
-  const auto aspectRatio = static_cast<float>(window.width) / window.height;
-  const auto projRow     = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, farClip); 
+  const auto aspectRatio  = static_cast<float>(window.width) / window.height;
+  const auto projRow      = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, farClip);
 
   const auto& transform = pCameraMovementComponent->transform();
 
@@ -239,10 +169,10 @@ gfx::SCpuFrameConstants gfx::createFrameConstants(const gameplay::CScene& scene,
       transform.upVector());
 
   const auto viewProjRow = viewRow * projRow;
-  res.frustum = ::createFrustumData(viewProjRow, transform.translation(), transform.forwardVector(), farClip);
-  res.view     = viewRow.transpose();
-  res.proj     = projRow.transpose();
-  res.viewProj = viewProjRow.transpose();
+  res.frustum            = ::createFrustumData(viewProjRow, transform.translation(), transform.forwardVector(), farClip);
+  res.view               = viewRow.transpose();
+  res.proj               = projRow.transpose();
+  res.viewProj           = viewProjRow.transpose();
 
   return res;
 }
