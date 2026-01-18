@@ -77,7 +77,7 @@ void app::CApp::createTestScene()
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
   for (int i = 0; i < 1000; ++i)
     m_scene.createRenderableGameObject(
-        Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{1.0f, 1.0f, 1.0f}},
+        Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{2.0f, 2.0f, 2.0f}},
         pDuckMesh);
   
   // const auto pBoxMesh = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);

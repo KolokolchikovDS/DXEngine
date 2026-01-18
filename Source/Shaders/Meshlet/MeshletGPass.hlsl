@@ -114,7 +114,7 @@ void AS(
 {
   bool visible = false;
 
-  uint instanceIndex = dtid / g_instance.meshletCount + 1;
+  uint instanceIndex = dtid / g_instance.meshletCount + 1; // TODO: +1 because need to skip camera index. Fix this on the c++ side
   uint meshletIndex  = dtid % g_instance.meshletCount;
 
   if ((instanceIndex < g_instance.instanceCount) && (meshletIndex < g_instance.meshletCount))
