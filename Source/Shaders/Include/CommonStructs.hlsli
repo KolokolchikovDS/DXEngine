@@ -1,4 +1,12 @@
 
+enum {
+  FRUSTUM_PLANE_LEFT   = 0,
+  FRUSTUM_PLANE_RIGHT  = 1,
+  FRUSTUM_PLANE_TOP    = 2,
+  FRUSTUM_PLANE_BOTTOM = 3,
+  FRUSTUM_PLANE_NEAR   = 4,
+  FRUSTUM_PLANE_FAR    = 5,
+};
 
 struct FrustumPlane
  {

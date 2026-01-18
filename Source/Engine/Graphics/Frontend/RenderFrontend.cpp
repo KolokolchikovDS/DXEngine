@@ -20,67 +20,84 @@ namespace
 
   gfx::SFrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
-     gfx::SFrustumData res;
-    
+    gfx::SFrustumData res;
+
     const auto invVP = camViewProj.inverse();
 
     Vec3 corners[8];
     const Vec4* clipSpaceCorners[8] = {
-      &c_csNearTL, &c_csNearBL, &c_csNearBR, &c_csNearTR, 
-      &c_csFarTL,  &c_csFarBL,  &c_csFarBR,  &c_csFarTR  
+        &c_csNearTL, &c_csNearBL, &c_csNearBR, &c_csNearTR,
+        &c_csFarTL, &c_csFarBL, &c_csFarBR, &c_csFarTR
     };
 
-    for(int i = 0; i < 8; ++i)
+    for (int i = 0; i < 8; ++i)
     {
       auto point4 = (*clipSpaceCorners[i]) * invVP;
-      float invW = 1.0f / point4.w(); 
-      corners[i] = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
+      float invW  = 1.0f / point4.w();
+      corners[i]  = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
     }
-    
-    const auto& nTL = corners[0]; const auto& nBL = corners[1];
-    const auto& nBR = corners[2]; const auto& nTR = corners[3];
-    const auto& fTL = corners[4]; const auto& fBL = corners[5];
-    const auto& fBR = corners[6]; const auto& fTR = corners[7];
-    
-    auto computePlane = [&](int planeIndex,const Vec3& p1,const Vec3& p2,const Vec3& p3) 
-    {
-       auto u = (p2 - p1).normalize();
-       auto v = (p3 - p1).normalize();
-       auto w = u.crossSIMD(v).normalize(); 
 
-       res.planes[planeIndex].normal   = w;
-       auto mid = (p1 + p2 + p3) / 3.0f; 
-       res.planes[planeIndex].position = mid; 
-       
-       res.planes[planeIndex].padding  = 0.0f;
-       res.planes[planeIndex].padding1 = 0.0f;
+    const auto& nTL = corners[0];
+    const auto& nBL = corners[1];
+    const auto& nBR = corners[2];
+    const auto& nTR = corners[3];
+    const auto& fTL = corners[4];
+    const auto& fBL = corners[5];
+    const auto& fBR = corners[6];
+    const auto& fTR = corners[7];
+
+    auto computePlane = [&](int planeIndex, const Vec3& p1, const Vec3& p2, const Vec3& p3)
+    {
+      auto u = (p2 - p1).normalize();
+      auto v = (p3 - p1).normalize();
+      auto w = u.crossSIMD(v).normalize();
+
+      res.planes[planeIndex].normal   = w;
+      auto mid                        = (p1 + p2 + p3) / 3.0f;
+      res.planes[planeIndex].position = mid;
+
+      res.planes[planeIndex].padding  = 0.0f;
+      res.planes[planeIndex].padding1 = 0.0f;
     };
-    
+
     computePlane(gfx::FRUSTUM_PLANE_LEFT, nTL, fTL, nBL);
     computePlane(gfx::FRUSTUM_PLANE_RIGHT, nBR, fBR, nTR);
     computePlane(gfx::FRUSTUM_PLANE_TOP, nTL, fTL, nTR);
     computePlane(gfx::FRUSTUM_PLANE_BOTTOM, nBR, fBR, nBL);
-    computePlane(gfx::FRUSTUM_PLANE_NEAR, nBL, nBR, nTL);
-    computePlane(gfx::FRUSTUM_PLANE_FAR, fTL, fTR, fBL);
+
+    res.planes[gfx::FRUSTUM_PLANE_NEAR].normal   = cameraDir.normalize(); 
+    auto nearCenter = (nTL + nTR + nBL + nBR) / 4.0f;
+    res.planes[gfx::FRUSTUM_PLANE_NEAR].position = nearCenter;
     
+    res.planes[gfx::FRUSTUM_PLANE_NEAR].padding  = 0.0f;
+    res.planes[gfx::FRUSTUM_PLANE_NEAR].padding1 = 0.0f;
+
+    
+    res.planes[gfx::FRUSTUM_PLANE_FAR].normal   = cameraDir.normalize() * -1.0f;
+    
+    auto farCenter = (fTL + fTR + fBL + fBR) / 4.0f;
+    res.planes[gfx::FRUSTUM_PLANE_FAR].position = farCenter;
+    
+    res.planes[gfx::FRUSTUM_PLANE_FAR].padding  = 0.0f;
+    res.planes[gfx::FRUSTUM_PLANE_FAR].padding1 = 0.0f;
+
     res.cone.tip       = cameraPos;
     res.cone.direction = cameraDir;
     res.cone.height    = farClip;
-
-    auto farCenter = (fTL + fBL + fBR + fTR) / 4.0f;
-    float coneRadius = farCenter.distance(fTL); 
+    
+    float coneRadius = farCenter.distance(fTL);
     res.cone.angle   = 2.0f * std::atan(coneRadius / farClip);
     
-    auto nearCenter  = (nTL + nBL + nBR + nTR) / 4.0f;
     auto totalCenter = (nearCenter + farCenter) / 2.0f;
-    
+
     float maxDistSq = 0.0f;
-    for(const auto& p : corners)
+    for (const auto& p : corners)
     {
-        float d2 = totalCenter.distanceSq(p);
-        if(d2 > maxDistSq) maxDistSq = d2;
+      float d2 = totalCenter.distanceSq(p);
+      if (d2 > maxDistSq)
+        maxDistSq = d2;
     }
-    
+
     res.sphere = Vec4(totalCenter.x(), totalCenter.y(), totalCenter.z(), std::sqrt(maxDistSq));
 
     return res;

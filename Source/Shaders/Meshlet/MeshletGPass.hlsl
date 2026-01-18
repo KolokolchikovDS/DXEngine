@@ -1,4 +1,4 @@
-#include <Include/Common/CommonStruct.hlsli>
+#include <Include/CommonStructs.hlsli>
 
 cbuffer CBFrame : register(b0)
 {
@@ -34,6 +34,75 @@ struct Payload
   uint meshletIndices[AS_GROUP_SIZE];
 };
 
+float SignedPointPlaneDistance(float3 P, float3 planeN, float3 planeP)
+{
+  return dot(planeN, P - planeP);
+};
+
+bool VisibleFrustumPlanes(float4 sphere)
+{
+  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[0].normal, g_framePass.frustum.planes[0].position) < -sphere.w)
+    return false;
+  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[1].normal, g_framePass.frustum.planes[1].position) < -sphere.w)
+    return false;
+  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[2].normal, g_framePass.frustum.planes[2].position) < -sphere.w)
+    return false;
+  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[3].normal, g_framePass.frustum.planes[3].position) < -sphere.w)
+    return false;
+  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[4].normal, g_framePass.frustum.planes[4].position) < -sphere.w)
+    return false;
+  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[5].normal, g_framePass.frustum.planes[5].position) < -sphere.w)
+    return false;
+  return true;
+};
+
+float GetMaxScale(float4x4 m)
+{
+  float sx = length(float3(m[0][0], m[0][1], m[0][2]));
+  float sy = length(float3(m[1][0], m[1][1], m[1][2]));
+  float sz = length(float3(m[2][0], m[2][1], m[2][2]));
+  return max(sx, max(sy, sz));
+}
+
+bool VisibleFrustumSphere(float4 sphere)
+{
+  // Intersection or inside with frustum sphere
+  bool inside = (distance(sphere.xyz, g_framePass.frustum.sphere.xyz) < (sphere.w + g_framePass.frustum.sphere.w));
+  return inside;
+};
+
+bool VisibleFrustumCone(float4 sphere)
+{
+  // Cone and sphere are within intersectable range
+  float3 v0 = sphere.xyz - g_framePass.frustum.cone.tip;
+  float d0  = dot(v0, g_framePass.frustum.cone.direction);
+  bool i0   = (d0 <= (g_framePass.frustum.cone.height + sphere.w));
+
+  float cs = cos(g_framePass.frustum.cone.angle * 0.5);
+  float sn = sin(g_framePass.frustum.cone.angle * 0.5);
+  float a  = dot(v0, g_framePass.frustum.cone.direction);
+  float b  = a * sn / cs;
+  float c  = sqrt(dot(v0, v0) - (a * a));
+  float d  = c - b;
+  float e  = d * cs;
+  bool i1  = (e < sphere.w);
+
+  return i0 && i1;
+};
+
+bool VisibleFrustumConeAndNearPlane(float4 sphere)
+{
+  bool i0 = VisibleFrustumCone(sphere);
+
+  FrustumPlane frNear = g_framePass.frustum.planes[FRUSTUM_PLANE_NEAR];
+  float d0            = SignedPointPlaneDistance(sphere.xyz, frNear.normal, frNear.position);
+  bool i1             = (abs(d0) < sphere.w); // Intersects with near plane
+  bool i2             = (d0 > 0); // On positive half space of near plane
+
+  return i0 && (i1 || i2);
+};
+
+
 groupshared Payload s_payload;
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
@@ -45,12 +114,28 @@ void AS(
 {
   bool visible = false;
 
-  uint instanceIndex = dtid / g_instance.meshletCount;
+  uint instanceIndex = dtid / g_instance.meshletCount + 1;
   uint meshletIndex  = dtid % g_instance.meshletCount;
 
   if ((instanceIndex < g_instance.instanceCount) && (meshletIndex < g_instance.meshletCount))
   {
-    visible                            = true;
+    float4x4 world = g_instanceData[instanceIndex].worldMatrix;
+    float4 centerWorld = mul(float4(g_meshletBounds[meshletIndex].xyz, 1.0), world);
+    float scale = GetMaxScale(world);
+    float radiusWorld = g_meshletBounds[meshletIndex].w * scale;
+    
+    float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
+    
+    if (VisibleFrustumSphere(meshletSphere))
+    {
+      visible = VisibleFrustumPlanes(meshletSphere);
+      
+      // visible = VisibleFrustumConeAndNearPlane(meshletSphere);
+    }
+  }
+
+  if (visible)
+  {
     uint slotIdx                       = WavePrefixCountBits(visible);
     s_payload.instanceIndices[slotIdx] = instanceIndex;
     s_payload.meshletIndices[slotIdx]  = meshletIndex;
@@ -73,7 +158,7 @@ void MS(
   uint localInstanceIndex = payload.instanceIndices[gid];
   uint localMeshletIndex  = payload.meshletIndices[gid];
 
-  uint globalInstanceIndex = g_instance.instanceOffset + 1 + localInstanceIndex;
+  uint globalInstanceIndex = g_instance.instanceOffset  + localInstanceIndex;
   uint globalMeshletIndex  = g_instance.meshletOffset + localMeshletIndex;
 
   Meshlet m = g_meshlets[globalMeshletIndex];
