@@ -3,9 +3,47 @@ module Engine.Graphics.RenderFrontend;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 
+import <cmath>;
+
 namespace
 {
-  gfx::SFrustumData createFrustumData(const Matrix& camViewProj)
+  gfx::SFrustumCone createFrustumCone(const Matrix& camViewProjInv, Vec3 cameraPos, Vec3 cameraDir, float farClip)
+  {
+    gfx::SFrustumCone cone;
+
+    cone.tip       = cameraPos;
+    cone.direction = cameraDir;
+    cone.height    = farClip;
+    
+    auto csFarTL = Vec3(-1, 1, 1);
+    auto csFarBL = Vec3(-1, -1, 1);
+    auto csFarBR = Vec3(1, -1, 1);
+    auto csFarTR = Vec3(1, 1, 1);
+
+    auto farTL4 = Vec4(csFarTL.x(), csFarTL.y(), csFarTL.z(), 1.0f) * camViewProjInv;
+    auto farBL4 = Vec4(csFarBL.x(), csFarBL.y(), csFarBL.z(), 1.0f) * camViewProjInv;
+    auto farBR4 = Vec4(csFarBR.x(), csFarBR.y(), csFarBR.z(), 1.0f) * camViewProjInv;
+    auto farTR4 = Vec4(csFarTR.x(), csFarTR.y(), csFarTR.z(), 1.0f) * camViewProjInv;
+    
+    farTL4 /= farTL4.w();
+    farBL4 /= farBL4.w();
+    farBR4 /= farBR4.w();
+    farTR4 /= farTR4.w();
+    
+    Vec3 farTL(farTL4.x(), farTL4.y(), farTL4.z());
+    Vec3 farBL(farBL4.x(), farBL4.y(), farBL4.z());
+    Vec3 farBR(farBR4.x(), farBR4.y(), farBR4.z());
+    Vec3 farTR(farTR4.x(), farTR4.y(), farTR4.z());
+    
+    auto farCenter = (farTL + farBL + farBR + farTR) / 4.0f;
+    
+    float r = farCenter.distance(farTL); 
+    
+    cone.angle = 2.0f * std::atan(r / farClip);
+    return cone;
+  }
+  
+  gfx::SFrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
     gfx::SFrustumData res;
 
@@ -115,6 +153,8 @@ namespace
       pFar->position = Vec3{pos.x(), pos.y(), pos.z()};
     }
 
+    res.cone = createFrustumCone(invVP, cameraPos, cameraDir, farClip);
+    
     return res;
   }
 }
@@ -186,8 +226,10 @@ gfx::SCpuFrameConstants gfx::createFrameConstants(const gameplay::CScene& scene,
     logError("createFrameConstants = Fail to getting pCameraMovementComponent");
     return res;
   }
+
+  constexpr float farClip = 100000.0f; //TODO: implement settings
   const auto aspectRatio = static_cast<float>(window.width) / window.height;
-  const auto projRow     = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, 100000.0f); //TODO: implement settings
+  const auto projRow     = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, farClip); 
 
   const auto& transform = pCameraMovementComponent->transform();
 
@@ -197,7 +239,7 @@ gfx::SCpuFrameConstants gfx::createFrameConstants(const gameplay::CScene& scene,
       transform.upVector());
 
   const auto viewProjRow = viewRow * projRow;
-
+  res.frustum = ::createFrustumData(viewProjRow, transform.translation(), transform.forwardVector(), farClip);
   res.view     = viewRow.transpose();
   res.proj     = projRow.transpose();
   res.viewProj = viewProjRow.transpose();
