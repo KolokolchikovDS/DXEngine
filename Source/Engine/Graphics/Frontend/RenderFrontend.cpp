@@ -167,7 +167,7 @@ gfx::SCpuFrameConstants gfx::createFrameConstants(const gameplay::CScene& scene,
     return res;
   }
 
-  constexpr float farClip = 100000.0f; //TODO: implement settings
+  constexpr float farClip = 50000.0f; //TODO: implement settings
   const auto aspectRatio  = static_cast<float>(window.width) / window.height;
   const auto projRow      = math::createPerspectiveFovLH(90.0f, aspectRatio, 1.0f, farClip);
 

@@ -128,9 +128,7 @@ void AS(
     
     if (VisibleFrustumSphere(meshletSphere))
     {
-      visible = VisibleFrustumPlanes(meshletSphere);
-      
-      // visible = VisibleFrustumConeAndNearPlane(meshletSphere);
+      visible = VisibleFrustumConeAndNearPlane(meshletSphere);
     }
   }
 
