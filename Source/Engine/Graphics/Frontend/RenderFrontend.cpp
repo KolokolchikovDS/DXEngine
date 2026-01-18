@@ -62,24 +62,19 @@ namespace
 
     computePlane(gfx::FRUSTUM_PLANE_LEFT, nTL, fTL, nBL);
     computePlane(gfx::FRUSTUM_PLANE_RIGHT, nBR, fBR, nTR);
-    computePlane(gfx::FRUSTUM_PLANE_TOP, nTL, fTL, nTR);
-    computePlane(gfx::FRUSTUM_PLANE_BOTTOM, nBR, fBR, nBL);
+    
+    computePlane(gfx::FRUSTUM_PLANE_TOP, nTL, nTR, fTL);
+    computePlane(gfx::FRUSTUM_PLANE_BOTTOM, nBR, nBL, fBR);
 
     res.planes[gfx::FRUSTUM_PLANE_NEAR].normal   = cameraDir.normalize(); 
     auto nearCenter = (nTL + nTR + nBL + nBR) / 4.0f;
     res.planes[gfx::FRUSTUM_PLANE_NEAR].position = nearCenter;
-    
-    res.planes[gfx::FRUSTUM_PLANE_NEAR].padding  = 0.0f;
-    res.planes[gfx::FRUSTUM_PLANE_NEAR].padding1 = 0.0f;
-
     
     res.planes[gfx::FRUSTUM_PLANE_FAR].normal   = cameraDir.normalize() * -1.0f;
     
     auto farCenter = (fTL + fTR + fBL + fBR) / 4.0f;
     res.planes[gfx::FRUSTUM_PLANE_FAR].position = farCenter;
     
-    res.planes[gfx::FRUSTUM_PLANE_FAR].padding  = 0.0f;
-    res.planes[gfx::FRUSTUM_PLANE_FAR].padding1 = 0.0f;
 
     res.cone.tip       = cameraPos;
     res.cone.direction = cameraDir;
@@ -184,7 +179,7 @@ gfx::SCpuFrameConstants gfx::createFrameConstants(const gameplay::CScene& scene,
       transform.upVector());
 
   const auto viewProjRow = viewRow * projRow;
-  res.frustum            = ::createFrustumData(viewProjRow, transform.translation(), transform.forwardVector(), farClip);
+  res.frustum            = ::createFrustumData(viewProjRow, transform.translation(),  transform.forwardVector(), farClip);
   res.view               = viewRow.transpose();
   res.proj               = projRow.transpose();
   res.viewProj           = viewProjRow.transpose();
