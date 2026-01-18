@@ -37,7 +37,7 @@ namespace math
     
 
     //================= ACCESS =================
-    [[nodiscard]] DirectX::FXMMATRIX native() const noexcept { return m_data; }
+    [[nodiscard]] DirectX::FXMMATRIX toSIMD() const noexcept { return m_data; }
     [[nodiscard]] DirectX::FXMVECTOR row0() const noexcept { return m_data.r[0]; }
     [[nodiscard]] DirectX::FXMVECTOR row1() const noexcept { return m_data.r[1]; }
     [[nodiscard]] DirectX::FXMVECTOR row2() const noexcept { return m_data.r[2]; }
@@ -48,8 +48,8 @@ namespace math
     [[nodiscard]] inline bool isNearEqual(const CMatrix& rhs, float epsilon = 1e-5f) const noexcept
     {
       using namespace DirectX;
-      const XMMATRIX am = native();
-      const XMMATRIX bm = rhs.native();
+      const XMMATRIX am = toSIMD();
+      const XMMATRIX bm = rhs.toSIMD();
       const XMVECTOR e  = XMVectorReplicate(epsilon);
       return XMVector4NearEqual(am.r[0], bm.r[0], e)
              && XMVector4NearEqual(am.r[1], bm.r[1], e)

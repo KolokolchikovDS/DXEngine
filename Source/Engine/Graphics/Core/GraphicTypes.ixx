@@ -38,25 +38,25 @@ export namespace gfx
 
   struct alignas(16) SFrustumPlane
   {
-    Vec3 normal;
+    Vec3 normal{};
     float padding;
-    Vec3 position;
+    Vec3 position{};
     float padding1;
   };
 
   struct alignas(16) SFrustumCone
   {
-    Vec3 tip;
-    float height;
-    Vec3 direction;
-    float angle;
+    Vec3 tip{};
+    float height{};
+    Vec3 direction{};
+    float angle{};
   };
 
   struct alignas(16) SFrustumData
   {
-    SFrustumPlane planes[6];
-    SFrustumCone cone;
-    Vec4 sphere;
+    SFrustumPlane planes[6]{};
+    SFrustumCone cone{};
+    Vec4 sphere{};
   };
   
   struct alignas(256) SGpuFrameConstants
@@ -69,9 +69,10 @@ export namespace gfx
 
   struct SCpuFrameConstants
   {
-    Matrix view;
-    Matrix proj;
-    Matrix viewProj;
+    Matrix view{};
+    Matrix proj{};
+    Matrix viewProj{};
+    SFrustumData frustum{};
   };
 
   struct SScreenSpaceTextContext

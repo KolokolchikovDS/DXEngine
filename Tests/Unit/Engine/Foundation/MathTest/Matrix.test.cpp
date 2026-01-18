@@ -24,8 +24,8 @@ namespace mathTest
     inline bool near_equal(const CMatrix& a, const CMatrix& b, float epsilon = 1e-5f)
     {
       using namespace DirectX;
-      const XMMATRIX am = a.native();
-      const XMMATRIX bm = b.native();
+      const XMMATRIX am = a.toSIMD();
+      const XMMATRIX bm = b.toSIMD();
       const XMVECTOR e = XMVectorReplicate(epsilon);
       return XMVector4NearEqual(am.r[0], bm.r[0], e)
           && XMVector4NearEqual(am.r[1], bm.r[1], e)
@@ -123,7 +123,7 @@ namespace mathTest
     CMatrix b{XMMatrixScaling(2.f, 3.f, 4.f) * XMMatrixRotationZ(-0.5f)};
 
     CMatrix c1 = a * b;
-    CMatrix cExpected{XMMatrixMultiply(a.native(), b.native())};
+    CMatrix cExpected{XMMatrixMultiply(a.toSIMD(), b.toSIMD())};
     EXPECT_TRUE(near_equal(c1, cExpected));
 
     CMatrix a2 = a;
@@ -131,7 +131,7 @@ namespace mathTest
     EXPECT_TRUE(near_equal(a2, cExpected));
 
     CMatrix mt = a.multiplyTranspose(b);
-    CMatrix mtExpected{XMMatrixMultiplyTranspose(a.native(), b.native())};
+    CMatrix mtExpected{XMMatrixMultiplyTranspose(a.toSIMD(), b.toSIMD())};
     EXPECT_TRUE(near_equal(mt, mtExpected));
   }
 
@@ -154,7 +154,7 @@ namespace mathTest
     Vec3 t{10.f, 20.f, 30.f};
 
     CMatrix m = createTranslationMatrix(t);
-    XMVECTOR tp = XMVector3TransformCoord(p.toSIMD(), m.native());
+    XMVECTOR tp = XMVector3TransformCoord(p.toSIMD(), m.toSIMD());
 
     XMFLOAT3 res{};
     XMStoreFloat3(&res, tp);
@@ -174,7 +174,7 @@ namespace mathTest
     Vec3 s{2.f, 3.f, 4.f};
 
     CMatrix m = createScalingMatrix(s);
-    XMVECTOR sp = XMVector3TransformCoord(p.toSIMD(), m.native());
+    XMVECTOR sp = XMVector3TransformCoord(p.toSIMD(), m.toSIMD());
 
     XMFLOAT3 res{};
     XMStoreFloat3(&res, sp);

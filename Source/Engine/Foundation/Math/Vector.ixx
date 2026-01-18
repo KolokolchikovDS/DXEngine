@@ -212,6 +212,18 @@ namespace math
       return *this;
     }
 
+    CVector<T, size> operator*(const CMatrix& m) const noexcept
+    {
+      using namespace DirectX;
+      if constexpr (size == 2)
+        return fromSIMD(XMVector2Transform(toSIMD(), m.toSIMD()));
+      else if constexpr (size == 3)
+        return fromSIMD(XMVector3Transform(toSIMD(), m.toSIMD()));
+      else if constexpr (size == 4)
+        return fromSIMD(XMVector4Transform(toSIMD(), m.toSIMD()));
+      return {};
+    }
+
     constexpr CVector<T, size> operator/(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res{};
@@ -448,10 +460,7 @@ namespace math
     REQUIRES_SIZE_GE(3)
     CVector<T, size> crossSIMD(const CVector<T, size>& rhs) const noexcept
     {
-      if constexpr (size == 3)
-        return fromSIMD(DirectX::XMVector3Cross(toSIMD(), rhs.toSIMD()));
-      else if constexpr (size == 4)
-        return fromSIMD(DirectX::XMVector4Cross(toSIMD(), rhs.toSIMD()));
+      return fromSIMD(DirectX::XMVector3Cross(toSIMD(), rhs.toSIMD()));
     }
 
     auto lengthSqSIMD() const noexcept
@@ -639,7 +648,7 @@ namespace math
         m_data[i]   = static_cast<T>(1);
     }
 
-    
+
     REQUIRES_SIZE_EQ(2)
     CVector<T, size> perpendicularProduct() const noexcept
     {

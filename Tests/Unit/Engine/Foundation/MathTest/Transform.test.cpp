@@ -226,7 +226,7 @@ namespace mathTest
     auto wm = transform.worldMatrix();
     // then
     DirectX::XMFLOAT4X4 m{};
-    DirectX::XMStoreFloat4x4(&m, wm.native());
+    DirectX::XMStoreFloat4x4(&m, wm.toSIMD());
     EXPECT_NEAR(m._11, 2.0f, 1e-6f);
     EXPECT_NEAR(m._22, 3.0f, 1e-6f);
     EXPECT_NEAR(m._33, 4.0f, 1e-6f);
@@ -244,7 +244,7 @@ namespace mathTest
     auto wm = transform.worldMatrix();
     // then
     DirectX::XMFLOAT4X4 m{};
-    DirectX::XMStoreFloat4x4(&m, wm.native());
+    DirectX::XMStoreFloat4x4(&m, wm.toSIMD());
     EXPECT_NEAR(m._41, -5.0f, 1e-6f);
     EXPECT_NEAR(m._42, 2.5f, 1e-6f);
     EXPECT_NEAR(m._43, 10.0f, 1e-6f);
@@ -263,7 +263,7 @@ namespace mathTest
     // then
     // Should be a pure rotation matrix with zeros in translation and ones in scale diagonal after rotation is applied
     DirectX::XMFLOAT4X4 m{};
-    DirectX::XMStoreFloat4x4(&m, wm.native());
+    DirectX::XMStoreFloat4x4(&m, wm.toSIMD());
     EXPECT_NEAR(m._41, 0.0f, 1e-6f);
     EXPECT_NEAR(m._42, 0.0f, 1e-6f);
     EXPECT_NEAR(m._43, 0.0f, 1e-6f);

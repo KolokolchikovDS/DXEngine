@@ -66,7 +66,7 @@ namespace math
       XMVECTOR translation;
       XMVECTOR rotation;
       XMVECTOR scale;
-      XMMatrixDecompose(&scale, &rotation, &translation, matrix.native());
+      XMMatrixDecompose(&scale, &rotation, &translation, matrix.toSIMD());
       m_translation = Vec3{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)};
       m_rotation = Quat::fromSIMD(rotation);
       m_scale    = Vec3{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)};
