@@ -159,6 +159,13 @@ export namespace core
     uint32 triangleCount{};
   };
 
+  struct SMeshLOD
+  {
+    uint32 meshletOffset{};
+    uint32 meshletCount{};
+    float error{}; 
+  };
+
   struct SMeshletGeometry
   {
     FVector<SVertex> vertices;
@@ -166,6 +173,7 @@ export namespace core
     FVector<Vec4> meshletBounds;
     FVector<uint32> meshletVertices;
     FVector<uint32> meshletTriangles;
+    FVector<SMeshLOD> lods;
   };
 
   struct SMeshletRenderItem
