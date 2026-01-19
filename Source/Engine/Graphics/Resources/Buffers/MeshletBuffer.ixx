@@ -68,7 +68,7 @@ namespace gfx
 
     CDynamicStructuredBuffer<core::SVertex> m_verticesBuffer;
     CDynamicStructuredBuffer<core::SMeshlet> m_meshletsBuffer;
-    CDynamicStructuredBuffer<Vec4> m_meshletBounds;
+    CDynamicStructuredBuffer<core::SBoundingSphere> m_meshletBounds;
     CDynamicStructuredBuffer<uint32> m_meshletVerticesBuffer;
     CDynamicStructuredBuffer<uint32> m_meshletTrianglesBuffer;
   };

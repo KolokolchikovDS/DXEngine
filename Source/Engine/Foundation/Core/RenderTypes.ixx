@@ -166,14 +166,20 @@ export namespace core
     float error{}; 
   };
 
+  struct SBoundingSphere
+  {
+    Vec4 sphere;  // bounding sphere x,y,z - center, w - radius
+  };
+  
   struct SMeshletGeometry
   {
     FVector<SVertex> vertices;
     FVector<SMeshlet> meshlets;
-    FVector<Vec4> meshletBounds;
+    FVector<SBoundingSphere> meshletBounds; 
     FVector<uint32> meshletVertices;
     FVector<uint32> meshletTriangles;
     FVector<SMeshLOD> lods;
+    SBoundingSphere meshBounds;
   };
 
   struct SMeshletRenderItem

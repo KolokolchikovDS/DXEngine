@@ -2,12 +2,14 @@ module;
 #include <meshoptimizer.h>
 module Engine.Runtime.Assets.MeshletBuilder;
 
+import <algorithm>;
+
 namespace
 {
   constexpr size_t c_maxVertices  = 64;
   constexpr size_t c_maxTriangles = 124;
   constexpr float c_coneWeight    = 0.0f;
-  constexpr size_t c_lodCount     = 4;
+  constexpr size_t c_lodCount     = 5;
   constexpr float c_lodThreshold  = 0.5f;
 
 
@@ -62,7 +64,8 @@ namespace
           vertices.size(),
           sizeof(core::SVertex));
 
-      result.meshletBounds.push_back(Vec4{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius});
+      core::SBoundingSphere bound{.sphere = Vec4{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius}};
+      result.meshletBounds.push_back(std::move(bound));
 
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangles.size());
 
@@ -100,6 +103,7 @@ namespace
 
 core::SMeshletGeometry asset::buildMeshlets(core::SMeshRawData& mesh)
 {
+  // Mesh Optimization 
   FVector<uint32> remap(mesh.vertices.size());
   size_t uniqueVertices = meshopt_generateVertexRemap(
       remap.data(),
@@ -125,7 +129,21 @@ core::SMeshletGeometry asset::buildMeshlets(core::SMeshRawData& mesh)
   core::SMeshletGeometry result;
   result.vertices = std::move(mesh.vertices);
 
+  // Calculate mesh bounds
+  Vec3 center;
+  for (auto& v : result.vertices)
+    center += v.pos;
 
+  center /= float(result.vertices.size());
+
+  float radius = 0;
+  for (auto& v : result.vertices)
+    radius = std::max(radius, center.distance(v.pos));
+
+  result.meshBounds.sphere = Vec4{center.x(), center.y(), center.z(), radius};
+
+
+  // Build LOD and meshlets
   FVector<uint32> currentIndices = mesh.indices;
   float currentError             = 0.0f;
 
@@ -138,7 +156,7 @@ core::SMeshletGeometry asset::buildMeshlets(core::SMeshRawData& mesh)
 
     size_t nextIndicesTarget = size_t(double(currentIndices.size()) * c_lodThreshold);
 
-    if (nextIndicesTarget < 1024)
+    if (nextIndicesTarget < 126)
       nextIndicesTarget = 0;
 
     if (nextIndicesTarget == 0)

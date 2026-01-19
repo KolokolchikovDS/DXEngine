@@ -69,8 +69,20 @@ struct Meshlet
 
 struct InstancedMeshletPushConstants
 {
-  uint meshletOffset;
-  uint meshletCount;
+  uint lodsOffset;      
+  uint lodsCount;       
   uint instanceOffset;
   uint instanceCount;
+  float4 meshBounds;
+  uint maxMeshletCount;
+  float padding[3];
 };
+
+struct MeshLOD
+{
+  uint meshletOffset;
+  uint meshletCount;
+  float error;
+  uint padding;
+};
+

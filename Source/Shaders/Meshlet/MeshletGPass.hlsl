@@ -7,12 +7,11 @@ cbuffer CBFrame : register(b0)
 
 cbuffer PushConstants : register(b1)
 {
-  InstancedMeshletPushConstants g_instance;
+  InstancedMeshletPushConstants g_instanceConstants;
 };
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<uint> g_instanceIndices : register(t1);
-
+StructuredBuffer<MeshLOD> g_meshLods : register(t1); 
 StructuredBuffer<Vertex> g_vertices : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t3);
 StructuredBuffer<float4> g_meshletBounds : register(t4);
@@ -34,29 +33,31 @@ struct Payload
   uint meshletIndices[AS_GROUP_SIZE];
 };
 
-float SignedPointPlaneDistance(float3 P, float3 planeN, float3 planeP)
+groupshared Payload s_payload;
+
+float signedPointPlaneDistance(float3 P, float3 planeN, float3 planeP)
 {
   return dot(planeN, P - planeP);
 };
 
-bool VisibleFrustumPlanes(float4 sphere)
+bool visibleFrustumPlanes(float4 sphere)
 {
-  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[0].normal, g_framePass.frustum.planes[0].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[0].normal, g_framePass.frustum.planes[0].position) < -sphere.w)
     return false;
-  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[1].normal, g_framePass.frustum.planes[1].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[1].normal, g_framePass.frustum.planes[1].position) < -sphere.w)
     return false;
-  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[2].normal, g_framePass.frustum.planes[2].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[2].normal, g_framePass.frustum.planes[2].position) < -sphere.w)
     return false;
-  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[3].normal, g_framePass.frustum.planes[3].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[3].normal, g_framePass.frustum.planes[3].position) < -sphere.w)
     return false;
-  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[4].normal, g_framePass.frustum.planes[4].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[4].normal, g_framePass.frustum.planes[4].position) < -sphere.w)
     return false;
-  if (SignedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[5].normal, g_framePass.frustum.planes[5].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, g_framePass.frustum.planes[5].normal, g_framePass.frustum.planes[5].position) < -sphere.w)
     return false;
   return true;
 };
 
-float GetMaxScale(float4x4 m)
+float getMaxScale(float4x4 m)
 {
   float sx = length(float3(m[0][0], m[0][1], m[0][2]));
   float sy = length(float3(m[1][0], m[1][1], m[1][2]));
@@ -64,14 +65,14 @@ float GetMaxScale(float4x4 m)
   return max(sx, max(sy, sz));
 }
 
-bool VisibleFrustumSphere(float4 sphere)
+bool visibleFrustumSphere(float4 sphere)
 {
   // Intersection or inside with frustum sphere
   bool inside = (distance(sphere.xyz, g_framePass.frustum.sphere.xyz) < (sphere.w + g_framePass.frustum.sphere.w));
   return inside;
 };
 
-bool VisibleFrustumCone(float4 sphere)
+bool visibleFrustumCone(float4 sphere)
 {
   // Cone and sphere are within intersectable range
   float3 v0 = sphere.xyz - g_framePass.frustum.cone.tip;
@@ -90,20 +91,28 @@ bool VisibleFrustumCone(float4 sphere)
   return i0 && i1;
 };
 
-bool VisibleFrustumConeAndNearPlane(float4 sphere)
+bool visibleFrustumConeAndNearPlane(float4 sphere)
 {
-  bool i0 = VisibleFrustumCone(sphere);
+  bool i0 = visibleFrustumCone(sphere);
 
   FrustumPlane frNear = g_framePass.frustum.planes[FRUSTUM_PLANE_NEAR];
-  float d0            = SignedPointPlaneDistance(sphere.xyz, frNear.normal, frNear.position);
+  float d0            = signedPointPlaneDistance(sphere.xyz, frNear.normal, frNear.position);
   bool i1             = (abs(d0) < sphere.w); // Intersects with near plane
   bool i2             = (d0 > 0); // On positive half space of near plane
 
   return i0 && (i1 || i2);
 };
 
+uint selectLOD(float3 center, float radius, float4x4 world, uint lodsOffset, int lodsCount)
+{
+  if (lodsCount == 0)
+    return 0;
+  
+  float dist = distance(g_framePass.frustum.cone.tip, center);
+  uint desiredLod = (uint)(dist / 100.0f); 
+  return min(desiredLod, lodsCount - 1);
+}
 
-groupshared Payload s_payload;
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
 void AS(
@@ -114,29 +123,49 @@ void AS(
 {
   bool visible = false;
 
-  uint instanceIndex = dtid / g_instance.meshletCount + 1; // TODO: +1 because need to skip camera index. Fix this on the c++ side
-  uint meshletIndex  = dtid % g_instance.meshletCount;
+  uint instanceIndex = dtid / g_instanceConstants.maxMeshletCount + 1; // TODO: +1 because need to skip camera index. Fix this on the c++ side
+  
+  uint candidateMeshletIndex = dtid % g_instanceConstants.maxMeshletCount;
+  uint selectedMeshletIndex = 0;
+  uint selectedMeshletGlobalOffset = 0;
 
-  if ((instanceIndex < g_instance.instanceCount) && (meshletIndex < g_instance.meshletCount))
+   if (instanceIndex < g_instanceConstants.instanceCount)
   {
-    float4x4 world = g_instanceData[instanceIndex].worldMatrix;
-    float4 centerWorld = mul(float4(g_meshletBounds[meshletIndex].xyz, 1.0), world);
-    float scale = GetMaxScale(world);
-    float radiusWorld = g_meshletBounds[meshletIndex].w * scale;
-    
-    float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
-    
-    if (VisibleFrustumSphere(meshletSphere))
+    uint globalInstanceIdx = g_instanceConstants.instanceOffset + instanceIndex;
+    float4x4 world = g_instanceData[globalInstanceIdx].worldMatrix;
+     
+    float maxScale = getMaxScale(world);
+    float objRadius = g_instanceConstants.meshBounds.w * maxScale / 2;
+
+    uint lodIdx = selectLOD(g_instanceConstants.meshBounds.xyz, objRadius, world, g_instanceConstants.lodsOffset, g_instanceConstants.lodsCount);
+     
+    MeshLOD activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
+     
+    if (candidateMeshletIndex < activeLOD.meshletCount)
     {
-      visible = VisibleFrustumConeAndNearPlane(meshletSphere);
+       selectedMeshletIndex = candidateMeshletIndex;
+      
+       uint globalMeshletIdx = activeLOD.meshletOffset + selectedMeshletIndex;
+      
+       float4 bounds = g_meshletBounds[globalMeshletIdx];
+       float4 centerWorld = mul(float4(bounds.xyz, 1.0), world);
+       float radiusWorld = bounds.w * maxScale;
+       float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
+
+       if (visibleFrustumSphere(meshletSphere))
+       {
+         visible = visibleFrustumConeAndNearPlane(meshletSphere);
+       }
+      
+       selectedMeshletGlobalOffset = activeLOD.meshletOffset;
     }
   }
 
   if (visible)
   {
-    uint slotIdx                       = WavePrefixCountBits(visible);
+    uint slotIdx = WavePrefixCountBits(visible);
     s_payload.instanceIndices[slotIdx] = instanceIndex;
-    s_payload.meshletIndices[slotIdx]  = meshletIndex;
+    s_payload.meshletIndices[slotIdx] = selectedMeshletGlobalOffset + selectedMeshletIndex;
   }
 
   uint visibleCount = WaveActiveCountBits(visible);
@@ -156,10 +185,11 @@ void MS(
   uint localInstanceIndex = payload.instanceIndices[gid];
   uint localMeshletIndex  = payload.meshletIndices[gid];
 
-  uint globalInstanceIndex = g_instance.instanceOffset  + localInstanceIndex;
-  uint globalMeshletIndex  = g_instance.meshletOffset + localMeshletIndex;
+  uint globalMeshletIndex = payload.meshletIndices[gid]; 
+  uint globalInstanceIndex = g_instanceConstants.instanceOffset + localInstanceIndex;
 
   Meshlet m = g_meshlets[globalMeshletIndex];
+  
   SetMeshOutputCounts(m.vertexCount, m.triangleCount);
 
   if (gtid < m.triangleCount)
