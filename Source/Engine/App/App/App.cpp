@@ -68,14 +68,14 @@ void app::CApp::updateFps()
 
 void app::CApp::createTestScene()
 {
-  m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -6000.0f}, Rot{0.0f, 0.0f, 0.0f}});
+  m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -10000.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
   const auto c_objectCount = 25'000;
   const float minCoord     = -5000.0f;
   const float maxCoord     = 5000.0f;
 
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
-  for (int i = 0; i < 1000; ++i)
+  for (int i = 0; i < 2000; ++i)
     m_scene.createRenderableGameObject(
         Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{2.0f, 2.0f, 2.0f}},
         pDuckMesh);

@@ -55,11 +55,11 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
 
   SGpuFrameConstants gpuFrameConstants{};
-      gpuFrameConstants.view = context.frameConstants.view;
-      gpuFrameConstants.proj = context.frameConstants.proj;
-      gpuFrameConstants.viewProj = context.frameConstants.viewProj;
-      gpuFrameConstants.frustum = context.frameConstants.frustum;
-  
+  gpuFrameConstants.view     = context.frameConstants.view;
+  gpuFrameConstants.proj     = context.frameConstants.proj;
+  gpuFrameConstants.viewProj = context.frameConstants.viewProj;
+  gpuFrameConstants.frustum  = context.frameConstants.frustum;
+
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
   nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
@@ -70,7 +70,7 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
                         .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.instanceIndexesBuffer))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.verticesBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletsBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletBoundsBuffer()))
@@ -91,14 +91,16 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
 
   for (const auto& batch : context.batches)
   {
-    pushConstants.meshletOffset  = batch.meshletRenderItem.meshletOffset;
-    pushConstants.meshletCount   = batch.meshletRenderItem.meshletCount;
-    pushConstants.instanceOffset = batch.instanceOffset;
-    pushConstants.instanceCount  = batch.instanceCount;
+    pushConstants.lodsOffset      = batch.meshletRenderItem.lodsOffset;
+    pushConstants.lodsCount       = batch.meshletRenderItem.lodsCount;
+    pushConstants.instanceOffset  = batch.instanceOffset;
+    pushConstants.instanceCount   = batch.instanceCount;
+    pushConstants.meshBounds      = batch.meshletRenderItem.meshBounds.sphere;
+    pushConstants.maxMeshletCount = batch.meshletRenderItem.maxMeshletCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
-    const auto dispatchXSize = (pushConstants.meshletCount * pushConstants.instanceCount) / 32 + 1;
+    const auto dispatchXSize = (pushConstants.maxMeshletCount * pushConstants.instanceCount) / 32 + 1;
     cmdList->dispatchMesh(dispatchXSize, 1, 1);
   }
 }
@@ -131,7 +133,7 @@ bool gfx::CMeshletGPass::createBindingLayout()
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
                     .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants))) //b1
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: Instance Data
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: Instance Indexes
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1:  LODs
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: Vertices
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: Meshlets
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlet Bounds 

@@ -97,9 +97,12 @@ export namespace gfx
 
   struct SInstancedMeshletPushConstants
   {
-    uint32 meshletOffset{};
-    uint32 meshletCount{};
-    uint32 instanceOffset{};
-    uint32 instanceCount{};
+    uint32 lodsOffset;      
+    uint32 lodsCount;       
+    uint32 instanceOffset;
+    uint32 instanceCount;
+    Vec4 meshBounds;
+    uint32 maxMeshletCount;
+    float padding[3];
   };
 }

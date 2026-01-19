@@ -161,9 +161,10 @@ export namespace core
 
   struct SMeshLOD
   {
-    uint32 meshletOffset{};
-    uint32 meshletCount{};
-    float error{}; 
+    uint32 meshletOffset;
+    uint32 meshletCount;
+    float error;
+    uint32 padding;
   };
 
   struct SBoundingSphere
@@ -184,7 +185,9 @@ export namespace core
 
   struct SMeshletRenderItem
   {
-    uint32 meshletOffset{};
-    uint32 meshletCount{};
+    uint32 lodsOffset;     
+    uint32 lodsCount;      
+    uint32 maxMeshletCount;
+    SBoundingSphere meshBounds;
   };
 }

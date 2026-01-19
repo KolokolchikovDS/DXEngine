@@ -14,6 +14,7 @@ namespace gfx
   constexpr uint32 c_initialMeshletsCapacity         = 262'144;
   constexpr uint32 c_initialMeshletVerticesCapacity  = 262'144;
   constexpr uint32 c_initialMeshletTrianglesCapacity = 262'144;
+  constexpr uint32 c_initialLodsCapacity             = 4096;
 
 
   export class CMeshletBuffer
@@ -25,7 +26,8 @@ namespace gfx
         m_meshletsBuffer{device, "Meshlets Buffer", c_initialMeshletsCapacity},
         m_meshletBounds{device, "Meshlet Bounds Buffer", c_initialMeshletsCapacity},
         m_meshletVerticesBuffer{device, "Meshlet Vertices Buffer", c_initialMeshletVerticesCapacity},
-        m_meshletTrianglesBuffer{device, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity}
+        m_meshletTrianglesBuffer{device, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity},
+        m_lodsBuffer{device, "Meshlet LODs Buffer", c_initialLodsCapacity}
     {
     }
 
@@ -35,6 +37,7 @@ namespace gfx
       const auto globalMeshletVerticesBase  = static_cast<uint32>(m_meshletVerticesBuffer.size());
       const auto globalMeshletTrianglesBase = static_cast<uint32>(m_meshletTrianglesBuffer.size());
       const auto globalMeshletBase          = static_cast<uint32>(m_meshletsBuffer.size());
+      const auto globalLodsBase             = static_cast<uint32>(m_lodsBuffer.size());
 
       for (auto& vertexIndex : meshletGeo.meshletVertices)
         vertexIndex += globalVertexBase;
@@ -45,15 +48,22 @@ namespace gfx
         meshlet.triangleOffset += globalMeshletTrianglesBase;
       }
 
+      for (auto& lod : meshletGeo.lods)
+        lod.meshletOffset += globalMeshletBase;
+
+
       m_verticesBuffer.appendData(meshletGeo.vertices);
       m_meshletVerticesBuffer.appendData(meshletGeo.meshletVertices);
       m_meshletsBuffer.appendData(meshletGeo.meshlets);
       m_meshletBounds.appendData(meshletGeo.meshletBounds);
       m_meshletTrianglesBuffer.appendData(meshletGeo.meshletTriangles);
+      m_lodsBuffer.appendData(meshletGeo.lods);
 
       core::SMeshletRenderItem res;
-      res.meshletOffset = globalMeshletBase;
-      res.meshletCount  = static_cast<uint32>(meshletGeo.meshlets.size());
+      res.lodsOffset      = globalLodsBase;
+      res.lodsCount       = static_cast<uint32>(meshletGeo.lods.size());
+      res.maxMeshletCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
+      res.meshBounds      = meshletGeo.meshBounds;
       return res;
     }
 
@@ -62,6 +72,7 @@ namespace gfx
     nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBounds.gpuBuffer(); }
     nvrhi::BufferHandle meshletVerticesBuffer() const { return m_meshletVerticesBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle lodsBuffer() const { return m_lodsBuffer.gpuBuffer(); }
 
   private:
     nvrhi::DeviceHandle m_device;
@@ -71,5 +82,6 @@ namespace gfx
     CDynamicStructuredBuffer<core::SBoundingSphere> m_meshletBounds;
     CDynamicStructuredBuffer<uint32> m_meshletVerticesBuffer;
     CDynamicStructuredBuffer<uint32> m_meshletTrianglesBuffer;
+    CDynamicStructuredBuffer<core::SMeshLOD> m_lodsBuffer;
   };
 }

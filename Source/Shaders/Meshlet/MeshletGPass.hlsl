@@ -11,7 +11,7 @@ cbuffer PushConstants : register(b1)
 };
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<MeshLOD> g_meshLods : register(t1); 
+StructuredBuffer<MeshLOD> g_meshLods : register(t1);
 StructuredBuffer<Vertex> g_vertices : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t3);
 StructuredBuffer<float4> g_meshletBounds : register(t4);
@@ -107,9 +107,31 @@ uint selectLOD(float3 center, float radius, float4x4 world, uint lodsOffset, int
 {
   if (lodsCount == 0)
     return 0;
-  
+
   float dist = distance(g_framePass.frustum.cone.tip, center);
-  uint desiredLod = (uint)(dist / 100.0f); 
+
+  dist = max(dist, 0.001f);
+
+  float screenRatio = radius / dist;
+
+  int desiredLod = 0;
+  if (screenRatio < 0.02f)
+  {
+    desiredLod = lodsCount - 1;
+  }
+  else if (screenRatio < 0.08f)
+  {
+    desiredLod = lodsCount - 2;
+  }
+  else if (screenRatio < 0.13f)
+  {
+    desiredLod = lodsCount - 3;
+  }
+  else if (screenRatio < 0.18f)
+  {
+    desiredLod = lodsCount - 4;
+  }
+
   return min(desiredLod, lodsCount - 1);
 }
 
@@ -123,49 +145,53 @@ void AS(
 {
   bool visible = false;
 
-  uint instanceIndex = dtid / g_instanceConstants.maxMeshletCount + 1; // TODO: +1 because need to skip camera index. Fix this on the c++ side
-  
-  uint candidateMeshletIndex = dtid % g_instanceConstants.maxMeshletCount;
-  uint selectedMeshletIndex = 0;
+  uint instanceIndex = dtid / g_instanceConstants.maxMeshletCount + 1;
+  // TODO: +1 because need to skip camera index. Fix this on the c++ side
+
+  uint candidateMeshletIndex       = dtid % g_instanceConstants.maxMeshletCount;
+  uint selectedMeshletIndex        = 0;
   uint selectedMeshletGlobalOffset = 0;
 
-   if (instanceIndex < g_instanceConstants.instanceCount)
+  if (instanceIndex < g_instanceConstants.instanceCount)
   {
     uint globalInstanceIdx = g_instanceConstants.instanceOffset + instanceIndex;
-    float4x4 world = g_instanceData[globalInstanceIdx].worldMatrix;
-     
-    float maxScale = getMaxScale(world);
-    float objRadius = g_instanceConstants.meshBounds.w * maxScale / 2;
+    float4x4 world         = g_instanceData[globalInstanceIdx].worldMatrix;
 
-    uint lodIdx = selectLOD(g_instanceConstants.meshBounds.xyz, objRadius, world, g_instanceConstants.lodsOffset, g_instanceConstants.lodsCount);
-     
+    float maxScale = getMaxScale(world);
+
+    float4 meshCenterLocal = float4(g_instanceConstants.meshBounds.xyz, 1.0f);
+    float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
+    float objRadius        = g_instanceConstants.meshBounds.w * maxScale;
+
+    uint lodIdx = selectLOD(meshCenterWorld, objRadius, world, g_instanceConstants.lodsOffset, g_instanceConstants.lodsCount);
+
     MeshLOD activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
-     
+
     if (candidateMeshletIndex < activeLOD.meshletCount)
     {
-       selectedMeshletIndex = candidateMeshletIndex;
-      
-       uint globalMeshletIdx = activeLOD.meshletOffset + selectedMeshletIndex;
-      
-       float4 bounds = g_meshletBounds[globalMeshletIdx];
-       float4 centerWorld = mul(float4(bounds.xyz, 1.0), world);
-       float radiusWorld = bounds.w * maxScale;
-       float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
+      selectedMeshletIndex = candidateMeshletIndex;
 
-       if (visibleFrustumSphere(meshletSphere))
-       {
-         visible = visibleFrustumConeAndNearPlane(meshletSphere);
-       }
-      
-       selectedMeshletGlobalOffset = activeLOD.meshletOffset;
+      uint globalMeshletIdx = activeLOD.meshletOffset + selectedMeshletIndex;
+
+      float4 bounds        = g_meshletBounds[globalMeshletIdx];
+      float4 centerWorld   = mul(float4(bounds.xyz, 1.0), world);
+      float radiusWorld    = bounds.w * maxScale;
+      float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
+
+      if (visibleFrustumSphere(meshletSphere))
+      {
+        visible = visibleFrustumConeAndNearPlane(meshletSphere);
+      }
+
+      selectedMeshletGlobalOffset = activeLOD.meshletOffset;
     }
   }
 
   if (visible)
   {
-    uint slotIdx = WavePrefixCountBits(visible);
+    uint slotIdx                       = WavePrefixCountBits(visible);
     s_payload.instanceIndices[slotIdx] = instanceIndex;
-    s_payload.meshletIndices[slotIdx] = selectedMeshletGlobalOffset + selectedMeshletIndex;
+    s_payload.meshletIndices[slotIdx]  = selectedMeshletGlobalOffset + selectedMeshletIndex;
   }
 
   uint visibleCount = WaveActiveCountBits(visible);
@@ -185,11 +211,11 @@ void MS(
   uint localInstanceIndex = payload.instanceIndices[gid];
   uint localMeshletIndex  = payload.meshletIndices[gid];
 
-  uint globalMeshletIndex = payload.meshletIndices[gid]; 
+  uint globalMeshletIndex  = payload.meshletIndices[gid];
   uint globalInstanceIndex = g_instanceConstants.instanceOffset + localInstanceIndex;
 
   Meshlet m = g_meshlets[globalMeshletIndex];
-  
+
   SetMeshOutputCounts(m.vertexCount, m.triangleCount);
 
   if (gtid < m.triangleCount)
