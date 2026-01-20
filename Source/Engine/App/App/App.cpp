@@ -68,18 +68,20 @@ void app::CApp::updateFps()
 
 void app::CApp::createTestScene()
 {
-  m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -10000.0f}, Rot{0.0f, 0.0f, 0.0f}});
+  m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -100.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
   const auto c_objectCount = 25'000;
-  const float minCoord     = -5000.0f;
-  const float maxCoord     = 5000.0f;
+  const float minCoord     = -2000.0f;
+  const float maxCoord     = 2000.0f;
 
+  const float step     = 50.0f;
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
-  for (int i = 0; i < 2000; ++i)
-    m_scene.createRenderableGameObject(
-        Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{2.0f, 2.0f, 2.0f}},
-        pDuckMesh);
-  
+  for (int i = 0; i < 50; ++i)
+    for (int j = 0; j < 50; ++j)
+      m_scene.createRenderableGameObject(
+          Transform{Vec3{i * step,  0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
+          pDuckMesh);
+
   // const auto pBoxMesh = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   // for (int i = 0; i < c_objectCount; ++i)
   //   m_scene.createRenderableGameObject(
