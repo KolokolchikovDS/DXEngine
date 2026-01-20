@@ -9,9 +9,9 @@ namespace
   constexpr size_t c_maxVertices  = 64;
   constexpr size_t c_maxTriangles = 124;
   constexpr float c_coneWeight    = 0.0f;
-  constexpr size_t c_lodCount     = 7;
-  constexpr float c_lodThreshold  = 0.6f;
-  constexpr float c_targetError = 0.15f;
+  constexpr size_t c_lodCount     = 5;
+  constexpr float c_lodThreshold  = 0.5f;
+  constexpr float c_targetError = 0.1f;
 
 
   void processMeshlets(

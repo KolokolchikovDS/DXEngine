@@ -110,7 +110,7 @@ uint selectLOD(float3 center, float radius, uint lodsCount)
 
   float dist        = distance(g_framePass.frustum.cone.tip, center);
   float screenRatio = radius / max(dist, 1e-5f);
-  float qualityBias = 0.8f; // TODO: move to settings
+  float qualityBias = 1.f; // TODO: move to settings
   float baseRatio   = 0.1f; // TODO: move to settings
   float fLod        = log2(baseRatio / (screenRatio * qualityBias));
   int iLod = (int)max(0.0f, fLod);
