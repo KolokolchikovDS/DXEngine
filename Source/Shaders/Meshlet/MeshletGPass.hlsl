@@ -103,36 +103,21 @@ bool visibleFrustumConeAndNearPlane(float4 sphere)
   return i0 && (i1 || i2);
 };
 
-uint selectLOD(float3 center, float radius, float4x4 world, uint lodsOffset, int lodsCount)
+uint selectLOD(float3 center, float radius, uint lodsCount)
 {
-  if (lodsCount == 0)
-    return 0;
+  if (lodsCount <= 1) return 0;
 
   float dist = distance(g_framePass.frustum.cone.tip, center);
-
-  dist = max(dist, 0.001f);
-
-  float screenRatio = radius / dist;
-
-  int desiredLod = 0;
-  if (screenRatio < 0.01f)
-  {
-    desiredLod = lodsCount - 1;
-  }
-  else if (screenRatio < 0.03f)
-  {
-    desiredLod = lodsCount - 2;
-  }
-  else if (screenRatio < 0.08f)
-  {
-    desiredLod = lodsCount - 3;
-  }
-  else if (screenRatio < 0.15f)
-  {
-    desiredLod = lodsCount - 4;
-  }
-
-  return min(desiredLod, lodsCount - 1);
+  float screenRatio = radius / max(dist, 1e-5f);
+  
+  float qualityBias = 1.0f; 
+  
+  float baseRatio = 0.1f; 
+  float fLod = log2(baseRatio / (screenRatio * qualityBias));
+  
+  int iLod = (int)max(0.0f, fLod);
+  
+  return min((uint)iLod, lodsCount - 1);
 }
 
 
@@ -163,7 +148,7 @@ void AS(
     float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
     float objRadius        = g_instanceConstants.meshBounds.w * maxScale;
 
-    uint lodIdx = selectLOD(meshCenterWorld, objRadius, world, g_instanceConstants.lodsOffset, g_instanceConstants.lodsCount);
+    uint lodIdx = selectLOD(meshCenterWorld, objRadius, g_instanceConstants.lodsCount);
 
     MeshLOD activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
 
