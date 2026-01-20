@@ -209,8 +209,6 @@ void MS(
     out vertices MeshOutput vertices[64])
 {
   uint localInstanceIndex = payload.instanceIndices[gid];
-  uint localMeshletIndex  = payload.meshletIndices[gid];
-
   uint globalMeshletIndex  = payload.meshletIndices[gid];
   uint globalInstanceIndex = g_instanceConstants.instanceOffset + localInstanceIndex;
 
