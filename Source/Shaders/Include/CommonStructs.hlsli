@@ -83,6 +83,6 @@ struct MeshLOD
   uint meshletOffset;
   uint meshletCount;
   float error;
-  uint padding;
+  float padding;
 };
 

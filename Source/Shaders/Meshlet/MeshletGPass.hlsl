@@ -115,19 +115,19 @@ uint selectLOD(float3 center, float radius, float4x4 world, uint lodsOffset, int
   float screenRatio = radius / dist;
 
   int desiredLod = 0;
-  if (screenRatio < 0.02f)
+  if (screenRatio < 0.01f)
   {
     desiredLod = lodsCount - 1;
   }
-  else if (screenRatio < 0.08f)
+  else if (screenRatio < 0.03f)
   {
     desiredLod = lodsCount - 2;
   }
-  else if (screenRatio < 0.13f)
+  else if (screenRatio < 0.08f)
   {
     desiredLod = lodsCount - 3;
   }
-  else if (screenRatio < 0.18f)
+  else if (screenRatio < 0.15f)
   {
     desiredLod = lodsCount - 4;
   }
