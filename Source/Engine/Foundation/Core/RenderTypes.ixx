@@ -190,4 +190,10 @@ export namespace core
     uint32 maxMeshletCount;
     SBoundingSphere meshBounds;
   };
+
+
+  struct SDebugPrimitiveRenderItem
+  {
+    
+  };
 }
