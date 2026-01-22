@@ -39,6 +39,9 @@ namespace gfx
   export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
 
 
+  export constexpr uint32 c_maxDebugLines = 2048;
+  export using DebugLinesBuffer           = CStaticStructuredBuffer<SDebugLineRenderItem, core::c_numFrameBuffers, c_maxDebugLines>;
+
   export struct SInstanceBuffers
   {
     explicit SInstanceBuffers(nvrhi::IDevice* pDevice)
@@ -69,6 +72,17 @@ namespace gfx
     TextRenderQueueBuffer textRenderQueueBuffer;
   };
 
+  export struct SDebugPrimitivesBuffer
+  {
+    explicit SDebugPrimitivesBuffer(nvrhi::IDevice* pDevice)
+      : linesRenderQueue{pDevice, "Debug Lines Render Queue"}
+    {
+    }
+
+
+    DebugLinesBuffer linesRenderQueue;
+  };
+
   export class CGpuBuffersManager
   {
   public:
@@ -76,7 +90,8 @@ namespace gfx
       : m_meshBuffer{pDevice},
         m_instanceBuffers{pDevice},
         m_textBuffers{pDevice},
-        m_meshletBuffer{pDevice}
+        m_meshletBuffer{pDevice},
+        m_debugPrimitives{pDevice}
     {
     }
 
@@ -97,5 +112,6 @@ namespace gfx
     SInstanceBuffers m_instanceBuffers;
     STextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;
+    SDebugPrimitivesBuffer m_debugPrimitives;
   };
 }

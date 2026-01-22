@@ -105,4 +105,12 @@ export namespace gfx
     uint32 maxMeshletCount;
     float padding[3];
   };
+
+  struct alignas(16) SDebugLineRenderItem
+  {
+    Vec3 start;
+    float thickness;
+    Vec3 end;
+    uint32 color;
+  };
 }

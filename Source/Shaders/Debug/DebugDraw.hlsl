@@ -17,7 +17,6 @@ struct DebugLineRenderItem
   float3 start;
   float thickness;
   float3 end;
-  float padding;
   uint color;
 };
 

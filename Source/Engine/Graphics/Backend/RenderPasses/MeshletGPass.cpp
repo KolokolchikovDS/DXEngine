@@ -107,7 +107,7 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
 
 bool gfx::CMeshletGPass::createShaders()
 {
-  std::string_view shaderName = "meshletGPass";
+  std::string_view shaderName = "MeshletGPass";
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
@@ -129,7 +129,7 @@ bool gfx::CMeshletGPass::createShaders()
 bool gfx::CMeshletGPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
-                    .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
+                    .setVisibility(nvrhi::ShaderType::Amplification |nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
                     .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants))) //b1
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: Instance Data
