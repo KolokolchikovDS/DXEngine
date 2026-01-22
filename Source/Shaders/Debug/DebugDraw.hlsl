@@ -10,6 +10,7 @@ cbuffer CBFrame : register(b0)
 cbuffer PushConstants : register(b1)
 {
   uint dispatchLinesCount;
+  float padding[3];
 };
 
 struct DebugLineRenderItem

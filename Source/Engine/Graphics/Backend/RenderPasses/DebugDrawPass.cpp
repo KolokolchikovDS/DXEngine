@@ -49,12 +49,16 @@ void gfx::CDebugDrawPass::resize()
   m_pipeline = nullptr;
 }
 
-void gfx::CDebugDrawPass::execute(nvrhi::CommandListHandle cmdList, const SRenderResources& resources, const SRenderFrameContext& context)
+void gfx::CDebugDrawPass::execute(
+    nvrhi::CommandListHandle cmdList,
+    const SRenderResources& resources,
+    const SRenderFrameContext& context,
+    uint32 linesCount)
 {
   if (!m_pipeline)
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
 
-  SGpuFrameConstants gpuFrameConstants{};
+  SGpuFrameConstants gpuFrameConstants;
   gpuFrameConstants.view     = context.frameConstants.view;
   gpuFrameConstants.proj     = context.frameConstants.proj;
   gpuFrameConstants.viewProj = context.frameConstants.viewProj;
@@ -62,20 +66,10 @@ void gfx::CDebugDrawPass::execute(nvrhi::CommandListHandle cmdList, const SRende
 
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
-  nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
-  nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
-
-  const auto& meshletBuffer = m_buffersManager->meshletBuffer();
-  auto bindingSetDesc       = nvrhi::BindingSetDesc()
+  auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.verticesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletBoundsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletVerticesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletTrianglesBuffer()));
+                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SDebugLines)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.debugLineRenderQueue));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -87,22 +81,12 @@ void gfx::CDebugDrawPass::execute(nvrhi::CommandListHandle cmdList, const SRende
 
   cmdList->setMeshletState(state);
 
-  SInstancedMeshletPushConstants pushConstants{};
+  SDebugLines lines;
+  lines.linesCount = linesCount;
+  cmdList->setPushConstants(&lines, sizeof(SDebugLines));
 
-  for (const auto& batch : context.batches)
-  {
-    pushConstants.lodsOffset      = batch.meshletRenderItem.lodsOffset;
-    pushConstants.lodsCount       = batch.meshletRenderItem.lodsCount;
-    pushConstants.instanceOffset  = batch.instanceOffset;
-    pushConstants.instanceCount   = batch.instanceCount;
-    pushConstants.meshBounds      = batch.meshletRenderItem.meshBounds.sphere;
-    pushConstants.maxMeshletCount = batch.meshletRenderItem.maxMeshletCount;
-
-    cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
-
-    const auto dispatchXSize = (pushConstants.maxMeshletCount * pushConstants.instanceCount) / 32 + 1;
-    cmdList->dispatchMesh(dispatchXSize, 1, 1);
-  }
+  const auto dispatchXSize = linesCount / 64 + 1;
+  cmdList->dispatchMesh(dispatchXSize, 1, 1);
 }
 
 bool gfx::CDebugDrawPass::createShaders()
@@ -111,7 +95,7 @@ bool gfx::CDebugDrawPass::createShaders()
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
-  
+
   m_meshShader  = shaderFactory.createShader(shaderName.data(), "MS", nullptr, nvrhi::ShaderType::Mesh);
   m_pixelShader = shaderFactory.createShader(shaderName.data(), "PS", nullptr, nvrhi::ShaderType::Pixel);
 
@@ -128,9 +112,9 @@ bool gfx::CDebugDrawPass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(uint32))) //b1 LinesCount
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SDebugLines))) //b1 LinesCount
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)); // t0: LineRender Item
-  
+
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
 }
@@ -154,7 +138,7 @@ bool gfx::CDebugDrawPass::createFrameConstantBuffer()
   const auto frameBufferDesc = nvrhi::BufferDesc{}
                                .setIsConstantBuffer(true)
                                .setIsVolatile(true)
-                               .setDebugName("MeshletFrameCB")
+                               .setDebugName("DebugDrawCB")
                                .setByteSize(sizeof(SGpuFrameConstants))
                                .setMaxVersions(3)
                                .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);

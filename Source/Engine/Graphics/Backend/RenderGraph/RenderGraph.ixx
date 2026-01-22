@@ -8,6 +8,7 @@ import Engine.Graphics.ScreenSpaceTextPass;
 import Engine.Graphics.CompositePass;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.DebugDrawPass;
 
 
 import Engine.Foundation.CoreTypes;
@@ -21,7 +22,7 @@ namespace gfx
   public:
     CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
 
-    void render(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&);
+    void render(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&, uint32);
 
     void resize();
 
@@ -30,5 +31,6 @@ namespace gfx
     CMeshletGPass m_meshletGPass;
     CScreenSpaceTextPass m_ssTextPass;
     CCompositePass m_compositePass;
+    CDebugDrawPass m_debugDrawPass;
   };
 }

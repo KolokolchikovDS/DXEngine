@@ -6,6 +6,7 @@ import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
 
 import  Engine.Graphics.Engine;
+import Engine.Graphics.Core.Types;
 
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Gameplay.Scene;
@@ -37,5 +38,8 @@ namespace app
     asset::CAssetManager m_assetManager;
     gameplay::CScene m_scene;
     debug::CDebugInfoBuilder m_debugInfo;
+
+
+    FVector<gfx::SDebugLineRenderItem> m_linesQueue; // TODO: remove this test code
   };
 }

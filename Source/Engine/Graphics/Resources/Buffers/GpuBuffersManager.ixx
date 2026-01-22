@@ -39,7 +39,7 @@ namespace gfx
   export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
 
 
-  export constexpr uint32 c_maxDebugLines = 2048;
+  export constexpr uint32 c_maxDebugLines = 2560;
   export using DebugLinesBuffer           = CStaticStructuredBuffer<SDebugLineRenderItem, core::c_numFrameBuffers, c_maxDebugLines>;
 
   export struct SInstanceBuffers
@@ -106,6 +106,10 @@ namespace gfx
 
     CMeshletBuffer& meshletBuffer() noexcept { return m_meshletBuffer; }
     const CMeshletBuffer& meshletBuffer() const noexcept { return m_meshletBuffer; }
+
+    SDebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
+    const SDebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
+
 
   private:
     CGpuMeshBuffer m_meshBuffer;

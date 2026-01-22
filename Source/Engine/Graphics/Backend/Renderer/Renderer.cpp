@@ -40,14 +40,14 @@ int8 gfx::CRenderer::beginFrame()
   return m_frameIndex;
 }
 
-void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameContext& context)
+void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameContext& context, uint32 lines)
 {
   resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
   
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   m_pipelineStats.begin(cmdList, m_frameIndex);
-  m_renderGraph.render(cmdList, resources, context);
+  m_renderGraph.render(cmdList, resources, context, lines);
   m_pipelineStats.end(cmdList, m_frameIndex);
   cmdList->close();
   m_device->executeCommandList(cmdList);

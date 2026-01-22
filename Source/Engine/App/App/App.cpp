@@ -4,6 +4,8 @@ module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
 
+import Engine.Foundation.Color;
+
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Assets.Font.Manager;
 
@@ -52,7 +54,7 @@ void app::CApp::gameLoop()
   m_fpsCounter.tick();
   //updateFps();
   m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps(), m_graphics.gfxStats()));
+  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps(), m_graphics.gfxStats()), m_linesQueue);
 }
 
 void app::CApp::updateFps()
@@ -79,8 +81,20 @@ void app::CApp::createTestScene()
   for (int i = 0; i < 50; ++i)
     for (int j = 0; j < 50; ++j)
       m_scene.createRenderableGameObject(
-          Transform{Vec3{i * step,  0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
+          Transform{Vec3{i * step, 0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
           pDuckMesh);
+
+
+  for (int i = 0; i < 50; ++i)
+    for (int j = 0; j < 50; ++j)
+    {
+      gfx::SDebugLineRenderItem item;
+      item.start = Vec3{i * step, 0.0f, j * step};
+      item.end = Vec3{i * step, 100.0f, j * step};
+      item.thickness = 0.3f;
+      item.color = core::CColor::cyan().packRGBA();
+      m_linesQueue.push_back(item);
+    }
 
   // const auto pBoxMesh = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   // for (int i = 0; i < c_objectCount; ++i)

@@ -24,6 +24,7 @@ export namespace gfx
     nvrhi::BufferHandle indexBuffer           = nullptr;
     nvrhi::BufferHandle instanceDataBuffer    = nullptr;
     nvrhi::BufferHandle instanceIndexesBuffer = nullptr;
+    nvrhi::BufferHandle debugLineRenderQueue  = nullptr;
   };
 
   enum
@@ -58,7 +59,7 @@ export namespace gfx
     SFrustumCone cone{};
     Vec4 sphere{};
   };
-  
+
   struct alignas(256) SGpuFrameConstants
   {
     Matrix view;
@@ -97,8 +98,8 @@ export namespace gfx
 
   struct SInstancedMeshletPushConstants
   {
-    uint32 lodsOffset;      
-    uint32 lodsCount;       
+    uint32 lodsOffset;
+    uint32 lodsCount;
     uint32 instanceOffset;
     uint32 instanceCount;
     Vec4 meshBounds;
@@ -112,5 +113,11 @@ export namespace gfx
     float thickness;
     Vec3 end;
     uint32 color;
+  };
+
+  struct alignas(16) SDebugLines
+  {
+    uint32 linesCount{};
+    float padding[3];
   };
 }

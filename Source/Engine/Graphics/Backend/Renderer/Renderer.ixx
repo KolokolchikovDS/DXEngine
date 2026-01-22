@@ -31,7 +31,7 @@ namespace gfx
     // returns current index buffer
     int8 beginFrame();
 
-    void drawFrame(SRenderResources& resources, const SRenderFrameContext& context);
+    void drawFrame(SRenderResources& resources, const SRenderFrameContext& context, uint32);
 
     void endFrame(dx12::CD3D12GraphicsQueue&);
 

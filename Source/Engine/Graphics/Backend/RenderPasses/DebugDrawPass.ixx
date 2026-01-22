@@ -15,7 +15,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CGpuBuffersManager&);
     void resize();
-    void execute(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&);
+    void execute(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&, uint32);
 
   private:
     bool createShaders();
