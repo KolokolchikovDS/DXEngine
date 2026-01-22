@@ -91,8 +91,8 @@ void app::CApp::createTestScene()
       gfx::SDebugLineRenderItem item;
       item.start = Vec3{i * step, 0.0f, j * step};
       item.end = Vec3{i * step, 100.0f, j * step};
-      item.thickness = 0.3f;
-      item.color = core::CColor::cyan().packRGBA();
+      item.thickness = 0.1f;
+      item.color = core::CColor::black().packRGBA();
       m_linesQueue.push_back(item);
     }
 
