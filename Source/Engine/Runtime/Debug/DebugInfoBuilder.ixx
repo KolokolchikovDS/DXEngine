@@ -73,8 +73,9 @@ namespace debug
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
     }
 
-    FVector<core::SCharacterRenderInfo> debugText(std::optional<int32> oFps, const core::SPipelineStatistics& pipeStats)
+    FVector<core::SCharacterRenderInfo> debugText(std::optional<int32> oFps)
     {
+      const auto& pipeStats = m_gfx.gfxStats();
       if (oFps.has_value())
       {
         const auto fps = oFps.value();

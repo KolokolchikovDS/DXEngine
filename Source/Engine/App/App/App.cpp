@@ -54,7 +54,7 @@ void app::CApp::gameLoop()
   m_fpsCounter.tick();
   //updateFps();
   m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps(), m_graphics.gfxStats()), m_linesQueue);
+  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test deubug lines
 }
 
 void app::CApp::updateFps()
@@ -78,21 +78,21 @@ void app::CApp::createTestScene()
 
   const float step     = 50.0f;
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
-  for (int i = 0; i < 50; ++i)
-    for (int j = 0; j < 50; ++j)
+  for (int i = 0; i < 30; ++i)
+    for (int j = 0; j < 30; ++j)
       m_scene.createRenderableGameObject(
           Transform{Vec3{i * step, 0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
           pDuckMesh);
 
 
-  for (int i = 0; i < 50; ++i)
-    for (int j = 0; j < 50; ++j)
-    {
+  for (int i = 0; i < 5; ++i)
+    for (int j = 0; j < 5; ++j)
+    { // TODO: remove test deubug lines
       gfx::SDebugLineRenderItem item;
       item.start = Vec3{i * step, 0.0f, j * step};
       item.end = Vec3{i * step, 100.0f, j * step};
-      item.thickness = 0.1f;
-      item.color = core::CColor::black().packRGBA();
+      item.thickness = 0.3f;
+      item.color = core::CColor::red().packRGBA();
       m_linesQueue.push_back(item);
     }
 
