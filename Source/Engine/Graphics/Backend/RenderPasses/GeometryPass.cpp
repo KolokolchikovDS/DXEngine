@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
-module Engine.Graphics.GeometryPass;
+module Engine.Graphics.Backend.GeometryPass;
 
 import Engine.Graphics.Core.Constants;
 import Engine.Graphics.Core.Types;

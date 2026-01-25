@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.GeometryPass;
+export module Engine.Graphics.Backend.GeometryPass;
 
 import Engine.Graphics.Core.Types;
 

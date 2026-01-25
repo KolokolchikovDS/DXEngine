@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-module Engine.Graphics.CompositePass;
+module Engine.Graphics.Backend.CompositePass;
 
 import Engine.Graphics.Utils;
 import Engine.Graphics.Resources.ShaderFactory;

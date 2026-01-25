@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
-module Engine.Graphics.MeshletGPass;
+module Engine.Graphics.Backend.MeshletGPass;
 
 import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;

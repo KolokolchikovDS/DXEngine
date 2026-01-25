@@ -2,10 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.RenderGraph;
 
-import Engine.Graphics.GeometryPass;
-
 import <memory>;
-
 
 gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
 {

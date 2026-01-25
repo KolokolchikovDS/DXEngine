@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.CompositePass;
+export module Engine.Graphics.Backend.CompositePass;
 
 
 namespace gfx

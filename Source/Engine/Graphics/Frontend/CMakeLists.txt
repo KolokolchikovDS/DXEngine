@@ -31,7 +31,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Runtime.Gameplay
     Engine.Graphics.Core
-    Engine.Graphics.Utils
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

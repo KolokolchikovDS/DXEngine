@@ -32,7 +32,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     dxcompiler
     Engine.Foundation
     Engine.Graphics.Core
-    Engine.Graphics.Utils
     nvrhi
     ShaderMakeBlob
 ) 
