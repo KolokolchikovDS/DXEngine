@@ -5,6 +5,9 @@ import <type_traits>;
 import <concepts>;
 import <charconv>;
 import <cmath>;
+import  <format>;
+import  <ostream>;
+import  <utility>;
 
 export namespace utils
 {
@@ -152,5 +155,24 @@ export namespace utils
       out[i]      = static_cast<char32_t>(buf[i]);
 
     return out;
+  }
+
+  template <typename... Args>
+  void formatToStream(std::ostream& os, std::format_string<Args...> fmt, Args&&... args)
+  {
+    char buffer[256];
+    auto result        = std::format_to_n(buffer, sizeof(buffer) - 1, fmt, std::forward<Args>(args)...);
+    *result.out        = '\0';
+    auto written_bytes = result.out - buffer;
+    os.write(buffer, written_bytes);
+  }
+
+  template <typename... Args>
+  FString formatToFstring(std::format_string<Args...> fmt, Args&&... args)
+  {
+    char buffer[256];
+    auto result = std::format_to_n(buffer, sizeof(buffer) - 1, fmt, std::forward<Args>(args)...);
+    *result.out = '\0';
+    return FString(buffer);
   }
 }

@@ -38,7 +38,7 @@ export namespace ecs
   concept ExactComponentOrder = std::is_same_v<typename archetype_traits<TArch>::Layout, std::tuple<std::remove_cvref_t<Args>...>>;
 
   template <typename U, typename... T>
-  static constexpr bool loc_contains_v = (std::is_same_v<U, T> || ...);
+  constexpr bool loc_contains_v = (std::is_same_v<U, T> || ...);
 
   template <typename F>
   struct function_traits;
