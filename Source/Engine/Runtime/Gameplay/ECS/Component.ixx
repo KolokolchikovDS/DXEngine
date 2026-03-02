@@ -12,6 +12,7 @@ import <string_view>;
 
 export namespace ecs
 {
+  // TODO: NEED GENERATE
   struct PositionComp
   {
     float x{};
@@ -25,8 +26,7 @@ export namespace ecs
     float y{};
     float r{};
   };
-
-
+  
   struct VelocityComp
   {
     float x{};
@@ -59,8 +59,7 @@ template <>                                                                     
 struct ecs::is_component<Type> : std::true_type                                                                                                              \
 {                                                                                                                                                            \
 };
-
-
+  
   // TODO: NEED GENERATE
   ECS_COMPONENT(PositionComp)
 
@@ -76,12 +75,12 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   // TODO: NEED GENERATE
   using namespace std::literals;
-  constexpr std::string_view FMT_POS_COMP = "Position Component: {{X: {} Y: {} Z: {}}}; "sv;
-  constexpr std::string_view FMT_ROT_COMP = "Rotation Component: {{Pitch: {} Yaw:{} Roll:{}}}; "sv;
-  constexpr std::string_view FMT_VEL_COMP = "Velocity Component: {{X: {} Y:{} Z:{}}}; "sv;
-  constexpr std::string_view FMT_RND_COMP = "Render Component: {{MeshId: {} MaterialID:{}}}; "sv;
-  constexpr std::string_view FMT_HP_COMP  = "Health Component: {{HP:{}}}; "sv;
-  constexpr std::string_view FMT_CAM_COMP = "Camera Component: {{X:{} Y:{} Z:{} R:{}}}; "sv;
+  constexpr auto FMT_POS_COMP = "Position Component: {{X: {} Y: {} Z: {}}}; "sv;
+  constexpr auto FMT_ROT_COMP = "Rotation Component: {{Pitch: {} Yaw:{} Roll:{}}}; "sv;
+  constexpr auto FMT_VEL_COMP = "Velocity Component: {{X: {} Y:{} Z:{}}}; "sv;
+  constexpr auto FMT_RND_COMP = "Render Component: {{MeshId: {} MaterialID:{}}}; "sv;
+  constexpr auto FMT_HP_COMP  = "Health Component: {{HP:{}}}; "sv;
+  constexpr auto FMT_CAM_COMP = "Camera Component: {{X:{} Y:{} Z:{} R:{}}}; "sv;
 
 
   // TODO: NEED GENERATE

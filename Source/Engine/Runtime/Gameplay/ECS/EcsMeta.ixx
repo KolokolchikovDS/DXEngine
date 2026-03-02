@@ -18,11 +18,11 @@ export namespace ecs
   using WorldType = World<Archetype1, Archetype2, Archetype3, CameraArchetype>;
 
   using namespace std::literals;
-  constexpr std::string_view Name1 = "Archetype1"sv;
-  constexpr std::string_view Name2 = "Archetype2"sv;
-  constexpr std::string_view Name3 = "Archetype3"sv;
-  constexpr std::string_view Name4 = "CameraArchetype"sv;
+  constexpr auto name1 = "Archetype1"sv;
+  constexpr auto name2 = "Archetype2"sv;
+  constexpr auto name3 = "Archetype3"sv;
+  constexpr auto name4 = "CameraArchetype"sv;
 
   // TODO: need pass archetypes instead of names.
-  ecs::WorldType world{Name1, Name2, Name3, Name4};
+  ecs::WorldType world{name1, name2, name3, name4};
 }
