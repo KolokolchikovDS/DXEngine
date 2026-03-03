@@ -72,14 +72,14 @@ void app::CApp::createTestScene()
 {
   m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -100.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
-  const auto c_objectCount = 25'000;
+  const auto c_objectCount = 1'000;
   const float minCoord     = -2000.0f;
   const float maxCoord     = 2000.0f;
 
   const float step     = 50.0f;
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
-  for (int i = 0; i < 30; ++i)
-    for (int j = 0; j < 30; ++j)
+  for (int i = 0; i < 100; ++i)
+    for (int j = 0; j < 100; ++j)
       m_scene.createRenderableGameObject(
           Transform{Vec3{i * step, 0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
           pDuckMesh);
