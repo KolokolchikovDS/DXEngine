@@ -4,6 +4,9 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
+import Engine.Foundation.RenderTypes;
+import Engine.Foundation.CoreTypes;
+
 import <type_traits>;
 import <format>;
 import <ostream>;
@@ -36,8 +39,9 @@ export namespace ecs
 
   struct RenderComp
   {
-    int meshId{};
-    int materialID{};
+    core::SBoundingSphere sphere;
+    int32 meshId{};
+    int32 materialId{};
   };
 
   struct HealthComp
@@ -104,7 +108,7 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   std::ostream& operator<<(std::ostream& os, const RenderComp& c)
   {
-    utils::formatToStream(os, FMT_RND_COMP, c.meshId, c.materialID);
+    utils::formatToStream(os, FMT_RND_COMP, c.meshId, c.materialId);
     return os;
   }
 
@@ -137,7 +141,7 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   FString toString(const RenderComp& c)
   {
-    return utils::formatToFstring(FMT_RND_COMP, c.meshId, c.materialID);
+    return utils::formatToFstring(FMT_RND_COMP, c.meshId, c.materialId);
   }
 
   FString toString(const HealthComp& c)
