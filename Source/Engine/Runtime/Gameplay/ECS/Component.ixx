@@ -6,6 +6,7 @@ import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
 
 import <type_traits>;
 import <format>;
@@ -18,25 +19,24 @@ export namespace ecs
   // TODO: NEED GENERATE
   struct PositionComp
   {
-    float x{};
-    float y{};
-    float z{};
+    Vec3 position;
   };
 
   struct RotationComp
   {
-    float p{};
-    float y{};
-    float r{};
-  };
-  
-  struct VelocityComp
-  {
-    float x{};
-    float y{};
-    float z{};
+    Quat rotation;
   };
 
+  struct VelocityComp
+  {
+    Vec3 velocity;
+  };
+
+  struct AngularVelocityComp
+  {
+    Vec3 angularVelocity;
+  };
+  
   struct RenderComp
   {
     core::SBoundingSphere sphere;
@@ -49,12 +49,13 @@ export namespace ecs
     float hp{};
   };
 
-  struct CameraComp
+  // TODO: need use setting by default
+  struct PerspectiveCameraComp
   {
-    float x{};
-    float y{};
-    float z{};
-    float radius{};
+    float zNear          = 1.0f;
+    float zFar           = 10000.0f;
+    float verticalFov    = 60.0f;
+    float viewportAspect = 3.0f / 4.0f;
   };
 
   // TODO: NEED GENERATE
@@ -63,7 +64,7 @@ template <>                                                                     
 struct ecs::is_component<Type> : std::true_type                                                                                                              \
 {                                                                                                                                                            \
 };
-  
+
   // TODO: NEED GENERATE
   ECS_COMPONENT(PositionComp)
 
@@ -71,11 +72,13 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   ECS_COMPONENT(VelocityComp)
 
+  ECS_COMPONENT(AngularVelocityComp)
+
   ECS_COMPONENT(RenderComp)
 
   ECS_COMPONENT(HealthComp)
 
-  ECS_COMPONENT(CameraComp)
+  ECS_COMPONENT(PerspectiveCameraComp)
 
   // TODO: NEED GENERATE
   using namespace std::literals;
@@ -90,19 +93,19 @@ struct ecs::is_component<Type> : std::true_type                                 
   // TODO: NEED GENERATE
   std::ostream& operator<<(std::ostream& os, const PositionComp& c)
   {
-    utils::formatToStream(os, FMT_POS_COMP, c.x, c.y, c.z);
+    utils::formatToStream(os, FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
     return os;
   }
 
   std::ostream& operator<<(std::ostream& os, const RotationComp& c)
   {
-    utils::formatToStream(os, FMT_ROT_COMP, c.p, c.y, c.r);
+   // utils::formatToStream(os, FMT_ROT_COMP, c.rotation.x(), c.rotation.y(), c.rotation.z(), c.rotation.w());
     return os;
   }
 
   std::ostream& operator<<(std::ostream& os, const VelocityComp& c)
   {
-    utils::formatToStream(os, FMT_VEL_COMP, c.x, c.y, c.z);
+    utils::formatToStream(os, FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
     return os;
   }
 
@@ -118,25 +121,25 @@ struct ecs::is_component<Type> : std::true_type                                 
     return os;
   }
 
-  std::ostream& operator<<(std::ostream& os, const CameraComp& c)
+  std::ostream& operator<<(std::ostream& os, const PerspectiveCameraComp& c)
   {
-    utils::formatToStream(os, FMT_CAM_COMP, c.x, c.y, c.z, c.radius);
+    //utils::formatToStream(os, FMT_CAM_COMP, c.x, c.y, c.z, c.radius);
     return os;
   }
 
   FString toString(const PositionComp& c)
   {
-    return utils::formatToFstring(FMT_POS_COMP, c.x, c.y, c.z);
+    return utils::formatToFstring(FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
   }
 
   FString toString(const RotationComp& c)
   {
-    return utils::formatToFstring(FMT_ROT_COMP, c.p, c.y, c.r);
+    return {}; // utils::formatToFstring(FMT_ROT_COMP, c.p, c.y, c.r);
   }
 
   FString toString(const VelocityComp& c)
   {
-    return utils::formatToFstring(FMT_VEL_COMP, c.x, c.y, c.z);
+    return utils::formatToFstring(FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
   }
 
   FString toString(const RenderComp& c)
@@ -149,8 +152,8 @@ struct ecs::is_component<Type> : std::true_type                                 
     return utils::formatToFstring(FMT_HP_COMP, c.hp);
   }
 
-  FString toString(const CameraComp& c)
+  FString toString(const PerspectiveCameraComp& c)
   {
-    return utils::formatToFstring(FMT_CAM_COMP, c.x, c.y, c.z, c.radius);
+    return {}; // utils::formatToFstring(FMT_CAM_COMP, c.x, c.y, c.z, c.radius);
   }
 }

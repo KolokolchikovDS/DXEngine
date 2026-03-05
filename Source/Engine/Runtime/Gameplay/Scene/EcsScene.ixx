@@ -12,7 +12,7 @@ namespace  gameplay
   using Archetype1      = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::RenderComp>;
   using Archetype2      = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::RenderComp, ecs::HealthComp>;
   using Archetype3      = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp>;
-  using CameraArchetype = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::CameraComp>;
+  using CameraArchetype = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::PerspectiveCameraComp>;
 
 
   using WorldType = ecs::World<Archetype1, Archetype2, Archetype3, CameraArchetype>;
