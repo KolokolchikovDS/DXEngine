@@ -6,32 +6,29 @@ import Engine.Runtime.Gameplay.Ecs.World;
 
 import <string_view>;
 
-namespace  gameplay
+namespace gameplay
 {
   // TODO: need generate
-  using Archetype1      = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::RenderComp>;
-  using Archetype2      = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::RenderComp, ecs::HealthComp>;
-  using Archetype3      = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp>;
-  using CameraArchetype = ecs::Archetype<ecs::PositionComp,ecs::VelocityComp, ecs::PerspectiveCameraComp>;
+  using BaseArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp, ecs::RenderComp>;
+  
+  using CameraArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
+                                         ecs::PerspectiveCameraComp>;
 
-
-  using WorldType = ecs::World<Archetype1, Archetype2, Archetype3, CameraArchetype>;
+  // TODO: need generate
+  using EcsWorldType = ecs::World<BaseArchetype, CameraArchetype>;
 
   using namespace std::literals;
-  constexpr auto c_archName1 = "Archetype1"sv;
-  constexpr auto c_archName2 = "Archetype2"sv;
-  constexpr auto c_archName3 = "Archetype3"sv;
-  constexpr auto c_archName4 = "CameraArchetype"sv;
+  constexpr auto c_archName1  = "BaseArchetype"sv;
+  constexpr auto c_cameraName = "CameraArchetype"sv;
 
-  
+
   export class CEcsScene
   {
   public:
-    CEcsScene() = default;
-
+    CEcsScene();
 
   private:
     // TODO: need pass archetypes instead of names.
-    WorldType m_world{c_archName1, c_archName2, c_archName3, c_archName4};
+    EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
   };
 }
