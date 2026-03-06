@@ -33,6 +33,7 @@ app::CApp::CApp()
                m_window.windowHeight(),
                m_window.isFullScreen()},
     m_assetManager{m_graphics.gpuBuffersManager()},
+    m_ecsScene{m_inputController},
     m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
 {
   createTestScene();
@@ -75,7 +76,7 @@ void app::CApp::createTestScene()
   using namespace gameplay;
   using namespace ecs;
 
- auto cameraId =  m_ecsScene.world().add<CameraArchetype>(
+  auto cameraId = m_ecsScene.world().add<CameraArchetype>(
       PositionComp{Vec3{0.0f, 0.0f, -100.0f}},
       RotationComp{},
       VelocityComp{},

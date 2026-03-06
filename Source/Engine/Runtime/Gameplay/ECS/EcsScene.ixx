@@ -7,19 +7,18 @@ import Engine.Runtime.Gameplay.Ecs.Component;
 import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Gameplay.Ecs.Entity;
 
+import Engine.Runtime.Input.Controller;
+
 import <string_view>;
 
 namespace ecs
 {
   // TODO: need generate
-  export using BaseArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
-                                              ecs::RenderComp>;
-
-  export using CameraArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
-                                                ecs::PerspectiveCameraComp>;
+  export using BaseArchetype   = Archetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, RenderComp>;
+  export using CameraArchetype = Archetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, PerspectiveCameraComp>;
 
   // TODO: need generate
-  using EcsWorldType = ecs::World<BaseArchetype, CameraArchetype>;
+  using EcsWorldType = World<BaseArchetype, CameraArchetype>;
 
   using namespace std::literals;
   constexpr auto c_archName1  = "BaseArchetype"sv;
@@ -29,7 +28,10 @@ namespace ecs
   export class CEcsScene
   {
   public:
-    CEcsScene() = default;
+    explicit CEcsScene(const input::CInputController& input)
+      : m_inputController{input}
+    {
+    }
 
     void update(float dt) noexcept
     {
@@ -48,6 +50,7 @@ namespace ecs
   private:
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
-    EntityId m_mainCamera;
+    EntityId m_mainCamera{};
+    const input::CInputController& m_inputController;
   };
 }
