@@ -30,8 +30,7 @@ app::CApp::CApp()
                m_window.windowHeight(),
                m_window.isFullScreen()},
     m_assetManager{m_graphics.gpuBuffersManager()},
-    m_scene{makeUniquePtr<gameplay::CSystemsManager>(m_inputController)},
-    m_debugInfo{m_assetManager.fontManager(), m_scene, m_graphics}
+    m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
 {
   createTestScene();
 }
@@ -53,8 +52,8 @@ void app::CApp::gameLoop()
 {
   m_fpsCounter.tick();
   //updateFps();
-  m_scene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_scene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test deubug lines
+  m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
+  m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test deubug lines
 }
 
 void app::CApp::updateFps()
@@ -70,7 +69,7 @@ void app::CApp::updateFps()
 
 void app::CApp::createTestScene()
 {
-  m_scene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -100.0f}, Rot{0.0f, 0.0f, 0.0f}});
+  m_ecsScene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -100.0f}, Rot{0.0f, 0.0f, 0.0f}});
 
   const auto c_objectCount = 1'000;
   const float minCoord     = -2000.0f;
@@ -80,7 +79,7 @@ void app::CApp::createTestScene()
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
   for (int i = 0; i < 100; ++i)
     for (int j = 0; j < 100; ++j)
-      m_scene.createRenderableGameObject(
+      m_ecsScene.createRenderableGameObject(
           Transform{Vec3{i * step, 0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
           pDuckMesh);
 
@@ -98,31 +97,31 @@ void app::CApp::createTestScene()
 
   // const auto pBoxMesh = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
   // for (int i = 0; i < c_objectCount; ++i)
-  //   m_scene.createRenderableGameObject(
+  //   m_ecsScene.createRenderableGameObject(
   //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
   //       pBoxMesh);
   //
   // const auto pCylinder = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Cylinder);
   // for (int i = 0; i < c_objectCount; ++i)
-  //   m_scene.createRenderableGameObject(
+  //   m_ecsScene.createRenderableGameObject(
   //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
   //       pCylinder);
   //
   // const auto pGeosphere = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Geosphere);
   // for (int i = 0; i < c_objectCount; ++i)
-  //   m_scene.createRenderableGameObject(
+  //   m_ecsScene.createRenderableGameObject(
   //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
   //       pGeosphere);
   //
   // const auto pGrid = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Grid);
   // for (int i = 0; i < c_objectCount; ++i)
-  //   m_scene.createRenderableGameObject(
+  //   m_ecsScene.createRenderableGameObject(
   //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 1.0f}},
   //       pGrid);
   //
   // const auto pSphere = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Sphere);
   // for (int i = 0; i < c_objectCount; ++i)
-  //   m_scene.createRenderableGameObject(
+  //   m_ecsScene.createRenderableGameObject(
   //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
   //       pSphere);
 }

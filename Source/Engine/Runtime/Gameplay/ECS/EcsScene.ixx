@@ -1,4 +1,4 @@
-export module Engine.Runtime.Gameplay.EcsScene;
+export module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Runtime.Gameplay.Ecs.Archetype;
 import Engine.Runtime.Gameplay.Ecs.Component;
@@ -10,7 +10,7 @@ namespace gameplay
 {
   // TODO: need generate
   using BaseArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp, ecs::RenderComp>;
-  
+
   using CameraArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
                                          ecs::PerspectiveCameraComp>;
 
@@ -25,7 +25,16 @@ namespace gameplay
   export class CEcsScene
   {
   public:
-    CEcsScene();
+    CEcsScene() = default;
+
+    void update(float dt) noexcept
+    {
+    }
+
+    size_t entityCount() const noexcept { return m_ecsWorld.entityCount(); }
+
+    EcsWorldType& world() noexcept { return m_ecsWorld; }
+    const EcsWorldType& world() const noexcept { return m_ecsWorld; }
 
   private:
     // TODO: need pass archetypes instead of names.

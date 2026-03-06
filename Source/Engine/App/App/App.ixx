@@ -5,11 +5,12 @@ import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
 
-import  Engine.Graphics.Engine;
+import Engine.Graphics.Engine;
 import Engine.Graphics.Core.Types;
 
 import Engine.Runtime.Assets.Manager;
-import Engine.Runtime.Gameplay.Scene;
+import Engine.Runtime.Gameplay.Ecs.Scene;
+
 import Engine.Runtime.Input.Controller;
 import Engine.Runtime.Debug.InfoBuilder;
 
@@ -36,7 +37,8 @@ namespace app
     input::CInputController m_inputController;
     gfx::CGraphicsEngine m_graphics;
     asset::CAssetManager m_assetManager;
-    gameplay::CScene m_scene;
+
+    gameplay::CEcsScene m_ecsScene;
     debug::CDebugInfoBuilder m_debugInfo;
 
 

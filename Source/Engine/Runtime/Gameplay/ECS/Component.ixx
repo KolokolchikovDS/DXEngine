@@ -14,6 +14,7 @@ import <ostream>;
 import <utility>;
 import <string_view>;
 
+
 export namespace ecs
 {
   // TODO: NEED GENERATE
@@ -39,6 +40,7 @@ export namespace ecs
   
   struct RenderComp
   {
+    core::SMeshletRenderItem renderItem; // TODO: remove this. Will use only Id.
     core::SBoundingSphere sphere;
     int32 meshId{};
     int32 materialId{};

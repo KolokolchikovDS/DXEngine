@@ -4,7 +4,7 @@ import :Container;
 import Engine.Runtime.Text.Layout;
 import Engine.Foundation.TextTypes;
 import Engine.Runtime.Assets.Font.Manager;
-import Engine.Runtime.Gameplay.Scene;
+import Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Graphics.Engine;
 
@@ -41,7 +41,7 @@ namespace debug
   export class CDebugInfoBuilder
   {
   public:
-    explicit CDebugInfoBuilder(const asset::CFontManager& fm, const gameplay::CScene& scene, const gfx::CGraphicsEngine& gfx)
+    explicit CDebugInfoBuilder(const asset::CFontManager& fm, const gameplay::CEcsScene& scene, const gfx::CGraphicsEngine& gfx)
       : m_fontManager{fm},
         m_scene{scene},
         m_gfx{gfx}
@@ -83,7 +83,7 @@ namespace debug
         const auto mspf = (fps > 0) ? (1000.0 / fps) : 0.0;
         m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(mspf));
       }
-      m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.gameObjectsCount()));
+      m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.entityCount()));
 
       m_textContainer.setRowDynamicPart(g_iaVert.staticPart, utils::toU32String(pipeStats.IAVertices));
       m_textContainer.setRowDynamicPart(g_iaPrim.staticPart, utils::toU32String(pipeStats.IAPrimitives));
@@ -102,7 +102,7 @@ namespace debug
   private:
     CDebugInfoContainer m_textContainer;
     const asset::CFontManager& m_fontManager;
-    const gameplay::CScene& m_scene;
+    const gameplay::CEcsScene& m_scene;
     const gfx::CGraphicsEngine& m_gfx;
   };
 }

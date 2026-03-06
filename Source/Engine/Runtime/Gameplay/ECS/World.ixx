@@ -60,6 +60,8 @@ export namespace ecs
       }
     }
 
+    INLINE_CONSTEXPR size_t entityCount() const noexcept {return m_entityArchetypes.size();}
+
     template <typename TArch>
       requires AnyOf<TArch, Archetypes...>
     ND_INLINE_CONSTEXPR std::optional<typename TArch::ViewType> tryGetView(EntityId id)

@@ -1,1 +1,1 @@
-module Engine.Runtime.Gameplay.EcsScene;
+module Engine.Runtime.Gameplay.Ecs.Scene;
