@@ -1,18 +1,22 @@
 export module Engine.Runtime.Gameplay.Ecs.Scene;
 
+import Engine.Foundation.RenderTypes;
+
 import Engine.Runtime.Gameplay.Ecs.Archetype;
 import Engine.Runtime.Gameplay.Ecs.Component;
 import Engine.Runtime.Gameplay.Ecs.World;
+import Engine.Runtime.Gameplay.Ecs.Entity;
 
 import <string_view>;
 
-namespace gameplay
+namespace ecs
 {
   // TODO: need generate
-  using BaseArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp, ecs::RenderComp>;
+  export using BaseArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
+                                              ecs::RenderComp>;
 
-  using CameraArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
-                                         ecs::PerspectiveCameraComp>;
+  export using CameraArchetype = ecs::Archetype<ecs::PositionComp, ecs::RotationComp, ecs::VelocityComp, ecs::AngularVelocityComp,
+                                                ecs::PerspectiveCameraComp>;
 
   // TODO: need generate
   using EcsWorldType = ecs::World<BaseArchetype, CameraArchetype>;
@@ -36,8 +40,14 @@ namespace gameplay
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
 
+
+    core::SCpuFrameConstants frameConstants(core::SWindowDimensions window);
+
+    void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
+
   private:
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
+    EntityId m_mainCamera;
   };
 }

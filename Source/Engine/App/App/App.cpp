@@ -12,6 +12,9 @@ import Engine.Runtime.Assets.Font.Manager;
 import Engine.Runtime.Gameplay.Systems.Manager;
 import Engine.Runtime.Gameplay.Systems.Tick;
 
+import Engine.Runtime.Gameplay.Ecs.World;
+import Engine.Runtime.Gameplay.Ecs.Component;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
@@ -53,7 +56,7 @@ void app::CApp::gameLoop()
   m_fpsCounter.tick();
   //updateFps();
   m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test deubug lines
+  m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test debug lines
 }
 
 void app::CApp::updateFps()
@@ -69,7 +72,17 @@ void app::CApp::updateFps()
 
 void app::CApp::createTestScene()
 {
-  m_ecsScene.createMainCamera(Transform{Vec3{0.0f, 0.0f, -100.0f}, Rot{0.0f, 0.0f, 0.0f}});
+  using namespace gameplay;
+  using namespace ecs;
+
+ auto cameraId =  m_ecsScene.world().add<CameraArchetype>(
+      PositionComp{Vec3{0.0f, 0.0f, -100.0f}},
+      RotationComp{},
+      VelocityComp{},
+      AngularVelocityComp{},
+      PerspectiveCameraComp{});
+
+  m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
 
   const auto c_objectCount = 1'000;
   const float minCoord     = -2000.0f;
@@ -79,19 +92,25 @@ void app::CApp::createTestScene()
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
   for (int i = 0; i < 100; ++i)
     for (int j = 0; j < 100; ++j)
-      m_ecsScene.createRenderableGameObject(
-          Transform{Vec3{i * step, 0.0f, j * step}, Rot{}, Vec3{0.1f, 0.1f, 0.1f}},
-          pDuckMesh);
+    {
+      m_ecsScene.world().add<BaseArchetype>(
+          PositionComp{Vec3{i * step, 0.0f, j * step}},
+          RotationComp{},
+          VelocityComp{},
+          AngularVelocityComp{},
+          RenderComp{.renderItem = pDuckMesh->meshletRenderItem(), .sphere = pDuckMesh->meshletRenderItem().meshBounds, .scale = 0.1f});
+    }
 
 
   for (int i = 0; i < 5; ++i)
     for (int j = 0; j < 5; ++j)
-    { // TODO: remove test deubug lines
+    {
+      // TODO: remove test debug lines
       gfx::SDebugLineRenderItem item;
-      item.start = Vec3{i * step, 0.0f, j * step};
-      item.end = Vec3{i * step, 100.0f, j * step};
+      item.start     = Vec3{i * step, 0.0f, j * step};
+      item.end       = Vec3{i * step, 100.0f, j * step};
       item.thickness = 0.3f;
-      item.color = core::CColor::red().packRGBA();
+      item.color     = core::CColor::red().packRGBA();
       m_linesQueue.push_back(item);
     }
 

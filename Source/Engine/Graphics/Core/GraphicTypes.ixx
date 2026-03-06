@@ -26,56 +26,15 @@ export namespace gfx
     nvrhi::BufferHandle instanceIndexesBuffer = nullptr;
     nvrhi::BufferHandle debugLineRenderQueue  = nullptr;
   };
-
-  enum
-  {
-    FRUSTUM_PLANE_LEFT = 0,
-    FRUSTUM_PLANE_RIGHT = 1,
-    FRUSTUM_PLANE_TOP = 2,
-    FRUSTUM_PLANE_BOTTOM = 3,
-    FRUSTUM_PLANE_NEAR = 4,
-    FRUSTUM_PLANE_FAR = 5,
-  };
-
-  struct alignas(16) SFrustumPlane
-  {
-    Vec3 normal{};
-    float padding;
-    Vec3 position{};
-    float padding1;
-  };
-
-  struct alignas(16) SFrustumCone
-  {
-    Vec3 tip{};
-    float height{};
-    Vec3 direction{};
-    float angle{};
-  };
-
-  struct alignas(16) SFrustumData
-  {
-    SFrustumPlane planes[6]{};
-    SFrustumCone cone{};
-    Vec4 sphere{};
-  };
-
+  
   struct alignas(256) SGpuFrameConstants
   {
     Matrix view;
     Matrix proj;
     Matrix viewProj;
-    SFrustumData frustum;
+    core::SFrustumData frustum;
   };
-
-  struct SCpuFrameConstants
-  {
-    Matrix view{};
-    Matrix proj{};
-    Matrix viewProj{};
-    SFrustumData frustum{};
-  };
-
+  
   struct SScreenSpaceTextContext
   {
     Vec2 bounds;
@@ -84,7 +43,7 @@ export namespace gfx
 
   struct SRenderFrameContext
   {
-    SCpuFrameConstants frameConstants;
+    core::SCpuFrameConstants frameConstants;
     FVector<SRenderBatch> batches;
     SScreenSpaceTextContext text;
   };

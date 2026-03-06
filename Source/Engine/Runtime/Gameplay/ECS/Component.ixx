@@ -42,6 +42,7 @@ export namespace ecs
   {
     core::SMeshletRenderItem renderItem; // TODO: remove this. Will use only Id.
     core::SBoundingSphere sphere;
+    float scale = 1.0f;
     int32 meshId{};
     int32 materialId{};
   };
