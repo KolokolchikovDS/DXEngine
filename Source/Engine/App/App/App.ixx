@@ -39,7 +39,7 @@ namespace app
     gfx::CGraphicsEngine m_graphics;
     asset::CAssetManager m_assetManager;
 
-    ecs::CEcsScene m_ecsScene;
+    ecs::CScene m_ecsScene;
     debug::CDebugInfoBuilder m_debugInfo;
     
     FVector<gfx::SDebugLineRenderItem> m_linesQueue; // TODO: remove this test code

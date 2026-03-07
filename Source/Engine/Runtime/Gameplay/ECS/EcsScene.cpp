@@ -101,7 +101,7 @@ namespace
   }
 }
 
-core::SCpuFrameConstants ecs::CEcsScene::frameConstants(core::SWindowDimensions window)
+core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window)
 {
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
   if (!oCameraView.has_value())
@@ -152,7 +152,7 @@ core::SCpuFrameConstants ecs::CEcsScene::frameConstants(core::SWindowDimensions 
   return res;
 }
 
-void ecs::CEcsScene::updateMainCameraMovement(float dt)
+void ecs::CScene::updateMainCameraMovement(float dt)
 {
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
   if (!oCameraView.has_value())
@@ -223,9 +223,18 @@ void ecs::CEcsScene::updateMainCameraMovement(float dt)
   if (pRotate->state() == input::EActionState::Triggered)
   {
     const auto mouseDeltaVec = pRotate->mouseDelta();
-    const auto pitchQuat     = math::createQuatFromAxisAngleDegrees(math::rotatedRightVec(pRotation->rotation), mouseDeltaVec.y() * sens * dt);
-    const auto yawQuat       = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * sens * dt);
-    const auto rotationQuat  = pitchQuat * yawQuat;
+    const auto pitchQuat = math::createQuatFromAxisAngleDegrees(math::rotatedRightVec(pRotation->rotation), mouseDeltaVec.y() * sens * dt);
+    const auto yawQuat = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * sens * dt);
+    const auto rotationQuat = pitchQuat * yawQuat;
     pRotation->rotation = pRotation->rotation * rotationQuat;
   }
+}
+
+void ecs::CScene::updateMovement(float dt)
+{
+  world.forEach(
+      [dt](EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
+      {
+        pos.position += pos.position * vel.velocity * dt;
+      });
 }

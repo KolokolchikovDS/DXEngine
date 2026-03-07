@@ -25,10 +25,10 @@ namespace ecs
   constexpr auto c_cameraName = "CameraArchetype"sv;
 
 
-  export class CEcsScene
+  export class CScene
   {
   public:
-    explicit CEcsScene(const input::CInputSystem& input)
+    explicit CScene(const input::CInputSystem& input)
       : m_input{input}
     {
     }
@@ -36,6 +36,7 @@ namespace ecs
     void update(float dt) noexcept
     {
       updateMainCameraMovement(dt);
+      
     }
 
     size_t entityCount() const noexcept { return m_ecsWorld.entityCount(); }
@@ -50,7 +51,7 @@ namespace ecs
 
   private:
     void updateMainCameraMovement(float dt);
-
+    void updateMovement(float dt);
     
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};

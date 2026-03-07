@@ -9,7 +9,7 @@ import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.GpuMesh;
 
-import Engine.Runtime.Gameplay.Scene;
+import Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
@@ -26,7 +26,7 @@ namespace gfx
         m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
     { }
 
-    void draw(const gameplay::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
+    void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
