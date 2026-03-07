@@ -11,7 +11,7 @@ import Engine.Graphics.Core.Types;
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Gameplay.Ecs.Scene;
 
-import Engine.Runtime.Input.Controller;
+import Engine.Runtime.Input.System;
 import Engine.Runtime.Debug.InfoBuilder;
 
 import <optional>;
@@ -34,7 +34,7 @@ namespace app
 
     CFpsCounter m_fpsCounter{};
     wnd::CWindow m_window;
-    input::CInputController m_inputController;
+    input::CInputSystem m_input;
     gfx::CGraphicsEngine m_graphics;
     asset::CAssetManager m_assetManager;
 

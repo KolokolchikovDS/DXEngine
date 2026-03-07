@@ -7,7 +7,7 @@ import Engine.Runtime.Gameplay.Ecs.Component;
 import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Gameplay.Ecs.Entity;
 
-import Engine.Runtime.Input.Controller;
+import Engine.Runtime.Input.System;
 
 import <string_view>;
 
@@ -28,8 +28,8 @@ namespace ecs
   export class CEcsScene
   {
   public:
-    explicit CEcsScene(const input::CInputController& input)
-      : m_inputController{input}
+    explicit CEcsScene(const input::CInputSystem& input)
+      : m_input{input}
     {
     }
 
@@ -51,6 +51,6 @@ namespace ecs
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
     EntityId m_mainCamera{};
-    const input::CInputController& m_inputController;
+    const input::CInputSystem& m_input;
   };
 }

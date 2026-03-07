@@ -1,5 +1,6 @@
 module;
 #include <Core/CheckMacros.h>
+#include <Core/KeyCode.h>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -11,9 +12,10 @@ import Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Runtime.Gameplay.Systems.Manager;
 import Engine.Runtime.Gameplay.Systems.Tick;
-
 import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Gameplay.Ecs.Component;
+
+import Engine.Runtime.Input.Export;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
@@ -25,18 +27,50 @@ import <string>;
 import <format>;
 
 
+namespace
+{
+  void defaultInputRegistration(input::CInputSystem& inputController)
+  {
+    input::CKeyboardAction moveRight{"MoveRight", input::EKeyboardInputType::ButtonDown, 'D'};
+    inputController.attachKeyboardAction("MoveRight", std::move(moveRight));
+
+    input::CKeyboardAction moveLeft{"MoveLeft", input::EKeyboardInputType::ButtonDown, 'A'};
+    inputController.attachKeyboardAction("MoveLeft", std::move(moveLeft));
+
+    input::CKeyboardAction moveForward{"MoveForward", input::EKeyboardInputType::ButtonDown, 'W'};
+    inputController.attachKeyboardAction("MoveForward", std::move(moveForward));
+
+    input::CKeyboardAction moveBackward{"MoveBackward", input::EKeyboardInputType::ButtonDown, 'S'};
+    inputController.attachKeyboardAction("MoveBackward", std::move(moveBackward));
+
+    input::CKeyboardAction moveUp{"moveUp", input::EKeyboardInputType::ButtonDown, 'E'};
+    inputController.attachKeyboardAction("moveUp", std::move(moveUp));
+
+    input::CKeyboardAction moveDown{"moveDown", input::EKeyboardInputType::ButtonDown, 'Q'};
+    inputController.attachKeyboardAction("moveDown", std::move(moveDown));
+
+    input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
+    inputController.attachKeyboardAction("Acceleration", std::move(acceleration));
+
+    input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
+    inputController.attachMouseAction("rotateCamera", std::move(rotateCamera));
+  }
+}
+
+
 app::CApp::CApp()
   : m_window{wnd::SWindowParams{}},
-    m_inputController{m_window.mouse(), m_window.keyboard()},
+    m_input{m_window.mouse(), m_window.keyboard()},
     m_graphics{m_window.getHwnd(),
                m_window.windowWidth(),
                m_window.windowHeight(),
                m_window.isFullScreen()},
     m_assetManager{m_graphics.gpuBuffersManager()},
-    m_ecsScene{m_inputController},
+    m_ecsScene{m_input},
     m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
 {
   createTestScene();
+  ::defaultInputRegistration(m_input);
 }
 
 app::CApp::~CApp() = default;

@@ -230,11 +230,11 @@ export namespace core
     Vec4 sphere{};
   };
 
-  struct SCpuFrameConstants
+  struct alignas(16) SCpuFrameConstants
   {
     Matrix view{};
     Matrix proj{};
     Matrix viewProj{};
-    core::SFrustumData frustum{};
+    SFrustumData frustum{};
   };
 }
