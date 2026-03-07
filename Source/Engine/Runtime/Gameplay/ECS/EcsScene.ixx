@@ -35,6 +35,7 @@ namespace ecs
 
     void update(float dt) noexcept
     {
+      updateMainCameraMovement(dt);
     }
 
     size_t entityCount() const noexcept { return m_ecsWorld.entityCount(); }
@@ -48,6 +49,9 @@ namespace ecs
     void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
 
   private:
+    void updateMainCameraMovement(float dt);
+
+    
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
     EntityId m_mainCamera{};

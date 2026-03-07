@@ -31,6 +31,7 @@ namespace app
     void gameLoop();
     void updateFps();
     void createTestScene();
+    void defaultInputRegistration();
 
     CFpsCounter m_fpsCounter{};
     wnd::CWindow m_window;

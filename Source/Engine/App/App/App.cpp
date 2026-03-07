@@ -27,35 +27,6 @@ import <string>;
 import <format>;
 
 
-namespace
-{
-  void defaultInputRegistration(input::CInputSystem& inputController)
-  {
-    input::CKeyboardAction moveRight{"MoveRight", input::EKeyboardInputType::ButtonDown, 'D'};
-    inputController.attachKeyboardAction("MoveRight", std::move(moveRight));
-
-    input::CKeyboardAction moveLeft{"MoveLeft", input::EKeyboardInputType::ButtonDown, 'A'};
-    inputController.attachKeyboardAction("MoveLeft", std::move(moveLeft));
-
-    input::CKeyboardAction moveForward{"MoveForward", input::EKeyboardInputType::ButtonDown, 'W'};
-    inputController.attachKeyboardAction("MoveForward", std::move(moveForward));
-
-    input::CKeyboardAction moveBackward{"MoveBackward", input::EKeyboardInputType::ButtonDown, 'S'};
-    inputController.attachKeyboardAction("MoveBackward", std::move(moveBackward));
-
-    input::CKeyboardAction moveUp{"moveUp", input::EKeyboardInputType::ButtonDown, 'E'};
-    inputController.attachKeyboardAction("moveUp", std::move(moveUp));
-
-    input::CKeyboardAction moveDown{"moveDown", input::EKeyboardInputType::ButtonDown, 'Q'};
-    inputController.attachKeyboardAction("moveDown", std::move(moveDown));
-
-    input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
-    inputController.attachKeyboardAction("Acceleration", std::move(acceleration));
-
-    input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
-    inputController.attachMouseAction("rotateCamera", std::move(rotateCamera));
-  }
-}
 
 
 app::CApp::CApp()
@@ -69,8 +40,8 @@ app::CApp::CApp()
     m_ecsScene{m_input},
     m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
 {
+  defaultInputRegistration();
   createTestScene();
-  ::defaultInputRegistration(m_input);
 }
 
 app::CApp::~CApp() = default;
@@ -178,4 +149,31 @@ void app::CApp::createTestScene()
   //   m_ecsScene.createRenderableGameObject(
   //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
   //       pSphere);
+}
+
+void app::CApp::defaultInputRegistration()
+{
+  input::CKeyboardAction moveRight{"MoveRight", input::EKeyboardInputType::ButtonDown, 'D'};
+  m_input.attachKeyboardAction("MoveRight", std::move(moveRight));
+
+  input::CKeyboardAction moveLeft{"MoveLeft", input::EKeyboardInputType::ButtonDown, 'A'};
+  m_input.attachKeyboardAction("MoveLeft", std::move(moveLeft));
+
+  input::CKeyboardAction moveForward{"MoveForward", input::EKeyboardInputType::ButtonDown, 'W'};
+  m_input.attachKeyboardAction("MoveForward", std::move(moveForward));
+
+  input::CKeyboardAction moveBackward{"MoveBackward", input::EKeyboardInputType::ButtonDown, 'S'};
+  m_input.attachKeyboardAction("MoveBackward", std::move(moveBackward));
+
+  input::CKeyboardAction moveUp{"moveUp", input::EKeyboardInputType::ButtonDown, 'E'};
+  m_input.attachKeyboardAction("moveUp", std::move(moveUp));
+
+  input::CKeyboardAction moveDown{"moveDown", input::EKeyboardInputType::ButtonDown, 'Q'};
+  m_input.attachKeyboardAction("moveDown", std::move(moveDown));
+
+  input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
+  m_input.attachKeyboardAction("Acceleration", std::move(acceleration));
+
+  input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
+  m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));
 }

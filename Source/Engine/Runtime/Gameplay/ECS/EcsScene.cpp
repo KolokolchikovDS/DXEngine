@@ -1,9 +1,12 @@
 module Engine.Runtime.Gameplay.Ecs.Scene;
 
+import Engine.Runtime.Input.Export;
+
+import Engine.Foundation.Math;
+import Engine.Foundation.Logger;
+
 import <cmath>;
 import <algorithm>;
-
-import Engine.Foundation.Logger;
 
 namespace
 {
@@ -147,4 +150,82 @@ core::SCpuFrameConstants ecs::CEcsScene::frameConstants(core::SWindowDimensions 
   res.viewProj = viewProjRow.transpose();
 
   return res;
+}
+
+void ecs::CEcsScene::updateMainCameraMovement(float dt)
+{
+  auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
+  if (!oCameraView.has_value())
+  {
+    logError("ecs::CEcsScene::updateMainCameraMovement - tryGetView failed");
+    return;
+  }
+  auto& cameraView = oCameraView.value();
+
+  auto pPosition = cameraView.getPtr<PositionComp>();
+  if (!pPosition)
+  {
+    logError("ecs::CEcsScene::updateMainCameraMovement - getPtr<PositionComp> failed");
+    return;
+  }
+
+  auto pRotation = cameraView.getPtr<RotationComp>();
+  if (!pRotation)
+  {
+    logError("ecs::CEcsScene::updateMainCameraMovement - getPtr<RotationComp> failed");
+    return;
+  }
+
+  auto pVelocity = cameraView.getPtr<VelocityComp>();
+  if (!pVelocity)
+  {
+    logError("ecs::CEcsScene::updateMainCameraMovement - getPtr<VelocityComp> failed");
+    return;
+  }
+
+  const auto pRight        = m_input.keyboardAction("MoveRight");
+  const auto pLeft         = m_input.keyboardAction("MoveLeft");
+  const auto pForward      = m_input.keyboardAction("MoveForward");
+  const auto pBackward     = m_input.keyboardAction("MoveBackward");
+  const auto pAcceleration = m_input.keyboardAction("Acceleration");
+  const auto pUp           = m_input.keyboardAction("moveUp");
+  const auto pDown         = m_input.keyboardAction("moveDown");
+
+
+  if (!pRight || !pLeft || !pForward || !pBackward || !pAcceleration || !pUp || !pDown)
+    return;
+
+  float factor = 1.0f;
+  if (pAcceleration->state() == input::EActionState::Triggered)
+    factor = 10.0f;
+
+  Vec3 velocity{};
+  if (pRight->state() == input::EActionState::Triggered)
+    velocity += math::rotatedRightVec(pRotation->rotation) * 100 * factor;
+  if (pLeft->state() == input::EActionState::Triggered)
+    velocity += math::rotatedLeftVec(pRotation->rotation) * 100 * factor;
+
+  if (pForward->state() == input::EActionState::Triggered)
+    velocity += math::rotatedForwardVec(pRotation->rotation) * 100 * factor;
+  if (pBackward->state() == input::EActionState::Triggered)
+    velocity += math::rotatedBackwardVec(pRotation->rotation) * 100 * factor;
+
+  if (pUp->state() == input::EActionState::Triggered)
+    velocity += Vec3{0.0f, 1.0f, 0.0f} * 100 * factor;
+  if (pDown->state() == input::EActionState::Triggered)
+    velocity += Vec3{0.0f, -1.0f, 0.0f} * 100 * factor;
+
+  pVelocity->velocity = velocity;
+
+  const auto sens = 12.0f;
+
+  auto pRotate = m_input.mouseAction("rotateCamera");
+  if (pRotate->state() == input::EActionState::Triggered)
+  {
+    const auto mouseDeltaVec = pRotate->mouseDelta();
+    const auto pitchQuat     = math::createQuatFromAxisAngleDegrees(math::rotatedRightVec(pRotation->rotation), mouseDeltaVec.y() * sens * dt);
+    const auto yawQuat       = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * sens * dt);
+    const auto rotationQuat  = pitchQuat * yawQuat;
+    pRotation->rotation = pRotation->rotation * rotationQuat;
+  }
 }
