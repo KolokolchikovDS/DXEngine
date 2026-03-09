@@ -234,11 +234,4 @@ export namespace core
     Matrix viewProj{};
     SFrustumData frustum{};
   };
-
-  struct RenderQueue
-  {
-    // TODO: need use a frame allocator or same.
-    FVector<Matrix> matrices;
-    FVector<SMeshletRenderItem> items;
-  };
 }
