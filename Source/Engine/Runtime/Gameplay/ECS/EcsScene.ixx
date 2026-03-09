@@ -50,7 +50,7 @@ namespace ecs
 
     void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
 
-    FVector<core::SCpuInstanceData> visibleInstances() const noexcept
+    const FVector<core::SCpuInstanceData>& visibleInstances() const noexcept
     {
       return m_visibleInstances;
     }
