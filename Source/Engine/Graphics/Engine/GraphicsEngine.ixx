@@ -30,14 +30,16 @@ namespace gfx
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
-      // update buffers
+      // update buffers  TODO: need update this before drawing scene
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
-      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); // TODO: need update this before drawing scene
-      instanceBuffers.instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene)); // TODO: need update this before drawing scene
+      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); 
+      instanceBuffers.instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene));
       
       m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(bufferIndex, text);
 
       m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(bufferIndex, linesQueue);
+
+      
       // render
       SRenderResources resources;
       resources.indexBuffer = m_buffersManager.meshBuffer().indexBuffer();

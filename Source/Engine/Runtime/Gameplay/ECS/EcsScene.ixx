@@ -31,31 +31,40 @@ namespace ecs
     explicit CScene(const input::CInputSystem& input)
       : m_input{input}
     {
+      m_visibleInstances.reserve(1024);
     }
 
     void update(float dt) noexcept
     {
       updateMainCameraMovement(dt);
-      
+      updateMovement(dt);
+      updateVisibleInstances();
     }
 
     size_t entityCount() const noexcept { return m_ecsWorld.entityCount(); }
 
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
-
-
+    
     core::SCpuFrameConstants frameConstants(core::SWindowDimensions window);
 
     void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
 
+    FVector<core::SCpuInstanceData> visibleInstances() const noexcept
+    {
+      return m_visibleInstances;
+    }
+    
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);
+    void updateVisibleInstances();
     
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
     EntityId m_mainCamera{};
     const input::CInputSystem& m_input;
+
+    FVector<core::SCpuInstanceData> m_visibleInstances; // TODO: need use a frame allocator or same.
   };
 }

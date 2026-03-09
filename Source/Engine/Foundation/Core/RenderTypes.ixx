@@ -92,13 +92,7 @@ export namespace core
     EAlphaMode alphaMode = EAlphaMode::Opaque;
     CInstanceId instanceId;
   };
-
-  struct SCpuInstanceData
-  {
-    CInstanceId instanceId;
-    Matrix worldMatrix;
-  };
-
+  
   struct SGpuInstanceData
   {
     Matrix worldMatrix;
@@ -126,7 +120,7 @@ export namespace core
       m_renderItem.indexCount = indexCount;
     }
 
-    const core::SMeshDrawingInfo& renderItem() const noexcept { return m_renderItem; }
+    const SMeshDrawingInfo& renderItem() const noexcept { return m_renderItem; }
 
     bool isInitialized() const
     {
@@ -237,4 +231,11 @@ export namespace core
     Matrix viewProj{};
     SFrustumData frustum{};
   };
+
+  struct SCpuInstanceData
+  {
+    Matrix worldMatrix;
+    SMeshletRenderItem renderItem;
+  };
+  
 }
