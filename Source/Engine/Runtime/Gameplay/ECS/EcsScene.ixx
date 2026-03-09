@@ -48,7 +48,7 @@ namespace ecs
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
     
-    core::SCpuFrameConstants frameConstants(core::SWindowDimensions window);
+    core::SCpuFrameConstants frameConstants(core::SWindowDimensions window) const;
 
     void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
 

@@ -101,8 +101,9 @@ namespace
   }
 }
 
-core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window)
+core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window) const
 {
+  // TODO: Optimize this. Need create once and simple move each frame.
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
   if (!oCameraView.has_value())
   {

@@ -60,12 +60,31 @@ export namespace ecs
       }
     }
 
-    INLINE_CONSTEXPR size_t entityCount() const noexcept {return m_entityArchetypes.size();}
+    INLINE_CONSTEXPR size_t entityCount() const noexcept { return m_entityArchetypes.size(); }
 
     template <typename TArch>
       requires AnyOf<TArch, Archetypes...>
     ND_INLINE_CONSTEXPR std::optional<typename TArch::ViewType> tryGetView(EntityId id)
     {
+      static_assert(AnyOf<TArch, Archetypes...>, "World::tryGetView: The requested Archetype type is not registered in this World.");
+
+      auto it = m_entityArchetypes.find(id);
+      if (it == m_entityArchetypes.end())
+        return std::nullopt;
+
+      constexpr auto requestedIdx = utils::index_of_v<TArch, Archetypes...>;
+      const auto realIdx          = it->second;
+
+      if (realIdx != requestedIdx)
+        return std::nullopt;
+
+      return std::get<TArch>(m_archetypes).entityView(id);
+    }
+
+    template <typename TArch>
+      requires AnyOf<TArch, Archetypes...>
+    ND_INLINE_CONSTEXPR std::optional<const TArch::ViewType> tryGetView(EntityId id) const 
+    { // TODO: remove copy paste.
       static_assert(AnyOf<TArch, Archetypes...>, "World::tryGetView: The requested Archetype type is not registered in this World.");
 
       auto it = m_entityArchetypes.find(id);
