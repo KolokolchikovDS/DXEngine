@@ -24,6 +24,7 @@ namespace ecs
   constexpr auto c_archName1  = "BaseArchetype"sv;
   constexpr auto c_cameraName = "CameraArchetype"sv;
 
+  constexpr auto c_defaultRenderQueueSize = 10 * 1024;
 
   export class CScene
   {
@@ -31,14 +32,15 @@ namespace ecs
     explicit CScene(const input::CInputSystem& input)
       : m_input{input}
     {
-      m_visibleInstances.reserve(1024);
+      m_renderQueue.matrices.reserve(c_defaultRenderQueueSize);
+      m_renderQueue.items.reserve(c_defaultRenderQueueSize);
     }
 
     void update(float dt) noexcept
     {
       updateMainCameraMovement(dt);
       updateMovement(dt);
-      updateVisibleInstances();
+      updateRenderQueue();
     }
 
     size_t entityCount() const noexcept { return m_ecsWorld.entityCount(); }
@@ -50,21 +52,21 @@ namespace ecs
 
     void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
 
-    const FVector<core::SCpuInstanceData>& visibleInstances() const noexcept
+    const core::RenderQueue& renderQueue() const noexcept
     {
-      return m_visibleInstances;
+      return m_renderQueue;
     }
     
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);
-    void updateVisibleInstances();
+    void updateRenderQueue();
     
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
     EntityId m_mainCamera{};
     const input::CInputSystem& m_input;
 
-    FVector<core::SCpuInstanceData> m_visibleInstances; // TODO: need use a frame allocator or same.
+    core::RenderQueue m_renderQueue; 
   };
 }

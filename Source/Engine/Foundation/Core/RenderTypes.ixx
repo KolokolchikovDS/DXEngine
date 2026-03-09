@@ -231,11 +231,11 @@ export namespace core
     Matrix viewProj{};
     SFrustumData frustum{};
   };
-
-  struct SCpuInstanceData
-  {
-    Matrix worldMatrix;
-    SMeshletRenderItem renderItem;
-  };
   
+  struct RenderQueue
+  {
+    // TODO: need use a frame allocator or same.
+    FVector<Matrix> matrices;
+    FVector<SMeshletRenderItem> items;
+  };
 }

@@ -239,15 +239,13 @@ void ecs::CScene::updateMovement(float dt)
       });
 }
 
-void ecs::CScene::updateVisibleInstances()
+void ecs::CScene::updateRenderQueue()
 {
   world.forEach(
     [&](EntityId, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
     {
       // TODO: add culling.
-      core::SCpuInstanceData instance{.worldMatrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3::one()),
-                                      .renderItem = rend.renderItem};
-      m_visibleInstances.push_back(std::move(instance));
+      m_renderQueue.matrices.push_back(math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3::one()));
+      m_renderQueue.items.push_back(rend.renderItem);
     });
-
 }
