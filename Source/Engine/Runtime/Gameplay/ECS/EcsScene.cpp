@@ -241,6 +241,9 @@ void ecs::CScene::updateMovement(float dt)
 
 void ecs::CScene::updateRenderQueue()
 {
+  m_renderQueue.matrices.clear();
+  m_renderQueue.items.clear();
+  
   world.forEach(
     [&](EntityId, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
     {

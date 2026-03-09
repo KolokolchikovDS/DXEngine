@@ -38,6 +38,19 @@ namespace gfx
           data.size());
     }
 
+    void updateBufferData(int8 bufferIndex, const void* data, size_t size)
+    {
+      assert(bufferIndex >= 0 && bufferIndex < numBuffs);
+      assert(size < countTypes);
+      
+      updateGpuBuffer<Type>(
+          m_device,
+          m_uploadBuffers[bufferIndex],
+          m_gpuBuffers[bufferIndex],
+          data,
+          size);
+    }
+
     nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
 
   private:

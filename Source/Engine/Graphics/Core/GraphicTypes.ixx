@@ -11,7 +11,7 @@ export namespace gfx
 {
   struct SRenderBatch
   {
-    core::SMeshDrawingInfo meshRenderItem;
+    core::SMeshDrawingInfo meshRenderItem; // TODO: remove.
     core::SMeshletRenderItem meshletRenderItem;
     uint32 instanceOffset = 0;
     uint32 instanceCount  = 0;

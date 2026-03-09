@@ -12,7 +12,4 @@ import Engine.Foundation.InstanceId;
 
 export namespace gfx
 {
-  FVector<SRenderBatch> createRenderBatches(const gameplay::CScene&);
-  FVector<core::CInstanceId> allRenderableObjectsInstanceId(const gameplay::CScene&);
-  SCpuFrameConstants createFrameConstants(const gameplay::CScene&, core::SWindowDimensions);
 }

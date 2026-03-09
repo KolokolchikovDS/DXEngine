@@ -92,7 +92,7 @@ export namespace core
     EAlphaMode alphaMode = EAlphaMode::Opaque;
     CInstanceId instanceId;
   };
-  
+
   struct SGpuInstanceData
   {
     Matrix worldMatrix;
@@ -163,14 +163,16 @@ export namespace core
 
   struct SBoundingSphere
   {
-    Vec4 sphere;  // bounding sphere x,y,z - center, w - radius
+    Vec4 sphere; // bounding sphere x,y,z - center, w - radius
+
+    bool operator==(const SBoundingSphere& rhs) const noexcept = default;
   };
-  
+
   struct SMeshletGeometry
   {
     FVector<SVertex> vertices;
     FVector<SMeshlet> meshlets;
-    FVector<SBoundingSphere> meshletBounds; 
+    FVector<SBoundingSphere> meshletBounds;
     FVector<uint32> meshletVertices;
     FVector<uint32> meshletTriangles;
     FVector<SMeshLOD> lods;
@@ -179,16 +181,17 @@ export namespace core
 
   struct SMeshletRenderItem
   {
-    uint32 lodsOffset;     
-    uint32 lodsCount;      
-    uint32 maxMeshletCount;
+    uint32 lodsOffset{};
+    uint32 lodsCount{};
+    uint32 maxMeshletCount{};
     SBoundingSphere meshBounds;
+    
+    bool operator==(const SMeshletRenderItem& rhs) const noexcept = default;
   };
 
 
   struct SDebugPrimitiveRenderItem
   {
-    
   };
 
   enum
@@ -231,7 +234,7 @@ export namespace core
     Matrix viewProj{};
     SFrustumData frustum{};
   };
-  
+
   struct RenderQueue
   {
     // TODO: need use a frame allocator or same.

@@ -18,6 +18,9 @@ import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
+  FVector<SRenderBatch> createRenderBatches(const core::RenderQueue&);
+
+  
   export class CGraphicsEngine
   {
   public:
@@ -32,11 +35,11 @@ namespace gfx
 
       // update buffers  TODO: need update this before drawing scene
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
-      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, scene.gpuInstanceData()); 
-      instanceBuffers.instanceIndicesBuffer.updateBufferData(bufferIndex, allRenderableObjectsInstanceId(scene));
+      
+      const auto& renderQueue = scene.renderQueue();
+      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, renderQueue.matrices.data(), renderQueue.matrices.size()); 
       
       m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(bufferIndex, text);
-
       m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(bufferIndex, linesQueue);
 
       
@@ -70,4 +73,36 @@ namespace gfx
     CRenderer m_renderer;
 
   };
+
+
+  FVector<SRenderBatch> createRenderBatches(const core::RenderQueue& queue)
+  {
+    FVector<SRenderBatch> res;
+    res.reserve(queue.items.size());
+
+    int32 firstInstanceCounter = 0;
+    int32 instanceCounter = 0;
+    core::SMeshletRenderItem prevMeshletRI;
+
+
+    for (const auto& item : queue.items)
+    {
+      if (prevMeshletRI == item)
+      {
+        ++instanceCounter;
+        continue;
+      }
+
+
+      
+      SRenderBatch rb;
+      rb.instanceOffset    = firstInstanceCounter;
+      rb.instanceCount     = batch.instanceIndexes().size();
+
+      res.push_back(std::move(rb));
+      firstInstanceCounter += static_cast<uint32>(batch.instanceIndexes().size());
+    }
+
+    return res;
+  }
 }
