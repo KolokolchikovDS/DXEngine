@@ -77,7 +77,7 @@ export namespace ecs
       }
       return std::nullopt;
     }
-
+    
     template <typename TComponent>
     ND_INLINE_CONSTEXPR TComponent* component(core::EntityId id)
     {

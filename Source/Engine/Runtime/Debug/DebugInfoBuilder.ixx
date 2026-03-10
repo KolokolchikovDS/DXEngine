@@ -2,7 +2,6 @@ export module Engine.Runtime.Debug.InfoBuilder;
 import :Container;
 
 import Engine.Runtime.Text.Layout;
-import Engine.Foundation.TextTypes;
 import Engine.Runtime.Assets.Font.Manager;
 import Engine.Runtime.Gameplay.Ecs.Scene;
 
@@ -11,6 +10,7 @@ import Engine.Graphics.Engine;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
 import Engine.Foundation.Logger;
+import Engine.Foundation.TextTypes;
 
 import <optional>;
 
@@ -41,7 +41,7 @@ namespace debug
   export class CDebugInfoBuilder
   {
   public:
-    explicit CDebugInfoBuilder(const asset::CFontManager& fm, const gameplay::CEcsScene& scene, const gfx::CGraphicsEngine& gfx)
+    explicit CDebugInfoBuilder(const asset::CFontManager& fm, const ecs::CScene& scene, const gfx::CGraphicsEngine& gfx)
       : m_fontManager{fm},
         m_scene{scene},
         m_gfx{gfx}
@@ -102,7 +102,7 @@ namespace debug
   private:
     CDebugInfoContainer m_textContainer;
     const asset::CFontManager& m_fontManager;
-    const gameplay::CEcsScene& m_scene;
+    const ecs::CScene& m_scene;
     const gfx::CGraphicsEngine& m_gfx;
   };
 }

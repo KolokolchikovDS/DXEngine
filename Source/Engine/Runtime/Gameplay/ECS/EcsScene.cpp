@@ -101,7 +101,7 @@ namespace
   }
 }
 
-core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window) const
+core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window) 
 {
   // TODO: Optimize this. Need create once and simple move each frame.
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
@@ -133,7 +133,7 @@ core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions win
     return {};
   }
 
-  constexpr float farClip = pCamera->zFar;
+  const float farClip = pCamera->zFar;
   const auto aspectRatio  = static_cast<float>(window.width) / window.height;
   const auto projRow      = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
 
@@ -233,7 +233,7 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 
 void ecs::CScene::updateMovement(float dt)
 {
-  world.forEach(
+  m_ecsWorld.forEach(
       [dt](core::EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
       {
         pos.position += pos.position * vel.velocity * dt;
@@ -244,7 +244,7 @@ void ecs::CScene::updateRenderQueue()
 {
   m_renderQueue.clear();
   
-  world.forEach(
+  m_ecsWorld.forEach(
     [&](core::EntityId id,const PositionComp& pos, const RotationComp& rot,const RenderComp& rend)
     {
       // TODO: add culling.

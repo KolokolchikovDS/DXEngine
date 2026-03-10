@@ -1,6 +1,6 @@
 export module Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
-import Engine.Runtime.Gameplay.Ecs.Entity;
+import Engine.Foundation.EntityId;
 
 import <tuple>;
 import <type_traits>;
@@ -78,7 +78,7 @@ export namespace ecs
   template <typename First, typename... Rest>
   struct SystemSignatureCheck<std::tuple<First, Rest...>>
   {
-    static constexpr bool first_is_id         = std::is_same_v<std::remove_cvref_t<First>, EntityId>;
+    static constexpr bool first_is_id         = std::is_same_v<std::remove_cvref_t<First>, core::EntityId>;
     static constexpr bool rest_are_components = (IsComponent<Rest> && ...);
     static constexpr bool value               = first_is_id && rest_are_components;
   };

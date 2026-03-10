@@ -29,9 +29,6 @@ FUniquePtr<gameplay::CGameObject> gameplay::CGameObjectFactory::createMainCamera
       pObj->components().createPerspectiveCameraComponent(info, true);
       pObj->components().createInputComponent();
   
-
-      
-      
-      pObj->components().createTickComponent(std::move(tick));
+  
       return pObj;
     }

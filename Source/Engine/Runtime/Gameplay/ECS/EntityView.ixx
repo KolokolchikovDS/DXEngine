@@ -3,7 +3,7 @@ module;
 export module Engine.Runtime.Gameplay.Ecs.EntityView;
 
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
-import Engine.Runtime.Gameplay.Ecs.Entity;
+import Engine.Foundation.EntityId;
 
 import <cassert>;
 import <tuple>;
@@ -15,9 +15,9 @@ export namespace ecs
   class EntityView
   {
   public:
-    constexpr EntityView(EntityId id, Components&... components) : m_id{id}, m_comps{&components...} {}
+    constexpr EntityView(core::EntityId id, Components&... components) : m_id{id}, m_comps{&components...} {}
 
-    ND_INLINE_CONSTEXPR EntityId id() const noexcept { return m_id; }
+    ND_INLINE_CONSTEXPR core::EntityId id() const noexcept { return m_id; }
 
     template <typename TComponent>
       requires AnyOf<TComponent, Components...>
@@ -73,7 +73,7 @@ export namespace ecs
     }
 
   private:
-    EntityId m_id = -1;
+    core::EntityId m_id = -1;
     std::tuple<Components*...> m_comps;
   };
 }

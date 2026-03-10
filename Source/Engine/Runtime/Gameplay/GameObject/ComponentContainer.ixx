@@ -36,9 +36,7 @@ namespace gameplay
         m_transformComponentSlot{std::exchange(rhs.m_transformComponentSlot, nullptr)},
         m_renderComponentSlot{std::exchange(rhs.m_renderComponentSlot, nullptr)},
         m_cameraComponentSlot{std::exchange(rhs.m_cameraComponentSlot, nullptr)},
-        m_lightComponentSlot{std::exchange(rhs.m_lightComponentSlot, nullptr)},
-        m_inputComponentSlot(std::exchange(rhs.m_inputComponentSlot, nullptr))
-
+        m_lightComponentSlot{std::exchange(rhs.m_lightComponentSlot, nullptr)}
     {
     }
 
@@ -51,7 +49,6 @@ namespace gameplay
       m_renderComponentSlot    = std::exchange(rhs.m_renderComponentSlot, nullptr);
       m_cameraComponentSlot    = std::exchange(rhs.m_cameraComponentSlot, nullptr);
       m_lightComponentSlot     = std::exchange(rhs.m_lightComponentSlot, nullptr);
-      m_inputComponentSlot     = std::exchange(rhs.m_inputComponentSlot, nullptr);
 
       return *this;
     }
@@ -98,8 +95,7 @@ namespace gameplay
 
     void createInputComponent()
     {
-      if (!m_inputComponentSlot)
-        m_inputComponentSlot = makeUniquePtr<CInputComponent>(m_systemManager->inputSystem());
+
     }
 
     const CTickComponent* tickComponent() const noexcept { return m_tickComponentSlot.get(); }
@@ -107,14 +103,12 @@ namespace gameplay
     const CRenderComponent* renderComponent() const noexcept { return m_renderComponentSlot.get(); }
     const CCameraComponent* cameraComponent() const noexcept { return m_cameraComponentSlot.get(); }
     const CLightComponent* lightComponent() const noexcept { return m_lightComponentSlot.get(); }
-    const CInputComponent* inputComponent() const noexcept { return m_inputComponentSlot.get(); }
 
     CTickComponent* tickComponent() noexcept { return m_tickComponentSlot.get(); }
     CTransformComponent* transformComponent() noexcept { return m_transformComponentSlot.get(); }
     CRenderComponent* renderComponent() noexcept { return m_renderComponentSlot.get(); }
     CCameraComponent* cameraComponent() noexcept { return m_cameraComponentSlot.get(); }
     CLightComponent* lightComponent() noexcept { return m_lightComponentSlot.get(); }
-    CInputComponent* inputComponent() noexcept { return m_inputComponentSlot.get(); }
 
   private:
     void createRenderComponentImpl(const asset::CMeshAsset* pMeshAsset, core::CInstanceId instanceId)
@@ -135,6 +129,5 @@ namespace gameplay
     FUniquePtr<CRenderComponent> m_renderComponentSlot;
     FUniquePtr<CCameraComponent> m_cameraComponentSlot;
     FUniquePtr<CLightComponent> m_lightComponentSlot;
-    FUniquePtr<CInputComponent> m_inputComponentSlot;
   };
 }

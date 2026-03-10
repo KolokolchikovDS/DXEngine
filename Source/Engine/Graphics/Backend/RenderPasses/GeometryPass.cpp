@@ -102,15 +102,15 @@ void gfx::CGeometryPass::execute(nvrhi::CommandListHandle cmdList, const SRender
   for (const auto& batch : context.batches)
   {
   
-    pushConstants.perInstanceOffset = batch.instanceOffset;
+   // pushConstants.perInstanceOffset = batch.instanceOffset;
     cmdList->setPushConstants(&pushConstants, sizeof(SPushConstants));
     pushConstants.colorIndex = (pushConstants.colorIndex  + 1) % 5;
 
     
     nvrhi::DrawArguments args;
-    args.startVertexLocation   = batch.meshRenderItem.vertexStart;
-    args.startIndexLocation    = batch.meshRenderItem.indexStart;
-    args.vertexCount           = batch.meshRenderItem.indexCount;
+    // args.startVertexLocation   = batch.meshRenderItem.vertexStart;
+    // args.startIndexLocation    = batch.meshRenderItem.indexStart;
+    // args.vertexCount           = batch.meshRenderItem.indexCount;
     args.instanceCount         = batch.instanceCount;
     cmdList->drawIndexed(args);
   }
