@@ -60,6 +60,7 @@ std::optional<int32> app::CApp::go()
 void app::CApp::gameLoop()
 {
   m_fpsCounter.tick();
+  m_input.update();
   //updateFps();
   m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
   m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test debug lines
@@ -82,7 +83,7 @@ void app::CApp::createTestScene()
   using namespace ecs;
 
   auto cameraId = m_ecsScene.world().add<CameraArchetype>(
-      PositionComp{Vec3{0.0f, 10.0f, -100.0f}},
+      PositionComp{Vec3{0.0f, 50.0f, -150.0f}},
       RotationComp{},
       VelocityComp{},
       AngularVelocityComp{},

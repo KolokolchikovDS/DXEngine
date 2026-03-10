@@ -101,7 +101,7 @@ namespace
   }
 }
 
-core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window) 
+core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window)
 {
   // TODO: Optimize this. Need create once and simple move each frame.
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
@@ -133,14 +133,14 @@ core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions win
     return {};
   }
 
-  const float farClip = pCamera->zFar;
-  const auto aspectRatio  = static_cast<float>(window.width) / window.height;
-  const auto projRow      = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
+  const float farClip    = pCamera->zFar;
+  const auto aspectRatio = static_cast<float>(window.width) / window.height;
+  const auto projRow     = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
 
   const auto viewRow = math::createLookAtMatrix(
       pPosition->position,
-      math::rotatedForwardVec(pRotation->rotation),
-      math::rotatedUpVec(pRotation->rotation));
+      math::rotatedForwardVec(pRotation->rotation).normalize(),
+      math::rotatedUpVec(pRotation->rotation).normalize());
 
   const auto viewProjRow = viewRow * projRow;
 
@@ -202,19 +202,19 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 
   Vec3 velocity{};
   if (pRight->state() == input::EActionState::Triggered)
-    velocity += math::rotatedRightVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedRightVec(pRotation->rotation) * 10 * factor;
   if (pLeft->state() == input::EActionState::Triggered)
-    velocity += math::rotatedLeftVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedLeftVec(pRotation->rotation) * 10 * factor;
 
   if (pForward->state() == input::EActionState::Triggered)
-    velocity += math::rotatedForwardVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedForwardVec(pRotation->rotation) * 10 * factor;
   if (pBackward->state() == input::EActionState::Triggered)
-    velocity += math::rotatedBackwardVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedBackwardVec(pRotation->rotation) * 10 * factor;
 
   if (pUp->state() == input::EActionState::Triggered)
-    velocity += Vec3{0.0f, 1.0f, 0.0f} * 100 * factor;
+    velocity += Vec3{0.0f, 1.0f, 0.0f} * 10 * factor;
   if (pDown->state() == input::EActionState::Triggered)
-    velocity += Vec3{0.0f, -1.0f, 0.0f} * 100 * factor;
+    velocity += Vec3{0.0f, -1.0f, 0.0f} * 10 * factor;
 
   pVelocity->velocity = velocity;
 
@@ -236,21 +236,22 @@ void ecs::CScene::updateMovement(float dt)
   m_ecsWorld.forEach(
       [dt](core::EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
       {
-        pos.position += pos.position * vel.velocity * dt;
+        if (vel.velocity != Vec3::zero())
+          pos.position += pos.position + vel.velocity * dt;
       });
 }
 
 void ecs::CScene::updateRenderQueue()
 {
   m_renderQueue.clear();
-  
+
   m_ecsWorld.forEach(
-    [&](core::EntityId id,const PositionComp& pos, const RotationComp& rot,const RenderComp& rend)
-    {
-      // TODO: add culling.
-      auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
-      m_renderQueue.push(id, std::move(matrix), rend.renderItem);
-    });
-  
+      [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
+      {
+        // TODO: add culling.
+        auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
+        m_renderQueue.push(id, std::move(matrix), rend.renderItem);
+      });
+
   m_renderQueue.build();
 }

@@ -48,7 +48,7 @@ namespace input
         m_mouseActions.erase(it);
     }
 
-    void updateInput()
+    void update()
     {
       for (auto& [name, action] : m_keyboardActions)
         action.update(m_inputController);
