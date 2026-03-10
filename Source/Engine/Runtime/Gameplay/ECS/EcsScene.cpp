@@ -248,7 +248,7 @@ void ecs::CScene::updateRenderQueue()
     [&](core::EntityId id,const PositionComp& pos, const RotationComp& rot,const RenderComp& rend)
     {
       // TODO: add culling.
-      auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3::one()).transpose();
+      auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
       m_renderQueue.push(id, std::move(matrix), rend.renderItem);
     });
   

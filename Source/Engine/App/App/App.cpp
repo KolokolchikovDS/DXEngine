@@ -82,7 +82,7 @@ void app::CApp::createTestScene()
   using namespace ecs;
 
   auto cameraId = m_ecsScene.world().add<CameraArchetype>(
-      PositionComp{Vec3{0.0f, 0.0f, -100.0f}},
+      PositionComp{Vec3{0.0f, 10.0f, -100.0f}},
       RotationComp{},
       VelocityComp{},
       AngularVelocityComp{},
