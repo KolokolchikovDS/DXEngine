@@ -3,10 +3,10 @@ module;
 export module Engine.Runtime.Gameplay.Ecs.Archetype;
 
 import Engine.Runtime.Gameplay.Ecs.ComponentStorage;
-import Engine.Runtime.Gameplay.Ecs.Entity;
 import Engine.Runtime.Gameplay.Ecs.EntityView;
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
+import Engine.Foundation.EntityId;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
 
@@ -22,8 +22,8 @@ export namespace ecs
   class Archetype
   {
     using Index = size_t;
-    FHashMap<EntityId, Index> m_entities;
-    FVector<EntityId> m_entityIDs;
+    FHashMap<core::EntityId, Index> m_entities;
+    FVector<core::EntityId> m_entityIDs;
     std::tuple<ComponentStorage<TComponents>...> m_storage;
 
     FString m_name;
@@ -33,7 +33,7 @@ export namespace ecs
 
     constexpr Archetype() = default;
 
-    INLINE_CONSTEXPR EntityId add(EntityId id, TComponents&&... args)
+    INLINE_CONSTEXPR core::EntityId add(core::EntityId id, TComponents&&... args)
     {
       const auto index = m_entityIDs.size();
 
@@ -44,7 +44,7 @@ export namespace ecs
       return id;
     }
 
-    INLINE_CONSTEXPR void remove(EntityId id)
+    INLINE_CONSTEXPR void remove(core::EntityId id)
     {
       if (m_entities.empty())
         return;
@@ -56,7 +56,7 @@ export namespace ecs
 
         if (idxToRemove != lastIdx)
         {
-          EntityId movedEntityId = m_entityIDs[lastIdx];
+          core::EntityId movedEntityId = m_entityIDs[lastIdx];
           std::apply([&](auto&... storage) { (storage.swapElems(idxToRemove, lastIdx), ...); }, m_storage);
           std::swap(m_entityIDs[idxToRemove], m_entityIDs[lastIdx]);
           m_entities[movedEntityId] = idxToRemove;
@@ -68,7 +68,7 @@ export namespace ecs
       }
     }
 
-    ND_INLINE_CONSTEXPR std::optional<ViewType> entityView(EntityId id)
+    ND_INLINE_CONSTEXPR std::optional<ViewType> entityView(core::EntityId id)
     {
       if (auto it = m_entities.find(id); it != m_entities.end())
       {
@@ -79,13 +79,13 @@ export namespace ecs
     }
 
     template <typename TComponent>
-    ND_INLINE_CONSTEXPR TComponent* component(EntityId id)
+    ND_INLINE_CONSTEXPR TComponent* component(core::EntityId id)
     {
       return componentImpl<TComponent>(*this, id);
     }
 
     template <typename TComponent>
-    ND_INLINE_CONSTEXPR const TComponent* component(EntityId id) const
+    ND_INLINE_CONSTEXPR const TComponent* component(core::EntityId id) const
     {
       return componentImpl<TComponent>(*this, id);
     }
@@ -118,7 +118,7 @@ export namespace ecs
       return os;
     }
 
-    std::ostream& printEntity(std::ostream& os, EntityId id) const
+    std::ostream& printEntity(std::ostream& os, core::EntityId id) const
     {
       auto it = m_entities.find(id);
       if (it == m_entities.end())
@@ -152,7 +152,7 @@ export namespace ecs
     }
 
     template <typename TComponent, typename TSelf>
-    static INLINE_CONSTEXPR auto* componentImpl(TSelf& self, EntityId id)
+    static INLINE_CONSTEXPR auto* componentImpl(TSelf& self, core::EntityId id)
     {
       static_assert(loc_contains_v<TComponent, TComponents...>, "Archetype::component<T>: Type T is not part of this Archetype definition.");
       if (auto it = self.m_entities.find(id); it != self.m_entities.end())

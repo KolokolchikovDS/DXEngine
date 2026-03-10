@@ -234,7 +234,7 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 void ecs::CScene::updateMovement(float dt)
 {
   world.forEach(
-      [dt](EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
+      [dt](core::EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
       {
         pos.position += pos.position * vel.velocity * dt;
       });
@@ -246,7 +246,7 @@ void ecs::CScene::updateRenderQueue()
   m_renderQueue.items.clear();
   
   world.forEach(
-    [&](EntityId, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
+    [&](core::EntityId, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
     {
       // TODO: add culling.
       auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3::one()).transpose();

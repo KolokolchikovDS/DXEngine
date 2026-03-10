@@ -5,9 +5,10 @@ import Engine.Foundation.RenderTypes;
 import Engine.Runtime.Gameplay.Ecs.Archetype;
 import Engine.Runtime.Gameplay.Ecs.Component;
 import Engine.Runtime.Gameplay.Ecs.World;
-import Engine.Runtime.Gameplay.Ecs.Entity;
-
 import Engine.Runtime.Input.System;
+
+import Engine.Foundation.EntityId;
+import Engine.Foundation.Render.Queue;
 
 import <string_view>;
 
@@ -30,10 +31,9 @@ namespace ecs
   {
   public:
     explicit CScene(const input::CInputSystem& input)
-      : m_input{input}
+      : m_input{input},
+        m_renderQueue{c_defaultRenderQueueSize}
     {
-      m_renderQueue.matrices.reserve(c_defaultRenderQueueSize);
-      m_renderQueue.items.reserve(c_defaultRenderQueueSize);
     }
 
     void update(float dt) noexcept
@@ -47,26 +47,26 @@ namespace ecs
 
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
-    
+
     core::SCpuFrameConstants frameConstants(core::SWindowDimensions window) const;
 
-    void setMainCamera(EntityId id) noexcept { m_mainCamera = id; }
+    void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
-    const core::RenderQueue& renderQueue() const noexcept
+    const core::CRenderQueue& renderQueue() const noexcept
     {
       return m_renderQueue;
     }
-    
+
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);
     void updateRenderQueue();
-    
+
     // TODO: need pass archetypes instead of names.
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
-    EntityId m_mainCamera{};
+    core::EntityId m_mainCamera{};
     const input::CInputSystem& m_input;
 
-    core::RenderQueue m_renderQueue; 
+    core::CRenderQueue m_renderQueue;
   };
 }

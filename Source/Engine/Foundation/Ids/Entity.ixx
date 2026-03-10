@@ -1,9 +1,9 @@
-export module Engine.Runtime.Gameplay.Ecs.Entity;
+export module Engine.Foundation.EntityId;
 
 import <atomic>;
 
 
-export namespace ecs
+export namespace core
 {
   using EntityId = int;
 

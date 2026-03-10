@@ -1,4 +1,4 @@
-export module Engine.Runtime.Gameplay.RenderBatch;
+export module Engine.Foundation.Render.Batch;
 
 
 namespace gameplay

@@ -1,14 +1,14 @@
-export module Engine.Runtime.Gameplay.RenderQueue;
+export module Engine.Foundation.Render.Queue;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 
-import Engine.Runtime.Gameplay.Ecs.Entity;
+import Engine.Foundation.EntityId;
 
-namespace gameplay
+namespace core
 {
-  class CRenderQueue
+  export class CRenderQueue
   {
   public:
     explicit CRenderQueue(size_t initCapacity)
@@ -17,8 +17,8 @@ namespace gameplay
 
   
   private:
-    FVector<ecs::EntityId> m_entities;
+    FVector<EntityId> m_entities;
     FVector<Matrix> m_matrices;
-    FVector<core::SMeshletRenderItem> m_items;
+    FVector<SMeshletRenderItem> m_items; // TODO: change to item id.
   };
 }
