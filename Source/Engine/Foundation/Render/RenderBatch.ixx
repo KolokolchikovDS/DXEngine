@@ -1,13 +1,14 @@
 export module Engine.Foundation.Render.Batch;
 
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 
-namespace gameplay
+namespace core
 {
-  class CRenderBatch
+  export struct RenderBatch
   {
-  public:
-
-
-  private:
+    SMeshletRenderItem item; 
+    uint32 firstInstance;  
+    uint32 instanceCount;
   };
 }

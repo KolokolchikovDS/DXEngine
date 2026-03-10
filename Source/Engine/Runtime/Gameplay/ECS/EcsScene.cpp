@@ -242,15 +242,15 @@ void ecs::CScene::updateMovement(float dt)
 
 void ecs::CScene::updateRenderQueue()
 {
-  m_renderQueue.matrices.clear();
-  m_renderQueue.items.clear();
+  m_renderQueue.clear();
   
   world.forEach(
-    [&](core::EntityId, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
+    [&](core::EntityId id,const PositionComp& pos, const RotationComp& rot,const RenderComp& rend)
     {
       // TODO: add culling.
       auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3::one()).transpose();
-      m_renderQueue.matrices.push_back(std::move(matrix));
-      m_renderQueue.items.push_back(rend.renderItem);
+      m_renderQueue.push(id, std::move(matrix), rend.renderItem);
     });
+  
+  m_renderQueue.build();
 }
