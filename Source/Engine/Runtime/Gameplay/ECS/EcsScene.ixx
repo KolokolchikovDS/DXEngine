@@ -57,6 +57,11 @@ namespace ecs
       return m_renderQueue;
     }
 
+    core::CRenderQueue& renderQueue() noexcept
+    {
+      return m_renderQueue;
+    }
+
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);

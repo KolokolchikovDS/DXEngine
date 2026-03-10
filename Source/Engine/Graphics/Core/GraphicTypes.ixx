@@ -5,6 +5,7 @@ export module Engine.Graphics.Core.Types;
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.Render.Batch;
 
 
 export namespace gfx
@@ -44,7 +45,7 @@ export namespace gfx
   struct SRenderFrameContext
   {
     core::SCpuFrameConstants frameConstants;
-    FVector<SRenderBatch> batches;
+    FVector<core::RenderBatch> batches;
     SScreenSpaceTextContext text;
   };
 

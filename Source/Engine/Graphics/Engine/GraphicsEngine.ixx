@@ -14,13 +14,11 @@ import Engine.Runtime.Gameplay.Ecs.Scene;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.Render.Batch;
 
 
 namespace gfx
 {
-  FVector<SRenderBatch> createRenderBatches(const core::RenderQueue&);
-
-  
   export class CGraphicsEngine
   {
   public:
@@ -29,15 +27,16 @@ namespace gfx
         m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
     { }
 
-    void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
+    void draw(ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
     {
       const auto bufferIndex = m_renderer.beginFrame();
 
       // update buffers  TODO: need update this before drawing scene
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
       
-      const auto& renderQueue = scene.renderQueue();
-      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, renderQueue.matrices.data(), renderQueue.matrices.size()); 
+      auto& renderQueue = scene.renderQueue();
+      const auto& matrices = renderQueue.matrices();
+      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, matrices.data(), matrices.size()); 
       
       m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(bufferIndex, text);
       m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(bufferIndex, linesQueue);
@@ -52,7 +51,7 @@ namespace gfx
       resources.debugLineRenderQueue = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(bufferIndex);
       
       SRenderFrameContext context;
-      context.batches = createRenderBatches(renderQueue);
+      context.batches = renderQueue.batches();
       context.frameConstants = scene.frameConstants(m_renderer.frameManager().currentFrameBufferDimensions());
       //context.text.bounds = text.bounds;
       context.text.glyphCount = text.size();
@@ -73,36 +72,5 @@ namespace gfx
     CRenderer m_renderer;
 
   };
-
-
-  FVector<SRenderBatch> createRenderBatches(const core::RenderQueue& queue)
-  {
-    FVector<SRenderBatch> res;
-    res.reserve(queue.items.size());
-
-    int32 firstInstanceCounter = 0;
-    int32 instanceCounter = 0;
-    core::SMeshletRenderItem prevMeshletRI;
-
-
-    for (const auto& item : queue.items)
-    {
-      if (prevMeshletRI == item)
-      {
-        ++instanceCounter;
-        continue;
-      }
-
-
-      
-      SRenderBatch rb;
-      rb.instanceOffset    = firstInstanceCounter;
-      rb.instanceCount     = batch.instanceIndexes().size();
-
-      res.push_back(std::move(rb));
-      firstInstanceCounter += static_cast<uint32>(batch.instanceIndexes().size());
-    }
-
-    return res;
-  }
+  
 }

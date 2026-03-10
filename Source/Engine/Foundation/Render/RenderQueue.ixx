@@ -17,7 +17,7 @@ namespace core
     Matrix matrix;
     SMeshletRenderItem item;
 
-    uint64_t getSortKey() const
+    uint32 getSortKey() const
     {
       return item.lodsOffset;
     }
@@ -60,10 +60,10 @@ namespace core
             return a.getSortKey() < b.getSortKey();
           });
 
-      uint32_t currentFirstInstance = 0;
-      uint64_t currentKey           = m_commands[0].getSortKey();
+      uint32 currentFirstInstance = 0;
+      uint32 currentKey           = m_commands[0].getSortKey();
 
-      for (uint32_t i = 0; i < m_commands.size(); ++i)
+      for (int i = 0; i < m_commands.size(); ++i)
       {
         const auto& cmd = m_commands[i];
         m_matrices.push_back(cmd.matrix);
@@ -93,8 +93,8 @@ namespace core
     }
 
 
-    const FVector<Matrix>& getMatrices() const { return m_matrices; }
-    const FVector<RenderBatch>& getBatches() const { return m_batches; }
+    const FVector<Matrix>& matrices() const { return m_matrices; }
+    FVector<RenderBatch> batches() { return m_batches; }
 
   private:
     FVector<SRenderCommand> m_commands;

@@ -10,6 +10,7 @@ import Engine.Graphics.MeshletBuffer;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
+import Engine.Foundation.Render.Batch;
 
 
 bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CGpuBuffersManager& buffManager)
@@ -91,12 +92,12 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
 
   for (const auto& batch : context.batches)
   {
-    pushConstants.lodsOffset      = batch.meshletRenderItem.lodsOffset;
-    pushConstants.lodsCount       = batch.meshletRenderItem.lodsCount;
-    pushConstants.instanceOffset  = batch.instanceOffset;
+    pushConstants.lodsOffset      = batch.item.lodsOffset;
+    pushConstants.lodsCount       = batch.item.lodsCount;
+    pushConstants.instanceOffset  = batch.firstInstance;
     pushConstants.instanceCount   = batch.instanceCount;
-    pushConstants.meshBounds      = batch.meshletRenderItem.meshBounds.sphere;
-    pushConstants.maxMeshletCount = batch.meshletRenderItem.maxMeshletCount;
+    pushConstants.meshBounds      = batch.item.meshBounds.sphere;
+    pushConstants.maxMeshletCount = batch.item.maxMeshletCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
