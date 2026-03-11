@@ -202,19 +202,19 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 
   Vec3 velocity{};
   if (pRight->state() == input::EActionState::Triggered)
-    velocity += math::rotatedRightVec(pRotation->rotation) * 10 * factor;
+    velocity += math::rotatedRightVec(pRotation->rotation) * 100 * factor;
   if (pLeft->state() == input::EActionState::Triggered)
-    velocity += math::rotatedLeftVec(pRotation->rotation) * 10 * factor;
+    velocity += math::rotatedLeftVec(pRotation->rotation) * 100 * factor;
 
   if (pForward->state() == input::EActionState::Triggered)
-    velocity += math::rotatedForwardVec(pRotation->rotation) * 10 * factor;
+    velocity += math::rotatedForwardVec(pRotation->rotation) * 100 * factor;
   if (pBackward->state() == input::EActionState::Triggered)
-    velocity += math::rotatedBackwardVec(pRotation->rotation) * 10 * factor;
+    velocity += math::rotatedBackwardVec(pRotation->rotation) * 100 * factor;
 
   if (pUp->state() == input::EActionState::Triggered)
-    velocity += Vec3{0.0f, 1.0f, 0.0f} * 10 * factor;
+    velocity += Vec3{0.0f, 1.0f, 0.0f} * 100 * factor;
   if (pDown->state() == input::EActionState::Triggered)
-    velocity += Vec3{0.0f, -1.0f, 0.0f} * 10 * factor;
+    velocity += Vec3{0.0f, -1.0f, 0.0f} * 100 * factor;
 
   pVelocity->velocity = velocity;
 
@@ -237,7 +237,7 @@ void ecs::CScene::updateMovement(float dt)
       [dt](core::EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
       {
         if (vel.velocity != Vec3::zero())
-          pos.position += pos.position + vel.velocity * dt;
+          pos.position += vel.velocity * dt;
       });
 }
 
