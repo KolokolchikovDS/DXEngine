@@ -52,7 +52,7 @@ namespace gfx
       
       SRenderFrameContext context;
       context.batches = renderQueue.batches();
-      context.frameConstants = scene.frameConstants(m_renderer.frameManager().currentFrameBufferDimensions());
+      context.frameConstants = scene.frameConstants();
       //context.text.bounds = text.bounds;
       context.text.glyphCount = text.size();
       

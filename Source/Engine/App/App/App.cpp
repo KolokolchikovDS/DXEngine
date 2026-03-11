@@ -19,14 +19,13 @@ import Engine.Runtime.Input.Export;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.RenderTypes;
 
 import <optional>;
 import <memory>;
 import <cassert>;
 import <string>;
 import <format>;
-
-
 
 
 app::CApp::CApp()
@@ -37,7 +36,7 @@ app::CApp::CApp()
                m_window.windowHeight(),
                m_window.isFullScreen()},
     m_assetManager{m_graphics.gpuBuffersManager()},
-    m_ecsScene{m_input},
+    m_ecsScene{core::SWindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
     m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
 {
   defaultInputRegistration();
@@ -95,6 +94,8 @@ void app::CApp::createTestScene()
   const float minCoord     = -2000.0f;
   const float maxCoord     = 2000.0f;
 
+  const float maxVel = 30.0f;
+
   const float step     = 50.0f;
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
   for (int i = 0; i < 100; ++i)
@@ -103,7 +104,7 @@ void app::CApp::createTestScene()
       m_ecsScene.world().add<BaseArchetype>(
           PositionComp{Vec3{i * step, 0.0f, j * step}},
           RotationComp{},
-          VelocityComp{},
+          VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
           AngularVelocityComp{},
           RenderComp{.renderItem = pDuckMesh->meshletRenderItem(), .sphere = pDuckMesh->meshletRenderItem().meshBounds, .scale = 0.1f});
     }

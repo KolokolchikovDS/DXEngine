@@ -99,58 +99,25 @@ namespace
 
     return res;
   }
-}
 
-core::SCpuFrameConstants ecs::CScene::frameConstants(core::SWindowDimensions window)
-{
-  // TODO: Optimize this. Need create once and simple move each frame.
-  auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
-  if (!oCameraView.has_value())
+  bool isVisible(const Vec4& frustumSphere, const Vec3& objectPos, float objectScale, const core::SBoundingSphere& objectSphere)
   {
-    logError("ecs::CEcsScene::frameConstants - tryGetView failed");
-    return {};
+    float worldRadius = objectSphere.sphere.w() * objectScale;
+
+    float sumRadii = frustumSphere.w() + worldRadius;
+
+    float worldCenterX = objectPos.x() + objectSphere.sphere.x() * objectScale;
+    float worldCenterY = objectPos.y() + objectSphere.sphere.y() * objectScale;
+    float worldCenterZ = objectPos.z() + objectSphere.sphere.z() * objectScale;
+
+    float dx = frustumSphere.x() - worldCenterX;
+    float dy = frustumSphere.y() - worldCenterY;
+    float dz = frustumSphere.z() - worldCenterZ;
+
+    float distSq = dx * dx + dy * dy + dz * dz;
+
+    return distSq <= (sumRadii * sumRadii);
   }
-  auto& cameraView = oCameraView.value();
-
-  auto pPosition = cameraView.getPtr<PositionComp>();
-  if (!pPosition)
-  {
-    logError("ecs::CEcsScene::frameConstants - getPtr<PositionComp> failed");
-    return {};
-  }
-
-  auto pRotation = cameraView.getPtr<RotationComp>();
-  if (!pRotation)
-  {
-    logError("ecs::CEcsScene::frameConstants - getPtr<RotationComp> failed");
-    return {};
-  }
-
-  auto pCamera = cameraView.getPtr<PerspectiveCameraComp>();
-  if (!pCamera)
-  {
-    logError("ecs::CEcsScene::frameConstants - getPtr<PerspectiveCameraComp> failed");
-    return {};
-  }
-
-  const float farClip    = pCamera->zFar;
-  const auto aspectRatio = static_cast<float>(window.width) / window.height;
-  const auto projRow     = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
-
-  const auto viewRow = math::createLookAtMatrix(
-      pPosition->position,
-      math::rotatedForwardVec(pRotation->rotation).normalize(),
-      math::rotatedUpVec(pRotation->rotation).normalize());
-
-  const auto viewProjRow = viewRow * projRow;
-
-  core::SCpuFrameConstants res{};
-  res.frustum  = ::createFrustumData(viewProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), farClip);
-  res.view     = viewRow.transpose();
-  res.proj     = projRow.transpose();
-  res.viewProj = viewProjRow.transpose();
-
-  return res;
 }
 
 void ecs::CScene::updateMainCameraMovement(float dt)
@@ -236,8 +203,7 @@ void ecs::CScene::updateMovement(float dt)
   m_ecsWorld.forEach(
       [dt](core::EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
       {
-        if (vel.velocity != Vec3::zero())
-          pos.position += vel.velocity * dt;
+        pos.position += vel.velocity * dt;
       });
 }
 
@@ -248,10 +214,50 @@ void ecs::CScene::updateRenderQueue()
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
-        // TODO: add culling.
-        auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
-        m_renderQueue.push(id, std::move(matrix), rend.renderItem);
+        if (isVisible(m_frameConstants.frustum.sphere, pos.position, rend.scale, rend.renderItem.meshBounds))
+        {
+          auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
+          m_renderQueue.push(id, std::move(matrix), rend.renderItem);
+        }
       });
 
   m_renderQueue.build();
+}
+
+void ecs::CScene::updateFrameConstants()
+{
+  // TODO: Optimize this. Need create once and simple move each frame.
+  auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
+  if (!oCameraView.has_value())
+    logError("ecs::CEcsScene::frameConstants - tryGetView failed");
+
+  auto& cameraView = oCameraView.value();
+
+  auto pPosition = cameraView.getPtr<PositionComp>();
+  if (!pPosition)
+    logError("ecs::CEcsScene::frameConstants - getPtr<PositionComp> failed");
+
+  auto pRotation = cameraView.getPtr<RotationComp>();
+  if (!pRotation)
+    logError("ecs::CEcsScene::frameConstants - getPtr<RotationComp> failed");
+
+  auto pCamera = cameraView.getPtr<PerspectiveCameraComp>();
+  if (!pCamera)
+    logError("ecs::CEcsScene::frameConstants - getPtr<PerspectiveCameraComp> failed");
+
+  const float farClip    = pCamera->zFar;
+  const auto aspectRatio = static_cast<float>(m_window.width) / m_window.height;
+  const auto projRow     = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
+
+  const auto viewRow = math::createLookAtMatrix(
+      pPosition->position,
+      math::rotatedForwardVec(pRotation->rotation).normalize(),
+      math::rotatedUpVec(pRotation->rotation).normalize());
+
+  const auto viewProjRow = viewRow * projRow;
+
+  m_frameConstants.frustum  = ::createFrustumData(viewProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), farClip);
+  m_frameConstants.view     = viewRow.transpose();
+  m_frameConstants.proj     = projRow.transpose();
+  m_frameConstants.viewProj = viewProjRow.transpose();
 }

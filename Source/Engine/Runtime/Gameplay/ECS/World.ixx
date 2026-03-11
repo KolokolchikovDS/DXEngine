@@ -25,7 +25,7 @@ export namespace ecs
     FArray<void*, sizeof...(Archetypes)> m_archetypePtrs;
 
     using ArchetypeIdx = size_t;
-    FHashMap<core::EntityId, ArchetypeIdx> m_entityArchetypes;
+    FHashFlatMap<core::EntityId, ArchetypeIdx> m_entityArchetypes;
 
   public:
     template <typename... TNames>

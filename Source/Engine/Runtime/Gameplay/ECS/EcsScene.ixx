@@ -9,6 +9,8 @@ import Engine.Runtime.Input.System;
 
 import Engine.Foundation.EntityId;
 import Engine.Foundation.Render.Queue;
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EventSystem;
 
 import <string_view>;
 
@@ -30,8 +32,10 @@ namespace ecs
   export class CScene
   {
   public:
-    explicit CScene(const input::CInputSystem& input)
-      : m_input{input},
+    explicit CScene(core::SWindowDimensions window, const input::CInputSystem& input)
+      : m_window{window},
+        m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CScene::onWindowSizeChanged)},
+        m_input{input},
         m_renderQueue{c_defaultRenderQueueSize}
     {
     }
@@ -40,6 +44,7 @@ namespace ecs
     {
       updateMainCameraMovement(dt);
       updateMovement(dt);
+      updateFrameConstants();
       updateRenderQueue();
     }
 
@@ -48,7 +53,7 @@ namespace ecs
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
 
-    core::SCpuFrameConstants frameConstants(core::SWindowDimensions window);
+    const core::SCpuFrameConstants& frameConstants() const noexcept { return m_frameConstants; }
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
@@ -62,16 +67,26 @@ namespace ecs
       return m_renderQueue;
     }
 
+    void onWindowSizeChanged(int32 width, int32 height)
+    {
+      m_window.width  = width;
+      m_window.height = height;
+    }
+
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);
     void updateRenderQueue();
+    void updateFrameConstants();
 
     // TODO: need pass archetypes instead of names.
+    core::SWindowDimensions m_window;
+    EventHandler<int32, int32> m_windowsResizedEvent;
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
     core::EntityId m_mainCamera{};
     const input::CInputSystem& m_input;
 
     core::CRenderQueue m_renderQueue;
+    core::SCpuFrameConstants m_frameConstants;
   };
 }
