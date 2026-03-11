@@ -127,8 +127,7 @@ void AS(
 {
   bool visible = false;
 
-  uint instanceIndex = dtid / g_instanceConstants.maxMeshletCount + 1;
-  // TODO: +1 because need to skip camera index. Fix this on the c++ side
+  uint instanceIndex = dtid / g_instanceConstants.maxMeshletCount;
 
   uint candidateMeshletIndex       = dtid % g_instanceConstants.maxMeshletCount;
   uint selectedMeshletIndex        = 0;
