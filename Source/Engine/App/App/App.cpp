@@ -86,7 +86,7 @@ void app::CApp::createTestScene()
       RotationComp{},
       VelocityComp{},
       AngularVelocityComp{},
-      PerspectiveCameraComp{});
+      PerspectiveCameraComp{}); // TODO: use settings
 
   m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
 
@@ -95,17 +95,19 @@ void app::CApp::createTestScene()
   const float maxCoord     = 2000.0f;
 
   const float maxVel = 30.0f;
+  const float maxAngVel = 5.0f;
 
   const float step     = 50.0f;
   const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
   for (int i = 0; i < 100; ++i)
     for (int j = 0; j < 100; ++j)
     {
+      auto randAngVel =  math::createRandomVec3(-maxAngVel, maxAngVel);
       m_ecsScene.world().add<BaseArchetype>(
           PositionComp{Vec3{i * step, 0.0f, j * step}},
           RotationComp{},
           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-          AngularVelocityComp{},
+          AngularVelocityComp{randAngVel.toRotator()},
           RenderComp{.renderItem = pDuckMesh->meshletRenderItem(), .sphere = pDuckMesh->meshletRenderItem().meshBounds, .scale = 0.1f});
     }
 

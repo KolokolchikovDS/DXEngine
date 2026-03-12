@@ -35,7 +35,7 @@ export namespace ecs
 
   struct AngularVelocityComp
   {
-    Vec3 angularVelocity;
+    Rot angularVelocity;
   };
   
   struct RenderComp

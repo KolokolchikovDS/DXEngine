@@ -207,6 +207,16 @@ void ecs::CScene::updateMovement(float dt)
       });
 }
 
+void ecs::CScene::updateRotation(float dt)
+{
+  m_ecsWorld.forEach(
+    [dt](core::EntityId, RotationComp& rot, const AngularVelocityComp& vel)
+    {
+      auto angVelRotator = vel.angularVelocity * dt;
+      rot.rotation = rot.rotation * Quat{angVelRotator};
+    });
+}
+
 void ecs::CScene::updateRenderQueue()
 {
   m_renderQueue.clear();

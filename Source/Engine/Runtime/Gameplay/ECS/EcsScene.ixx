@@ -44,6 +44,7 @@ namespace ecs
     {
       updateMainCameraMovement(dt);
       updateMovement(dt);
+      updateRotation(dt);
       updateFrameConstants();
       updateRenderQueue();
     }
@@ -76,6 +77,7 @@ namespace ecs
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);
+    void updateRotation(float dt);
     void updateRenderQueue();
     void updateFrameConstants();
 
