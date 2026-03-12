@@ -10,8 +10,6 @@ import Engine.Foundation.Color;
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Assets.Font.Manager;
 
-import Engine.Runtime.Gameplay.Systems.Manager;
-import Engine.Runtime.Gameplay.Systems.Tick;
 import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Gameplay.Ecs.Component;
 
@@ -78,7 +76,6 @@ void app::CApp::updateFps()
 
 void app::CApp::createTestScene()
 {
-  using namespace gameplay;
   using namespace ecs;
 
   auto cameraId = m_ecsScene.world().add<CameraArchetype>(
@@ -89,11 +86,7 @@ void app::CApp::createTestScene()
       PerspectiveCameraComp{}); // TODO: use settings
 
   m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
-
-  const auto c_objectCount = 1'000;
-  const float minCoord     = -2000.0f;
-  const float maxCoord     = 2000.0f;
-
+  
   const float maxVel = 30.0f;
   const float maxAngVel = 5.0f;
 
@@ -110,8 +103,7 @@ void app::CApp::createTestScene()
           AngularVelocityComp{randAngVel.toRotator()},
           RenderComp{.renderItem = pDuckMesh->meshletRenderItem(), .sphere = pDuckMesh->meshletRenderItem().meshBounds, .scale = 0.1f});
     }
-
-
+  
   for (int i = 0; i < 5; ++i)
     for (int j = 0; j < 5; ++j)
     {
@@ -123,36 +115,7 @@ void app::CApp::createTestScene()
       item.color     = core::CColor::red().packRGBA();
       m_linesQueue.push_back(item);
     }
-
-  // const auto pBoxMesh = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Box);
-  // for (int i = 0; i < c_objectCount; ++i)
-  //   m_ecsScene.createRenderableGameObject(
-  //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-  //       pBoxMesh);
-  //
-  // const auto pCylinder = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Cylinder);
-  // for (int i = 0; i < c_objectCount; ++i)
-  //   m_ecsScene.createRenderableGameObject(
-  //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-  //       pCylinder);
-  //
-  // const auto pGeosphere = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Geosphere);
-  // for (int i = 0; i < c_objectCount; ++i)
-  //   m_ecsScene.createRenderableGameObject(
-  //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-  //       pGeosphere);
-  //
-  // const auto pGrid = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Grid);
-  // for (int i = 0; i < c_objectCount; ++i)
-  //   m_ecsScene.createRenderableGameObject(
-  //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 1.0f}},
-  //       pGrid);
-  //
-  // const auto pSphere = m_assetManager.meshManager().builtInPrimitiveMesh(asset::EPrimitiveType::Sphere);
-  // for (int i = 0; i < c_objectCount; ++i)
-  //   m_ecsScene.createRenderableGameObject(
-  //       Transform{math::createRandomVec3(minCoord, maxCoord), Rot{}, Vec3{10.0f, 10.0f, 10.0f}},
-  //       pSphere);
+  
 }
 
 void app::CApp::defaultInputRegistration()

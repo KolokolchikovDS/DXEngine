@@ -32,7 +32,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     nvrhi
     Engine.Runtime.Gameplay
     Engine.Graphics.RHI
-    Engine.Graphics.Frontend
     Engine.Graphics.Backend
     Engine.Graphics.Core
     Engine.Graphics.Resources
