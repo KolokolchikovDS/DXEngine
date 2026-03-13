@@ -39,7 +39,6 @@ namespace gfx
       
       m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(bufferIndex, text);
       m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(bufferIndex, linesQueue);
-
       
       // render
       SRenderResources resources;

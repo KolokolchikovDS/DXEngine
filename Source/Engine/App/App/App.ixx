@@ -29,7 +29,6 @@ namespace app
 
   private:
     void gameLoop();
-    void updateFps();
     void createTestScene();
     void defaultInputRegistration();
 

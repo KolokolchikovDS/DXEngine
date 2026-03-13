@@ -58,20 +58,8 @@ void app::CApp::gameLoop()
 {
   m_fpsCounter.tick();
   m_input.update();
-  //updateFps();
   m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
   m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test debug lines
-}
-
-void app::CApp::updateFps()
-{
-  if (const auto oFps = m_fpsCounter.calculateFps(); oFps.has_value())
-  {
-    const auto fps           = oFps.value();
-    const auto mspf          = (fps > 0) ? (1000.0 / fps) : 0.0;
-    const std::wstring title = std::format(L"FPS: {}  MSPF: {:.3f}", fps, mspf);
-    m_window.setTitle(title.c_str());
-  }
 }
 
 void app::CApp::createTestScene()
