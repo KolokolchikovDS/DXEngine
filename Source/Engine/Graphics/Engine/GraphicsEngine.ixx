@@ -24,36 +24,40 @@ namespace gfx
     CGraphicsEngine(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
       : m_buffersManager{m_deviceManager.rhiDevice()},
         m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
-    { }
+    {
+    }
+
+    void beginFrame() noexcept { m_currentIndex = m_renderer.beginFrame(); }
+
+    void updateGfxResources(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
+    {
+      auto& instanceBuffers = m_buffersManager.instanceBuffers();
+
+      const auto& renderQueue    = scene.renderQueue();
+      const auto& matrices = renderQueue.matrices();
+      instanceBuffers.instanceDataBuffer.updateBufferData(m_currentIndex, matrices.data(), matrices.size());
+
+      m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(m_currentIndex, text);
+      m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(m_currentIndex, linesQueue);
+    }
 
     void draw(ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
     {
-      const auto bufferIndex = m_renderer.beginFrame();
-
-      // update buffers  TODO: need update this before drawing scene
+      auto& renderQueue    = scene.renderQueue();
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
       
-      auto& renderQueue = scene.renderQueue();
-      const auto& matrices = renderQueue.matrices();
-      instanceBuffers.instanceDataBuffer.updateBufferData(bufferIndex, matrices.data(), matrices.size()); 
-      
-      m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(bufferIndex, text);
-      m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(bufferIndex, linesQueue);
-      
-      // render
       SRenderResources resources;
-      resources.indexBuffer = m_buffersManager.meshBuffer().indexBuffer();
-      resources.vertexBuffer = m_buffersManager.meshBuffer().vertexBuffer();
-      resources.instanceDataBuffer =  instanceBuffers.instanceDataBuffer.gpuBuffer(bufferIndex);
-      resources.instanceIndexesBuffer = instanceBuffers.instanceIndicesBuffer.gpuBuffer(bufferIndex);
-      resources.debugLineRenderQueue = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(bufferIndex);
-      
+      resources.indexBuffer           = m_buffersManager.meshBuffer().indexBuffer();
+      resources.vertexBuffer          = m_buffersManager.meshBuffer().vertexBuffer();
+      resources.instanceDataBuffer    = instanceBuffers.instanceDataBuffer.gpuBuffer(m_currentIndex);
+      resources.instanceIndexesBuffer = instanceBuffers.instanceIndicesBuffer.gpuBuffer(m_currentIndex);
+      resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentIndex);
+
       SRenderFrameContext context;
-      context.batches = renderQueue.batches();
+      context.batches        = renderQueue.batches();
       context.frameConstants = scene.frameConstants();
-      //context.text.bounds = text.bounds;
       context.text.glyphCount = text.size();
-      
+
       m_renderer.drawFrame(resources, context, linesQueue.size());
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());
@@ -62,13 +66,13 @@ namespace gfx
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
 
-    const core::SPipelineStatistics& gfxStats() const noexcept {return  m_renderer.stats(); }
-  
+    const core::SPipelineStatistics& gfxStats() const noexcept { return m_renderer.stats(); }
+
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
     CGpuBuffersManager m_buffersManager; // TODO: should be moved to CRenderer
     CRenderer m_renderer;
 
+    int8 m_currentIndex = 0;
   };
-  
 }
