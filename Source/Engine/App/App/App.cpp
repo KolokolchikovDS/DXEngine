@@ -56,11 +56,10 @@ std::optional<int32> app::CApp::go()
 
 void app::CApp::gameLoop()
 {
+  m_graphics.beginFrame();
   m_fpsCounter.tick();
   m_input.update();
   m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  
-  m_graphics.beginFrame();
   m_graphics.updateGfxResources(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue);
   m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_linesQueue); // TODO: remove test debug lines
 }

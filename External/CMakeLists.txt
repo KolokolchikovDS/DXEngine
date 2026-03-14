@@ -111,3 +111,18 @@ set(FASTGLTF_ENABLE_DOCS NO)
 set(FASTGLTF_ENABLE_GLTF_RS NO)
 add_subdirectory(fastgltf)
 set_target_properties(fastgltf PROPERTIES FOLDER "External/FastGLTF")
+
+# ================ PIX ================
+set(PIX_DIR "${CMAKE_SOURCE_DIR}/External/PIX")
+
+if(NOT EXISTS "${PIX_DIR}/Bin/x64/WinPixEventRuntime.lib")
+    message(FATAL_ERROR "PIX not found at: ${PIX_DIR}")
+endif()
+
+add_library(WinPixEventRuntime SHARED IMPORTED GLOBAL)
+
+set_target_properties(WinPixEventRuntime PROPERTIES
+    IMPORTED_IMPLIB "${PIX_DIR}/Bin/x64/WinPixEventRuntime.lib"
+    IMPORTED_LOCATION "${PIX_DIR}/Bin/x64/WinPixEventRuntime.dll"
+    INTERFACE_INCLUDE_DIRECTORIES "${PIX_DIR}/Include/WinPixEventRuntime"
+)

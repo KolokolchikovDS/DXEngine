@@ -41,3 +41,19 @@ engine_collect_targets_recursive(TEST_TARGETS Source)
 
 engine_apply_options_to_targets(${ENGINE_TARGETS})
 engine_apply_options_to_targets(${TEST_TARGETS})
+
+
+#================ COPY EXTERNAL DLLs ================
+add_custom_target(CopyPixDll ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "$<TARGET_FILE:WinPixEventRuntime>"
+    "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<TARGET_FILE_NAME:WinPixEventRuntime>"
+    COMMENT "Copying WinPixEventRuntime.dll to output bin directory"
+)
+set_target_properties(CopyPixDll PROPERTIES FOLDER "Internal")
+
+foreach(tgt IN LISTS ENGINE_TARGETS TEST_TARGETS)
+    if(TARGET ${tgt})
+        add_dependencies(${tgt} CopyPixDll)
+    endif()
+endforeach()
