@@ -12,5 +12,4 @@ _deps
 CMakeUserPresets.json
 
 build/
-External/
 .vs/
