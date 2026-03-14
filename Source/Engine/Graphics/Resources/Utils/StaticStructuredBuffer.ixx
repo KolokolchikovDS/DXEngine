@@ -25,26 +25,28 @@ namespace gfx
       }
     }
 
-    void updateBufferData(int8 bufferIndex, const FVector<Type>& data)
+    void updateBufferData(nvrhi::CommandListHandle commandList, int8 bufferIndex, const FVector<Type>& data)
     {
       assert(bufferIndex >= 0 && bufferIndex < numBuffs);
       assert(data.size() < countTypes);
       
       updateGpuBuffer<Type>(
           m_device,
+          commandList,
           m_uploadBuffers[bufferIndex],
           m_gpuBuffers[bufferIndex],
           data.data(),
           data.size());
     }
 
-    void updateBufferData(int8 bufferIndex, const void* data, size_t size)
+    void updateBufferData(nvrhi::CommandListHandle commandList, int8 bufferIndex, const void* data, size_t size)
     {
       assert(bufferIndex >= 0 && bufferIndex < numBuffs);
       assert(size < countTypes);
       
       updateGpuBuffer<Type>(
           m_device,
+          commandList,
           m_uploadBuffers[bufferIndex],
           m_gpuBuffers[bufferIndex],
           data,

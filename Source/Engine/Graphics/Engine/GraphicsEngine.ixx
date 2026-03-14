@@ -7,6 +7,7 @@ import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.GpuMesh;
+import Engine.Graphics.Core.GpuProfiler;
 
 import Engine.Runtime.Gameplay.Ecs.Scene;
 
@@ -15,6 +16,7 @@ import Engine.Foundation.TextTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Render.Batch;
 import Engine.Foundation.CpuProfiler;
+
 
 namespace gfx
 {
@@ -39,16 +41,23 @@ namespace gfx
         const FVector<core::SCharacterRenderInfo>& text,
         const FVector<SDebugLineRenderItem>& linesQueue)
     {
-      core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
 
       const auto& renderQueue = scene.renderQueue();
       const auto& matrices    = renderQueue.matrices();
-      instanceBuffers.instanceDataBuffer.updateBufferData(m_currentIndex, matrices.data(), matrices.size());
 
-      m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(m_currentIndex, text);
-      m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(m_currentIndex, linesQueue);
+      auto cmdList = m_deviceManager.rhiDevice()->createCommandList();
+      cmdList->open();
+      {
+        ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+      
+        instanceBuffers.instanceDataBuffer.updateBufferData(cmdList, m_currentIndex, matrices.data(), matrices.size());
+        m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(cmdList, m_currentIndex, text);
+        m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(cmdList, m_currentIndex, linesQueue);
+      }
+
+      cmdList->close();
+      m_deviceManager.rhiDevice()->executeCommandList(cmdList);
     }
 
     void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)

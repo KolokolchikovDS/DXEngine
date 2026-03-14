@@ -1,5 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <d3d12.h>
 export module Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
@@ -7,6 +8,7 @@ import Engine.Graphics.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.Core.GpuProfiler;
 
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Constants;
@@ -15,6 +17,7 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.Color;
 
 
 namespace gfx
@@ -87,11 +90,12 @@ namespace gfx
   {
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
-      : m_meshBuffer{pDevice},
-        m_instanceBuffers{pDevice},
-        m_textBuffers{pDevice},
-        m_meshletBuffer{pDevice},
-        m_debugPrimitives{pDevice}
+      : m_device{pDevice},
+        m_meshBuffer{m_device},
+        m_instanceBuffers{m_device},
+        m_textBuffers{m_device},
+        m_meshletBuffer{m_device},
+        m_debugPrimitives{m_device}
     {
     }
 
@@ -109,9 +113,30 @@ namespace gfx
 
     SDebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
     const SDebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
+    
+    void updateTextBuffers(
+        const FVector<GlyphVertexType>& vertices,
+        FVector<gfx::GlyphTriangleType> triangles,
+        FVector<core::EGlyphPrimitiveType> types,
+        FVector<core::SGlyphletInfo> info)
+    {
+      auto cmdList = m_device->createCommandList();
+      cmdList->open();
+      {
+        ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+      
+        m_textBuffers.glyphVertexBuffer.updateBufferData(cmdList, 0, vertices);
+        m_textBuffers.glyphTrianglesBuffer.updateBufferData(cmdList, 0, triangles);
+        m_textBuffers.glyphPerPrimitiveBuffer.updateBufferData(cmdList, 0, types);
+        m_textBuffers.glypletInfoBuffer.updateBufferData(cmdList, 0, info);
+      }
 
+      cmdList->close();
+      m_device->executeCommandList(cmdList);
+    }
 
   private:
+    nvrhi::IDevice* m_device;
     CGpuMeshBuffer m_meshBuffer;
     SInstanceBuffers m_instanceBuffers;
     STextBuffers m_textBuffers;

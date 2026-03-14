@@ -15,14 +15,14 @@ namespace gfx
   public:
     explicit CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity = 1024);
 
-    size_t appendData(const FVector<Type>& data);
+    size_t appendData(nvrhi::CommandListHandle commandList, const FVector<Type>& data);
 
     nvrhi::BufferHandle gpuBuffer() const noexcept { return m_gpuBuffer; }
     size_t size() const noexcept { return m_currentCount; }
     size_t capacity() const noexcept { return m_capacity; }
 
   private:
-    void resize(size_t neededCapacity);
+    void resize(nvrhi::CommandListHandle commandList, size_t neededCapacity);
 
     nvrhi::IDevice* m_device;
     FString m_debugName;
@@ -33,7 +33,7 @@ namespace gfx
     nvrhi::BufferHandle m_gpuBuffer;
   };
 
-  
+
   template <typename Type>
   CDynamicStructuredBuffer<Type>::CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity)
     : m_device{device},
@@ -46,7 +46,7 @@ namespace gfx
   }
 
   template <typename Type>
-  size_t CDynamicStructuredBuffer<Type>::appendData(const FVector<Type>& data)
+  size_t CDynamicStructuredBuffer<Type>::appendData(nvrhi::CommandListHandle commandList, const FVector<Type>& data)
   {
     if (data.empty())
       return m_currentCount;
@@ -55,10 +55,10 @@ namespace gfx
     size_t newCount   = m_currentCount + countToAdd;
 
     if (newCount > m_capacity)
-      resize(newCount);
+      resize(commandList, newCount);
 
     writeToGpuBuffer<Type>(
-        m_device,
+        commandList,
         m_gpuBuffer,
         data.data(),
         countToAdd,
@@ -70,7 +70,7 @@ namespace gfx
   }
 
   template <typename Type>
-  void CDynamicStructuredBuffer<Type>::resize(size_t neededCapacity)
+  void CDynamicStructuredBuffer<Type>::resize(nvrhi::CommandListHandle commandList, size_t neededCapacity)
   {
     size_t newCapacity = std::max(size_t(neededCapacity * 1.2), size_t(m_capacity * 1.5));
 
@@ -83,7 +83,7 @@ namespace gfx
         m_debugName);
 
     if (m_currentCount > 0 && m_gpuBuffer)
-      copyGpuBuffer<Type>(m_device, newBuffer, m_gpuBuffer, m_currentCount);
+      copyGpuBuffer<Type>(commandList, newBuffer, m_gpuBuffer, m_currentCount);
 
     m_gpuBuffer = newBuffer;
     m_capacity  = newCapacity;

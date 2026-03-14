@@ -15,7 +15,7 @@ namespace asset
   public:
     explicit CAssetManager(gfx::CGpuBuffersManager& resourceManager)
       : m_meshManager{resourceManager},
-        m_fontManager{resourceManager.textBuffers()}
+        m_fontManager{resourceManager}
     {
     }
 

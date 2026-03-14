@@ -35,6 +35,7 @@ export namespace gfx
   template <typename Type>
   void updateGpuBuffer(
       nvrhi::DeviceHandle device,
+      nvrhi::CommandListHandle commandList,
       nvrhi::BufferHandle uploadBuffer,
       nvrhi::BufferHandle gpuBuffer,
       const void* data,
@@ -44,36 +45,26 @@ export namespace gfx
     assert(pMappedBuf);
 
     memcpy(pMappedBuf, data, size * sizeof(Type));
-
-    auto commandList = device->createCommandList();
-    commandList->open();
-
+    
     commandList->copyBuffer(
         gpuBuffer,
         0,
         uploadBuffer,
         0,
         size * sizeof(Type));
-
-    commandList->close();
-
-    device->executeCommandList(commandList); // TODO: return command list instead execute
+    
     device->unmapBuffer(uploadBuffer);
   }
 
   template <typename Type>
   void copyGpuBuffer(
-      nvrhi::DeviceHandle device,
+      nvrhi::CommandListHandle commandList,
       nvrhi::BufferHandle destBuffer,
       nvrhi::BufferHandle srcBuffer,
       size_t countToCopy)
   {
     if (countToCopy == 0)
       return;
-
-    auto commandList = device->createCommandList();
-    commandList->open();
-
     commandList->copyBuffer(
         destBuffer,
         0,
@@ -81,13 +72,11 @@ export namespace gfx
         0,
         countToCopy * sizeof(Type));
 
-    commandList->close();
-    device->executeCommandList(commandList);
   }
 
   template <typename Type>
   void writeToGpuBuffer(
-      nvrhi::DeviceHandle device,
+      nvrhi::CommandListHandle commandList,
       nvrhi::BufferHandle gpuBuffer,
       const void* data,
       size_t count,
@@ -95,17 +84,11 @@ export namespace gfx
   {
     if (count == 0)
       return;
-
-    auto commandList = device->createCommandList();
-    commandList->open();
-
+    
     commandList->writeBuffer(
         gpuBuffer,
         data,
         count * sizeof(Type),
         destOffsetIndex * sizeof(Type));
-
-    commandList->close();
-    device->executeCommandList(commandList);
   }
 }

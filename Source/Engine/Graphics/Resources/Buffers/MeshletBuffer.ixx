@@ -1,8 +1,10 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <d3d12.h>
 export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
+import Engine.Graphics.Core.GpuProfiler;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -51,13 +53,22 @@ namespace gfx
       for (auto& lod : meshletGeo.lods)
         lod.meshletOffset += globalMeshletBase;
 
-
-      m_verticesBuffer.appendData(meshletGeo.vertices);
-      m_meshletVerticesBuffer.appendData(meshletGeo.meshletVertices);
-      m_meshletsBuffer.appendData(meshletGeo.meshlets);
-      m_meshletBounds.appendData(meshletGeo.meshletBounds);
-      m_meshletTrianglesBuffer.appendData(meshletGeo.meshletTriangles);
-      m_lodsBuffer.appendData(meshletGeo.lods);
+      auto cmdList = m_device->createCommandList();
+      cmdList->open();
+      
+      {
+        ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+      
+        m_verticesBuffer.appendData(cmdList, meshletGeo.vertices);
+        m_meshletVerticesBuffer.appendData(cmdList, meshletGeo.meshletVertices);
+        m_meshletsBuffer.appendData(cmdList, meshletGeo.meshlets);
+        m_meshletBounds.appendData(cmdList, meshletGeo.meshletBounds);
+        m_meshletTrianglesBuffer.appendData(cmdList, meshletGeo.meshletTriangles);
+        m_lodsBuffer.appendData(cmdList, meshletGeo.lods);
+      }
+      
+      cmdList->close();
+      m_device->executeCommandList(cmdList);
 
       core::SMeshletRenderItem res;
       res.lodsOffset      = globalLodsBase;

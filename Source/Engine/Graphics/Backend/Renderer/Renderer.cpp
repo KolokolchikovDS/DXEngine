@@ -5,7 +5,7 @@ import Engine.Graphics.RenderGraph;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.NativeQueue;
-
+import Engine.Graphics.Core.GpuProfiler;
 
 gfx::CRenderer::CRenderer(
     dx12::CD3D12DeviceManager& device,
@@ -46,9 +46,14 @@ void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameCo
   
   auto cmdList = m_device->createCommandList();
   cmdList->open();
-  m_pipelineStats.begin(cmdList, m_frameIndex);
-  m_renderGraph.render(cmdList, resources, context, lines);
-  m_pipelineStats.end(cmdList, m_frameIndex);
+  
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    m_pipelineStats.begin(cmdList, m_frameIndex);
+    m_renderGraph.render(cmdList, resources, context, lines);
+    m_pipelineStats.end(cmdList, m_frameIndex);
+  }
+  
   cmdList->close();
   m_device->executeCommandList(cmdList);
 }

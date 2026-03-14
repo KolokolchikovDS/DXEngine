@@ -1,8 +1,9 @@
 module;
 #include <Windows.h>
+#include <d3d12.h>
+#include <nvrhi/nvrhi.h>
 #define USE_PIX
 #include <pix3.h>
-#include <d3d12.h>
 
 export module Engine.Graphics.Core.GpuProfiler;
 import Engine.Foundation.CpuProfiler;
@@ -10,26 +11,28 @@ import Engine.Foundation.Color;
 
 namespace gfx
 {
+  export constexpr auto c_gpuColor = core::CColor::orange();;
+
   export struct ProfileGpuCmdList
   {
-    __forceinline ProfileGpuCmdList(ID3D12GraphicsCommandList* cmdList, const char* name, core::CColor color)
-      : m_cmdList{cmdList}
+    ProfileGpuCmdList(nvrhi::CommandListHandle cmdList, const char* name, core::CColor color)
+      : m_nativeCmdList{(ID3D12GraphicsCommandList*)cmdList->getNativeObject(nvrhi::ObjectTypes::D3D12_GraphicsCommandList)}
     {
       if constexpr (c_profilingEnabled)
-        PIXBeginEvent(cmdList, PIX_COLOR(color.m_red, color.m_green, color.m_blue), name);
+        PIXBeginEvent(m_nativeCmdList, PIX_COLOR(color.m_red, color.m_green, color.m_blue), name);
     }
 
-    __forceinline ~ProfileGpuCmdList()
+    ~ProfileGpuCmdList()
     {
       if constexpr (c_profilingEnabled)
-        PIXEndEvent(m_cmdList);
+        PIXEndEvent(m_nativeCmdList);
     }
 
     ProfileGpuCmdList(const ProfileGpuCmdList&)            = delete;
     ProfileGpuCmdList& operator=(const ProfileGpuCmdList&) = delete;
 
   private:
-    ID3D12GraphicsCommandList* m_cmdList;
+    ID3D12GraphicsCommandList* m_nativeCmdList;
   };
 
   export struct ProfileGpuCmdQueue

@@ -13,7 +13,6 @@ export
   constexpr auto c_sceneColor = core::CColor::blue();
   constexpr auto c_appColor = core::CColor::cyan();
   constexpr auto c_gfxColor = core::CColor::red();
-  constexpr auto c_gpuColor = core::CColor::orange();
   constexpr auto c_inputColor = core::CColor::magenta();
 }
 
