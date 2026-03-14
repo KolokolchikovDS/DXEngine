@@ -10,7 +10,7 @@ import Engine.Platform.Window.Mouse;
 import Engine.Foundation.ObjectId;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
-
+import Engine.Foundation.Profiler;
 
 namespace input
 {
@@ -50,6 +50,8 @@ namespace input
 
     void update()
     {
+      core::ProfileCpu pf(__FUNCTION__, c_inputColor);
+      
       for (auto& [name, action] : m_keyboardActions)
         action.update(m_inputController);
 

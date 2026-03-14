@@ -11,6 +11,7 @@ import Engine.Foundation.EntityId;
 import Engine.Foundation.Render.Queue;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
+import Engine.Foundation.Profiler;
 
 import <string_view>;
 
@@ -42,6 +43,8 @@ namespace ecs
 
     void update(float dt) noexcept
     {
+      core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
+      
       updateMainCameraMovement(dt);
       updateMovement(dt);
       updateRotation(dt);

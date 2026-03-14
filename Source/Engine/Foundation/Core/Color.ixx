@@ -12,7 +12,7 @@ namespace core
     uint8 m_blue;
     uint8 m_alpha;
 
-    CColor()
+    constexpr CColor()
       : m_red(0),
         m_green(0),
         m_blue(0),
@@ -20,7 +20,7 @@ namespace core
     {
     }
 
-    CColor(uint8 r, uint8 g, uint8 b, uint8 a = 255)
+    constexpr CColor(uint8 r, uint8 g, uint8 b, uint8 a = 255)
       : m_red{r},
         m_green(g),
         m_blue{b},
@@ -28,7 +28,7 @@ namespace core
     {
     }
 
-    explicit CColor(uint32 hexValue)
+   constexpr explicit  CColor(uint32 hexValue)
     {
       m_red   = (hexValue >> 24) & 0xFF;
       m_green = (hexValue >> 16) & 0xFF;
@@ -36,7 +36,7 @@ namespace core
       m_alpha = (hexValue) & 0xFF;
     }
 
-    uint32 packRGBA() const
+    constexpr uint32 packRGBA() const
     {
       return (static_cast<uint32>(m_red) << 24) |
              (static_cast<uint32>(m_green) << 16) |
@@ -44,7 +44,7 @@ namespace core
              (static_cast<uint32>(m_alpha));
     }
 
-    uint32 packABGR() const
+    constexpr uint32 packABGR() const
     {
       return (static_cast<uint32>(m_alpha) << 24) |
              (static_cast<uint32>(m_blue) << 16) |
@@ -52,7 +52,7 @@ namespace core
              (static_cast<uint32>(m_red));
     }
 
-    void toFloatArray(float outColor[4]) const
+    constexpr void toFloatArray(float outColor[4]) const
     {
       outColor[0] = m_red / 255.0f;
       outColor[1] = m_green / 255.0f;
@@ -63,16 +63,16 @@ namespace core
     bool operator==(const CColor& other) const = default;
     bool operator!=(const CColor& other) const = default;
 
-    static CColor white() { return CColor(255, 255, 255); }
-    static CColor black() { return CColor(0, 0, 0); }
-    static CColor red() { return CColor(255, 0, 0); }
-    static CColor green() { return CColor(0, 255, 0); }
-    static CColor blue() { return CColor(0, 0, 255); }
-    static CColor yellow() { return CColor(255, 255, 0); }
-    static CColor cyan() { return CColor(0, 255, 255); }
-    static CColor magenta() { return CColor(255, 0, 255); }
-    static CColor gray() { return CColor(128, 128, 128); }
-    static CColor orange() { return CColor(255, 165, 0); }
-    static CColor transparent() { return CColor(0, 0, 0, 0); }
+    static constexpr CColor white() { return CColor(255, 255, 255); }
+    static constexpr CColor black() { return CColor(0, 0, 0); }
+    static constexpr CColor red() { return CColor(255, 0, 0); }
+    static constexpr CColor green() { return CColor(0, 255, 0); }
+    static constexpr CColor blue() { return CColor(0, 0, 255); }
+    static constexpr CColor yellow() { return CColor(255, 255, 0); }
+    static constexpr CColor cyan() { return CColor(0, 255, 255); }
+    static constexpr CColor magenta() { return CColor(255, 0, 255); }
+    static constexpr CColor gray() { return CColor(128, 128, 128); }
+    static constexpr CColor orange() { return CColor(255, 165, 0); }
+    static constexpr CColor transparent() { return CColor(0, 0, 0, 0); }
   };
 }

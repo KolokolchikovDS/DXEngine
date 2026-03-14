@@ -14,7 +14,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Render.Batch;
-
+import Engine.Foundation.Profiler;
 
 namespace gfx
 {
@@ -27,14 +27,24 @@ namespace gfx
     {
     }
 
-    void beginFrame() noexcept { m_currentIndex = m_renderer.beginFrame(); }
-
-    void updateGfxResources(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
+    void beginFrame() noexcept
     {
+      core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+
+      m_currentIndex = m_renderer.beginFrame();
+    }
+
+    void updateGfxResources(
+        const ecs::CScene& scene,
+        const FVector<core::SCharacterRenderInfo>& text,
+        const FVector<SDebugLineRenderItem>& linesQueue)
+    {
+      core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
 
-      const auto& renderQueue    = scene.renderQueue();
-      const auto& matrices = renderQueue.matrices();
+      const auto& renderQueue = scene.renderQueue();
+      const auto& matrices    = renderQueue.matrices();
       instanceBuffers.instanceDataBuffer.updateBufferData(m_currentIndex, matrices.data(), matrices.size());
 
       m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(m_currentIndex, text);
@@ -43,9 +53,11 @@ namespace gfx
 
     void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
     {
-      const auto& renderQueue    = scene.renderQueue();
+      core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+
+      const auto& renderQueue     = scene.renderQueue();
       const auto& instanceBuffers = m_buffersManager.instanceBuffers();
-      
+
       SRenderResources resources;
       resources.indexBuffer           = m_buffersManager.meshBuffer().indexBuffer();
       resources.vertexBuffer          = m_buffersManager.meshBuffer().vertexBuffer();
@@ -54,8 +66,8 @@ namespace gfx
       resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentIndex);
 
       SRenderFrameContext context;
-      context.batches        = renderQueue.batches();
-      context.frameConstants = scene.frameConstants();
+      context.batches         = renderQueue.batches();
+      context.frameConstants  = scene.frameConstants();
       context.text.glyphCount = text.size();
 
       m_renderer.drawFrame(resources, context, linesQueue.size());

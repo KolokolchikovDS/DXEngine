@@ -18,6 +18,7 @@ import Engine.Runtime.Input.Export;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.Profiler;
 
 import <optional>;
 import <memory>;
@@ -56,6 +57,8 @@ std::optional<int32> app::CApp::go()
 
 void app::CApp::gameLoop()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_appColor) ;
+  
   m_graphics.beginFrame();
   m_fpsCounter.tick();
   m_input.update();
@@ -66,6 +69,8 @@ void app::CApp::gameLoop()
 
 void app::CApp::createTestScene()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_appColor) ;
+  
   using namespace ecs;
 
   auto cameraId = m_ecsScene.world().add<CameraArchetype>(

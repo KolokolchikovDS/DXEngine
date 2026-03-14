@@ -8,8 +8,11 @@ import Engine.Graphics.RHI.DX12.NativeDevice;
 import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.CheckError;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
+import Engine.Foundation.Profiler;
+
 import <atomic>;
 
 
@@ -37,6 +40,8 @@ CD3D12FrameManager::CD3D12FrameManager(
   : m_backBufferParams{creationParams},
     m_nvrhiDevice{rhiDevice}
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   createSwapChain(factory, device, queue);
   createRenderTargets();
   createFrameBuffers();
@@ -49,6 +54,8 @@ CD3D12FrameManager::~CD3D12FrameManager()
 
 void CD3D12FrameManager::resize(int32 width, int32 height)
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   if (width <= 50 || height <= 50)
     return;
   if (width == m_backBufferParams.backBufferWidth && height == m_backBufferParams.backBufferHeight)
@@ -61,6 +68,8 @@ void CD3D12FrameManager::resize(int32 width, int32 height)
 
 int8 CD3D12FrameManager::beginFrame()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   if (m_isNeedResize.exchange(false))
   {
     waitForFrame(currentFrameContext(), m_fence);
@@ -74,6 +83,8 @@ int8 CD3D12FrameManager::beginFrame()
 
 bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   UINT presentFlags = 0;
   if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
     presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
@@ -90,6 +101,8 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 
 void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12NativeDevice& device, CD3D12GraphicsQueue& queue)
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   ZeroMemory(&m_swapChainDesc, sizeof(m_swapChainDesc));
   m_swapChainDesc.Width              = m_backBufferParams.backBufferWidth;
   m_swapChainDesc.Height             = m_backBufferParams.backBufferHeight;
@@ -153,6 +166,8 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 
 void CD3D12FrameManager::createRenderTargets()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   for (int8 i = 0; i < m_backBufferParams.swapChainBufferCount; i++)
   {
     m_swapChain->GetBuffer(i, IID_PPV_ARGS(&m_frameContexts[i].swapChainBackbuffer)) >> Check;
@@ -202,6 +217,8 @@ void CD3D12FrameManager::createRenderTargets()
 
 void CD3D12FrameManager::createFrameBuffers()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   for (uint32 i = 0; i < m_swapChainDesc.BufferCount; i++)
   {
     auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[i].backbufferTexture)
@@ -215,6 +232,8 @@ void CD3D12FrameManager::createFrameBuffers()
 
 void CD3D12FrameManager::releaseRenderTargets()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   for (auto& fc : m_frameContexts)
   {
     fc.framebuffer         = nullptr;
@@ -232,6 +251,8 @@ void CD3D12FrameManager::releaseRenderTargets()
 
 void CD3D12FrameManager::destroyFrameResources()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   releaseRenderTargets();
 
   for (auto& fc : m_frameContexts)
@@ -248,6 +269,8 @@ void CD3D12FrameManager::destroyFrameResources()
 
 void CD3D12FrameManager::resizeSwapChain()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   releaseRenderTargets();
 
   if (!m_swapChain)
