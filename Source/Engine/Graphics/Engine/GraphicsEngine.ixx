@@ -41,10 +41,10 @@ namespace gfx
       m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(m_currentIndex, linesQueue);
     }
 
-    void draw(ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
+    void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
     {
-      auto& renderQueue    = scene.renderQueue();
-      auto& instanceBuffers = m_buffersManager.instanceBuffers();
+      const auto& renderQueue    = scene.renderQueue();
+      const auto& instanceBuffers = m_buffersManager.instanceBuffers();
       
       SRenderResources resources;
       resources.indexBuffer           = m_buffersManager.meshBuffer().indexBuffer();
@@ -65,12 +65,11 @@ namespace gfx
 
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
-
     const core::SPipelineStatistics& gfxStats() const noexcept { return m_renderer.stats(); }
 
   private:
     dx12::CD3D12DeviceManager m_deviceManager;
-    CGpuBuffersManager m_buffersManager; // TODO: should be moved to CRenderer
+    CGpuBuffersManager m_buffersManager;
     CRenderer m_renderer;
 
     int8 m_currentIndex = 0;

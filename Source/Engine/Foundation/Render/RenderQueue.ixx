@@ -93,8 +93,8 @@ namespace core
     }
 
 
-    const FVector<Matrix>& matrices() const { return m_matrices; }
-    FVector<RenderBatch> batches() { return m_batches; }
+    const FVector<Matrix>& matrices() const noexcept { return m_matrices; }
+    const FVector<RenderBatch>& batches()  const noexcept { return m_batches; }
 
   private:
     FVector<SRenderCommand> m_commands;
