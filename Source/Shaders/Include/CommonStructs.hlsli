@@ -48,7 +48,8 @@ struct PerInstanceData
 
 struct InstanceData
 {
-  float4x4 worldMatrix;
+  float4x4 world;
+  float4x4 mvp;
 };
 
 struct Vertex

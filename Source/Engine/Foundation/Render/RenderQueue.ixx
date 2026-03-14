@@ -14,7 +14,8 @@ namespace core
   struct SRenderCommand
   {
     EntityId entity;
-    Matrix matrix;
+    Matrix world;
+    Matrix mvp;
     SMeshletRenderItem item;
 
     uint32 getSortKey() const
@@ -29,20 +30,20 @@ namespace core
     explicit CRenderQueue(size_t initCapacity)
     {
       m_commands.reserve(initCapacity);
-      m_matrices.reserve(initCapacity);
+      m_instanceData.reserve(initCapacity);
       m_entities.reserve(initCapacity);
       m_batches.reserve(32);
     }
 
-    void push(EntityId id, const Matrix& mat, const SMeshletRenderItem& item)
+    void push(EntityId id, const Matrix& world, const Matrix& mvp, const SMeshletRenderItem& item)
     {
-      m_commands.push_back({id, mat, item});
+      m_commands.push_back({id, world, mvp, item});
     }
 
     void clear() noexcept
     {
       m_commands.clear();
-      m_matrices.clear();
+      m_instanceData.clear();
       m_entities.clear();
       m_batches.clear();
     }
@@ -66,7 +67,7 @@ namespace core
       for (int i = 0; i < m_commands.size(); ++i)
       {
         const auto& cmd = m_commands[i];
-        m_matrices.push_back(cmd.matrix);
+        m_instanceData.push_back({cmd.world, cmd.mvp});
         m_entities.push_back(cmd.entity);
 
         bool isLast     = (i == m_commands.size() - 1);
@@ -93,12 +94,12 @@ namespace core
     }
 
 
-    const FVector<Matrix>& matrices() const noexcept { return m_matrices; }
+    const FVector<SGpuInstanceData>& matrices() const noexcept { return m_instanceData; }
     const FVector<RenderBatch>& batches()  const noexcept { return m_batches; }
 
   private:
     FVector<SRenderCommand> m_commands;
-    FVector<Matrix> m_matrices;
+    FVector<SGpuInstanceData> m_instanceData;
     FVector<EntityId> m_entities;
     FVector<RenderBatch> m_batches;
   };

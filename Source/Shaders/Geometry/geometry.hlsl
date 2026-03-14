@@ -43,7 +43,7 @@ VSOut VS(VSIn vin, uint globalInstanceID : SV_InstanceID)
 {
     VSOut res;
     int instanceIndex = instaceIndexes[g_perInstance.perInstanceOffset + globalInstanceID];
-    float4 posW = mul(float4(vin.posL, 1.0f), instanceBuffer[instanceIndex].worldMatrix);
+    float4 posW = mul(float4(vin.posL, 1.0f), instanceBuffer[instanceIndex].world);
     res.posW = posW.xyz;
     res.posH = mul(posW, g_frame.viewProj);
     return res;

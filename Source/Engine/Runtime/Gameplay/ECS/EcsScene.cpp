@@ -23,7 +23,7 @@ namespace
   core::SFrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-    
+
     core::SFrustumData res;
 
     const auto invVP = camViewProj.inverse();
@@ -105,7 +105,7 @@ namespace
   bool isVisible(const Vec4& frustumSphere, const Vec3& objectPos, float objectScale, const core::SBoundingSphere& objectSphere)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-    
+
     float worldRadius = objectSphere.sphere.w() * objectScale;
 
     float sumRadii = frustumSphere.w() + worldRadius;
@@ -127,7 +127,7 @@ namespace
 void ecs::CScene::updateMainCameraMovement(float dt)
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-  
+
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
   if (!oCameraView.has_value())
   {
@@ -207,7 +207,7 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 void ecs::CScene::updateMovement(float dt)
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-  
+
   m_ecsWorld.forEach(
       [dt](core::EntityId, PositionComp& pos, const VelocityComp& vel) // TODO: need to add the ability to do this without an EntityId.
       {
@@ -218,19 +218,19 @@ void ecs::CScene::updateMovement(float dt)
 void ecs::CScene::updateRotation(float dt)
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-  
+
   m_ecsWorld.forEach(
-    [dt](core::EntityId, RotationComp& rot, const AngularVelocityComp& vel)
-    {
-      auto angVelRotator = vel.angularVelocity * dt;
-      rot.rotation = rot.rotation * Quat{angVelRotator};
-    });
+      [dt](core::EntityId, RotationComp& rot, const AngularVelocityComp& vel)
+      {
+        auto angVelRotator = vel.angularVelocity * dt;
+        rot.rotation       = rot.rotation * Quat{angVelRotator};
+      });
 }
 
 void ecs::CScene::updateRenderQueue()
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-  
+
   m_renderQueue.clear();
 
   m_ecsWorld.forEach(
@@ -238,8 +238,9 @@ void ecs::CScene::updateRenderQueue()
       {
         if (isVisible(m_frameConstants.frustum.sphere, pos.position, rend.scale, rend.renderItem.meshBounds))
         {
-          auto matrix = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
-          m_renderQueue.push(id, std::move(matrix), rend.renderItem);
+          auto world = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
+          auto mvp   = m_frameConstants.viewProj * world;
+          m_renderQueue.push(id, std::move(world), std::move(mvp), rend.renderItem);
         }
       });
 
@@ -249,7 +250,7 @@ void ecs::CScene::updateRenderQueue()
 void ecs::CScene::updateFrameConstants()
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-  
+
   // TODO: Optimize this. Need create once and simple move each frame.
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
   if (!oCameraView.has_value())

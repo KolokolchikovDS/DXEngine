@@ -136,7 +136,7 @@ void AS(
   if (instanceIndex < g_instanceConstants.instanceCount)
   {
     uint globalInstanceIdx = g_instanceConstants.instanceOffset + instanceIndex;
-    float4x4 world         = g_instanceData[globalInstanceIdx].worldMatrix;
+    float4x4 world         = g_instanceData[globalInstanceIdx].world;
 
     float maxScale = getMaxScale(world);
 
@@ -210,10 +210,8 @@ void MS(
   {
     uint vertexIndex = m.vertexOffset + gtid;
     vertexIndex      = g_meshletVertices[vertexIndex];
-
-    float4x4 mvp = mul(g_instanceData[globalInstanceIndex].worldMatrix, g_framePass.viewProj);
-
-    vertices[gtid].posH = mul(float4(g_vertices[vertexIndex].posL, 1.0), mvp);
+    
+    vertices[gtid].posH = mul(float4(g_vertices[vertexIndex].posL, 1.0), g_instanceData[globalInstanceIndex].mvp);
 
     float3 color = float3(
         float(globalMeshletIndex & 1),

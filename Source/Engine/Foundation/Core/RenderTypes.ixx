@@ -93,9 +93,10 @@ export namespace core
     CInstanceId instanceId;
   };
 
-  struct SGpuInstanceData
+  struct alignas(16) SGpuInstanceData
   {
-    Matrix worldMatrix;
+    Matrix world;
+    Matrix mvp;
   };
 
   struct SWindowDimensions

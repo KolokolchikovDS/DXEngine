@@ -54,4 +54,4 @@ compile_shaders_dx12(
 )
 
 add_dependencies(Shaders Shaders_Compile)
-set_target_properties(Shaders_Compile PROPERTIES FOLDER "Shaders")
+set_target_properties(Shaders_Compile PROPERTIES FOLDER "Internal")
