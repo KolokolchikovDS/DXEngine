@@ -22,7 +22,10 @@ target_sources(Engine.Foundation PRIVATE ${FOUNDATION_FILES})
 source_group(TREE "${FOUNDATION_BASE_DIR}" FILES ${FOUNDATION_FILES})
 
 # ================ LINKS ================
-target_link_libraries(Engine.Foundation PUBLIC DirectXMath)
+target_link_libraries(Engine.Foundation PUBLIC 
+    DirectXMath
+    WinPixEventRuntime)
+    
 target_link_libraries(Engine.Foundation PRIVATE
      TBB::tbb
      boost_unordered
