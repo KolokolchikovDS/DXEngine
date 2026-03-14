@@ -14,7 +14,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Render.Batch;
-import Engine.Foundation.Profiler;
+import Engine.Foundation.CpuProfiler;
 
 namespace gfx
 {

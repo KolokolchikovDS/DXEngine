@@ -18,7 +18,7 @@ import Engine.Runtime.Input.Export;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.Profiler;
+import Engine.Foundation.CpuProfiler;
 
 import <optional>;
 import <memory>;

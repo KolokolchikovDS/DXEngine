@@ -3,19 +3,18 @@ module;
 #define USE_PIX
 #include <pix3.h>
 
-export module Engine.Foundation.Profiler;
+export module Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Color;
-import <string>;
-
-
-constexpr bool c_profilingEnabled = true;
 
 export
 {
-  constexpr core::CColor c_sceneColor = core::CColor::blue();
-  constexpr core::CColor c_appColor = core::CColor::cyan();
-  constexpr core::CColor c_gfxColor = core::CColor::red();
-  constexpr core::CColor c_inputColor = core::CColor::magenta();
+  constexpr auto c_profilingEnabled = true;
+  
+  constexpr auto c_sceneColor = core::CColor::blue();
+  constexpr auto c_appColor = core::CColor::cyan();
+  constexpr auto c_gfxColor = core::CColor::red();
+  constexpr auto c_gpuColor = core::CColor::orange();
+  constexpr auto c_inputColor = core::CColor::magenta();
 }
 
 namespace core
@@ -37,4 +36,6 @@ namespace core
     ProfileCpu(const ProfileCpu&)            = delete;
     ProfileCpu& operator=(const ProfileCpu&) = delete;
   };
+
+  
 }

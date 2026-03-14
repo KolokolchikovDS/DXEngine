@@ -11,7 +11,7 @@ import Engine.Foundation.EntityId;
 import Engine.Foundation.Render.Queue;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
-import Engine.Foundation.Profiler;
+import Engine.Foundation.CpuProfiler;
 
 import <string_view>;
 
