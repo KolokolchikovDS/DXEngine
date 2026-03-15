@@ -35,6 +35,7 @@ namespace asset
     FUniquePtr<CMeshAsset> createGrid(const SGridCreatingData&, const FString&) const;
 
     FUniquePtr<CMeshAsset> createMesh(const core::SMeshRawData&, const FString&) const;
+    FUniquePtr<CMeshAsset> createMesh(const core::MeshRawData&, const FString&) const;
 
   private:
     gfx::CGpuMeshBuffer& m_gpuMeshBuffer;
@@ -77,6 +78,14 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createGrid(const SGridCreatin
 }
 
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
+{
+  auto mesh = m_gpuMeshBuffer.allocateMesh(meshRawData);
+  auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);
+  assert(assetMesh);
+  return assetMesh;
+}
+
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::MeshRawData& meshRawData, const FString& name) const
 {
   auto mesh = m_gpuMeshBuffer.allocateMesh(meshRawData);
   auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);

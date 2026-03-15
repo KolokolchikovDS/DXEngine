@@ -19,6 +19,6 @@ namespace asset
     bool generateTangents    = false;
   };
 
-  export std::vector<core::SMeshRawData> loadMeshFromGltfFile(const FString& name);
+  export std::vector<core::MeshRawData> loadMeshFromGltfFile(const FString& name);
   
 }

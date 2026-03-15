@@ -40,25 +40,30 @@ export namespace core
 
   struct VertexPos
   {
-    uint16 x;
-    uint16 y;
-    uint16 z;
+    uint16 x{};
+    uint16 y{};
+    uint16 z{};
     uint16 pad;
   };
 
   struct VertexInfo
   {
-    uint32 np; // packed normal: 10-10-10-2 vector + bitangent sign
-    uint16 tp; // packed tangent: 8-8 octahedral
-    uint16 tu;
-    uint16 tv;
+    uint32 np{}; // packed normal: 10-10-10-2 vector + bitangent sign
+    uint16 tp{}; // packed tangent: 8-8 octahedral
+    uint16 tu{};
+    uint16 tv{};
     uint16 pad;
   };
-
-  struct Vertex
+  
+  struct MeshRawData
   {
-    VertexPos pos;
-    VertexInfo info;
+    using VertexPosType = VertexPos;
+    using VertexInfoType = VertexInfo;
+    using IndexType = uint32;
+    
+    FVector<VertexPosType> vPos;
+    FVector<VertexInfoType> vInfo;
+    FVector<IndexType> indices;
   };
   
   struct SMeshRawData
