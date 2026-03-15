@@ -205,7 +205,7 @@ void MS(
     uint vIdx2      = (packed >> 16) & 0xFF;
     triangles[gtid] = uint3(vIdx0, vIdx1, vIdx2);
   }
-
+  
   if (gtid < m.vertexCount)
   {
     uint vertexIndex = m.vertexOffset + gtid;

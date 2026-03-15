@@ -200,15 +200,15 @@ namespace asset
   std::vector<core::SMeshRawData> loadMeshFromGltfFile(const FString& name)
   {
     FString fileName     = name + ".gltf"; //TODO:: add .glb
-    const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
-    const auto path      = fontsPath / fileName;
+    const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
+    const auto filePath      = meshesPath / fileName;
 
-    if (!std::filesystem::exists(path))
+    if (!std::filesystem::exists(filePath)) // TODO: need implement safe filesystem
     {
-      logError("Failed to find ", path.c_str());
+      logError("Failed to find ", filePath.c_str());
       return {};
     }
 
-    return loadMeshFromGltfFileImpl(path, asset::SGltfImportOptions{});
+    return loadMeshFromGltfFileImpl(filePath, asset::SGltfImportOptions{});
   }
 }

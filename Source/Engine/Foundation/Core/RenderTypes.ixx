@@ -38,7 +38,29 @@ export namespace core
     TexCoordType texUV;
   };
 
+  struct VertexPos
+  {
+    uint16 x;
+    uint16 y;
+    uint16 z;
+    uint16 pad;
+  };
 
+  struct VertexInfo
+  {
+    uint32 np; // packed normal: 10-10-10-2 vector + bitangent sign
+    uint16 tp; // packed tangent: 8-8 octahedral
+    uint16 tu;
+    uint16 tv;
+    uint16 pad;
+  };
+
+  struct Vertex
+  {
+    VertexPos pos;
+    VertexInfo info;
+  };
+  
   struct SMeshRawData
   {
     using VertexType = SVertex;
@@ -186,7 +208,7 @@ export namespace core
     uint32 lodsCount{};
     uint32 maxMeshletCount{};
     SBoundingSphere meshBounds;
-    
+
     bool operator==(const SMeshletRenderItem& rhs) const noexcept = default;
   };
 
