@@ -20,8 +20,8 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 
   FString testMeshName = "Duck";
   auto res             = loadMeshFromGltfFile(testMeshName);
-  auto mesh            = m_meshFactory.createMesh(res.front(), testMeshName);
 
+  auto mesh            = m_meshFactory.createMesh(res.front(), testMeshName);
 
   // TODO: Need refactor this test code
   auto meshletGeo = buildMeshlets(res.front());
