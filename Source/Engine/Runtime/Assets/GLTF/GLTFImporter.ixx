@@ -7,7 +7,7 @@ import Engine.Foundation.CoreTypes;
 
 import <vector>;
 import <filesystem>;
-import <variant>;
+import <string>;
 
 namespace asset
 {
@@ -19,6 +19,6 @@ namespace asset
     bool generateTangents    = false;
   };
 
-  export std::vector<core::MeshRawData> loadMeshFromGltfFile(const FString& name);
+  export std::vector<core::MeshRawData> loadMeshFromGltfFile(std::string_view name);
   
 }

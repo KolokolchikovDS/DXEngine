@@ -185,9 +185,9 @@ namespace
 
 namespace asset
 {
-  std::vector<core::MeshRawData> loadMeshFromGltfFile(const FString& name)
+  std::vector<core::MeshRawData> loadMeshFromGltfFile(std::string_view name)
   {
-    FString fileName      = name + ".gltf"; //TODO:: add .glb
+    FString fileName      = FString{name} + ".gltf"; //TODO:: add .glb
     const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
     const auto filePath   = meshesPath / fileName;
 

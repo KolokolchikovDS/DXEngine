@@ -6,6 +6,7 @@ import :Mesh;
 
 import Engine.Runtime.Assets.GLTFfImporter;
 import Engine.Runtime.Assets.MeshletBuilder;
+import Engine.Runtime.Assets.MeshNames;
 
 import Engine.Foundation.Logger;
 
@@ -17,18 +18,17 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
     m_meshFactory{manager.meshBuffer()}
 {
   createBuiltInPrimitives();
+  
+  auto res             = loadMeshFromGltfFile(c_duckMeshName);
 
-  FString testMeshName = "Duck";
-  auto res             = loadMeshFromGltfFile(testMeshName);
-
-  auto mesh            = m_meshFactory.createMesh(res.front(), testMeshName);
+  auto mesh            = m_meshFactory.createMesh(res.front(), c_duckMeshName);
 
   // TODO: Need refactor this test code
   auto meshletGeo = buildMeshlets(res.front());
   auto meshletRI = m_bufferManager.meshletBuffer().allocateMesh(std::move(meshletGeo));
   mesh->setMeshletRenderItem(meshletRI);
 
-  m_meshes.emplace(testMeshName, std::move(mesh));
+  m_meshes.emplace(FString{c_duckMeshName}, std::move(mesh));
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
