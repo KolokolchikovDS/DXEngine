@@ -18,7 +18,7 @@ namespace
       const FVector<uint32>& indices,
       const FVector<core::SVertex>& vertices,
       float lodError,
-      core::SMeshletGeometry& result)
+      core::MeshletGeometry& result)
   {
     size_t maxMeshlets = meshopt_buildMeshletsBound(indices.size(), c_maxVertices, c_maxTriangles);
     FVector<meshopt_Meshlet> localMeshlets(maxMeshlets);
@@ -92,7 +92,7 @@ namespace
         result.meshletVertices.push_back(localMeshletVertices[m.vertex_offset + i]);
       }
 
-      core::SMeshlet em;
+      core::Meshlet em;
       em.triangleCount  = m.triangle_count;
       em.triangleOffset = globalTriangleOffset;
       em.vertexCount    = m.vertex_count;
@@ -102,7 +102,7 @@ namespace
   }
 }
 
-core::SMeshletGeometry asset::buildMeshlets(core::MeshRawData& mesh)
+core::MeshletGeometry asset::buildMeshlets(core::MeshRawData& mesh)
 {
   constexpr auto vertexSize = sizeof(core::MeshRawData::VertexPosType);
   // Mesh Optimization 
@@ -128,8 +128,8 @@ core::SMeshletGeometry asset::buildMeshlets(core::MeshRawData& mesh)
       mesh.vPos.size(),
       vertexSize);
 
-  core::SMeshletGeometry result;
-  result.vertices = std::move(mesh.vPos);
+  core::MeshletGeometry result;
+  result.vPositions = std::move(mesh.vPos);
 
   // Calculate mesh bounds
   Vec3 center;

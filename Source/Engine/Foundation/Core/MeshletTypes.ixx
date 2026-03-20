@@ -3,7 +3,7 @@ export module Engine.Foundation.MeshletTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 
-namespace core
+export namespace core
 {
   struct VertexPos
   {
