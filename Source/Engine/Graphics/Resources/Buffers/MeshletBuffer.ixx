@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
+
 export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
@@ -9,6 +10,8 @@ import Engine.Graphics.Core.GpuProfiler;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.GpuMeshId;
+import Engine.Foundation.Logger;
 
 namespace gfx
 {
@@ -33,7 +36,7 @@ namespace gfx
     {
     }
 
-    core::SMeshletRenderItem allocateMesh(core::SMeshletGeometry meshletGeo)
+    core::CGpuMeshId allocateMesh(core::SMeshletGeometry meshletGeo)
     {
       const auto globalVertexBase           = static_cast<uint32>(m_verticesBuffer.size());
       const auto globalMeshletVerticesBase  = static_cast<uint32>(m_meshletVerticesBuffer.size());
@@ -55,10 +58,10 @@ namespace gfx
 
       auto cmdList = m_device->createCommandList();
       cmdList->open();
-      
+
       {
         ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-      
+
         m_verticesBuffer.appendData(cmdList, meshletGeo.vertices);
         m_meshletVerticesBuffer.appendData(cmdList, meshletGeo.meshletVertices);
         m_meshletsBuffer.appendData(cmdList, meshletGeo.meshlets);
@@ -66,7 +69,7 @@ namespace gfx
         m_meshletTrianglesBuffer.appendData(cmdList, meshletGeo.meshletTriangles);
         m_lodsBuffer.appendData(cmdList, meshletGeo.lods);
       }
-      
+
       cmdList->close();
       m_device->executeCommandList(cmdList);
 
@@ -75,7 +78,19 @@ namespace gfx
       res.lodsCount       = static_cast<uint32>(meshletGeo.lods.size());
       res.maxMeshletCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
       res.meshBounds      = meshletGeo.meshBounds;
-      return res;
+
+      auto key = core::CGpuMeshId{};
+      m_meshletRenderItems.emplace(key, std::move(res));
+      return key;
+    }
+
+    core::SMeshletRenderItem meshletRenderItem(core::CGpuMeshId id) const
+    {
+      if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
+        return it->second;
+
+      logError(__FUNCTION__, " Not found id ", id);
+      return{};
     }
 
     nvrhi::BufferHandle verticesBuffer() const { return m_verticesBuffer.gpuBuffer(); }
@@ -87,6 +102,8 @@ namespace gfx
 
   private:
     nvrhi::DeviceHandle m_device;
+
+    FHashFlatMap<core::CGpuMeshId, core::SMeshletRenderItem> m_meshletRenderItems;
 
     CDynamicStructuredBuffer<core::SVertex> m_verticesBuffer;
     CDynamicStructuredBuffer<core::SMeshlet> m_meshletsBuffer;
