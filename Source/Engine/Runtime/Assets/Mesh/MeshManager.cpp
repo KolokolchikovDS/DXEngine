@@ -4,8 +4,6 @@ module;
 module Engine.Runtime.Assets.MeshManager;
 import :Mesh;
 
-import Engine.Runtime.Assets.GLTFfImporter;
-import Engine.Runtime.Assets.MeshletBuilder;
 import Engine.Runtime.Assets.MeshNames;
 
 import Engine.Foundation.Logger;
@@ -15,19 +13,11 @@ import <optional>;
 
 asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
   : m_bufferManager{manager},
-    m_meshFactory{manager.meshBuffer()}
+    m_meshFactory{manager.meshBuffer(), manager.meshletBuffer()}
 {
   createBuiltInPrimitives();
-  
-  auto res             = loadMeshFromGltfFile(c_duckMeshName);
 
-  auto mesh            = m_meshFactory.createMesh(res.front(), c_duckMeshName);
-
-
-  auto meshletGeo = buildMeshlets(res.front());
-  auto meshletRI = m_bufferManager.meshletBuffer().allocateMesh(std::move(meshletGeo));
-  mesh->setMeshletRenderItem(meshletRI);
-
+  auto mesh = m_meshFactory.createMesh(c_duckMeshName);
   m_meshes.emplace(FString{c_duckMeshName}, std::move(mesh));
 }
 
