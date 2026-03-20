@@ -23,7 +23,7 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 
   auto mesh            = m_meshFactory.createMesh(res.front(), c_duckMeshName);
 
-  // TODO: Need refactor this test code
+
   auto meshletGeo = buildMeshlets(res.front());
   auto meshletRI = m_bufferManager.meshletBuffer().allocateMesh(std::move(meshletGeo));
   mesh->setMeshletRenderItem(meshletRI);
