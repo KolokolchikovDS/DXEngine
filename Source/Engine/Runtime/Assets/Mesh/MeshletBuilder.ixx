@@ -7,5 +7,5 @@ import Engine.Foundation.RenderTypes;
 
 namespace asset
 {
-  export core::SMeshletGeometry buildMeshlets(core::SMeshRawData& mesh);
+  export core::SMeshletGeometry buildMeshlets(core::MeshRawData& mesh);
 }

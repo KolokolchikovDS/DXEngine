@@ -11,7 +11,7 @@ namespace
   constexpr float c_coneWeight    = 0.0f;
   constexpr size_t c_lodCount     = 5;
   constexpr float c_lodThreshold  = 0.5f;
-  constexpr float c_targetError = 0.1f;
+  constexpr float c_targetError   = 0.1f;
 
 
   void processMeshlets(
@@ -102,33 +102,34 @@ namespace
   }
 }
 
-core::SMeshletGeometry asset::buildMeshlets(core::SMeshRawData& mesh)
+core::SMeshletGeometry asset::buildMeshlets(core::MeshRawData& mesh)
 {
+  constexpr auto vertexSize = sizeof(core::MeshRawData::VertexPosType);
   // Mesh Optimization 
-  FVector<uint32> remap(mesh.vertices.size());
+  FVector<uint32> remap(mesh.vPos.size());
   size_t uniqueVertices = meshopt_generateVertexRemap(
       remap.data(),
       mesh.indices.data(),
       mesh.indices.size(),
-      mesh.vertices.data(),
-      mesh.vertices.size(),
-      sizeof(core::SVertex));
+      mesh.vPos.data(),
+      mesh.vPos.size(),
+      vertexSize);
 
-  meshopt_remapVertexBuffer(mesh.vertices.data(), mesh.vertices.data(), mesh.vertices.size(), sizeof(core::SVertex), remap.data());
+  meshopt_remapVertexBuffer(mesh.vPos.data(), mesh.vPos.data(), mesh.vPos.size(), vertexSize, remap.data());
   meshopt_remapIndexBuffer(mesh.indices.data(), mesh.indices.data(), mesh.indices.size(), remap.data());
-  mesh.vertices.resize(uniqueVertices);
+  mesh.vPos.resize(uniqueVertices);
 
-  meshopt_optimizeVertexCache(mesh.indices.data(), mesh.indices.data(), mesh.indices.size(), mesh.vertices.size());
+  meshopt_optimizeVertexCache(mesh.indices.data(), mesh.indices.data(), mesh.indices.size(), mesh.vPos.size());
   meshopt_optimizeVertexFetch(
-      mesh.vertices.data(),
+      mesh.vPos.data(),
       mesh.indices.data(),
       mesh.indices.size(),
-      mesh.vertices.data(),
-      mesh.vertices.size(),
-      sizeof(core::SVertex));
+      mesh.vPos.data(),
+      mesh.vPos.size(),
+      vertexSize);
 
   core::SMeshletGeometry result;
-  result.vertices = std::move(mesh.vertices);
+  result.vertices = std::move(mesh.vPos);
 
   // Calculate mesh bounds
   Vec3 center;
