@@ -95,7 +95,7 @@ namespace
                 float ny = norm.y();
                 float nz = norm.z();
 
-                result.vInfo[idx].np = (meshopt_quantizeSnorm(nx, 10) + 511) |
+                result.vInfo[idx].normal = (meshopt_quantizeSnorm(nx, 10) + 511) |
                                        (meshopt_quantizeSnorm(ny, 10) + 511) << 10 |
                                        (meshopt_quantizeSnorm(nz, 10) + 511) << 20;
               });
@@ -123,7 +123,7 @@ namespace
                 float tv   = tz >= 0 ? ty / tsum : (1 - fabsf(tx / tsum)) * (ty >= 0 ? 1 : -1);
 
                 result.vInfo[idx].tp = (meshopt_quantizeSnorm(tu, 8) + 127) | (meshopt_quantizeSnorm(tv, 8) + 127) << 8;
-                result.vInfo[idx].np |= (tang.w() >= 0 ? 0 : 1) << 30;
+                result.vInfo[idx].normal |= (tang.w() >= 0 ? 0 : 1) << 30;
               });
         });
 
@@ -141,8 +141,8 @@ namespace
               acc,
               [&](fastgltf::math::fvec2 uv, std::size_t idx)
               {
-                result.vInfo[idx].tu = meshopt_quantizeHalf(uv.x());
-                result.vInfo[idx].tv = meshopt_quantizeHalf(uv.y());
+                result.vInfo[idx].texCoordU = meshopt_quantizeHalf(uv.x());
+                result.vInfo[idx].texCoordV = meshopt_quantizeHalf(uv.y());
               });
         });
 
