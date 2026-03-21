@@ -64,7 +64,8 @@ export namespace core
 
   struct BoundingSphere
   {
-    Vec4 data; // bounding sphere x,y,z - center, w - radius
+    Vec3 center;
+    float radius;
 
     bool operator==(const BoundingSphere& rhs) const noexcept = default;
   };
