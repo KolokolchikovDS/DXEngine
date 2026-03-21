@@ -35,13 +35,12 @@ namespace
   }
 
 
-  core::MeshRawData processPrimitive(
+  core::StandardMeshData processPrimitive(
       const fastgltf::Asset& asset,
-      const fastgltf::Primitive& primitive,
-      const asset::SGltfImportOptions&)
+      const fastgltf::Primitive& primitive)
   {
-    core::MeshRawData result;
-    
+    core::StandardMeshData result;
+
     if (primitive.indicesAccessor.has_value())
     {
       const auto& accessor = asset.accessors[primitive.indicesAccessor.value()];
@@ -74,7 +73,7 @@ namespace
       return {};
     }
 
-    result.vInfo.resize(result.vPos.size(), {}); 
+    result.vInfo.resize(result.vPos.size(), {});
 
     // NORMAL
     processAttribute(
@@ -96,8 +95,8 @@ namespace
                 float nz = norm.z();
 
                 result.vInfo[idx].normal = (meshopt_quantizeSnorm(nx, 10) + 511) |
-                                       (meshopt_quantizeSnorm(ny, 10) + 511) << 10 |
-                                       (meshopt_quantizeSnorm(nz, 10) + 511) << 20;
+                                           (meshopt_quantizeSnorm(ny, 10) + 511) << 10 |
+                                           (meshopt_quantizeSnorm(nz, 10) + 511) << 20;
               });
         });
 
@@ -149,18 +148,18 @@ namespace
     return result;
   }
 
-  std::vector<core::MeshRawData> processAsset(const fastgltf::Asset& asset, const asset::SGltfImportOptions& options)
+  std::vector<core::StandardMeshData> processAsset(const fastgltf::Asset& asset)
   {
-    std::vector<core::MeshRawData> resultMeshes;
-
+    std::vector<core::StandardMeshData> resultMeshes;
+    // TODO: refac this - need loading scene instead single mesh.
     for (const auto& mesh : asset.meshes)
       for (const auto& primitive : mesh.primitives)
-        resultMeshes.push_back(processPrimitive(asset, primitive, options));
+        resultMeshes.push_back(processPrimitive(asset, primitive));
 
     return resultMeshes;
   }
 
-  std::vector<core::MeshRawData> loadMeshFromGltfFileImpl(const std::filesystem::path& path, asset::SGltfImportOptions options)
+  std::vector<core::StandardMeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
   {
     fastgltf::Parser parser{};
 
@@ -178,14 +177,14 @@ namespace
       return {};
     }
 
-    return processAsset(asset.get(), options);
+    return processAsset(asset.get());
   }
 }
 
 
 namespace asset
 {
-  std::vector<core::MeshRawData> loadMeshFromGltfFile(std::string_view name)
+  std::vector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name)
   {
     FString fileName      = FString{name} + ".gltf"; //TODO:: add .glb
     const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
@@ -197,6 +196,6 @@ namespace asset
       return {};
     }
 
-    return loadMeshFromGltfFileImpl(filePath, asset::SGltfImportOptions{});
+    return loadMeshFromGltfFileImpl(filePath);
   }
 }
