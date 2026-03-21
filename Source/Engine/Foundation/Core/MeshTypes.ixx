@@ -83,7 +83,7 @@ export namespace core
     FVector<uint32> meshletTriangleIndices;
     
     FVector<MeshLod> lods;
-    BoundingSphere meshBounds;
+    BoundingSphere bounds;
   };
 
   struct MeshletRenderItem
@@ -91,7 +91,7 @@ export namespace core
     uint32 lodsOffset{};
     uint32 lodsCount{};
     uint32 maxMeshletCount{};
-    BoundingSphere meshBounds;
+    BoundingSphere bounds;
 
     bool operator==(const MeshletRenderItem& rhs) const noexcept = default;
   };

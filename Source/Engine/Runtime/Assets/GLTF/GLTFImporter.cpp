@@ -187,7 +187,7 @@ namespace asset
     const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
     const auto filePath   = meshesPath / fileName;
 
-    if (!std::filesystem::exists(filePath)) // TODO: need implement safe filesystem
+    if (!std::filesystem::exists(filePath)) // TODO: need implement exception safe filesystem
     {
       logError("Failed to find ", filePath.c_str());
       return {};

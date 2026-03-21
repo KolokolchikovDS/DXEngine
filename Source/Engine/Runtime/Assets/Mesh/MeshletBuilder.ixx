@@ -3,9 +3,9 @@ module;
 export module Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.MeshletTypes;
+import Engine.Foundation.MeshTypes;
 
 namespace asset
 {
-  export core::MeshletGeometry buildMeshlets(core::MeshRawData& mesh);
+  export core::MeshletGeometry buildMeshlets(core::StandardMeshData& mesh);
 }

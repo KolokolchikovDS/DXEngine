@@ -86,7 +86,7 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createGrid(const SGridCreatin
 
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view name)
 {
-  auto res = loadMeshFromGltfFile(name);
+  auto standartMeshData = loadMeshFromGltfFile(name);
 
   auto meshletGeo = buildMeshlets(res.front());
   auto meshletRI  = m_bufferManager.meshletBuffer().allocateMesh(std::move(meshletGeo));

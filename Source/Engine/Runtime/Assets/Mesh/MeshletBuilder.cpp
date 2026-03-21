@@ -16,7 +16,7 @@ namespace
 
   void processMeshlets(
       const FVector<uint32>& indices,
-      const FVector<core::SVertex>& vertices,
+      const FVector<core::Vertex>& vertices,
       float lodError,
       core::MeshletGeometry& result)
   {
@@ -65,7 +65,7 @@ namespace
           vertices.size(),
           sizeof(core::SVertex));
 
-      core::SBoundingSphere bound{.sphere = Vec4{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius}};
+      core::BoundingSphere bound{.sphere = Vec4{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius}};
       result.meshletBounds.push_back(std::move(bound));
 
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangles.size());
@@ -102,47 +102,72 @@ namespace
   }
 }
 
-core::MeshletGeometry asset::buildMeshlets(core::MeshRawData& mesh)
+core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
 {
-  constexpr auto vertexSize = sizeof(core::MeshRawData::VertexPosType);
+  constexpr auto vertexSize = sizeof(core::StandardMeshData::VertexType);
+
   // Mesh Optimization 
-  FVector<uint32> remap(mesh.vPos.size());
+  FVector<uint32> remap(mesh.vertices.size());
   size_t uniqueVertices = meshopt_generateVertexRemap(
       remap.data(),
       mesh.indices.data(),
       mesh.indices.size(),
-      mesh.vPos.data(),
-      mesh.vPos.size(),
+      mesh.vertices.data(),
+      mesh.vertices.size(),
       vertexSize);
 
-  meshopt_remapVertexBuffer(mesh.vPos.data(), mesh.vPos.data(), mesh.vPos.size(), vertexSize, remap.data());
+  meshopt_remapVertexBuffer(mesh.vertices.data(), mesh.vertices.data(), mesh.vertices.size(), vertexSize, remap.data());
   meshopt_remapIndexBuffer(mesh.indices.data(), mesh.indices.data(), mesh.indices.size(), remap.data());
-  mesh.vPos.resize(uniqueVertices);
+  mesh.vertices.resize(uniqueVertices);
 
-  meshopt_optimizeVertexCache(mesh.indices.data(), mesh.indices.data(), mesh.indices.size(), mesh.vPos.size());
+  meshopt_optimizeVertexCache(mesh.indices.data(), mesh.indices.data(), mesh.indices.size(), mesh.vertices.size());
   meshopt_optimizeVertexFetch(
-      mesh.vPos.data(),
+      mesh.vertices.data(),
       mesh.indices.data(),
       mesh.indices.size(),
-      mesh.vPos.data(),
-      mesh.vPos.size(),
+      mesh.vertices.data(),
+      mesh.vertices.size(),
       vertexSize);
 
+
   core::MeshletGeometry result;
-  result.vPositions = std::move(mesh.vPos);
+
+  // fill result vertex positions and attributes
+  result.vertexPositions.reserve(mesh.vertices.size());
+  result.vertexAttributes.reserve(mesh.vertices.size());
+  for (const auto& v : mesh.vertices)
+  {
+    result.vertexPositions.push_back(v.position);
+    result.vertexAttributes.push_back(v.attributes);
+  }
+
+  // Dequantization of vertex positions and normals for subsequent bounding sphere computation and mesh simplification.
+  FVector<Vec3> positions(mesh.vertices.size());
+  for (size_t i = 0; i < mesh.vertices.size(); ++i)
+  {
+    const auto& v = mesh.vertices[i];
+    positions[i] = Vec3(meshopt_dequantizeHalf(v.position.x), meshopt_dequantizeHalf(v.position.y), meshopt_dequantizeHalf(v.position.z));
+  }
+
+  FVector<Vec3> normals(mesh.vertices.size());
+  for (size_t i = 0; i < mesh.vertices.size(); ++i)
+  {
+    const auto& v = mesh.vertices[i].attributes;
+    normals[i] = Vec3((v.normal & 1023) / 511.f - 1.f, ((v.normal >> 10) & 1023) / 511.f - 1.f, ((v.normal >> 20) & 1023) / 511.f - 1.f);
+  }
 
   // Calculate mesh bounds
   Vec3 center;
-  for (auto& v : result.vertices)
-    center += v.pos;
-
-  center /= float(result.vertices.size());
+  for (const auto& v : positions)
+    center += v;
+  center /= static_cast<float>(positions.size());
 
   float radius = 0;
-  for (auto& v : result.vertices)
-    radius = std::max(radius, center.distance(v.pos));
-
-  result.meshBounds.sphere = Vec4{center.x(), center.y(), center.z(), radius};
+  for (auto& v : positions)
+    radius = std::max(radius, center.distance(v));
+  
+  result.bounds.center = Vec3{center.x(), center.y(), center.z()};
+  result.bounds.radius = radius;
 
 
   // Build LOD and meshlets
