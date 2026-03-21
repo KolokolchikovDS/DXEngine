@@ -54,26 +54,24 @@ namespace
         "POSITION",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          result.vPos.resize(acc.count);
+          result.vertices.resize(acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
               [&](fastgltf::math::fvec3 pos, std::size_t idx)
               {
-                result.vPos[idx].x = meshopt_quantizeHalf(pos.x());
-                result.vPos[idx].y = meshopt_quantizeHalf(pos.y());
-                result.vPos[idx].z = meshopt_quantizeHalf(pos.z());
+                result.vertices[idx].position.x = meshopt_quantizeHalf(pos.x());
+                result.vertices[idx].position.y = meshopt_quantizeHalf(pos.y());
+                result.vertices[idx].position.z = meshopt_quantizeHalf(pos.z());
               });
         });
 
-    if (result.vPos.size() == 0)
+    if (result.vertices.size() == 0)
     {
       logError("Mesh does not have vertex positions");
       return {};
     }
-
-    result.vInfo.resize(result.vPos.size(), {});
 
     // NORMAL
     processAttribute(
@@ -82,8 +80,7 @@ namespace
         "NORMAL",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          assert(result.vPos.size() == acc.count);
-          result.vInfo.resize(acc.count);
+          assert(result.vertices.size() == acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
@@ -94,9 +91,9 @@ namespace
                 float ny = norm.y();
                 float nz = norm.z();
 
-                result.vInfo[idx].normal = (meshopt_quantizeSnorm(nx, 10) + 511) |
-                                           (meshopt_quantizeSnorm(ny, 10) + 511) << 10 |
-                                           (meshopt_quantizeSnorm(nz, 10) + 511) << 20;
+                result.vertices[idx].attributes.normal = (meshopt_quantizeSnorm(nx, 10) + 511) |
+                                                         (meshopt_quantizeSnorm(ny, 10) + 511) << 10 |
+                                                         (meshopt_quantizeSnorm(nz, 10) + 511) << 20;
               });
         });
 
@@ -107,7 +104,7 @@ namespace
         "TANGENT",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          assert(result.vPos.size() == acc.count);
+          assert(result.vertices.size() == acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
@@ -121,8 +118,8 @@ namespace
                 float tu   = tz >= 0 ? tx / tsum : (1 - fabsf(ty / tsum)) * (tx >= 0 ? 1 : -1);
                 float tv   = tz >= 0 ? ty / tsum : (1 - fabsf(tx / tsum)) * (ty >= 0 ? 1 : -1);
 
-                result.vInfo[idx].tp = (meshopt_quantizeSnorm(tu, 8) + 127) | (meshopt_quantizeSnorm(tv, 8) + 127) << 8;
-                result.vInfo[idx].normal |= (tang.w() >= 0 ? 0 : 1) << 30;
+                result.vertices[idx].attributes.tangent = (meshopt_quantizeSnorm(tu, 8) + 127) | (meshopt_quantizeSnorm(tv, 8) + 127) << 8;
+                result.vertices[idx].attributes.normal |= (tang.w() >= 0 ? 0 : 1) << 30;
               });
         });
 
@@ -133,15 +130,15 @@ namespace
         "TEXCOORD_0",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          assert(result.vPos.size() == acc.count);
+          assert(result.vertices.size() == acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
               [&](fastgltf::math::fvec2 uv, std::size_t idx)
               {
-                result.vInfo[idx].texCoordU = meshopt_quantizeHalf(uv.x());
-                result.vInfo[idx].texCoordV = meshopt_quantizeHalf(uv.y());
+                result.vertices[idx].attributes.texCoordU = meshopt_quantizeHalf(uv.x());
+                result.vertices[idx].attributes.texCoordV = meshopt_quantizeHalf(uv.y());
               });
         });
 
