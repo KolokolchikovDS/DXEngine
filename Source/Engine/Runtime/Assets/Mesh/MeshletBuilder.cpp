@@ -16,8 +16,9 @@ namespace
 
   void processMeshlets(
       const FVector<uint32>& indices,
-      const FVector<core::Vertex>& vertices,
+      const FVector<Vec3>& vertices,
       float lodError,
+      float lodScale,
       core::MeshletGeometry& result)
   {
     size_t maxMeshlets = meshopt_buildMeshletsBound(indices.size(), c_maxVertices, c_maxTriangles);
@@ -31,9 +32,9 @@ namespace
         localMeshletTriangles.data(),
         indices.data(),
         indices.size(),
-        &vertices.data()->pos.m_data[0],
+        &vertices.data()->m_data[0],
         vertices.size(),
-        sizeof(core::SVertex),
+        sizeof(Vec3),
         c_maxVertices,
         c_maxTriangles,
         c_coneWeight);
@@ -42,10 +43,10 @@ namespace
     localMeshlets.resize(meshletCount);
 
 
-    core::SMeshLOD lodInfo;
+    core::MeshLod lodInfo;
     lodInfo.meshletOffset = static_cast<uint32>(result.meshlets.size());
     lodInfo.meshletCount  = static_cast<uint32>(meshletCount);
-    lodInfo.error         = lodError;
+    lodInfo.error         = lodError * lodScale;
     result.lods.push_back(lodInfo);
 
 
@@ -61,14 +62,14 @@ namespace
           &localMeshletVertices[m.vertex_offset],
           &localMeshletTriangles[m.triangle_offset],
           m.triangle_count,
-          &vertices.data()->pos.m_data[0],
+          &vertices.data()->m_data[0],
           vertices.size(),
-          sizeof(core::SVertex));
+          sizeof(Vec3));
 
-      core::BoundingSphere bound{.sphere = Vec4{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius}};
+      core::BoundingSphere bound{.center = Vec3{bounds.center[0], bounds.center[1], bounds.center[2]}, .radius = bounds.radius};
       result.meshletBounds.push_back(std::move(bound));
 
-      uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangles.size());
+      uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
       for (uint32 i = 0; i < m.triangle_count; ++i)
       {
@@ -83,14 +84,12 @@ namespace
         uint32 packed = ((static_cast<uint32>(vIdx0) & 0xFF) << 0) |
                         ((static_cast<uint32>(vIdx1) & 0xFF) << 8) |
                         ((static_cast<uint32>(vIdx2) & 0xFF) << 16);
-        result.meshletTriangles.push_back(packed);
+        result.meshletTriangleIndices.push_back(packed);
       }
 
-      uint32 globalVertexOffset = static_cast<uint32>(result.meshletVertices.size());
+      uint32 globalVertexOffset = static_cast<uint32>(result.meshletVertexIndices.size());
       for (uint32 i = 0; i < m.vertex_count; ++i)
-      {
-        result.meshletVertices.push_back(localMeshletVertices[m.vertex_offset + i]);
-      }
+        result.meshletVertexIndices.push_back(localMeshletVertices[m.vertex_offset + i]);
 
       core::Meshlet em;
       em.triangleCount  = m.triangle_count;
@@ -146,14 +145,14 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   for (size_t i = 0; i < mesh.vertices.size(); ++i)
   {
     const auto& v = mesh.vertices[i];
-    positions[i] = Vec3(meshopt_dequantizeHalf(v.position.x), meshopt_dequantizeHalf(v.position.y), meshopt_dequantizeHalf(v.position.z));
+    positions[i]  = Vec3(meshopt_dequantizeHalf(v.position.x), meshopt_dequantizeHalf(v.position.y), meshopt_dequantizeHalf(v.position.z));
   }
 
   FVector<Vec3> normals(mesh.vertices.size());
   for (size_t i = 0; i < mesh.vertices.size(); ++i)
   {
     const auto& v = mesh.vertices[i].attributes;
-    normals[i] = Vec3((v.normal & 1023) / 511.f - 1.f, ((v.normal >> 10) & 1023) / 511.f - 1.f, ((v.normal >> 20) & 1023) / 511.f - 1.f);
+    normals[i]    = Vec3((v.normal & 1023) / 511.f - 1.f, ((v.normal >> 10) & 1023) / 511.f - 1.f, ((v.normal >> 20) & 1023) / 511.f - 1.f);
   }
 
   // Calculate mesh bounds
@@ -165,7 +164,7 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   float radius = 0;
   for (auto& v : positions)
     radius = std::max(radius, center.distance(v));
-  
+
   result.bounds.center = Vec3{center.x(), center.y(), center.z()};
   result.bounds.radius = radius;
 
@@ -173,11 +172,11 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   // Build LOD and meshlets
   FVector<uint32> currentIndices = mesh.indices;
   float currentError             = 0.0f;
+  float lodScale                 = meshopt_simplifyScale(&positions.data()->m_data[0], positions.size(), sizeof(Vec3));
 
   for (size_t i = 0; i < c_lodCount; ++i)
   {
-    processMeshlets(currentIndices, result.vertices, currentError, result);
-
+    processMeshlets(currentIndices, positions, currentError, lodScale, result);
     if (i == c_lodCount - 1)
       break;
 
@@ -192,16 +191,23 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
     FVector<uint32> nextIndices(currentIndices.size());
     float simplificationError = 0.f;
 
-    size_t nextIndexCount = meshopt_simplify(
+    const float normalWeights[3] = {1.f, 1.f, 1.f};
+
+    size_t nextIndexCount = meshopt_simplifyWithAttributes(
         nextIndices.data(),
         currentIndices.data(),
         currentIndices.size(),
-        &result.vertices.data()->pos.m_data[0],
-        result.vertices.size(),
-        sizeof(core::SVertex),
+        &positions.data()->m_data[0],
+        positions.size(),
+        sizeof(Vec3),
+        &normals.data()->m_data[0],
+        sizeof(Vec3),
+        normalWeights,
+        3,
+        nullptr,
         nextIndicesTarget,
         c_targetError,
-        0,
+        meshopt_SimplifySparse,
         &simplificationError
         );
 
@@ -210,10 +216,10 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
 
     nextIndices.resize(nextIndexCount);
 
-    meshopt_optimizeVertexCache(nextIndices.data(), nextIndices.data(), nextIndices.size(), result.vertices.size());
+    meshopt_optimizeVertexCache(nextIndices.data(), nextIndices.data(), nextIndices.size(), result.vertexPositions.size());
 
     currentIndices = std::move(nextIndices);
-    currentError   = simplificationError;
+    currentError = std::max(currentError * 1.5f, simplificationError);
   }
 
   return result;
