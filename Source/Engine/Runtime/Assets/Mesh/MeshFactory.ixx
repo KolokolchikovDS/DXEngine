@@ -46,14 +46,12 @@ namespace asset
 
   private:
     FUniquePtr<CMeshAsset> createMesh(const core::SMeshRawData&, const FString&) const;
-    FUniquePtr<CMeshAsset> createMesh(const core::MeshRawData&, const FString&) const;
-
-
+    
     gfx::CGpuMeshBuffer& m_gpuMeshBuffer;
     gfx::CMeshletBuffer& m_meshletBuffer;
   };
 }
-
+// TODO: need refactor creating primitives meshes.
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createBox(const SBoxCreatingData& data, const FString& name) const
 {
   const auto meshRawData = createBoxGeometry(data.width, data.height, data.depth, data.numSubdivisions);
@@ -86,25 +84,13 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createGrid(const SGridCreatin
 
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view name)
 {
-  auto standartMeshData = loadMeshFromGltfFile(name);
-
-  auto meshletGeo = buildMeshlets(standartMeshData.front());
-  auto meshletRI  = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
-  mesh->setMeshletRenderItem(meshletRI);
+  auto meshData = loadMeshFromGltfFile(name);
+  auto meshletGeo = buildMeshlets(meshData.front());
+  auto meshId  = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
+  return makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, meshId);
 }
 
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
 {
-  auto mesh      = m_gpuMeshBuffer.allocateMesh(meshRawData);
-  auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);
-  assert(assetMesh);
-  return assetMesh;
-}
-
-FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::MeshRawData& meshRawData, const FString& name) const
-{
-  auto mesh      = m_gpuMeshBuffer.allocateMesh(meshRawData);
-  auto assetMesh = makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, mesh);
-  assert(assetMesh);
-  return assetMesh;
+  return makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, m_gpuMeshBuffer.allocateMesh(meshRawData));
 }
