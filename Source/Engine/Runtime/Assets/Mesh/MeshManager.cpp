@@ -8,8 +8,6 @@ import Engine.Runtime.Assets.MeshNames;
 
 import Engine.Foundation.Logger;
 
-import <optional>;
-
 
 asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
   : m_bufferManager{manager},
@@ -61,9 +59,9 @@ bool asset::CMeshManager::contains(core::CAssetId id) const
   return m_primitiveMeshes.contains(id);
 }
 
-const asset::CMeshAsset* asset::CMeshManager::mesh(const FString& meshName) const
+const asset::CMeshAsset* asset::CMeshManager::mesh(FStringView name) const
 {
-  if (auto it = m_meshes.find(meshName); it != m_meshes.end())
+  if (auto it = m_meshes.find(FString{name}); it != m_meshes.end())
     return it->second.get();
   return nullptr;;
 }

@@ -26,7 +26,7 @@ namespace asset
 
     bool contains(core::CAssetId) const;
 
-    const CMeshAsset* mesh(const FString& meshName) const;
+    const CMeshAsset* mesh(FStringView name) const;
     const CMeshAsset* builtInPrimitiveMesh(EPrimitiveType) const;
 
   private:
