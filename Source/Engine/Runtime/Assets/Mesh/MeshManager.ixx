@@ -10,8 +10,6 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.RenderTypes;
 
-import <optional>;
-
 
 namespace asset
 {
@@ -33,6 +31,7 @@ namespace asset
 
   private:
     void createBuiltInPrimitives();
+    void loadMesh(FStringView);
     const CMeshAsset* findBuiltInPrimitiveMesh(EPrimitiveType) const;
     void emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset>, EPrimitiveType);
     core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);

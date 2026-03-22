@@ -17,8 +17,8 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 {
   createBuiltInPrimitives();
 
-  auto mesh = m_meshFactory.createMesh(c_duckMeshName);
-  m_meshes.emplace(FString{c_duckMeshName}, std::move(mesh));
+  loadMesh(c_duckMeshName);
+  loadMesh(c_helmetMeshName);
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
@@ -93,6 +93,11 @@ void asset::CMeshManager::createBuiltInPrimitives()
     emplaceBuiltInPrimitive(std::move(pGrid), EPrimitiveType::Grid);
 }
 
+void asset::CMeshManager::loadMesh(FStringView name)
+{
+  m_meshes.emplace(FString{name}, m_meshFactory.createMesh(name));
+}
+
 const asset::CMeshAsset* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiveType type) const
 {
   if (const auto it = m_builtInPrimitiveIds.find(type); it != m_builtInPrimitiveIds.end())
@@ -103,14 +108,14 @@ const asset::CMeshAsset* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiv
 
 void asset::CMeshManager::emplaceBuiltInPrimitive(FUniquePtr<CMeshAsset> pMesh, EPrimitiveType type)
 {
-  const auto id = pMesh->id();
+  const auto id = pMesh->assetId();
   m_builtInPrimitiveIds.emplace(type, id);
   m_primitiveMeshes.emplace(id, std::move(pMesh));
 }
 
 core::CAssetId asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMeshAsset> pMesh)
 {
-  const auto id = pMesh->id();
+  const auto id = pMesh->assetId();
   m_primitiveMeshes.emplace(id, std::move(pMesh));
   return id;
 }
