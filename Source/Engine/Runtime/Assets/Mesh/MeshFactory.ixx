@@ -89,7 +89,7 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view n
   auto standartMeshData = loadMeshFromGltfFile(name);
 
   auto meshletGeo = buildMeshlets(standartMeshData.front());
-  auto meshletRI  = m_bufferManager.meshletBuffer().allocateMesh(std::move(meshletGeo));
+  auto meshletRI  = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
   mesh->setMeshletRenderItem(meshletRI);
 }
 
