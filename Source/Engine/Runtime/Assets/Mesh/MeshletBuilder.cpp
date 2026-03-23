@@ -50,18 +50,18 @@ namespace
     result.lods.push_back(lodInfo);
 
 
-    for (auto& m : localMeshlets)
+    for (auto& meshlet : localMeshlets)
     {
       meshopt_optimizeMeshlet(
-          &localMeshletVertices[m.vertex_offset],
-          &localMeshletTriangles[m.triangle_offset],
-          m.triangle_count,
-          m.vertex_count);
+          &localMeshletVertices[meshlet.vertex_offset],
+          &localMeshletTriangles[meshlet.triangle_offset],
+          meshlet.triangle_count,
+          meshlet.vertex_count);
 
       auto bounds = meshopt_computeMeshletBounds(
-          &localMeshletVertices[m.vertex_offset],
-          &localMeshletTriangles[m.triangle_offset],
-          m.triangle_count,
+          &localMeshletVertices[meshlet.vertex_offset],
+          &localMeshletTriangles[meshlet.triangle_offset],
+          meshlet.triangle_count,
           &vertices.data()->m_data[0],
           vertices.size(),
           sizeof(Vec3));
@@ -71,11 +71,11 @@ namespace
 
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
-      for (uint32 i = 0; i < m.triangle_count; ++i)
+      for (uint32 i = 0; i < meshlet.triangle_count; ++i)
       {
-        uint32 i0 = 3 * i + 0 + m.triangle_offset;
-        uint32 i1 = 3 * i + 1 + m.triangle_offset;
-        uint32 i2 = 3 * i + 2 + m.triangle_offset;
+        uint32 i0 = 3 * i + 0 + meshlet.triangle_offset;
+        uint32 i1 = 3 * i + 1 + meshlet.triangle_offset;
+        uint32 i2 = 3 * i + 2 + meshlet.triangle_offset;
 
         uint8 vIdx0 = localMeshletTriangles[i0];
         uint8 vIdx1 = localMeshletTriangles[i1];
@@ -88,13 +88,13 @@ namespace
       }
 
       uint32 globalVertexOffset = static_cast<uint32>(result.meshletVertexIndices.size());
-      for (uint32 i = 0; i < m.vertex_count; ++i)
-        result.meshletVertexIndices.push_back(localMeshletVertices[m.vertex_offset + i]);
+      for (uint32 i = 0; i < meshlet.vertex_count; ++i)
+        result.meshletVertexIndices.push_back(localMeshletVertices[meshlet.vertex_offset + i]);
 
       core::Meshlet em;
-      em.triangleCount  = m.triangle_count;
+      em.triangleCount  = meshlet.triangle_count;
       em.triangleOffset = globalTriangleOffset;
-      em.vertexCount    = m.vertex_count;
+      em.vertexCount    = meshlet.vertex_count;
       em.vertexOffset   = globalVertexOffset;
       result.meshlets.push_back(em);
     }

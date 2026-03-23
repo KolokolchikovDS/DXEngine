@@ -86,8 +86,9 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view n
 {
   auto meshData = loadMeshFromGltfFile(name);
   auto meshletGeo = buildMeshlets(meshData.front());
+  auto bounds = meshletGeo.bounds;
   auto meshId  = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
-  return makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, meshId);
+  return makeUniquePtr<CMeshAsset>(name, bounds, core::CAssetId{}, meshId);
 }
 
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const

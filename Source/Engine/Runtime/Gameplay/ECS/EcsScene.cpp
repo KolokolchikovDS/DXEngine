@@ -4,6 +4,7 @@ import Engine.Runtime.Input.Export;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
+import Engine.Foundation.MeshTypes;
 
 import <cmath>;
 import <algorithm>;
@@ -102,17 +103,18 @@ namespace
     return res;
   }
 
-  bool isVisible(const Vec4& frustumSphere, const Vec3& objectPos, float objectScale, const core::SBoundingSphere& objectSphere)
+  // TODO: refac this
+  bool isVisible(const Vec4& frustumSphere, const Vec3& objectPos, float objectScale, const core::BoundingSphere& objectSphere)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
 
-    float worldRadius = objectSphere.sphere.w() * objectScale;
+    float worldRadius = objectSphere.radius * objectScale;
 
     float sumRadii = frustumSphere.w() + worldRadius;
 
-    float worldCenterX = objectPos.x() + objectSphere.sphere.x() * objectScale;
-    float worldCenterY = objectPos.y() + objectSphere.sphere.y() * objectScale;
-    float worldCenterZ = objectPos.z() + objectSphere.sphere.z() * objectScale;
+    float worldCenterX = objectPos.x() + objectSphere.center.x() * objectScale;
+    float worldCenterY = objectPos.y() + objectSphere.center.y() * objectScale;
+    float worldCenterZ = objectPos.z() + objectSphere.center.z() * objectScale;
 
     float dx = frustumSphere.x() - worldCenterX;
     float dy = frustumSphere.y() - worldCenterY;
@@ -236,11 +238,11 @@ void ecs::CScene::updateRenderQueue()
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
-        if (isVisible(m_frameConstants.frustum.sphere, pos.position, rend.scale, rend.renderItem.meshBounds))
+        if (isVisible(m_frameConstants.frustum.sphere, pos.position, rend.scale, rend.sphere))
         {
           auto world = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
           auto mvp   = m_frameConstants.viewProj * world;
-          m_renderQueue.push(id, std::move(world), std::move(mvp), rend.renderItem);
+          m_renderQueue.push(id, std::move(world), std::move(mvp), rend.meshId);
         }
       });
 

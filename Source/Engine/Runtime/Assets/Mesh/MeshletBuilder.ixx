@@ -1,5 +1,3 @@
-module;
-#include <meshoptimizer.h>
 export module Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.CoreTypes;

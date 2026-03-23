@@ -4,6 +4,8 @@ import Engine.Foundation.Render.Batch;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.MeshTypes;
+import Engine.Foundation.GpuMeshId;
 
 import Engine.Foundation.EntityId;
 
@@ -16,11 +18,11 @@ namespace core
     EntityId entity;
     Matrix world;
     Matrix mvp;
-    SMeshletRenderItem item;
+    CGpuMeshId  meshId;
 
     uint32 getSortKey() const
     {
-      return item.lodsOffset;
+      return meshId.lodsOffset;
     }
   };
 
@@ -79,7 +81,7 @@ namespace core
 
           m_batches.push_back(
               RenderBatch{
-                  cmd.item,
+                  cmd.meshId,
                   currentFirstInstance,
                   instanceCount
               });

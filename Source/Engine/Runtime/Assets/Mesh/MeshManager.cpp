@@ -61,6 +61,7 @@ bool asset::CMeshManager::contains(core::CAssetId id) const
 
 const asset::CMeshAsset* asset::CMeshManager::mesh(FStringView name) const
 {
+  // TODO: implement hash of string_view.
   if (auto it = m_meshes.find(FString{name}); it != m_meshes.end())
     return it->second.get();
   return nullptr;;

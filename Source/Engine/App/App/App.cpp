@@ -9,6 +9,7 @@ import Engine.Foundation.Color;
 
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Assets.Font.Manager;
+import Engine.Runtime.Assets.MeshNames;
 
 import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Gameplay.Ecs.Component;
@@ -86,7 +87,7 @@ void app::CApp::createTestScene()
   const float maxAngVel = 5.0f;
 
   const float step     = 50.0f;
-  const auto pDuckMesh = m_assetManager.meshManager().mesh("Duck");
+  const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName);
   for (int i = 0; i < 100; ++i)
     for (int j = 0; j < 100; ++j)
     {
@@ -96,7 +97,7 @@ void app::CApp::createTestScene()
           RotationComp{},
           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
           AngularVelocityComp{randAngVel.toRotator()},
-          RenderComp{.renderItem = pDuckMesh->meshletRenderItem(), .sphere = pDuckMesh->meshletRenderItem().meshBounds, .scale = 0.1f});
+          RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
     }
   
   for (int i = 0; i < 5; ++i)

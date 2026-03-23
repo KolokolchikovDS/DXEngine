@@ -5,8 +5,10 @@ import Engine.Foundation.StringUtils;
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.MeshTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.GpuMeshId;
 
 import <type_traits>;
 import <format>;
@@ -40,11 +42,10 @@ export namespace ecs
   
   struct RenderComp
   {
-    core::SMeshletRenderItem renderItem; // TODO: remove this. Will use only Id.
-    core::SBoundingSphere sphere;
-    float scale = 1.0f;
-    int32 meshId{};
+    core::BoundingSphere sphere;
+    core::CGpuMeshId meshId{};
     int32 materialId{};
+    float scale = 1.0f;
   };
 
   struct HealthComp
