@@ -47,7 +47,7 @@ compile_shaders_dx12(
     INCLUDES "${BASE_DIR}" 
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"
-    OPTIONS "--project=DXEngine --verbose --allResourcesBound --hlsl2021"
+    OPTIONS "--project=DXEngine --verbose --allResourcesBound --hlsl2021 -X -enable-16bit-types"
     OPTIONS_DEBUG  "-O 0 --PDB --embedPDB"
     OPTIONS_RELEASE "-O 3 --stripReflection"
     OPTIONS_RELWITHDEBINFO "-O 3 --PDB --embedPDB"
