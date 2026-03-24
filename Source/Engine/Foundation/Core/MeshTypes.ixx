@@ -85,14 +85,4 @@ export namespace core
     FVector<MeshLod> lods;
     BoundingSphere bounds;
   };
-
-  struct MeshletRenderItem
-  {
-    uint32 lodsOffset{};
-    uint32 lodsCount{};
-    uint32 maxMeshletCount{};
-    BoundingSphere bounds;
-
-    bool operator==(const MeshletRenderItem& rhs) const noexcept = default;
-  };
 }

@@ -6,6 +6,7 @@ export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
 import Engine.Graphics.Core.GpuProfiler;
+import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.MeshTypes;
@@ -74,7 +75,7 @@ namespace gfx
       cmdList->close();
       m_device->executeCommandList(cmdList);
 
-      core::MeshletRenderItem res;
+      MeshletRenderItem res;
       res.lodsOffset      = globalLodsBase;
       res.lodsCount       = static_cast<uint32>(meshletGeo.lods.size());
       res.maxMeshletCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
@@ -85,7 +86,7 @@ namespace gfx
       return key;
     }
 
-    core::MeshletRenderItem meshletRenderItem(core::CGpuMeshId id) const
+    MeshletRenderItem meshletRenderItem(core::CGpuMeshId id) const
     {
       if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
         return it->second;
@@ -105,7 +106,7 @@ namespace gfx
   private:
     nvrhi::DeviceHandle m_device;
 
-    FHashFlatMap<core::CGpuMeshId, core::MeshletRenderItem> m_meshletRenderItems;
+    FHashFlatMap<core::CGpuMeshId, MeshletRenderItem> m_meshletRenderItems;
 
     CDynamicStructuredBuffer<core::VertexPosition> m_vertexPositionsBuffer;
     CDynamicStructuredBuffer<core::VertexAttributes> m_vertexAttributesBuffer;

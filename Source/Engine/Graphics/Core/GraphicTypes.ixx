@@ -5,19 +5,22 @@ export module Engine.Graphics.Core.Types;
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.MeshTypes;
 import Engine.Foundation.Render.Batch;
 
 
 export namespace gfx
 {
-  struct SRenderBatch
+  struct MeshletRenderItem
   {
-    core::SMeshDrawingInfo meshRenderItem; // TODO: remove.
-    core::SMeshletRenderItem meshletRenderItem;
-    uint32 instanceOffset = 0;
-    uint32 instanceCount  = 0;
-  };
+    uint32 lodsOffset{};
+    uint32 lodsCount{};
+    uint32 maxMeshletCount{};
+    core::BoundingSphere bounds;
 
+    bool operator==(const MeshletRenderItem& rhs) const noexcept = default;
+  };
+  
   struct SRenderResources
   {
     nvrhi::IFramebuffer* pFrameBuffer         = nullptr;
