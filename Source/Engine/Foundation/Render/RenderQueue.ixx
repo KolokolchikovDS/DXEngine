@@ -18,12 +18,7 @@ namespace core
     EntityId entity;
     Matrix world;
     Matrix mvp;
-    CGpuMeshId  meshId;
-
-    uint32 getSortKey() const
-    {
-      return meshId.lodsOffset;
-    }
+    CGpuMeshId meshId;
   };
 
   export class CRenderQueue
@@ -37,9 +32,9 @@ namespace core
       m_batches.reserve(32);
     }
 
-    void push(EntityId id, const Matrix& world, const Matrix& mvp, const SMeshletRenderItem& item)
+    void push(EntityId id, const Matrix& world, const Matrix& mvp, const CGpuMeshId& meshId)
     {
-      m_commands.push_back({id, world, mvp, item});
+      m_commands.push_back({id, world, mvp, meshId});
     }
 
     void clear() noexcept
@@ -60,11 +55,11 @@ namespace core
           m_commands.end(),
           [](const SRenderCommand& a, const SRenderCommand& b)
           {
-            return a.getSortKey() < b.getSortKey();
+            return a.meshId < b.meshId;
           });
 
       uint32 currentFirstInstance = 0;
-      uint32 currentKey           = m_commands[0].getSortKey();
+      auto currentMeshId          = m_commands[0].meshId;
 
       for (int i = 0; i < m_commands.size(); ++i)
       {
@@ -73,7 +68,7 @@ namespace core
         m_entities.push_back(cmd.entity);
 
         bool isLast     = (i == m_commands.size() - 1);
-        bool keyChanged = (i < m_commands.size() - 1) && (m_commands[i + 1].getSortKey() != currentKey);
+        bool keyChanged = (i < m_commands.size() - 1) && (m_commands[i + 1].meshId != currentMeshId);
 
         if (keyChanged || isLast)
         {
@@ -89,7 +84,7 @@ namespace core
           if (!isLast)
           {
             currentFirstInstance = i + 1;
-            currentKey           = m_commands[i + 1].getSortKey();
+            currentMeshId        = m_commands[i + 1].meshId;
           }
         }
       }
@@ -97,7 +92,7 @@ namespace core
 
 
     const FVector<SGpuInstanceData>& matrices() const noexcept { return m_instanceData; }
-    const FVector<RenderBatch>& batches()  const noexcept { return m_batches; }
+    const FVector<RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:
     FVector<SRenderCommand> m_commands;

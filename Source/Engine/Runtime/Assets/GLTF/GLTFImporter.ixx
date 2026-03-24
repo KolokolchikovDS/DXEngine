@@ -3,7 +3,6 @@ export module Engine.Runtime.Assets.GLTFfImporter;
 import Engine.Foundation.MeshTypes;
 import Engine.Foundation.CoreTypes;
 
-
 import <vector>;
 import <filesystem>;
 import <string>;
