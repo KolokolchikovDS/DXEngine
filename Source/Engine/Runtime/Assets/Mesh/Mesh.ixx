@@ -12,7 +12,7 @@ namespace asset
   export class CMeshAsset
   {
   public:
-    explicit CMeshAsset(const FString& name, const core::BoundingSphere& bounds, core::CAssetId assetId, core::CGpuMeshId gpuMeshId)
+    explicit CMeshAsset(std::string_view name, const core::BoundingSphere& bounds, core::CAssetId assetId, core::CGpuMeshId gpuMeshId)
       : m_name{name},
         m_bounds{bounds},
         m_assetId{assetId},

@@ -48,7 +48,6 @@ target_link_libraries(${TARGET_NAME} PRIVATE
         Engine.Platform.Window 
         TBB::tbb
         TBB::tbbmalloc
-        TBB::tbbmalloc_proxy
         Engine.Runtime.Assets
         Engine.Runtime.Gameplay
         Engine.Runtime.Input

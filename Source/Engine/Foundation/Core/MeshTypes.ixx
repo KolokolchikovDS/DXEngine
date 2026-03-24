@@ -10,6 +10,7 @@ export namespace core
     uint16 x{};
     uint16 y{};
     uint16 z{};
+    uint16 pad{};
   };
 
   struct VertexAttributes
@@ -18,6 +19,7 @@ export namespace core
     uint16 tangent{}; // packed tangent: 8-8 octahedral
     uint16 texCoordU{};
     uint16 texCoordV{};
+    uint16 pad{};
   };
 
   struct Vertex

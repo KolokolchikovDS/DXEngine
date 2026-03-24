@@ -1,7 +1,7 @@
 module;
 #include <meshoptimizer.h>
 module Engine.Runtime.Assets.MeshletBuilder;
-
+import Engine.Foundation.Math;
 import <algorithm>;
 
 namespace

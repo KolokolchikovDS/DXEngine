@@ -97,7 +97,7 @@ struct ecs::is_component<Type> : std::true_type                                 
   // TODO: NEED GENERATE
   std::ostream& operator<<(std::ostream& os, const PositionComp& c)
   {
-    utils::formatToStream(os, FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
+   // utils::formatToStream(os, FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
     return os;
   }
 
@@ -109,19 +109,19 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   std::ostream& operator<<(std::ostream& os, const VelocityComp& c)
   {
-    utils::formatToStream(os, FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
+    //utils::formatToStream(os, FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
     return os;
   }
 
   std::ostream& operator<<(std::ostream& os, const RenderComp& c)
   {
-    utils::formatToStream(os, FMT_RND_COMP, c.meshId, c.materialId);
+    //utils::formatToStream(os, FMT_RND_COMP, c.meshId, c.materialId);
     return os;
   }
 
   std::ostream& operator<<(std::ostream& os, const HealthComp& c)
   {
-    utils::formatToStream(os, FMT_HP_COMP, c.hp);
+    //utils::formatToStream(os, FMT_HP_COMP, c.hp);
     return os;
   }
 
@@ -133,7 +133,7 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   FString toString(const PositionComp& c)
   {
-    return utils::formatToFstring(FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
+    return{}; // utils::formatToFstring(FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
   }
 
   FString toString(const RotationComp& c)
@@ -143,17 +143,17 @@ struct ecs::is_component<Type> : std::true_type                                 
 
   FString toString(const VelocityComp& c)
   {
-    return utils::formatToFstring(FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
+    return {}; // utils::formatToFstring(FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
   }
 
   FString toString(const RenderComp& c)
   {
-    return utils::formatToFstring(FMT_RND_COMP, c.meshId, c.materialId);
+    return {}; // utils::formatToFstring(FMT_RND_COMP, c.meshId, c.materialId);
   }
 
   FString toString(const HealthComp& c)
   {
-    return utils::formatToFstring(FMT_HP_COMP, c.hp);
+    return {};// utils::formatToFstring(FMT_HP_COMP, c.hp);
   }
 
   FString toString(const PerspectiveCameraComp& c)

@@ -52,12 +52,21 @@ struct InstanceData
   float4x4 mvp;
 };
 
-struct Vertex
+struct VertexPosition
 {
-  float3 posL : POSITION;
-  float3 normL : NORMAL;
-  float3 tangentL : TANGENT;
-  float2 texC : TEXCOORD;
+  float16_t x;
+  float16_t y;
+  float16_t z;
+  uint16_t  pad;
+};
+
+struct VertexAttributes
+{
+  uint      normal;  // 10-10-10-2
+  uint16_t  tangent; // 8-8 octahedral
+  float16_t tu;
+  float16_t tv;
+  uint16_t  pad;    
 };
 
 struct Meshlet

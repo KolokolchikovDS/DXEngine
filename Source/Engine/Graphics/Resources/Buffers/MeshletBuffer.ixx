@@ -91,7 +91,7 @@ namespace gfx
       if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
         return it->second;
 
-      logError(__FUNCTION__, " Not found Mesh id ", id);
+      logError(__FUNCTION__, " Not found Mesh id ");
       return {};
     }
 

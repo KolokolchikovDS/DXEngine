@@ -12,11 +12,12 @@ cbuffer PushConstants : register(b1)
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
 StructuredBuffer<MeshLOD> g_meshLods : register(t1);
-StructuredBuffer<Vertex> g_vertices : register(t2);
-StructuredBuffer<Meshlet> g_meshlets : register(t3);
-StructuredBuffer<float4> g_meshletBounds : register(t4);
-StructuredBuffer<uint> g_meshletVertices : register(t5);
-StructuredBuffer<uint> g_meshletTriangles : register(t6);
+StructuredBuffer<VertexPosition> g_vertexPositions : register(t2);
+StructuredBuffer<VertexAttributes> g_vertexAttributes : register(t3);
+StructuredBuffer<Meshlet> g_meshlets : register(t4);
+StructuredBuffer<float4> g_meshletBounds : register(t5);
+StructuredBuffer<uint> g_meshletVertices : register(t6);
+StructuredBuffer<uint> g_meshletTriangles : register(t7);
 
 
 struct MeshOutput
@@ -113,7 +114,7 @@ uint selectLOD(float3 center, float radius, uint lodsCount)
   float qualityBias = 1.f; // TODO: move to settings
   float baseRatio   = 0.1f; // TODO: move to settings
   float fLod        = log2(baseRatio / (screenRatio * qualityBias));
-  int iLod = (int)max(0.0f, fLod);
+  int iLod          = (int)max(0.0f, fLod);
   return min((uint)iLod, lodsCount - 1);
 }
 
@@ -205,13 +206,15 @@ void MS(
     uint vIdx2      = (packed >> 16) & 0xFF;
     triangles[gtid] = uint3(vIdx0, vIdx1, vIdx2);
   }
-  
+
   if (gtid < m.vertexCount)
   {
     uint vertexIndex = m.vertexOffset + gtid;
     vertexIndex      = g_meshletVertices[vertexIndex];
-    
-    vertices[gtid].posH = mul(float4(g_vertices[vertexIndex].posL, 1.0), g_instanceData[globalInstanceIndex].mvp);
+
+    vertices[gtid].posH = mul(
+        float4(g_vertexPositions[vertexIndex].x, g_vertexPositions[vertexIndex].y, g_vertexPositions[vertexIndex].z, 1.0),
+        g_instanceData[globalInstanceIndex].mvp);
 
     float3 color = float3(
         float(globalMeshletIndex & 1),
