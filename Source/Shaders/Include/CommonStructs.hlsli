@@ -37,6 +37,8 @@ struct FrameData
   float4x4 proj;
   float4x4 viewProj;
   FrustumData frustum;
+  float2 resolution;
+  float padding [2]; 
 };
 
 

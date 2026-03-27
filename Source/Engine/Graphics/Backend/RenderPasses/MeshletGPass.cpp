@@ -52,14 +52,16 @@ void gfx::CMeshletGPass::resize()
 
 void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRenderResources& resources, const SRenderFrameContext& context)
 {
+  const auto fbInfo = resources.pFrameBuffer->getFramebufferInfo();
   if (!m_pipeline)
-    createPipeline(resources.pFrameBuffer->getFramebufferInfo());
+    createPipeline(fbInfo);
 
   SGpuFrameConstants gpuFrameConstants{};
   gpuFrameConstants.view     = context.frameConstants.view;
   gpuFrameConstants.proj     = context.frameConstants.proj;
   gpuFrameConstants.viewProj = context.frameConstants.viewProj;
   gpuFrameConstants.frustum  = context.frameConstants.frustum;
+  gpuFrameConstants.resolution = Vec2{(float)fbInfo.width, (float)fbInfo.height};
 
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 

@@ -118,6 +118,18 @@ uint selectLOD(float3 center, float radius, uint lodsCount)
   return min((uint)iLod, lodsCount - 1);
 }
 
+bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, float2 resolution)
+{
+  float4 clipCenter = mul(float4(centerWorld, 1.0f), viewProj);
+  
+  if (clipCenter.w <= 0.0f) return true; 
+  
+  float p11 = viewProj[1][1]; 
+  float clipRadius = (radiusWorld * p11) / clipCenter.w;
+  float pixelRadius = clipRadius * resolution.y * 0.5f;
+  return pixelRadius > 0.5f; 
+}
+
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
 void AS(
@@ -160,10 +172,9 @@ void AS(
       float radiusWorld    = bounds.w * maxScale;
       float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
 
-      if (visibleFrustumSphere(meshletSphere))
-      {
-        visible = visibleFrustumConeAndNearPlane(meshletSphere);
-      }
+      visible = visibleFrustumSphere(meshletSphere);
+      visible = visible && visibleFrustumConeAndNearPlane(meshletSphere);
+      visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
 
       selectedMeshletGlobalOffset = activeLOD.meshletOffset;
     }

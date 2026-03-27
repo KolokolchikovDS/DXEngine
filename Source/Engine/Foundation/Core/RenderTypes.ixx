@@ -189,5 +189,7 @@ export namespace core
     Matrix proj{};
     Matrix viewProj{};
     SFrustumData frustum{};
+    Vec2 resolution;
+    float padding [2]; 
   };
 }

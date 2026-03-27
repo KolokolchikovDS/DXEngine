@@ -37,6 +37,8 @@ export namespace gfx
     Matrix proj;
     Matrix viewProj;
     core::SFrustumData frustum;
+    Vec2 resolution;
+    float padding [2]; 
   };
   
   struct SScreenSpaceTextContext
