@@ -129,7 +129,7 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
   float p11 = viewProj[1][1]; 
   float clipRadius = (radiusWorld * p11) / clipCenter.w;
   float pixelRadius = clipRadius * resolution.y * 0.5f;
-  return pixelRadius > 0.5f; 
+  return pixelRadius > 1.5f; 
 }
 
 bool visibleMeshletBackface(uint packedCone, float3 centerWorld, float4x4 world, float3 cameraPos)
@@ -143,7 +143,7 @@ bool visibleMeshletBackface(uint packedCone, float3 centerWorld, float4x4 world,
   float cutoff = float(ccut) / 127.0f;
   
   float3 axisWorld = normalize(mul(float4(axisLocal, 0.0f), world).xyz);
-  float3 viewDir = normalize(centerWorld - cameraPos);
+  float3 viewDir = normalize(cameraPos - centerWorld);
   return dot(viewDir, axisWorld) < cutoff;
 }
 
@@ -191,6 +191,7 @@ void AS(
 
       visible = visibleFrustumSphere(meshletSphere);
       visible = visible && visibleFrustumConeAndNearPlane(meshletSphere);
+      visible = visible && visibleFrustumPlanes(meshletSphere);
       visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
       visible = visible && visibleMeshletBackface(g_meshletCones[globalMeshletIdx], centerWorld.xyz, world, g_framePass.frustum.cone.tip);
       selectedMeshletGlobalOffset = activeLOD.meshletOffset;
