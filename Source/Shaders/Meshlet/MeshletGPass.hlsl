@@ -18,6 +18,8 @@ StructuredBuffer<Meshlet> g_meshlets : register(t4);
 StructuredBuffer<float4> g_meshletBounds : register(t5);
 StructuredBuffer<uint> g_meshletVertices : register(t6);
 StructuredBuffer<uint> g_meshletTriangles : register(t7);
+StructuredBuffer<uint> g_meshletCones : register(t8);
+
 
 
 struct MeshOutput
@@ -130,6 +132,21 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
   return pixelRadius > 0.5f; 
 }
 
+bool visibleMeshletBackface(uint packedCone, float3 centerWorld, float4x4 world, float3 cameraPos)
+{
+  int cx = asint(packedCone << 24) >> 24;
+  int cy = asint(packedCone << 16) >> 24;
+  int cz = asint(packedCone << 8)  >> 24;
+  int ccut = asint(packedCone)     >> 24;
+
+  float3 axisLocal = float3(cx, cy, cz) / 127.0f;
+  float cutoff = float(ccut) / 127.0f;
+  
+  float3 axisWorld = normalize(mul(float4(axisLocal, 0.0f), world).xyz);
+  float3 viewDir = normalize(centerWorld - cameraPos);
+  return dot(viewDir, axisWorld) < cutoff;
+}
+
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
 void AS(
@@ -175,7 +192,7 @@ void AS(
       visible = visibleFrustumSphere(meshletSphere);
       visible = visible && visibleFrustumConeAndNearPlane(meshletSphere);
       visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
-
+      visible = visible && visibleMeshletBackface(g_meshletCones[globalMeshletIdx], centerWorld.xyz, world, g_framePass.frustum.cone.tip);
       selectedMeshletGlobalOffset = activeLOD.meshletOffset;
     }
   }

@@ -79,7 +79,8 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
                               .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletsBuffer()))
                               .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletBoundsBuffer()))
                               .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletVerticesBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(7, meshletBuffer.meshletTrianglesBuffer()));
+                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(7, meshletBuffer.meshletTrianglesBuffer()))
+                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(8, meshletBuffer.meshletCones()));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -148,7 +149,8 @@ bool gfx::CMeshletGPass::createBindingLayout()
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlets
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: Meshlet Bounds 
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)) // t6: Meshlet Vertex Indexes
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(7)); // t7: Meshlet Triangle Indexes
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(7)) // t7: Meshlet Triangle Indexes
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(8)); // t8: Meshlet Cones
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;

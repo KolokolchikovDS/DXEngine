@@ -67,8 +67,15 @@ namespace
           sizeof(Vec3));
 
       core::BoundingSphere bound{.center = Vec3{bounds.center[0], bounds.center[1], bounds.center[2]}, .radius = bounds.radius};
-      result.meshletBounds.push_back(std::move(bound));
+      result.meshletSpheres.push_back(bound);
 
+      core::MeshletCone cone;
+      cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[0])) << 0);
+      cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[1])) << 8);
+      cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[2])) << 16);
+      cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_cutoff_s8))  << 24);
+      result.meshletCones.push_back(cone);
+      
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
       for (uint32 i = 0; i < meshlet.triangle_count; ++i)

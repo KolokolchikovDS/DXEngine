@@ -1,22 +1,22 @@
-
-enum {
-  FRUSTUM_PLANE_LEFT   = 0,
-  FRUSTUM_PLANE_RIGHT  = 1,
-  FRUSTUM_PLANE_TOP    = 2,
+enum
+{
+  FRUSTUM_PLANE_LEFT = 0,
+  FRUSTUM_PLANE_RIGHT = 1,
+  FRUSTUM_PLANE_TOP = 2,
   FRUSTUM_PLANE_BOTTOM = 3,
-  FRUSTUM_PLANE_NEAR   = 4,
-  FRUSTUM_PLANE_FAR    = 5,
+  FRUSTUM_PLANE_NEAR = 4,
+  FRUSTUM_PLANE_FAR = 5,
 };
 
 struct FrustumPlane
- {
-   float3 normal;
-   float padding;
-   float3 position;
-   float padding1;
- };
+{
+  float3 normal;
+  float padding;
+  float3 position;
+  float padding1;
+};
 
-struct  FrustumCone
+struct FrustumCone
 {
   float3 tip;
   float height;
@@ -24,7 +24,7 @@ struct  FrustumCone
   float angle;
 };
 
-struct  FrustumData
+struct FrustumData
 {
   FrustumPlane planes[6];
   FrustumCone cone;
@@ -38,7 +38,7 @@ struct FrameData
   float4x4 viewProj;
   FrustumData frustum;
   float2 resolution;
-  float padding [2]; 
+  float padding[2];
 };
 
 
@@ -59,16 +59,16 @@ struct VertexPosition
   float16_t x;
   float16_t y;
   float16_t z;
-  uint16_t  pad;
+  uint16_t pad;
 };
 
 struct VertexAttributes
 {
-  uint      normal;  // 10-10-10-2
-  uint16_t  tangent; // 8-8 octahedral
+  uint normal; // 10-10-10-2
+  uint16_t tangent; // 8-8 octahedral
   float16_t tu;
   float16_t tv;
-  uint16_t  pad;    
+  uint16_t pad;
 };
 
 struct Meshlet
@@ -81,8 +81,8 @@ struct Meshlet
 
 struct InstancedMeshletPushConstants
 {
-  uint lodsOffset;      
-  uint lodsCount;       
+  uint lodsOffset;
+  uint lodsCount;
   uint instanceOffset;
   uint instanceCount;
   float4 meshBounds;
@@ -90,11 +90,10 @@ struct InstancedMeshletPushConstants
   float padding[3];
 };
 
+
 struct MeshLOD
 {
   uint meshletOffset;
   uint meshletCount;
   float error;
-  float padding;
 };
-

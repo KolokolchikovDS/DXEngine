@@ -31,6 +31,7 @@ namespace gfx
         m_vertexAttributesBuffer{device, "Meshlet Vertex Attributes", c_initialVerticesCapacity},
         m_meshletsBuffer{device, "Meshlets Buffer", c_initialMeshletsCapacity},
         m_meshletBoundsBuffer{device, "Meshlet Bounds Buffer", c_initialMeshletsCapacity},
+        m_meshletCones{device, "Meshlet Cones", c_initialMeshletsCapacity},
         m_meshletVerticesBuffer{device, "Meshlet Vertices Buffer", c_initialMeshletVerticesCapacity},
         m_meshletTrianglesBuffer{device, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity},
         m_lodsBuffer{device, "Meshlet LODs Buffer", c_initialLodsCapacity}
@@ -68,7 +69,8 @@ namespace gfx
         m_meshletVerticesBuffer.appendData(cmdList, meshletGeo.meshletVertexIndices);
         m_meshletTrianglesBuffer.appendData(cmdList, meshletGeo.meshletTriangleIndices);
         m_meshletsBuffer.appendData(cmdList, meshletGeo.meshlets);
-        m_meshletBoundsBuffer.appendData(cmdList, meshletGeo.meshletBounds);
+        m_meshletBoundsBuffer.appendData(cmdList, meshletGeo.meshletSpheres);
+        m_meshletCones.appendData(cmdList, meshletGeo.meshletCones);
         m_lodsBuffer.appendData(cmdList, meshletGeo.lods);
       }
 
@@ -99,6 +101,7 @@ namespace gfx
     nvrhi::BufferHandle vertexAttributesBuffer() const { return m_vertexAttributesBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBoundsBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle meshletCones() const { return m_meshletCones.gpuBuffer(); }
     nvrhi::BufferHandle meshletVerticesBuffer() const { return m_meshletVerticesBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(); }
     nvrhi::BufferHandle lodsBuffer() const { return m_lodsBuffer.gpuBuffer(); }
@@ -112,6 +115,7 @@ namespace gfx
     CDynamicStructuredBuffer<core::VertexAttributes> m_vertexAttributesBuffer;
     CDynamicStructuredBuffer<core::Meshlet> m_meshletsBuffer;
     CDynamicStructuredBuffer<core::BoundingSphere> m_meshletBoundsBuffer;
+    CDynamicStructuredBuffer<core::MeshletCone> m_meshletCones;
     CDynamicStructuredBuffer<uint32> m_meshletVerticesBuffer;
     CDynamicStructuredBuffer<uint32> m_meshletTrianglesBuffer;
     CDynamicStructuredBuffer<core::MeshLod> m_lodsBuffer;

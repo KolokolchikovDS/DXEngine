@@ -61,7 +61,6 @@ export namespace core
     uint32 meshletOffset;
     uint32 meshletCount;
     float error;
-    uint32 padding;
   };
 
   struct BoundingSphere
@@ -72,6 +71,11 @@ export namespace core
     bool operator==(const BoundingSphere& rhs) const noexcept = default;
   };
 
+  struct MeshletCone
+  {
+    uint32 cone; // packed cone
+  };
+
   struct MeshletGeometry
   {
     // Vertex Data
@@ -80,10 +84,11 @@ export namespace core
 
     // Meshlets Data
     FVector<Meshlet> meshlets;
-    FVector<BoundingSphere> meshletBounds;
+    FVector<BoundingSphere> meshletSpheres;
+    FVector<MeshletCone> meshletCones;
     FVector<uint32> meshletVertexIndices;
     FVector<uint32> meshletTriangleIndices;
-    
+
     FVector<MeshLod> lods;
     BoundingSphere bounds;
   };
