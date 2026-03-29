@@ -22,7 +22,7 @@ namespace dx12
       heapDesc.Type                  = D3D12_QUERY_HEAP_TYPE_PIPELINE_STATISTICS1;
       d3d12Device->CreateQueryHeap(&heapDesc, IID_PPV_ARGS(&m_queryHeap));
 
-      uint64 bufferSize = sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1) * core::c_numFrameBuffers;
+      uint64 bufferSize = sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1) * core::c_numFlyFrames;
 
       D3D12_RESOURCE_DESC resDesc = {};
       resDesc.Dimension           = D3D12_RESOURCE_DIMENSION_BUFFER;

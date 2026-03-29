@@ -31,19 +31,19 @@ namespace gfx
   export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
 
   // TODO: need to implement dynamically resizable buffers.
-  export using InstanceDataBuffer    = CStaticStructuredBuffer<core::SGpuInstanceData, core::c_numFrameBuffers, core::c_maxInstances>;
-  export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFrameBuffers, core::c_maxInstances>;
+  export using InstanceDataBuffer    = CStaticStructuredBuffer<core::SGpuInstanceData, core::c_numFlyFrames, core::c_maxInstances>;
+  export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFlyFrames, core::c_maxInstances>;
 
   // TODO: need to implement dynamically resizable buffers.
   export using GlyphVertexBuffer = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
   export using GlyphTrianglesBuffer = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
   export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
   export using GlypletInfoBuffer = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
-  export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFrameBuffers, c_maxRenderQueueGlyphs>;
+  export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFlyFrames, c_maxRenderQueueGlyphs>;
 
 
   export constexpr uint32 c_maxDebugLines = 2560;
-  export using DebugLinesBuffer           = CStaticStructuredBuffer<SDebugLineRenderItem, core::c_numFrameBuffers, c_maxDebugLines>;
+  export using DebugLinesBuffer           = CStaticStructuredBuffer<SDebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
 
   export struct SInstanceBuffers
   {

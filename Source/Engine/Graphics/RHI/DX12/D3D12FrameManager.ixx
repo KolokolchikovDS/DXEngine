@@ -75,7 +75,7 @@ namespace dx12
     nvrhi::DeviceHandle m_nvrhiDevice;
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc;
-    FArray<SFrameContext, core::c_numFrameBuffers> m_frameContexts;
+    FArray<SFrameContext, core::c_numFlyFrames> m_frameContexts;
     
     uint64 m_frameCount       = 1;
     int8 m_currentBufferIndex = 0;
