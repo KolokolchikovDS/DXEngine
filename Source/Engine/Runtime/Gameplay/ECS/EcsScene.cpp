@@ -103,26 +103,53 @@ namespace
     return res;
   }
 
-  // TODO: refac this
-  bool isVisible(const Vec4& frustumSphere, const Vec3& objectPos, float objectScale, const core::BoundingSphere& objectSphere)
+  float signedDistanceToPlane(const Vec3& point, const Vec3& planeNormal, const Vec3& planePoint)
   {
-    core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
+    return planeNormal.dot(point - planePoint);
+  }
 
-    float worldRadius = objectSphere.radius * objectScale;
+  bool frustumCullSphere(
+      const core::SFrustumData& frustum,
+      const Vec3& sphereCenter,
+      float sphereRadius)
+  {
+    for (int i = 0; i < 6; ++i)
+    {
+      float dist = signedDistanceToPlane(
+          sphereCenter,
+          frustum.planes[i].normal,
+          frustum.planes[i].position);
 
-    float sumRadii = frustumSphere.w() + worldRadius;
+      if (dist < -sphereRadius)
+        return false;
+    }
+    return true;
+  }
 
+  bool isVisible(
+      const core::SFrustumData& frustum,
+      const Vec3& objectPos,
+      float objectScale,
+      const core::BoundingSphere& objectSphere)
+  {
     float worldCenterX = objectPos.x() + objectSphere.center.x() * objectScale;
     float worldCenterY = objectPos.y() + objectSphere.center.y() * objectScale;
     float worldCenterZ = objectPos.z() + objectSphere.center.z() * objectScale;
+    Vec3 worldCenter{worldCenterX, worldCenterY, worldCenterZ};
 
-    float dx = frustumSphere.x() - worldCenterX;
-    float dy = frustumSphere.y() - worldCenterY;
-    float dz = frustumSphere.z() - worldCenterZ;
-
-    float distSq = dx * dx + dy * dy + dz * dz;
-
-    return distSq <= (sumRadii * sumRadii);
+    float worldRadius = objectSphere.radius * objectScale;
+    
+    {
+      float sumRadii = frustum.sphere.w() + worldRadius;
+      float dx       = frustum.sphere.x() - worldCenterX;
+      float dy       = frustum.sphere.y() - worldCenterY;
+      float dz       = frustum.sphere.z() - worldCenterZ;
+      float distSq   = dx * dx + dy * dy + dz * dz;
+      if (distSq > sumRadii * sumRadii)
+        return false;
+    }
+    
+    return frustumCullSphere(frustum, worldCenter, worldRadius);
   }
 }
 
@@ -235,10 +262,11 @@ void ecs::CScene::updateRenderQueue()
 
   m_renderQueue.clear();
 
+  const auto& frustum = m_frameConstants.frustum;
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
-        if (isVisible(m_frameConstants.frustum.sphere, pos.position, rend.scale, rend.sphere))
+        if (isVisible(frustum, pos.position, rend.scale, rend.sphere))
         {
           auto world = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
           auto mvp   = m_frameConstants.viewProj * world;
