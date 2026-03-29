@@ -184,7 +184,7 @@ namespace asset
   std::vector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name)
   {
     FString fileName      = FString{name} + ".gltf"; //TODO:: add .glb
-    const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes";
+    const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
     const auto filePath   = meshesPath / fileName;
 
     if (!std::filesystem::exists(filePath)) // TODO: need implement exception safe filesystem

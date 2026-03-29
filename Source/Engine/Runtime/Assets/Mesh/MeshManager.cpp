@@ -17,7 +17,7 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 
   loadMesh(c_duckMeshName);
   loadMesh(c_helmetMeshName);
-  loadMesh(c_suzanneMeshName);
+ // loadMesh(c_suzanneMeshName);
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
@@ -95,7 +95,9 @@ void asset::CMeshManager::createBuiltInPrimitives()
 
 void asset::CMeshManager::loadMesh(FStringView name)
 {
-  m_meshes.emplace(FString{name}, m_meshFactory.createMesh(name));
+  auto pRes = m_meshFactory.createMesh(name);
+  if (pRes)
+    m_meshes.emplace(FString{name}, std::move(pRes));
 }
 
 const asset::CMeshAsset* asset::CMeshManager::findBuiltInPrimitiveMesh(EPrimitiveType type) const

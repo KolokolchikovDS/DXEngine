@@ -85,6 +85,13 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createGrid(const SGridCreatin
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view name)
 {
   auto meshData = loadMeshFromGltfFile(name);
+
+  if (meshData.empty())
+  {
+    logError("Failed to load mesh from GLTF file", name);
+    return nullptr;
+  }
+  
   auto meshletGeo = buildMeshlets(meshData.front());
   auto bounds = meshletGeo.bounds;
   auto meshId  = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
