@@ -21,7 +21,6 @@ StructuredBuffer<uint> g_meshletTriangles : register(t7);
 StructuredBuffer<uint> g_meshletCones : register(t8);
 
 
-
 struct MeshOutput
 {
   float4 posH : SV_POSITION;
@@ -123,28 +122,35 @@ uint selectLOD(float3 center, float radius, uint lodsCount)
 bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, float2 resolution)
 {
   float4 clipCenter = mul(float4(centerWorld, 1.0f), viewProj);
-  
-  if (clipCenter.w <= 0.0f) return true; 
-  
-  float p11 = viewProj[1][1]; 
-  float clipRadius = (radiusWorld * p11) / clipCenter.w;
+
+  if (clipCenter.w <= 0.0f)
+    return true;
+
+  float p11         = viewProj[1][1];
+  float clipRadius  = (radiusWorld * p11) / clipCenter.w;
   float pixelRadius = clipRadius * resolution.y * 0.5f;
-  return pixelRadius > 2.0f; 
+  return pixelRadius > 2.0f;
 }
 
-bool visibleMeshletBackface(uint packedCone, float3 centerWorld, float4x4 world, float3 cameraPos)
+bool visibleMeshletBackface(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 world)
 {
-  int cx = asint(packedCone << 24) >> 24;
-  int cy = asint(packedCone << 16) >> 24;
-  int cz = asint(packedCone << 8)  >> 24;
-  int ccut = asint(packedCone)     >> 24;
+  int cx   = asint(packedCone << 24) >> 24;
+  int cy   = asint(packedCone << 16) >> 24;
+  int cz   = asint(packedCone << 8)  >> 24;
+  int ccut = asint(packedCone)       >> 24;
 
   float3 axisLocal = float3(cx, cy, cz) / 127.0f;
-  float cutoff = float(ccut) / 127.0f;
+  axisLocal = -axisLocal;
+  float  cutoff    = float(ccut) / 127.0f;
   
-  float3 axisWorld = normalize(mul(float4(axisLocal, 0.0f), world).xyz);
-  float3 viewDir = normalize(centerWorld - cameraPos);
-  return dot(viewDir, axisWorld) < cutoff;
+  float3 centerVS = mul(float4(centerWorld, 1.0f), g_framePass.view).xyz;
+  
+  float3 axisWorld = mul((float3x3)world, axisLocal);
+  float3 axisVS    = normalize(mul((float3x3)g_framePass.view, axisWorld));
+
+  float dist = length(centerVS);
+
+  return dot(centerVS, axisVS) <= cutoff * dist + radiusWorld;
 }
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
@@ -189,10 +195,15 @@ void AS(
       float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
 
       visible = visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
-      visible = visible && visibleMeshletBackface(g_meshletCones[globalMeshletIdx], centerWorld.xyz, world, g_framePass.frustum.cone.tip);
-      visible = visible && visibleFrustumSphere(meshletSphere);
-      visible = visible && visibleFrustumConeAndNearPlane(meshletSphere);
-      visible = visible && visibleFrustumPlanes(meshletSphere);
+      visible = visible && visibleMeshletBackface(
+                    g_meshletCones[globalMeshletIdx],
+                    centerWorld.xyz,
+                    radiusWorld,
+                    world);
+
+      visible                     = visible && visibleFrustumSphere(meshletSphere);
+      visible                     = visible && visibleFrustumConeAndNearPlane(meshletSphere);
+      visible                     = visible && visibleFrustumPlanes(meshletSphere);
       selectedMeshletGlobalOffset = activeLOD.meshletOffset;
     }
   }

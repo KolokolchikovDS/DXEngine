@@ -8,10 +8,10 @@ namespace
 {
   constexpr size_t c_maxVertices  = 64;
   constexpr size_t c_maxTriangles = 124;
-  constexpr float c_coneWeight    = 0.0f;
-  constexpr size_t c_lodCount     = 5;
+  constexpr float c_coneWeight    = 0.5f;
+  constexpr size_t c_lodCount     = 7;
   constexpr float c_lodThreshold  = 0.5f;
-  constexpr float c_targetError   = 0.1f;
+  constexpr float c_targetError   = 0.2f;
 
 
   void processMeshlets(
@@ -38,8 +38,7 @@ namespace
         c_maxVertices,
         c_maxTriangles,
         c_coneWeight);
-
-    const meshopt_Meshlet& last = localMeshlets[meshletCount - 1];
+    
     localMeshlets.resize(meshletCount);
 
 
@@ -73,9 +72,9 @@ namespace
       cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[0])) << 0);
       cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[1])) << 8);
       cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[2])) << 16);
-      cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_cutoff_s8))  << 24);
+      cone.cone |= (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_cutoff_s8)) << 24);
       result.meshletCones.push_back(cone);
-      
+
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
       for (uint32 i = 0; i < meshlet.triangle_count; ++i)
@@ -187,6 +186,7 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
     if (i == c_lodCount - 1)
       break;
 
+    float lodTargetError     = c_targetError * static_cast<float>(1 << (i + 1));
     size_t nextIndicesTarget = size_t(double(currentIndices.size()) * c_lodThreshold);
 
     if (nextIndicesTarget < 126)
@@ -198,7 +198,7 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
     FVector<uint32> nextIndices(currentIndices.size());
     float simplificationError = 0.f;
 
-    const float normalWeights[3] = {1.f, 1.f, 1.f};
+    const float normalWeights[3] = {0.5f, 0.5f, 0.5f};
 
     size_t nextIndexCount = meshopt_simplifyWithAttributes(
         nextIndices.data(),
@@ -213,20 +213,79 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
         3,
         nullptr,
         nextIndicesTarget,
-        c_targetError,
+        lodTargetError,
         meshopt_SimplifySparse,
         &simplificationError
         );
 
-    if (nextIndexCount == currentIndices.size() || nextIndexCount == 0)
+    if (nextIndexCount > currentIndices.size() * 0.7f)
+    {
+      nextIndexCount = meshopt_simplify(
+          nextIndices.data(),
+          currentIndices.data(),
+          currentIndices.size(),
+          &positions.data()->m_data[0],
+          positions.size(),
+          sizeof(Vec3),
+          nextIndicesTarget,
+          lodTargetError,
+          meshopt_SimplifySparse,
+          &simplificationError);
+    }
+
+    if (nextIndexCount > currentIndices.size() * 0.7f)
+    {
+      nextIndexCount = meshopt_simplify(
+          nextIndices.data(),
+          currentIndices.data(),
+          currentIndices.size(),
+          &positions.data()->m_data[0],
+          positions.size(),
+          sizeof(Vec3),
+          nextIndicesTarget,
+          lodTargetError,
+          meshopt_SimplifyRegularize,
+          &simplificationError);
+    }
+
+    if (nextIndexCount > currentIndices.size() * 0.7f)
+    {
+      float aggressiveError = lodTargetError * 2.0f;
+
+      nextIndexCount = meshopt_simplify(
+          nextIndices.data(),
+          currentIndices.data(),
+          currentIndices.size(),
+          &positions.data()->m_data[0],
+          positions.size(),
+          sizeof(Vec3),
+          nextIndicesTarget,
+          aggressiveError,
+          meshopt_SimplifyPermissive,
+          &simplificationError);
+    }
+
+    if (nextIndexCount == 0)
       break;
+
+    if (nextIndexCount == currentIndices.size())
+      continue;
+
 
     nextIndices.resize(nextIndexCount);
 
     meshopt_optimizeVertexCache(nextIndices.data(), nextIndices.data(), nextIndices.size(), result.vertexPositions.size());
-
+    meshopt_optimizeOverdraw(
+        nextIndices.data(),
+        nextIndices.data(),
+        nextIndices.size(),
+        &positions.data()->m_data[0],
+        positions.size(),
+        sizeof(Vec3),
+        1.05f
+        );
     currentIndices = std::move(nextIndices);
-    currentError = std::max(currentError * 1.5f, simplificationError);
+    currentError += simplificationError;
   }
 
   return result;

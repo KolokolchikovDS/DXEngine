@@ -85,7 +85,7 @@ void app::CApp::createTestScene()
 
   const float maxVel    = 30.0f;
   const float maxAngVel = 5.0f;
-  const float step      = 50.0f;
+  const float step      = 100.0f;
 
   const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName);
   if (pDuckMesh)
@@ -120,22 +120,22 @@ void app::CApp::createTestScene()
       }
   }
 
-  //
-  // const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName);
-  // if (pSuzanneMesh)
-  // {
-  //   for (int i = 0; i < 25; ++i)
-  //     for (int j = 0; j < 25; ++j)
-  //     {
-  //       auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
-  //       m_ecsScene.world().add<BaseArchetype>(
-  //           PositionComp{Vec3{i * step, 0.0f, j * step}},
-  //           RotationComp{},
-  //           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-  //           AngularVelocityComp{randAngVel.toRotator()},
-  //           RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 1.f});
-  //     }
-  // }
+  
+  const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName);
+  if (pSuzanneMesh)
+  {
+    for (int i = 0; i < 25; ++i)
+      for (int j = 0; j < 25; ++j)
+      {
+        auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
+        m_ecsScene.world().add<BaseArchetype>(
+            PositionComp{Vec3{i * step, 0.0f, j * step}},
+            RotationComp{},
+            VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
+            AngularVelocityComp{randAngVel.toRotator()},
+            RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
+      }
+  }
 
 
   for (int i = 0; i < 5; ++i)
