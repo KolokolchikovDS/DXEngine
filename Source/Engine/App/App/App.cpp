@@ -85,11 +85,11 @@ void app::CApp::createTestScene()
   
   const float maxVel = 30.0f;
   const float maxAngVel = 5.0f;
-
   const float step     = 50.0f;
+  
   const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName);
-  for (int i = 0; i < 100; ++i)
-    for (int j = 0; j < 100; ++j)
+  for (int i = 0; i < 50; ++i)
+    for (int j = 0; j < 50; ++j)
     {
       auto randAngVel =  math::createRandomVec3(-maxAngVel, maxAngVel);
       m_ecsScene.world().add<BaseArchetype>(
@@ -98,6 +98,32 @@ void app::CApp::createTestScene()
           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
           AngularVelocityComp{randAngVel.toRotator()},
           RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
+    }
+
+  const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName);
+  for (int i = 0; i < 25; ++i)
+    for (int j = 0; j < 25; ++j)
+    {
+      auto randAngVel =  math::createRandomVec3(-maxAngVel, maxAngVel);
+      m_ecsScene.world().add<BaseArchetype>(
+          PositionComp{Vec3{i * step, 0.0f, j * step}},
+          RotationComp{},
+          VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
+          AngularVelocityComp{randAngVel.toRotator()},
+          RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
+    }
+
+  const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName);
+  for (int i = 0; i < 25; ++i)
+    for (int j = 0; j < 25; ++j)
+    {
+      auto randAngVel =  math::createRandomVec3(-maxAngVel, maxAngVel);
+      m_ecsScene.world().add<BaseArchetype>(
+          PositionComp{Vec3{i * step, 0.0f, j * step}},
+          RotationComp{},
+          VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
+          AngularVelocityComp{randAngVel.toRotator()},
+          RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 1.f});
     }
   
   for (int i = 0; i < 5; ++i)
