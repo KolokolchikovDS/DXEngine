@@ -143,10 +143,9 @@ bool visibleMeshletBackface(uint packedCone, float3 centerWorld, float4x4 world,
   float cutoff = float(ccut) / 127.0f;
   
   float3 axisWorld = normalize(mul(float4(axisLocal, 0.0f), world).xyz);
-  float3 viewDir = normalize(cameraPos - centerWorld);
+  float3 viewDir = normalize(centerWorld - cameraPos);
   return dot(viewDir, axisWorld) < cutoff;
 }
-
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
 void AS(
