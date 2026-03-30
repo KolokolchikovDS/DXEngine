@@ -85,17 +85,17 @@ void app::CApp::createTestScene()
 
   const float maxVel    = 30.0f;
   const float maxAngVel = 5.0f;
-  const float step      = 100.0f;
+  const float pos      = 3000.0f;
 
   const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName);
   if (pDuckMesh)
   {
-    for (int i = 0; i < 50; ++i)
-      for (int j = 0; j < 50; ++j)
+    for (int i = 0; i < 200; ++i)
+      for (int j = 0; j < 200; ++j)
       {
         auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
         m_ecsScene.world().add<BaseArchetype>(
-            PositionComp{Vec3{i * step, 0.0f, j * step}},
+            PositionComp{math::createRandomVec3(-pos, pos)},
             RotationComp{},
             VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
             AngularVelocityComp{randAngVel.toRotator()},
@@ -107,12 +107,12 @@ void app::CApp::createTestScene()
   const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName);
   if (pHelmetMesh)
   {
-    for (int i = 0; i < 25; ++i)
-      for (int j = 0; j < 25; ++j)
+    for (int i = 0; i < 100; ++i)
+      for (int j = 0; j < 100; ++j)
       {
         auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
         m_ecsScene.world().add<BaseArchetype>(
-            PositionComp{Vec3{i * step, 0.0f, j * step}},
+            PositionComp{math::createRandomVec3(-pos, pos)},
             RotationComp{},
             VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
             AngularVelocityComp{randAngVel.toRotator()},
@@ -124,12 +124,12 @@ void app::CApp::createTestScene()
   const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName);
   if (pSuzanneMesh)
   {
-    for (int i = 0; i < 25; ++i)
-      for (int j = 0; j < 25; ++j)
+    for (int i = 0; i < 100; ++i)
+      for (int j = 0; j < 100; ++j)
       {
         auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
         m_ecsScene.world().add<BaseArchetype>(
-            PositionComp{Vec3{i * step, 0.0f, j * step}},
+            PositionComp{math::createRandomVec3(-pos, pos)},
             RotationComp{},
             VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
             AngularVelocityComp{randAngVel.toRotator()},
@@ -143,8 +143,8 @@ void app::CApp::createTestScene()
     {
       // TODO: remove test debug lines
       gfx::SDebugLineRenderItem item;
-      item.start     = Vec3{i * step, 0.0f, j * step};
-      item.end       = Vec3{i * step, 100.0f, j * step};
+      item.start     = Vec3{i * pos, 0.0f, j * pos};
+      item.end       = Vec3{i * pos, 100.0f, j * pos};
       item.thickness = 0.3f;
       item.color     = core::CColor::red().packRGBA();
       m_linesQueue.push_back(item);
