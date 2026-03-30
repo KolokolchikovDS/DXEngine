@@ -134,19 +134,18 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
 
 bool coneCull(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 world)
 {
-  int cx   = asint(packedCone << 24) >> 24;
-  int cy   = asint(packedCone << 16) >> 24;
-  int cz   = asint(packedCone << 8)  >> 24;
-  int ccut = asint(packedCone)       >> 24;
+  int cx   = (int(packedCone) << 24) >> 24;
+  int cy   = (int(packedCone) << 16) >> 24;
+  int cz   = (int(packedCone) << 8)  >> 24;
+  int ccut = int(packedCone) >> 24;
 
   float3 axisLocal = float3(cx, cy, cz) / 127.0f;
-  float  cutoff    = float(ccut) / 127.0f;
+  float cutoff     = float(ccut) / 127.0f;
   
   float3 centerVS = mul(float4(centerWorld, 1.0f), g_framePass.view).xyz;
-
   float3 axisWorld = mul(axisLocal, (float3x3)world);
-  float3 axisVS    = normalize(mul(axisWorld, (float3x3)g_framePass.view));
-
+  axisWorld = normalize(axisWorld); 
+  float3 axisVS = mul(axisWorld, (float3x3)g_framePass.view);
   float dist = length(centerVS);
 
   return dot(centerVS, axisVS) >= cutoff * dist + radiusWorld;
@@ -193,13 +192,8 @@ void AS(
       float radiusWorld    = bounds.w * maxScale;
       float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
 
-      visible = visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
-      visible = visible && !coneCull(
-                    g_meshletCones[globalMeshletIdx],
-                    centerWorld.xyz,
-                    radiusWorld,
-                    world);
-
+      visible                     = visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
+      //visible                     = visible && !coneCull(g_meshletCones[globalMeshletIdx], centerWorld.xyz, radiusWorld, world);
       visible                     = visible && visibleFrustumSphere(meshletSphere);
       visible                     = visible && visibleFrustumConeAndNearPlane(meshletSphere);
       visible                     = visible && visibleFrustumPlanes(meshletSphere);
