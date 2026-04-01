@@ -140,15 +140,16 @@ bool coneCull(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 w
   int ccut = int(packedCone) >> 24;
 
   float3 axisLocal = float3(cx, cy, cz) / 127.0f;
-  float cutoff     = float(ccut) / 127.0f;
+  float  cutoff    = float(ccut) / 127.0f;
   
-  float3 centerVS = mul(float4(centerWorld, 1.0f), g_framePass.view).xyz;
-  float3 axisWorld = mul(axisLocal, (float3x3)world);
-  axisWorld = normalize(axisWorld); 
-  float3 axisVS = mul(axisWorld, (float3x3)g_framePass.view);
-  float dist = length(centerVS);
-
-  return dot(centerVS, axisVS) >= cutoff * dist + radiusWorld;
+  float3 axisWorld = normalize(mul(axisLocal, (float3x3)world));
+  float3 axisVS    = normalize(mul(axisWorld, (float3x3)g_framePass.view));
+  
+  float3 centerVS  = mul(float4(centerWorld, 1.0f), g_framePass.view).xyz;
+  float  dist       = length(centerVS);
+  float3 dirToCenter = centerVS / max(dist, 1e-6f); 
+  
+  return dot(dirToCenter, axisVS) >= cutoff + radiusWorld / max(dist, 1e-6f);
 }
 
 [numthreads(AS_GROUP_SIZE, 1, 1)]
@@ -193,7 +194,6 @@ void AS(
       float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
 
       visible                     = visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
-      //visible                     = visible && !coneCull(g_meshletCones[globalMeshletIdx], centerWorld.xyz, radiusWorld, world);
       visible                     = visible && visibleFrustumSphere(meshletSphere);
       visible                     = visible && visibleFrustumConeAndNearPlane(meshletSphere);
       visible                     = visible && visibleFrustumPlanes(meshletSphere);
