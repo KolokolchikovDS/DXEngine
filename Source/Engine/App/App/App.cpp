@@ -64,10 +64,10 @@ void app::CApp::gameLoop()
   m_fpsCounter.tick();
   m_input.update();
   m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
-  
+
   const auto debugText = m_debugInfo.debugText(m_fpsCounter.calculateFps());
   m_graphics.updateGfxResources(m_ecsScene, debugText, m_linesQueue);
-  m_graphics.draw(m_ecsScene, debugText, m_linesQueue); 
+  m_graphics.draw(m_ecsScene, debugText, m_linesQueue);
 }
 
 void app::CApp::createTestScene()
@@ -87,27 +87,54 @@ void app::CApp::createTestScene()
 
   const float maxVel    = 30.0f;
   const float maxAngVel = 5.0f;
-  const float pos      = 3000.0f;
+  const float pos       = 3000.0f;
 
-  const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName);
-  if (pDuckMesh)
-  {
-    for (int i = 0; i < 200; ++i)
-      for (int j = 0; j < 200; ++j)
-      {
-        auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
-        m_ecsScene.world().add<BaseArchetype>(
-            PositionComp{math::createRandomVec3(-pos, pos)},
-            RotationComp{},
-            VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-            AngularVelocityComp{randAngVel.toRotator()},
-            RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
-      }
-  }
+  // if (const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName); pDuckMesh)
+  // {
+  //   for (int i = 0; i < 200; ++i)
+  //     for (int j = 0; j < 200; ++j)
+  //     {
+  //       auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
+  //       m_ecsScene.world().add<BaseArchetype>(
+  //           PositionComp{math::createRandomVec3(-pos, pos)},
+  //           RotationComp{},
+  //           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
+  //           AngularVelocityComp{randAngVel.toRotator()},
+  //           RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
+  //     }
+  // }
+  //
+  // if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName); pHelmetMesh)
+  // {
+  //   for (int i = 0; i < 100; ++i)
+  //     for (int j = 0; j < 100; ++j)
+  //     {
+  //       auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
+  //       m_ecsScene.world().add<BaseArchetype>(
+  //           PositionComp{math::createRandomVec3(-pos, pos)},
+  //           RotationComp{},
+  //           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
+  //           AngularVelocityComp{randAngVel.toRotator()},
+  //           RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
+  //     }
+  // }
+  //
+  // if (const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName); pSuzanneMesh)
+  // {
+  //   for (int i = 0; i < 100; ++i)
+  //     for (int j = 0; j < 100; ++j)
+  //     {
+  //       auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
+  //       m_ecsScene.world().add<BaseArchetype>(
+  //           PositionComp{math::createRandomVec3(-pos, pos)},
+  //           RotationComp{},
+  //           VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
+  //           AngularVelocityComp{randAngVel.toRotator()},
+  //           RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
+  //     }
+  // }
 
-
-  const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName);
-  if (pHelmetMesh)
+  if (const auto pShibaMesh = m_assetManager.meshManager().mesh(asset::c_shibaName); pShibaMesh)
   {
     for (int i = 0; i < 100; ++i)
       for (int j = 0; j < 100; ++j)
@@ -118,39 +145,21 @@ void app::CApp::createTestScene()
             RotationComp{},
             VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
             AngularVelocityComp{randAngVel.toRotator()},
-            RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
+            RenderComp{.sphere = pShibaMesh->bounds(), .meshId = pShibaMesh->gpuId(), .materialId = {}, .scale = 1.f});
       }
   }
-
   
-  const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName);
-  if (pSuzanneMesh)
-  {
-    for (int i = 0; i < 100; ++i)
-      for (int j = 0; j < 100; ++j)
-      {
-        auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
-        m_ecsScene.world().add<BaseArchetype>(
-            PositionComp{math::createRandomVec3(-pos, pos)},
-            RotationComp{},
-            VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-            AngularVelocityComp{randAngVel.toRotator()},
-            RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
-      }
-  }
-
-
-  for (int i = 0; i < 5; ++i)
-    for (int j = 0; j < 5; ++j)
-    {
-      // TODO: remove test debug lines
-      gfx::SDebugLineRenderItem item;
-      item.start     = Vec3{i * pos, 0.0f, j * pos};
-      item.end       = Vec3{i * pos, 100.0f, j * pos};
-      item.thickness = 0.3f;
-      item.color     = core::CColor::red().packRGBA();
-      m_linesQueue.push_back(item);
-    }
+  // for (int i = 0; i < 5; ++i)
+  //   for (int j = 0; j < 5; ++j)
+  //   {
+  //     // TODO: remove test debug lines
+  //     gfx::SDebugLineRenderItem item;
+  //     item.start     = Vec3{i * pos, 0.0f, j * pos};
+  //     item.end       = Vec3{i * pos, 100.0f, j * pos};
+  //     item.thickness = 0.3f;
+  //     item.color     = core::CColor::red().packRGBA();
+  //     m_linesQueue.push_back(item);
+  //   }
 }
 
 void app::CApp::defaultInputRegistration()

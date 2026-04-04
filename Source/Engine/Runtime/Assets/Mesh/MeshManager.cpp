@@ -18,6 +18,7 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
   loadMesh(c_duckMeshName);
   loadMesh(c_helmetMeshName);
   loadMesh(c_suzanneMeshName);
+  loadMesh(c_shibaName);
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
