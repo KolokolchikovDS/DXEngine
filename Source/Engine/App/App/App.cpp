@@ -103,7 +103,7 @@ void app::CApp::createTestScene()
             RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
       }
   }
-  
+
   if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName); pHelmetMesh)
   {
     for (int i = 0; i < 100; ++i)
@@ -118,7 +118,7 @@ void app::CApp::createTestScene()
             RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
       }
   }
-  
+
   if (const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName); pSuzanneMesh)
   {
     for (int i = 0; i < 100; ++i)
@@ -133,19 +133,6 @@ void app::CApp::createTestScene()
             RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
       }
   }
-  
-  
-  // for (int i = 0; i < 5; ++i)
-  //   for (int j = 0; j < 5; ++j)
-  //   {
-  //     // TODO: remove test debug lines
-  //     gfx::SDebugLineRenderItem item;
-  //     item.start     = Vec3{i * pos, 0.0f, j * pos};
-  //     item.end       = Vec3{i * pos, 100.0f, j * pos};
-  //     item.thickness = 0.3f;
-  //     item.color     = core::CColor::red().packRGBA();
-  //     m_linesQueue.push_back(item);
-  //   }
 }
 
 void app::CApp::defaultInputRegistration()
