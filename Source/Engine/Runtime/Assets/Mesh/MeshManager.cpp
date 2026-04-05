@@ -15,10 +15,9 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 {
   createBuiltInPrimitives();
 
-  // loadMesh(c_duckMeshName);
-  // loadMesh(c_helmetMeshName);
-  // loadMesh(c_suzanneMeshName);
-  loadMesh(c_shibaName);
+  loadMesh(c_duckMeshName);
+  loadMesh(c_helmetMeshName);
+  loadMesh(c_suzanneMeshName);
 }
 
 core::CAssetId asset::CMeshManager::createPrimitiveBoxMesh(const SBoxCreatingData& data, const FString& name)
