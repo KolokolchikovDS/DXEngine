@@ -7,16 +7,38 @@ import Engine.Foundation.CoreTypes;
 import <fstream>;
 import <windows.h>;
 
+
 bool efs::folderExists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
-  return std::filesystem::is_directory(name, ec);
+  if (!std::filesystem::is_directory(name, ec))
+  {
+    logError("Folder ", name.c_str(), " does not exist - ", ec.message());
+    return false;
+  }
+  return true;
 }
 
 bool efs::fileExists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
-  return std::filesystem::is_regular_file(name, ec);
+  if (!std::filesystem::is_regular_file(name, ec))
+  {
+    logError("File ", name.c_str(), " does not exist - ", ec.message());
+    return false;
+  }
+  return true;
+}
+
+bool efs::exists(const std::filesystem::path& name) noexcept
+{
+  std::error_code ec;
+  if (!std::filesystem::exists(name, ec))
+  {
+    logError("Path ", name.c_str(), " does not exist - ", ec.message());
+    return false;
+  }
+  return true;
 }
 
 std::unique_ptr<efs::CBlob> efs::readFile(const std::filesystem::path& name)
