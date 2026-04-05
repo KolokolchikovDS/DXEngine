@@ -465,8 +465,12 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
         1.05f);
 
     currentIndices = std::move(simplified->indices);
-    currentError   = std::max(currentError, simplified->error);
+    currentError += simplified->error;
   }
 
+  for (size_t i = 1; i < result.lods.size(); ++i)
+    if (result.lods[i].error < result.lods[i - 1].error)
+      result.lods[i].error = result.lods[i - 1].error;
+  
   return result;
 }
