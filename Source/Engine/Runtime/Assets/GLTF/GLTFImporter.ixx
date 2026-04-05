@@ -9,5 +9,5 @@ import <string>;
 
 namespace asset
 {
-  export std::vector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name);
+  export FVector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name);
 }

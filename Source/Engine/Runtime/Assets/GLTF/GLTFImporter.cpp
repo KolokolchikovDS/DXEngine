@@ -12,6 +12,7 @@ import Engine.Foundation.Math;
 import <concepts>;
 import <cassert>;
 
+
 namespace
 {
   using AttributeGetterFunc = std::function<void(const fastgltf::Asset&, const fastgltf::Accessor&)>;
@@ -91,9 +92,10 @@ namespace
                 float ny = norm.y();
                 float nz = norm.z();
 
-                result.vertices[idx].attributes.normal = (meshopt_quantizeSnorm(nx, 10) + 511) |
-                                                         (meshopt_quantizeSnorm(ny, 10) + 511) << 10 |
-                                                         (meshopt_quantizeSnorm(nz, 10) + 511) << 20;
+                result.vertices[idx].attributes.normal =
+                    ((meshopt_quantizeSnorm(nx, 10) + 511) & 0x3FF) |
+                    (((meshopt_quantizeSnorm(ny, 10) + 511) & 0x3FF) << 10) |
+                    (((meshopt_quantizeSnorm(nz, 10) + 511) & 0x3FF) << 20);
               });
         });
 
@@ -115,10 +117,19 @@ namespace
                 float ty   = tang.y();
                 float tz   = tang.z();
                 float tsum = fabsf(tx) + fabsf(ty) + fabsf(tz);
-                float tu   = tz >= 0 ? tx / tsum : (1 - fabsf(ty / tsum)) * (tx >= 0 ? 1 : -1);
-                float tv   = tz >= 0 ? ty / tsum : (1 - fabsf(tx / tsum)) * (ty >= 0 ? 1 : -1);
+                if (tsum < 1e-6f)
+                {
+                  result.vertices[idx].attributes.tangent = 127 | (127 << 8);
+                  return;
+                }
 
-                result.vertices[idx].attributes.tangent = (meshopt_quantizeSnorm(tu, 8) + 127) | (meshopt_quantizeSnorm(tv, 8) + 127) << 8;
+                float tu = tz >= 0 ? tx / tsum : (1 - fabsf(ty / tsum)) * (tx >= 0 ? 1 : -1);
+                float tv = tz >= 0 ? ty / tsum : (1 - fabsf(tx / tsum)) * (ty >= 0 ? 1 : -1);
+
+                result.vertices[idx].attributes.tangent =
+                    ((meshopt_quantizeSnorm(tu, 8) + 127) & 0xFF) |
+                    (((meshopt_quantizeSnorm(tv, 8) + 127) & 0xFF) << 8);
+
                 result.vertices[idx].attributes.normal |= (tang.w() >= 0 ? 0 : 1) << 30;
               });
         });
@@ -145,9 +156,9 @@ namespace
     return result;
   }
 
-  std::vector<core::StandardMeshData> processAsset(const fastgltf::Asset& asset)
+  FVector<core::StandardMeshData> processAsset(const fastgltf::Asset& asset)
   {
-    std::vector<core::StandardMeshData> resultMeshes;
+    FVector<core::StandardMeshData> resultMeshes;
     // TODO: refac this - need loading scene instead single mesh.
     for (const auto& mesh : asset.meshes)
       for (const auto& primitive : mesh.primitives)
@@ -156,7 +167,7 @@ namespace
     return resultMeshes;
   }
 
-  std::vector<core::StandardMeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
+  FVector<core::StandardMeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
   {
     fastgltf::Parser parser{};
 
@@ -181,18 +192,44 @@ namespace
 
 namespace asset
 {
-  std::vector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name)
+  FVector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name)
   {
-    FString fileName      = FString{name} + ".gltf"; //TODO:: add .glb
-    const auto meshesPath = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
-    const auto filePath   = meshesPath / fileName;
-
-    if (!std::filesystem::exists(filePath)) // TODO: need implement exception safe filesystem
+    const auto meshFolder = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
+    if (!efs::folderExists(meshFolder))
     {
-      logError("Failed to find ", filePath.c_str());
+      logError("Mesh folder not found: ", meshFolder.string());
       return {};
     }
 
+    std::filesystem::path glbCandidate;
+    std::filesystem::path gltfCandidate;
+
+    for (const auto& entry : std::filesystem::directory_iterator(meshFolder))
+    {
+      if (!efs::fileExists(entry.path()))
+        continue;
+
+      const auto ext = entry.path().extension().string();
+
+      if (ext == ".glb")
+      {
+        glbCandidate = entry.path();
+        break;
+      }
+
+      if (ext == ".gltf" && gltfCandidate.empty())
+        gltfCandidate = entry.path();
+    }
+
+    const auto& filePath = !glbCandidate.empty() ? glbCandidate : gltfCandidate;
+
+    if (filePath.empty())
+    {
+      logError("No .gltf or .glb file found in: ", meshFolder.string());
+      return {};
+    }
+
+    logInfo("Loading mesh from: ", filePath.string());
     return loadMeshFromGltfFileImpl(filePath);
   }
 }

@@ -15,9 +15,9 @@ asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
 {
   createBuiltInPrimitives();
 
-  loadMesh(c_duckMeshName);
-  loadMesh(c_helmetMeshName);
-  loadMesh(c_suzanneMeshName);
+  // loadMesh(c_duckMeshName);
+  // loadMesh(c_helmetMeshName);
+  // loadMesh(c_suzanneMeshName);
   loadMesh(c_shibaName);
 }
 
