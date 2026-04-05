@@ -265,6 +265,23 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
           &simplificationError);
     }
 
+    if (nextIndexCount > currentIndices.size() * 0.7f)
+    {
+      float aggressiveError = lodTargetError * 5.0f;
+
+      nextIndexCount = meshopt_simplify(
+          nextIndices.data(),
+          currentIndices.data(),
+          currentIndices.size(),
+          &positions.data()->m_data[0],
+          positions.size(),
+          sizeof(Vec3),
+          nextIndicesTarget,
+          aggressiveError,
+          meshopt_SimplifyPermissive,
+          &simplificationError);
+    }
+
     if (nextIndexCount == 0)
       break;
 
