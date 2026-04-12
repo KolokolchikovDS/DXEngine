@@ -1,3 +1,5 @@
+module;
+#include <tbb/tbb.h>
 module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Runtime.Input.Export;

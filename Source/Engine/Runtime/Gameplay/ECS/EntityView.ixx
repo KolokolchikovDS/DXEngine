@@ -15,13 +15,17 @@ export namespace ecs
   class EntityView
   {
   public:
-    constexpr EntityView(core::EntityId id, Components&... components) : m_id{id}, m_comps{&components...} {}
+    constexpr EntityView(core::EntityId id, Components&... components)
+      : m_id{id},
+        m_comps{&components...}
+    {
+    }
 
-    ND_INLINE_CONSTEXPR core::EntityId id() const noexcept { return m_id; }
+    core::EntityId id() const noexcept { return m_id; }
 
     template <typename TComponent>
       requires AnyOf<TComponent, Components...>
-    ND_INLINE_CONSTEXPR auto& get() noexcept
+    auto& get() noexcept
     {
       TComponent* ptr = std::get<TComponent*>(m_comps);
       assert(ptr != nullptr && "Attempting to access component on an invalid/empty EntityView!");
@@ -30,7 +34,7 @@ export namespace ecs
 
     template <typename TComponent>
       requires AnyOf<TComponent, Components...>
-    ND_INLINE_CONSTEXPR const auto& get() const noexcept
+    const auto& get() const noexcept
     {
       const TComponent* ptr = std::get<TComponent*>(m_comps);
       assert(ptr != nullptr && "Attempting to access component on an invalid/empty EntityView!");
@@ -39,14 +43,14 @@ export namespace ecs
 
     template <typename TComponent>
       requires AnyOf<TComponent, Components...>
-    ND_INLINE_CONSTEXPR TComponent* getPtr() noexcept
+    TComponent* getPtr() noexcept
     {
       return std::get<TComponent*>(m_comps);
     }
 
     template <typename TComponent>
       requires AnyOf<TComponent, Components...>
-    ND_INLINE_CONSTEXPR const TComponent* getPtr() const noexcept
+    const TComponent* getPtr() const noexcept
     {
       return std::get<TComponent*>(m_comps);
     }
@@ -54,8 +58,8 @@ export namespace ecs
     template <typename TComponent>
     static constexpr bool hasComponent = (std::is_same_v<TComponent, Components> || ...);
 
-     template <typename TComponent>
-    ND_INLINE_CONSTEXPR TComponent* find() noexcept
+    template <typename TComponent>
+    TComponent* find() noexcept
     {
       if constexpr (hasComponent<TComponent>)
         return std::get<TComponent*>(m_comps);
@@ -64,7 +68,7 @@ export namespace ecs
     }
 
     template <typename TComponent>
-    ND_INLINE_CONSTEXPR const TComponent* find() const noexcept
+    const TComponent* find() const noexcept
     {
       if constexpr (hasComponent<TComponent>)
         return std::get<TComponent*>(m_comps);

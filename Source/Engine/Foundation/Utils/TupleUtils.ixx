@@ -34,14 +34,14 @@ export namespace utils
   constexpr size_t index_of_v = getIndexImpl<T, Ts...>();
 
   template <typename Tuple, typename Func, std::size_t... Is>
-  INLINE_CONSTEXPR void visitTupleImpl(Tuple&& t, size_t index, Func&& f, std::index_sequence<Is...>)
+  constexpr void visitTupleImpl(Tuple&& t, size_t index, Func&& f, std::index_sequence<Is...>)
   {
     using Trampoline                    = void (*)(Tuple&&, Func&&);
     static constexpr Trampoline table[] = {[](Tuple&& tup, Func&& func) { func(std::get<Is>(std::forward<Tuple>(tup))); }...};
     table[index](std::forward<Tuple>(t), std::forward<Func>(f));
   }
   template <typename Tuple, typename Func>
-  INLINE_CONSTEXPR void visitTupleAt(Tuple&& tup, size_t idx, Func&& func)
+  constexpr void visitTupleAt(Tuple&& tup, size_t idx, Func&& func)
   {
     using TupleType     = std::remove_reference_t<Tuple>;
     constexpr auto size = std::tuple_size_v<TupleType>;

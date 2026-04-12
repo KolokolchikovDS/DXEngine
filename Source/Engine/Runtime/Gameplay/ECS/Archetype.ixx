@@ -1,5 +1,6 @@
 module;
 #include "Core/AttributeMacros.h"
+#include <tbb/tbb.h>
 export module Engine.Runtime.Gameplay.Ecs.Archetype;
 
 import Engine.Runtime.Gameplay.Ecs.ComponentStorage;
@@ -9,6 +10,7 @@ import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 import Engine.Foundation.EntityId;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
+import Engine.Foundation.TbbUtils;
 
 import  <optional>;
 import  <ostream>;
@@ -33,7 +35,7 @@ export namespace ecs
 
     constexpr Archetype() = default;
 
-    INLINE_CONSTEXPR core::EntityId add(core::EntityId id, TComponents&&... args)
+    core::EntityId add(core::EntityId id, TComponents&&... args)
     {
       const auto index = m_entityIDs.size();
 
@@ -44,7 +46,7 @@ export namespace ecs
       return id;
     }
 
-    INLINE_CONSTEXPR void remove(core::EntityId id)
+    void remove(core::EntityId id)
     {
       if (m_entities.empty())
         return;
@@ -68,7 +70,7 @@ export namespace ecs
       }
     }
 
-    ND_INLINE_CONSTEXPR std::optional<ViewType> entityView(core::EntityId id)
+    std::optional<ViewType> entityView(core::EntityId id)
     {
       if (auto it = m_entities.find(id); it != m_entities.end())
       {
@@ -77,35 +79,40 @@ export namespace ecs
       }
       return std::nullopt;
     }
-    
+
     template <typename TComponent>
-    ND_INLINE_CONSTEXPR TComponent* component(core::EntityId id)
+    TComponent* component(core::EntityId id)
     {
       return componentImpl<TComponent>(*this, id);
     }
 
     template <typename TComponent>
-    ND_INLINE_CONSTEXPR const TComponent* component(core::EntityId id) const
+    const TComponent* component(core::EntityId id) const
     {
       return componentImpl<TComponent>(*this, id);
     }
 
     template <typename... TComponents, typename Func>
-    INLINE_CONSTEXPR void forEach(Func func)
+    void forEach(Func func)
     {
       static_assert(
           (loc_contains_v<TComponents, TComponents...> && ...),
           "Archetype::forEach<Ts...>: One or more requested components are missing in this Archetype.");
 
+      if (m_entityIDs.size() == 0)
+        return;
+      
       auto& ids     = m_entityIDs;
       auto storages = std::forward_as_tuple(getStorage<TComponents>().storageRef()...);
 
       const size_t count = ids.size();
       for (size_t i = 0; i < count; ++i)
         func(ids[i], std::get<FVector<TComponents>&>(storages)[i]...);
+
+     // utils::parallelFor(m_entityIDs, [&](const auto idx) { func(m_entityIDs[idx], std::get<FVector<TComponents>&>(storages)[idx]...); });
     }
 
-    INLINE_CONSTEXPR void setName(std::string_view name) { m_name = FString{name}; }
+    void setName(std::string_view name) { m_name = FString{name}; }
 
     friend std::ostream& operator<<(std::ostream& os, const Archetype<TComponents...>& arch)
     {
@@ -131,7 +138,7 @@ export namespace ecs
       return os;
     }
 
-    INLINE_CONSTEXPR void clear() noexcept
+    void clear() noexcept
     {
       m_entities.clear();
       m_entityIDs.clear();
@@ -140,21 +147,23 @@ export namespace ecs
 
   private:
     template <typename Component>
-    INLINE_CONSTEXPR auto& getStorage() noexcept
+    auto& getStorage() noexcept
     {
       return std::get<ComponentStorage<Component>>(m_storage);
     }
 
     template <typename Component>
-    INLINE_CONSTEXPR const auto& getStorage() const noexcept
+    const auto& getStorage() const noexcept
     {
       return std::get<ComponentStorage<Component>>(m_storage);
     }
 
     template <typename TComponent, typename TSelf>
-    static INLINE_CONSTEXPR auto* componentImpl(TSelf& self, core::EntityId id)
+    static auto* componentImpl(TSelf& self, core::EntityId id)
     {
-      static_assert(loc_contains_v<TComponent, TComponents...>, "Archetype::component<T>: Type T is not part of this Archetype definition.");
+      static_assert(
+          loc_contains_v<TComponent, TComponents...>,
+          "Archetype::component<T>: Type T is not part of this Archetype definition.");
       if (auto it = self.m_entities.find(id); it != self.m_entities.end())
       {
         const auto index = it->second;
@@ -163,5 +172,4 @@ export namespace ecs
       return static_cast<decltype(&(self.template getStorage<TComponent>()[0]))>(nullptr);
     }
   };
-
 }

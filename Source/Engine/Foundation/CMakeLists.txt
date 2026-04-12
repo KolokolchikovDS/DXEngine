@@ -24,11 +24,12 @@ source_group(TREE "${FOUNDATION_BASE_DIR}" FILES ${FOUNDATION_FILES})
 # ================ LINKS ================
 target_link_libraries(Engine.Foundation PUBLIC 
     DirectXMath
-    WinPixEventRuntime)
+    WinPixEventRuntime
+    TBB::tbb
+    boost_unordered
+    )
     
-target_link_libraries(Engine.Foundation PRIVATE
-     TBB::tbb
-     boost_unordered
+target_link_libraries(Engine.Foundation PRIVATE  
      nvrhi
 )
 

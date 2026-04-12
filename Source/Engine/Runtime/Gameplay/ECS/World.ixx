@@ -38,7 +38,7 @@ export namespace ecs
 
     template <typename TArch, typename... TComponents>
       requires AnyOf<TArch, Archetypes...> && ExactComponentOrder<TArch, TComponents...>
-    INLINE_CONSTEXPR core::EntityId add(TComponents&&... comps) noexcept
+    core::EntityId add(TComponents&&... comps) noexcept
     {
       static_assert(
           ExactComponentOrder<TArch, TComponents...>,
@@ -50,7 +50,7 @@ export namespace ecs
       return std::get<idx>(m_archetypes).add(id, std::forward<TComponents>(comps)...);
     }
 
-    INLINE_CONSTEXPR void remove(core::EntityId id) noexcept
+    void remove(core::EntityId id) noexcept
     {
       if (const auto it = m_entityArchetypes.find(id); it != m_entityArchetypes.end())
       {
@@ -60,11 +60,11 @@ export namespace ecs
       }
     }
 
-    INLINE_CONSTEXPR size_t entityCount() const noexcept { return m_entityArchetypes.size(); }
+    size_t entityCount() const noexcept { return m_entityArchetypes.size(); }
 
     template <typename TArch>
       requires AnyOf<TArch, Archetypes...>
-    ND_INLINE_CONSTEXPR std::optional<typename TArch::ViewType> tryGetView(core::EntityId id)
+    std::optional<typename TArch::ViewType> tryGetView(core::EntityId id)
     {
       static_assert(AnyOf<TArch, Archetypes...>, "World::tryGetView: The requested Archetype type is not registered in this World.");
 
@@ -80,10 +80,10 @@ export namespace ecs
 
       return std::get<TArch>(m_archetypes).entityView(id);
     }
-    
+
     template <typename TComponent>
       requires IsComponent<TComponent>
-    ND_INLINE_CONSTEXPR bool hasComponent(core::EntityId id) const
+    bool hasComponent(core::EntityId id) const
     {
       bool found = false;
       accessComponentImpl<TComponent>(m_archetypes, id, [&](const auto&) { found = true; });
@@ -92,7 +92,7 @@ export namespace ecs
 
     template <typename TComponent>
       requires IsComponent<TComponent>
-    ND_INLINE_CONSTEXPR TComponent* getComponent(core::EntityId id)
+    TComponent* getComponent(core::EntityId id)
     {
       static_assert(IsComponent<TComponent>, "Invalid Component type.");
       TComponent* pResult = nullptr;
@@ -102,7 +102,7 @@ export namespace ecs
 
     template <typename TComponent>
       requires IsComponent<TComponent>
-    ND_INLINE_CONSTEXPR const TComponent* getComponent(core::EntityId id) const
+    const TComponent* getComponent(core::EntityId id) const
     {
       static_assert(IsComponent<TComponent>, "Invalid Component type.");
       const TComponent* pResult = nullptr;
@@ -112,7 +112,7 @@ export namespace ecs
 
     template <typename T1, typename... TRest, typename Func>
       requires AllAreComponents<T1, TRest...>
-    INLINE_CONSTEXPR void forEach(Func&& func)
+    void forEach(Func&& func)
     {
       static_assert(AllAreComponents<T1, TRest...>, "World::forEach<Ts...>: One or more template arguments are not valid Components.");
 
@@ -121,7 +121,7 @@ export namespace ecs
 
     template <typename Func>
       requires ValidEcsSystem<Func>
-    INLINE_CONSTEXPR void forEach(Func&& func)
+    void forEach(Func&& func)
     {
       static_assert(
           ValidEcsSystem<Func>,
@@ -134,7 +134,7 @@ export namespace ecs
     }
 
     template <typename Func>
-    INLINE_CONSTEXPR void visitEntity(core::EntityId id, Func&& func)
+    void visitEntity(core::EntityId id, Func&& func)
     {
       auto it = m_entityArchetypes.find(id);
       if (it == m_entityArchetypes.end())
@@ -170,17 +170,17 @@ export namespace ecs
       return os;
     }
 
-    INLINE_CONSTEXPR void clear()
+    void clear()
     {
       m_entityArchetypes.clear();
       std::apply([](auto&... arch) { (arch.clear(), ...); }, m_archetypes);
     }
 
-    ND_INLINE_CONSTEXPR bool exists(core::EntityId id) const noexcept { return m_entityArchetypes.contains(id); }
+    bool exists(core::EntityId id) const noexcept { return m_entityArchetypes.contains(id); }
 
   private:
     template <typename... TComponents, typename Func>
-    INLINE_CONSTEXPR void forEachImpl(Func func)
+    void forEachImpl(Func func)
     {
       std::apply(
           [&](auto&... arch) { (processArchetype<std::remove_reference_t<decltype(arch)>, TComponents...>(arch, func), ...); },
@@ -188,27 +188,27 @@ export namespace ecs
     }
 
     template <typename Func, typename... Args>
-    INLINE_CONSTEXPR void callEachHelper(Func&& func, std::tuple<core::EntityId, Args...>*)
+    void callEachHelper(Func&& func, std::tuple<core::EntityId, Args...>*)
     {
       forEachImpl<std::remove_cvref_t<Args>...>(std::forward<Func>(func));
     }
 
     template <typename TArch, typename... TComponents, typename Func>
-    INLINE_CONSTEXPR void processArchetype(TArch& arch, Func& func)
+    void processArchetype(TArch& arch, Func& func)
     {
       if constexpr (HasAllComponents<TArch, TComponents...>)
         arch.template forEach<TComponents...>(func);
     }
 
     template <size_t... I>
-    INLINE_CONSTEXPR void initArchetypePtrs(std::index_sequence<I...>)
+    void initArchetypePtrs(std::index_sequence<I...>)
     {
       ((m_archetypePtrs[I] = &std::get<I>(m_archetypes)), ...);
     }
 
     template <typename... TNames>
       requires(StringViewLike<TNames> && ...)
-    INLINE_CONSTEXPR void setNames(TNames&&... names)
+    void setNames(TNames&&... names)
     {
       static_assert(sizeof...(TNames) == sizeof...(Archetypes), "World::setNames: Argument count mismatch.");
 
@@ -220,7 +220,7 @@ export namespace ecs
     }
 
     template <typename TComponent, typename Tuple, typename Func>
-    INLINE_CONSTEXPR void accessComponentImpl(Tuple&& tup, core::EntityId id, Func&& action) const
+    void accessComponentImpl(Tuple&& tup, core::EntityId id, Func&& action) const
     {
       auto it = m_entityArchetypes.find(id);
       if (it == m_entityArchetypes.end())
