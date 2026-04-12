@@ -20,6 +20,13 @@ import  <tuple>;
 
 export namespace ecs
 {
+  enum class EExecutePolicy
+  {
+    Parallel,
+    Sequenced
+  };
+
+  
   template <typename... TComponents>
   class Archetype
   {
@@ -93,7 +100,7 @@ export namespace ecs
     }
 
     template <typename... TComponents, typename Func>
-    void forEach(Func func)
+    void forEach(Func func, EExecutePolicy policy)
     {
       static_assert(
           (loc_contains_v<TComponents, TComponents...> && ...),
@@ -101,15 +108,18 @@ export namespace ecs
 
       if (m_entityIDs.size() == 0)
         return;
-      
-      auto& ids     = m_entityIDs;
+
       auto storages = std::forward_as_tuple(getStorage<TComponents>().storageRef()...);
 
-      const size_t count = ids.size();
-      for (size_t i = 0; i < count; ++i)
-        func(ids[i], std::get<FVector<TComponents>&>(storages)[i]...);
-
-     // utils::parallelFor(m_entityIDs, [&](const auto idx) { func(m_entityIDs[idx], std::get<FVector<TComponents>&>(storages)[idx]...); });
+      if (policy ==  EExecutePolicy::Parallel)
+        utils::parallelFor(m_entityIDs, [&](const auto idx) { func(m_entityIDs[idx], std::get<FVector<TComponents>&>(storages)[idx]...); });
+      else
+      {
+        auto& ids     = m_entityIDs;
+        const size_t count = ids.size();
+        for (size_t i = 0; i < count; ++i)
+          func(ids[i], std::get<FVector<TComponents>&>(storages)[i]...);
+      }
     }
 
     void setName(std::string_view name) { m_name = FString{name}; }

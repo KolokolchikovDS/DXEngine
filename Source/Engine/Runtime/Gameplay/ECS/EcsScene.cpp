@@ -140,7 +140,7 @@ namespace
     Vec3 worldCenter{worldCenterX, worldCenterY, worldCenterZ};
 
     float worldRadius = objectSphere.radius * objectScale;
-    
+
     {
       float sumRadii = frustum.sphere.w() + worldRadius;
       float dx       = frustum.sphere.x() - worldCenterX;
@@ -150,7 +150,7 @@ namespace
       if (distSq > sumRadii * sumRadii)
         return false;
     }
-    
+
     return frustumCullSphere(frustum, worldCenter, worldRadius);
   }
 }
@@ -255,7 +255,8 @@ void ecs::CScene::updateRotation(float dt)
       {
         auto angVelRotator = vel.angularVelocity * dt;
         rot.rotation       = rot.rotation * Quat{angVelRotator};
-      });
+      },
+      EExecutePolicy::Parallel);
 }
 
 void ecs::CScene::updateRenderQueue()

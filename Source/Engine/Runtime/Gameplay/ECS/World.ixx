@@ -2,7 +2,7 @@ module;
 #include "Core/AttributeMacros.h"
 export module Engine.Runtime.Gameplay.Ecs.World;
 
-import Engine.Runtime.Gameplay.Ecs.Archetype;
+export import Engine.Runtime.Gameplay.Ecs.Archetype;
 import Engine.Runtime.Gameplay.Ecs.Component;
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
@@ -112,7 +112,7 @@ export namespace ecs
 
     template <typename T1, typename... TRest, typename Func>
       requires AllAreComponents<T1, TRest...>
-    void forEach(Func&& func)
+    void forEach(Func&& func, EExecutePolicy policy = EExecutePolicy::Sequenced)
     {
       static_assert(AllAreComponents<T1, TRest...>, "World::forEach<Ts...>: One or more template arguments are not valid Components.");
 
@@ -121,7 +121,7 @@ export namespace ecs
 
     template <typename Func>
       requires ValidEcsSystem<Func>
-    void forEach(Func&& func)
+    void forEach(Func&& func, EExecutePolicy policy = EExecutePolicy::Sequenced)
     {
       static_assert(
           ValidEcsSystem<Func>,
@@ -130,7 +130,7 @@ export namespace ecs
 
       using FunctorType = std::remove_reference_t<Func>;
       using Traits      = function_traits<decltype(&FunctorType::operator())>;
-      callEachHelper(func, (typename Traits::args_tuple*)nullptr);
+      callEachHelper(func, (typename Traits::args_tuple*)nullptr, policy);
     }
 
     template <typename Func>
@@ -180,24 +180,24 @@ export namespace ecs
 
   private:
     template <typename... TComponents, typename Func>
-    void forEachImpl(Func func)
+    void forEachImpl(Func func, EExecutePolicy policy)
     {
       std::apply(
-          [&](auto&... arch) { (processArchetype<std::remove_reference_t<decltype(arch)>, TComponents...>(arch, func), ...); },
+          [&](auto&... arch) { (processArchetype<std::remove_reference_t<decltype(arch)>, TComponents...>(arch, func, policy), ...); },
           m_archetypes);
     }
 
     template <typename Func, typename... Args>
-    void callEachHelper(Func&& func, std::tuple<core::EntityId, Args...>*)
+    void callEachHelper(Func&& func, std::tuple<core::EntityId, Args...>*, EExecutePolicy policy)
     {
-      forEachImpl<std::remove_cvref_t<Args>...>(std::forward<Func>(func));
+      forEachImpl<std::remove_cvref_t<Args>...>(std::forward<Func>(func), policy);
     }
 
     template <typename TArch, typename... TComponents, typename Func>
-    void processArchetype(TArch& arch, Func& func)
+    void processArchetype(TArch& arch, Func& func, EExecutePolicy policy)
     {
       if constexpr (HasAllComponents<TArch, TComponents...>)
-        arch.template forEach<TComponents...>(func);
+        arch.template forEach<TComponents...>(func, policy);
     }
 
     template <size_t... I>

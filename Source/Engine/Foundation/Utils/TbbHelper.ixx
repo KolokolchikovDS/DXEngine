@@ -13,7 +13,7 @@ export namespace utils
         [&](const tbb::blocked_range<size_t>& r)
         {
           for (size_t i = r.begin(); i != r.end(); ++i)
-            func(i);
+            func(range[i]);
         }
         );
   }
