@@ -20,31 +20,31 @@ bool gfx::CGeometryPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferIn
   
   if (!createShaders())
   {
-    logError("CGeometryPass::init - create shader failed");
+    logError(__FUNCTION__, " - create shader failed");
     return false;
   }
 
   if (!createInputLayout())
   {
-    logError("CGeometryPass::init - create input layout failed");
+    logError(__FUNCTION__, " - create input layout failed");
     return false;
   }
 
   if (!createBindingLayout())
   {
-    logError("CGeometryPass::init - create binding layout failed");
+    logError(__FUNCTION__, " - create binding layout failed");
     return false;
   }
 
   if (!createGraphicPipeline(fbInfo))
   {
-    logError("CGeometryPass::init - create PSO failed");
+    logError(__FUNCTION__, " - create PSO failed");
     return false;
   }
 
   if (!createFrameConstantBuffer())
   {
-    logError("CGeometryPass::init - create frame constant buffer failed");
+    logError(__FUNCTION__, " - create frame constant buffer failed");
     return false;
   }
 

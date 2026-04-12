@@ -16,25 +16,25 @@ bool gfx::CCompositePass::init(nvrhi::IDevice* device, const nvrhi::FramebufferI
   
   if (!createShaders())
   {
-    logError("CCompositePass::init - create shader failed");
+    logError(__FUNCTION__, " - create shader failed");
     return false;
   }
 
   if (!createBindingLayout())
   {
-    logError("CCompositePass::init - create binding layout failed");
+    logError(__FUNCTION__, " - create binding layout failed");
     return false;
   }
 
   if (!createSampler())
   {
-    logError("CCompositePass::init - create sampler failed");
+    logError(__FUNCTION__, " - create sampler failed");
     return false;
   }
 
   if (!createGraphicPipeline(fbInfo))
   {
-    logError("CCompositePass::init - create PSO failed");
+    logError(__FUNCTION__, " - create PSO failed");
     return false;
   }
   

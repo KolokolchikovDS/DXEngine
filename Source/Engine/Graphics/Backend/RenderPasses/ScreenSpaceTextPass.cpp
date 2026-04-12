@@ -15,30 +15,30 @@ bool gfx::CScreenSpaceTextPass::init(nvrhi::IDevice* device, const nvrhi::Frameb
 
   if (!createShaders())
   {
-    logError("CScreenSpaceTextPass::init - create shader failed");
+    logError(__FUNCTION__, " - create shader failed");
     return false;
   }
 
   if (!createTextPassTexture(fbInfo.width, fbInfo.height))
   {
-    logError("CScreenSpaceTextPass::init - createTextPassTexture failed");
+    logError(__FUNCTION__, " - createTextPassTexture failed");
     return false;
   }
   if (!initFrameBuffer())
   {
-    logError("CScreenSpaceTextPass::init - initFrameBuffer failed");
+    logError(__FUNCTION__, " - initFrameBuffer failed");
     return false;
   }
 
   if (!createBindingLayout())
   {
-    logError("CScreenSpaceTextPass::init - createBindingLayout failed");
+    logError(__FUNCTION__, " - createBindingLayout failed");
     return false;
   }
 
   if (!createPipeline(fbInfo))
   {
-    logError("CScreenSpaceTextPass::init - createGraphicPipeline failed");
+    logError(__FUNCTION__, " - createGraphicPipeline failed");
     return false;
   }
 

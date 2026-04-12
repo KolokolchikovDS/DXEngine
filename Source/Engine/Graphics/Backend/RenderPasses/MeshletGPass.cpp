@@ -20,25 +20,25 @@ bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferIn
 
   if (!createShaders())
   {
-    logError("CMeshletGPass::init - create shader failed");
+    logError(__FUNCTION__, " - create shader failed");
     return false;
   }
 
   if (!createBindingLayout())
   {
-    logError("CMeshletGPass::init - createBindingLayout failed");
+    logError(__FUNCTION__, " - createBindingLayout failed");
     return false;
   }
 
   if (!createPipeline(fbInfo))
   {
-    logError("CMeshletGPass::init - createGraphicPipeline failed");
+    logError(__FUNCTION__, " - createGraphicPipeline failed");
     return false;
   }
 
   if (!createFrameConstantBuffer())
   {
-    logError("CMeshletGPass::init - create frame constant buffer failed");
+    logError(__FUNCTION__, " - create frame constant buffer failed");
     return false;
   }
 

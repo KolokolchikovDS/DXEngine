@@ -19,25 +19,25 @@ bool gfx::CCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffersManage
 
   if (!createShaders())
   {
-    logError("CDebugDrawPass::init - create shader failed");
+    logError(__FUNCTION__, " - create shader failed");
     return false;
   }
 
   if (!createBindingLayout())
   {
-    logError("CDebugDrawPass::init - createBindingLayout failed");
+    logError(__FUNCTION__, " - createBindingLayout failed");
     return false;
   }
 
   if (!createPipeline())
   {
-    logError("CDebugDrawPass::init - createGraphicPipeline failed");
+    logError(__FUNCTION__, " - createGraphicPipeline failed");
     return false;
   }
 
   if (!createFrameConstantBuffer())
   {
-    logError("CDebugDrawPass::init - create frame constant buffer failed");
+    logError(__FUNCTION__, " - create frame constant buffer failed");
     return false;
   }
 
