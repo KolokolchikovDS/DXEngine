@@ -87,12 +87,12 @@ void app::CApp::createTestScene()
 
   const float maxVel    = 30.0f;
   const float maxAngVel = 5.0f;
-  const float pos       = 3000.0f;
+  const float pos       = 10000.0f;
 
-  if (const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName); pDuckMesh)
+  if (const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName))
   {
-    for (int i = 0; i < 200; ++i)
-      for (int j = 0; j < 200; ++j)
+    for (int i = 0; i < 250; ++i)
+      for (int j = 0; j < 250; ++j)
       {
         auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
         m_ecsScene.world().add<BaseArchetype>(
@@ -104,10 +104,10 @@ void app::CApp::createTestScene()
       }
   }
 
-  if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName); pHelmetMesh)
+  if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName))
   {
-    for (int i = 0; i < 100; ++i)
-      for (int j = 0; j < 100; ++j)
+    for (int i = 0; i < 250; ++i)
+      for (int j = 0; j < 250; ++j)
       {
         auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
         m_ecsScene.world().add<BaseArchetype>(
@@ -119,10 +119,10 @@ void app::CApp::createTestScene()
       }
   }
 
-  if (const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName); pSuzanneMesh)
+  if (const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName))
   {
-    for (int i = 0; i < 100; ++i)
-      for (int j = 0; j < 100; ++j)
+    for (int i = 0; i < 250; ++i)
+      for (int j = 0; j < 250; ++j)
       {
         auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
         m_ecsScene.world().add<BaseArchetype>(
