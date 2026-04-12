@@ -1,3 +1,5 @@
+module;
+#include <tbb/tbb.h>
 export module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Foundation.RenderTypes;
@@ -46,8 +48,9 @@ namespace ecs
       core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
       
       updateMainCameraMovement(dt);
-      updateMovement(dt);
-      updateRotation(dt);
+
+      tbb::parallel_invoke([&](){updateMovement(dt);}, [&](){updateRotation(dt);});
+
       updateFrameConstants();
       updateRenderQueue();
     }

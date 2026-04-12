@@ -115,10 +115,9 @@ export namespace ecs
         utils::parallelFor(m_entityIDs, [&](const auto idx) { func(m_entityIDs[idx], std::get<FVector<TComponents>&>(storages)[idx]...); });
       else
       {
-        auto& ids     = m_entityIDs;
-        const size_t count = ids.size();
+        const size_t count = m_entityIDs.size();
         for (size_t i = 0; i < count; ++i)
-          func(ids[i], std::get<FVector<TComponents>&>(storages)[i]...);
+          func(m_entityIDs[i], std::get<FVector<TComponents>&>(storages)[i]...);
       }
     }
 
