@@ -49,7 +49,6 @@ void gfx::CCullComputePass::execute(
     const SRenderResources& resources,
     const SRenderFrameContext& context)
 {
-
   SGpuFrameConstants gpuFrameConstants;
   gpuFrameConstants.view     = context.frameConstants.view;
   gpuFrameConstants.proj     = context.frameConstants.proj;
@@ -58,18 +57,21 @@ void gfx::CCullComputePass::execute(
 
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
 
-  auto bindingSetDesc = nvrhi::BindingSetDesc()
+  const auto& meshletBuffer = m_buffersManager->meshletBuffer();
+  auto bindingSetDesc       = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.debugLineRenderQueue));
+                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
   nvrhi::ComputeState state;
-  state.pipeline    = m_pipeline;
+  state.pipeline = m_pipeline;
   state.addBindingSet(bindingSet);
   cmdList->setComputeState(state);
-  
-  const auto dispatchXSize =  64 + 1; // TODO: need compute dispatchXSize
+
+  const auto dispatchXSize = 64 + 1; // TODO: need compute dispatchXSize
   cmdList->dispatch(dispatchXSize, 1, 1);
 }
 
@@ -80,20 +82,22 @@ bool gfx::CCullComputePass::createShaders()
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
 
-  m_computeShader  = shaderFactory.createShader(shaderName.data(), "CS", nullptr, nvrhi::ShaderType::Compute);
-  
+  m_computeShader = shaderFactory.createShader(shaderName.data(), "CS", nullptr, nvrhi::ShaderType::Compute);
+
   if (!checkShaderHandle(m_computeShader, FString{shaderName} + "CS"))
     return false;
-  
+
   return true;
 }
 
 bool gfx::CCullComputePass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
-                    .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
+                    .setVisibility(nvrhi::ShaderType::Amplification | nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0));
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants))) //b1
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: Instance Data
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)); // t1:  LODs
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
@@ -104,7 +108,7 @@ bool gfx::CCullComputePass::createPipeline()
   auto psoDesc = nvrhi::ComputePipelineDesc{}
                  .setComputeShader(m_computeShader)
                  .addBindingLayout(m_bindingLayout);
-  
+
   m_pipeline = m_device->createComputePipeline(psoDesc);
   return m_pipeline != nullptr;
 }
