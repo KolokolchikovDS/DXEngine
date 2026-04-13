@@ -1,5 +1,7 @@
 #pragma once
 
+#define COMPUTE_GROUP_SIZE_X 64
+
 enum
 {
   FRUSTUM_PLANE_LEFT = 0,

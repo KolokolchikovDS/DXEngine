@@ -1,6 +1,5 @@
-#include <Include/CommonStructs.hlsli>
+#include <Include/Common.hlsli>
 
-#define GROUP_SIZE 64
 
 cbuffer CBFrame : register(b0)
 {
@@ -16,7 +15,8 @@ StructuredBuffer<InstanceData> g_instanceData : register(t0);
 StructuredBuffer<MeshLOD> g_meshLods : register(t1);
 
 
-[NumThreads(GROUP_SIZE, 1, 1)]
+[NumThreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
 void CS( )
 {
+  
 }

@@ -112,7 +112,7 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
   float p11         = viewProj[1][1];
   float clipRadius  = (radiusWorld * p11) / clipCenter.w;
   float pixelRadius = clipRadius * resolution.y * 0.5f;
-  return pixelRadius > 2.0f;
+  return pixelRadius > 1.5f;
 }
 
 bool coneCull(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 world, float4x4 view)

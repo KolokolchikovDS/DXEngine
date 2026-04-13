@@ -1,4 +1,4 @@
-#include <Include/CommonStructs.hlsli>
+#include <Include/Common.hlsli>
 #include <Include/Utils.hlsli>
 
 cbuffer CBFrame : register(b0)

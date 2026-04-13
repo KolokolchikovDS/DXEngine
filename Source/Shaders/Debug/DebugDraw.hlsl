@@ -1,4 +1,4 @@
-#include <Include/CommonStructs.hlsli>
+#include <Include/Common.hlsli>
 
 #define GROUP_SIZE 64
 
