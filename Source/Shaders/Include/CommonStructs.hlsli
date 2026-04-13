@@ -1,3 +1,5 @@
+#pragma once
+
 enum
 {
   FRUSTUM_PLANE_LEFT = 0,

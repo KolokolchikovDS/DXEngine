@@ -1,2 +1,136 @@
-#include <Include/CommonStructs.hlsli>
+#pragma once
 
+
+float signedPointPlaneDistance(float3 P, float3 planeN, float3 planeP)
+{
+  return dot(planeN, P - planeP);
+};
+
+bool visibleFrustumPlanes(float4 sphere, FrustumPlane planes[6])
+{
+  if (signedPointPlaneDistance(sphere.xyz, planes[0].normal, planes[0].position) < -sphere.w)
+    return false;
+  if (signedPointPlaneDistance(sphere.xyz, planes[1].normal, planes[1].position) < -sphere.w)
+    return false;
+  if (signedPointPlaneDistance(sphere.xyz, planes[2].normal, planes[2].position) < -sphere.w)
+    return false;
+  if (signedPointPlaneDistance(sphere.xyz, planes[3].normal, planes[3].position) < -sphere.w)
+    return false;
+  if (signedPointPlaneDistance(sphere.xyz, planes[4].normal, planes[4].position) < -sphere.w)
+    return false;
+  if (signedPointPlaneDistance(sphere.xyz, planes[5].normal, planes[5].position) < -sphere.w)
+    return false;
+  return true;
+};
+
+float getMaxScale(float4x4 m)
+{
+  float sx = length(float3(m[0][0], m[0][1], m[0][2]));
+  float sy = length(float3(m[1][0], m[1][1], m[1][2]));
+  float sz = length(float3(m[2][0], m[2][1], m[2][2]));
+  return max(sx, max(sy, sz));
+}
+
+bool visibleFrustumSphere(float4 sphere, float4 frustumSphere)
+{
+  // Intersection or inside with frustum sphere
+  bool inside = (distance(sphere.xyz, frustumSphere.xyz) < (sphere.w + frustumSphere.w));
+  return inside;
+};
+
+bool visibleFrustumCone(float4 sphere, FrustumCone cone)
+{
+  // Cone and sphere are within intersectable range
+  float3 v0 = sphere.xyz - cone.tip;
+  float d0  = dot(v0, cone.direction);
+  bool i0   = (d0 <= (cone.height + sphere.w));
+
+  float cs = cos(cone.angle * 0.5);
+  float sn = sin(cone.angle * 0.5);
+  float a  = dot(v0, cone.direction);
+  float b  = a * sn / cs;
+  float c  = sqrt(dot(v0, v0) - (a * a));
+  float d  = c - b;
+  float e  = d * cs;
+  bool i1  = (e < sphere.w);
+
+  return i0 && i1;
+};
+
+bool visibleFrustumConeAndNearPlane(float4 sphere, FrustumCone cone, FrustumPlane planes[6])
+{
+  bool i0 = visibleFrustumCone(sphere, cone);
+
+  FrustumPlane frNear = planes[FRUSTUM_PLANE_NEAR];
+  float d0            = signedPointPlaneDistance(sphere.xyz, frNear.normal, frNear.position);
+  bool i1             = (abs(d0) < sphere.w); // Intersects with near plane
+  bool i2             = (d0 > 0); // On positive half space of near plane
+
+  return i0 && (i1 || i2);
+};
+
+uint selectLOD(
+    uint lodsOffset,
+    uint lodsCount,
+    float dist,
+    float maxScale,
+    float4x4 proj,
+    float2 resolution,
+    StructuredBuffer<MeshLOD> meshLods)
+{
+  if (lodsCount <= 1)
+    return 0;
+
+  const float thresholdPixels = 1.0f;
+
+  float errorToPixels = (proj[1][1] * resolution.y * 0.5f)
+                        / max(dist, 1e-5f);
+
+  uint selectedLod = 0;
+
+  for (uint i = 1; i < lodsCount; ++i)
+  {
+    float spatialError = meshLods[lodsOffset + i].error * maxScale;
+    float pixelError   = spatialError * errorToPixels;
+
+    if (pixelError <= thresholdPixels)
+      selectedLod = i;
+    else
+      break;
+  }
+
+  return selectedLod;
+}
+
+bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, float2 resolution)
+{
+  float4 clipCenter = mul(float4(centerWorld, 1.0f), viewProj);
+
+  if (clipCenter.w <= 0.0f)
+    return true;
+
+  float p11         = viewProj[1][1];
+  float clipRadius  = (radiusWorld * p11) / clipCenter.w;
+  float pixelRadius = clipRadius * resolution.y * 0.5f;
+  return pixelRadius > 2.0f;
+}
+
+bool coneCull(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 world, float4x4 view)
+{
+  int cx   = (int(packedCone) << 24) >> 24;
+  int cy   = (int(packedCone) << 16) >> 24;
+  int cz   = (int(packedCone) << 8) >> 24;
+  int ccut = int(packedCone) >> 24;
+
+  float3 axisLocal = float3(cx, cy, cz) / 127.0f;
+  float cutoff     = float(ccut) / 127.0f;
+
+  float3 axisWorld = normalize(mul(axisLocal, (float3x3)world));
+  float3 axisVS    = normalize(mul(axisWorld, (float3x3)view));
+
+  float3 centerVS    = mul(float4(centerWorld, 1.0f), view).xyz;
+  float dist         = length(centerVS);
+  float3 dirToCenter = centerVS / max(dist, 1e-6f);
+
+  return dot(dirToCenter, axisVS) >= cutoff + radiusWorld / max(dist, 1e-6f);
+}
