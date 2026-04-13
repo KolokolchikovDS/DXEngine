@@ -92,4 +92,21 @@ export namespace core
     FVector<MeshLod> lods;
     BoundingSphere bounds;
   };
+
+  struct BatchInputData
+  {
+    uint32 instanceOffset;
+    uint32 instanceCount;
+    uint32 lodsOffset;
+    uint32 lodsCount;
+    Vec4 meshBounds;
+    uint32 maxMeshletCount;
+  };
+
+  struct DispatchIndirectArgs
+  {
+    uint32 ThreadGroupCountX;
+    uint32 ThreadGroupCountY;
+    uint32 ThreadGroupCountZ;
+  };
 }

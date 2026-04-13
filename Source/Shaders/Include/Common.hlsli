@@ -101,3 +101,20 @@ struct MeshLOD
   uint meshletCount;
   float error;
 };
+
+struct BatchInputData
+{
+  uint instanceOffset;
+  uint instanceCount;
+  uint lodsOffset;
+  uint lodsCount;
+  float4 meshBounds;
+  uint maxMeshletCount;
+};
+
+struct DispatchIndirectArgs
+{
+  uint ThreadGroupCountX;
+  uint ThreadGroupCountY;
+  uint ThreadGroupCountZ;
+};
