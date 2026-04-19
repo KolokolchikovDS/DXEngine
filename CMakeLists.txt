@@ -12,6 +12,16 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 enable_testing()
 
 
+if(CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_CONFIGURATION_TYPES "Debug;Release;RelWithDebInfo" CACHE STRING "Allowed build types" FORCE)
+endif()
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE "RelWithDebInfo" CACHE STRING "Choose the type of build." FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "RelWithDebInfo")
+endif()
+
+
 include(Cmake/SetOutput.cmake)
 
 #================ OUTPUT DIRECTORY SETUP ================
