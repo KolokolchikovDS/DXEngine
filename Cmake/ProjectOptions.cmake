@@ -24,6 +24,9 @@ target_compile_options(project_warnings INTERFACE
          # ---  EXTERNAL ---
         /external:W0           
         /external:anglebrackets 
+
+        # ---  DISABLE ---
+        /wd4324            # structure was padded due to alignment specifier
     >
 )
 

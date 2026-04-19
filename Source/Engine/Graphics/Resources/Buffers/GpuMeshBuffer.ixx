@@ -84,8 +84,8 @@ core::CGpuMesh gfx::CGpuMeshBuffer::allocateMesh(const core::SMeshRawData& data)
   m_device->executeCommandList(cmd);
 
   core::CGpuMesh mesh{};
-  mesh.setVertexDrawingInfo(m_currentBufferVertexCount);
-  mesh.setIndexDrawingInfo(m_currentBufferIndexCount, static_cast<uint32>(data.indices.size()));
+  mesh.setVertexDrawingInfo(static_cast<int32>(m_currentBufferVertexCount));
+  mesh.setIndexDrawingInfo(static_cast<uint32>(m_currentBufferIndexCount), static_cast<int32>(data.indices.size()));
 
   m_currentBufferVertexCount += vCount;
   m_currentBufferIndexCount += iCount;

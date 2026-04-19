@@ -95,68 +95,68 @@ struct ecs::is_component<Type> : std::true_type                                 
 
 
   // TODO: NEED GENERATE
-  std::ostream& operator<<(std::ostream& os, const PositionComp& c)
+  std::ostream& operator<<(std::ostream& os, const PositionComp& )
   {
    // utils::formatToStream(os, FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
     return os;
   }
 
-  std::ostream& operator<<(std::ostream& os, const RotationComp& c)
+  std::ostream& operator<<(std::ostream& os, const RotationComp& )
   {
    // utils::formatToStream(os, FMT_ROT_COMP, c.rotation.x(), c.rotation.y(), c.rotation.z(), c.rotation.w());
     return os;
   }
 
-  std::ostream& operator<<(std::ostream& os, const VelocityComp& c)
+  std::ostream& operator<<(std::ostream& os, const VelocityComp& )
   {
     //utils::formatToStream(os, FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
     return os;
   }
 
-  std::ostream& operator<<(std::ostream& os, const RenderComp& c)
+  std::ostream& operator<<(std::ostream& os, const RenderComp& )
   {
     //utils::formatToStream(os, FMT_RND_COMP, c.meshId, c.materialId);
     return os;
   }
 
-  std::ostream& operator<<(std::ostream& os, const HealthComp& c)
+  std::ostream& operator<<(std::ostream& os, const HealthComp& )
   {
     //utils::formatToStream(os, FMT_HP_COMP, c.hp);
     return os;
   }
 
-  std::ostream& operator<<(std::ostream& os, const PerspectiveCameraComp& c)
+  std::ostream& operator<<(std::ostream& os, const PerspectiveCameraComp& )
   {
     //utils::formatToStream(os, FMT_CAM_COMP, c.x, c.y, c.z, c.radius);
     return os;
   }
 
-  FString toString(const PositionComp& c)
+  FString toString(const PositionComp& )
   {
     return{}; // utils::formatToFstring(FMT_POS_COMP, c.position.x(), c.position.y(), c.position.z());
   }
 
-  FString toString(const RotationComp& c)
+  FString toString(const RotationComp& )
   {
     return {}; // utils::formatToFstring(FMT_ROT_COMP, c.p, c.y, c.r);
   }
 
-  FString toString(const VelocityComp& c)
+  FString toString(const VelocityComp& )
   {
     return {}; // utils::formatToFstring(FMT_VEL_COMP, c.velocity.x(), c.velocity.y(), c.velocity.z());
   }
 
-  FString toString(const RenderComp& c)
+  FString toString(const RenderComp& )
   {
     return {}; // utils::formatToFstring(FMT_RND_COMP, c.meshId, c.materialId);
   }
 
-  FString toString(const HealthComp& c)
+  FString toString(const HealthComp& )
   {
     return {};// utils::formatToFstring(FMT_HP_COMP, c.hp);
   }
 
-  FString toString(const PerspectiveCameraComp& c)
+  FString toString(const PerspectiveCameraComp& )
   {
     return {}; // utils::formatToFstring(FMT_CAM_COMP, c.x, c.y, c.z, c.radius);
   }
