@@ -1,5 +1,4 @@
 module;
-#include "Core/AttributeMacros.h"
 #include <tbb/tbb.h>
 export module Engine.Runtime.Gameplay.Ecs.Archetype;
 

@@ -31,7 +31,7 @@ namespace eventSystem
       return id;
     }
 
-    inline void detach(uint64 id)
+    void detach(uint64 id)
     {
       const auto it = std::ranges::find(m_activeIndices, id);
       if (it == m_activeIndices.end())
@@ -48,7 +48,7 @@ namespace eventSystem
       m_callBacks[id] = std::function<void(TCallBackArgs...)>{};
     }
 
-    inline void invokeAll(TCallBackArgs... args) const
+    void invokeAll(TCallBackArgs... args) const
     {
       if (m_activeIndices.empty())
       {
@@ -71,18 +71,18 @@ namespace eventSystem
       }
     }
 
-    inline void clear() noexcept
+    void clear() noexcept
     {
       m_activeIndices.clear();
       m_callBacks.clear();
     }
 
-    inline bool isEmpty() const noexcept { return m_activeIndices.empty(); }
+    bool isEmpty() const noexcept { return m_activeIndices.empty(); }
 
-    inline size_t size() const noexcept { return m_activeIndices.size(); }
+    size_t size() const noexcept { return m_activeIndices.size(); }
 
   private:
-    inline uint64 getId() noexcept { return m_id++; }
+    uint64 getId() noexcept { return m_id++; }
 
     FString m_name;
     uint64 m_id = 0;

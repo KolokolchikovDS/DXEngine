@@ -27,9 +27,9 @@ namespace math
 
 
     //================= OPERATORS =================
-    [[nodiscard]] inline CMatrix operator*(const CMatrix& rhs) const noexcept { return CMatrix{m_data * rhs.m_data}; }
+    [[nodiscard]]  CMatrix operator*(const CMatrix& rhs) const noexcept { return CMatrix{m_data * rhs.m_data}; }
 
-    inline CMatrix& operator*=(const CMatrix& rhs) noexcept
+    CMatrix& operator*=(const CMatrix& rhs) noexcept
     {
       m_data *= rhs.m_data;
       return *this;
@@ -45,7 +45,7 @@ namespace math
 
     //================= METHODS =================
 
-    [[nodiscard]] inline bool isNearEqual(const CMatrix& rhs, float epsilon = 1e-5f) const noexcept
+    [[nodiscard]] bool isNearEqual(const CMatrix& rhs, float epsilon = 1e-5f) const noexcept
     {
       using namespace DirectX;
       const XMMATRIX am = toSIMD();
@@ -57,7 +57,7 @@ namespace math
              && XMVector4NearEqual(am.r[3], bm.r[3], e);
     }
 
-    [[nodiscard]] inline CMatrix transpose() const noexcept { return CMatrix{DirectX::XMMatrixTranspose(m_data)}; }
+    [[nodiscard]] CMatrix transpose() const noexcept { return CMatrix{DirectX::XMMatrixTranspose(m_data)}; }
 
     [[nodiscard]] CMatrix inverse() const noexcept
     {
@@ -76,13 +76,13 @@ namespace math
       return DirectX::XMVectorGetX(DirectX::XMMatrixDeterminant(m_data));
     }
 
-    [[nodiscard]] inline CMatrix multiplyTranspose(const CMatrix& rhs) const noexcept
+    [[nodiscard]]  CMatrix multiplyTranspose(const CMatrix& rhs) const noexcept
     {
       return CMatrix{DirectX::XMMatrixMultiplyTranspose(m_data, rhs.m_data)};
     }
 
-    [[nodiscard]] inline bool isIdentity() const noexcept { return DirectX::XMMatrixIsIdentity(m_data); }
-    [[nodiscard]] inline bool isNaN() const noexcept { return DirectX::XMMatrixIsNaN(m_data); }
+    [[nodiscard]]  bool isIdentity() const noexcept { return DirectX::XMMatrixIsIdentity(m_data); }
+    [[nodiscard]]  bool isNaN() const noexcept { return DirectX::XMMatrixIsNaN(m_data); }
     inline void reset() noexcept { m_data = DirectX::XMMatrixIdentity(); }
 
   private:

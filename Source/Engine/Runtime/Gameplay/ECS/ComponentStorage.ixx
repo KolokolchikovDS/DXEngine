@@ -1,5 +1,4 @@
 module;
-#include "Core/AttributeMacros.h"
 #include <algorithm>
 export module Engine.Runtime.Gameplay.Ecs.ComponentStorage;
 

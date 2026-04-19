@@ -1,7 +1,9 @@
 module;
 #include <Windows.h>
 #define USE_PIX
+#pragma warning(push, 0)
 #include <pix3.h>
+#pragma warning(pop)
 
 export module Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Color;
@@ -20,13 +22,13 @@ namespace core
 {
   export struct ProfileCpu
   {
-    __forceinline  ProfileCpu(const char* name, CColor color)
+     ProfileCpu(const char* name, CColor color)
     {
       if constexpr (c_profilingEnabled)
         PIXBeginEvent(PIX_COLOR(color.m_red, color.m_green, color.m_blue), name);
     }
 
-    __forceinline  ~ProfileCpu()
+    ~ProfileCpu()
     {
       if constexpr (c_profilingEnabled)
         PIXEndEvent();

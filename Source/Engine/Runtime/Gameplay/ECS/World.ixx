@@ -1,5 +1,3 @@
-module;
-#include "Core/AttributeMacros.h"
 export module Engine.Runtime.Gameplay.Ecs.World;
 
 export import Engine.Runtime.Gameplay.Ecs.Archetype;

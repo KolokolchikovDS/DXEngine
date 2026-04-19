@@ -1,9 +1,12 @@
 module;
 #include <oneapi/tbb/scalable_allocator.h>
+
+#pragma warning(push, 0)
 #include <boost/unordered/concurrent_node_map.hpp>
 #include <boost/unordered/unordered_flat_map.hpp>
 #include <boost/unordered/unordered_flat_set.hpp>
 #include <boost/unordered/unordered_node_set.hpp>
+#pragma warning(pop)
 
 export module Engine.Foundation.CoreTypes;
 import <vector>;

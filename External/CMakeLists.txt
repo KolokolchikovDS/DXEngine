@@ -123,5 +123,6 @@ add_library(WinPixEventRuntime SHARED IMPORTED GLOBAL)
 set_target_properties(WinPixEventRuntime PROPERTIES
     IMPORTED_IMPLIB "${PIX_DIR}/Bin/x64/WinPixEventRuntime.lib"
     IMPORTED_LOCATION "${PIX_DIR}/Bin/x64/WinPixEventRuntime.dll"
-    INTERFACE_INCLUDE_DIRECTORIES "${PIX_DIR}/Include/WinPixEventRuntime"
 )
+
+target_include_directories(WinPixEventRuntime SYSTEM INTERFACE "${PIX_DIR}/Include/WinPixEventRuntime")

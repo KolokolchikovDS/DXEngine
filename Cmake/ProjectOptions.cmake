@@ -22,6 +22,9 @@ target_compile_options(project_warnings INTERFACE
         /we4062            # error: enumerator in switch not handled
         /we4265            # error: class has virtual functions, but non-virtual destructor
 
+         # ---  EXTERNAL ---
+        /external:W0           
+        /external:anglebrackets 
     >
 )
 
