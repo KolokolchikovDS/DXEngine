@@ -10,11 +10,10 @@ export namespace utils
   {
     tbb::parallel_for(
         tbb::blocked_range<size_t>(0, range.size()),
-        [&](const tbb::blocked_range<size_t>& r)
+        [&](const auto& r)
         {
           for (size_t i = r.begin(); i != r.end(); ++i)
-            func(range[i]);
-        }
-        );
+            func(i);
+        });
   }
 }

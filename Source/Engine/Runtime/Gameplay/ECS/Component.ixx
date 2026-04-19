@@ -20,27 +20,27 @@ import <string_view>;
 export namespace ecs
 {
   // TODO: NEED GENERATE
-  struct PositionComp
+  struct alignas(16) PositionComp
   {
     Vec3 position;
   };
 
-  struct RotationComp
+  struct alignas(16) RotationComp
   {
     Quat rotation;
   };
 
-  struct VelocityComp
+  struct alignas(16) VelocityComp
   {
     Vec3 velocity;
   };
 
-  struct AngularVelocityComp
+  struct alignas(16) AngularVelocityComp
   {
     Rot angularVelocity;
   };
   
-  struct RenderComp
+  struct alignas(16) RenderComp
   {
     core::BoundingSphere sphere;
     core::CGpuMeshId meshId{};
@@ -48,13 +48,13 @@ export namespace ecs
     float scale = 1.0f;
   };
 
-  struct HealthComp
+  struct alignas(16) HealthComp
   {
     float hp{};
   };
 
   // TODO: need use setting by default
-  struct PerspectiveCameraComp
+  struct alignas(16) PerspectiveCameraComp
   {
     float zNear          = 1.0f;
     float zFar           = 10000.0f;
