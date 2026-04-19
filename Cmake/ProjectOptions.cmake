@@ -1,24 +1,5 @@
 # ================= PROJECT OPTIONS (TARGET-BASED) =====================
-# This file defines two INTERFACE targets with compile/link options and
-# helper functions to:
-#  - collect targets created under a directory tree
-#  - apply the options to those targets correctly (based on target type)
-#
-# Usage example (in Source/CMakeLists.txt):
-#   add_subdirectory(Engine)
-#   add_subdirectory(Editor/App)
-#   include(${CMAKE_SOURCE_DIR}/Cmake/ProjectOptions.cmake)
-#   engine_collect_targets_recursive(ENGINE_TARGETS "${CMAKE_CURRENT_BINARY_DIR}")
-#   engine_apply_options_to_targets(${ENGINE_TARGETS})
-#
-# Note:
-#   - We do NOT set global CMAKE_* flags here, because this file is often
-#     included after targets are created. We instead set per-target properties
-#     when applying options (CRT, IPO/LTO).
-#   - This avoids impacting external dependencies and keeps control localized.
 
-
-# 0) INTERFACE targets carrying compile/link options to be applied per-target
 add_library(project_warnings INTERFACE)
 target_compile_options(project_warnings INTERFACE
     $<$<CXX_COMPILER_ID:MSVC>:
@@ -31,6 +12,16 @@ target_compile_options(project_warnings INTERFACE
         /Zc:throwingNew    # operator new throws on OOM
         /MP                # parallel compilation
         /WX-               # do not treat warnings as errors globally
+        /volatile:iso      # strict volatile semantics
+         # --- Conversion & Promotion Warnings ---
+        /w14242            # warn: conversion, possible loss of data
+        /w14365            # warn: signed/unsigned mismatch
+        /w14388            # warn: signed/unsigned mismatch in comparison
+        /w14287            # warn: unsigned/negative constant mismatch
+        /w14254            # warn: type conversion in bit field
+        /we4062            # error: enumerator in switch not handled
+        /we4265            # error: class has virtual functions, but non-virtual destructor
+
     >
 )
 
@@ -44,37 +35,38 @@ endif()
 target_compile_options(project_options INTERFACE
     # Debug: no optimizations, max checks
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Debug>>:
-        /Od
-        /RTC1
-        /Zi
+        /Od                # disable optimizations
+        /Zi                # debug info
+        /GS              # buffer security check
+        /RTC1              # runtime error checks (stack frame, uninit vars)
+        /sdl               # strict security checks
+        /guard:cf          # control flow guard
+        
     >
 
     # RelWithDebInfo: optimized with full debug info
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:RelWithDebInfo>>:
-        /O2
-        /Zi
-        /GS
-        /Oi
-        /Ot
-        /fp:fast
-        /arch:AVX2
+        /O2              # optimize for speed
+        /Zi              # debug info
+        /GS              # buffer security check
+        /Oi              # generate intrinsic functions
+        /Ot              # favor fast code
+        /fp:fast         # fast floating point model
+        /arch:AVX2       # use AVX2 instructions
+        /sdl             # strict security checks
+        /guard:cf        # control flow guard
     >
 
     # Release: maximum performance
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Release>>:
-        /O2
-        /GS
-        /Oi
-        /Ot
-        /fp:fast
-        /arch:AVX2
-    >
-
-    # MinSizeRel: prioritize size
-    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:MinSizeRel>>:
-        /O1
-        /GS
-        /Os
+        /O2                # optimize for speed
+        /Oi                # generate intrinsic functions
+        /Ot                # favor fast code
+        /fp:fast           # fast floating point model
+        /arch:AVX2         # use AVX2 instructions
+        /Gy                # function-level linking
+        /Gw                # optimize global data
+        /GS-               # disable buffer security check for MAX perf
     >
 )
 
@@ -83,19 +75,16 @@ target_link_options(project_options INTERFACE
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Debug>>:
         /DEBUG:FASTLINK
         /INCREMENTAL
+        /GUARD:CF          # enable control flow guard in linker
     >
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:RelWithDebInfo>>:
         /DEBUG:FULL
         /INCREMENTAL:NO
         /OPT:REF
         /OPT:ICF
+        /GUARD:CF          # enable control flow guard in linker
     >
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Release>>:
-        /INCREMENTAL:NO
-        /OPT:REF
-        /OPT:ICF
-    >
-    $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:MinSizeRel>>:
         /INCREMENTAL:NO
         /OPT:REF
         /OPT:ICF
