@@ -18,14 +18,14 @@ namespace gfx
     explicit CStaticStructuredBuffer(nvrhi::IDevice* device, const FString& name)
       : m_device{device}
     {
-      for (int i = 0; i < numBuffs; ++i)
+      for (size_t i = 0; i < numBuffs; ++i)
       {
         m_uploadBuffers[i] = createUploadBuffer<Type>(m_device, countTypes, name + "UploadBuffer");
         m_gpuBuffers[i]    = createGpuStructuredBuffer<Type>(m_device, countTypes, name + "StructuredBuffer");
       }
     }
 
-    void updateBufferData(nvrhi::CommandListHandle commandList, int8 bufferIndex, const FVector<Type>& data)
+    void updateBufferData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const FVector<Type>& data)
     {
       assert(bufferIndex >= 0 && bufferIndex < numBuffs);
       assert(data.size() < countTypes);
@@ -39,7 +39,7 @@ namespace gfx
           data.size());
     }
 
-    void updateBufferData(nvrhi::CommandListHandle commandList, int8 bufferIndex, const void* data, size_t size)
+    void updateBufferData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t size)
     {
       assert(bufferIndex >= 0 && bufferIndex < numBuffs);
       assert(size < countTypes);
@@ -53,7 +53,7 @@ namespace gfx
           size);
     }
 
-    nvrhi::BufferHandle gpuBuffer(int8 index) const noexcept { return m_gpuBuffers[index];}
+    nvrhi::BufferHandle gpuBuffer(size_t index) const noexcept { return m_gpuBuffers[index];}
 
   private:
     nvrhi::IDevice* m_device;

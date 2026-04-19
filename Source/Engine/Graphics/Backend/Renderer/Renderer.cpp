@@ -34,7 +34,7 @@ gfx::CRenderer::CRenderer(
 {
 }
 
-int8 gfx::CRenderer::beginFrame()
+size_t gfx::CRenderer::beginFrame()
 {
   m_frameIndex = m_frameManager.beginFrame();
   return m_frameIndex;

@@ -110,12 +110,12 @@ export namespace core
   public:
     explicit CGpuMesh() = default;
 
-    void setVertexDrawingInfo(uint32 vertexStart)
+    void setVertexDrawingInfo(int32 vertexStart)
     {
       m_renderItem.vertexStart = vertexStart;
     }
 
-    void setIndexDrawingInfo(uint32 indexStart, uint32 indexCount)
+    void setIndexDrawingInfo(int32 indexStart, int32 indexCount)
     {
       m_renderItem.indexStart = indexStart;
       m_renderItem.indexCount = indexCount;

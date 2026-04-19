@@ -98,7 +98,7 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view n
   return makeUniquePtr<CMeshAsset>(name, bounds, core::CAssetId{}, meshId);
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::SMeshRawData& meshRawData, const FString& name) const
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(const core::SMeshRawData&, const FString& ) const
 {
   // TODO: fix
   //return makeUniquePtr<CMeshAsset>(name, core::CAssetId{}, m_gpuMeshBuffer.allocateMesh(meshRawData));

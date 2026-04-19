@@ -55,7 +55,7 @@ namespace eventSystem
     inline bool isAttached() const { return m_oOwnCallBackId.has_value() && m_oRelatedEventPtr.has_value(); }
 
   private:
-    std::optional<int64> m_oOwnCallBackId;
+    std::optional<uint64> m_oOwnCallBackId;
     std::optional<EventTypePtr> m_oRelatedEventPtr;
   };
 }

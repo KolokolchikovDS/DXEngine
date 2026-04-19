@@ -38,10 +38,14 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 
 #================ SUBDIRECTORY ================
-add_subdirectory(External)
+add_subdirectory(External SYSTEM)
 add_subdirectory(Resources)
 add_subdirectory(Source)
 add_subdirectory(Tests)
+
+if(MSVC)
+    set_property(DIRECTORY External PROPERTY COMPILE_OPTIONS "/w") 
+endif()
 
 #================ COMPILE OPTIONS ================
 include(Cmake/ProjectOptions.cmake)

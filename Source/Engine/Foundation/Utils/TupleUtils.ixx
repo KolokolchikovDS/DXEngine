@@ -31,7 +31,7 @@ export namespace utils
   }
 
   template <typename T, typename... Ts>
-  constexpr size_t index_of_v = getIndexImpl<T, Ts...>();
+  constexpr auto index_of_v = getIndexImpl<T, Ts...>();
 
   template <typename Tuple, typename Func, std::size_t... Is>
   constexpr void visitTupleImpl(Tuple&& t, size_t index, Func&& f, std::index_sequence<Is...>)

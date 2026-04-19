@@ -46,7 +46,7 @@ namespace dx12
           );
     }
 
-    void begin(nvrhi::ICommandList* cmdList, int32 frameIndex)
+    void begin(nvrhi::ICommandList* cmdList, size_t frameIndex)
     {
       readStats(frameIndex);
 
@@ -54,7 +54,7 @@ namespace dx12
         d3d12CmdList->BeginQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_PIPELINE_STATISTICS1, 0);
     }
 
-    void end(nvrhi::ICommandList* cmdList, int32 frameIndex)
+    void end(nvrhi::ICommandList* cmdList, size_t frameIndex)
     {
       if (auto d3d12CmdList = (ID3D12GraphicsCommandList*)cmdList->getNativeObject(nvrhi::ObjectTypes::D3D12_GraphicsCommandList))
       {
@@ -77,7 +77,7 @@ namespace dx12
     }
 
   private:
-    void readStats(int8 frameIndex)
+    void readStats(size_t frameIndex)
     {
       if (m_frameCounter < 3)
       {

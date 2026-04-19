@@ -65,10 +65,10 @@ namespace asset
         assert(mesh.triangles.size() == mesh.primitiveTypes.size());
 
         core::SGlyphletInfo glyphlet;
-        glyphlet.vertexBaseIndex   = vertices.size();
-        glyphlet.triangleBaseIndex = triangles.size();
-        glyphlet.vertexCount       = mesh.vertices.size();
-        glyphlet.primitiveCount    = mesh.triangles.size();
+        glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
+        glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
+        glyphlet.vertexCount       = static_cast<uint32>(mesh.vertices.size());
+        glyphlet.primitiveCount    = static_cast<uint32>(mesh.triangles.size());
 
         for (const auto& v : mesh.vertices)
           vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
@@ -78,7 +78,7 @@ namespace asset
         glyphlets.push_back(std::move(glyphlet));
 
         core::SGlyphRenderData grd;
-        grd.index = glyphlets.size() - 1;
+        grd.index = static_cast<uint32>(glyphlets.size()) - 1;
 
         grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
         grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;

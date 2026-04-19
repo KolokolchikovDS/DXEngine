@@ -58,33 +58,35 @@ namespace core
             return a.meshId < b.meshId;
           });
 
-      uint32 currentFirstInstance = 0;
+      auto currentFirstInstance = 0;
       auto currentMeshId          = m_commands[0].meshId;
-
-      for (int i = 0; i < m_commands.size(); ++i)
+      auto size = static_cast<int>(m_commands.size());
+      
+      for (int i = 0; i < size; ++i)
       {
-        const auto& cmd = m_commands[i];
+        auto szIndex = static_cast<size_t>(i);
+        const auto& cmd = m_commands.at(szIndex);
         m_instanceData.push_back({cmd.world, cmd.mvp});
         m_entities.push_back(cmd.entity);
 
-        bool isLast     = (i == m_commands.size() - 1);
-        bool keyChanged = (i < m_commands.size() - 1) && (m_commands[i + 1].meshId != currentMeshId);
+        bool isLast     = (i == size - 1);
+        bool keyChanged = (i < size - 1) && (m_commands[szIndex + 1].meshId != currentMeshId);
 
         if (keyChanged || isLast)
         {
-          uint32_t instanceCount = (i - currentFirstInstance) + 1;
+          auto instanceCount = (i - currentFirstInstance) + 1;
 
           m_batches.push_back(
               RenderBatch{
                   cmd.meshId,
-                  currentFirstInstance,
-                  instanceCount
+                  static_cast<uint32>(currentFirstInstance),
+                  static_cast<uint32>(instanceCount)
               });
 
           if (!isLast)
           {
             currentFirstInstance = i + 1;
-            currentMeshId        = m_commands[i + 1].meshId;
+            currentMeshId        = m_commands[szIndex + 1].meshId;
           }
         }
       }

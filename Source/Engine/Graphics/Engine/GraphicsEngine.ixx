@@ -77,9 +77,9 @@ namespace gfx
       SRenderFrameContext context;
       context.batches         = renderQueue.batches();
       context.frameConstants  = scene.frameConstants();
-      context.text.glyphCount = text.size();
+      context.text.glyphCount = static_cast<int32>(text.size());
 
-      m_renderer.drawFrame(resources, context, linesQueue.size());
+      m_renderer.drawFrame(resources, context, static_cast<uint32>(linesQueue.size()));
 
       m_renderer.endFrame(m_deviceManager.graphicQueue());
     }
@@ -93,6 +93,6 @@ namespace gfx
     CGpuBuffersManager m_buffersManager;
     CRenderer m_renderer;
 
-    int8 m_currentIndex = 0;
+    size_t m_currentIndex = 0;
   };
 }
