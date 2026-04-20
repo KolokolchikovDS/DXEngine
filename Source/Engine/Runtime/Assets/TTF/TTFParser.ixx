@@ -44,8 +44,6 @@ namespace asset
       Vec2 glyph_center{};
     };
 
-
-
     export struct TTFFontData
     {
       struct FontNameData
@@ -58,13 +56,12 @@ namespace asset
         FString font_style;
 
         uint64 to_uint64() const;
-
         void from_uint64(uint64 _value);
       };
 
       FVector<FontNameData> font_names;
 
-      FHashMap<uint64, FVector<FString>> name_table; //name table per language or platform
+      FHashMap<uint64, FVector<FString>> name_table;
 
       bool has_kerning_table = false;
       FHashFlatMap<uint64, int16> kerning_table;
@@ -73,9 +70,8 @@ namespace asset
       core::SFontRawMetaData meta_data;
     };
 
-    //Function definitions
     export int8 parse_file(const char* file_name, TTFFontData* font_data);
     export int8 parse_data(const char* data, TTFFontData* font_data);
-    export int16 get_kerning_offset(TTFFontData* font_data, uint32_t left_glyph, uint32_t right_glyph);
+    export int16 get_kerning_offset(TTFFontData* font_data, uint32 left_glyph, uint32 right_glyph);
   }
 }

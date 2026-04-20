@@ -10,7 +10,7 @@ import Engine.Foundation.Logger;
 
 export namespace gfx
 {
-  nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name, int32 bufferIndex)
+  nvrhi::VertexAttributeDesc createVertexAttributeDesc(core::EVertexAttribute attribute, std::string_view name,  uint32 bufferIndex)
   {
     nvrhi::VertexAttributeDesc result = {};
     result.name                       = name;
