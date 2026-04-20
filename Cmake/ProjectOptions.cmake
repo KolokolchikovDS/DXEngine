@@ -92,7 +92,6 @@ target_compile_options(project_options INTERFACE
         /Gw                # optimize global data
         /GS-               # disable buffer security check for MAX perf
         /Ob3               # aggressive inline
-        /Qpar              # auto-parallelizer for loops
     >
 )
 
