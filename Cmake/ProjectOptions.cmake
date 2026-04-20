@@ -77,6 +77,9 @@ target_compile_options(project_options INTERFACE
 
 # Linker options per configuration
 target_link_options(project_options INTERFACE
+    $<$<CXX_COMPILER_ID:MSVC>:
+        /ignore:4099       # Disable LNK4099 (missing PDB for static libraries)
+    >
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Debug>>:
         /DEBUG:FASTLINK
         /INCREMENTAL

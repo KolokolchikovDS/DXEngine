@@ -219,9 +219,8 @@ namespace math
         return fromSIMD(XMVector2Transform(toSIMD(), m.toSIMD()));
       else if constexpr (size == 3)
         return fromSIMD(XMVector3Transform(toSIMD(), m.toSIMD()));
-      else if constexpr (size == 4)
+      else  
         return fromSIMD(XMVector4Transform(toSIMD(), m.toSIMD()));
-      return {};
     }
 
     constexpr CVector<T, size> operator/(const CVector<T, size>& rhs) const noexcept
