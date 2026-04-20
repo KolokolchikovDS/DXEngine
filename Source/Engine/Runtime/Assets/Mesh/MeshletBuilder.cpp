@@ -40,7 +40,7 @@ namespace
 
     const size_t currentCount = currentIndices.size();
     const auto threshold      = static_cast<size_t>(
-      static_cast<double>(currentCount) * c_insufficientReductionThreshold);
+      static_cast<float>(currentCount) * c_insufficientReductionThreshold);
 
     // Strategy 1: with attributes (normals)
     {
@@ -342,9 +342,9 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   {
     const auto& v = mesh.vertices[i].attributes;
     normals[i]    = Vec3(
-        (v.normal & 1023) / 511.f - 1.f,
-        ((v.normal >> 10) & 1023) / 511.f - 1.f,
-        ((v.normal >> 20) & 1023) / 511.f - 1.f);
+        static_cast<float>(v.normal & 1023) / 511.f - 1.f,
+        static_cast<float>((v.normal >> 10) & 1023) / 511.f - 1.f,
+        static_cast<float>((v.normal >> 20) & 1023) / 511.f - 1.f);
   }
 
   //  Compute mesh bounds 
@@ -432,7 +432,7 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
       break;
 
     //  Check if simplification actually reduced triangle count
-    if (simplified->indices.size() >= currentIndices.size() * 0.95f)
+    if (static_cast<float>(simplified->indices.size()) >= static_cast<float>(currentIndices.size()) * 0.95f)
     {
       // Almost no reduction — try one more time with much more aggressive settings
       auto aggressive = simplifyLod(
@@ -443,7 +443,7 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
           lodTargetError * 20.0f);
 
       if (!aggressive.has_value() ||
-          aggressive->indices.size() >= currentIndices.size() * 0.95f)
+          static_cast<float>(aggressive->indices.size()) >= static_cast<float>(currentIndices.size()) * 0.95f)
         break;
 
       simplified = std::move(aggressive);

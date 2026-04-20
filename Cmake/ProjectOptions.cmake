@@ -10,8 +10,9 @@ target_compile_options(project_warnings INTERFACE
         /Zc:inline         # remove unreferenced inline functions
         /Zc:throwingNew    # operator new throws on OOM
         /MP                # parallel compilation
-        /WX-               # do not treat warnings as errors globally
+        /WX                # TREAT ALL WARNINGS AS ERRORS
         /volatile:iso      # strict volatile semantics
+        
          # --- Conversion & Promotion Warnings ---
         /w14242            # warn: conversion, possible loss of data
         /w14365            # warn: signed/unsigned mismatch
@@ -20,6 +21,25 @@ target_compile_options(project_warnings INTERFACE
         /w14254            # warn: type conversion in bit field
         /we4062            # error: enumerator in switch not handled
         /we4265            # error: class has virtual functions, but non-virtual destructor
+
+        # --- Extra Strict Warnings ---
+        /w14245            # warn: conversion from 'int' to 'const unsigned int', signed/unsigned mismatch
+        /w14263            # warn: member function does not override any base class virtual member function
+        /w14289            # warn: nonstandard extension used: 'for' loop control variable declared in the for-loop is used outside
+        /w14296            # warn: operator has undefined behavior
+        /w14311            # warn: 'variable' : pointer truncation from 'type' to 'type'
+        /w14545            # warn: expression before comma evaluates to a function which is missing an argument list
+        /w14546            # warn: function call before comma missing argument list
+        /w14547            # warn: 'operator' : operator before comma has no effect; expected operator with side-effect
+        /w14549            # warn: 'operator' : operator before comma has no effect; did you intend 'operator'?
+        /w14555            # warn: expression has no effect; expected expression with side-effect
+        /w14619            # warn: pragma warning: there is no warning number 'number'
+        /w14640            # warn: Enable warning on thread un-safe static member initialization
+        /w14826            # warn: Conversion from 'type1' to 'type_2' is sign-extended. This may cause unexpected runtime behavior.
+        /w14905            # warn: wide string literal cast to 'LPSTR'
+        /w14906            # warn: string literal cast to 'LPWSTR'
+        /w14928            # warn: illegal copy-initialization; more than one user-defined conversion has been implicitly applied
+        /w15219            # warn: implicit conversion from 'type' to 'type', possible loss of data
 
          # ---  EXTERNAL ---
         /external:W0           
@@ -42,24 +62,23 @@ target_compile_options(project_options INTERFACE
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Debug>>:
         /Od                # disable optimizations
         /Zi                # debug info
-        /GS              # buffer security check
-        /RTC1              # runtime error checks (stack frame, uninit vars)
+        /GS                # buffer security check
+        /RTC1              # runtime error checks 
         /sdl               # strict security checks
         /guard:cf          # control flow guard
-        
     >
 
     # RelWithDebInfo: optimized with full debug info
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:RelWithDebInfo>>:
-        /O2              # optimize for speed
-        /Zi              # debug info
-        /GS              # buffer security check
-        /Oi              # generate intrinsic functions
-        /Ot              # favor fast code
-        /fp:fast         # fast floating point model
-        /arch:AVX2       # use AVX2 instructions
-        /sdl             # strict security checks
-        /guard:cf        # control flow guard
+        /O2                # optimize for speed
+        /Zi                # debug info
+        /GS                # buffer security check
+        /Oi                # generate intrinsic functions
+        /Ot                # favor fast code
+        /fp:fast           # fast floating point model
+        /arch:AVX2         # use AVX2 instructions
+        /sdl               # strict security checks
+        /guard:cf          # control flow guard
     >
 
     # Release: maximum performance
@@ -72,6 +91,8 @@ target_compile_options(project_options INTERFACE
         /Gy                # function-level linking
         /Gw                # optimize global data
         /GS-               # disable buffer security check for MAX perf
+        /Ob3               # aggressive inline
+        /Qpar              # auto-parallelizer for loops
     >
 )
 
@@ -104,7 +125,6 @@ target_compile_definitions(project_options INTERFACE
     $<$<CONFIG:Debug>:DEBUG;_DEBUG;ENGINE_CONFIG_DEBUG>
     $<$<CONFIG:Release>:NDEBUG;ENGINE_CONFIG_RELEASE>
     $<$<CONFIG:RelWithDebInfo>:NDEBUG;ENGINE_CONFIG_RELWITHDEBINFO>
-    $<$<CONFIG:MinSizeRel>:NDEBUG;ENGINE_CONFIG_MINSIZEREL>
 )
 
 # ============================== HELPERS ===============================

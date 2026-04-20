@@ -72,7 +72,10 @@ namespace gfx
   template <typename Type>
   void CDynamicStructuredBuffer<Type>::resize(nvrhi::CommandListHandle commandList, size_t neededCapacity)
   {
-    size_t newCapacity = std::max(size_t(neededCapacity * 1.2), size_t(m_capacity * 1.5));
+    auto candidateCapacity1 = static_cast<double>(neededCapacity) * 1.2;
+    auto candidateCapacity2 = static_cast<double>(m_capacity) * 1.5;
+    auto maxCapacity = std::max(candidateCapacity1, candidateCapacity2);
+    size_t newCapacity = static_cast<size_t>(maxCapacity);
 
     if (newCapacity < 128)
       newCapacity = 128;

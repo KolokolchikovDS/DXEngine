@@ -22,8 +22,8 @@ timer::CTimer::CTimer()
 double timer::CTimer::getTotalTime() const noexcept
 {
   if (m_isStopped)
-    return ((m_stopTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
-  return ((m_currTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
+    return static_cast<double>((m_stopTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
+  return static_cast<double>((m_currTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
 }
 
 void timer::CTimer::reset() noexcept

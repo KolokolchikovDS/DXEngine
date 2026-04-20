@@ -304,7 +304,7 @@ void ecs::CScene::updateFrameConstants()
     logError("ecs::CEcsScene::frameConstants - getPtr<PerspectiveCameraComp> failed");
 
   const float farClip    = pCamera->zFar;
-  const auto aspectRatio = static_cast<float>(m_window.width) / m_window.height;
+  const auto aspectRatio = static_cast<float>(m_window.width) / static_cast<float>(m_window.height);
   const auto projRow     = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
 
   const auto viewRow = math::createLookAtMatrix(
