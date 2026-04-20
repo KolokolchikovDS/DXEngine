@@ -21,7 +21,7 @@ namespace
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive,
       std::string_view attrName,
-      AttributeGetterFunc func)
+      const AttributeGetterFunc& func)
   {
     if (auto it = primitive.findAttribute(attrName); it != primitive.attributes.end())
     {
@@ -53,14 +53,14 @@ namespace
         asset,
         primitive,
         "POSITION",
-        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
         {
           result.vertices.resize(acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
-              [&](fastgltf::math::fvec3 pos, std::size_t idx)
+              [&](fastgltf::math::fvec3 pos,std::size_t idx)
               {
                 result.vertices[idx].position.x = meshopt_quantizeHalf(pos.x());
                 result.vertices[idx].position.y = meshopt_quantizeHalf(pos.y());
@@ -68,7 +68,7 @@ namespace
               });
         });
 
-    if (result.vertices.size() == 0)
+    if (result.vertices.empty())
     {
       logError("Mesh does not have vertex positions");
       return {};
@@ -79,23 +79,25 @@ namespace
         asset,
         primitive,
         "NORMAL",
-        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
         {
           assert(result.vertices.size() == acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
-              [&](fastgltf::math::fvec3 norm, std::size_t idx)
+              [&](fastgltf::math::fvec3 norm,std::size_t idx)
               {
-                float nx = norm.x();
-                float ny = norm.y();
-                float nz = norm.z();
+                const float nx = norm.x();
+                const float ny = norm.y();
+                const float nz = norm.z();
+
+                const auto snormX = static_cast<uint32>(meshopt_quantizeSnorm(nx, 10) + 511) & 0x3FFu;
+                const auto snormY = static_cast<uint32>(meshopt_quantizeSnorm(ny, 10) + 511) & 0x3FFu;
+                const auto snormZ = static_cast<uint32>(meshopt_quantizeSnorm(nz, 10) + 511) & 0x3FFu;
 
                 result.vertices[idx].attributes.normal =
-                    ((meshopt_quantizeSnorm(nx, 10) + 511) & 0x3FF) |
-                    (((meshopt_quantizeSnorm(ny, 10) + 511) & 0x3FF) << 10) |
-                    (((meshopt_quantizeSnorm(nz, 10) + 511) & 0x3FF) << 20);
+                    snormX | (snormY << 10u) | (snormZ << 20u);
               });
         });
 
@@ -104,33 +106,39 @@ namespace
         asset,
         primitive,
         "TANGENT",
-        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
         {
           assert(result.vertices.size() == acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
               acc,
-              [&](fastgltf::math::fvec4 tang, std::size_t idx)
+              [&](fastgltf::math::fvec4 tang,std::size_t idx)
               {
-                float tx   = tang.x();
-                float ty   = tang.y();
-                float tz   = tang.z();
-                float tsum = fabsf(tx) + fabsf(ty) + fabsf(tz);
+                const float tx   = tang.x();
+                const float ty   = tang.y();
+                const float tz   = tang.z();
+                const float tsum = std::abs(tx) + std::abs(ty) + std::abs(tz);
                 if (tsum < 1e-6f)
                 {
-                  result.vertices[idx].attributes.tangent = 127 | (127 << 8);
+                  result.vertices[idx].attributes.tangent = 127u | (127u << 8u);
                   return;
                 }
 
-                float tu = tz >= 0 ? tx / tsum : (1 - fabsf(ty / tsum)) * (tx >= 0 ? 1 : -1);
-                float tv = tz >= 0 ? ty / tsum : (1 - fabsf(tx / tsum)) * (ty >= 0 ? 1 : -1);
+                const float tu = tz >= 0.0f
+                    ? tx / tsum
+                    : (1.0f - std::abs(ty / tsum)) * (tx >= 0.0f ? 1.0f : -1.0f);
+                const float tv = tz >= 0.0f
+                    ? ty / tsum
+                    : (1.0f - std::abs(tx / tsum)) * (ty >= 0.0f ? 1.0f : -1.0f);
 
-                result.vertices[idx].attributes.tangent =
-                    ((meshopt_quantizeSnorm(tu, 8) + 127) & 0xFF) |
-                    (((meshopt_quantizeSnorm(tv, 8) + 127) & 0xFF) << 8);
+                const auto encU = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
+                const auto encV = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
 
-                result.vertices[idx].attributes.normal |= (tang.w() >= 0 ? 0 : 1) << 30;
+                result.vertices[idx].attributes.tangent = static_cast<uint16>(encU | (encV << 8u));
+
+                result.vertices[idx].attributes.normal |=
+                    static_cast<uint32>(tang.w() >= 0.0f ? 0u : 1u) << 30u;
               });
         });
 
@@ -139,14 +147,14 @@ namespace
         asset,
         primitive,
         "TEXCOORD_0",
-        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
         {
           assert(result.vertices.size() == acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
-              [&](fastgltf::math::fvec2 uv, std::size_t idx)
+              [&](fastgltf::math::fvec2 uv,std::size_t idx)
               {
                 result.vertices[idx].attributes.texCoordU = meshopt_quantizeHalf(uv.x());
                 result.vertices[idx].attributes.texCoordV = meshopt_quantizeHalf(uv.y());

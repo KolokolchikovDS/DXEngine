@@ -43,7 +43,7 @@ export namespace ecs
           "ECS Error: Arguments passed to add() do not match Archetype components strict order or types.");
 
       auto id            = core::nextEntityId();
-      constexpr auto idx = utils::index_of_v<TArch, Archetypes...>;
+      constexpr size_t idx = utils::index_of_v<TArch, Archetypes...>;
       m_entityArchetypes.emplace(id, idx);
       return std::get<idx>(m_archetypes).add(id, std::forward<TComponents>(comps)...);
     }

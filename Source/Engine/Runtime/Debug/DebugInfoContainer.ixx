@@ -29,18 +29,19 @@ namespace debug
     {
       m_perRowOffset = (font.metaData.ascender + font.metaData.descender) * opts.fontSize;
       m_debugStrings.reserve(strs.size());
-      int32 glyphsSize = 0;
-      for (int i = 0; i < strs.size(); ++i)
+      uint16 glyphsSize = 0;
+      const auto strCount = static_cast<int32>(strs.size());
+      for (int32 i = 0; i < strCount; ++i)
       {
         auto rowOpt = opts;
-        rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * i};
+        rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * static_cast<float>(i)};
 
-        const auto& str = strs[i];
-        m_stringIndexes.emplace(str.staticPart, m_debugStrings.size());
+        const auto& str = strs[static_cast<uint32>(i)];
+        m_stringIndexes.emplace(str.staticPart, static_cast<uint32>(m_debugStrings.size()));
         m_debugStrings.emplace_back(str.staticPart, str.dynamicPart, rowOpt, font);
-        glyphsSize += str.staticPart.size() + str.dynamicPart.size();
+        glyphsSize += static_cast<uint16>(str.staticPart.size() + str.dynamicPart.size());
       }
-      m_glyphsSize = glyphsSize + 10;
+      m_glyphsSize = glyphsSize + 10u;
     }
 
     FVector<core::SCharacterRenderInfo> debugText() const
@@ -56,7 +57,7 @@ namespace debug
     {
       if (auto it = m_stringIndexes.find(staticPart); it != m_stringIndexes.end())
       {
-        auto& [_, index] = *it;
+        const auto& [_, index] = *it;
         if (index >= m_debugStrings.size())
           return;
         m_debugStrings[index].setDynamicPart(newDynamicPart);

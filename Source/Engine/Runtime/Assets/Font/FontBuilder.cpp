@@ -203,19 +203,19 @@ namespace
     }
 
     // add curved triangles
-    using IndexOpt   = std::optional<int64>;
+    using IndexOpt   = std::optional<uint32>;
     auto indexGetter = [&result](const Vec2& vertex) -> IndexOpt
     {
       const auto it = std::ranges::find_if(result.vertices, [&vertex](const Vec2 &v) { return v.isNearEqual(vertex); });
       if (it != std::ranges::end(result.vertices))
-        return static_cast<int64>(std::distance(std::ranges::begin(result.vertices), it));
+        return static_cast<uint32>(std::distance(std::ranges::begin(result.vertices), it));
       return std::nullopt;
     };
 
     auto vertexInserter = [&result](const Vec2 &vertex) -> IndexOpt
     {
       result.vertices.push_back(vertex);
-      return static_cast<int64>(result.vertices.size() - 1);
+      return static_cast<uint32>(result.vertices.size() - 1);
     };
 
     for (const auto& curTri : curvedTriangles)
