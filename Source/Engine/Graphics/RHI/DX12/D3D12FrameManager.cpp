@@ -18,7 +18,7 @@ import <atomic>;
 
 using namespace dx12;
 
-namespace 
+namespace
 {
   void waitForFrame(const SFrameContext& fc, nvrhi::RefCountPtr<ID3D12Fence> fence)
   {
@@ -41,7 +41,7 @@ CD3D12FrameManager::CD3D12FrameManager(
     m_nvrhiDevice{rhiDevice}
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   createSwapChain(factory, device, queue);
   createRenderTargets();
   createFrameBuffers();
@@ -55,7 +55,7 @@ CD3D12FrameManager::~CD3D12FrameManager()
 void CD3D12FrameManager::resize(int32 width, int32 height)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   if (width <= 50 || height <= 50)
     return;
   if (width == m_backBufferParams.backBufferWidth && height == m_backBufferParams.backBufferHeight)
@@ -66,17 +66,17 @@ void CD3D12FrameManager::resize(int32 width, int32 height)
   m_isNeedResize.store(true, std::memory_order_relaxed);
 }
 
-int8 CD3D12FrameManager::beginFrame()
+size_t CD3D12FrameManager::beginFrame()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   if (m_isNeedResize.exchange(false))
   {
     waitForFrame(currentFrameContext(), m_fence);
     resizeSwapChain();
   }
-  
-  m_currentBufferIndex = static_cast<int8>(m_swapChain->GetCurrentBackBufferIndex());
+
+  m_currentBufferIndex = static_cast<size_t>(m_swapChain->GetCurrentBackBufferIndex());
   waitForFrame(currentFrameContext(), m_fence);
   return m_currentBufferIndex;
 }
@@ -84,7 +84,7 @@ int8 CD3D12FrameManager::beginFrame()
 bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   UINT presentFlags = 0;
   if (!m_backBufferParams.vsyncEnabled && m_tearingSupported)
     presentFlags |= DXGI_PRESENT_ALLOW_TEARING;
@@ -94,7 +94,7 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
   const uint64 signalValue = ++m_frameCount;
   graphicQueue.get()->Signal(m_fence, signalValue) >> Check;
   currentFrameContext().fenceValue = signalValue;
-  
+
   m_nvrhiDevice->runGarbageCollection();
   return true;
 }
@@ -102,14 +102,14 @@ bool CD3D12FrameManager::endFrame(CD3D12GraphicsQueue& graphicQueue)
 void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12NativeDevice& device, CD3D12GraphicsQueue& queue)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   ZeroMemory(&m_swapChainDesc, sizeof(m_swapChainDesc));
-  m_swapChainDesc.Width              = m_backBufferParams.backBufferWidth;
-  m_swapChainDesc.Height             = m_backBufferParams.backBufferHeight;
+  m_swapChainDesc.Width              = static_cast<uint32>(m_backBufferParams.backBufferWidth);
+  m_swapChainDesc.Height             = static_cast<uint32>(m_backBufferParams.backBufferHeight);
   m_swapChainDesc.SampleDesc.Count   = 1;
   m_swapChainDesc.SampleDesc.Quality = 0;
   m_swapChainDesc.BufferUsage        = m_backBufferParams.swapChainUsage;
-  m_swapChainDesc.BufferCount        = m_backBufferParams.swapChainBufferCount;
+  m_swapChainDesc.BufferCount        = static_cast<uint32>(m_backBufferParams.swapChainBufferCount);
   m_swapChainDesc.SwapEffect         = DXGI_SWAP_EFFECT_FLIP_DISCARD;
   m_swapChainDesc.Flags              = 0;
   m_swapChainDesc.Scaling            = DXGI_SCALING_NONE;
@@ -152,7 +152,7 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 
   device.get()->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&m_fence)) >> Check;
 
-  for (int8 bufferIndex                     = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
+  for (size_t bufferIndex                   = 0; bufferIndex < m_backBufferParams.swapChainBufferCount; bufferIndex++)
     m_frameContexts[bufferIndex].fenceEvent = CreateEvent(nullptr, false, false, nullptr);
 
   nvrhi::RefCountPtr<IDXGIFactory> pParentFactory;
@@ -167,16 +167,16 @@ void CD3D12FrameManager::createSwapChain(CD3D12NativeFactory& factory, CD3D12Nat
 void CD3D12FrameManager::createRenderTargets()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
-  for (int8 i = 0; i < m_backBufferParams.swapChainBufferCount; i++)
+
+  for (size_t i = 0; i < m_backBufferParams.swapChainBufferCount; i++)
   {
-    m_swapChain->GetBuffer(i, IID_PPV_ARGS(&m_frameContexts[i].swapChainBackbuffer)) >> Check;
+    m_swapChain->GetBuffer(static_cast<uint32>(i), IID_PPV_ARGS(&m_frameContexts[i].swapChainBackbuffer)) >> Check;
 
     assert(m_frameContexts[i].swapChainBackbuffer != nullptr);
 
     nvrhi::TextureDesc textureDesc;
-    textureDesc.width            = m_backBufferParams.backBufferWidth;
-    textureDesc.height           = m_backBufferParams.backBufferHeight;
+    textureDesc.width            = static_cast<uint32>(m_backBufferParams.backBufferWidth);
+    textureDesc.height           = static_cast<uint32>(m_backBufferParams.backBufferHeight);
     textureDesc.sampleCount      = 1;
     textureDesc.sampleQuality    = 0;
     textureDesc.format           = m_backBufferParams.swapChainFormat;
@@ -196,8 +196,8 @@ void CD3D12FrameManager::createRenderTargets()
     assert(m_frameContexts[i].backbufferTexture != nullptr);
 
     nvrhi::TextureDesc depthDesc;
-    depthDesc.width            = m_backBufferParams.backBufferWidth;
-    depthDesc.height           = m_backBufferParams.backBufferHeight;
+    depthDesc.width            = static_cast<uint32>(m_backBufferParams.backBufferWidth);
+    depthDesc.height           = static_cast<uint32>(m_backBufferParams.backBufferHeight);
     depthDesc.sampleCount      = 1;
     depthDesc.format           = nvrhi::Format::D24S8;
     depthDesc.debugName        = "DepthStencilBuffer";
@@ -211,14 +211,14 @@ void CD3D12FrameManager::createRenderTargets()
 
     assert(m_frameContexts[i].depthTexture != nullptr);
   }
-  
+
   logInfo("Created Render Targets");
 }
 
 void CD3D12FrameManager::createFrameBuffers()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   for (uint32 i = 0; i < m_swapChainDesc.BufferCount; i++)
   {
     auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[i].backbufferTexture)
@@ -233,7 +233,7 @@ void CD3D12FrameManager::createFrameBuffers()
 void CD3D12FrameManager::releaseRenderTargets()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   for (auto& fc : m_frameContexts)
   {
     fc.framebuffer         = nullptr;
@@ -241,7 +241,7 @@ void CD3D12FrameManager::releaseRenderTargets()
     fc.depthTexture        = nullptr;
     fc.swapChainBackbuffer = nullptr;
   }
-  
+
   if (m_nvrhiDevice)
   {
     m_nvrhiDevice->waitForIdle();
@@ -252,7 +252,7 @@ void CD3D12FrameManager::releaseRenderTargets()
 void CD3D12FrameManager::destroyFrameResources()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   releaseRenderTargets();
 
   for (auto& fc : m_frameContexts)
@@ -262,7 +262,7 @@ void CD3D12FrameManager::destroyFrameResources()
     fc.fenceEvent = nullptr;
   }
 
-  m_fence  = nullptr;
+  m_fence       = nullptr;
   m_nvrhiDevice = nullptr;
   m_swapChain   = nullptr;
 }
@@ -270,16 +270,16 @@ void CD3D12FrameManager::destroyFrameResources()
 void CD3D12FrameManager::resizeSwapChain()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   releaseRenderTargets();
 
   if (!m_swapChain)
     return;
 
   HRESULT hr = m_swapChain->ResizeBuffers(
-      m_backBufferParams.swapChainBufferCount,
-      m_backBufferParams.backBufferWidth,
-      m_backBufferParams.backBufferHeight,
+      static_cast<uint32>(m_backBufferParams.swapChainBufferCount),
+      static_cast<uint32>(m_backBufferParams.backBufferWidth),
+      static_cast<uint32>(m_backBufferParams.backBufferHeight),
       m_swapChainDesc.Format,
       m_swapChainDesc.Flags);
 
@@ -304,7 +304,7 @@ void CD3D12FrameManager::resizeSwapChain()
   logInfo("Resize Swap Chain Completed");
 }
 
-nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(int8 index) const
+nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(size_t index) const
 {
   return *m_frameContexts[index].framebuffer.Get();
 }
@@ -314,7 +314,7 @@ SFrameContext& CD3D12FrameManager::currentFrameContext()
   return m_frameContexts[m_currentBufferIndex];
 }
 
-SFrameContext& CD3D12FrameManager::frameContext(int8 index)
+SFrameContext& CD3D12FrameManager::frameContext(size_t index)
 {
   return m_frameContexts[index];
 }

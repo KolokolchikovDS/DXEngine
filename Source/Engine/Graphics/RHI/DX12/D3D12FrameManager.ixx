@@ -39,7 +39,7 @@ namespace dx12
 
     void resize(int32 width, int32 height);
 
-    int8 beginFrame();
+    size_t beginFrame();
 
     bool endFrame(CD3D12GraphicsQueue&);
 
@@ -55,7 +55,7 @@ namespace dx12
       return res;
     }
 
-    int8 currentBackBufferIndex() const { return m_currentBufferIndex; }
+    size_t currentBackBufferIndex() const { return m_currentBufferIndex; }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
@@ -66,9 +66,9 @@ namespace dx12
     void destroyFrameResources();
     void resizeSwapChain();
 
-    nvrhi::IFramebuffer& framebuffer(int8 index) const;
+    nvrhi::IFramebuffer& framebuffer(size_t index) const;
     SFrameContext& currentFrameContext();
-    SFrameContext& frameContext(int8 index);
+    SFrameContext& frameContext(size_t index);
 
 
     SBackBufferParams m_backBufferParams;
@@ -78,7 +78,7 @@ namespace dx12
     FArray<SFrameContext, core::c_numFlyFrames> m_frameContexts;
     
     uint64 m_frameCount       = 1;
-    int8 m_currentBufferIndex = 0;
+    size_t m_currentBufferIndex = 0;
     bool m_tearingSupported   = false;
     bool m_isWindowVisible    = true;
 

@@ -14,7 +14,7 @@ namespace input
   export class CKeyboardAction
   {
   public:
-    explicit CKeyboardAction(std::string_view name, EKeyboardInputType type, const char keyCode)
+    explicit CKeyboardAction(std::string_view name, EKeyboardInputType type, const unsigned char keyCode)
       : m_name{name},
         m_inputType{type},
         m_keyCode{keyCode}
@@ -58,7 +58,7 @@ namespace input
   private:
     FString m_name;
     EKeyboardInputType m_inputType = EKeyboardInputType::Undefined;
-    const char m_keyCode;
+    const unsigned char m_keyCode;
     EActionState m_state = EActionState::None;
   };
 }

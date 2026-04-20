@@ -41,7 +41,7 @@ namespace dx12
 
     const int32 refreshRate          = 0;
     const int32 maximumFrameLatency  = 2;
-    const int8 swapChainBufferCount = core::c_numFlyFrames;
+    const size_t swapChainBufferCount = core::c_numFlyFrames;
 
     DXGI_USAGE swapChainUsage     = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     nvrhi::Format swapChainFormat = nvrhi::Format::SRGBA8_UNORM;
