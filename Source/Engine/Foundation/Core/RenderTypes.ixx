@@ -179,6 +179,7 @@ export namespace core
   struct alignas(16) SFrustumData
   {
     SFrustumPlane planes[6]{};
+    Vec3 corners[8];
     SFrustumCone cone{};
     Vec4 sphere{};
   };

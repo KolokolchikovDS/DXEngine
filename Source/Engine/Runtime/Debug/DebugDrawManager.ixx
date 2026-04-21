@@ -16,14 +16,14 @@ namespace debug
   {
   public:
     void drawLine(const Vec3& start, const Vec3& end, core::CColor color, float thickness = 1.0f);
-    void drawSphere(const Vec3& center, float radius, core::CColor color);
-    void drawBox(const Vec3& center, const Vec3& extent, core::CColor color);
-    void drawFrustum(std::span<const core::SFrustumPlane, 6> planes, core::CColor color);
+    void drawSphere(const Vec3& center, float radius, core::CColor color, float thickness = 1.0f);
+    void drawBox(const Vec3& center, const Vec3& extent, core::CColor color, float thickness = 1.0f);
+    void drawFrustum(std::span<const Vec3, 8> corners, core::CColor color, float thickness = 1.0f);
     
     void drawLineTimed(const Vec3& start, const Vec3& end, core::CColor color, float duration, float thickness = 1.0f);
-    void drawSphereTimed(const Vec3& center, float radius, core::CColor color, float duration);
-    void drawBoxTimed(const Vec3& center, const Vec3& extent, core::CColor color, float duration);
-    void drawFrustumTimed(std::span<const core::SFrustumPlane, 6> planes, core::CColor color, float duration);
+    void drawSphereTimed(const Vec3& center, float radius, core::CColor color, float duration, float thickness = 1.0f);
+    void drawBoxTimed(const Vec3& center, const Vec3& extent, core::CColor color, float duration, float thickness = 1.0f);
+    void drawFrustumTimed(std::span<const Vec3, 8> corners, core::CColor color, float duration, float thickness = 1.0f);
     
     void update(float dt);
     
