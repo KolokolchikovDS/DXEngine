@@ -164,17 +164,17 @@ namespace
   }
 }
 
-void debug::CDebugDrawManager::drawLine(Vec3 start, Vec3 end, core::CColor color, float thickness)
+void debug::CDebugDrawManager::drawLine(const Vec3& start, const Vec3& end, core::CColor color, float thickness)
 {
   m_immediateLines.push_back(makeLine(start, end, color, thickness));
 }
 
-void debug::CDebugDrawManager::drawSphere(Vec3 center, float radius, core::CColor color)
+void debug::CDebugDrawManager::drawSphere(const Vec3& center, float radius, core::CColor color)
 {
   generateSphereLines(center, radius, color, m_immediateLines);
 }
 
-void debug::CDebugDrawManager::drawBox(Vec3 center, Vec3 extent, core::CColor color)
+void debug::CDebugDrawManager::drawBox(const Vec3& center, const Vec3& extent, core::CColor color)
 {
   generateBoxLines(center, extent, color, m_immediateLines);
 }
@@ -184,12 +184,12 @@ void debug::CDebugDrawManager::drawFrustum(std::span<const core::SFrustumPlane, 
   generateFrustumLines(planes, color, m_immediateLines);
 }
 
-void debug::CDebugDrawManager::drawLineTimed(Vec3 start, Vec3 end, core::CColor color, float duration, float thickness)
+void debug::CDebugDrawManager::drawLineTimed(const Vec3& start, const Vec3& end, core::CColor color, float duration, float thickness)
 {
   m_timedLines.push_back({makeLine(start, end, color, thickness), duration});
 }
 
-void debug::CDebugDrawManager::drawSphereTimed(Vec3 center, float radius, core::CColor color, float duration)
+void debug::CDebugDrawManager::drawSphereTimed(const Vec3& center, float radius, core::CColor color, float duration)
 {
   FVector<core::SDebugLineRenderItem> tmp;
   generateSphereLines(center, radius, color, tmp);
@@ -197,7 +197,7 @@ void debug::CDebugDrawManager::drawSphereTimed(Vec3 center, float radius, core::
     m_timedLines.push_back({std::move(line), duration});
 }
 
-void debug::CDebugDrawManager::drawBoxTimed(Vec3 center, Vec3 extent, core::CColor color, float duration)
+void debug::CDebugDrawManager::drawBoxTimed(const Vec3& center, const Vec3& extent, core::CColor color, float duration)
 {
   FVector<core::SDebugLineRenderItem> tmp;
   generateBoxLines(center, extent, color, tmp);

@@ -15,15 +15,18 @@ namespace debug
   export class CDebugDrawManager
   {
   public:
-    void drawLine(Vec3 start, Vec3 end, core::CColor color, float thickness = 1.0f);
-    void drawSphere(Vec3 center, float radius, core::CColor color);
-    void drawBox(Vec3 center, Vec3 extent, core::CColor color);
+    void drawLine(const Vec3& start, const Vec3& end, core::CColor color, float thickness = 1.0f);
+    void drawSphere(const Vec3& center, float radius, core::CColor color);
+    void drawBox(const Vec3& center, const Vec3& extent, core::CColor color);
     void drawFrustum(std::span<const core::SFrustumPlane, 6> planes, core::CColor color);
-    void drawLineTimed(Vec3 start, Vec3 end, core::CColor color, float duration, float thickness = 1.0f);
-    void drawSphereTimed(Vec3 center, float radius, core::CColor color, float duration);
-    void drawBoxTimed(Vec3 center, Vec3 extent, core::CColor color, float duration);
+    
+    void drawLineTimed(const Vec3& start, const Vec3& end, core::CColor color, float duration, float thickness = 1.0f);
+    void drawSphereTimed(const Vec3& center, float radius, core::CColor color, float duration);
+    void drawBoxTimed(const Vec3& center, const Vec3& extent, core::CColor color, float duration);
     void drawFrustumTimed(std::span<const core::SFrustumPlane, 6> planes, core::CColor color, float duration);
+    
     void update(float dt);
+    
     const FVector<core::SDebugLineRenderItem>& debugRenderQueue() const;
   
   private:
