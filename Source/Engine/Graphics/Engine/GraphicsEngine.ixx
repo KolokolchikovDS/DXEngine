@@ -39,7 +39,7 @@ namespace gfx
     void updateGfxResources(
         const ecs::CScene& scene,
         const FVector<core::SCharacterRenderInfo>& text,
-        const FVector<SDebugLineRenderItem>& linesQueue)
+        const FVector<core::SDebugLineRenderItem>& linesQueue)
     {
       auto& instanceBuffers = m_buffersManager.instanceBuffers();
 
@@ -60,7 +60,7 @@ namespace gfx
       m_deviceManager.rhiDevice()->executeCommandList(cmdList);
     }
 
-    void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<SDebugLineRenderItem>& linesQueue)
+    void draw(const ecs::CScene& scene, const FVector<core::SCharacterRenderInfo>& text, const FVector<core::SDebugLineRenderItem>& linesQueue)
     {
       core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 

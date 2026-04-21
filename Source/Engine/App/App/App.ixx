@@ -41,6 +41,5 @@ namespace app
     ecs::CScene m_ecsScene;
     debug::CDebugInfoBuilder m_debugInfo;
     
-    FVector<gfx::SDebugLineRenderItem> m_linesQueue; // TODO: remove this test code
   };
 }

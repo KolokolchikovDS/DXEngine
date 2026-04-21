@@ -61,6 +61,7 @@ export namespace ecs
     float verticalFov    = 60.0f;
     float viewportAspect = 3.0f / 4.0f;
   };
+  
 
   // TODO: NEED GENERATE
 #define ECS_COMPONENT(Type)                                                                                                                                  \

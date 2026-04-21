@@ -43,7 +43,7 @@ namespace gfx
 
 
   export constexpr uint32 c_maxDebugLines = 2560;
-  export using DebugLinesBuffer           = CStaticStructuredBuffer<SDebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
+  export using DebugLinesBuffer           = CStaticStructuredBuffer<core::SDebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
 
   export struct SInstanceBuffers
   {
@@ -81,8 +81,7 @@ namespace gfx
       : linesRenderQueue{pDevice, "Debug Lines Render Queue"}
     {
     }
-
-
+    
     DebugLinesBuffer linesRenderQueue;
   };
 

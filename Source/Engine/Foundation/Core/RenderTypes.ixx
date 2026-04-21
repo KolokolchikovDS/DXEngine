@@ -38,7 +38,7 @@ export namespace core
     TexCoordType texUV;
   };
 
-  
+
   struct SMeshRawData
   {
     using VertexType = SVertex;
@@ -145,7 +145,7 @@ export namespace core
     uint64 MSInvocations{};
     uint64 MSPrimitives{};
   };
-  
+
   struct SDebugPrimitiveRenderItem
   {
   };
@@ -190,6 +190,14 @@ export namespace core
     Matrix viewProj{};
     SFrustumData frustum{};
     Vec2 resolution;
-    float padding [2]; 
+    float padding[2];
+  };
+
+  struct alignas(16) SDebugLineRenderItem
+  {
+    Vec3 start;
+    float thickness;
+    Vec3 end;
+    uint32 color;
   };
 }
