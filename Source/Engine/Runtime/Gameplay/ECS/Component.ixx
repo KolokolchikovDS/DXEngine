@@ -22,27 +22,27 @@ export namespace ecs
   // TODO: NEED GENERATE
   struct alignas(16) PositionComp
   {
-    Vec3 position;
+    Vec3 position{};
   };
 
   struct alignas(16) RotationComp
   {
-    Quat rotation;
+    Quat rotation{};
   };
 
   struct alignas(16) VelocityComp
   {
-    Vec3 velocity;
+    Vec3 velocity{};
   };
 
   struct alignas(16) AngularVelocityComp
   {
-    Rot angularVelocity;
+    Rot angularVelocity{};
   };
   
   struct alignas(16) RenderComp
   {
-    core::BoundingSphere sphere;
+    core::BoundingSphere sphere{};
     core::CGpuMeshId meshId{};
     int32 materialId{};
     float scale = 1.0f;
