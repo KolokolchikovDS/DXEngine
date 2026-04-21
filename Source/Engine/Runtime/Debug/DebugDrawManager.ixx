@@ -1,10 +1,11 @@
-export module Engine.Runtime.Debug.Draw;
+export module Engine.Runtime.Debug.DrawManager;
 
 import Engine.Runtime.Debug.Primitives;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.Color;
 
 import <utility>;
 import <span>;
@@ -12,36 +13,40 @@ import <span>;
 
 namespace debug
 {
-  class CDebugDrawManager
+  export class CDebugDrawManager
   {
   public:
-    void line(Vec3 from, Vec3 to, uint32 color, float thickness = 1.0f)
-    {
-    }
+    // void drawLine(Vec3 start, Vec3 end, core::CColor color, float thickness = 1.0f)
+    // {
+    // }
+    //
+    // void drawSphere(Vec3 center, float radius, core::CColor color)
+    // {
+    // }
+    //
+    // void drawBox(Vec3 center, Vec3 extend, core::CColor color)
+    // {
+    // }
+    //
+    // void drawLineTimed(Vec3 start, Vec3 end, core::CColor color, float duration, float thickness = 1.0f)
+    // {
+    // }
+    //
+    // void drawSphereTimed(Vec3 center, float radius, core::CColor color, float duration)
+    // {
+    // }
+    //
+    // void drawBoxTimed(Vec3 center, Vec3 extend, core::CColor color, float duration)
+    // {
+    // }
+    //
+    // void update(float dt)
+    // {
+    // }
 
-    void sphere(Vec3 center, float radius, uint32 color)
+    const FVector<core::SDebugLineRenderItem>& debugRenderQueue() const
     {
-    }
-
-    void box(Vec3 min, Vec3 max, uint32 color)
-    {
-    }
-
-    void lineTimed(Vec3 from, Vec3 to, uint32 color, float duration, float thickness = 1.0f)
-    {
-    }
-
-    void sphereTimed(Vec3 center, float radius, uint32 color, float duration)
-    {
-    }
-
-    void tick(float dt)
-    {
-    }
-
-    std::span<const core::SDebugLineRenderItem> lines() const
-    {
-      return m_frameLines;
+      return m_frameLines; // TODO: need add timed lines.
     }
 
   private:

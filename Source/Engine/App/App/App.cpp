@@ -66,8 +66,8 @@ void app::CApp::gameLoop()
   m_ecsScene.update(static_cast<float>(m_fpsCounter.getDeltaTime()));
 
   const auto debugText = m_debugInfo.debugText(m_fpsCounter.calculateFps());
-  m_graphics.updateGfxResources(m_ecsScene, debugText, m_linesQueue);
-  m_graphics.draw(m_ecsScene, debugText, m_linesQueue);
+  m_graphics.updateGfxResources(m_ecsScene, debugText, m_debugDraw.debugRenderQueue());
+  m_graphics.draw(m_ecsScene, debugText, m_debugDraw.debugRenderQueue());
 }
 
 void app::CApp::createTestScene()

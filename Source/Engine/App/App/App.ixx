@@ -13,6 +13,7 @@ import Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Runtime.Input.System;
 import Engine.Runtime.Debug.InfoBuilder;
+import Engine.Runtime.Debug.DrawManager;
 
 import <optional>;
 
@@ -40,6 +41,6 @@ namespace app
 
     ecs::CScene m_ecsScene;
     debug::CDebugInfoBuilder m_debugInfo;
-    
+    debug::CDebugDrawManager m_debugDraw;
   };
 }
