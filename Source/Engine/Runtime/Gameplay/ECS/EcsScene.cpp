@@ -100,9 +100,12 @@ namespace
         maxDistSq = d2;
     }
 
-    // for (int i = 0; i < 8; ++i)
-    //   res.corners[i] = corners[i];
-    
+    for (int i = 0; i < 8; ++i)
+    {
+      const auto& corner = corners[i];
+      res.corners[i]     = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
+    }
+
     res.sphere = Vec4(totalCenter.x(), totalCenter.y(), totalCenter.z(), std::sqrt(maxDistSq));
 
     return res;

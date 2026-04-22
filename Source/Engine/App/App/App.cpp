@@ -27,14 +27,6 @@ import <cassert>;
 import <string>;
 import <format>;
 
-namespace
-{
-  // void createFrameLines(debug::CDebugDrawManager& debugDraw, const ecs::CScene& scene) // TODO: remove(test code)
-  // {
-  //   auto fc = scene.frameConstants();
-  //   debugDraw.drawFrustumTimed(fc.frustum.corners, core::CColor::cyan(), 1.0f, 1.0f);
-  // }
-}
 
 app::CApp::CApp()
   : m_window{wnd::SWindowParams{}},
@@ -75,9 +67,8 @@ void app::CApp::gameLoop()
 
   m_input.update();
   m_ecsScene.update(dt);
-
-  //createFrameLines(m_debugDraw, m_ecsScene); // TODO: remove(test code)
- // m_debugDraw.update(dt);
+  
+  m_debugDraw.update(dt);
 
   const auto debugText = m_debugInfo.debugText(m_fpsCounter.calculateFps());
 

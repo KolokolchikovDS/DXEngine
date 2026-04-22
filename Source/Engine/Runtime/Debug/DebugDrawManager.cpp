@@ -121,23 +121,26 @@ namespace
   }
 
   void generateFrustumLines(
-      std::span<const Vec3, 8> corners,
+      std::span<const Vec4, 8> corners,
       core::CColor color,
       FVector<core::SDebugLineRenderItem>& out,
       float thickness)
   {
-    // 12 edges of the frustum
     constexpr size_t edges[12][2] = {
-        // Near face
-        {0, 1}, {1, 3}, {3, 2}, {2, 0},
-        // Far face
-        {4, 5}, {5, 7}, {7, 6}, {6, 4},
-        // Connecting near to far
-        {0, 4}, {1, 5}, {2, 6}, {3, 7},
-    };
+      // Near face 
+      {0, 1}, {1, 2}, {2, 3}, {3, 0},
+      // Far face 
+      {4, 5}, {5, 6}, {6, 7}, {7, 4},
+      // Connecting near to far
+      {0, 4}, {1, 5}, {2, 6}, {3, 7},
+  };
 
     for (const auto& e : edges)
-      out.push_back(makeLine(corners[e[0]], corners[e[1]], color, thickness));
+    {
+      const auto& c0 = corners[e[0]];
+      const auto& c1 = corners[e[1]];
+      out.push_back(makeLine(Vec3{c0.x(), c0.y(), c0.z()}, Vec3{c1.x(), c1.y(), c1.z()}, color, thickness));
+    }
   }
 }
 
@@ -156,7 +159,7 @@ void debug::CDebugDrawManager::drawBox(const Vec3& center, const Vec3& extent, c
   generateBoxLines(center, extent, color, m_immediateLines, thickness);
 }
 
-void debug::CDebugDrawManager::drawFrustum(std::span<const Vec3, 8> corners, core::CColor color, float thickness)
+void debug::CDebugDrawManager::drawFrustum(std::span<const Vec4, 8> corners, core::CColor color, float thickness)
 {
   generateFrustumLines(corners, color, m_immediateLines, thickness);
 }
@@ -183,7 +186,7 @@ void debug::CDebugDrawManager::drawBoxTimed(const Vec3& center, const Vec3& exte
 }
 
 void debug::CDebugDrawManager::drawFrustumTimed(
-    std::span<const Vec3, 8> corners,
+    std::span<const Vec4, 8> corners,
     core::CColor color,
     float duration,
     float thickness)
