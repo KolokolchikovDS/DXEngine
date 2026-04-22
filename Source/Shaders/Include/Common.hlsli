@@ -31,9 +31,9 @@ struct FrustumCone
 struct FrustumData
 {
   FrustumPlane planes[6];
-  float3 corners[8];
   FrustumCone cone;
   float4 sphere;
+  float4 corners[8];
 };
 
 struct FrameData
