@@ -7,6 +7,7 @@ import <memory>;
 gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
 {
   m_geoPass.init(device, fbInfo);
+  m_cullPass.init(device, buffManager);
   m_meshletGPass.init(device, fbInfo, buffManager);
   m_ssTextPass.init(device, fbInfo, buffManager);
   m_compositePass.init(device, fbInfo);
@@ -15,7 +16,8 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
 
 void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const SRenderResources& resources, const SRenderFrameContext& context, uint32 lines)
 {
-  m_meshletGPass.execute(cmdList, resources, context);
+  m_cullPass.execute(cmdList, resources, context);
+  m_meshletGPass.execute(cmdList, resources, context, m_cullPass);
   m_debugDrawPass.execute(cmdList, resources, context, lines);
   m_ssTextPass.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), context.text);
   m_compositePass.execute(cmdList, resources.pFrameBuffer, m_ssTextPass.resultTexture());

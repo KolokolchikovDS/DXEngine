@@ -50,17 +50,21 @@ void gfx::CMeshletGPass::resize()
   m_pipeline = nullptr;
 }
 
-void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRenderResources& resources, const SRenderFrameContext& context)
+void gfx::CMeshletGPass::execute(
+    nvrhi::CommandListHandle cmdList,
+    const SRenderResources& resources,
+    const SRenderFrameContext& context,
+    const CCullComputePass& cullPass)
 {
   const auto fbInfo = resources.pFrameBuffer->getFramebufferInfo();
   if (!m_pipeline)
     createPipeline(fbInfo);
 
   SGpuFrameConstants gpuFrameConstants{};
-  gpuFrameConstants.view     = context.frameConstants.view;
-  gpuFrameConstants.proj     = context.frameConstants.proj;
-  gpuFrameConstants.viewProj = context.frameConstants.viewProj;
-  gpuFrameConstants.frustum  = context.frameConstants.frustum;
+  gpuFrameConstants.view       = context.frameConstants.view;
+  gpuFrameConstants.proj       = context.frameConstants.proj;
+  gpuFrameConstants.viewProj   = context.frameConstants.viewProj;
+  gpuFrameConstants.frustum    = context.frameConstants.frustum;
   gpuFrameConstants.resolution = Vec2{(float)fbInfo.width, (float)fbInfo.height};
 
   cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
@@ -69,26 +73,31 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
   nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
 
   const auto& meshletBuffer = m_buffersManager->meshletBuffer();
-  auto bindingSetDesc       = nvrhi::BindingSetDesc()
-                              .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                              .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.vertexPositionsBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.vertexAttributesBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletsBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletBoundsBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletVerticesBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(7, meshletBuffer.meshletTrianglesBuffer()))
-                              .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(8, meshletBuffer.meshletCones()));
+
+  // Binding set now includes t9: visible instances from cull pass
+  auto bindingSetDesc = nvrhi::BindingSetDesc()
+      .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
+      .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.vertexPositionsBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.vertexAttributesBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletsBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletBoundsBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletVerticesBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(7, meshletBuffer.meshletTrianglesBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(8, meshletBuffer.meshletCones()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(9, cullPass.visibleInstancesBuffer()))
+      .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(10, cullPass.indirectArgsBuffer()));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
   nvrhi::MeshletState state;
   state.pipeline    = m_pipeline;
   state.framebuffer = resources.pFrameBuffer;
+  state.indirectParams = cullPass.indirectArgsBuffer(); // indirect buffer for dispatchMeshIndirect
   state.addBindingSet(bindingSet);
-  state.viewport.addViewportAndScissorRect(resources.pFrameBuffer->getFramebufferInfo().getViewport());
+  state.viewport.addViewportAndScissorRect(fbInfo.getViewport());
 
   cmdList->setMeshletState(state);
 
@@ -100,18 +109,20 @@ void gfx::CMeshletGPass::execute(nvrhi::CommandListHandle cmdList, const SRender
     if (renderItem.maxMeshletCount == 0)
       continue;
 
-    pushConstants.lodsOffset     = renderItem.lodsOffset;
-    pushConstants.lodsCount      = renderItem.lodsCount;
-    pushConstants.instanceOffset = batch.firstInstance;
-    pushConstants.instanceCount  = batch.instanceCount;
-    pushConstants.meshBounds     = Vec4{renderItem.bounds.center.x(), renderItem.bounds.center.y(), renderItem.bounds.center.z(),
-                                        renderItem.bounds.radius};
+    pushConstants.lodsOffset      = renderItem.lodsOffset;
+    pushConstants.lodsCount       = renderItem.lodsCount;
+    pushConstants.instanceOffset  = batch.firstInstance;
+    pushConstants.instanceCount   = batch.instanceCount;
+    pushConstants.meshBounds      = Vec4{
+        renderItem.bounds.center.x(), renderItem.bounds.center.y(),
+        renderItem.bounds.center.z(), renderItem.bounds.radius};
     pushConstants.maxMeshletCount = renderItem.maxMeshletCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
-    const auto dispatchXSize = (pushConstants.maxMeshletCount * pushConstants.instanceCount) / 32 + 1;
-    cmdList->dispatchMesh(dispatchXSize, 1, 1);
+    // Indirect dispatch: args are at byte offset 0 in the indirect buffer
+    // maxDrawCount = 1 (one indirect command per batch)
+    cmdList->dispatchMeshIndirect(0, 1);
   }
 }
 
@@ -139,22 +150,25 @@ bool gfx::CMeshletGPass::createShaders()
 bool gfx::CMeshletGPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
-                    .setVisibility(nvrhi::ShaderType::Amplification | nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants))) //b1
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: Instance Data
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1:  LODs
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: vertex positions
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: vertex attributes
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlets
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: Meshlet Bounds 
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)) // t6: Meshlet Vertex Indexes
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(7)) // t7: Meshlet Triangle Indexes
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(8)); // t8: Meshlet Cones
+  .setVisibility(nvrhi::ShaderType::Amplification | nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
+  .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0))
+  .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0))  // t0: instance data
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1))  // t1: LODs
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2))  // t2: vertex positions
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3))  // t3: vertex attributes
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4))  // t4: meshlets
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5))  // t5: meshlet bounds
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6))  // t6: meshlet vertices
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(7))  // t7: meshlet triangles
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(8))  // t8: meshlet cones
+  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(9))  // t9: visible instances
+  .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(10));        // t10: indirect args (for visibleCount)
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
 }
+
 
 bool gfx::CMeshletGPass::createPipeline(const nvrhi::FramebufferInfo& fbInfo)
 {

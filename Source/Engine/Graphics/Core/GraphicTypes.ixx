@@ -77,4 +77,13 @@ export namespace gfx
     uint32 linesCount{};
     float padding[3];
   };
+
+  struct alignas(16) VisibleInstance
+  {
+    uint32 instanceIndex;
+    uint32 meshletOffset;
+    uint32 meshletCount;
+  };
+  
+  constexpr int32 c_computeGroupSizeX = 64;
 }

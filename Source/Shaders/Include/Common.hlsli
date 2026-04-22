@@ -1,6 +1,7 @@
 #pragma once
 
 #define COMPUTE_GROUP_SIZE_X 64
+#define AS_GROUP_SIZE 32
 
 enum
 {
@@ -95,7 +96,6 @@ struct InstancedMeshletPushConstants
   float padding[3];
 };
 
-
 struct MeshLOD
 {
   uint meshletOffset;
@@ -118,4 +118,12 @@ struct DispatchIndirectArgs
   uint ThreadGroupCountX;
   uint ThreadGroupCountY;
   uint ThreadGroupCountZ;
+};
+
+// Output of the cull compute pass — one per visible instance
+struct VisibleInstance
+{
+  uint instanceIndex;   // local index within batch
+  uint meshletOffset;   // global meshlet offset for the selected LOD
+  uint meshletCount;    // meshlet count for the selected LOD
 };

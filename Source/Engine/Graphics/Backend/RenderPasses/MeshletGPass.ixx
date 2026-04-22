@@ -4,6 +4,7 @@ export module Engine.Graphics.Backend.MeshletGPass;
 
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Backend.CullPass;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -15,7 +16,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CGpuBuffersManager&);
     void resize();
-    void execute(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&);
+    void execute(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&, const CCullComputePass&);
 
   private:
     bool createShaders();
