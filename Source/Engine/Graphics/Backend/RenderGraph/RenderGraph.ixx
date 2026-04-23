@@ -21,9 +21,7 @@ namespace gfx
   {
   public:
     CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
-
     void render(nvrhi::CommandListHandle, const SRenderResources&, const SRenderFrameContext&, uint32);
-
     void resize();
 
   private:

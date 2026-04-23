@@ -171,7 +171,7 @@ bool gfx::CCullComputePass::createOutputBuffers()
         .setStructStride(sizeof(VisibleInstance))  // 12 bytes: 3x uint
         .setByteSize(sizeof(VisibleInstance) * c_maxVisibleInstances)
         .setCanHaveUAVs(true)
-        .setInitialState(nvrhi::ResourceStates::UnorderedAccess)
+        .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
         .setKeepInitialState(true)
         .setDebugName("CullVisibleInstances");
 
@@ -186,8 +186,9 @@ bool gfx::CCullComputePass::createOutputBuffers()
     const auto desc = nvrhi::BufferDesc{}
         .setByteSize(16) // 4 uints * 4 bytes
         .setCanHaveUAVs(true)
+        .setCanHaveRawViews(true)
         .setIsDrawIndirectArgs(true)
-        .setInitialState(nvrhi::ResourceStates::IndirectArgument | nvrhi::ResourceStates::ShaderResource)
+        .enableAutomaticStateTracking(nvrhi::ResourceStates::IndirectArgument | nvrhi::ResourceStates::ShaderResource)
         .setKeepInitialState(true)
         .setDebugName("CullIndirectArgs");
 

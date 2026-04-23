@@ -18,6 +18,7 @@ namespace gfx
 
      nvrhi::IBuffer* visibleInstancesBuffer() const { return m_visibleInstancesBuffer; }
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }
+    
   private:
     bool createShaders();
     bool createBindingLayout();
@@ -35,6 +36,6 @@ namespace gfx
     nvrhi::BufferHandle m_visibleInstancesBuffer;
     nvrhi::BufferHandle m_indirectArgsBuffer;
     
-    static constexpr  uint32 c_maxVisibleInstances = 128'000;
+    static constexpr  uint32 c_maxVisibleInstances = 256'000;
   };
 }

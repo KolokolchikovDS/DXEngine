@@ -16,7 +16,7 @@ import Engine.Foundation.Render.Batch;
 bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CGpuBuffersManager& buffManager)
 {
   m_device         = device;
-  m_buffersManager = &buffManager; // Сохраняем указатель на менеджер буферов
+  m_buffersManager = &buffManager;
 
   if (!createShaders())
   {
@@ -73,8 +73,7 @@ void gfx::CMeshletGPass::execute(
   nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
 
   const auto& meshletBuffer = m_buffersManager->meshletBuffer();
-
-  // Binding set now includes t9: visible instances from cull pass
+  
   auto bindingSetDesc = nvrhi::BindingSetDesc()
       .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
       .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
