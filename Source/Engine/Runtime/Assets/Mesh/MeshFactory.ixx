@@ -93,7 +93,7 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view n
   }
   
   auto meshletGeo = buildMeshlets(meshData.front());
-  auto bounds = meshletGeo.bounds;
+  auto bounds = meshletGeo.meshBounds;
   auto meshId  = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
   return makeUniquePtr<CMeshAsset>(name, bounds, core::CAssetId{}, meshId);
 }

@@ -11,14 +11,14 @@ import Engine.Foundation.Render.Batch;
 
 export namespace gfx
 {
-  struct MeshletRenderItem
+  struct  MeshRenderItem
   {
-    uint32 lodsOffset{};
+    uint32 lodBufferOffset{};
     uint32 lodsCount{};
-    uint32 maxMeshletCount{};
-    core::BoundingSphere bounds;
+    uint32 lod0MeshletsCount{};
+    core::BoundingSphere meshBounds;
 
-    bool operator==(const MeshletRenderItem& rhs) const noexcept = default;
+    bool operator==(const MeshRenderItem& rhs) const noexcept = default;
   };
   
   struct SRenderResources

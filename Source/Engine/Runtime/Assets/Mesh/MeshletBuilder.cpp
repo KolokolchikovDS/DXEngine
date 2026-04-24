@@ -357,8 +357,8 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   for (const auto& v : positions)
     radius = std::max(radius, center.distance(v));
 
-  result.bounds.center = center;
-  result.bounds.radius = radius;
+  result.meshBounds.center = center;
+  result.meshBounds.radius = radius;
 
   // Build LODs and meshlets
   constexpr size_t minTrianglesForLastLod = c_minTriangles * c_targetMeshletsAtLast;

@@ -60,6 +60,7 @@ void gfx::CMeshletGPass::execute(
   if (!m_pipeline)
     createPipeline(fbInfo);
 
+  // TODO: NEED CREATE ONCE
   SGpuFrameConstants gpuFrameConstants{};
   gpuFrameConstants.view       = context.frameConstants.view;
   gpuFrameConstants.proj       = context.frameConstants.proj;
@@ -105,17 +106,17 @@ void gfx::CMeshletGPass::execute(
   for (const auto& batch : context.batches)
   {
     const auto renderItem = meshletBuffer.meshletRenderItem(batch.meshId);
-    if (renderItem.maxMeshletCount == 0)
+    if (renderItem.lod0MeshletsCount == 0)
       continue;
 
-    pushConstants.lodsOffset      = renderItem.lodsOffset;
+    pushConstants.lodsOffset      = renderItem.lodBufferOffset;
     pushConstants.lodsCount       = renderItem.lodsCount;
     pushConstants.instanceOffset  = batch.firstInstance;
     pushConstants.instanceCount   = batch.instanceCount;
     pushConstants.meshBounds      = Vec4{
-        renderItem.bounds.center.x(), renderItem.bounds.center.y(),
-        renderItem.bounds.center.z(), renderItem.bounds.radius};
-    pushConstants.maxMeshletCount = renderItem.maxMeshletCount;
+        renderItem.meshBounds.center.x(), renderItem.meshBounds.center.y(),
+        renderItem.meshBounds.center.z(), renderItem.meshBounds.radius};
+    pushConstants.maxMeshletCount = renderItem.lod0MeshletsCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 

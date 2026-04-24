@@ -90,7 +90,7 @@ export namespace core
     FVector<uint32> meshletTriangleIndices;
 
     FVector<MeshLod> lods;
-    BoundingSphere bounds;
+    BoundingSphere meshBounds;
   };
 
   struct BatchInputData

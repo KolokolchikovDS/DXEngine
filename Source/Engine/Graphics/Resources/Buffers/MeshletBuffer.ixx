@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
-
+#include <Core/CheckMacros.h>
 export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
@@ -77,24 +77,24 @@ namespace gfx
       cmdList->close();
       m_device->executeCommandList(cmdList);
 
-      MeshletRenderItem res;
-      res.lodsOffset      = globalLodsBase;
+      MeshRenderItem res;
+      res.lodBufferOffset      = globalLodsBase;
       res.lodsCount       = static_cast<uint32>(meshletGeo.lods.size());
-      res.maxMeshletCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
-      res.bounds          = meshletGeo.bounds;
+      res.lod0MeshletsCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
+      res.meshBounds          = meshletGeo.meshBounds;
 
       auto key = core::CGpuMeshId{};
       m_meshletRenderItems.emplace(key, std::move(res));
       return key;
     }
 
-    MeshletRenderItem meshletRenderItem(core::CGpuMeshId id) const
+    const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const
     {
       if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
         return it->second;
 
       logError(__FUNCTION__, " Not found Mesh id ");
-      return {};
+      BROKEN_INVARIANT(" Not found Mesh id ");
     }
 
     nvrhi::BufferHandle vertexPositionsBuffer() const { return m_vertexPositionsBuffer.gpuBuffer(); }
@@ -109,7 +109,7 @@ namespace gfx
   private:
     nvrhi::DeviceHandle m_device;
 
-    FHashFlatMap<core::CGpuMeshId, MeshletRenderItem> m_meshletRenderItems;
+    FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
 
     CDynamicStructuredBuffer<core::VertexPosition> m_vertexPositionsBuffer;
     CDynamicStructuredBuffer<core::VertexAttributes> m_vertexAttributesBuffer;

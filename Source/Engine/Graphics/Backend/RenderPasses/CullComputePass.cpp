@@ -57,6 +57,7 @@ void gfx::CCullComputePass::execute(
 {
   const auto fbInfo = resources.pFrameBuffer->getFramebufferInfo();
 
+  // TODO: NEED CREATE ONCE
   SGpuFrameConstants gpuFrameConstants{};
   gpuFrameConstants.view       = context.frameConstants.view;
   gpuFrameConstants.proj       = context.frameConstants.proj;
@@ -70,8 +71,8 @@ void gfx::CCullComputePass::execute(
 
   for (const auto& batch : context.batches)
   {
-    const auto renderItem = meshletBuffer.meshletRenderItem(batch.meshId);
-    if (renderItem.maxMeshletCount == 0)
+    const auto& renderItem = meshletBuffer.meshletRenderItem(batch.meshId);
+    if (renderItem.lod0MeshletsCount == 0)
       continue;
 
     // Clear indirect args buffer to zero before each batch
@@ -80,12 +81,12 @@ void gfx::CCullComputePass::execute(
 
     // Build binding set per batch (because push constants differ)
     auto bindingSetDesc = nvrhi::BindingSetDesc()
-        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
-        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
-        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
-        .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
-        .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(1, m_indirectArgsBuffer));
+                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
+                          .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
+                          .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(1, m_indirectArgsBuffer));
 
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -95,14 +96,14 @@ void gfx::CCullComputePass::execute(
     cmdList->setComputeState(state);
 
     SInstancedMeshletPushConstants pushConstants{};
-    pushConstants.lodsOffset      = renderItem.lodsOffset;
-    pushConstants.lodsCount       = renderItem.lodsCount;
-    pushConstants.instanceOffset  = batch.firstInstance;
-    pushConstants.instanceCount   = batch.instanceCount;
-    pushConstants.meshBounds      = Vec4{
-        renderItem.bounds.center.x(), renderItem.bounds.center.y(),
-        renderItem.bounds.center.z(), renderItem.bounds.radius};
-    pushConstants.maxMeshletCount = renderItem.maxMeshletCount;
+    pushConstants.lodsOffset     = renderItem.lodBufferOffset;
+    pushConstants.lodsCount      = renderItem.lodsCount;
+    pushConstants.instanceOffset = batch.firstInstance;
+    pushConstants.instanceCount  = batch.instanceCount;
+    pushConstants.meshBounds     = Vec4{
+        renderItem.meshBounds.center.x(), renderItem.meshBounds.center.y(),
+        renderItem.meshBounds.center.z(), renderItem.meshBounds.radius};
+    pushConstants.maxMeshletCount = renderItem.lod0MeshletsCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
@@ -114,7 +115,7 @@ void gfx::CCullComputePass::execute(
 bool gfx::CCullComputePass::createShaders()
 {
   std::string_view shaderName = "Cull";
-  const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
+  const auto shaderPath       = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
 
   m_computeShader = shaderFactory.createShader(shaderName.data(), "CS", nullptr, nvrhi::ShaderType::Compute);
@@ -127,13 +128,13 @@ bool gfx::CCullComputePass::createShaders()
 bool gfx::CCullComputePass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
-      .setVisibility(nvrhi::ShaderType::Compute)
-      .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0))                                  // b0: frame data
-      .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))    // b1: push constants
-      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0))   // t0: instance data
-      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1))   // t1: LODs
-      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0))   // u0: visible instances (output)
-      .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(1));         // u1: indirect args (output)
+                    .setVisibility(nvrhi::ShaderType::Compute)
+                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: frame data
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants))) // b1: push constants
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: instance data
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: LODs
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: visible instances (output)
+                    .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(1)); // u1: indirect args (output)
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
@@ -142,8 +143,8 @@ bool gfx::CCullComputePass::createBindingLayout()
 bool gfx::CCullComputePass::createPipeline()
 {
   auto psoDesc = nvrhi::ComputePipelineDesc{}
-      .setComputeShader(m_computeShader)
-      .addBindingLayout(m_bindingLayout);
+                 .setComputeShader(m_computeShader)
+                 .addBindingLayout(m_bindingLayout);
 
   m_pipeline = m_device->createComputePipeline(psoDesc);
   return m_pipeline != nullptr;
@@ -152,12 +153,12 @@ bool gfx::CCullComputePass::createPipeline()
 bool gfx::CCullComputePass::createFrameConstantBuffer()
 {
   const auto desc = nvrhi::BufferDesc{}
-      .setIsConstantBuffer(true)
-      .setIsVolatile(true)
-      .setDebugName("CullFrameCB")
-      .setByteSize(sizeof(SGpuFrameConstants))
-      .setMaxVersions(3)
-      .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
+                    .setIsConstantBuffer(true)
+                    .setIsVolatile(true)
+                    .setDebugName("CullFrameCB")
+                    .setByteSize(sizeof(SGpuFrameConstants))
+                    .setMaxVersions(3)
+                    .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
 
   m_frameConstantBuffer = m_device->createBuffer(desc);
   return m_frameConstantBuffer != nullptr;
@@ -168,12 +169,11 @@ bool gfx::CCullComputePass::createOutputBuffers()
   // Visible instances buffer — structured buffer with UAV
   {
     const auto desc = nvrhi::BufferDesc{}
-        .setStructStride(sizeof(VisibleInstance))  // 12 bytes: 3x uint
-        .setByteSize(sizeof(VisibleInstance) * c_maxVisibleInstances)
-        .setCanHaveUAVs(true)
-        .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
-        .setKeepInitialState(true)
-        .setDebugName("CullVisibleInstances");
+                      .setStructStride(sizeof(VisibleInstance)) // 12 bytes: 3x uint
+                      .setByteSize(sizeof(VisibleInstance) * c_maxVisibleInstances)
+                      .setCanHaveUAVs(true)
+                      .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
+                      .setDebugName("CullVisibleInstances");
 
     m_visibleInstancesBuffer = m_device->createBuffer(desc);
     if (!m_visibleInstancesBuffer)
@@ -184,13 +184,13 @@ bool gfx::CCullComputePass::createOutputBuffers()
   // Layout: 3x uint (DispatchMesh args) + 1x uint (visible count)
   {
     const auto desc = nvrhi::BufferDesc{}
-        .setByteSize(16) // 4 uints * 4 bytes
-        .setCanHaveUAVs(true)
-        .setCanHaveRawViews(true)
-        .setIsDrawIndirectArgs(true)
-        .enableAutomaticStateTracking(nvrhi::ResourceStates::IndirectArgument | nvrhi::ResourceStates::ShaderResource)
-        .setKeepInitialState(true)
-        .setDebugName("CullIndirectArgs");
+                      .setByteSize(16) // 4 uints * 4 bytes
+                      .setCanHaveUAVs(true)
+                      .setCanHaveRawViews(true)
+                      .setIsDrawIndirectArgs(true)
+                      .enableAutomaticStateTracking(
+                          nvrhi::ResourceStates::IndirectArgument |  nvrhi::ResourceStates::ShaderResource)
+                      .setDebugName("CullIndirectArgs");
 
     m_indirectArgsBuffer = m_device->createBuffer(desc);
     if (!m_indirectArgsBuffer)
