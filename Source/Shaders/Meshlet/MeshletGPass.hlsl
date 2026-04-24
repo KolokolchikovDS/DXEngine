@@ -46,7 +46,6 @@ void AS(
   bool visible = false;
   uint foundInstance = 0;
   uint meshletGlobalIdx = 0;
-  bool found = false;
 
   // Each AS group covers AS_GROUP_SIZE meshlets.
   // Indirect dispatch launched sum of ceil(meshletCount_i / AS_GROUP_SIZE) groups
@@ -86,9 +85,6 @@ void AS(
 
         meshletGlobalIdx = globalMeshletIdx;
       }
-
-      found = true;
-      break;
     }
 
     accumulatedGroups += groupsForThis;

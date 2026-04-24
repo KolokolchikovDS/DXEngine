@@ -26,7 +26,6 @@ RWByteAddressBuffer g_indirectArgs : register(u1);
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
 void CS(uint dtid : SV_DispatchThreadID)
 {
-  // Initialize indirect args on the very first thread
   if (dtid == 0)
   {
     g_indirectArgs.Store(0, 0);  // groupCountX  — will be incremented atomically
@@ -72,9 +71,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       g_meshLods);
 
   MeshLOD activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
-
-  if (activeLOD.meshletCount == 0)
-    return;
+  
 
   // ----- Write visible instance to compact buffer -----
   uint slotIdx;

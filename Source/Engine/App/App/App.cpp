@@ -67,7 +67,7 @@ void app::CApp::gameLoop()
 
   m_input.update();
   m_ecsScene.update(dt);
-  
+
   m_debugDraw.update(dt);
 
   const auto debugText = m_debugInfo.debugText(m_fpsCounter.calculateFps());
@@ -95,8 +95,8 @@ void app::CApp::createTestScene()
   float step = 50.0f;
   if (const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName))
   {
-    for (int i = 0; i < 100; ++i)
-      for (int j = 0; j < 100; ++j)
+    for (int i = 0; i < 2; ++i)
+      for (int j = 0; j < 2; ++j)
       {
         m_ecsScene.world().add<BaseArchetype>(
             PositionComp{Vec3{step * static_cast<float>(i), 0.0f, step * static_cast<float>(j)}},
@@ -107,19 +107,33 @@ void app::CApp::createTestScene()
       }
   }
 
-   if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName))
-   {
-     for (int i = 0; i < 10; ++i)
-       for (int j = 0; j < 10; ++j)
-       {
-         m_ecsScene.world().add<BaseArchetype>(
-         PositionComp{Vec3{step * static_cast<float>(i), 250.0f, step * static_cast<float>(j)}},
-             RotationComp{},
-             VelocityComp{},
-             AngularVelocityComp{},
-             RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
-       }
-   }
+  if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName))
+  {
+    for (int i = 0; i < 2; ++i)
+      for (int j = 0; j < 2; ++j)
+      {
+        m_ecsScene.world().add<BaseArchetype>(
+            PositionComp{Vec3{step * static_cast<float>(i), 250.0f, step * static_cast<float>(j)}},
+            RotationComp{},
+            VelocityComp{},
+            AngularVelocityComp{},
+            RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
+      }
+  }
+
+  if (const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName))
+  {
+    for (int i = 0; i < 2; ++i)
+      for (int j = 0; j < 2; ++j)
+      {
+        m_ecsScene.world().add<BaseArchetype>(
+            PositionComp{Vec3{step * static_cast<float>(i), 500.0f, step * static_cast<float>(j)}},
+            RotationComp{},
+            VelocityComp{},
+            AngularVelocityComp{},
+            RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
+      }
+  }
 
   // const float maxVel    = 30.0f;
   // const float maxAngVel = 5.0f;
