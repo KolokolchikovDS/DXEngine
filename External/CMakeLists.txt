@@ -126,3 +126,13 @@ set_target_properties(WinPixEventRuntime PROPERTIES
 )
 
 target_include_directories(WinPixEventRuntime SYSTEM INTERFACE "${PIX_DIR}/Include/WinPixEventRuntime")
+
+
+# ================ HLSL++ ================
+add_library(hlslpp INTERFACE)
+
+target_include_directories(hlslpp INTERFACE 
+    "${CMAKE_CURRENT_SOURCE_DIR}/hlslpp/include"
+)
+
+set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")

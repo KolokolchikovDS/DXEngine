@@ -27,6 +27,7 @@ target_link_libraries(Engine.Foundation PUBLIC
     WinPixEventRuntime
     TBB::tbb
     boost_unordered
+    hlslpp
     )
     
 target_link_libraries(Engine.Foundation PRIVATE  
