@@ -1,14 +1,12 @@
 module;
-#define XMGLOBALCONST inline constexpr
-#include <DirectXMath.h>
+#include "Helper.h"
+#include "Vector.h"
+#include "Quat.h"
+#include "Matrix.h"
 
 export module Engine.Foundation.Math:Transform;
 import Engine.Foundation.CoreTypes;
-import :Helper;
 import :VectorUtils;
-import :Vector;
-import :Quat;
-import :Matrix;
 import :MatrixUtils;
 import <tuple>;
 import <string>;
@@ -26,34 +24,34 @@ namespace math
 {
   class CTransform final
   {
-    Vec3 m_translation;
-    Vec3 m_scale;
-    Quat m_rotation;
+    CVector<float, 3> m_translation;
+    CVector<float, 3> m_scale;
+    CQuaternion<float> m_rotation;
 
   public:
     //================= CTORS =================
     CTransform() noexcept
       : m_translation{},
-        m_scale{Vec3::one()},
+        m_scale{CVector<float, 3>::one()},
         m_rotation{}
     {
     }
 
-    explicit CTransform(const Vec3& location) noexcept
+    explicit CTransform(const CVector<float, 3>& location) noexcept
       : m_translation{location},
-        m_scale{Vec3::one()},
+        m_scale{CVector<float, 3>::one()},
         m_rotation{}
     {
     }
 
-    explicit CTransform(const Vec3& location, const Quat& rotation) noexcept
+    explicit CTransform(const CVector<float, 3>& location, const CQuaternion<float>& rotation) noexcept
       : m_translation{location},
-        m_scale{Vec3::one()},
+        m_scale{CVector<float, 3>::one()},
         m_rotation{rotation}
     {
     }
 
-    explicit CTransform(const Vec3& location, const Quat& rotation, const Vec3& scale) noexcept
+    explicit CTransform(const CVector<float, 3>& location, const CQuaternion<float>& rotation, const CVector<float, 3>& scale) noexcept
       : m_translation{location},
         m_scale{scale},
         m_rotation{rotation}
@@ -67,9 +65,9 @@ namespace math
       XMVECTOR rotation;
       XMVECTOR scale;
       XMMatrixDecompose(&scale, &rotation, &translation, matrix.toSIMD());
-      m_translation = Vec3{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)};
-      m_rotation = Quat::fromSIMD(rotation);
-      m_scale    = Vec3{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)};
+      m_translation = CVector<float, 3>{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)};
+      m_rotation = CQuaternion<float>::fromSIMD(rotation);
+      m_scale    = CVector<float, 3>{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)};
     }
 
     // ================= STANDARD MEMBERS =================
@@ -93,23 +91,23 @@ namespace math
     }
 
     // ================= Methods =================
-    void setTranslation(const Vec3& loc) noexcept { m_translation = loc; }
-    const Vec3& translation() const noexcept { return m_translation; }
-    void setRotation(const Quat& rot) noexcept { m_rotation = rot; }
-    const Quat& rotation() const noexcept { return m_rotation; }
-    void setScale(const Vec3& scale) noexcept { m_scale = scale; }
-    const Vec3& scale() const noexcept { return m_scale; }
+    void setTranslation(const CVector<float, 3>& loc) noexcept { m_translation = loc; }
+    const CVector<float, 3>& translation() const noexcept { return m_translation; }
+    void setRotation(const CQuaternion<float>& rot) noexcept { m_rotation = rot; }
+    const CQuaternion<float>& rotation() const noexcept { return m_rotation; }
+    void setScale(const CVector<float, 3>& scale) noexcept { m_scale = scale; }
+    const CVector<float, 3>& scale() const noexcept { return m_scale; }
 
-    void addTranslation(const Vec3& loc) noexcept { m_translation += loc; }
-    void addRotation(const Quat& rot) noexcept { m_rotation *= rot; }
-    void addScale(const Vec3& scale) noexcept { m_scale += scale; }
+    void addTranslation(const CVector<float, 3>& loc) noexcept { m_translation += loc; }
+    void addRotation(const CQuaternion<float>& rot) noexcept { m_rotation *= rot; }
+    void addScale(const CVector<float, 3>& scale) noexcept { m_scale += scale; }
     
-    Vec3 forwardVector() const noexcept { return rotatedForwardVec(m_rotation); }
-    Vec3 backwardVector() const noexcept { return rotatedBackwardVec(m_rotation); }
-    Vec3 rightVector() const noexcept { return rotatedRightVec(m_rotation); }
-    Vec3 leftVector() const noexcept { return rotatedLeftVec(m_rotation); }
-    Vec3 upVector() const noexcept { return rotatedUpVec(m_rotation); }
-    Vec3 downVector() const noexcept { return rotatedDownVec(m_rotation); }
+    CVector<float, 3> forwardVector() const noexcept { return rotatedForwardVec(m_rotation); }
+    CVector<float, 3> backwardVector() const noexcept { return rotatedBackwardVec(m_rotation); }
+    CVector<float, 3> rightVector() const noexcept { return rotatedRightVec(m_rotation); }
+    CVector<float, 3> leftVector() const noexcept { return rotatedLeftVec(m_rotation); }
+    CVector<float, 3> upVector() const noexcept { return rotatedUpVec(m_rotation); }
+    CVector<float, 3> downVector() const noexcept { return rotatedDownVec(m_rotation); }
 
     CMatrix worldMatrix() const noexcept
     {
@@ -123,19 +121,19 @@ namespace math
 
     void reset() noexcept
     {
-      m_translation = Vec3{};
-      m_scale    = Vec3::one();
-      m_rotation = Quat{};
+      m_translation = CVector<float, 3>{};
+      m_scale    = CVector<float, 3>::one();
+      m_rotation = CQuaternion<float>{};
     }
 
-    void resetTranslation() noexcept { m_translation = Vec3::zero(); }
-    void resetRotation() noexcept { m_rotation = Quat{}; }
-    void resetScale() noexcept { m_scale = Vec3::one(); }
+    void resetTranslation() noexcept { m_translation = CVector<float, 3>::zero(); }
+    void resetRotation() noexcept { m_rotation = CQuaternion<float>{}; }
+    void resetScale() noexcept { m_scale = CVector<float, 3>::one(); }
 
-    FString toString() const
-    {
-      return FString("Translation: ") + m_translation.toString() + FString{"\nRotation: "} + m_rotation.toString()
-             + FString{"\nScale: "} + m_scale.toString();
-    }
+    // FString toString() const
+    // {
+    //   return FString("Translation: ") + m_translation.toString() + FString{"\nRotation: "} + m_rotation.toString()
+    //          + FString{"\nScale: "} + m_scale.toString();
+    // }
   };
 }

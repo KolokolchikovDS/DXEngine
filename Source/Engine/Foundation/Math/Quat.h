@@ -1,14 +1,11 @@
-module;
-#define XMGLOBALCONST inline constexpr
-#include <DirectXMath.h>
+#pragma once
 
-export module Engine.Foundation.Math:Quat;
-import Engine.Foundation.CoreTypes;
-import :Helper;
-import :Rotator;
-import :Matrix;
-import <tuple>;
-import <string>;
+#include "Helper.h"
+#include "Rotator.h"
+#include "Matrix.h"
+
+#include <tuple>
+#include <string>
 
 
 namespace math
@@ -17,10 +14,6 @@ namespace math
     requires(std::is_floating_point_v<T>)
   class CQuaternion;
 }
-
-export using Quat  = math::CQuaternion<float>;
-export using QuatD = math::CQuaternion<double>;
-
 
 namespace math
 {
@@ -201,10 +194,10 @@ namespace math
 
     CMatrix toRotationMatrix() const noexcept { return CMatrix{DirectX::XMMatrixRotationQuaternion(toSIMD())}; }
 
-    FString toString() const
-    {
-      return FString{"X: "} + utils::toString(m_x) + FString{" Y: "} + utils::toString(m_y) + FString{" Z: "}
-             + utils::toString(m_z) + FString{" W: "} + utils::toString(m_w);
-    }
+    // FString toString() const
+    // {
+    //   return FString{"X: "} + utils::toString(m_x) + FString{" Y: "} + utils::toString(m_y) + FString{" Z: "}
+    //          + utils::toString(m_z) + FString{" W: "} + utils::toString(m_w);
+    // }
   };
 }

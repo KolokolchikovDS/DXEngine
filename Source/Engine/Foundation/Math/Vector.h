@@ -1,19 +1,15 @@
-module;
+#pragma once
+#include "Quat.h"
+#include "Matrix.h"
+
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
-export module Engine.Foundation.Math:Vector;
-import :Quat;
-import :Helper;
-import :Matrix;
-import Engine.Foundation.CoreTypes;
-import Engine.Foundation.StringUtils;
-import <tuple>;
-import <String>;
-import <concepts>;
-import <array>;
-import <cassert>;
-import <cmath>;
+#include <array>
+#include <String>
+#include <concepts>
+#include <array>
+#include <cmath>
 
 
 namespace math
@@ -22,41 +18,11 @@ namespace math
   concept IsNumeric = std::is_arithmetic_v<T> && !std::same_as<T, bool> && !std::same_as<T, char> && !std::same_as<
                         T, char8_t>
                       && !std::same_as<T, char16_t> && !std::same_as<T, char32_t> && !std::same_as<T, wchar_t>;
-
-  export template <IsNumeric T, size_t size>
-  class CVector;
 }
-
-export using Vec2    = math::CVector<float, 2>;
-export using Vec3    = math::CVector<float, 3>;
-export using Vec4    = math::CVector<float, 4>;
-export using Vec2D   = math::CVector<double, 2>;
-export using Vec3D   = math::CVector<double, 3>;
-export using Vec4D   = math::CVector<double, 4>;
-export using Vec2I   = math::CVector<int32, 2>;
-export using Vec3I   = math::CVector<int32, 3>;
-export using Vec4I   = math::CVector<int32, 4>;
-export using Vec2I16 = math::CVector<int16, 2>;
-export using Vec3I16 = math::CVector<int16, 3>;
-export using Vec4I16 = math::CVector<int16, 4>;
-export using Vec2I8  = math::CVector<int8, 2>;
-export using Vec3I8  = math::CVector<int8, 3>;
-export using Vec4I8  = math::CVector<int8, 4>;
-
-export using Vec2UI   = math::CVector<uint32, 2>;
-export using Vec3UI   = math::CVector<uint32, 3>;
-export using Vec4UI   = math::CVector<uint32, 4>;
-export using Vec2UI16 = math::CVector<uint16, 2>;
-export using Vec3UI16 = math::CVector<uint16, 3>;
-export using Vec4UI16 = math::CVector<uint16, 4>;
-export using Vec2UI8  = math::CVector<uint8, 2>;
-export using Vec3UI8  = math::CVector<uint8, 3>;
-export using Vec4UI8  = math::CVector<uint8, 4>;
-
 
 namespace math
 {
-  const FArray<FString, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
+ // const FArray<FString, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
 
   // macro to disable the function and impose requirements to vector size
 #define REQUIRES_SIZE_EQ(n)                                                                                                                \
@@ -81,7 +47,7 @@ namespace math
   {
   public:
     static_assert(size >= 2 && size <= 4);
-    FArray<T, size> m_data;
+    std::array<T, size> m_data;
 
     //================= CTORS =================
     constexpr CVector() noexcept
@@ -514,15 +480,15 @@ namespace math
     }
 
     REQUIRES_SIZE_GE(3)
-    CVector<T, size> rotateSIMD(const Quat& quat) const noexcept { return fromSIMD(rotateDX(quat.toSIMD())); }
+    CVector<T, size> rotateSIMD(const CQuaternion<float>& quat) const noexcept { return fromSIMD(rotateDX(quat.toSIMD())); }
 
     REQUIRES_SIZE_GE(3)
-    CVector<T, size> rotateSIMD(const Rot& rot) const noexcept { return fromSIMD(rotateDX(Quat{rot}.toSIMD())); }
+    CVector<T, size> rotateSIMD(const CRotator<float>& rot) const noexcept { return fromSIMD(rotateDX(CQuaternion<float>{rot}.toSIMD())); }
 
     REQUIRES_SIZE_GE(3)
     CVector<T, size> rotateSIMD(float pitch, float yaw, float roll) const noexcept
     {
-      return fromSIMD(rotateDX(Quat{pitch, yaw, roll}.toSIMD()));
+      return fromSIMD(rotateDX(CQuaternion<float>{pitch, yaw, roll}.toSIMD()));
     }
 
     REQUIRES_SIZE_GE(3)
@@ -580,19 +546,19 @@ namespace math
     }
 
     //================= HELPERS =================
-    FString toString() const
-    {
-      FString res{};
-      res.reserve(128);
-      for (size_t i = 0; i < size; ++i)
-        res += vectorDebugInfo[i] + utils::toString(m_data[i]);
-      return res;
-    }
+    // FString toString() const
+    // {
+    //   FString res{};
+    //   res.reserve(128);
+    //   for (size_t i = 0; i < size; ++i)
+    //     res += vectorDebugInfo[i] + utils::toString(m_data[i]);
+    //   return res;
+    // }
 
     REQUIRES_IS_FLOATING_POINT
-    Rot toRotator() const noexcept
+    CRotator<float> toRotator() const noexcept
     {
-      Rot r;
+      CRotator<float> r;
       r.yaw()   = radToDeg(std::atan2(x(), z()));
       r.pitch() = radToDeg(std::atan2(y(), std::sqrt(z() * z() + x() * x())));
       r.roll()  = 0;
@@ -600,7 +566,7 @@ namespace math
     }
 
     REQUIRES_IS_FLOATING_POINT
-    Quat toQuat() const noexcept { return Quat{toRotator()}; }
+    CQuaternion<float> toQuat() const noexcept { return CQuaternion<float>{toRotator()}; }
 
     auto toSIMD() const noexcept
     {

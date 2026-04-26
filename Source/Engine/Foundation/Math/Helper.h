@@ -1,12 +1,11 @@
-module;
+#pragma once
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
+
 #include <cmath>
 
-export module Engine.Foundation.Math:Helper;
 
-
-export namespace math
+namespace math
 {
   inline constexpr float c_pi        = 3.1415926535897932f;
   inline constexpr double c_doublePi = 3.141592653589793238462643383279502884197169399;

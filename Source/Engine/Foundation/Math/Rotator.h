@@ -1,14 +1,13 @@
-module;
+#pragma once
+#include "Helper.h"
+
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
 
-export module Engine.Foundation.Math:Rotator;
-import Engine.Foundation.CoreTypes;
-import Engine.Foundation.StringUtils;
-import :Helper;
-import <string>;
-import <tuple>;
-import <cassert>;
+#include <string>
+#include <tuple>
+#include <cassert>
+
 
 namespace math
 {
@@ -16,9 +15,6 @@ namespace math
     requires(std::is_floating_point_v<T>)
   class CRotator;
 }
-
-export using Rot  = math::CRotator<float>;
-export using RotD = math::CRotator<double>;
 
 namespace math
 {
@@ -142,10 +138,10 @@ namespace math
 
     CRotator normalize180() const noexcept { return {normalizeAngle180(m_pitch), normalizeAngle180(m_yaw), normalizeAngle180(m_roll)}; }
 
-    FString toString() const
-    {
-      return FString("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
-    }
+    // FString toString() const
+    // {
+    //   return FString("Pitch: " + utils::toString(m_pitch)) + " Yaw: " + utils::toString(m_yaw) + " Roll: " + utils::toString(m_roll);
+    // }
 
     void resetToZero() noexcept
     {
@@ -154,9 +150,9 @@ namespace math
       m_roll = static_cast<T>(0);
     }
 
-    static Rot zero() noexcept
+    static CRotator<float> zero() noexcept
     {
-      return Rot{};
+      return CRotator<float>{};
     }
   };
 } // namespace math

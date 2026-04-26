@@ -1,174 +1,179 @@
 module;
-#define XMGLOBALCONST inline constexpr
-#include <DirectXMath.h>
+#include "Vector.h"
+#include "Quat.h"
 
 export module Engine.Foundation.Math:VectorUtils;
-import :Vector;
-import :Quat;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Random;
 
 
 export namespace math
 {
-  Vec3 rotatedForwardVec(const Quat& rotation) noexcept
+  CVector<float, 3> rotatedForwardVec(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::forward().rotateSIMD(rotation);
+    return CVector<float, 3>::forward().rotateSIMD(rotation);
   }
 
-  Vec3 rotatedBackwardVec(const Quat& rotation) noexcept
+  CVector<float, 3> rotatedBackwardVec(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::backward().rotateSIMD(rotation);
+    return CVector<float, 3>::backward().rotateSIMD(rotation);
   }
 
-  Vec3 rotatedRightVec(const Quat& rotation) noexcept
+  CVector<float, 3> rotatedRightVec(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::right().rotateSIMD(rotation);
+    return CVector<float, 3>::right().rotateSIMD(rotation);
   }
 
-  Vec3 rotatedLeftVec(const Quat& rotation) noexcept
+  CVector<float, 3> rotatedLeftVec(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::left().rotateSIMD(rotation);
+    return CVector<float, 3>::left().rotateSIMD(rotation);
   }
 
-  Vec3 rotatedUpVec(const Quat& rotation) noexcept
+  CVector<float, 3> rotatedUpVec(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::up().rotateSIMD(rotation);
+    return CVector<float, 3>::up().rotateSIMD(rotation);
   }
 
-  Vec3 rotatedDownVec(const Quat& rotation) noexcept
+  CVector<float, 3> rotatedDownVec(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::down().rotateSIMD(rotation);
+    return CVector<float, 3>::down().rotateSIMD(rotation);
   }
 
-  DirectX::XMVECTOR rotatedForwardVecDx(const Quat& rotation) noexcept
+  DirectX::XMVECTOR rotatedForwardVecDx(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::forward().rotateDX(rotation.toSIMD());
+    return CVector<float, 3>::forward().rotateDX(rotation.toSIMD());
   }
 
-  DirectX::XMVECTOR rotatedBackwardVecDx(const Quat& rotation) noexcept
+  DirectX::XMVECTOR rotatedBackwardVecDx(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::backward().rotateDX(rotation.toSIMD());
+    return CVector<float, 3>::backward().rotateDX(rotation.toSIMD());
   }
 
-  DirectX::XMVECTOR rotatedRightVecDx(const Quat& rotation) noexcept
+  DirectX::XMVECTOR rotatedRightVecDx(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::right().rotateDX(rotation.toSIMD());
+    return CVector<float, 3>::right().rotateDX(rotation.toSIMD());
   }
 
-  DirectX::XMVECTOR rotatedLeftVecDx(const Quat& rotation) noexcept
+  DirectX::XMVECTOR rotatedLeftVecDx(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::left().rotateDX(rotation.toSIMD());
+    return CVector<float, 3>::left().rotateDX(rotation.toSIMD());
   }
 
-  DirectX::XMVECTOR rotatedUpVecDx(const Quat& rotation) noexcept
+  DirectX::XMVECTOR rotatedUpVecDx(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::up().rotateDX(rotation.toSIMD());
+    return CVector<float, 3>::up().rotateDX(rotation.toSIMD());
   }
 
-  DirectX::FXMVECTOR rotatedDownVecDx(const Quat& rotation) noexcept
+  DirectX::FXMVECTOR rotatedDownVecDx(const CQuaternion<float>& rotation) noexcept
   {
-    return Vec3::down().rotateDX(rotation.toSIMD());
+    return CVector<float, 3>::down().rotateDX(rotation.toSIMD());
   }
 
-  Vec2 createRandomVec2(float min, float max)
+  CVector<float, 2> createRandomVec2(float min, float max)
   {
-    return Vec2(getRandFloat(min, max), getRandFloat(min, max));
+    return CVector<float, 2>(getRandFloat(min, max), getRandFloat(min, max));
   }
 
-  Vec2 createRandomVec2(float xMin, float xMax, float yMin, float yMax)
+  CVector<float, 2> createRandomVec2(float xMin, float xMax, float yMin, float yMax)
   {
-    return Vec2(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax));
+    return CVector<float, 2>(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax));
   }
 
-  Vec2I createRandomVec2I(int32 min, int32 max)
+  CVector<int32, 2> createRandomVec2I(int32 min, int32 max)
   {
-    return Vec2I(getRandInt(min, max), getRandInt(min, max));
+    return CVector<int32, 2>(getRandInt(min, max), getRandInt(min, max));
   }
 
-  Vec2I createRandomVec2I(int32 xMin, int32 xMax, int32 yMin, int32 yMax)
+  CVector<int32, 2> createRandomVec2I(int32 xMin, int32 xMax, int32 yMin, int32 yMax)
   {
-    return Vec2I(getRandInt(xMin, xMax), getRandInt(yMin, yMax));
+    return CVector<int32, 2>(getRandInt(xMin, xMax), getRandInt(yMin, yMax));
   }
 
-  Vec2D createRandomVec2D(double min, double max)
+  CVector<double, 2> createRandomVec2D(double min, double max)
   {
-    return Vec2D(getRandDouble(min, max), getRandDouble(min, max));
+    return CVector<double, 2>(getRandDouble(min, max), getRandDouble(min, max));
   }
 
-  Vec2D createRandomVec2D(double xMin, double xMax, double yMin, double yMax)
+  CVector<double, 2> createRandomVec2D(double xMin, double xMax, double yMin, double yMax)
   {
-    return Vec2D(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax));
-  }
-  
-  Vec3 createRandomVec3(float min, float max)
-  {
-    return Vec3(getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max));
+    return CVector<double, 2>(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax));
   }
 
-  Vec3 createRandomVec3(float xMin, float xMax, float yMin, float yMax, float zMin, float zMax)
+  CVector<float, 3> createRandomVec3(float min, float max)
   {
-    return Vec3(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax), getRandFloat(zMin, zMax));
+    return CVector<float, 3>(getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max));
   }
 
-  Vec3I createRandomVec3I(int32 min, int32 max)
+  CVector<float, 3> createRandomVec3(float xMin, float xMax, float yMin, float yMax, float zMin, float zMax)
   {
-    return Vec3I(getRandInt(min, max), getRandInt(min, max), getRandInt(min, max));
+    return CVector<float, 3>(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax), getRandFloat(zMin, zMax));
   }
 
-  Vec3I createRandomVec3I(int32 xMin, int32 xMax, int32 yMin, int32 yMax, int32 zMin, int32 zMax)
+  CVector<int32, 3> createRandomVec3I(int32 min, int32 max)
   {
-    return Vec3I(getRandInt(xMin, xMax), getRandInt(yMin, yMax), getRandInt(zMin, zMax));
+    return CVector<int32, 3>(getRandInt(min, max), getRandInt(min, max), getRandInt(min, max));
   }
 
-  Vec3D createRandomVec3D(double min, double max)
+  CVector<int32, 3> createRandomVec3I(int32 xMin, int32 xMax, int32 yMin, int32 yMax, int32 zMin, int32 zMax)
   {
-    return Vec3D(getRandDouble(min, max), getRandDouble(min, max), getRandDouble(min, max));
+    return CVector<int32, 3>(getRandInt(xMin, xMax), getRandInt(yMin, yMax), getRandInt(zMin, zMax));
   }
 
-  Vec3D createRandomVec3D(double xMin, double xMax, double yMin, double yMax, double zMin, double zMax)
+  CVector<double, 3> createRandomVec3D(double min, double max)
   {
-    return Vec3D(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax), getRandDouble(zMin, zMax));
-  }
-  
-  Vec4 createRandomVec4(float min, float max)
-  {
-    return Vec4(getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max));
+    return CVector<double, 3>(getRandDouble(min, max), getRandDouble(min, max), getRandDouble(min, max));
   }
 
-  Vec4 createRandomVec4(float xMin, float xMax, float yMin, float yMax, float zMin, float zMax,  float wMin, float wMax)
+  CVector<double, 3> createRandomVec3D(double xMin, double xMax, double yMin, double yMax, double zMin, double zMax)
   {
-    return Vec4(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax), getRandFloat(zMin, zMax), getRandFloat(wMin, wMax));
+    return CVector<double, 3>(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax), getRandDouble(zMin, zMax));
   }
 
-  Vec4I createRandomVec4I(int32 min, int32 max)
+  CVector<float, 4> createRandomVec4(float min, float max)
   {
-    return Vec4I(getRandInt(min, max), getRandInt(min, max), getRandInt(min, max), getRandInt(min, max));
+    return CVector<float, 4>(getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max));
   }
 
-  Vec4I createRandomVec4I(int32 xMin, int32 xMax, int32 yMin, int32 yMax, int32 zMin, int32 zMax,  int32 wMin, int32 wMax)
+  CVector<float, 4> createRandomVec4(float xMin, float xMax, float yMin, float yMax, float zMin, float zMax, float wMin, float wMax)
   {
-    return Vec4I(getRandInt(xMin, xMax), getRandInt(yMin, yMax), getRandInt(zMin, zMax), getRandInt(wMin, wMax));
+    return CVector<float, 4>(getRandFloat(xMin, xMax), getRandFloat(yMin, yMax), getRandFloat(zMin, zMax), getRandFloat(wMin, wMax));
   }
 
-  Vec4D createRandomVec4D(double min, double max)
+  CVector<int32, 4> createRandomVec4I(int32 min, int32 max)
   {
-    return Vec4D(getRandDouble(min, max), getRandDouble(min, max), getRandDouble(min, max), getRandDouble(min, max));
+    return CVector<int32, 4>(getRandInt(min, max), getRandInt(min, max), getRandInt(min, max), getRandInt(min, max));
   }
 
-  Vec4D createRandomVec4D(double xMin, double xMax, double yMin, double yMax, double zMin, double zMax, double wMin, double wMax)
+  CVector<int32, 4> createRandomVec4I(int32 xMin, int32 xMax, int32 yMin, int32 yMax, int32 zMin, int32 zMax, int32 wMin, int32 wMax)
   {
-    return Vec4D(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax), getRandDouble(zMin, zMax), getRandDouble(wMin, wMax));
+    return CVector<int32, 4>(getRandInt(xMin, xMax), getRandInt(yMin, yMax), getRandInt(zMin, zMax), getRandInt(wMin, wMax));
   }
 
-  Rot createRandomRotator(float min, float max)
+  CVector<double, 4> createRandomVec4D(double min, double max)
   {
-    return Rot{getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max)};
+    return CVector<double, 4>(getRandDouble(min, max), getRandDouble(min, max), getRandDouble(min, max), getRandDouble(min, max));
   }
 
-  Rot createRandomRotator(float pitchMin, float pitchMax, float yawMin, float yawMax, float rollMin, float rollMax)
+  CVector<double, 4> createRandomVec4D(
+      double xMin,
+      double xMax,
+      double yMin,
+      double yMax,
+      double zMin,
+      double zMax,
+      double wMin,
+      double wMax)
   {
-    return Rot{getRandFloat(pitchMin, pitchMax), getRandFloat(yawMin, yawMax), getRandFloat(rollMin, rollMax)};
+    return CVector<double, 4>(getRandDouble(xMin, xMax), getRandDouble(yMin, yMax), getRandDouble(zMin, zMax), getRandDouble(wMin, wMax));
   }
-  
+
+  CRotator<float> createRandomRotator(float min, float max)
+  {
+    return CRotator<float>{getRandFloat(min, max), getRandFloat(min, max), getRandFloat(min, max)};
+  }
+
+  CRotator<float> createRandomRotator(float pitchMin, float pitchMax, float yawMin, float yawMax, float rollMin, float rollMax)
+  {
+    return CRotator<float>{getRandFloat(pitchMin, pitchMax), getRandFloat(yawMin, yawMax), getRandFloat(rollMin, rollMax)};
+  }
 }

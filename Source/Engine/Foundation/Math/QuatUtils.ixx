@@ -1,21 +1,19 @@
 module;
-#define XMGLOBALCONST inline constexpr
-#include <DirectXMath.h>
+#include "Vector.h"
+#include "Quat.h"
 
 export module Engine.Foundation.Math:QuatUtils;
-import :Vector;
-import :Quat;
 import :VectorUtils;
 
 export namespace math
 {
-  Quat createQuatFromAxisAngleDegrees(const Vec3& normal, float angleDegrees) noexcept
+  CQuaternion<float> createQuatFromAxisAngleDegrees(const CVector<float, 3>& normal, float angleDegrees) noexcept
   {
-    return Quat::fromSIMD(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), degToRad(angleDegrees)));
+    return CQuaternion<float>::fromSIMD(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), degToRad(angleDegrees)));
   }
 
-  Quat createQuatFromAxisAngleRadians(const Vec3& normal, float angleRads) noexcept
+  CQuaternion<float> createQuatFromAxisAngleRadians(const CVector<float, 3>& normal, float angleRads) noexcept
   {
-    return Quat::fromSIMD(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), angleRads));
+    return CQuaternion<float>::fromSIMD(DirectX::XMQuaternionRotationNormal(normal.toSIMD(), angleRads));
   }
 }

@@ -1,12 +1,11 @@
-module;
+#pragma once
 #define XMGLOBALCONST inline constexpr
 #include <DirectXMath.h>
-export module Engine.Foundation.Math:Matrix;
-import <optional>;
+
 
 namespace math
 {
-  export class CMatrix
+  class CMatrix
   {
   public:
     using value_type = DirectX::XMMATRIX;
@@ -35,7 +34,6 @@ namespace math
       return *this;
     }
     
-
     //================= ACCESS =================
     [[nodiscard]] DirectX::FXMMATRIX toSIMD() const noexcept { return m_data; }
     [[nodiscard]] DirectX::FXMVECTOR row0() const noexcept { return m_data.r[0]; }
@@ -44,7 +42,6 @@ namespace math
     [[nodiscard]] DirectX::FXMVECTOR row3() const noexcept { return m_data.r[3]; }
 
     //================= METHODS =================
-
     [[nodiscard]] bool isNearEqual(const CMatrix& rhs, float epsilon = 1e-5f) const noexcept
     {
       using namespace DirectX;
@@ -89,5 +86,3 @@ namespace math
     value_type m_data = DirectX::XMMatrixIdentity();
   };
 }
-
-export using Matrix = math::CMatrix;

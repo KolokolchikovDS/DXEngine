@@ -1,27 +1,25 @@
 module;
-#define XMGLOBALCONST inline constexpr
-#include <DirectXMath.h>
+#include "Matrix.h"
+#include "Vector.h"
+#include "Rotator.h"
+#include "Quat.h"
+#include "Helper.h"
 export module Engine.Foundation.Math:MatrixUtils;
-import :Matrix;
-import :Vector;
-import :Rotator;
-import :Quat;
-import :Helper;
 
 
 export namespace math
 {
-  [[nodiscard]] CMatrix createTranslationMatrix(const Vec3& offset) noexcept
+  [[nodiscard]] CMatrix createTranslationMatrix(const CVector<float, 3>& offset) noexcept
   {
     return CMatrix{DirectX::XMMatrixTranslation(offset.x(), offset.y(), offset.z())};
   }
 
-  [[nodiscard]] CMatrix createScalingMatrix(const Vec3& scale) noexcept
+  [[nodiscard]] CMatrix createScalingMatrix(const CVector<float, 3>& scale) noexcept
   {
     return CMatrix{DirectX::XMMatrixScaling(scale.x(), scale.y(), scale.z())};
   }
 
-  [[nodiscard]] CMatrix createRotationMatrixFromRotator(const Rot& rotation) noexcept
+  [[nodiscard]] CMatrix createRotationMatrixFromRotator(const CRotator<float>& rotation) noexcept
   {
     return CMatrix{
         DirectX::XMMatrixRotationRollPitchYaw(
@@ -30,12 +28,12 @@ export namespace math
             degToRad(rotation.m_roll))};
   }
 
-  [[nodiscard]] CMatrix createRotationMatrixFromQuat(const Quat& quat) noexcept
+  [[nodiscard]] CMatrix createRotationMatrixFromQuat(const CQuaternion<float>& quat) noexcept
   {
     return CMatrix{DirectX::XMMatrixRotationQuaternion(quat.toSIMD())};
   }
 
-  [[nodiscard]] CMatrix createLookAtMatrix(const Vec3& eyeLocation, const Vec3& forwardVector, const Vec3& upVector) noexcept
+  [[nodiscard]] CMatrix createLookAtMatrix(const CVector<float, 3>& eyeLocation, const CVector<float, 3>& forwardVector, const CVector<float, 3>& upVector) noexcept
   {
     using namespace DirectX;
     return CMatrix{XMMatrixLookAtLH(
@@ -44,7 +42,7 @@ export namespace math
         upVector.toSIMD())};
   }
   
-  [[nodiscard]] CMatrix createWorldMatrixTRS(const Vec3& pos, const Quat& rot, const Vec3& scale) noexcept
+  [[nodiscard]] CMatrix createWorldMatrixTRS(const CVector<float, 3>& pos, const CQuaternion<float>& rot, const CVector<float, 3>& scale) noexcept
   {
     using namespace DirectX;
     return CMatrix{
@@ -56,25 +54,25 @@ export namespace math
     };
   }
 
-  [[nodiscard]] CMatrix createWorldMatrixTRS(const Vec3& pos, const Rot& rot, const Vec3& scale) noexcept
+  [[nodiscard]] CMatrix createWorldMatrixTRS(const CVector<float, 3>& pos, const CRotator<float>& rot, const CVector<float, 3>& scale) noexcept
   {
     using namespace DirectX;
     return CMatrix{
         XMMatrixAffineTransformation(
             scale.toSIMD(),
             XMVectorZero(),
-            Quat{rot}.toSIMD(),
+            CQuaternion<float>{rot}.toSIMD(),
             pos.toSIMD())
     };
   }
 
-  [[nodiscard]] CMatrix createLookToMatrix(const Vec3& eye, const Vec3& dir, const Vec3& up) noexcept
+  [[nodiscard]] CMatrix createLookToMatrix(const CVector<float, 3>& eye, const CVector<float, 3>& dir, const CVector<float, 3>& up) noexcept
   {
     using namespace DirectX;
     return CMatrix{XMMatrixLookToLH(eye.toSIMD(), dir.toSIMD(), up.toSIMD())};
   }
 
-  [[nodiscard]] CMatrix createViewMatrixFromTarget(const Vec3& eye, const Vec3& target, const Vec3& up) noexcept
+  [[nodiscard]] CMatrix createViewMatrixFromTarget(const CVector<float, 3>& eye, const CVector<float, 3>& target, const CVector<float, 3>& up) noexcept
   {
     using namespace DirectX;
     return CMatrix{XMMatrixLookAtLH(eye.toSIMD(), target.toSIMD(), up.toSIMD())};
@@ -92,7 +90,7 @@ export namespace math
     return CMatrix{XMMatrixOrthographicLH(width, height, zn, zf)};
   }
 
-  [[nodiscard]] CMatrix createRotationAxis(const Vec3& axis, float angleDeg) noexcept
+  [[nodiscard]] CMatrix createRotationAxis(const CVector<float, 3>& axis, float angleDeg) noexcept
   {
     using namespace DirectX;
     return CMatrix{XMMatrixRotationAxis(axis.toSIMD(), degToRad(angleDeg))};
