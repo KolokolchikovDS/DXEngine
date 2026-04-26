@@ -91,7 +91,7 @@ void app::CApp::createTestScene()
 
   m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
   
-  float step = 50.0f;
+  float step = 25.0f;
   if (const auto pDuckMesh = m_assetManager.meshManager().mesh(asset::c_duckMeshName))
     for (int i = 0; i < 10; ++i)
       m_ecsScene.world().add<BaseArchetype>(
@@ -104,7 +104,7 @@ void app::CApp::createTestScene()
   if (const auto pHelmetMesh = m_assetManager.meshManager().mesh(asset::c_helmetMeshName))
     for (int i = 0; i < 10; ++i)
       m_ecsScene.world().add<BaseArchetype>(
-          PositionComp{Vec3{step * static_cast<float>(i), 100.0f, 0.0f}},
+          PositionComp{Vec3{step * static_cast<float>(i), 50.0f, 0.0f}},
           RotationComp{},
           VelocityComp{},
           AngularVelocityComp{},
@@ -113,7 +113,7 @@ void app::CApp::createTestScene()
   if (const auto pSuzanneMesh = m_assetManager.meshManager().mesh(asset::c_suzanneMeshName))
     for (int i = 0; i < 10; ++i)
       m_ecsScene.world().add<BaseArchetype>(
-          PositionComp{Vec3{step * static_cast<float>(i), 200.0f, 0.0f}},
+          PositionComp{Vec3{step * static_cast<float>(i), 100.0f, 0.0f}},
           RotationComp{},
           VelocityComp{},
           AngularVelocityComp{},

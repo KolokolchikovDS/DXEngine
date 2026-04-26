@@ -169,7 +169,7 @@ bool gfx::CCullComputePass::createOutputBuffers()
   // Visible instances buffer — structured buffer with UAV
   {
     const auto desc = nvrhi::BufferDesc{}
-                      .setStructStride(sizeof(VisibleInstance)) // 12 bytes: 3x uint
+                      .setStructStride(sizeof(VisibleInstance))
                       .setByteSize(sizeof(VisibleInstance) * c_maxVisibleInstances)
                       .setCanHaveUAVs(true)
                       .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)

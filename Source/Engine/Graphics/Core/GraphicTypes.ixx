@@ -78,7 +78,7 @@ export namespace gfx
     float padding[3];
   };
 
-  struct alignas(16) VisibleInstance
+  struct  VisibleInstance
   {
     uint32 instanceIndex;
     uint32 meshletOffset;
