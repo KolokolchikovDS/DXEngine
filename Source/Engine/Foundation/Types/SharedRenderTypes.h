@@ -1,1 +1,151 @@
 #pragma once
+
+#ifdef __cplusplus
+    #include "Math/Vector.h"
+    #include "Math/Matrix.h"
+    #include <cstdint>
+    #define FLOAT2 math::CVector<float, 2>
+    #define FLOAT3 math::CVector<float, 3>
+    #define FLOAT4 math::CVector<float, 4>
+    #define FLOAT4X4 math::CMatrix
+    #define UINT32 std::uint32_t
+    #define UINT16 std::uint16_t
+    #define FLOAT16 std::uint16_t
+#else
+    #define FLOAT2 float2
+    #define FLOAT3 float3
+    #define FLOAT4 float4
+    #define FLOAT4X4 float4x4
+    #define UINT32 uint
+    #define UINT16 uint16_t
+    #define FLOAT16 float16_t
+#endif
+
+
+#define COMPUTE_GROUP_SIZE_X 64
+#define AS_GROUP_SIZE 32
+
+enum
+{
+  FRUSTUM_PLANE_LEFT = 0,
+  FRUSTUM_PLANE_RIGHT = 1,
+  FRUSTUM_PLANE_TOP = 2,
+  FRUSTUM_PLANE_BOTTOM = 3,
+  FRUSTUM_PLANE_NEAR = 4,
+  FRUSTUM_PLANE_FAR = 5,
+};
+
+struct FrustumPlane
+{
+  FLOAT3 normal;
+  float padding;
+  FLOAT3 position;
+  float padding1;
+};
+
+struct FrustumCone
+{
+  FLOAT3 tip;
+  float height;
+  FLOAT3 direction;
+  float angle;
+};
+
+struct FrustumData
+{
+  FrustumPlane planes[6];
+  FrustumCone cone;
+  FLOAT4 sphere;
+  FLOAT4 corners[8];
+};
+
+struct FrameData
+{
+  FLOAT4X4 view;
+  FLOAT4X4 proj;
+  FLOAT4X4 viewProj;
+  FrustumData frustum;
+  FLOAT2 resolution;
+  float padding[2];
+};
+
+
+struct PerInstanceData
+{
+  int perInstanceOffset;
+  float padding[2];
+};
+
+struct InstanceData
+{
+  FLOAT4X4 world;
+  FLOAT4X4 mvp;
+};
+
+struct VertexPosition
+{
+  FLOAT16 x;
+  FLOAT16 y;
+  FLOAT16 z;
+  uint16_t pad;
+};
+
+struct VertexAttributes
+{
+  UINT32 normal; // 10-10-10-2
+  uint16_t tangent; // 8-8 octahedral
+  FLOAT16 tu;
+  FLOAT16 tv;
+  uint16_t pad;
+};
+
+struct Meshlet
+{
+  UINT32 vertexOffset;
+  UINT32 triangleOffset;
+  UINT32 vertexCount;
+  UINT32 triangleCount;
+};
+
+struct InstancedMeshletPushConstants
+{
+  UINT32 lodsOffset;
+  UINT32 lodsCount;
+  UINT32 instanceOffset;
+  UINT32 instanceCount;
+  FLOAT4 meshBounds;
+  UINT32 maxMeshletCount;
+  float padding[3];
+};
+
+struct MeshLOD
+{
+  UINT32 meshletOffset;
+  UINT32 meshletCount;
+  float error;
+};
+
+struct BatchInputData
+{
+  UINT32 instanceOffset;
+  UINT32 instanceCount;
+  UINT32 lodsOffset;
+  UINT32 lodsCount;
+  FLOAT4 meshBounds;
+  UINT32 maxMeshletCount;
+};
+
+struct DispatchIndirectArgs
+{
+  UINT32 ThreadGroupCountX;
+  UINT32 ThreadGroupCountY;
+  UINT32 ThreadGroupCountZ;
+};
+
+// Output of the cull compute pass — one per visible instance
+struct VisibleInstance
+{
+  UINT32 instanceIndex;   // local index within batch
+  UINT32 meshletOffset;   // global meshlet offset for the selected LOD
+  UINT32 meshletCount;    // meshlet count for the selected LOD
+};
