@@ -60,20 +60,14 @@ void app::CApp::gameLoop()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
-  m_graphics.beginFrame();
-
   m_fpsCounter.tick();
   const auto dt = static_cast<float>(m_fpsCounter.getDeltaTime());
-
+  
   m_input.update();
   m_ecsScene.update(dt);
-
   m_debugDraw.update(dt);
-
-  const auto debugText = m_debugInfo.debugText(m_fpsCounter.calculateFps());
-
-  m_graphics.updateGfxResources(m_ecsScene, debugText, m_debugDraw.debugRenderQueue());
-  m_graphics.draw(m_ecsScene, debugText, m_debugDraw.debugRenderQueue());
+  
+  m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_debugDraw.debugRenderQueue());
 }
 
 void app::CApp::createTestScene()

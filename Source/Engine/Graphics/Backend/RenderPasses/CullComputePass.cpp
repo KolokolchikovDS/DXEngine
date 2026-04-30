@@ -10,6 +10,7 @@ import Engine.Graphics.MeshletBuffer;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
+import Engine.Foundation.Math;
 
 
 bool gfx::CCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffersManager& buffManager)
