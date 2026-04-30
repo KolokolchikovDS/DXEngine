@@ -15,7 +15,7 @@ namespace dx12
   export class CD3D12DeviceManager
   {
   public:
-    explicit CD3D12DeviceManager();
+    CD3D12DeviceManager();
 
     ~CD3D12DeviceManager() = default;
 

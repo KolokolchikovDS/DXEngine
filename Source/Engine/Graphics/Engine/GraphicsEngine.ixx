@@ -29,11 +29,7 @@ namespace gfx
     {
     }
 
-    void draw(
-        const ecs::CScene& scene,
-        const FVector<core::SCharacterRenderInfo>& text,
-        const FVector<core::SDebugLineRenderItem>& linesQueue);
-
+    void draw(const ecs::CScene&, const FVector<core::SCharacterRenderInfo>&, const FVector<core::SDebugLineRenderItem>&);
 
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
@@ -41,16 +37,8 @@ namespace gfx
 
   private:
     void beginFrame() noexcept;
-    
-    void updateResources(
-        const ecs::CScene&,
-        const FVector<core::SCharacterRenderInfo>&,
-        const FVector<core::SDebugLineRenderItem>&);
-    
-    void drawImpl(
-        const ecs::CScene&,
-        const FVector<core::SCharacterRenderInfo>&,
-        const FVector<core::SDebugLineRenderItem>&);
+    void updateResources(const ecs::CScene&, const FVector<core::SCharacterRenderInfo>&, const FVector<core::SDebugLineRenderItem>&);
+    void drawImpl(const ecs::CScene&, const FVector<core::SCharacterRenderInfo>&, const FVector<core::SDebugLineRenderItem>&);
 
 
     dx12::CD3D12DeviceManager m_deviceManager;
