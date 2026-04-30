@@ -1,4 +1,4 @@
-#include <Include/Common.hlsli>
+#include "SharedRenderTypes.h"
 
 cbuffer CBFrame : register(b0)
 {

@@ -1,5 +1,4 @@
 
-
 Texture2D<float4> tText : register(t0); 
 SamplerState sLinear : register(s0); 
 

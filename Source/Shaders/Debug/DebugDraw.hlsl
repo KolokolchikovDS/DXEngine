@@ -1,4 +1,4 @@
-#include <Include/Common.hlsli>
+#include "SharedRenderTypes.h"
 
 #define GROUP_SIZE 64
 

@@ -24,12 +24,23 @@ set_target_properties(Shaders PROPERTIES
 )
 
 
-target_include_directories(Shaders PRIVATE "${BASE_DIR}")
+target_include_directories(Shaders PRIVATE
+    "${BASE_DIR}"
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Types"
+)
 
 set_source_files_properties(${SHADER_FILES}
     PROPERTIES
         HEADER_FILE_ONLY TRUE   
         VS_TOOL_OVERRIDE "None" 
+)
+
+target_link_libraries(Shaders  PRIVATE
+    Engine.Foundation
+) 
+
+target_sources(Shaders PRIVATE 
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Types/SharedRenderTypes.h"
 )
 
 # ================ Shaders Compile ================
@@ -44,7 +55,8 @@ compile_shaders_dx12(
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
     SOURCES ${SHADER_FILES}
-    INCLUDES "${BASE_DIR}" 
+    INCLUDES "${BASE_DIR}"  "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Types"
+    IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"
     OPTIONS "--project=DXEngine --verbose --allResourcesBound --hlsl2021 -X -enable-16bit-types"
