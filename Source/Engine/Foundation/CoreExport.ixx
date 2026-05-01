@@ -3,7 +3,6 @@ export module Engine.Foundation.Core.Export;
 export import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.Color;
 export import Engine.Foundation.Constants;
-export import Engine.Foundation.MeshTypes;
 export import Engine.Foundation.RenderTypes;
 export import Engine.Foundation.TextTypes;
 export import Engine.Foundation.EventSystem;

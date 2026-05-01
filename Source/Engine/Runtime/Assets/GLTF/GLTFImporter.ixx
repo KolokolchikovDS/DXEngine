@@ -1,6 +1,6 @@
 export module Engine.Runtime.Assets.GLTFfImporter;
 
-import Engine.Foundation.MeshTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 
 import <vector>;

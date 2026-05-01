@@ -6,7 +6,6 @@ export module Engine.Graphics.Core.Types;
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.MeshTypes;
 import Engine.Foundation.Render.Batch;
 
 

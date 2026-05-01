@@ -5,7 +5,6 @@ import Engine.Foundation.StringUtils;
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.MeshTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.GpuMeshId;

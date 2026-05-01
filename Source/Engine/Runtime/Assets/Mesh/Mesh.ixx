@@ -1,7 +1,6 @@
 export module Engine.Runtime.Assets.MeshManager:Mesh;
 
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.MeshTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
 

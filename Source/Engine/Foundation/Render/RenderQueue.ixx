@@ -4,7 +4,6 @@ import Engine.Foundation.Render.Batch;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.MeshTypes;
 import Engine.Foundation.GpuMeshId;
 
 import Engine.Foundation.EntityId;

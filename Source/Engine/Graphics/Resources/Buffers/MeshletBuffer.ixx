@@ -10,7 +10,7 @@ import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.MeshTypes;
+import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.GpuMeshId;
 import Engine.Foundation.Logger;
