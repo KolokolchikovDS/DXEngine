@@ -1,26 +1,26 @@
 #pragma once
 
 #ifdef __cplusplus
-    #include "Math/Vector.h"
-    #include "Math/Matrix.h"
-    #include <cstdint>
-    #define FLOAT2 math::CVector<float, 2>
-    #define FLOAT3 math::CVector<float, 3>
-    #define FLOAT4 math::CVector<float, 4>
-    #define FLOAT4X4 math::CMatrix
-    #define UINT32 std::uint32_t
-    #define UINT16 std::uint16_t
-    #define FLOAT16 std::uint16_t
-    #define ALIGNAS16 alignas(16)
+#include "Math/Vector.h"
+#include "Math/Matrix.h"
+#include <cstdint>
+#define FLOAT2 math::CVector<float, 2>
+#define FLOAT3 math::CVector<float, 3>
+#define FLOAT4 math::CVector<float, 4>
+#define FLOAT4X4 math::CMatrix
+#define UINT32 std::uint32_t
+#define UINT16 std::uint16_t
+#define FLOAT16 std::uint16_t
+#define ALIGNAS16 alignas(16)
 #else
-    #define FLOAT2 float2
-    #define FLOAT3 float3
-    #define FLOAT4 float4
-    #define FLOAT4X4 float4x4
-    #define UINT32 uint
-    #define UINT16 uint16_t
-    #define FLOAT16 float16_t
-    #define ALIGNAS16
+#define FLOAT2 float2
+#define FLOAT3 float3
+#define FLOAT4 float4
+#define FLOAT4X4 float4x4
+#define UINT32 uint
+#define UINT16 uint16_t
+#define FLOAT16 float16_t
+#define ALIGNAS16
 #endif
 
 
@@ -35,7 +35,7 @@ struct DebugLineRenderItem
   UINT32 color;
 };
 
-struct  DebugLines
+struct DebugLines
 {
   UINT32 linesCount;
   float padding[3];
@@ -51,7 +51,7 @@ enum
   FRUSTUM_PLANE_FAR = 5,
 };
 
-struct  FrustumPlane
+struct FrustumPlane
 {
   FLOAT3 normal;
   float padding;
@@ -59,7 +59,7 @@ struct  FrustumPlane
   float padding1;
 };
 
-struct  FrustumCone
+struct FrustumCone
 {
   FLOAT3 tip;
   float height;
@@ -67,7 +67,7 @@ struct  FrustumCone
   float angle;
 };
 
-struct  FrustumData
+struct FrustumData
 {
   FrustumPlane planes[6];
   FrustumCone cone;
@@ -75,7 +75,7 @@ struct  FrustumData
   FLOAT4 corners[8];
 };
 
-struct  FrameData
+struct FrameData
 {
   FLOAT4X4 view;
   FLOAT4X4 proj;
@@ -85,20 +85,19 @@ struct  FrameData
   float padding[2];
 };
 
-
-struct  PerInstanceData
+struct PerInstanceData
 {
   int perInstanceOffset;
   float padding[3];
 };
 
-struct  InstanceData
+struct InstanceData
 {
   FLOAT4X4 world;
   FLOAT4X4 mvp;
 };
 
-struct  Vertex
+struct Vertex
 {
   FLOAT16 x;
   FLOAT16 y;
@@ -109,7 +108,7 @@ struct  Vertex
   FLOAT16 tv;
 };
 
-struct  Meshlet
+struct Meshlet
 {
   UINT32 vertexOffset;
   UINT32 triangleOffset;
@@ -117,7 +116,7 @@ struct  Meshlet
   UINT32 triangleCount;
 };
 
-struct  InstancedMeshletPushConstants
+struct InstancedMeshletPushConstants
 {
   UINT32 lodsOffset;
   UINT32 lodsCount;
@@ -128,25 +127,14 @@ struct  InstancedMeshletPushConstants
   float padding[3];
 };
 
-struct  MeshLod
+struct MeshLod
 {
   UINT32 meshletOffset;
   UINT32 meshletCount;
   float error;
 };
 
-struct  BatchInputData
-{
-  UINT32 instanceOffset;
-  UINT32 instanceCount;
-  UINT32 lodsOffset;
-  UINT32 lodsCount;
-  FLOAT4 meshBounds;
-  UINT32 maxMeshletCount;
-  float padding[3];
-};
-
-struct  DispatchIndirectArgs
+struct DispatchIndirectArgs
 {
   UINT32 ThreadGroupCountX;
   UINT32 ThreadGroupCountY;
@@ -154,9 +142,9 @@ struct  DispatchIndirectArgs
 };
 
 // Output of the cull compute pass — one per visible instance
-struct  VisibleInstance
+struct VisibleInstance
 {
-  UINT32 instanceIndex;   // local index within batch
-  UINT32 meshletOffset;   // global meshlet offset for the selected LOD
-  UINT32 meshletCount;    // meshlet count for the selected LOD
+  UINT32 instanceIndex; // local index within batch
+  UINT32 meshletOffset; // global meshlet offset for the selected LOD
+  UINT32 meshletCount; // meshlet count for the selected LOD
 };
