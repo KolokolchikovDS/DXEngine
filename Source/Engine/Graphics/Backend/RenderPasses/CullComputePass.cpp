@@ -107,7 +107,7 @@ void gfx::CCullComputePass::execute(
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
 
-    const uint32 dispatchX = (batch.instanceCount + c_computeGroupSizeX - 1) / c_computeGroupSizeX;
+    const uint32 dispatchX = (batch.instanceCount + COMPUTE_GROUP_SIZE_X - 1) / COMPUTE_GROUP_SIZE_X;
     cmdList->dispatch(dispatchX, 1, 1);
   }
 }

@@ -51,14 +51,7 @@ export namespace gfx
     FVector<core::RenderBatch> batches;
     SScreenSpaceTextContext text;
   };
-
-  struct SPushConstants
-  {
-    int32 colorIndex{};
-    int32 perInstanceOffset{};
-    float padding[2];
-  };
-
+  
   struct SInstancedMeshletPushConstants
   {
     uint32 lodsOffset;
@@ -69,7 +62,4 @@ export namespace gfx
     uint32 maxMeshletCount;
     float padding[3];
   };
-  
-
-  constexpr int32 c_computeGroupSizeX = 64;
 }
