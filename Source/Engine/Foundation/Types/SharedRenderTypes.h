@@ -27,6 +27,15 @@
 #define COMPUTE_GROUP_SIZE_X 64
 #define AS_GROUP_SIZE 32
 
+struct DebugLineRenderItem
+{
+  FLOAT3 start;
+  float thickness;
+  FLOAT3 end;
+  UINT32 color;
+};
+
+
 enum
 {
   FRUSTUM_PLANE_LEFT = 0,
@@ -125,7 +134,6 @@ struct  MeshLOD
   UINT32 meshletOffset;
   UINT32 meshletCount;
   float error;
-  float padding;
 };
 
 struct  BatchInputData
@@ -144,7 +152,6 @@ struct  DispatchIndirectArgs
   UINT32 ThreadGroupCountX;
   UINT32 ThreadGroupCountY;
   UINT32 ThreadGroupCountZ;
-  float padding;
 };
 
 // Output of the cull compute pass — one per visible instance
@@ -153,5 +160,4 @@ struct  VisibleInstance
   UINT32 instanceIndex;   // local index within batch
   UINT32 meshletOffset;   // global meshlet offset for the selected LOD
   UINT32 meshletCount;    // meshlet count for the selected LOD
-  float padding;
 };

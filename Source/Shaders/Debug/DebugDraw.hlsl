@@ -13,14 +13,6 @@ cbuffer PushConstants : register(b1)
   float padding[3];
 };
 
-struct DebugLineRenderItem
-{
-  float3 start;
-  float thickness;
-  float3 end;
-  uint color;
-};
-
 StructuredBuffer<DebugLineRenderItem> g_lines : register(t0);
 
 struct VertOut
@@ -40,7 +32,6 @@ struct PixelIn
 void MS(
     uint gtid : SV_GroupThreadID,
     uint gid : SV_GroupID,
-    uint dtid : SV_DispatchThreadID,
     out indices uint3 outputTriangles[GROUP_SIZE * 2],
     out vertices VertOut outputVertices[GROUP_SIZE * 4]
     )
