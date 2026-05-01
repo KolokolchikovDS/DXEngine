@@ -54,7 +54,7 @@ bool gfx::CCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffersManage
 
 void gfx::CCullComputePass::execute(
     nvrhi::CommandListHandle cmdList,
-    const SRenderResources& resources,
+    const RenderResources& resources,
     const SRenderFrameContext& context)
 {
   const auto fbInfo = resources.pFrameBuffer->getFramebufferInfo();

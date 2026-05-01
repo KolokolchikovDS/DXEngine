@@ -40,7 +40,7 @@ size_t gfx::CRenderer::beginFrame()
   return m_frameIndex;
 }
 
-void gfx::CRenderer::drawFrame(SRenderResources& resources, const SRenderFrameContext& context, uint32 lines)
+void gfx::CRenderer::drawFrame(RenderResources& resources, const SRenderFrameContext& context, uint32 lines)
 {
   resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
   

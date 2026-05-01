@@ -22,11 +22,9 @@ export namespace gfx
     bool operator==(const MeshRenderItem& rhs) const noexcept = default;
   };
   
-  struct SRenderResources
+  struct RenderResources
   {
     nvrhi::IFramebuffer* pFrameBuffer         = nullptr;
-    nvrhi::BufferHandle vertexBuffer          = nullptr;
-    nvrhi::BufferHandle indexBuffer           = nullptr;
     nvrhi::BufferHandle instanceDataBuffer    = nullptr;
     nvrhi::BufferHandle instanceIndexesBuffer = nullptr;
     nvrhi::BufferHandle debugLineRenderQueue  = nullptr;
@@ -73,12 +71,6 @@ export namespace gfx
     float padding[3];
   };
   
-  struct alignas(16) SDebugLines
-  {
-    uint32 linesCount{};
-    float padding[3];
-  };
-
 
   constexpr int32 c_computeGroupSizeX = 64;
 }

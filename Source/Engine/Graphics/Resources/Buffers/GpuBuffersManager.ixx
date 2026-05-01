@@ -4,7 +4,6 @@ module;
 #include <Types/SharedRenderTypes.h>
 export module Engine.Graphics.Resources.Buffers.Manager;
 
-import Engine.Graphics.Resources.Buffers.GpuMesh;
 import Engine.Graphics.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
@@ -91,16 +90,12 @@ namespace gfx
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
-        m_meshBuffer{m_device},
         m_instanceBuffers{m_device},
         m_textBuffers{m_device},
         m_meshletBuffer{m_device},
         m_debugPrimitives{m_device}
     {
     }
-
-    CGpuMeshBuffer& meshBuffer() noexcept { return m_meshBuffer; }
-    const CGpuMeshBuffer& meshBuffer() const noexcept { return m_meshBuffer; }
 
     SInstanceBuffers& instanceBuffers() noexcept { return m_instanceBuffers; }
     const SInstanceBuffers& instanceBuffers() const noexcept { return m_instanceBuffers; }
@@ -137,7 +132,6 @@ namespace gfx
 
   private:
     nvrhi::IDevice* m_device;
-    CGpuMeshBuffer m_meshBuffer;
     SInstanceBuffers m_instanceBuffers;
     STextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;

@@ -3,96 +3,9 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
 
-import <tuple>;
 
 export namespace core
 {
-  struct SVertex
-  {
-    SVertex() = default;
-
-    constexpr SVertex(const Vec3& p, const Vec3& n, const Vec3& t, const Vec2& uv)
-      : pos(p),
-        normal(n),
-        tangent(t),
-        texUV(uv)
-    {
-    }
-
-    constexpr SVertex(float px, float py, float pz, float nx, float ny, float nz, float tx, float ty, float tz, float u, float v)
-      : pos(px, py, pz),
-        normal(nx, ny, nz),
-        tangent(tx, ty, tz),
-        texUV(u, v)
-    {
-    }
-
-    using PosType      = Vec3; // TODO: replace to half float.
-    using NormalType   = Vec3; // TODO: replace to half float.
-    using TangentType  = Vec3; // TODO: replace to half float.
-    using TexCoordType = Vec2;
-
-    PosType pos;
-    NormalType normal;
-    TangentType tangent;
-    TexCoordType texUV;
-  };
-
-
-  struct SMeshRawData
-  {
-    using VertexType = SVertex;
-    using IndexType  = uint32;
-
-    FVector<VertexType> vertices;
-    FVector<IndexType> indices;
-  };
-
-  enum class EPrimitiveType : uint8
-  {
-    Box,
-    Sphere,
-    Geosphere,
-    Cylinder,
-    Grid
-  };
-
-  enum class EVertexAttribute
-  {
-    Position,
-    Normal,
-    Tangent,
-    TexCoord,
-  };
-
-  enum class EAlphaMode
-  {
-    Opaque,
-    AlphaTested,
-    Transparent
-  };
-
-  struct SMeshDrawingInfo
-  {
-    int32 vertexStart = -1;
-    int32 indexStart  = -1;
-    int32 indexCount  = -1;
-
-    bool operator ==(const SMeshDrawingInfo& rhs) const noexcept
-    {
-      return std::tie(vertexStart, indexStart, indexCount) == std::tie(rhs.vertexStart, rhs.indexStart, rhs.indexCount);
-    }
-  };
-
-  struct SMeshRenderData
-  {
-    SMeshDrawingInfo drawingInfo;
-    bool isInitialize    = false;
-    bool isVisible       = true;
-    EAlphaMode alphaMode = EAlphaMode::Opaque;
-    CInstanceId instanceId;
-  };
-
   struct alignas(16) SGpuInstanceData
   {
     Matrix world;
@@ -104,34 +17,7 @@ export namespace core
     int32 width;
     int32 height;
   };
-
-  class CGpuMesh
-  {
-  public:
-    explicit CGpuMesh() = default;
-
-    void setVertexDrawingInfo(int32 vertexStart)
-    {
-      m_renderItem.vertexStart = vertexStart;
-    }
-
-    void setIndexDrawingInfo(int32 indexStart, int32 indexCount)
-    {
-      m_renderItem.indexStart = indexStart;
-      m_renderItem.indexCount = indexCount;
-    }
-
-    const SMeshDrawingInfo& renderItem() const noexcept { return m_renderItem; }
-
-    bool isInitialized() const
-    {
-      return m_renderItem.indexCount > 0;
-    }
-
-  private:
-    SMeshDrawingInfo m_renderItem;
-  };
-
+  
   struct SPipelineStatistics
   {
     uint64 IAVertices{};
@@ -144,10 +30,6 @@ export namespace core
     uint64 ASInvocations{};
     uint64 MSInvocations{};
     uint64 MSPrimitives{};
-  };
-
-  struct SDebugPrimitiveRenderItem
-  {
   };
   
 }

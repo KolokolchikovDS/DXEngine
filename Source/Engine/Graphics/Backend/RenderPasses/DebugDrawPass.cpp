@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
+#include <Types/SharedRenderTypes.h>
 module Engine.Graphics.Backend.DebugDrawPass;
 
 import Engine.Graphics.Resources.ShaderFactory;
@@ -51,7 +52,7 @@ void gfx::CDebugDrawPass::resize()
 
 void gfx::CDebugDrawPass::execute(
     nvrhi::CommandListHandle cmdList,
-    const SRenderResources& resources,
+    const RenderResources& resources,
     const SRenderFrameContext& context,
     uint32 linesCount)
 {
@@ -68,7 +69,7 @@ void gfx::CDebugDrawPass::execute(
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SDebugLines)))
+                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(DebugLines)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.debugLineRenderQueue));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
@@ -81,9 +82,9 @@ void gfx::CDebugDrawPass::execute(
 
   cmdList->setMeshletState(state);
 
-  SDebugLines lines;
+  DebugLines lines;
   lines.linesCount = linesCount;
-  cmdList->setPushConstants(&lines, sizeof(SDebugLines));
+  cmdList->setPushConstants(&lines, sizeof(DebugLines));
 
   const auto dispatchXSize = linesCount / 64 + 1;
   cmdList->dispatchMesh(dispatchXSize, 1, 1);
@@ -112,7 +113,7 @@ bool gfx::CDebugDrawPass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SDebugLines))) //b1 LinesCount
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(DebugLines))) //b1 LinesCount
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)); // t0: LineRender Item
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);

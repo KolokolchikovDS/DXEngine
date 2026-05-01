@@ -7,7 +7,6 @@ import Engine.Graphics.Renderer;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.Resources.Buffers.GpuMesh;
 import Engine.Graphics.Core.GpuProfiler;
 
 import Engine.Runtime.Gameplay.Ecs.Scene;

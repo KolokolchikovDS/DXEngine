@@ -53,9 +53,7 @@ void gfx::CGraphicsEngine::drawImpl(
   const auto& renderQueue     = scene.renderQueue();
   const auto& instanceBuffers = m_buffersManager.instanceBuffers();
 
-  SRenderResources resources;
-  resources.indexBuffer           = m_buffersManager.meshBuffer().indexBuffer();
-  resources.vertexBuffer          = m_buffersManager.meshBuffer().vertexBuffer();
+  RenderResources resources;
   resources.instanceDataBuffer    = instanceBuffers.instanceDataBuffer.gpuBuffer(m_currentIndex);
   resources.instanceIndexesBuffer = instanceBuffers.instanceIndicesBuffer.gpuBuffer(m_currentIndex);
   resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentIndex);

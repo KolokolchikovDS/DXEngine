@@ -53,7 +53,7 @@ void gfx::CMeshletGPass::resize()
 
 void gfx::CMeshletGPass::execute(
     nvrhi::CommandListHandle cmdList,
-    const SRenderResources& resources,
+    const RenderResources& resources,
     const SRenderFrameContext& context,
     const CCullComputePass& cullPass)
 {
