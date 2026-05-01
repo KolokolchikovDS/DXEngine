@@ -25,7 +25,6 @@ export namespace gfx
   {
     nvrhi::IFramebuffer* pFrameBuffer         = nullptr;
     nvrhi::BufferHandle instanceDataBuffer    = nullptr;
-    nvrhi::BufferHandle instanceIndexesBuffer = nullptr;
     nvrhi::BufferHandle debugLineRenderQueue  = nullptr;
   };
   

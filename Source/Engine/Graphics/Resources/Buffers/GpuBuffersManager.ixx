@@ -32,7 +32,6 @@ namespace gfx
 
   // TODO: need to implement dynamically resizable buffers.
   export using InstanceDataBuffer    = CStaticStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames, core::c_maxInstances>;
-  export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFlyFrames, core::c_maxInstances>;
 
   // TODO: need to implement dynamically resizable buffers.
   export using GlyphVertexBuffer = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
@@ -45,21 +44,19 @@ namespace gfx
   export constexpr uint32 c_maxDebugLines = 2560;
   export using DebugLinesBuffer           = CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
 
-  export struct SInstanceBuffers
+  export struct InstanceBuffers
   {
-    explicit SInstanceBuffers(nvrhi::IDevice* pDevice)
-      : instanceDataBuffer{pDevice, "Instance Data "},
-        instanceIndicesBuffer{pDevice, "Instance Indices "}
+    explicit InstanceBuffers(nvrhi::IDevice* pDevice)
+      : instanceDataBuffer{pDevice, "Instance Data "}
     {
     }
 
     InstanceDataBuffer instanceDataBuffer;
-    InstanceIndicesBuffer instanceIndicesBuffer;
   };
 
-  export struct STextBuffers
+  export struct TextBuffers
   {
-    explicit STextBuffers(nvrhi::IDevice* pDevice)
+    explicit TextBuffers(nvrhi::IDevice* pDevice)
       : glyphVertexBuffer{pDevice, "Glyph vertexes "},
         glyphTrianglesBuffer{pDevice, "Glyph triangles"},
         glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive"},
@@ -75,9 +72,9 @@ namespace gfx
     TextRenderQueueBuffer textRenderQueueBuffer;
   };
 
-  export struct SDebugPrimitivesBuffer
+  export struct DebugPrimitivesBuffer
   {
-    explicit SDebugPrimitivesBuffer(nvrhi::IDevice* pDevice)
+    explicit DebugPrimitivesBuffer(nvrhi::IDevice* pDevice)
       : linesRenderQueue{pDevice, "Debug Lines Render Queue"}
     {
     }
@@ -97,17 +94,17 @@ namespace gfx
     {
     }
 
-    SInstanceBuffers& instanceBuffers() noexcept { return m_instanceBuffers; }
-    const SInstanceBuffers& instanceBuffers() const noexcept { return m_instanceBuffers; }
+    InstanceBuffers& instanceBuffers() noexcept { return m_instanceBuffers; }
+    const InstanceBuffers& instanceBuffers() const noexcept { return m_instanceBuffers; }
 
-    STextBuffers& textBuffers() noexcept { return m_textBuffers; }
-    const STextBuffers& textBuffers() const noexcept { return m_textBuffers; }
+    TextBuffers& textBuffers() noexcept { return m_textBuffers; }
+    const TextBuffers& textBuffers() const noexcept { return m_textBuffers; }
 
     CMeshletBuffer& meshletBuffer() noexcept { return m_meshletBuffer; }
     const CMeshletBuffer& meshletBuffer() const noexcept { return m_meshletBuffer; }
 
-    SDebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
-    const SDebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
+    DebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
+    const DebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
     
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
@@ -132,9 +129,10 @@ namespace gfx
 
   private:
     nvrhi::IDevice* m_device;
-    SInstanceBuffers m_instanceBuffers;
-    STextBuffers m_textBuffers;
+    
+    InstanceBuffers m_instanceBuffers;
+    TextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;
-    SDebugPrimitivesBuffer m_debugPrimitives;
+    DebugPrimitivesBuffer m_debugPrimitives;
   };
 }

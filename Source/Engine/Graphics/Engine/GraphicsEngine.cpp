@@ -16,7 +16,7 @@ void gfx::CGraphicsEngine::draw(
 void gfx::CGraphicsEngine::beginFrame() noexcept
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  m_currentIndex = m_renderer.beginFrame();
+  m_currentFrameIndex = m_renderer.beginFrame();
 }
 
 void gfx::CGraphicsEngine::updateResources(
@@ -34,9 +34,9 @@ void gfx::CGraphicsEngine::updateResources(
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
       
-    instanceBuffers.instanceDataBuffer.updateBufferData(cmdList, m_currentIndex, matrices.data(), matrices.size());
-    m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(cmdList, m_currentIndex, text);
-    m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(cmdList, m_currentIndex, linesQueue);
+    instanceBuffers.instanceDataBuffer.updateBufferData(cmdList, m_currentFrameIndex, matrices.data(), matrices.size());
+    m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(cmdList, m_currentFrameIndex, text);
+    m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(cmdList, m_currentFrameIndex, linesQueue);
   }
 
   cmdList->close();
@@ -54,9 +54,8 @@ void gfx::CGraphicsEngine::drawImpl(
   const auto& instanceBuffers = m_buffersManager.instanceBuffers();
 
   RenderResources resources;
-  resources.instanceDataBuffer    = instanceBuffers.instanceDataBuffer.gpuBuffer(m_currentIndex);
-  resources.instanceIndexesBuffer = instanceBuffers.instanceIndicesBuffer.gpuBuffer(m_currentIndex);
-  resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentIndex);
+  resources.instanceDataBuffer    = instanceBuffers.instanceDataBuffer.gpuBuffer(m_currentFrameIndex);
+  resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentFrameIndex);
 
   RenderFrameContext context;
   context.batches         = renderQueue.batches();

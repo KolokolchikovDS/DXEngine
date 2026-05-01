@@ -45,6 +45,6 @@ namespace gfx
     CGpuBuffersManager m_buffersManager;
     CRenderer m_renderer;
 
-    size_t m_currentIndex = 0;
+    size_t m_currentFrameIndex = 0;
   };
 }
