@@ -1,5 +1,6 @@
 module;
 #include <tbb/tbb.h>
+#include <Types/SharedRenderTypes.h>
 export module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Foundation.RenderTypes;
@@ -60,7 +61,7 @@ namespace ecs
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
 
-    const core::SCpuFrameConstants& frameConstants() const noexcept { return m_frameConstants; }
+    const FrameData& frameConstants() const noexcept { return m_frameConstants; }
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
@@ -90,6 +91,6 @@ namespace ecs
     const input::CInputSystem& m_input;
 
     core::CRenderQueue m_renderQueue;
-    core::SCpuFrameConstants m_frameConstants;
+    FrameData m_frameConstants;
   };
 }

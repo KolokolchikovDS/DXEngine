@@ -1,5 +1,6 @@
 module;
 #include <tbb/tbb.h>
+#include <Types/SharedRenderTypes.h>
 module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Runtime.Input.Export;
@@ -23,11 +24,11 @@ namespace
   constexpr auto c_csFarTR  = Vec4(1, 1, 1, 1);
 
 
-  core::SFrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
+  FrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
 
-    core::SFrustumData res;
+    FrustumData res;
 
     const auto invVP = camViewProj.inverse();
 
@@ -67,20 +68,17 @@ namespace
       res.planes[planeIndex].padding1 = 0.0f;
     };
 
-    computePlane(core::FRUSTUM_PLANE_LEFT, nTL, fTL, nBL);
-    computePlane(core::FRUSTUM_PLANE_RIGHT, nBR, fBR, nTR);
+    computePlane(FRUSTUM_PLANE_LEFT, nTL, fTL, nBL);
+    computePlane(FRUSTUM_PLANE_RIGHT, nBR, fBR, nTR);
+    computePlane(FRUSTUM_PLANE_TOP, nTL, nTR, fTL);
+    computePlane(FRUSTUM_PLANE_BOTTOM, nBR, nBL, fBR);
 
-    computePlane(core::FRUSTUM_PLANE_TOP, nTL, nTR, fTL);
-    computePlane(core::FRUSTUM_PLANE_BOTTOM, nBR, nBL, fBR);
-
-    res.planes[core::FRUSTUM_PLANE_NEAR].normal   = cameraDir.normalize();
-    auto nearCenter                               = (nTL + nTR + nBL + nBR) / 4.0f;
-    res.planes[core::FRUSTUM_PLANE_NEAR].position = nearCenter;
-
-    res.planes[core::FRUSTUM_PLANE_FAR].normal = cameraDir.normalize() * -1.0f;
-
-    auto farCenter                               = (fTL + fTR + fBL + fBR) / 4.0f;
-    res.planes[core::FRUSTUM_PLANE_FAR].position = farCenter;
+    res.planes[FRUSTUM_PLANE_NEAR].normal   = cameraDir.normalize();
+    auto nearCenter                         = (nTL + nTR + nBL + nBR) / 4.0f;
+    res.planes[FRUSTUM_PLANE_NEAR].position = nearCenter;
+    res.planes[FRUSTUM_PLANE_FAR].normal    = cameraDir.normalize() * -1.0f;
+    auto farCenter                          = (fTL + fTR + fBL + fBR) / 4.0f;
+    res.planes[FRUSTUM_PLANE_FAR].position  = farCenter;
 
 
     res.cone.tip       = cameraPos;
@@ -117,7 +115,7 @@ namespace
   }
 
   bool frustumCullSphere(
-      const core::SFrustumData& frustum,
+      const FrustumData& frustum,
       const Vec3& sphereCenter,
       float sphereRadius)
   {
@@ -135,7 +133,7 @@ namespace
   }
 
   bool isVisible(
-      const core::SFrustumData& frustum,
+      const FrustumData& frustum,
       const Vec3& objectPos,
       float objectScale,
       const core::BoundingSphere& objectSphere)

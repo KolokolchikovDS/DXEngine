@@ -35,6 +35,11 @@ struct DebugLineRenderItem
   UINT32 color;
 };
 
+struct  DebugLines
+{
+  UINT32 linesCount;
+  float padding[3];
+};
 
 enum
 {

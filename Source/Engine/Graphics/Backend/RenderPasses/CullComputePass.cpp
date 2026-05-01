@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
+#include <Types/SharedRenderTypes.h>
 module Engine.Graphics.Backend.CullPass;
 
 import Engine.Graphics.Resources.ShaderFactory;

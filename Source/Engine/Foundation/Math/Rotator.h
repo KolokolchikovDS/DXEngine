@@ -11,13 +11,6 @@
 
 namespace math
 {
-  export template <typename T>
-    requires(std::is_floating_point_v<T>)
-  class CRotator;
-}
-
-namespace math
-{
   template <typename T>
     requires(std::is_floating_point_v<T>)
   class CRotator final

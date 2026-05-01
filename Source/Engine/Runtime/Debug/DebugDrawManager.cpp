@@ -1,3 +1,5 @@
+module;
+#include <Types/SharedRenderTypes.h>
 module Engine.Runtime.Debug.DrawManager;
 
 import <cmath>;
@@ -10,9 +12,9 @@ namespace
 {
   constexpr int32 c_sphereSegments = 32;
 
-  core::SDebugLineRenderItem makeLine(Vec3 start, Vec3 end, core::CColor color, float thickness)
+  DebugLineRenderItem makeLine(Vec3 start, Vec3 end, core::CColor color, float thickness)
   {
-    return core::SDebugLineRenderItem{
+    return DebugLineRenderItem{
         .start = start,
         .thickness = thickness,
         .end = end,
@@ -23,7 +25,7 @@ namespace
       Vec3 center,
       float radius,
       core::CColor color,
-      FVector<core::SDebugLineRenderItem>& out,
+      FVector<DebugLineRenderItem>& out,
       float thickness)
   {
     constexpr float step = 2.0f * std::numbers::pi_v<float> / static_cast<float>(c_sphereSegments);
@@ -66,7 +68,7 @@ namespace
       Vec3 center,
       Vec3 extent,
       core::CColor color,
-      FVector<core::SDebugLineRenderItem>& out,
+      FVector<DebugLineRenderItem>& out,
       float thickness)
   {
     const Vec3 min = center - extent;
@@ -97,9 +99,9 @@ namespace
 
   // Intersect three planes to find a point. Returns false if no valid intersection.
   bool intersectThreePlanes(
-      const core::SFrustumPlane& p0,
-      const core::SFrustumPlane& p1,
-      const core::SFrustumPlane& p2,
+      const FrustumPlane& p0,
+      const FrustumPlane& p1,
+      const FrustumPlane& p2,
       Vec3& outPoint)
   {
     // Each plane: dot(normal, X - position) = 0  =>  dot(normal, X) = dot(normal, position) = d
@@ -123,7 +125,7 @@ namespace
   void generateFrustumLines(
       std::span<const Vec4, 8> corners,
       core::CColor color,
-      FVector<core::SDebugLineRenderItem>& out,
+      FVector<DebugLineRenderItem>& out,
       float thickness)
   {
     constexpr size_t edges[12][2] = {
@@ -171,7 +173,7 @@ void debug::CDebugDrawManager::drawLineTimed(const Vec3& start, const Vec3& end,
 
 void debug::CDebugDrawManager::drawSphereTimed(const Vec3& center, float radius, core::CColor color, float duration, float thickness)
 {
-  FVector<core::SDebugLineRenderItem> tmp;
+  FVector<DebugLineRenderItem> tmp;
   generateSphereLines(center, radius, color, tmp, thickness);
   for (auto& line : tmp)
     m_timedLines.push_back({std::move(line), duration});
@@ -179,7 +181,7 @@ void debug::CDebugDrawManager::drawSphereTimed(const Vec3& center, float radius,
 
 void debug::CDebugDrawManager::drawBoxTimed(const Vec3& center, const Vec3& extent, core::CColor color, float duration, float thickness)
 {
-  FVector<core::SDebugLineRenderItem> tmp;
+  FVector<DebugLineRenderItem> tmp;
   generateBoxLines(center, extent, color, tmp, thickness);
   for (auto& line : tmp)
     m_timedLines.push_back({std::move(line), duration});
@@ -191,7 +193,7 @@ void debug::CDebugDrawManager::drawFrustumTimed(
     float duration,
     float thickness)
 {
-  FVector<core::SDebugLineRenderItem> tmp;
+  FVector<DebugLineRenderItem> tmp;
   generateFrustumLines(corners, color, tmp, thickness);
   for (auto& line : tmp)
     m_timedLines.push_back({std::move(line), duration});
@@ -218,7 +220,7 @@ void debug::CDebugDrawManager::update(float dt)
   m_immediateLines.clear();
 }
 
-const FVector<core::SDebugLineRenderItem>& debug::CDebugDrawManager::debugRenderQueue() const
+const FVector<DebugLineRenderItem>& debug::CDebugDrawManager::debugRenderQueue() const
 {
   return m_frameLines;
 }

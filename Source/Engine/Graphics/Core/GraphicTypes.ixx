@@ -1,5 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <Types/SharedRenderTypes.h>
 export module Engine.Graphics.Core.Types;
 
 import Engine.Foundation.Math;
@@ -36,7 +37,7 @@ export namespace gfx
     Matrix view;
     Matrix proj;
     Matrix viewProj;
-    core::SFrustumData frustum;
+    FrustumData frustum;
     Vec2 resolution;
     float padding [2]; 
   };
@@ -49,7 +50,7 @@ export namespace gfx
 
   struct SRenderFrameContext
   {
-    core::SCpuFrameConstants frameConstants;
+    FrameData frameConstants;
     FVector<core::RenderBatch> batches;
     SScreenSpaceTextContext text;
   };
@@ -78,12 +79,6 @@ export namespace gfx
     float padding[3];
   };
 
-  struct  VisibleInstance
-  {
-    uint32 instanceIndex;
-    uint32 meshletOffset;
-    uint32 meshletCount;
-  };
-  
+
   constexpr int32 c_computeGroupSizeX = 64;
 }

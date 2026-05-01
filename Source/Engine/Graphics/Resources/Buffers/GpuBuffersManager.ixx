@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
+#include <Types/SharedRenderTypes.h>
 export module Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Graphics.Resources.Buffers.GpuMesh;
@@ -43,7 +44,7 @@ namespace gfx
 
 
   export constexpr uint32 c_maxDebugLines = 2560;
-  export using DebugLinesBuffer           = CStaticStructuredBuffer<core::SDebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
+  export using DebugLinesBuffer           = CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
 
   export struct SInstanceBuffers
   {

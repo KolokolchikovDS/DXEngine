@@ -1,3 +1,5 @@
+module;
+#include <Types/SharedRenderTypes.h>
 export module Engine.Runtime.Debug.DrawManager;
 
 import Engine.Runtime.Debug.Primitives;
@@ -27,17 +29,17 @@ namespace debug
     
     void update(float dt);
     
-    const FVector<core::SDebugLineRenderItem>& debugRenderQueue() const;
+    const FVector<DebugLineRenderItem>& debugRenderQueue() const;
   
   private:
     struct TimedLine
     {
-      core::SDebugLineRenderItem item;
+      DebugLineRenderItem item;
       float remainingTime;
     };
     
-    FVector<core::SDebugLineRenderItem> m_immediateLines;
+    FVector<DebugLineRenderItem> m_immediateLines;
     FVector<TimedLine> m_timedLines;
-    FVector<core::SDebugLineRenderItem> m_frameLines;
+    FVector<DebugLineRenderItem> m_frameLines;
   };
 }
