@@ -36,7 +36,7 @@ namespace ecs
   export class CScene
   {
   public:
-    explicit CScene(core::SWindowDimensions window, const input::CInputSystem& input)
+    explicit CScene(core::WindowDimensions window, const input::CInputSystem& input)
       : m_window{window},
         m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CScene::onWindowSizeChanged)},
         m_input{input},
@@ -84,7 +84,7 @@ namespace ecs
     void updateFrameConstants();
 
     // TODO: need pass archetypes instead of names.
-    core::SWindowDimensions m_window;
+    core::WindowDimensions m_window;
     EventHandler<int32, int32> m_windowsResizedEvent;
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
     core::EntityId m_mainCamera{};

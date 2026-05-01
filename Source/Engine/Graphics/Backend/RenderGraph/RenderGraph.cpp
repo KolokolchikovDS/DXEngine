@@ -12,7 +12,7 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
   m_debugDrawPass.init(device, fbInfo, buffManager);
 }
 
-void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const SRenderFrameContext& context, uint32 lines)
+void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameContext& context, uint32 lines)
 {
   m_cullPass.execute(cmdList, resources, context);
   m_meshletGPass.execute(cmdList, resources, context, m_cullPass);

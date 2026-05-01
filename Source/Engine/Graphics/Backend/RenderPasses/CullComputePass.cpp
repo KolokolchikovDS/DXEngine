@@ -55,19 +55,19 @@ bool gfx::CCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffersManage
 void gfx::CCullComputePass::execute(
     nvrhi::CommandListHandle cmdList,
     const RenderResources& resources,
-    const SRenderFrameContext& context)
+    const RenderFrameContext& context)
 {
   const auto fbInfo = resources.pFrameBuffer->getFramebufferInfo();
 
   // TODO: NEED CREATE ONCE
-  SGpuFrameConstants gpuFrameConstants{};
+  GpuFrameConstants gpuFrameConstants{};
   gpuFrameConstants.view       = context.frameConstants.view;
   gpuFrameConstants.proj       = context.frameConstants.proj;
   gpuFrameConstants.viewProj   = context.frameConstants.viewProj;
   gpuFrameConstants.frustum    = context.frameConstants.frustum;
   gpuFrameConstants.resolution = Vec2{(float)fbInfo.width, (float)fbInfo.height};
 
-  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
+  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(GpuFrameConstants));
 
   const auto& meshletBuffer = m_buffersManager->meshletBuffer();
 
@@ -156,7 +156,7 @@ bool gfx::CCullComputePass::createFrameConstantBuffer()
                     .setIsConstantBuffer(true)
                     .setIsVolatile(true)
                     .setDebugName("CullFrameCB")
-                    .setByteSize(sizeof(SGpuFrameConstants))
+                    .setByteSize(sizeof(GpuFrameConstants))
                     .setMaxVersions(3)
                     .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
 

@@ -92,12 +92,12 @@ namespace core
     }
 
 
-    const FVector<SGpuInstanceData>& matrices() const noexcept { return m_instanceData; }
+    const FVector<GpuInstanceData>& matrices() const noexcept { return m_instanceData; }
     const FVector<RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:
     FVector<SRenderCommand> m_commands;
-    FVector<SGpuInstanceData> m_instanceData;
+    FVector<GpuInstanceData> m_instanceData;
     FVector<EntityId> m_entities;
     FVector<RenderBatch> m_batches;
   };

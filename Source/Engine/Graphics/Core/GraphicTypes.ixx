@@ -29,7 +29,7 @@ export namespace gfx
     nvrhi::BufferHandle debugLineRenderQueue  = nullptr;
   };
   
-  struct alignas(256) SGpuFrameConstants
+  struct alignas(256) GpuFrameConstants
   {
     Matrix view;
     Matrix proj;
@@ -39,17 +39,17 @@ export namespace gfx
     float padding [2]; 
   };
   
-  struct SScreenSpaceTextContext
+  struct ScreenSpaceTextContext
   {
     Vec2 bounds;
     int32 glyphCount{};
   };
 
-  struct SRenderFrameContext
+  struct RenderFrameContext
   {
     FrameData frameConstants;
     FVector<core::RenderBatch> batches;
-    SScreenSpaceTextContext text;
+    ScreenSpaceTextContext text;
   };
   
   struct SInstancedMeshletPushConstants

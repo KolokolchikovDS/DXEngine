@@ -48,10 +48,10 @@ namespace dx12
 
     const nvrhi::FramebufferInfoEx& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
 
-    core::SWindowDimensions currentFrameBufferDimensions() const
+    core::WindowDimensions currentFrameBufferDimensions() const
     {
       const auto& info = framebufferInfo();
-      core::SWindowDimensions res{.width = static_cast<int32>(info.width), .height = static_cast<int32>(info.height)};
+      core::WindowDimensions res{.width = static_cast<int32>(info.width), .height = static_cast<int32>(info.height)};
       return res;
     }
 

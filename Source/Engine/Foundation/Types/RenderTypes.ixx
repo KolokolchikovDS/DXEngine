@@ -8,19 +8,19 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
-  struct alignas(16) SGpuInstanceData
+  struct GpuInstanceData
   {
     Matrix world;
     Matrix mvp;
   };
 
-  struct SWindowDimensions
+  struct WindowDimensions
   {
     int32 width;
     int32 height;
   };
-  
-  struct SPipelineStatistics
+
+  struct PipelineStatistics
   {
     uint64 IAVertices{};
     uint64 IAPrimitives{};
@@ -42,13 +42,13 @@ export namespace core
     FVector<VertexType> vertices;
     FVector<IndexType> indices;
   };
-  
+
   struct MeshletGeometry
   {
     FVector<Vertex> vertexes;
     FVector<Meshlet> meshlets;
     FVector<Vec4> meshletSpheres;
-    FVector<uint32> meshletCones; 
+    FVector<uint32> meshletCones;
     FVector<uint32> meshletVertexIndices;
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;

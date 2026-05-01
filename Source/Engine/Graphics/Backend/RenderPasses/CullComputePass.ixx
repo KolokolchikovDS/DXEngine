@@ -14,7 +14,7 @@ namespace gfx
   {
   public:
     bool init(nvrhi::IDevice*, const CGpuBuffersManager&);
-    void execute(nvrhi::CommandListHandle, const RenderResources&, const SRenderFrameContext&);
+    void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameContext&);
 
      nvrhi::IBuffer* visibleInstancesBuffer() const { return m_visibleInstancesBuffer; }
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }

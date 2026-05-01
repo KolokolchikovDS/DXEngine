@@ -30,7 +30,7 @@ namespace gfx
     
     size_t beginFrame();
 
-    void drawFrame(RenderResources& resources, const SRenderFrameContext& context, uint32);
+    void drawFrame(RenderResources& resources, const RenderFrameContext& context, uint32);
 
     void endFrame(dx12::CD3D12GraphicsQueue&);
 
@@ -38,7 +38,7 @@ namespace gfx
 
     const dx12::CD3D12FrameManager& frameManager() const { return m_frameManager; }
 
-    const core::SPipelineStatistics& stats() const noexcept { return m_pipelineStats.stats(); }
+    const core::PipelineStatistics& stats() const noexcept { return m_pipelineStats.stats(); }
 
   private:
     dx12::CD3D12FrameManager m_frameManager;

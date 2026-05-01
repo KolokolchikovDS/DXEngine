@@ -31,7 +31,7 @@ namespace gfx
   export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
 
   // TODO: need to implement dynamically resizable buffers.
-  export using InstanceDataBuffer    = CStaticStructuredBuffer<core::SGpuInstanceData, core::c_numFlyFrames, core::c_maxInstances>;
+  export using InstanceDataBuffer    = CStaticStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames, core::c_maxInstances>;
   export using InstanceIndicesBuffer = CStaticStructuredBuffer<core::CInstanceId, core::c_numFlyFrames, core::c_maxInstances>;
 
   // TODO: need to implement dynamically resizable buffers.

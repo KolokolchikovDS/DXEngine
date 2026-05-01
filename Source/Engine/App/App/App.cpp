@@ -36,7 +36,7 @@ app::CApp::CApp()
                m_window.windowHeight(),
                m_window.isFullScreen()},
     m_assetManager{m_graphics.gpuBuffersManager()},
-    m_ecsScene{core::SWindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
+    m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
     m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
 {
   defaultInputRegistration();

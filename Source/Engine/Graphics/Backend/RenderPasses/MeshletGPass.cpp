@@ -54,7 +54,7 @@ void gfx::CMeshletGPass::resize()
 void gfx::CMeshletGPass::execute(
     nvrhi::CommandListHandle cmdList,
     const RenderResources& resources,
-    const SRenderFrameContext& context,
+    const RenderFrameContext& context,
     const CCullComputePass& cullPass)
 {
   const auto fbInfo = resources.pFrameBuffer->getFramebufferInfo();
@@ -62,14 +62,14 @@ void gfx::CMeshletGPass::execute(
     createPipeline(fbInfo);
 
   // TODO: NEED CREATE ONCE
-  SGpuFrameConstants gpuFrameConstants{};
+  GpuFrameConstants gpuFrameConstants{};
   gpuFrameConstants.view       = context.frameConstants.view;
   gpuFrameConstants.proj       = context.frameConstants.proj;
   gpuFrameConstants.viewProj   = context.frameConstants.viewProj;
   gpuFrameConstants.frustum    = context.frameConstants.frustum;
   gpuFrameConstants.resolution = Vec2{(float)fbInfo.width, (float)fbInfo.height};
 
-  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
+  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(GpuFrameConstants));
 
   nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
   nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
@@ -188,7 +188,7 @@ bool gfx::CMeshletGPass::createFrameConstantBuffer()
                                .setIsConstantBuffer(true)
                                .setIsVolatile(true)
                                .setDebugName("MeshletFrameCB")
-                               .setByteSize(sizeof(SGpuFrameConstants))
+                               .setByteSize(sizeof(GpuFrameConstants))
                                .setMaxVersions(3)
                                .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
 

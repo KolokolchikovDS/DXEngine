@@ -71,7 +71,7 @@ namespace dx12
       }
     }
 
-    const core::SPipelineStatistics& stats() const noexcept
+    const core::PipelineStatistics& stats() const noexcept
     {
       return m_stats;
     }
@@ -110,7 +110,7 @@ namespace dx12
       }
     }
 
-    core::SPipelineStatistics m_stats{};
+    core::PipelineStatistics m_stats{};
     nvrhi::RefCountPtr<ID3D12QueryHeap> m_queryHeap;
     nvrhi::RefCountPtr<ID3D12Resource> m_readbackBuffer;
     int m_frameCounter = -1;

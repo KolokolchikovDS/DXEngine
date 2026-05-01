@@ -58,7 +58,7 @@ void gfx::CGraphicsEngine::drawImpl(
   resources.instanceIndexesBuffer = instanceBuffers.instanceIndicesBuffer.gpuBuffer(m_currentIndex);
   resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentIndex);
 
-  SRenderFrameContext context;
+  RenderFrameContext context;
   context.batches         = renderQueue.batches();
   context.frameConstants  = scene.frameConstants();
   context.text.glyphCount = static_cast<int32>(text.size());

@@ -18,7 +18,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
     void resize();
-    void execute(nvrhi::CommandListHandle, const nvrhi::FramebufferInfoEx&, const SScreenSpaceTextContext&);
+    void execute(nvrhi::CommandListHandle, const nvrhi::FramebufferInfoEx&, const ScreenSpaceTextContext&);
     
     nvrhi::TextureHandle resultTexture() const noexcept;
     

@@ -56,7 +56,7 @@ void gfx::CScreenSpaceTextPass::resize()
 void gfx::CScreenSpaceTextPass::execute(
     nvrhi::CommandListHandle cmdList,
     const nvrhi::FramebufferInfoEx& sceneFbInfo,
-    const SScreenSpaceTextContext& textContext)
+    const ScreenSpaceTextContext& textContext)
 {
   if (textContext.glyphCount == 0)
     return;

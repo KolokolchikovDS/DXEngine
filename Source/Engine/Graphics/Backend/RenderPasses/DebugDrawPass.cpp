@@ -53,19 +53,19 @@ void gfx::CDebugDrawPass::resize()
 void gfx::CDebugDrawPass::execute(
     nvrhi::CommandListHandle cmdList,
     const RenderResources& resources,
-    const SRenderFrameContext& context,
+    const RenderFrameContext& context,
     uint32 linesCount)
 {
   if (!m_pipeline)
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
 
-  SGpuFrameConstants gpuFrameConstants;
+  GpuFrameConstants gpuFrameConstants;
   gpuFrameConstants.view     = context.frameConstants.view;
   gpuFrameConstants.proj     = context.frameConstants.proj;
   gpuFrameConstants.viewProj = context.frameConstants.viewProj;
   gpuFrameConstants.frustum  = context.frameConstants.frustum;
 
-  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(SGpuFrameConstants));
+  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(GpuFrameConstants));
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
@@ -140,7 +140,7 @@ bool gfx::CDebugDrawPass::createFrameConstantBuffer()
                                .setIsConstantBuffer(true)
                                .setIsVolatile(true)
                                .setDebugName("DebugDrawCB")
-                               .setByteSize(sizeof(SGpuFrameConstants))
+                               .setByteSize(sizeof(GpuFrameConstants))
                                .setMaxVersions(3)
                                .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
 
