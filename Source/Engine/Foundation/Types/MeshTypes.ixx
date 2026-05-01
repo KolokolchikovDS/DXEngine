@@ -1,3 +1,5 @@
+module;
+#include <Types/SharedRenderTypes.h>
 export module Engine.Foundation.MeshTypes;
 
 import Engine.Foundation.CoreTypes;
@@ -5,40 +7,6 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
-  struct VertexPosition
-  {
-    uint16 x{};
-    uint16 y{};
-    uint16 z{};
-    uint16 pad{};
-  };
-
-  struct VertexAttributes
-  {
-    uint32 normal{}; // packed normal: 10-10-10-2 vector + bitangent sign
-    uint16 tangent{}; // packed tangent: 8-8 octahedral
-    uint16 texCoordU{};
-    uint16 texCoordV{};
-    uint16 pad{};
-  };
-
-  struct Vertex
-  {
-    VertexPosition position;
-    VertexAttributes attributes;
-  };
-
-  struct SplitMeshData
-  {
-    using PositionType  = VertexPosition;
-    using AttributeType = VertexAttributes;
-    using IndexType     = uint32;
-
-    FVector<PositionType> vPos;
-    FVector<AttributeType> vInfo;
-    FVector<IndexType> indices;
-  };
-
   struct StandardMeshData
   {
     using VertexType = Vertex;
@@ -79,8 +47,7 @@ export namespace core
   struct MeshletGeometry
   {
     // Vertex Data
-    FVector<VertexPosition> vertexPositions;
-    FVector<VertexAttributes> vertexAttributes;
+    FVector<Vertex> vertexes;
 
     // Meshlets Data
     FVector<Meshlet> meshlets;

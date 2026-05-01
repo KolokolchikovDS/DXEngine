@@ -62,9 +62,9 @@ namespace
               acc,
               [&](fastgltf::math::fvec3 pos,std::size_t idx)
               {
-                result.vertices[idx].position.x = meshopt_quantizeHalf(pos.x());
-                result.vertices[idx].position.y = meshopt_quantizeHalf(pos.y());
-                result.vertices[idx].position.z = meshopt_quantizeHalf(pos.z());
+                result.vertices[idx].x = meshopt_quantizeHalf(pos.x());
+                result.vertices[idx].y = meshopt_quantizeHalf(pos.y());
+                result.vertices[idx].z = meshopt_quantizeHalf(pos.z());
               });
         });
 
@@ -96,7 +96,7 @@ namespace
                 const auto snormY = static_cast<uint32>(meshopt_quantizeSnorm(ny, 10) + 511) & 0x3FFu;
                 const auto snormZ = static_cast<uint32>(meshopt_quantizeSnorm(nz, 10) + 511) & 0x3FFu;
 
-                result.vertices[idx].attributes.normal =
+                result.vertices[idx].normal =
                     snormX | (snormY << 10u) | (snormZ << 20u);
               });
         });
@@ -121,7 +121,7 @@ namespace
                 const float tsum = std::abs(tx) + std::abs(ty) + std::abs(tz);
                 if (tsum < 1e-6f)
                 {
-                  result.vertices[idx].attributes.tangent = 127u | (127u << 8u);
+                  result.vertices[idx].tangent = 127u | (127u << 8u);
                   return;
                 }
 
@@ -135,9 +135,9 @@ namespace
                 const auto encU = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
                 const auto encV = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
 
-                result.vertices[idx].attributes.tangent = static_cast<uint16>(encU | (encV << 8u));
+                result.vertices[idx].tangent = static_cast<uint16>(encU | (encV << 8u));
 
-                result.vertices[idx].attributes.normal |=
+                result.vertices[idx].normal |=
                     static_cast<uint32>(tang.w() >= 0.0f ? 0u : 1u) << 30u;
               });
         });
@@ -156,8 +156,8 @@ namespace
               acc,
               [&](fastgltf::math::fvec2 uv,std::size_t idx)
               {
-                result.vertices[idx].attributes.texCoordU = meshopt_quantizeHalf(uv.x());
-                result.vertices[idx].attributes.texCoordV = meshopt_quantizeHalf(uv.y());
+                result.vertices[idx].tu = meshopt_quantizeHalf(uv.x());
+                result.vertices[idx].tv = meshopt_quantizeHalf(uv.y());
               });
         });
 

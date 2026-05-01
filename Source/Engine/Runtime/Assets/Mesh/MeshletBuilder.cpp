@@ -317,13 +317,10 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   
   // Fill vertex data
   core::MeshletGeometry result;
-  result.vertexPositions.reserve(mesh.vertices.size());
-  result.vertexAttributes.reserve(mesh.vertices.size());
+  result.vertexes.reserve(mesh.vertices.size());
   for (const auto& v : mesh.vertices)
-  {
-    result.vertexPositions.push_back(v.position);
-    result.vertexAttributes.push_back(v.attributes);
-  }
+    result.vertexes.push_back(v);
+  
 
   // Dequantize positions 
   FVector<Vec3> positions(mesh.vertices.size());
@@ -331,16 +328,16 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   {
     const auto& v = mesh.vertices[i];
     positions[i]  = Vec3(
-        meshopt_dequantizeHalf(v.position.x),
-        meshopt_dequantizeHalf(v.position.y),
-        meshopt_dequantizeHalf(v.position.z));
+        meshopt_dequantizeHalf(v.x),
+        meshopt_dequantizeHalf(v.y),
+        meshopt_dequantizeHalf(v.z));
   }
 
   // Dequantize normals
   FVector<Vec3> normals(mesh.vertices.size());
   for (size_t i = 0; i < mesh.vertices.size(); ++i)
   {
-    const auto& v = mesh.vertices[i].attributes;
+    const auto& v = mesh.vertices[i];
     normals[i]    = Vec3(
         static_cast<float>(v.normal & 1023) / 511.f - 1.f,
         static_cast<float>((v.normal >> 10) & 1023) / 511.f - 1.f,

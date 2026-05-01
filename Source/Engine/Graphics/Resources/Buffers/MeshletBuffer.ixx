@@ -2,6 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
 #include <Core/CheckMacros.h>
+#include <Types/SharedRenderTypes.h>
 export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
@@ -27,8 +28,7 @@ namespace gfx
   public:
     explicit CMeshletBuffer(nvrhi::DeviceHandle device)
       : m_device(device),
-        m_vertexPositionsBuffer{device, "Meshlet Vertex Positions", c_initialVerticesCapacity},
-        m_vertexAttributesBuffer{device, "Meshlet Vertex Attributes", c_initialVerticesCapacity},
+        m_vertexBuffer{device, "Meshlet Vertexes", c_initialVerticesCapacity},
         m_meshletsBuffer{device, "Meshlets Buffer", c_initialMeshletsCapacity},
         m_meshletBoundsBuffer{device, "Meshlet Bounds Buffer", c_initialMeshletsCapacity},
         m_meshletCones{device, "Meshlet Cones", c_initialMeshletsCapacity},
@@ -40,7 +40,7 @@ namespace gfx
 
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo)
     {
-      const auto globalVertexBase           = static_cast<uint32>(m_vertexPositionsBuffer.size());
+      const auto globalVertexBase           = static_cast<uint32>(m_vertexBuffer.size());
       const auto globalMeshletVerticesBase  = static_cast<uint32>(m_meshletVerticesBuffer.size());
       const auto globalMeshletTrianglesBase = static_cast<uint32>(m_meshletTrianglesBuffer.size());
       const auto globalMeshletBase          = static_cast<uint32>(m_meshletsBuffer.size());
@@ -64,8 +64,7 @@ namespace gfx
       {
         ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
         
-        m_vertexPositionsBuffer.appendData(cmdList, meshletGeo.vertexPositions);
-        m_vertexAttributesBuffer.appendData(cmdList, meshletGeo.vertexAttributes);
+        m_vertexBuffer.appendData(cmdList, meshletGeo.vertexes);
         m_meshletVerticesBuffer.appendData(cmdList, meshletGeo.meshletVertexIndices);
         m_meshletTrianglesBuffer.appendData(cmdList, meshletGeo.meshletTriangleIndices);
         m_meshletsBuffer.appendData(cmdList, meshletGeo.meshlets);
@@ -97,8 +96,7 @@ namespace gfx
       BROKEN_INVARIANT(" Not found Mesh id ");
     }
 
-    nvrhi::BufferHandle vertexPositionsBuffer() const { return m_vertexPositionsBuffer.gpuBuffer(); }
-    nvrhi::BufferHandle vertexAttributesBuffer() const { return m_vertexAttributesBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle vertexBuffer() const { return m_vertexBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBoundsBuffer.gpuBuffer(); }
     nvrhi::BufferHandle meshletCones() const { return m_meshletCones.gpuBuffer(); }
@@ -111,8 +109,7 @@ namespace gfx
 
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
 
-    CDynamicStructuredBuffer<core::VertexPosition> m_vertexPositionsBuffer;
-    CDynamicStructuredBuffer<core::VertexAttributes> m_vertexAttributesBuffer;
+    CDynamicStructuredBuffer<Vertex> m_vertexBuffer;
     CDynamicStructuredBuffer<core::Meshlet> m_meshletsBuffer;
     CDynamicStructuredBuffer<core::BoundingSphere> m_meshletBoundsBuffer;
     CDynamicStructuredBuffer<core::MeshletCone> m_meshletCones;

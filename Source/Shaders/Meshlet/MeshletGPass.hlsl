@@ -13,8 +13,7 @@ cbuffer PushConstants : register(b1)
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
 StructuredBuffer<MeshLOD> g_meshLods : register(t1);
-StructuredBuffer<VertexPosition> g_vertexPositions : register(t2);
-StructuredBuffer<VertexAttributes> g_vertexAttributes : register(t3);
+StructuredBuffer<Vertex> g_vertexes : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t4);
 StructuredBuffer<float4> g_meshletBounds : register(t5);
 StructuredBuffer<uint> g_meshletVertices : register(t6);
@@ -132,7 +131,7 @@ void MS(
     vertexIndex = g_meshletVertices[vertexIndex];
 
     vertices[gtid].posH = mul(
-        float4(g_vertexPositions[vertexIndex].x, g_vertexPositions[vertexIndex].y, g_vertexPositions[vertexIndex].z, 1.0),
+        float4(g_vertexes[vertexIndex].x, g_vertexes[vertexIndex].y, g_vertexes[vertexIndex].z, 1.0),
         g_instanceData[globalInstanceIndex].mvp);
 
     float3 color = float3(

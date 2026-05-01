@@ -98,21 +98,15 @@ struct  InstanceData
   FLOAT4X4 mvp;
 };
 
-struct  VertexPosition
+struct  Vertex
 {
   FLOAT16 x;
   FLOAT16 y;
   FLOAT16 z;
-  UINT16 pad;
-};
-
-struct  VertexAttributes
-{
-  UINT32 normal; // 10-10-10-2
   UINT16 tangent; // 8-8 octahedral
+  UINT32 normal; // 10-10-10-2
   FLOAT16 tu;
   FLOAT16 tv;
-  UINT16 pad;
 };
 
 struct  Meshlet

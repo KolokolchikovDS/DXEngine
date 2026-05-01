@@ -11,6 +11,7 @@ import Engine.Graphics.MeshletBuffer;
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Render.Batch;
+import Engine.Foundation.Math;
 
 
 bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CGpuBuffersManager& buffManager)
@@ -80,8 +81,7 @@ void gfx::CMeshletGPass::execute(
       .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
-      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.vertexPositionsBuffer()))
-      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.vertexAttributesBuffer()))
+      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.vertexBuffer()))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletsBuffer()))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletBoundsBuffer()))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletVerticesBuffer()))
@@ -156,7 +156,6 @@ bool gfx::CMeshletGPass::createBindingLayout()
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0))  // t0: instance data
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1))  // t1: LODs
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2))  // t2: vertex positions
-  .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3))  // t3: vertex attributes
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4))  // t4: meshlets
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5))  // t5: meshlet bounds
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6))  // t6: meshlet vertices
