@@ -102,9 +102,7 @@ void gfx::CCullComputePass::execute(
     pushConstants.lodsCount      = renderItem.lodsCount;
     pushConstants.instanceOffset = batch.firstInstance;
     pushConstants.instanceCount  = batch.instanceCount;
-    pushConstants.meshBounds     = Vec4{
-        renderItem.meshBounds.center.x(), renderItem.meshBounds.center.y(),
-        renderItem.meshBounds.center.z(), renderItem.meshBounds.radius};
+    pushConstants.meshBounds     = renderItem.meshBounds;
     pushConstants.maxMeshletCount = renderItem.lod0MeshletsCount;
 
     cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));

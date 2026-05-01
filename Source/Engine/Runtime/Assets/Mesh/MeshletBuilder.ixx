@@ -5,5 +5,5 @@ import Engine.Foundation.MeshTypes;
 
 namespace asset
 {
-  export core::MeshletGeometry buildMeshlets(core::StandardMeshData& mesh);
+  export core::MeshletGeometry buildMeshlets(core::MeshData& mesh);
 }

@@ -42,7 +42,7 @@ export namespace ecs
   
   struct alignas(16) RenderComp
   {
-    core::BoundingSphere sphere{};
+    Vec4 sphere{};
     core::CGpuMeshId meshId{};
     int32 materialId{};
     float scale = 1.0f;

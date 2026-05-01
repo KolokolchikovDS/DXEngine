@@ -136,14 +136,14 @@ namespace
       const FrustumData& frustum,
       const Vec3& objectPos,
       float objectScale,
-      const core::BoundingSphere& objectSphere)
+      const Vec4& objectSphere)
   {
-    float worldCenterX = objectPos.x() + objectSphere.center.x() * objectScale;
-    float worldCenterY = objectPos.y() + objectSphere.center.y() * objectScale;
-    float worldCenterZ = objectPos.z() + objectSphere.center.z() * objectScale;
+    float worldCenterX = objectPos.x() + objectSphere.x() * objectScale;
+    float worldCenterY = objectPos.y() + objectSphere.y() * objectScale;
+    float worldCenterZ = objectPos.z() + objectSphere.z() * objectScale;
     Vec3 worldCenter{worldCenterX, worldCenterY, worldCenterZ};
 
-    float worldRadius = objectSphere.radius * objectScale;
+    float worldRadius = objectSphere.w() * objectScale;
 
     {
       float sumRadii = frustum.sphere.w() + worldRadius;

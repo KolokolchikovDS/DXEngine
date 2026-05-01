@@ -128,7 +128,7 @@ struct  InstancedMeshletPushConstants
   float padding[3];
 };
 
-struct  MeshLOD
+struct  MeshLod
 {
   UINT32 meshletOffset;
   UINT32 meshletCount;

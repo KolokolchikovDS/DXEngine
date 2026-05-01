@@ -76,7 +76,7 @@ uint selectLOD(
     float maxScale,
     float4x4 proj,
     float2 resolution,
-    StructuredBuffer<MeshLOD> meshLods)
+    StructuredBuffer<MeshLod> meshLods)
 {
   if (lodsCount <= 1)
     return 0;

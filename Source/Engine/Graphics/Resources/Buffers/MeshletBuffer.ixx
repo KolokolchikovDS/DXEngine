@@ -110,11 +110,11 @@ namespace gfx
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
 
     CDynamicStructuredBuffer<Vertex> m_vertexBuffer;
-    CDynamicStructuredBuffer<core::Meshlet> m_meshletsBuffer;
-    CDynamicStructuredBuffer<core::BoundingSphere> m_meshletBoundsBuffer;
-    CDynamicStructuredBuffer<core::MeshletCone> m_meshletCones;
+    CDynamicStructuredBuffer<Meshlet> m_meshletsBuffer;
+    CDynamicStructuredBuffer<Vec4> m_meshletBoundsBuffer;
+    CDynamicStructuredBuffer<uint32> m_meshletCones;
     CDynamicStructuredBuffer<uint32> m_meshletVerticesBuffer;
     CDynamicStructuredBuffer<uint32> m_meshletTrianglesBuffer;
-    CDynamicStructuredBuffer<core::MeshLod> m_lodsBuffer;
+    CDynamicStructuredBuffer<MeshLod> m_lodsBuffer;
   };
 }

@@ -12,7 +12,7 @@ cbuffer PushConstants : register(b1)
 };
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<MeshLOD> g_meshLods : register(t1);
+StructuredBuffer<MeshLod> g_meshLods : register(t1);
 
 // Output: compact list of visible instances with their resolved LOD
 RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
@@ -70,7 +70,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       g_framePass.resolution,
       g_meshLods);
 
-  MeshLOD activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
+  MeshLod activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
   
 
   // ----- Write visible instance to compact buffer -----

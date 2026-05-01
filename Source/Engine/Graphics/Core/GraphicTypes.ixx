@@ -17,7 +17,7 @@ export namespace gfx
     uint32 lodBufferOffset{};
     uint32 lodsCount{};
     uint32 lod0MeshletsCount{};
-    core::BoundingSphere meshBounds;
+    Vec4 meshBounds;
 
     bool operator==(const MeshRenderItem& rhs) const noexcept = default;
   };

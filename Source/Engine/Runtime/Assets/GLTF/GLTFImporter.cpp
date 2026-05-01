@@ -36,11 +36,11 @@ namespace
   }
 
 
-  core::StandardMeshData processPrimitive(
+  core::MeshData processPrimitive(
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive)
   {
-    core::StandardMeshData result;
+    core::MeshData result;
 
     if (primitive.indicesAccessor.has_value())
     {
@@ -164,9 +164,9 @@ namespace
     return result;
   }
 
-  FVector<core::StandardMeshData> processAsset(const fastgltf::Asset& asset)
+  FVector<core::MeshData> processAsset(const fastgltf::Asset& asset)
   {
-    FVector<core::StandardMeshData> resultMeshes;
+    FVector<core::MeshData> resultMeshes;
     // TODO: refac this - need loading scene instead single mesh.
     for (const auto& mesh : asset.meshes)
       for (const auto& primitive : mesh.primitives)
@@ -175,7 +175,7 @@ namespace
     return resultMeshes;
   }
 
-  FVector<core::StandardMeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
+  FVector<core::MeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
   {
     fastgltf::Parser parser{};
 
@@ -200,7 +200,7 @@ namespace
 
 namespace asset
 {
-  FVector<core::StandardMeshData> loadMeshFromGltfFile(std::string_view name)
+  FVector<core::MeshData> loadMeshFromGltfFile(std::string_view name)
   {
     const auto meshFolder = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
     if (!efs::folderExists(meshFolder))

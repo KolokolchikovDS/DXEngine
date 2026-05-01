@@ -1,5 +1,6 @@
 module;
 #include <meshoptimizer.h>
+#include <Types/SharedRenderTypes.h>
 module Engine.Runtime.Assets.MeshletBuilder;
 import Engine.Foundation.Math;
 import <algorithm>;
@@ -225,7 +226,7 @@ namespace
 
     localMeshlets.resize(meshletCount);
 
-    core::MeshLod lodInfo;
+    MeshLod lodInfo;
     lodInfo.meshletOffset = static_cast<uint32>(result.meshlets.size());
     lodInfo.meshletCount  = static_cast<uint32>(meshletCount);
     lodInfo.error         = lodError * lodScale;
@@ -247,13 +248,11 @@ namespace
           positions.size(),
           sizeof(Vec3));
 
-      core::BoundingSphere bound{
-          .center = Vec3{bounds.center[0], bounds.center[1], bounds.center[2]},
-          .radius = bounds.radius};
+      Vec4 bound{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
       result.meshletSpheres.push_back(bound);
 
-      core::MeshletCone cone;
-      cone.cone = (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[0])) << 0) |
+      uint32 cone;
+      cone = (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[0])) << 0) |
                   (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[1])) << 8) |
                   (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[2])) << 16) |
                   (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_cutoff_s8)) << 24);
@@ -278,7 +277,7 @@ namespace
       for (uint32 i = 0; i < meshlet.vertex_count; ++i)
         result.meshletVertexIndices.push_back(localMeshletVertices[meshlet.vertex_offset + i]);
 
-      core::Meshlet em;
+      Meshlet em;
       em.triangleCount  = meshlet.triangle_count;
       em.triangleOffset = globalTriangleOffset;
       em.vertexCount    = meshlet.vertex_count;
@@ -289,10 +288,10 @@ namespace
 }
 
 
-core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
+core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
 {
   // Mesh Optimization
-  constexpr auto vertexSize = sizeof(core::StandardMeshData::VertexType);
+  constexpr auto vertexSize = sizeof(core::MeshData::VertexType);
   FVector<uint32> remap(mesh.vertices.size());
   size_t uniqueVertices = meshopt_generateVertexRemap(
       remap.data(),
@@ -354,8 +353,7 @@ core::MeshletGeometry asset::buildMeshlets(core::StandardMeshData& mesh)
   for (const auto& v : positions)
     radius = std::max(radius, center.distance(v));
 
-  result.meshBounds.center = center;
-  result.meshBounds.radius = radius;
+  result.meshBounds = Vec4{center.x(), center.y(), center.z(), radius};
 
   // Build LODs and meshlets
   constexpr size_t minTrianglesForLastLod = c_minTriangles * c_targetMeshletsAtLast;

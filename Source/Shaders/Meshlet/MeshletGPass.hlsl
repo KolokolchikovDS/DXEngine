@@ -12,7 +12,7 @@ cbuffer PushConstants : register(b1)
 };
 
 StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<MeshLOD> g_meshLods : register(t1);
+StructuredBuffer<MeshLod> g_meshLods : register(t1);
 StructuredBuffer<Vertex> g_vertexes : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t4);
 StructuredBuffer<float4> g_meshletBounds : register(t5);
