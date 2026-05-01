@@ -11,6 +11,7 @@
     #define UINT32 std::uint32_t
     #define UINT16 std::uint16_t
     #define FLOAT16 std::uint16_t
+    #define ALIGNAS16 alignas(16)
 #else
     #define FLOAT2 float2
     #define FLOAT3 float3
@@ -19,6 +20,7 @@
     #define UINT32 uint
     #define UINT16 uint16_t
     #define FLOAT16 float16_t
+    #define ALIGNAS16
 #endif
 
 
@@ -35,7 +37,7 @@ enum
   FRUSTUM_PLANE_FAR = 5,
 };
 
-struct FrustumPlane
+struct  FrustumPlane
 {
   FLOAT3 normal;
   float padding;
@@ -43,7 +45,7 @@ struct FrustumPlane
   float padding1;
 };
 
-struct FrustumCone
+struct  FrustumCone
 {
   FLOAT3 tip;
   float height;
@@ -51,7 +53,7 @@ struct FrustumCone
   float angle;
 };
 
-struct FrustumData
+struct  FrustumData
 {
   FrustumPlane planes[6];
   FrustumCone cone;
@@ -59,7 +61,7 @@ struct FrustumData
   FLOAT4 corners[8];
 };
 
-struct FrameData
+struct  FrameData
 {
   FLOAT4X4 view;
   FLOAT4X4 proj;
@@ -70,36 +72,36 @@ struct FrameData
 };
 
 
-struct PerInstanceData
+struct  PerInstanceData
 {
   int perInstanceOffset;
-  float padding[2];
+  float padding[3];
 };
 
-struct InstanceData
+struct  InstanceData
 {
   FLOAT4X4 world;
   FLOAT4X4 mvp;
 };
 
-struct VertexPosition
+struct  VertexPosition
 {
   FLOAT16 x;
   FLOAT16 y;
   FLOAT16 z;
-  uint16_t pad;
+  UINT16 pad;
 };
 
-struct VertexAttributes
+struct  VertexAttributes
 {
   UINT32 normal; // 10-10-10-2
-  uint16_t tangent; // 8-8 octahedral
+  UINT16 tangent; // 8-8 octahedral
   FLOAT16 tu;
   FLOAT16 tv;
-  uint16_t pad;
+  UINT16 pad;
 };
 
-struct Meshlet
+struct  Meshlet
 {
   UINT32 vertexOffset;
   UINT32 triangleOffset;
@@ -107,7 +109,7 @@ struct Meshlet
   UINT32 triangleCount;
 };
 
-struct InstancedMeshletPushConstants
+struct  InstancedMeshletPushConstants
 {
   UINT32 lodsOffset;
   UINT32 lodsCount;
@@ -118,14 +120,15 @@ struct InstancedMeshletPushConstants
   float padding[3];
 };
 
-struct MeshLOD
+struct  MeshLOD
 {
   UINT32 meshletOffset;
   UINT32 meshletCount;
   float error;
+  float padding;
 };
 
-struct BatchInputData
+struct  BatchInputData
 {
   UINT32 instanceOffset;
   UINT32 instanceCount;
@@ -133,19 +136,22 @@ struct BatchInputData
   UINT32 lodsCount;
   FLOAT4 meshBounds;
   UINT32 maxMeshletCount;
+  float padding[3];
 };
 
-struct DispatchIndirectArgs
+struct  DispatchIndirectArgs
 {
   UINT32 ThreadGroupCountX;
   UINT32 ThreadGroupCountY;
   UINT32 ThreadGroupCountZ;
+  float padding;
 };
 
 // Output of the cull compute pass — one per visible instance
-struct VisibleInstance
+struct  VisibleInstance
 {
   UINT32 instanceIndex;   // local index within batch
   UINT32 meshletOffset;   // global meshlet offset for the selected LOD
   UINT32 meshletCount;    // meshlet count for the selected LOD
+  float padding;
 };
