@@ -5,7 +5,7 @@ module Engine.Graphics.Engine;
 
 void gfx::CGraphicsEngine::draw(
     const ecs::CScene& scene,
-    const FVector<core::SCharacterRenderInfo>& text,
+    const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
   beginFrame();
@@ -21,7 +21,7 @@ void gfx::CGraphicsEngine::beginFrame() noexcept
 
 void gfx::CGraphicsEngine::updateResources(
     const ecs::CScene& scene,
-    const FVector<core::SCharacterRenderInfo>& text,
+    const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
   auto& instanceBuffers = m_buffersManager.instanceBuffers();
@@ -45,7 +45,7 @@ void gfx::CGraphicsEngine::updateResources(
 
 void gfx::CGraphicsEngine::drawImpl(
     const ecs::CScene& scene,
-    const FVector<core::SCharacterRenderInfo>& text,
+    const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);

@@ -6,5 +6,5 @@ import Engine.Foundation.CoreTypes;
 
 namespace asset
 {
-  export core::SFontRawData loadFont(const FString& fontName); 
+  export core::FontRawData loadFont(const FString& fontName); 
 }

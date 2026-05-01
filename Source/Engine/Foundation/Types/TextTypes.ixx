@@ -15,17 +15,17 @@ export namespace core
     Concave = 2
   };
 
-  struct SGlyphletInfo
+  struct GlyphletInfo
   {
     uint32 vertexBaseIndex{};
     uint32 triangleBaseIndex{};
     uint32 vertexCount{};
     uint32 primitiveCount{};
 
-    bool operator==(const SGlyphletInfo&) const noexcept = default;
+    bool operator==(const GlyphletInfo&) const noexcept = default;
   };
 
-  struct SCharacterRenderInfo
+  struct CharacterRenderInfo
   {
     Vec2 pos; // TODO: should be replace to the half float
     float scale; // uniform scale TODO: should be replace to the half float
@@ -39,49 +39,49 @@ export namespace core
     FVector<EGlyphPrimitiveType> primitiveTypes;
   };
 
-  struct SFontRawMetaData
+  struct FontRawMetaData
   {
     uint16 unitsPerEm{};
     int16 ascender{};
     int16 descender{};
     int16 lineGap{};
 
-    bool operator==(const SFontRawMetaData&) const noexcept = default;
+    bool operator==(const FontRawMetaData&) const noexcept = default;
   };
 
-  struct SFontMetaData
+  struct FontMetaData
   {
     uint16 unitsPerEm{};
     float ascender{};
     float descender{};
     float lineGap{};
 
-    bool operator==(const SFontMetaData&) const noexcept = default;
+    bool operator==(const FontMetaData&) const noexcept = default;
   };
 
-  struct SGlyphLayoutData
+  struct GlyphLayoutData
   {
     float advanceWidth{};
     float leftSideBearing{};
     Vec2 glyphCenter{};
   };
 
-  struct SGlyphRawData
+  struct GlyphRawData
   {
     SGlyphMeshData mesh;
-    SGlyphLayoutData layout;
+    GlyphLayoutData layout;
   };
 
   using Unicode = uint32;
 
-  struct SFontRawData
+  struct FontRawData
   {
     FString name;
-    FHashFlatMap<Unicode, SGlyphRawData> glyphsRawData;
-    SFontRawMetaData metaData;
+    FHashFlatMap<Unicode, GlyphRawData> glyphsRawData;
+    FontRawMetaData metaData;
     FHashFlatMap<uint64, int16> kerningTable;
 
-    bool operator==(const SFontRawData& rhs) const noexcept
+    bool operator==(const FontRawData& rhs) const noexcept
     {
       return metaData == rhs.metaData && name == rhs.name;
     }
@@ -89,28 +89,28 @@ export namespace core
 
   using GlyphletBufferIndex = uint32;
 
-  struct SGlyphRenderData
+  struct GlyphRenderData
   {
-    SGlyphLayoutData layout;
+    GlyphLayoutData layout;
     GlyphletBufferIndex index;
   };
 
-  struct SFontData
+  struct FontData
   {
     FString name;
-    SFontMetaData metaData;
-    FHashFlatMap<Unicode, SGlyphRenderData> glyphsRenderData;
+    FontMetaData metaData;
+    FHashFlatMap<Unicode, GlyphRenderData> glyphsRenderData;
     FHashFlatMap<uint64, float> kerningTable;
 
-    bool operator==(const SFontData& rhs) const noexcept
+    bool operator==(const FontData& rhs) const noexcept
     {
       return name == rhs.name && metaData == rhs.metaData;
     }
   };
 
-  struct SBakedLine
+  struct BakedTextLine
   {
-    FVector<SCharacterRenderInfo> glyphs;
+    FVector<CharacterRenderInfo> glyphs;
     float width;
   };
 

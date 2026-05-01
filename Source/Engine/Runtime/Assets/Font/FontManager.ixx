@@ -28,7 +28,7 @@ namespace asset
     }
 
     bool containsFont(const FString& fontName) const { return m_fontData.contains(fontName); }
-    const core::SFontData& fontData(const FString& fontName) const { return m_fontData.at(fontName); }
+    const core::FontData& fontData(const FString& fontName) const { return m_fontData.at(fontName); }
 
   private:
     void buildFontGlyphs(const FString& fontName)
@@ -41,13 +41,13 @@ namespace asset
         return;
       }
 
-      core::SFontData result;
+      core::FontData result;
       result.name = std::move(fontRawData.name);
 
       FVector<gfx::GlyphVertexType> vertices;
       FVector<gfx::GlyphTriangleType> triangles;
       FVector<core::EGlyphPrimitiveType> primitiveTypes;
-      FVector<core::SGlyphletInfo> glyphlets;
+      FVector<core::GlyphletInfo> glyphlets;
 
       const float scaleFactor = 1.0f / static_cast<float>(fontRawData.metaData.unitsPerEm);
 
@@ -64,7 +64,7 @@ namespace asset
         auto& [mesh, layout] = rawData;
         assert(mesh.triangles.size() == mesh.primitiveTypes.size());
 
-        core::SGlyphletInfo glyphlet;
+        core::GlyphletInfo glyphlet;
         glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
         glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
         glyphlet.vertexCount       = static_cast<uint32>(mesh.vertices.size());
@@ -77,7 +77,7 @@ namespace asset
         primitiveTypes.append_range(mesh.primitiveTypes);
         glyphlets.push_back(std::move(glyphlet));
 
-        core::SGlyphRenderData grd;
+        core::GlyphRenderData grd;
         grd.index = static_cast<uint32>(glyphlets.size()) - 1;
 
         grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
@@ -94,6 +94,6 @@ namespace asset
     }
 
     gfx::CGpuBuffersManager& m_gpuBuffers;
-    FHashFlatMap<FString, core::SFontData> m_fontData;
+    FHashFlatMap<FString, core::FontData> m_fontData;
   };
 }

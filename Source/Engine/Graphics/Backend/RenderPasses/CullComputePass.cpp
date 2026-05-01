@@ -84,7 +84,7 @@ void gfx::CCullComputePass::execute(
     // Build binding set per batch (because push constants differ)
     auto bindingSetDesc = nvrhi::BindingSetDesc()
                           .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                          .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+                          .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(InstancedMeshletPushConstants)))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
@@ -97,7 +97,7 @@ void gfx::CCullComputePass::execute(
     state.addBindingSet(bindingSet);
     cmdList->setComputeState(state);
 
-    SInstancedMeshletPushConstants pushConstants{};
+    InstancedMeshletPushConstants pushConstants{};
     pushConstants.lodsOffset     = renderItem.lodBufferOffset;
     pushConstants.lodsCount      = renderItem.lodsCount;
     pushConstants.instanceOffset = batch.firstInstance;
@@ -105,7 +105,7 @@ void gfx::CCullComputePass::execute(
     pushConstants.meshBounds     = renderItem.meshBounds;
     pushConstants.maxMeshletCount = renderItem.lod0MeshletsCount;
 
-    cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
+    cmdList->setPushConstants(&pushConstants, sizeof(InstancedMeshletPushConstants));
 
     const uint32 dispatchX = (batch.instanceCount + COMPUTE_GROUP_SIZE_X - 1) / COMPUTE_GROUP_SIZE_X;
     cmdList->dispatch(dispatchX, 1, 1);
@@ -130,7 +130,7 @@ bool gfx::CCullComputePass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Compute)
                     .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: frame data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants))) // b1: push constants
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(InstancedMeshletPushConstants))) // b1: push constants
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: instance data
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: LODs
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: visible instances (output)

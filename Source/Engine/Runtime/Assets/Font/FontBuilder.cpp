@@ -248,9 +248,9 @@ namespace
   }
 }
 
-core::SFontRawData asset::loadFont(const FString& fontName)
+core::FontRawData asset::loadFont(const FString& fontName)
 {
-  core::SFontRawData res;
+  core::FontRawData res;
   FString fileName     = fontName + ".ttf";
   const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
   const auto path      = fontsPath / fileName;
@@ -260,16 +260,16 @@ core::SFontRawData asset::loadFont(const FString& fontName)
   const auto parseResult = ttf::parse_file(path.string().c_str(), &fontData);
   logInfo("Result parsing ttf file ", parseResult);
 
-  FHashFlatMap<uint32, core::SGlyphRawData> glyphsRawData;
+  FHashFlatMap<uint32, core::GlyphRawData> glyphsRawData;
 
   for (const auto& [_, glyph] : fontData.glyphs)
     if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
     {
-      core::SGlyphRawData grd;
+      core::GlyphRawData grd;
       grd.mesh = buildGlyphMesh(glyph);
       checkGlyphPrimitivesAndVerticesSize(grd.mesh, glyph.character);
       
-      core::SGlyphLayoutData gld{};
+      core::GlyphLayoutData gld{};
       gld.advanceWidth    = glyph.advance_width;
       gld.leftSideBearing = glyph.left_side_bearing;
       gld.glyphCenter     = glyph.glyph_center;

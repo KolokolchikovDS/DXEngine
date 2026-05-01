@@ -38,8 +38,8 @@ namespace gfx
   export using GlyphVertexBuffer = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
   export using GlyphTrianglesBuffer = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
   export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
-  export using GlypletInfoBuffer = CStaticStructuredBuffer<core::SGlyphletInfo, 1, c_maxGlyphs>;
-  export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::SCharacterRenderInfo, core::c_numFlyFrames, c_maxRenderQueueGlyphs>;
+  export using GlypletInfoBuffer = CStaticStructuredBuffer<core::GlyphletInfo, 1, c_maxGlyphs>;
+  export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames, c_maxRenderQueueGlyphs>;
 
 
   export constexpr uint32 c_maxDebugLines = 2560;
@@ -113,7 +113,7 @@ namespace gfx
         const FVector<GlyphVertexType>& vertices,
         FVector<gfx::GlyphTriangleType> triangles,
         FVector<core::EGlyphPrimitiveType> types,
-        FVector<core::SGlyphletInfo> info)
+        FVector<core::GlyphletInfo> info)
     {
       auto cmdList = m_device->createCommandList();
       cmdList->open();

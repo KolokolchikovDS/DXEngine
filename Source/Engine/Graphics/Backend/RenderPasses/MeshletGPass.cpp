@@ -78,7 +78,7 @@ void gfx::CMeshletGPass::execute(
   
   auto bindingSetDesc = nvrhi::BindingSetDesc()
       .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-      .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+      .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(InstancedMeshletPushConstants)))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.instanceDataBuffer))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, meshletBuffer.lodsBuffer()))
       .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.vertexBuffer()))
@@ -101,7 +101,7 @@ void gfx::CMeshletGPass::execute(
 
   cmdList->setMeshletState(state);
 
-  SInstancedMeshletPushConstants pushConstants{};
+  InstancedMeshletPushConstants pushConstants{};
 
   for (const auto& batch : context.batches)
   {
@@ -116,7 +116,7 @@ void gfx::CMeshletGPass::execute(
     pushConstants.meshBounds      = renderItem.meshBounds;
     pushConstants.maxMeshletCount = renderItem.lod0MeshletsCount;
 
-    cmdList->setPushConstants(&pushConstants, sizeof(SInstancedMeshletPushConstants));
+    cmdList->setPushConstants(&pushConstants, sizeof(InstancedMeshletPushConstants));
 
     // Indirect dispatch: args are at byte offset 0 in the indirect buffer
     // maxDrawCount = 1 (one indirect command per batch)
@@ -150,7 +150,7 @@ bool gfx::CMeshletGPass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
   .setVisibility(nvrhi::ShaderType::Amplification | nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
   .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0))
-  .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(SInstancedMeshletPushConstants)))
+  .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(InstancedMeshletPushConstants)))
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0))  // t0: instance data
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1))  // t1: LODs
   .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2))  // t2: vertex positions

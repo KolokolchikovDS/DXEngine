@@ -21,9 +21,9 @@ namespace
   }
 }
 
-core::SBakedLine text::bakeLine(const FU32String& line, const core::SFontData& font, STextLayoutOptions opt)
+core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData& font, STextLayoutOptions opt)
 {
-  core::SBakedLine result;
+  core::BakedTextLine result;
   result.glyphs.reserve(line.size());
 
   const auto& glyphsData = font.glyphsRenderData;
@@ -38,7 +38,7 @@ core::SBakedLine text::bakeLine(const FU32String& line, const core::SFontData& f
     if (const auto glyphIt = glyphsData.find(static_cast<core::Unicode>(c)); glyphIt != glyphsData.end())
     {
       const auto& [unicode, glyphData] = *glyphIt;
-      core::SCharacterRenderInfo glyphResult;
+      core::CharacterRenderInfo glyphResult;
       glyphResult.scale      = opt.fontSize;
       glyphResult.glyphIndex = glyphData.index;
 

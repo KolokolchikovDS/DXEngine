@@ -25,7 +25,7 @@ namespace debug
   public:
     CDebugInfoContainer() = default;
 
-    void initDebugInfo(const FVector<CDebugRawString>& strs, const text::STextLayoutOptions& opts, const core::SFontData& font)
+    void initDebugInfo(const FVector<CDebugRawString>& strs, const text::STextLayoutOptions& opts, const core::FontData& font)
     {
       m_perRowOffset = (font.metaData.ascender + font.metaData.descender) * opts.fontSize;
       m_debugStrings.reserve(strs.size());
@@ -44,9 +44,9 @@ namespace debug
       m_glyphsSize = glyphsSize + 10u;
     }
 
-    FVector<core::SCharacterRenderInfo> debugText() const
+    FVector<core::CharacterRenderInfo> debugText() const
     {
-      FVector<core::SCharacterRenderInfo> res;
+      FVector<core::CharacterRenderInfo> res;
       res.reserve(m_glyphsSize);
       for (const auto& str : m_debugStrings)
         res.append_range(str.bakedGlyphs());

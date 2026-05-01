@@ -67,7 +67,7 @@ namespace asset
       FHashFlatMap<uint64, int16> kerning_table;
 
       FHashFlatMap<uint32, Glyph> glyphs;
-      core::SFontRawMetaData meta_data;
+      core::FontRawMetaData meta_data;
     };
 
     export int8 parse_file(const char* file_name, TTFFontData* font_data);

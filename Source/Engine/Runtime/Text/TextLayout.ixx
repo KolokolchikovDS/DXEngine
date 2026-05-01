@@ -15,5 +15,5 @@ namespace text
     float staticPartWidth = 150.0f;
   };
 
-  export core::SBakedLine bakeLine(const FU32String&, const core::SFontData&, STextLayoutOptions);
+  export core::BakedTextLine bakeLine(const FU32String&, const core::FontData&, STextLayoutOptions);
 }

@@ -16,7 +16,7 @@ namespace debug
         const FU32String& staticPart,
         const FU32String& dynamicPart,
         const text::STextLayoutOptions& opts,
-        const core::SFontData& font)
+        const core::FontData& font)
       : m_options{opts},
         m_font{font}
     {
@@ -52,9 +52,9 @@ namespace debug
       return true;
     }
 
-    FVector<core::SCharacterRenderInfo> bakedGlyphs() const noexcept
+    FVector<core::CharacterRenderInfo> bakedGlyphs() const noexcept
     {
-      FVector<core::SCharacterRenderInfo> res;
+      FVector<core::CharacterRenderInfo> res;
       res.reserve(m_staticGlyphs.size() + m_dynamicGlyphs.size());
       res.append_range(m_staticGlyphs);
       res.append_range(m_dynamicGlyphs);
@@ -85,9 +85,9 @@ namespace debug
     FU32String m_staticPart;
     FU32String m_dynamicPart;
     text::STextLayoutOptions m_options;
-    FVector<core::SCharacterRenderInfo> m_staticGlyphs;
-    FVector<core::SCharacterRenderInfo> m_dynamicGlyphs;
-    const core::SFontData& m_font;
+    FVector<core::CharacterRenderInfo> m_staticGlyphs;
+    FVector<core::CharacterRenderInfo> m_dynamicGlyphs;
+    const core::FontData& m_font;
     float m_staticPartWidth  = 0.0f;
     float m_dynamicPartWidth = 0.0f;
   };

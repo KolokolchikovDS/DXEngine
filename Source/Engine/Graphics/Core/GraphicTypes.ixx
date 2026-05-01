@@ -52,7 +52,7 @@ export namespace gfx
     ScreenSpaceTextContext text;
   };
   
-  struct SInstancedMeshletPushConstants
+  struct InstancedMeshletPushConstants
   {
     uint32 lodsOffset;
     uint32 lodsCount;
