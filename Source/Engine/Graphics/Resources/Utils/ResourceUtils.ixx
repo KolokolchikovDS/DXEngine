@@ -45,14 +45,7 @@ export namespace gfx
     assert(pMappedBuf);
 
     memcpy(pMappedBuf, data, size * sizeof(Type));
-    
-    commandList->copyBuffer(
-        gpuBuffer,
-        0,
-        uploadBuffer,
-        0,
-        size * sizeof(Type));
-    
+    commandList->copyBuffer(gpuBuffer, 0, uploadBuffer, 0, size * sizeof(Type));
     device->unmapBuffer(uploadBuffer);
   }
 
@@ -65,13 +58,7 @@ export namespace gfx
   {
     if (countToCopy == 0)
       return;
-    commandList->copyBuffer(
-        destBuffer,
-        0,
-        srcBuffer,
-        0,
-        countToCopy * sizeof(Type));
-
+    commandList->copyBuffer(destBuffer, 0, srcBuffer, 0, countToCopy * sizeof(Type));
   }
 
   template <typename Type>
@@ -84,11 +71,6 @@ export namespace gfx
   {
     if (count == 0)
       return;
-    
-    commandList->writeBuffer(
-        gpuBuffer,
-        data,
-        count * sizeof(Type),
-        destOffsetIndex * sizeof(Type));
+    commandList->writeBuffer(gpuBuffer, data, count * sizeof(Type), destOffsetIndex * sizeof(Type));
   }
 }

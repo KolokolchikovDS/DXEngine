@@ -7,6 +7,7 @@ export module Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
+import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
@@ -30,24 +31,23 @@ namespace gfx
   export constexpr uint32 c_maxGlyphs            = 1024;
   export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
 
-  // TODO: need to implement dynamically resizable buffers.
-  export using InstanceDataBuffer    = CStaticStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames, core::c_maxInstances>;
+  export using InstanceDataBuffer = CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>;
 
   // TODO: need to implement dynamically resizable buffers.
-  export using GlyphVertexBuffer = CStaticStructuredBuffer<GlyphVertexType, 1, c_maxGlyphsVertices>;
-  export using GlyphTrianglesBuffer = CStaticStructuredBuffer<GlyphTriangleType, 1, c_maxGlyphsTriangles>;
-  export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1, c_maxGlyphsTriangles>;
-  export using GlypletInfoBuffer = CStaticStructuredBuffer<core::GlyphletInfo, 1, c_maxGlyphs>;
-  export using TextRenderQueueBuffer = CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames, c_maxRenderQueueGlyphs>;
+  export using GlyphVertexBuffer       = CStaticStructuredBuffer<GlyphVertexType>;
+  export using GlyphTrianglesBuffer    = CStaticStructuredBuffer<GlyphTriangleType>;
+  export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType>;
+  export using GlypletInfoBuffer       = CStaticStructuredBuffer<core::GlyphletInfo>;
+  export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames>;
 
 
   export constexpr uint32 c_maxDebugLines = 2560;
-  export using DebugLinesBuffer           = CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames, c_maxDebugLines>;
+  export using DebugLinesBuffer           = CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
 
   export struct InstanceBuffers
   {
     explicit InstanceBuffers(nvrhi::IDevice* pDevice)
-      : instanceDataBuffer{pDevice, "Instance Data "}
+      : instanceDataBuffer{pDevice, "Instance Data"}
     {
     }
 
@@ -57,11 +57,11 @@ namespace gfx
   export struct TextBuffers
   {
     explicit TextBuffers(nvrhi::IDevice* pDevice)
-      : glyphVertexBuffer{pDevice, "Glyph vertexes "},
-        glyphTrianglesBuffer{pDevice, "Glyph triangles"},
-        glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive"},
-        glypletInfoBuffer{pDevice, "Glyphlet info"},
-        textRenderQueueBuffer{pDevice, "Text Render Queue"}
+      : glyphVertexBuffer{pDevice, "Glyph vertexes ", c_maxGlyphsVertices},
+        glyphTrianglesBuffer{pDevice, "Glyph triangles", c_maxGlyphsTriangles},
+        glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive", c_maxGlyphsTriangles},
+        glypletInfoBuffer{pDevice, "Glyphlet info", c_maxGlyphs},
+        textRenderQueueBuffer{pDevice, "Text Render Queue", c_maxRenderQueueGlyphs}
     {
     }
 
@@ -75,10 +75,10 @@ namespace gfx
   export struct DebugPrimitivesBuffer
   {
     explicit DebugPrimitivesBuffer(nvrhi::IDevice* pDevice)
-      : linesRenderQueue{pDevice, "Debug Lines Render Queue"}
+      : linesRenderQueue{pDevice, "Debug Lines Render Queue", c_maxDebugLines}
     {
     }
-    
+
     DebugLinesBuffer linesRenderQueue;
   };
 
@@ -105,7 +105,7 @@ namespace gfx
 
     DebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
     const DebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
-    
+
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
         FVector<gfx::GlyphTriangleType> triangles,
@@ -116,11 +116,11 @@ namespace gfx
       cmdList->open();
       {
         ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-      
-        m_textBuffers.glyphVertexBuffer.updateBufferData(cmdList, 0, vertices);
-        m_textBuffers.glyphTrianglesBuffer.updateBufferData(cmdList, 0, triangles);
-        m_textBuffers.glyphPerPrimitiveBuffer.updateBufferData(cmdList, 0, types);
-        m_textBuffers.glypletInfoBuffer.updateBufferData(cmdList, 0, info);
+
+        m_textBuffers.glyphVertexBuffer.updateData(cmdList, 0, vertices);
+        m_textBuffers.glyphTrianglesBuffer.updateData(cmdList, 0, triangles);
+        m_textBuffers.glyphPerPrimitiveBuffer.updateData(cmdList, 0, types);
+        m_textBuffers.glypletInfoBuffer.updateData(cmdList, 0, info);
       }
 
       cmdList->close();
@@ -129,7 +129,7 @@ namespace gfx
 
   private:
     nvrhi::IDevice* m_device;
-    
+
     InstanceBuffers m_instanceBuffers;
     TextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;

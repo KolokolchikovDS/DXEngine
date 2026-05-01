@@ -34,9 +34,9 @@ void gfx::CGraphicsEngine::updateResources(
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
       
-    instanceBuffers.instanceDataBuffer.updateBufferData(cmdList, m_currentFrameIndex, matrices.data(), matrices.size());
-    m_buffersManager.textBuffers().textRenderQueueBuffer.updateBufferData(cmdList, m_currentFrameIndex, text);
-    m_buffersManager.debugBuffer().linesRenderQueue.updateBufferData(cmdList, m_currentFrameIndex, linesQueue);
+    instanceBuffers.instanceDataBuffer.updateData(cmdList, m_currentFrameIndex, matrices.data(), matrices.size());
+    m_buffersManager.textBuffers().textRenderQueueBuffer.updateData(cmdList, m_currentFrameIndex, text);
+    m_buffersManager.debugBuffer().linesRenderQueue.updateData(cmdList, m_currentFrameIndex, linesQueue);
   }
 
   cmdList->close();
