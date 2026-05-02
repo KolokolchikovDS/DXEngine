@@ -26,46 +26,52 @@ namespace gfx
   export using GlyphVertexType   = Vec2;
   export using GlyphTriangleType = Vec3UI;
 
-  export constexpr uint32 c_maxGlyphsVertices    = 16'384;
-  export constexpr uint32 c_maxGlyphsTriangles   = 16'384;
-  export constexpr uint32 c_maxGlyphs            = 1024;
-  export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
-  export constexpr uint32 c_maxDebugLines = 2560;
+  constexpr size_t c_initialGlyphsVerticesCapacity       = 10 * 1024;
+  constexpr size_t c_initialGlyphsTrianglesCapacity      = 10 * 1024;
+  constexpr size_t c_initialGlyphsCapacity               = 1024;
+  constexpr size_t c_initialRenderQueueGlyphsCapacity    = 1024;
+  constexpr size_t c_initialDebugLinesCapacity           = 1024;
+  constexpr size_t c_initialInstanceCapacity = 1024;
 
-  
+
+  // TODO: It needs to be moved into a separate class and implemented similarly to CMeshletBuffer.
   export struct TextBuffers
   {
     explicit TextBuffers(nvrhi::IDevice* pDevice)
-      : glyphVertexBuffer{pDevice, "Glyph vertexes ", c_maxGlyphsVertices},
-        glyphTrianglesBuffer{pDevice, "Glyph triangles", c_maxGlyphsTriangles},
-        glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive", c_maxGlyphsTriangles},
-        glypletInfoBuffer{pDevice, "Glyphlet info", c_maxGlyphs},
-        textRenderQueueBuffer{pDevice, "Text Render Queue", c_maxRenderQueueGlyphs}
+      : glyphVertexBuffer{pDevice, "Glyph vertexes ", c_initialGlyphsVerticesCapacity},
+        glyphTrianglesBuffer{pDevice, "Glyph triangles", c_initialGlyphsTrianglesCapacity},
+        glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive", c_initialGlyphsTrianglesCapacity},
+        glypletInfoBuffer{pDevice, "Glyphlet info", c_initialGlyphsCapacity},
+        textRenderQueueBuffer{pDevice, "Text Render Queue", c_initialRenderQueueGlyphsCapacity}
     {
     }
 
-    CStaticStructuredBuffer<GlyphVertexType, 1> glyphVertexBuffer;
-    CStaticStructuredBuffer<GlyphTriangleType, 1> glyphTrianglesBuffer;
-    CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1> glyphPerPrimitiveBuffer;
-    CStaticStructuredBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
-    CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
+    CDynamicStructuredBuffer<GlyphVertexType, 1> glyphVertexBuffer;
+    CDynamicStructuredBuffer<GlyphTriangleType, 1> glyphTrianglesBuffer;
+    CDynamicStructuredBuffer<core::EGlyphPrimitiveType, 1> glyphPerPrimitiveBuffer;
+    CDynamicStructuredBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
+    CDynamicStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
   };
-  
+
 
   export class CGpuBuffersManager
   {
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
-        m_instanceBuffer{pDevice, "Instance Data", 1024},
+        m_instanceBuffer{pDevice, "Instance Data", c_initialInstanceCapacity},
         m_textBuffers{m_device},
         m_meshletBuffer{m_device},
-        m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_maxDebugLines}
+        m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_initialDebugLinesCapacity}
     {
     }
 
     CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() noexcept { return m_instanceBuffer; }
-    const CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() const noexcept { return m_instanceBuffer; }
+
+    const CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() const noexcept
+    {
+      return m_instanceBuffer;
+    }
 
     TextBuffers& textBuffers() noexcept { return m_textBuffers; }
     const TextBuffers& textBuffers() const noexcept { return m_textBuffers; }
@@ -99,7 +105,7 @@ namespace gfx
 
   private:
     nvrhi::IDevice* m_device;
-    
+
     CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames> m_instanceBuffer;
     TextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;
