@@ -30,28 +30,16 @@ namespace gfx
   export constexpr uint32 c_maxGlyphsTriangles   = 16'384;
   export constexpr uint32 c_maxGlyphs            = 1024;
   export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
-
-  export using InstanceDataBuffer = CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>;
-
-  // TODO: need to implement dynamically resizable buffers.
-  export using GlyphVertexBuffer       = CStaticStructuredBuffer<GlyphVertexType>;
-  export using GlyphTrianglesBuffer    = CStaticStructuredBuffer<GlyphTriangleType>;
-  export using GlyphPerPrimitiveBuffer = CStaticStructuredBuffer<core::EGlyphPrimitiveType>;
-  export using GlypletInfoBuffer       = CStaticStructuredBuffer<core::GlyphletInfo>;
-  export using TextRenderQueueBuffer   = CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames>;
-
-
   export constexpr uint32 c_maxDebugLines = 2560;
-  export using DebugLinesBuffer           = CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
 
   export struct InstanceBuffers
   {
     explicit InstanceBuffers(nvrhi::IDevice* pDevice)
-      : instanceDataBuffer{pDevice, "Instance Data"}
+      : instanceDataBuffer{pDevice, "Instance Data", 1024}
     {
     }
 
-    InstanceDataBuffer instanceDataBuffer;
+    CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames> instanceDataBuffer;
   };
 
   export struct TextBuffers
@@ -65,11 +53,11 @@ namespace gfx
     {
     }
 
-    GlyphVertexBuffer glyphVertexBuffer;
-    GlyphTrianglesBuffer glyphTrianglesBuffer;
-    GlyphPerPrimitiveBuffer glyphPerPrimitiveBuffer;
-    GlypletInfoBuffer glypletInfoBuffer;
-    TextRenderQueueBuffer textRenderQueueBuffer;
+    CStaticStructuredBuffer<GlyphVertexType, 1> glyphVertexBuffer;
+    CStaticStructuredBuffer<GlyphTriangleType, 1> glyphTrianglesBuffer;
+    CStaticStructuredBuffer<core::EGlyphPrimitiveType, 1> glyphPerPrimitiveBuffer;
+    CStaticStructuredBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
+    CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
   };
 
   export struct DebugPrimitivesBuffer
@@ -79,7 +67,7 @@ namespace gfx
     {
     }
 
-    DebugLinesBuffer linesRenderQueue;
+    CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames> linesRenderQueue;
   };
 
   export class CGpuBuffersManager

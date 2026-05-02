@@ -96,25 +96,25 @@ namespace gfx
       BROKEN_INVARIANT(" Not found Mesh id ");
     }
 
-    nvrhi::BufferHandle vertexBuffer() const { return m_vertexBuffer.gpuBuffer(); }
-    nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(); }
-    nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBoundsBuffer.gpuBuffer(); }
-    nvrhi::BufferHandle meshletCones() const { return m_meshletCones.gpuBuffer(); }
-    nvrhi::BufferHandle meshletVerticesBuffer() const { return m_meshletVerticesBuffer.gpuBuffer(); }
-    nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(); }
-    nvrhi::BufferHandle lodsBuffer() const { return m_lodsBuffer.gpuBuffer(); }
+    nvrhi::BufferHandle vertexBuffer() const { return m_vertexBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBoundsBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle meshletCones() const { return m_meshletCones.gpuBuffer(0); }
+    nvrhi::BufferHandle meshletVerticesBuffer() const { return m_meshletVerticesBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle lodsBuffer() const { return m_lodsBuffer.gpuBuffer(0); }
 
   private:
     nvrhi::DeviceHandle m_device;
 
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
 
-    CDynamicStructuredBuffer<Vertex> m_vertexBuffer;
-    CDynamicStructuredBuffer<Meshlet> m_meshletsBuffer;
-    CDynamicStructuredBuffer<Vec4> m_meshletBoundsBuffer;
-    CDynamicStructuredBuffer<uint32> m_meshletCones;
-    CDynamicStructuredBuffer<uint32> m_meshletVerticesBuffer;
-    CDynamicStructuredBuffer<uint32> m_meshletTrianglesBuffer;
-    CDynamicStructuredBuffer<MeshLod> m_lodsBuffer;
+    CDynamicStructuredBuffer<Vertex, 1> m_vertexBuffer;
+    CDynamicStructuredBuffer<Meshlet, 1> m_meshletsBuffer;
+    CDynamicStructuredBuffer<Vec4, 1> m_meshletBoundsBuffer;
+    CDynamicStructuredBuffer<uint32, 1> m_meshletCones;
+    CDynamicStructuredBuffer<uint32, 1> m_meshletVerticesBuffer;
+    CDynamicStructuredBuffer<uint32, 1> m_meshletTrianglesBuffer;
+    CDynamicStructuredBuffer<MeshLod, 1> m_lodsBuffer;
   };
 }

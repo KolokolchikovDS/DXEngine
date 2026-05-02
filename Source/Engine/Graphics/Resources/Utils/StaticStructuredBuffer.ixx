@@ -8,13 +8,13 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  export template <typename Type, size_t numBuffs = 1>
+  export template <typename Type, size_t numBuffs>
   class CStaticStructuredBuffer
   {
     static_assert(numBuffs > 0);
 
   public:
-    explicit CStaticStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t count = 128)
+    explicit CStaticStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t count)
       : m_device{device},
         m_count{count}
     {

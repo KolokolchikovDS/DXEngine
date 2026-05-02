@@ -10,17 +10,17 @@ import <algorithm>;
 
 namespace gfx
 {
-  export template <typename Type, size_t numBuffs = 1>
+  export template <typename Type, size_t numBuffs>
   class CDynamicStructuredBuffer
   {
     static_assert(numBuffs > 0);
 
   public:
-    explicit CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity = 128);
+    explicit CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity);
 
     size_t appendData(nvrhi::CommandListHandle commandList, const FVector<Type>& data);
 
-    nvrhi::BufferHandle gpuBuffer(size_t index = 0) const noexcept { return m_gpuBuffers[index]; }
+    nvrhi::BufferHandle gpuBuffer(size_t index) const noexcept { return m_gpuBuffers[index]; }
     size_t size() const noexcept { return m_currentCount; }
     size_t capacity() const noexcept { return m_capacity; }
 
