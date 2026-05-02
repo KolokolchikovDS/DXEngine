@@ -26,15 +26,15 @@ namespace gfx
   export using GlyphVertexType   = Vec2;
   export using GlyphTriangleType = Vec3UI;
 
-  constexpr size_t c_initialGlyphsVerticesCapacity       = 10 * 1024;
-  constexpr size_t c_initialGlyphsTrianglesCapacity      = 10 * 1024;
-  constexpr size_t c_initialGlyphsCapacity               = 1024;
-  constexpr size_t c_initialRenderQueueGlyphsCapacity    = 1024;
-  constexpr size_t c_initialDebugLinesCapacity           = 1024;
-  constexpr size_t c_initialInstanceCapacity = 1024;
+  constexpr size_t c_initialGlyphsVerticesCapacity    = 10 * 1024;
+  constexpr size_t c_initialGlyphsTrianglesCapacity   = 10 * 1024;
+  constexpr size_t c_initialGlyphsCapacity            = 1024;
+  constexpr size_t c_initialRenderQueueGlyphsCapacity = 1024;
+  constexpr size_t c_initialDebugLinesCapacity        = 1024;
+  constexpr size_t c_initialInstanceCapacity          = 1024;
 
 
-  // TODO: It needs to be moved into a separate class and implemented similarly to CMeshletBuffer.
+  // TODO: It needs to be moved into a separate file and implemented similarly to CMeshletBuffer.
   export struct TextBuffers
   {
     explicit TextBuffers(nvrhi::IDevice* pDevice)
@@ -56,31 +56,35 @@ namespace gfx
 
   export class CGpuBuffersManager
   {
+    using DebugPrimitivesBuffer = CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
+    using InstanceBuffer = CDynamicStructuredBuffer<InstanceData, core::c_numFlyFrames>;
+    using FrameDataBuffer = CDynamicStructuredBuffer<FrameData, core::c_numFlyFrames>;
+    
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
-        m_instanceBuffer{pDevice, "Instance Data", c_initialInstanceCapacity},
         m_textBuffers{m_device},
         m_meshletBuffer{m_device},
-        m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_initialDebugLinesCapacity}
+        m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
+        m_instanceBuffer{pDevice, "Instance Data", c_initialInstanceCapacity},
+        m_frameDataBuffer{pDevice, "Frame Data", 1}
     {
     }
 
-    CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() noexcept { return m_instanceBuffer; }
+    InstanceBuffer& instanceDataBuffer() noexcept { return m_instanceBuffer; }
+    const InstanceBuffer& instanceDataBuffer() const noexcept { return m_instanceBuffer;  }
 
-    const CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() const noexcept
-    {
-      return m_instanceBuffer;
-    }
-
-    TextBuffers& textBuffers() noexcept { return m_textBuffers; }
-    const TextBuffers& textBuffers() const noexcept { return m_textBuffers; }
+    TextBuffers& textBuffer() noexcept { return m_textBuffers; }
+    const TextBuffers& textBuffer() const noexcept { return m_textBuffers; }
 
     CMeshletBuffer& meshletBuffer() noexcept { return m_meshletBuffer; }
     const CMeshletBuffer& meshletBuffer() const noexcept { return m_meshletBuffer; }
 
-    CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>& debugBuffer() noexcept { return m_debugPrimitives; }
-    const CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>& debugBuffer() const noexcept { return m_debugPrimitives; }
+    DebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
+    const DebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
+
+    FrameDataBuffer& frameDataBuffer() noexcept { return m_frameDataBuffer; }
+    const FrameDataBuffer& frameDataBuffer() const noexcept { return m_frameDataBuffer; }
 
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
@@ -106,9 +110,10 @@ namespace gfx
   private:
     nvrhi::IDevice* m_device;
 
-    CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames> m_instanceBuffer;
     TextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;
-    CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames> m_debugPrimitives;
+    DebugPrimitivesBuffer m_debugPrimitives;
+    InstanceBuffer m_instanceBuffer;
+    FrameDataBuffer m_frameDataBuffer;
   };
 }

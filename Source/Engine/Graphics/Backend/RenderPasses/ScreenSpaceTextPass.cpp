@@ -75,7 +75,7 @@ void gfx::CScreenSpaceTextPass::execute(
 
   const auto projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
 
-  const auto& textBuffers = m_buffersManager->textBuffers();
+  const auto& textBuffers = m_buffersManager->textBuffer();
   auto bindingSetDesc     = nvrhi::BindingSetDesc()
                             .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, textBuffers.glyphVertexBuffer.gpuBuffer(0)))
                             .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.glyphTrianglesBuffer.gpuBuffer(0)))

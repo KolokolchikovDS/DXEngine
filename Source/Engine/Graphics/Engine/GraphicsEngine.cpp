@@ -24,7 +24,7 @@ void gfx::CGraphicsEngine::updateResources(
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
-  auto& instanceBuffer = m_buffersManager.instanceBuffers();
+  auto& instanceBuffer = m_buffersManager.instanceDataBuffer();
 
   const auto& renderQueue = scene.renderQueue();
   const auto& matrices    = renderQueue.matrices();
@@ -35,7 +35,7 @@ void gfx::CGraphicsEngine::updateResources(
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
       
     instanceBuffer.updateData(cmdList, m_currentFrameIndex, matrices.data(), matrices.size());
-    m_buffersManager.textBuffers().textRenderQueueBuffer.updateData(cmdList, m_currentFrameIndex, text);
+    m_buffersManager.textBuffer().textRenderQueueBuffer.updateData(cmdList, m_currentFrameIndex, text);
     m_buffersManager.debugBuffer().updateData(cmdList, m_currentFrameIndex, linesQueue);
   }
 
@@ -51,7 +51,7 @@ void gfx::CGraphicsEngine::drawImpl(
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
   const auto& renderQueue     = scene.renderQueue();
-  const auto& instanceBuffers = m_buffersManager.instanceBuffers();
+  const auto& instanceBuffers = m_buffersManager.instanceDataBuffer();
 
   RenderResources resources;
   resources.instanceDataBuffer    = instanceBuffers.gpuBuffer(m_currentFrameIndex);

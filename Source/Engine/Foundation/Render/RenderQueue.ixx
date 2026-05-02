@@ -1,3 +1,5 @@
+module;
+#include <Types/SharedRenderTypes.h>
 export module Engine.Foundation.Render.Queue;
 
 import Engine.Foundation.Render.Batch;
@@ -92,12 +94,12 @@ namespace core
     }
 
 
-    const FVector<GpuInstanceData>& matrices() const noexcept { return m_instanceData; }
+    const FVector<InstanceData>& matrices() const noexcept { return m_instanceData; }
     const FVector<RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:
     FVector<SRenderCommand> m_commands;
-    FVector<GpuInstanceData> m_instanceData;
+    FVector<InstanceData> m_instanceData;
     FVector<EntityId> m_entities;
     FVector<RenderBatch> m_batches;
   };

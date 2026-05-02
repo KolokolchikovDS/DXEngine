@@ -8,12 +8,6 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
-  struct GpuInstanceData
-  {
-    Matrix world;
-    Matrix mvp;
-  };
-
   struct WindowDimensions
   {
     int32 width;
