@@ -59,6 +59,7 @@ namespace gfx
     using DebugPrimitivesBuffer = CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
     using InstanceBuffer = CDynamicStructuredBuffer<InstanceData, core::c_numFlyFrames>;
     using FrameDataBuffer = CDynamicStructuredBuffer<FrameData, core::c_numFlyFrames>;
+    using MonitorDataBuffer = CDynamicStructuredBuffer<MonitorData, core::c_numFlyFrames>;
     
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
@@ -67,7 +68,8 @@ namespace gfx
         m_meshletBuffer{m_device},
         m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
         m_instanceBuffer{pDevice, "Instance Data", c_initialInstanceCapacity},
-        m_frameDataBuffer{pDevice, "Frame Data", 1}
+        m_frameDataBuffer{pDevice, "Frame Data", 1},
+        m_monitorBuffer{pDevice, "Monitor Data", 1}
     {
     }
 
@@ -85,6 +87,9 @@ namespace gfx
 
     FrameDataBuffer& frameDataBuffer() noexcept { return m_frameDataBuffer; }
     const FrameDataBuffer& frameDataBuffer() const noexcept { return m_frameDataBuffer; }
+
+    MonitorDataBuffer& monitorDataBuffer() noexcept { return m_monitorBuffer; }
+    const MonitorDataBuffer& monitorDataBuffer() const noexcept { return m_monitorBuffer; }
 
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
@@ -115,5 +120,6 @@ namespace gfx
     DebugPrimitivesBuffer m_debugPrimitives;
     InstanceBuffer m_instanceBuffer;
     FrameDataBuffer m_frameDataBuffer;
+    MonitorDataBuffer m_monitorBuffer;
   };
 }

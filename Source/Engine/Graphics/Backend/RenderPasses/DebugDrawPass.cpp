@@ -35,13 +35,7 @@ bool gfx::CDebugDrawPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferI
     logError(__FUNCTION__, " - createGraphicPipeline failed");
     return false;
   }
-
-  if (!createFrameConstantBuffer())
-  {
-    logError(__FUNCTION__, " - create frame constant buffer failed");
-    return false;
-  }
-
+  
   return true;
 }
 
@@ -53,24 +47,15 @@ void gfx::CDebugDrawPass::resize()
 void gfx::CDebugDrawPass::execute(
     nvrhi::CommandListHandle cmdList,
     const RenderResources& resources,
-    const RenderFrameContext& context,
     uint32 linesCount)
 {
   if (!m_pipeline)
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
 
-  GpuFrameConstants gpuFrameConstants;
-  gpuFrameConstants.view     = context.frameConstants.view;
-  gpuFrameConstants.proj     = context.frameConstants.proj;
-  gpuFrameConstants.viewProj = context.frameConstants.viewProj;
-  gpuFrameConstants.frustum  = context.frameConstants.frustum;
-
-  cmdList->writeBuffer(m_frameConstantBuffer, &gpuFrameConstants, sizeof(GpuFrameConstants));
-
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_frameConstantBuffer))
-                        .addItem(nvrhi::BindingSetItem::PushConstants(1, sizeof(DebugLines)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.debugLineRenderQueue));
+                        .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(DebugLines)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.frameDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.debugLineRenderQueue));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -112,9 +97,9 @@ bool gfx::CDebugDrawPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::VolatileConstantBuffer(0)) // b0: per frame render data
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(1, sizeof(DebugLines))) //b1 LinesCount
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)); // t0: LineRender Item
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(0, sizeof(DebugLines))) //b1 LinesCount
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: frame data
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)); // t1: LineRender Item
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;
@@ -132,18 +117,4 @@ bool gfx::CDebugDrawPass::createPipeline(const nvrhi::FramebufferInfo& fbInfo)
 
   m_pipeline = m_device->createMeshletPipeline(psoDesc, fbInfo);
   return m_pipeline != nullptr;
-}
-
-bool gfx::CDebugDrawPass::createFrameConstantBuffer()
-{
-  const auto frameBufferDesc = nvrhi::BufferDesc{}
-                               .setIsConstantBuffer(true)
-                               .setIsVolatile(true)
-                               .setDebugName("DebugDrawCB")
-                               .setByteSize(sizeof(GpuFrameConstants))
-                               .setMaxVersions(3)
-                               .enableAutomaticStateTracking(nvrhi::ResourceStates::ConstantBuffer);
-
-  m_frameConstantBuffer = m_device->createBuffer(frameBufferDesc);
-  return m_frameConstantBuffer != nullptr;
 }

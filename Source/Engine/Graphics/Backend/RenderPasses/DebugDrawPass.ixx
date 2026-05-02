@@ -15,13 +15,12 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CGpuBuffersManager&);
     void resize();
-    void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameContext&, uint32);
+    void execute(nvrhi::CommandListHandle, const RenderResources&, uint32);
 
   private:
     bool createShaders();
     bool createBindingLayout();
     bool createPipeline(const nvrhi::FramebufferInfo&);
-    bool createFrameConstantBuffer();
 
     nvrhi::DeviceHandle m_device;
     const CGpuBuffersManager* m_buffersManager = nullptr;
@@ -29,7 +28,5 @@ namespace gfx
     nvrhi::ShaderHandle m_pixelShader;
     nvrhi::MeshletPipelineHandle m_pipeline;
     nvrhi::BindingLayoutHandle m_bindingLayout;
-    nvrhi::BufferHandle m_frameConstantBuffer;
-    
   };
 }

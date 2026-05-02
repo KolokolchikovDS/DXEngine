@@ -16,7 +16,7 @@ void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderRes
 {
   m_cullPass.execute(cmdList, resources, context);
   m_meshletGPass.execute(cmdList, resources, context, m_cullPass);
-  m_debugDrawPass.execute(cmdList, resources, context, lines);
+  m_debugDrawPass.execute(cmdList, resources, lines);
   m_ssTextPass.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), context.text);
   m_compositePass.execute(cmdList, resources.pFrameBuffer, m_ssTextPass.resultTexture());
 }

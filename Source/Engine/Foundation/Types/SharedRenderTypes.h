@@ -81,6 +81,10 @@ struct FrameData
   FLOAT4X4 proj;
   FLOAT4X4 viewProj;
   FrustumData frustum;
+};
+
+struct MonitorData
+{
   FLOAT2 resolution;
   float padding[2];
 };

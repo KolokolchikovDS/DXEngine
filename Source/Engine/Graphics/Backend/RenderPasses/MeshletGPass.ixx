@@ -22,7 +22,6 @@ namespace gfx
     bool createShaders();
     bool createBindingLayout();
     bool createPipeline(const nvrhi::FramebufferInfo&);
-    bool createFrameConstantBuffer();
 
     nvrhi::DeviceHandle m_device;
     const CGpuBuffersManager* m_buffersManager = nullptr;
@@ -31,6 +30,5 @@ namespace gfx
     nvrhi::ShaderHandle m_pixelShader;
     nvrhi::MeshletPipelineHandle m_pipeline;
     nvrhi::BindingLayoutHandle m_bindingLayout;
-    nvrhi::BufferHandle m_frameConstantBuffer;
   };
 }

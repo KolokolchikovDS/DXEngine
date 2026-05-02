@@ -37,14 +37,14 @@ namespace gfx
 
   export struct ProfileGpuCmdQueue
   {
-    __forceinline ProfileGpuCmdQueue(ID3D12CommandQueue* cmdQueue, const char* name, core::CColor color)
+    ProfileGpuCmdQueue(ID3D12CommandQueue* cmdQueue, const char* name, core::CColor color)
       : m_cmdQueue{cmdQueue}
     {
       if constexpr (c_profilingEnabled)
         PIXBeginEvent(cmdQueue, PIX_COLOR(color.m_red, color.m_green, color.m_blue), name);
     }
 
-    __forceinline ~ProfileGpuCmdQueue()
+    ~ProfileGpuCmdQueue()
     {
       if constexpr (c_profilingEnabled)
         PIXEndEvent(m_cmdQueue);

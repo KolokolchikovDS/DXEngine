@@ -23,7 +23,6 @@ namespace gfx
     bool createShaders();
     bool createBindingLayout();
     bool createPipeline();
-    bool createFrameConstantBuffer();
     bool createOutputBuffers();
 
     nvrhi::DeviceHandle m_device;
@@ -31,7 +30,6 @@ namespace gfx
     nvrhi::ShaderHandle m_computeShader;
     nvrhi::ComputePipelineHandle m_pipeline;
     nvrhi::BindingLayoutHandle m_bindingLayout;
-    nvrhi::BufferHandle m_frameConstantBuffer;
 
     nvrhi::BufferHandle m_visibleInstancesBuffer;
     nvrhi::BufferHandle m_indirectArgsBuffer;

@@ -11,7 +11,7 @@ import Engine.Foundation.Render.Batch;
 
 export namespace gfx
 {
-  struct  MeshRenderItem
+  struct MeshRenderItem
   {
     uint32 lodBufferOffset{};
     uint32 lodsCount{};
@@ -20,24 +20,16 @@ export namespace gfx
 
     bool operator==(const MeshRenderItem& rhs) const noexcept = default;
   };
-  
+
   struct RenderResources
   {
-    nvrhi::IFramebuffer* pFrameBuffer         = nullptr;
-    nvrhi::BufferHandle instanceDataBuffer    = nullptr;
-    nvrhi::BufferHandle debugLineRenderQueue  = nullptr;
+    nvrhi::IFramebuffer* pFrameBuffer        = nullptr;
+    nvrhi::BufferHandle instanceDataBuffer   = nullptr;
+    nvrhi::BufferHandle frameDataBuffer      = nullptr;
+    nvrhi::BufferHandle monitorDataBuffer    = nullptr;
+    nvrhi::BufferHandle debugLineRenderQueue = nullptr;
   };
-  
-  struct alignas(256) GpuFrameConstants
-  {
-    Matrix view;
-    Matrix proj;
-    Matrix viewProj;
-    FrustumData frustum;
-    Vec2 resolution;
-    float padding [2]; 
-  };
-  
+
   struct ScreenSpaceTextContext
   {
     Vec2 bounds;
@@ -46,11 +38,10 @@ export namespace gfx
 
   struct RenderFrameContext
   {
-    FrameData frameConstants;
     FVector<core::RenderBatch> batches;
     ScreenSpaceTextContext text;
   };
-  
+
   struct InstancedMeshletPushConstants
   {
     uint32 lodsOffset;

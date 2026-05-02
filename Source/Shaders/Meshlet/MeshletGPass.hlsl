@@ -1,26 +1,24 @@
 #include "SharedRenderTypes.h"
 #include <Include/Utils.hlsli>
 
-cbuffer CBFrame : register(b0)
-{
-  FrameData g_framePass;
-};
 
-cbuffer PushConstants : register(b1)
+cbuffer PushConstants : register(b0)
 {
   InstancedMeshletPushConstants g_instanceConstants;
 };
 
-StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<MeshLod> g_meshLods : register(t1);
-StructuredBuffer<Vertex> g_vertexes : register(t2);
-StructuredBuffer<Meshlet> g_meshlets : register(t4);
-StructuredBuffer<float4> g_meshletBounds : register(t5);
-StructuredBuffer<uint> g_meshletVertices : register(t6);
-StructuredBuffer<uint> g_meshletTriangles : register(t7);
-StructuredBuffer<uint> g_meshletCones : register(t8);
-StructuredBuffer<VisibleInstance> g_visibleInstances : register(t9);
-ByteAddressBuffer g_indirectArgs : register(t10);
+StructuredBuffer<FrameData> g_frameData : register(t0);
+StructuredBuffer<MonitorData> g_monitorData : register(t1);
+StructuredBuffer<InstanceData> g_instanceData : register(t2);
+StructuredBuffer<MeshLod> g_meshLods : register(t3);
+StructuredBuffer<Vertex> g_vertexes : register(t4);
+StructuredBuffer<Meshlet> g_meshlets : register(t5);
+StructuredBuffer<float4> g_meshletBounds : register(t6);
+StructuredBuffer<uint> g_meshletVertices : register(t7);
+StructuredBuffer<uint> g_meshletTriangles : register(t8);
+StructuredBuffer<uint> g_meshletCones : register(t9);
+StructuredBuffer<VisibleInstance> g_visibleInstances : register(t10);
+ByteAddressBuffer g_indirectArgs : register(t11);
 
 struct MeshOutput
 {
@@ -77,10 +75,10 @@ void AS(
         float radiusWorld = bounds.w * maxScale;
         float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
 
-        visible = visibleSubPixel(centerWorld.xyz, radiusWorld, g_framePass.viewProj, g_framePass.resolution);
-        visible = visible && visibleFrustumSphere(meshletSphere, g_framePass.frustum.sphere);
-        visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, g_framePass.frustum.cone, g_framePass.frustum.planes);
-        visible = visible && visibleFrustumPlanes(meshletSphere, g_framePass.frustum.planes);
+        visible = visibleSubPixel(centerWorld.xyz, radiusWorld, g_frameData[0].viewProj, g_monitorData[0].resolution);
+        visible = visible && visibleFrustumSphere(meshletSphere, g_frameData[0].frustum.sphere);
+        visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, g_frameData[0].frustum);
+        visible = visible && visibleFrustumPlanes(meshletSphere, g_frameData[0].frustum);
 
         meshletGlobalIdx = globalMeshletIdx;
       }

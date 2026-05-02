@@ -6,19 +6,19 @@ float signedPointPlaneDistance(float3 P, float3 planeN, float3 planeP)
   return dot(planeN, P - planeP);
 };
 
-bool visibleFrustumPlanes(float4 sphere, FrustumPlane planes[6])
+bool visibleFrustumPlanes(float4 sphere, FrustumData frustum)
 {
-  if (signedPointPlaneDistance(sphere.xyz, planes[0].normal, planes[0].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, frustum.planes[0].normal, frustum.planes[0].position) < -sphere.w)
     return false;
-  if (signedPointPlaneDistance(sphere.xyz, planes[1].normal, planes[1].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, frustum.planes[1].normal, frustum.planes[1].position) < -sphere.w)
     return false;
-  if (signedPointPlaneDistance(sphere.xyz, planes[2].normal, planes[2].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, frustum.planes[2].normal, frustum.planes[2].position) < -sphere.w)
     return false;
-  if (signedPointPlaneDistance(sphere.xyz, planes[3].normal, planes[3].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, frustum.planes[3].normal, frustum.planes[3].position) < -sphere.w)
     return false;
-  if (signedPointPlaneDistance(sphere.xyz, planes[4].normal, planes[4].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, frustum.planes[4].normal, frustum.planes[4].position) < -sphere.w)
     return false;
-  if (signedPointPlaneDistance(sphere.xyz, planes[5].normal, planes[5].position) < -sphere.w)
+  if (signedPointPlaneDistance(sphere.xyz, frustum.planes[5].normal, frustum.planes[5].position) < -sphere.w)
     return false;
   return true;
 };
@@ -57,11 +57,11 @@ bool visibleFrustumCone(float4 sphere, FrustumCone cone)
   return i0 && i1;
 };
 
-bool visibleFrustumConeAndNearPlane(float4 sphere, FrustumCone cone, FrustumPlane planes[6])
+bool visibleFrustumConeAndNearPlane(float4 sphere, FrustumData frustum)
 {
-  bool i0 = visibleFrustumCone(sphere, cone);
+  bool i0 = visibleFrustumCone(sphere, frustum.cone);
 
-  FrustumPlane frNear = planes[FRUSTUM_PLANE_NEAR];
+  FrustumPlane frNear = frustum.planes[FRUSTUM_PLANE_NEAR];
   float d0            = signedPointPlaneDistance(sphere.xyz, frNear.normal, frNear.position);
   bool i1             = (abs(d0) < sphere.w); // Intersects with near plane
   bool i2             = (d0 > 0); // On positive half space of near plane

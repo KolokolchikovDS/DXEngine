@@ -1,18 +1,16 @@
 #include "SharedRenderTypes.h"
 #include <Include/Utils.hlsli>
 
-cbuffer CBFrame : register(b0)
-{
-  FrameData g_framePass;
-};
 
-cbuffer PushConstants : register(b1)
+cbuffer PushConstants : register(b0)
 {
   InstancedMeshletPushConstants g_instanceConstants;
 };
 
-StructuredBuffer<InstanceData> g_instanceData : register(t0);
-StructuredBuffer<MeshLod> g_meshLods : register(t1);
+StructuredBuffer<FrameData> g_frameData : register(t0);
+StructuredBuffer<MonitorData> g_monitorData : register(t1);
+StructuredBuffer<InstanceData> g_instanceData : register(t2);
+StructuredBuffer<MeshLod> g_meshLods : register(t3);
 
 // Output: compact list of visible instances with their resolved LOD
 RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
@@ -28,9 +26,9 @@ void CS(uint dtid : SV_DispatchThreadID)
 {
   if (dtid == 0)
   {
-    g_indirectArgs.Store(0, 0);  // groupCountX  — will be incremented atomically
-    g_indirectArgs.Store(4, 1);  // groupCountY  = 1
-    g_indirectArgs.Store(8, 1);  // groupCountZ  = 1
+    g_indirectArgs.Store(0, 0); // groupCountX  — will be incremented atomically
+    g_indirectArgs.Store(4, 1); // groupCountY  = 1
+    g_indirectArgs.Store(8, 1); // groupCountZ  = 1
     g_indirectArgs.Store(12, 0); // visibleCount = 0  (our atomic counter)
   }
 
@@ -42,7 +40,7 @@ void CS(uint dtid : SV_DispatchThreadID)
 
   uint globalInstanceIdx = g_instanceConstants.instanceOffset + instanceIndex;
   float4x4 world         = g_instanceData[globalInstanceIdx].world;
-  float maxScale          = getMaxScale(world);
+  float maxScale         = getMaxScale(world);
 
   // ----- Frustum cull (mesh-level bounding sphere) -----
   float4 meshCenterLocal = float4(g_instanceConstants.meshBounds.xyz, 1.0f);
@@ -51,36 +49,36 @@ void CS(uint dtid : SV_DispatchThreadID)
   float4 meshSphere      = float4(meshCenterWorld, meshRadius);
 
   // Broad-phase: frustum bounding sphere
-  if (!visibleFrustumSphere(meshSphere, g_framePass.frustum.sphere))
+  if (!visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere))
     return;
 
   // Fine-phase: 6-plane frustum test
-  if (!visibleFrustumPlanes(meshSphere, g_framePass.frustum.planes))
+  if (!visibleFrustumPlanes(meshSphere, g_frameData[0].frustum))
     return;
 
   // ----- LOD selection -----
-  float dist = distance(g_framePass.frustum.cone.tip, meshCenterWorld);
+  float dist = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
 
   uint lodIdx = selectLOD(
       g_instanceConstants.lodsOffset,
       g_instanceConstants.lodsCount,
       dist,
       maxScale,
-      g_framePass.proj,
-      g_framePass.resolution,
+      g_frameData[0].proj,
+      g_monitorData[0].resolution,
       g_meshLods);
 
   MeshLod activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
-  
+
 
   // ----- Write visible instance to compact buffer -----
   uint slotIdx;
   g_indirectArgs.InterlockedAdd(12, 1, slotIdx); // atomic counter at byte 12
 
   VisibleInstance vi;
-  vi.instanceIndex  = instanceIndex;        // local index within batch
-  vi.meshletOffset  = activeLOD.meshletOffset;
-  vi.meshletCount   = activeLOD.meshletCount;
+  vi.instanceIndex = instanceIndex; // local index within batch
+  vi.meshletOffset = activeLOD.meshletOffset;
+  vi.meshletCount  = activeLOD.meshletCount;
 
   g_visibleInstances[slotIdx] = vi;
 
