@@ -24,7 +24,7 @@ void gfx::CGraphicsEngine::updateResources(
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
-  auto& instanceBuffers = m_buffersManager.instanceBuffers();
+  auto& instanceBuffer = m_buffersManager.instanceBuffers();
 
   const auto& renderQueue = scene.renderQueue();
   const auto& matrices    = renderQueue.matrices();
@@ -34,9 +34,9 @@ void gfx::CGraphicsEngine::updateResources(
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
       
-    instanceBuffers.instanceDataBuffer.updateData(cmdList, m_currentFrameIndex, matrices.data(), matrices.size());
+    instanceBuffer.updateData(cmdList, m_currentFrameIndex, matrices.data(), matrices.size());
     m_buffersManager.textBuffers().textRenderQueueBuffer.updateData(cmdList, m_currentFrameIndex, text);
-    m_buffersManager.debugBuffer().linesRenderQueue.updateData(cmdList, m_currentFrameIndex, linesQueue);
+    m_buffersManager.debugBuffer().updateData(cmdList, m_currentFrameIndex, linesQueue);
   }
 
   cmdList->close();
@@ -54,8 +54,8 @@ void gfx::CGraphicsEngine::drawImpl(
   const auto& instanceBuffers = m_buffersManager.instanceBuffers();
 
   RenderResources resources;
-  resources.instanceDataBuffer    = instanceBuffers.instanceDataBuffer.gpuBuffer(m_currentFrameIndex);
-  resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().linesRenderQueue.gpuBuffer(m_currentFrameIndex);
+  resources.instanceDataBuffer    = instanceBuffers.gpuBuffer(m_currentFrameIndex);
+  resources.debugLineRenderQueue  = m_buffersManager.debugBuffer().gpuBuffer(m_currentFrameIndex);
 
   RenderFrameContext context;
   context.batches         = renderQueue.batches();

@@ -32,16 +32,7 @@ namespace gfx
   export constexpr uint32 c_maxRenderQueueGlyphs = 2048;
   export constexpr uint32 c_maxDebugLines = 2560;
 
-  export struct InstanceBuffers
-  {
-    explicit InstanceBuffers(nvrhi::IDevice* pDevice)
-      : instanceDataBuffer{pDevice, "Instance Data", 1024}
-    {
-    }
-
-    CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames> instanceDataBuffer;
-  };
-
+  
   export struct TextBuffers
   {
     explicit TextBuffers(nvrhi::IDevice* pDevice)
@@ -59,31 +50,22 @@ namespace gfx
     CStaticStructuredBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
     CStaticStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
   };
-
-  export struct DebugPrimitivesBuffer
-  {
-    explicit DebugPrimitivesBuffer(nvrhi::IDevice* pDevice)
-      : linesRenderQueue{pDevice, "Debug Lines Render Queue", c_maxDebugLines}
-    {
-    }
-
-    CStaticStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames> linesRenderQueue;
-  };
+  
 
   export class CGpuBuffersManager
   {
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
-        m_instanceBuffers{m_device},
+        m_instanceBuffer{pDevice, "Instance Data", 1024},
         m_textBuffers{m_device},
         m_meshletBuffer{m_device},
-        m_debugPrimitives{m_device}
+        m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_maxDebugLines}
     {
     }
 
-    InstanceBuffers& instanceBuffers() noexcept { return m_instanceBuffers; }
-    const InstanceBuffers& instanceBuffers() const noexcept { return m_instanceBuffers; }
+    CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() noexcept { return m_instanceBuffer; }
+    const CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames>& instanceBuffers() const noexcept { return m_instanceBuffer; }
 
     TextBuffers& textBuffers() noexcept { return m_textBuffers; }
     const TextBuffers& textBuffers() const noexcept { return m_textBuffers; }
@@ -91,12 +73,12 @@ namespace gfx
     CMeshletBuffer& meshletBuffer() noexcept { return m_meshletBuffer; }
     const CMeshletBuffer& meshletBuffer() const noexcept { return m_meshletBuffer; }
 
-    DebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
-    const DebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
+    CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>& debugBuffer() noexcept { return m_debugPrimitives; }
+    const CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>& debugBuffer() const noexcept { return m_debugPrimitives; }
 
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
-        FVector<gfx::GlyphTriangleType> triangles,
+        FVector<GlyphTriangleType> triangles,
         FVector<core::EGlyphPrimitiveType> types,
         FVector<core::GlyphletInfo> info)
     {
@@ -117,10 +99,10 @@ namespace gfx
 
   private:
     nvrhi::IDevice* m_device;
-
-    InstanceBuffers m_instanceBuffers;
+    
+    CDynamicStructuredBuffer<core::GpuInstanceData, core::c_numFlyFrames> m_instanceBuffer;
     TextBuffers m_textBuffers;
     CMeshletBuffer m_meshletBuffer;
-    DebugPrimitivesBuffer m_debugPrimitives;
+    CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames> m_debugPrimitives;
   };
 }
