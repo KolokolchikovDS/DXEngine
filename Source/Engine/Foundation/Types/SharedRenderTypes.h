@@ -99,6 +99,8 @@ struct InstanceData
 {
   FLOAT4X4 world;
   FLOAT4X4 mvp;
+  UINT32 batchIndex;
+  float padding[3];
 };
 
 struct Vertex
@@ -136,19 +138,22 @@ struct MeshLod
   UINT32 meshletOffset;
   UINT32 meshletCount;
   float error;
+  float padding;
 };
 
 struct DispatchIndirectArgs
 {
-  UINT32 ThreadGroupCountX;
-  UINT32 ThreadGroupCountY;
-  UINT32 ThreadGroupCountZ;
+  UINT32 threadGroupCountX;
+  UINT32 threadGroupCountY;
+  UINT32 threadGroupCountZ;
+  UINT32 meshletCount;
+  UINT32 visibleInstanceCount; 
+  float padding[3];
 };
 
-// Output of the cull compute pass — one per visible instance
 struct VisibleInstance
 {
-  UINT32 instanceIndex; // local index within batch
-  UINT32 meshletOffset; // global meshlet offset for the selected LOD
-  UINT32 meshletCount; // meshlet count for the selected LOD
+  UINT32 globalInstanceIdx; 
+  UINT32 meshletOffset;
+  UINT32 meshletCount;
 };

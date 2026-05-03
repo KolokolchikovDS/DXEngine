@@ -61,12 +61,12 @@ void AS(
       uint localGroup = gid - accumulatedGroups;
       uint candidateMeshletIndex = localGroup * AS_GROUP_SIZE + gtid;
 
-      foundInstance = vi.instanceIndex;
+      foundInstance = vi.globalInstanceIdx;
 
       if (candidateMeshletIndex < vi.meshletCount)
       {
         uint globalMeshletIdx = vi.meshletOffset + candidateMeshletIndex;
-        uint globalInstanceIdx = g_instanceConstants.instanceOffset + vi.instanceIndex;
+        uint globalInstanceIdx = g_instanceConstants.instanceOffset + vi.globalInstanceIdx;
         float4x4 world = g_instanceData[globalInstanceIdx].world;
         float maxScale = getMaxScale(world);
 

@@ -1,86 +1,68 @@
 #include "SharedRenderTypes.h"
 #include <Include/Utils.hlsli>
 
+cbuffer PushConstants : register(b0)
+{
+  uint g_instanceCount;
+};
 
 StructuredBuffer<FrameData> g_frameData : register(t0);
 StructuredBuffer<MonitorData> g_monitorData : register(t1);
-StructuredBuffer<InstancedBatchPayload> g_instancedBatchPayload : register(t1);
+StructuredBuffer<InstancedBatchPayload> g_instancedBatchPayload : register(t2);
+StructuredBuffer<InstanceData> g_instanceData : register(t3);
+StructuredBuffer<MeshLod> g_meshLods : register(t4);
 
-StructuredBuffer<InstanceData> g_instanceData : register(t2);
-StructuredBuffer<MeshLod> g_meshLods : register(t3);
-
-// Output: compact list of visible instances with their resolved LOD
 RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
-
-// Output: indirect dispatch args for DispatchMeshIndirect
-// Layout: { uint groupCountX, uint groupCountY, uint groupCountZ }
-// We also store a counter at offset 12 (byte 12) for the visible instance count
-RWByteAddressBuffer g_indirectArgs : register(u1);
+RWStructuredBuffer<DispatchIndirectArgs> g_indirectArgs : register(u1);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
 void CS(uint dtid : SV_DispatchThreadID)
 {
-  if (dtid == 0)
-  {
-    g_indirectArgs.Store(0, 0); // groupCountX  — will be incremented atomically
-    g_indirectArgs.Store(4, 1); // groupCountY  = 1
-    g_indirectArgs.Store(8, 1); // groupCountZ  = 1
-    g_indirectArgs.Store(12, 0); // visibleCount = 0  (our atomic counter)
-  }
-
-  GroupMemoryBarrierWithGroupSync();
-
-  uint instanceIndex = dtid;
-  if (instanceIndex >= g_instanceConstants.instanceCount)
+  uint globalInstanceIdx = dtid;
+  if (globalInstanceIdx >= g_instanceCount)
     return;
 
-  uint globalInstanceIdx = g_instanceConstants.instanceOffset + instanceIndex;
-  float4x4 world         = g_instanceData[globalInstanceIdx].world;
-  float maxScale         = getMaxScale(world);
+  InstanceData instanceData            = g_instanceData[globalInstanceIdx];
+  float4x4 world                       = instanceData.world;
+  uint batchIndex                      = instanceData.batchIndex;
+  InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
+  float maxScale                       = getMaxScale(world);
 
-  // ----- Frustum cull (mesh-level bounding sphere) -----
-  float4 meshCenterLocal = float4(g_instanceConstants.meshBounds.xyz, 1.0f);
+  float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);
   float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
-  float meshRadius       = g_instanceConstants.meshBounds.w * maxScale;
+  float meshRadius       = instancedBatch.meshBounds.w * maxScale;
   float4 meshSphere      = float4(meshCenterWorld, meshRadius);
 
-  // Broad-phase: frustum bounding sphere
-  if (!visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere))
-    return;
+  bool visible = visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere);
+  visible      = visible && visibleFrustumPlanes(meshSphere, g_frameData[0].frustum);
 
-  // Fine-phase: 6-plane frustum test
-  if (!visibleFrustumPlanes(meshSphere, g_frameData[0].frustum))
-    return;
+  if (visible)
+  {
+    float dist  = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
+    uint lodIdx = selectLOD(
+        instancedBatch.lodsOffset,
+        instancedBatch.lodsCount,
+        dist,
+        maxScale,
+        g_frameData[0].proj,
+        g_monitorData[0].resolution,
+        g_meshLods);
+    MeshLod activeLOD = g_meshLods[instancedBatch.lodsOffset + lodIdx];
+    
+    uint localIdx  = WavePrefixCountBits(true);
+    uint waveCount = WaveActiveCountBits(true);
+    uint baseSlot;
+    if (WaveIsFirstLane())
+      InterlockedAdd(g_indirectArgs[0].visibleInstanceCount, waveCount, baseSlot);
+    baseSlot = WaveReadLaneFirst(baseSlot);
 
-  // ----- LOD selection -----
-  float dist = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
+    VisibleInstance vi;
+    vi.globalInstanceIdx = globalInstanceIdx;
+    vi.meshletOffset     = activeLOD.meshletOffset;
+    vi.meshletCount      = activeLOD.meshletCount;
+    g_visibleInstances[baseSlot + localIdx] = vi;
 
-  uint lodIdx = selectLOD(
-      g_instanceConstants.lodsOffset,
-      g_instanceConstants.lodsCount,
-      dist,
-      maxScale,
-      g_frameData[0].proj,
-      g_monitorData[0].resolution,
-      g_meshLods);
-
-  MeshLod activeLOD = g_meshLods[g_instanceConstants.lodsOffset + lodIdx];
-
-
-  // ----- Write visible instance to compact buffer -----
-  uint slotIdx;
-  g_indirectArgs.InterlockedAdd(12, 1, slotIdx); // atomic counter at byte 12
-
-  VisibleInstance vi;
-  vi.instanceIndex = instanceIndex; // local index within batch
-  vi.meshletOffset = activeLOD.meshletOffset;
-  vi.meshletCount  = activeLOD.meshletCount;
-
-  g_visibleInstances[slotIdx] = vi;
-
-  // ----- Update indirect dispatch args -----
-  // Each visible instance needs ceil(meshletCount / AS_GROUP_SIZE) AS groups
-  uint groupsForThis = (activeLOD.meshletCount + AS_GROUP_SIZE - 1) / AS_GROUP_SIZE;
-  g_indirectArgs.InterlockedAdd(0, groupsForThis); // add to groupCountX
+    InterlockedAdd(g_indirectArgs[0].meshletCount, vi.meshletCount);
+  }
 }

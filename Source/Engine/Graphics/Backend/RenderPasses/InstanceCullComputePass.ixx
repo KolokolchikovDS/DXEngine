@@ -28,11 +28,15 @@ namespace gfx
     nvrhi::DeviceHandle m_device;
     const CGpuBuffersManager* m_buffersManager = nullptr;
     nvrhi::ShaderHandle m_computeShader;
-    nvrhi::ComputePipelineHandle m_pipeline;
-    nvrhi::BindingLayoutHandle m_bindingLayout;
+    nvrhi::ComputePipelineHandle m_pipelineMain;
+    nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;
 
     nvrhi::BufferHandle m_visibleInstancesBuffer;
     nvrhi::BufferHandle m_indirectArgsBuffer;
+
+    nvrhi::ShaderHandle m_computeSubmitShader;
+    nvrhi::BindingLayoutHandle m_bindingLayoutSubmit;
+    nvrhi::ComputePipelineHandle m_pipelineSubmit;
     
     static constexpr  uint32 c_maxVisibleInstances = 256'000;
   };

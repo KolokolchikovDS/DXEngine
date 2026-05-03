@@ -67,7 +67,7 @@ namespace core
       {
         auto szIndex = static_cast<size_t>(i);
         const auto& cmd = m_commands.at(szIndex);
-        m_instanceData.push_back({cmd.world, cmd.mvp});
+        m_instanceData.push_back({cmd.world, cmd.mvp, static_cast<uint32>(m_batches.size())});
         m_entities.push_back(cmd.entity);
 
         bool isLast     = (i == size - 1);

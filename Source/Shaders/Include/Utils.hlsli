@@ -83,8 +83,7 @@ uint selectLOD(
 
   const float thresholdPixels = 1.0f;
 
-  float errorToPixels = (proj[1][1] * resolution.y * 0.5f)
-                        / max(dist, 1e-5f);
+  float errorToPixels = (proj[1][1] * resolution.y * 0.5f) / max(dist, 1e-5f);
 
   uint selectedLod = 0;
 
