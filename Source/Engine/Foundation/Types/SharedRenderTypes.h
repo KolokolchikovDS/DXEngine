@@ -153,7 +153,8 @@ struct DispatchIndirectArgs
 
 struct VisibleInstance
 {
-  UINT32 globalInstanceIdx; 
+  UINT32 globalInstanceIdx;
+  UINT32 meshBatchIdx;
   UINT32 meshletOffset;
   UINT32 meshletCount;
 };
