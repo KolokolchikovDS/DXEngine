@@ -18,6 +18,7 @@ namespace gfx
 
      nvrhi::IBuffer* visibleInstancesBuffer() const { return m_visibleInstancesBuffer; }
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }
+     nvrhi::IBuffer* perMeshletInstanceIndexesBuffer() const { return m_perMeshletInstanceIndexesBuffer; }
     
   private:
     bool createShaders();
@@ -38,7 +39,5 @@ namespace gfx
     nvrhi::ShaderHandle m_computeSubmitShader;
     nvrhi::BindingLayoutHandle m_bindingLayoutSubmit;
     nvrhi::ComputePipelineHandle m_pipelineSubmit;
-    
-    static constexpr  uint32 c_maxVisibleInstances = 256 * 1024; // TODO: need move to settings.
   };
 }

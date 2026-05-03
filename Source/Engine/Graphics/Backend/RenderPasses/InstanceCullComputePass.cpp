@@ -173,7 +173,7 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
   {
     const auto desc = nvrhi::BufferDesc{}
                       .setStructStride(sizeof(VisibleInstance))
-                      .setByteSize(sizeof(VisibleInstance) * c_maxVisibleInstances)
+                      .setByteSize(sizeof(VisibleInstance) * MAX_VISIBLE_INSTANCES)
                       .setCanHaveUAVs(true)
                       .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
                       .setDebugName("Cull Visible Instances");
@@ -186,7 +186,7 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
   {
     const auto desc = nvrhi::BufferDesc{}
     .setStructStride(sizeof(uint32))
-    .setByteSize(sizeof(uint32) * c_maxVisibleInstances)
+    .setByteSize(sizeof(uint32) * MAX_VISIBLE_MESHLETS)
     .setCanHaveUAVs(true)
     .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
     .setDebugName("Per Meshlet Instance Indexes");

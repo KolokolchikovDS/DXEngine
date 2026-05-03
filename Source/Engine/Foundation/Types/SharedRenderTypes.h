@@ -27,6 +27,9 @@
 #define COMPUTE_GROUP_SIZE_X 64
 #define AS_GROUP_SIZE 32
 
+#define MAX_VISIBLE_INSTANCES 524288
+#define MAX_VISIBLE_MESHLETS  8388608
+
 struct DebugLineRenderItem
 {
   FLOAT3 start;

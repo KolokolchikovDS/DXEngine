@@ -40,7 +40,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   bool visible = visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere);
   visible      = visible && visibleFrustumPlanes(meshSphere, g_frameData[0].frustum);
 
-  MeshLod activeLOD = (MeshLod)0;
+  MeshLod activeLOD      = (MeshLod)0;
   uint localMeshletCount = 0;
 
   // Calculate LOD only if visible; otherwise meshletCount remains 0
@@ -55,15 +55,15 @@ void CS(uint dtid : SV_DispatchThreadID)
         g_frameData[0].proj,
         g_monitorData[0].resolution,
         g_meshLods);
-        
-    activeLOD = g_meshLods[instancedBatch.lodsOffset + lodIdx];
+
+    activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
     localMeshletCount = activeLOD.meshletCount;
   }
-  
+
   // Instance Compaction 
   uint waveInstanceCount = WaveActiveCountBits(visible);
   uint localInstanceIdx  = WavePrefixCountBits(visible);
-  
+
   uint baseInstanceSlot;
   if (WaveIsFirstLane() && waveInstanceCount > 0)
   {
@@ -75,32 +75,38 @@ void CS(uint dtid : SV_DispatchThreadID)
   // Meshlet Compaction 
   uint waveTotalMeshlets  = WaveActiveSum(localMeshletCount);
   uint wavePrefixMeshlets = WavePrefixSum(localMeshletCount);
-  
+
   uint baseMeshletSlot;
   if (WaveIsFirstLane() && waveTotalMeshlets > 0)
   {
     InterlockedAdd(g_indirectArgs[0].meshletCount, waveTotalMeshlets, baseMeshletSlot);
   }
   baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
-  
+
   //  Memory Writes
   if (visible)
   {
-    uint visibleInstancesIndex = baseInstanceSlot + localInstanceIdx;
-
     // Write visible instance data
     VisibleInstance vi;
     vi.globalInstanceIdx = globalInstanceIdx;
     vi.meshBatchIdx      = batchIndex;
     vi.meshletOffset     = activeLOD.meshletOffset;
     vi.meshletCount      = activeLOD.meshletCount;
-    g_visibleInstances[visibleInstancesIndex] = vi;
+
+    uint visibleInstancesIndex = baseInstanceSlot + localInstanceIdx;
+    if (visibleInstancesIndex < MAX_VISIBLE_INSTANCES)
+      g_visibleInstances[visibleInstancesIndex] = vi;
+
 
     // Expand meshlets: write instance index for each meshlet
     uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
+
     for (uint i = 0; i < localMeshletCount; ++i)
     {
-      g_perMeshletInstanceIndexes[startSlot + i] = visibleInstancesIndex;
+      uint writeIndex = startSlot + i;
+
+      if (writeIndex < MAX_VISIBLE_MESHLETS)
+        g_perMeshletInstanceIndexes[writeIndex] = visibleInstancesIndex;
     }
   }
 }
