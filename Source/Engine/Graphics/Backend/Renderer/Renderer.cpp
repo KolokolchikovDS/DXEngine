@@ -40,7 +40,7 @@ size_t gfx::CRenderer::beginFrame()
   return m_frameIndex;
 }
 
-void gfx::CRenderer::drawFrame(RenderResources& resources, const RenderFrameContext& context, uint32 lines)
+void gfx::CRenderer::drawFrame(RenderResources& resources, const RenderFrameCounts& counts)
 {
   resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
   
@@ -50,7 +50,7 @@ void gfx::CRenderer::drawFrame(RenderResources& resources, const RenderFrameCont
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
     m_pipelineStats.begin(cmdList, m_frameIndex);
-    m_renderGraph.render(cmdList, resources, context, lines);
+    m_renderGraph.render(cmdList, resources, counts);
     m_pipelineStats.end(cmdList, m_frameIndex);
   }
   

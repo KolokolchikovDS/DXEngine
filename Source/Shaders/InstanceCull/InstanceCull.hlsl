@@ -2,13 +2,10 @@
 #include <Include/Utils.hlsli>
 
 
-cbuffer PushConstants : register(b0)
-{
-  InstancedMeshletPushConstants g_instanceConstants;
-};
-
 StructuredBuffer<FrameData> g_frameData : register(t0);
 StructuredBuffer<MonitorData> g_monitorData : register(t1);
+StructuredBuffer<InstancedBatchPayload> g_instancedBatchPayload : register(t1);
+
 StructuredBuffer<InstanceData> g_instanceData : register(t2);
 StructuredBuffer<MeshLod> g_meshLods : register(t3);
 

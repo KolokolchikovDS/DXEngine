@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Backend.CullPass;
+export module Engine.Graphics.Backend.InstanceCullPass;
 
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
@@ -10,11 +10,11 @@ import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
-  export class CCullComputePass
+  export class CInstanceCullComputePass
   {
   public:
     bool init(nvrhi::IDevice*, const CGpuBuffersManager&);
-    void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameContext&);
+    void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
 
      nvrhi::IBuffer* visibleInstancesBuffer() const { return m_visibleInstancesBuffer; }
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }

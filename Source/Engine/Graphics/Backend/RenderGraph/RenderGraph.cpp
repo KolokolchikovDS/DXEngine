@@ -12,12 +12,12 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
   m_debugDrawPass.init(device, fbInfo, buffManager);
 }
 
-void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameContext& context, uint32 lines)
+void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameCounts& counts)
 {
-  m_cullPass.execute(cmdList, resources, context);
-  m_meshletGPass.execute(cmdList, resources, context, m_cullPass);
-  m_debugDrawPass.execute(cmdList, resources, lines);
-  m_ssTextPass.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), context.text);
+  m_cullPass.execute(cmdList, resources, counts);
+  m_meshletGPass.execute(cmdList, resources, counts, m_cullPass);
+  m_debugDrawPass.execute(cmdList, resources, counts);
+  m_ssTextPass.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), counts);
   m_compositePass.execute(cmdList, resources.pFrameBuffer, m_ssTextPass.resultTexture());
 }
 

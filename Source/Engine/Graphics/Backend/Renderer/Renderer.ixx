@@ -30,7 +30,7 @@ namespace gfx
     
     size_t beginFrame();
 
-    void drawFrame(RenderResources& resources, const RenderFrameContext& context, uint32);
+    void drawFrame(RenderResources&, const RenderFrameCounts&);
 
     void endFrame(dx12::CD3D12GraphicsQueue&);
 

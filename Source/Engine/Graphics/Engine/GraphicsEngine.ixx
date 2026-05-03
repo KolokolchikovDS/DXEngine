@@ -27,6 +27,7 @@ namespace gfx
       : m_buffersManager{m_deviceManager.rhiDevice()},
         m_renderer{m_deviceManager, windowHandle, width, height, startFullscreen, m_buffersManager}
     {
+      m_instancedBatches.reserve(512);
     }
 
     void draw(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
@@ -40,11 +41,13 @@ namespace gfx
     void updateResources(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
     void drawImpl(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
 
+    void updateInstancedBatchesPayload(const ecs::CScene&);
 
     dx12::CD3D12DeviceManager m_deviceManager;
     CGpuBuffersManager m_buffersManager;
     CRenderer m_renderer;
 
-    size_t m_currentFrameIndex = 0;
+    size_t m_currFrameIndex = 0;
+    FVector<InstancedBatchPayload> m_instancedBatches;
   };
 }

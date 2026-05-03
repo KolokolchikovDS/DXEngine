@@ -56,9 +56,9 @@ void gfx::CScreenSpaceTextPass::resize()
 void gfx::CScreenSpaceTextPass::execute(
     nvrhi::CommandListHandle cmdList,
     const nvrhi::FramebufferInfoEx& sceneFbInfo,
-    const ScreenSpaceTextContext& textContext)
+    const RenderFrameCounts& counts)
 {
-  if (textContext.glyphCount == 0)
+  if (counts.glyphCount == 0)
     return;
 
   if (!m_textFramebuffer)
@@ -102,7 +102,7 @@ void gfx::CScreenSpaceTextPass::execute(
 
   // TODO: We need to run the Amplification Shader instead of the Mesh Shader to count the vertices and primitives in a glyph.
   // TODO: The number of dispatch calls should be calculated based on the text-rendering queue for this frame.
-  cmdList->dispatchMesh(static_cast<uint32>(textContext.glyphCount));
+  cmdList->dispatchMesh(static_cast<uint32>(counts.glyphCount));
 
   cmdList->resolveTexture(m_renderTextTexture, nvrhi::TextureSubresourceSet{}, m_msaaTexture, nvrhi::TextureSubresourceSet{});
 }

@@ -4,7 +4,7 @@
 
 cbuffer PushConstants : register(b0)
 {
-  InstancedMeshletPushConstants g_instanceConstants;
+  InstancedBatchPayload g_instanceConstants;
 };
 
 StructuredBuffer<FrameData> g_frameData : register(t0);

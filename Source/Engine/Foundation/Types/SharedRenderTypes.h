@@ -120,7 +120,7 @@ struct Meshlet
   UINT32 triangleCount;
 };
 
-struct InstancedMeshletPushConstants
+struct InstancedBatchPayload
 {
   UINT32 lodsOffset;
   UINT32 lodsCount;

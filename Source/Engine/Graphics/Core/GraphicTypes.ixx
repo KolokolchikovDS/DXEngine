@@ -25,31 +25,16 @@ export namespace gfx
   {
     nvrhi::IFramebuffer* pFrameBuffer        = nullptr;
     nvrhi::BufferHandle instanceDataBuffer   = nullptr;
+    nvrhi::BufferHandle instancedBatchBuffer = nullptr;
     nvrhi::BufferHandle frameDataBuffer      = nullptr;
     nvrhi::BufferHandle monitorDataBuffer    = nullptr;
     nvrhi::BufferHandle debugLineRenderQueue = nullptr;
   };
 
-  struct ScreenSpaceTextContext
+  struct RenderFrameCounts
   {
-    Vec2 bounds;
-    int32 glyphCount{};
-  };
-
-  struct RenderFrameContext
-  {
-    FVector<core::RenderBatch> batches;
-    ScreenSpaceTextContext text;
-  };
-
-  struct InstancedMeshletPushConstants
-  {
-    uint32 lodsOffset;
-    uint32 lodsCount;
-    uint32 instanceOffset;
-    uint32 instanceCount;
-    Vec4 meshBounds;
-    uint32 maxMeshletCount;
-    float padding[3];
+    size_t instanceCount;
+    size_t glyphCount;
+    size_t debugLinesCount;
   };
 }

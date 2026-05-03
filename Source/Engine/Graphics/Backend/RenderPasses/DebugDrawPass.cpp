@@ -47,7 +47,7 @@ void gfx::CDebugDrawPass::resize()
 void gfx::CDebugDrawPass::execute(
     nvrhi::CommandListHandle cmdList,
     const RenderResources& resources,
-    uint32 linesCount)
+    const RenderFrameCounts& counts)
 {
   if (!m_pipeline)
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
@@ -68,10 +68,10 @@ void gfx::CDebugDrawPass::execute(
   cmdList->setMeshletState(state);
 
   DebugLines lines;
-  lines.linesCount = linesCount;
+  lines.linesCount = counts.debugLinesCount;
   cmdList->setPushConstants(&lines, sizeof(DebugLines));
 
-  const auto dispatchXSize = linesCount / 64 + 1;
+  const auto dispatchXSize = counts.debugLinesCount / 64 + 1;
   cmdList->dispatchMesh(dispatchXSize, 1, 1);
 }
 

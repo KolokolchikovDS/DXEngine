@@ -56,11 +56,12 @@ namespace gfx
 
   export class CGpuBuffersManager
   {
-    using DebugPrimitivesBuffer = CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
-    using InstanceBuffer = CDynamicStructuredBuffer<InstanceData, core::c_numFlyFrames>;
-    using FrameDataBuffer = CDynamicStructuredBuffer<FrameData, core::c_numFlyFrames>;
-    using MonitorDataBuffer = CDynamicStructuredBuffer<MonitorData, core::c_numFlyFrames>;
-    
+    using DebugPrimitivesBuffer         = CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
+    using InstanceBuffer                = CDynamicStructuredBuffer<InstanceData, core::c_numFlyFrames>;
+    using InstancedBatchesPayloadBuffer = CDynamicStructuredBuffer<InstancedBatchPayload, core::c_numFlyFrames>;
+    using FrameDataBuffer               = CDynamicStructuredBuffer<FrameData, core::c_numFlyFrames>;
+    using MonitorDataBuffer             = CDynamicStructuredBuffer<MonitorData, core::c_numFlyFrames>;
+
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
@@ -69,12 +70,13 @@ namespace gfx
         m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
         m_instanceBuffer{pDevice, "Instance Data", c_initialInstanceCapacity},
         m_frameDataBuffer{pDevice, "Frame Data", 1},
-        m_monitorBuffer{pDevice, "Monitor Data", 1}
+        m_monitorBuffer{pDevice, "Monitor Data", 1},
+        m_instancedBatchesPayloadBuffer{pDevice, "Instanced Batches Data", c_initialInstanceCapacity}
     {
     }
 
     InstanceBuffer& instanceDataBuffer() noexcept { return m_instanceBuffer; }
-    const InstanceBuffer& instanceDataBuffer() const noexcept { return m_instanceBuffer;  }
+    const InstanceBuffer& instanceDataBuffer() const noexcept { return m_instanceBuffer; }
 
     TextBuffers& textBuffer() noexcept { return m_textBuffers; }
     const TextBuffers& textBuffer() const noexcept { return m_textBuffers; }
@@ -90,6 +92,9 @@ namespace gfx
 
     MonitorDataBuffer& monitorDataBuffer() noexcept { return m_monitorBuffer; }
     const MonitorDataBuffer& monitorDataBuffer() const noexcept { return m_monitorBuffer; }
+
+    InstancedBatchesPayloadBuffer& instancedBatchesBuffer() noexcept { return m_instancedBatchesPayloadBuffer; }
+    const InstancedBatchesPayloadBuffer& instancedBatchesBuffer() const noexcept { return m_instancedBatchesPayloadBuffer; }
 
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
@@ -121,5 +126,6 @@ namespace gfx
     InstanceBuffer m_instanceBuffer;
     FrameDataBuffer m_frameDataBuffer;
     MonitorDataBuffer m_monitorBuffer;
+    InstancedBatchesPayloadBuffer m_instancedBatchesPayloadBuffer;
   };
 }
