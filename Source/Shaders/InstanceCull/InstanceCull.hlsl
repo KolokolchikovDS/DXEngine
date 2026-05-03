@@ -1,6 +1,7 @@
 #include "SharedRenderTypes.h"
 #include <Include/Utils.hlsli>
 
+
 cbuffer PushConstants : register(b0)
 {
   uint g_instanceCount;
@@ -14,6 +15,7 @@ StructuredBuffer<MeshLod> g_meshLods : register(t4);
 
 RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
 RWStructuredBuffer<DispatchIndirectArgs> g_indirectArgs : register(u1);
+RWStructuredBuffer<uint> g_perMeshletInstanceIndexes : register(u2);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -34,9 +36,14 @@ void CS(uint dtid : SV_DispatchThreadID)
   float meshRadius       = instancedBatch.meshBounds.w * maxScale;
   float4 meshSphere      = float4(meshCenterWorld, meshRadius);
 
+  // Frustum culling
   bool visible = visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere);
   visible      = visible && visibleFrustumPlanes(meshSphere, g_frameData[0].frustum);
 
+  MeshLod activeLOD = (MeshLod)0;
+  uint localMeshletCount = 0;
+
+  // Calculate LOD only if visible; otherwise meshletCount remains 0
   if (visible)
   {
     float dist  = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
@@ -48,21 +55,52 @@ void CS(uint dtid : SV_DispatchThreadID)
         g_frameData[0].proj,
         g_monitorData[0].resolution,
         g_meshLods);
-    MeshLod activeLOD = g_meshLods[instancedBatch.lodsOffset + lodIdx];
-    
-    uint localIdx  = WavePrefixCountBits(true);
-    uint waveCount = WaveActiveCountBits(true);
-    uint baseSlot;
-    if (WaveIsFirstLane())
-      InterlockedAdd(g_indirectArgs[0].visibleInstanceCount, waveCount, baseSlot);
-    baseSlot = WaveReadLaneFirst(baseSlot);
+        
+    activeLOD = g_meshLods[instancedBatch.lodsOffset + lodIdx];
+    localMeshletCount = activeLOD.meshletCount;
+  }
+  
+  // Instance Compaction 
+  uint waveInstanceCount = WaveActiveCountBits(visible);
+  uint localInstanceIdx  = WavePrefixCountBits(visible);
+  
+  uint baseInstanceSlot;
+  if (WaveIsFirstLane() && waveInstanceCount > 0)
+  {
+    InterlockedAdd(g_indirectArgs[0].visibleInstanceCount, waveInstanceCount, baseInstanceSlot);
+  }
+  baseInstanceSlot = WaveReadLaneFirst(baseInstanceSlot);
 
+
+  // Meshlet Compaction 
+  uint waveTotalMeshlets  = WaveActiveSum(localMeshletCount);
+  uint wavePrefixMeshlets = WavePrefixSum(localMeshletCount);
+  
+  uint baseMeshletSlot;
+  if (WaveIsFirstLane() && waveTotalMeshlets > 0)
+  {
+    InterlockedAdd(g_indirectArgs[0].meshletCount, waveTotalMeshlets, baseMeshletSlot);
+  }
+  baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
+  
+  //  Memory Writes
+  if (visible)
+  {
+    uint visibleInstancesIndex = baseInstanceSlot + localInstanceIdx;
+
+    // Write visible instance data
     VisibleInstance vi;
     vi.globalInstanceIdx = globalInstanceIdx;
+    vi.meshBatchIdx      = batchIndex;
     vi.meshletOffset     = activeLOD.meshletOffset;
     vi.meshletCount      = activeLOD.meshletCount;
-    g_visibleInstances[baseSlot + localIdx] = vi;
+    g_visibleInstances[visibleInstancesIndex] = vi;
 
-    InterlockedAdd(g_indirectArgs[0].meshletCount, vi.meshletCount);
+    // Expand meshlets: write instance index for each meshlet
+    uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
+    for (uint i = 0; i < localMeshletCount; ++i)
+    {
+      g_perMeshletInstanceIndexes[startSlot + i] = visibleInstancesIndex;
+    }
   }
 }

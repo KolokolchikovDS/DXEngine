@@ -32,12 +32,13 @@ namespace gfx
     nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;
 
     nvrhi::BufferHandle m_visibleInstancesBuffer;
+    nvrhi::BufferHandle m_perMeshletInstanceIndexesBuffer;
     nvrhi::BufferHandle m_indirectArgsBuffer;
 
     nvrhi::ShaderHandle m_computeSubmitShader;
     nvrhi::BindingLayoutHandle m_bindingLayoutSubmit;
     nvrhi::ComputePipelineHandle m_pipelineSubmit;
     
-    static constexpr  uint32 c_maxVisibleInstances = 256'000;
+    static constexpr  uint32 c_maxVisibleInstances = 256 * 1024; // TODO: need move to settings.
   };
 }

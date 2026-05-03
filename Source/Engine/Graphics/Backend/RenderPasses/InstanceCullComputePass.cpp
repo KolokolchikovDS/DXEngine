@@ -61,7 +61,8 @@ void gfx::CInstanceCullComputePass::execute(
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, resources.instanceDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->meshletBuffer().lodsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_indirectArgsBuffer));
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_indirectArgsBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(2, m_perMeshletInstanceIndexesBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);
 
     nvrhi::ComputeState state;
@@ -124,7 +125,8 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: instance data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: LODs
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: visible instances (output)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)); // u1: indirect args (output)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)) // u1: indirect args (output)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(2)); // u2: Per Meshlet Instance Indexes (output)
 
     m_bindingLayoutMainCS = m_device->createBindingLayout(layoutDesc);
     if (!m_bindingLayoutMainCS)
@@ -134,7 +136,7 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
   {
     auto layoutDesc = nvrhi::BindingLayoutDesc{}
                       .setVisibility(nvrhi::ShaderType::Compute)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)); // u0: indirect args (output)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)); // u0: indirect args
 
     m_bindingLayoutSubmit = m_device->createBindingLayout(layoutDesc);
     if (!m_bindingLayoutSubmit)
@@ -168,7 +170,6 @@ bool gfx::CInstanceCullComputePass::createPipeline()
 
 bool gfx::CInstanceCullComputePass::createOutputBuffers()
 {
-  // Visible instances buffer — structured buffer with UAV
   {
     const auto desc = nvrhi::BufferDesc{}
                       .setStructStride(sizeof(VisibleInstance))
@@ -179,6 +180,19 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
 
     m_visibleInstancesBuffer = m_device->createBuffer(desc);
     if (!m_visibleInstancesBuffer)
+      return false;
+  }
+
+  {
+    const auto desc = nvrhi::BufferDesc{}
+    .setStructStride(sizeof(uint32))
+    .setByteSize(sizeof(uint32) * c_maxVisibleInstances)
+    .setCanHaveUAVs(true)
+    .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
+    .setDebugName("Per Meshlet Instance Indexes");
+
+    m_perMeshletInstanceIndexesBuffer = m_device->createBuffer(desc);
+    if (!m_perMeshletInstanceIndexesBuffer)
       return false;
   }
 
