@@ -1,7 +1,6 @@
 #include "SharedRenderTypes.h"
 #include <Include/Utils.hlsli>
 
-
 cbuffer PushConstants : register(b0)
 {
   uint g_instanceCount;
@@ -22,60 +21,63 @@ RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u2);
 void CS(uint dtid : SV_DispatchThreadID)
 {
   uint globalInstanceIdx = dtid;
-  if (globalInstanceIdx >= g_instanceCount)
-    return;
 
-  InstanceData instanceData            = g_instanceData[globalInstanceIdx];
-  float4x4 world                       = instanceData.world;
-  uint batchIndex                      = instanceData.batchIndex;
-  InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
-  float maxScale                       = getMaxScale(world);
-
-  float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);
-  float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
-  float meshRadius       = instancedBatch.meshBounds.w * maxScale;
-  float4 meshSphere      = float4(meshCenterWorld, meshRadius);
-
-  // Frustum culling
-  bool visible = visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere);
-  visible      = visible && visibleFrustumPlanes(meshSphere, g_frameData[0].frustum);
-
-  MeshLod activeLOD      = (MeshLod)0;
+  bool isValidThread     = globalInstanceIdx < g_instanceCount;
+  bool visible           = false;
   uint localMeshletCount = 0;
 
-  // Calculate LOD only if visible; otherwise meshletCount remains 0
-  if (visible)
-  {
-    float dist  = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
-    uint lodIdx = selectLOD(
-        instancedBatch.lodsOffset,
-        instancedBatch.lodsCount,
-        dist,
-        maxScale,
-        g_frameData[0].proj,
-        g_monitorData[0].resolution,
-        g_meshLods);
+  uint batchIndex   = 0;
+  MeshLod activeLOD = (MeshLod)0;
 
-    activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
-    localMeshletCount = activeLOD.meshletCount;
+  if (isValidThread)
+  {
+    InstanceData instanceData            = g_instanceData[globalInstanceIdx];
+    float4x4 world                       = instanceData.world;
+    batchIndex                           = instanceData.batchIndex;
+    InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
+    float maxScale                       = getMaxScale(world);
+
+    float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);
+    float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
+    float meshRadius       = instancedBatch.meshBounds.w * maxScale;
+    float4 meshSphere      = float4(meshCenterWorld, meshRadius);
+
+    visible = visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere);
+    visible = visible && visibleFrustumPlanes(meshSphere, g_frameData[0].frustum);
+
+    if (visible)
+    {
+      float dist  = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
+      uint lodIdx = selectLOD(
+          instancedBatch.lodsOffset,
+          instancedBatch.lodsCount,
+          dist,
+          maxScale,
+          g_frameData[0].proj,
+          g_monitorData[0].resolution,
+          g_meshLods);
+
+      activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
+      localMeshletCount = activeLOD.meshletCount;
+    }
   }
 
-  // Instance Compaction 
+  // Instance Compaction
   uint waveInstanceCount = WaveActiveCountBits(visible);
   uint localInstanceIdx  = WavePrefixCountBits(visible);
 
-  uint baseInstanceSlot;
+  uint baseInstanceSlot = 0;
   if (WaveIsFirstLane() && waveInstanceCount > 0)
   {
     g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveInstanceCount, baseInstanceSlot);
   }
   baseInstanceSlot = WaveReadLaneFirst(baseInstanceSlot);
-  
+
   // Meshlet Compaction 
   uint waveTotalMeshlets  = WaveActiveSum(localMeshletCount);
   uint wavePrefixMeshlets = WavePrefixSum(localMeshletCount);
 
-  uint baseMeshletSlot;
+  uint baseMeshletSlot = 0;
   if (WaveIsFirstLane() && waveTotalMeshlets > 0)
   {
     g_frameCounters.InterlockedAdd(MESHLET_CANDIDATE_COUNTER_OFFSET, waveTotalMeshlets, baseMeshletSlot);
@@ -85,7 +87,6 @@ void CS(uint dtid : SV_DispatchThreadID)
   //  Memory Writes
   if (visible)
   {
-    // Write visible instance data
     VisibleInstance vi;
     vi.globalInstanceIdx = globalInstanceIdx;
     vi.meshBatchIdx      = batchIndex;
@@ -96,10 +97,8 @@ void CS(uint dtid : SV_DispatchThreadID)
     if (visibleInstancesIndex < MAX_VISIBLE_INSTANCES)
       g_visibleInstances[visibleInstancesIndex] = vi;
 
-
     // Expand meshlets: write instance index for each meshlet
     uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
-
     for (uint i = 0; i < localMeshletCount; ++i)
     {
       uint writeIndex = startSlot + i;
@@ -107,8 +106,8 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (writeIndex < MAX_VISIBLE_MESHLETS)
       {
         MeshletRenderItem mri;
-        mri.instanceIdx = visibleInstancesIndex;
-        mri.meshletLocalIdx = i;
+        mri.instanceIdx                  = visibleInstancesIndex;
+        mri.meshletLocalIdx              = i;
         g_meshletRenderItems[writeIndex] = mri;
       }
     }
