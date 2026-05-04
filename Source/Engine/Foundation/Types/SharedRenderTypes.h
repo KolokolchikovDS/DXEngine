@@ -30,6 +30,10 @@
 #define MAX_VISIBLE_INSTANCES 524288
 #define MAX_VISIBLE_MESHLETS  8388608
 
+#define FRAME_COUNTERS_BUFFER_SIZE 1024
+#define VISIBLE_INSTANCES_COUNTER_OFFSET 0
+#define MESHLET_CANDIDATE_COUNTER_OFFSET 4
+
 struct DebugLineRenderItem
 {
   FLOAT3 start;
@@ -149,9 +153,6 @@ struct DispatchIndirectArgs
   UINT32 threadGroupCountX;
   UINT32 threadGroupCountY;
   UINT32 threadGroupCountZ;
-  UINT32 meshletCount;
-  UINT32 visibleInstanceCount; 
-  float padding[3];
 };
 
 struct VisibleInstance
@@ -160,4 +161,10 @@ struct VisibleInstance
   UINT32 meshBatchIdx;
   UINT32 meshletOffset;
   UINT32 meshletCount;
+};
+
+struct MeshletRenderItem
+{
+  UINT32 instanceIdx;
+  UINT32 meshletLocalIdx;
 };

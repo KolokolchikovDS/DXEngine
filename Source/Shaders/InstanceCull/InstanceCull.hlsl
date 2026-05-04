@@ -14,8 +14,8 @@ StructuredBuffer<InstanceData> g_instanceData : register(t3);
 StructuredBuffer<MeshLod> g_meshLods : register(t4);
 
 RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
-RWStructuredBuffer<DispatchIndirectArgs> g_indirectArgs : register(u1);
-RWStructuredBuffer<uint> g_perMeshletInstanceIndexes : register(u2);
+RWByteAddressBuffer g_frameCounters : register(u1);
+RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u2);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -67,11 +67,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   uint baseInstanceSlot;
   if (WaveIsFirstLane() && waveInstanceCount > 0)
   {
-    InterlockedAdd(g_indirectArgs[0].visibleInstanceCount, waveInstanceCount, baseInstanceSlot);
+    g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveInstanceCount, baseInstanceSlot);
   }
   baseInstanceSlot = WaveReadLaneFirst(baseInstanceSlot);
-
-
+  
   // Meshlet Compaction 
   uint waveTotalMeshlets  = WaveActiveSum(localMeshletCount);
   uint wavePrefixMeshlets = WavePrefixSum(localMeshletCount);
@@ -79,7 +78,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   uint baseMeshletSlot;
   if (WaveIsFirstLane() && waveTotalMeshlets > 0)
   {
-    InterlockedAdd(g_indirectArgs[0].meshletCount, waveTotalMeshlets, baseMeshletSlot);
+    g_frameCounters.InterlockedAdd(MESHLET_CANDIDATE_COUNTER_OFFSET, waveTotalMeshlets, baseMeshletSlot);
   }
   baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
 
@@ -106,7 +105,12 @@ void CS(uint dtid : SV_DispatchThreadID)
       uint writeIndex = startSlot + i;
 
       if (writeIndex < MAX_VISIBLE_MESHLETS)
-        g_perMeshletInstanceIndexes[writeIndex] = visibleInstancesIndex;
+      {
+        MeshletRenderItem mri;
+        mri.instanceIdx = visibleInstancesIndex;
+        mri.meshletLocalIdx = i;
+        g_meshletRenderItems[writeIndex] = mri;
+      }
     }
   }
 }

@@ -51,6 +51,8 @@ void gfx::CInstanceCullComputePass::execute(
     const RenderResources& resources,
     const RenderFrameCounts& frameCounts)
 {
+  cmdList->clearBufferUInt(m_frameCountsRawBuffer, 0);
+
   // Compute
   {
     auto bindingSetDesc = nvrhi::BindingSetDesc()
@@ -61,8 +63,8 @@ void gfx::CInstanceCullComputePass::execute(
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, resources.instanceDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->meshletBuffer().lodsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_indirectArgsBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(2, m_perMeshletInstanceIndexesBuffer));
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_frameCountsRawBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(2, m_meshletRenderItemsBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);
 
     nvrhi::ComputeState state;
@@ -80,6 +82,7 @@ void gfx::CInstanceCullComputePass::execute(
   // Submit
   {
     auto bindingSetDesc = nvrhi::BindingSetDesc()
+        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_frameCountsRawBuffer))
         .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_indirectArgsBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutSubmit);
 
@@ -125,8 +128,8 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: instance data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: LODs
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: visible instances (output)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)) // u1: indirect args (output)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(2)); // u2: Per Meshlet Instance Indexes (output)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)) // u1: frame counters (output)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(2)); // u2: MeshletRenderItem (output)
 
     m_bindingLayoutMainCS = m_device->createBindingLayout(layoutDesc);
     if (!m_bindingLayoutMainCS)
@@ -136,7 +139,9 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
   {
     auto layoutDesc = nvrhi::BindingLayoutDesc{}
                       .setVisibility(nvrhi::ShaderType::Compute)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: frame counters
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)); // u0: indirect args
+
 
     m_bindingLayoutSubmit = m_device->createBindingLayout(layoutDesc);
     if (!m_bindingLayoutSubmit)
@@ -185,14 +190,14 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
 
   {
     const auto desc = nvrhi::BufferDesc{}
-    .setStructStride(sizeof(uint32))
-    .setByteSize(sizeof(uint32) * MAX_VISIBLE_MESHLETS)
-    .setCanHaveUAVs(true)
-    .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
-    .setDebugName("Per Meshlet Instance Indexes");
+                      .setStructStride(sizeof(MeshletRenderItem))
+                      .setByteSize(sizeof(MeshletRenderItem) * MAX_VISIBLE_MESHLETS)
+                      .setCanHaveUAVs(true)
+                      .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
+                      .setDebugName("Per Meshlet Instance Indexes");
 
-    m_perMeshletInstanceIndexesBuffer = m_device->createBuffer(desc);
-    if (!m_perMeshletInstanceIndexesBuffer)
+    m_meshletRenderItemsBuffer = m_device->createBuffer(desc);
+    if (!m_meshletRenderItemsBuffer)
       return false;
   }
 
@@ -206,6 +211,19 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
 
     m_indirectArgsBuffer = m_device->createBuffer(desc);
     if (!m_indirectArgsBuffer)
+      return false;
+  }
+
+  {
+    const auto desc = nvrhi::BufferDesc{}
+                      .setCanHaveRawViews(true)
+                      .setByteSize(FRAME_COUNTERS_BUFFER_SIZE)
+                      .setCanHaveUAVs(true)
+                      .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
+                      .setDebugName("Frame Counts Raw Buffer");
+
+    m_frameCountsRawBuffer = m_device->createBuffer(desc);
+    if (!m_frameCountsRawBuffer)
       return false;
   }
 
