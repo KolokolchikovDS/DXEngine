@@ -29,6 +29,7 @@
 #define MAX_MS_DISPATCH_DIM 65535
 #define MS_GROUP_X 256
 
+#define MAX_INSTANCES (1 << 22)
 #define MAX_VISIBLE_INSTANCES (1 << 20)
 #define MAX_VISIBLE_MESHLETS (1 << 24)
 

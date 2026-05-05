@@ -31,7 +31,8 @@ namespace gfx
   constexpr size_t c_initialGlyphsCapacity            = 1024;
   constexpr size_t c_initialRenderQueueGlyphsCapacity = 1024;
   constexpr size_t c_initialDebugLinesCapacity        = 1024;
-  constexpr size_t c_initialInstanceCapacity          = 1024;
+  
+  constexpr size_t c_initialInstanceCapacity          = 1000 * 1024;
 
 
   // TODO: It needs to be moved into a separate file and implemented similarly to CMeshletBuffer.
