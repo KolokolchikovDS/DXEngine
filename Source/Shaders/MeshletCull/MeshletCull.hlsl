@@ -1,7 +1,6 @@
 #include "SharedRenderTypes.h"
 #include <Include/Utils.hlsli>
 
-
 StructuredBuffer<FrameData> g_frameData : register(t0);
 StructuredBuffer<MonitorData> g_monitorData : register(t1);
 StructuredBuffer<InstanceData> g_instanceData : register(t2);

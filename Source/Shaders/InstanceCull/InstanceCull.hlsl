@@ -14,7 +14,7 @@ StructuredBuffer<MeshLod> g_meshLods : register(t4);
 
 RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
 RWByteAddressBuffer g_frameCounters : register(u1);
-RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u2);
+RWStructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(u2);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -108,7 +108,7 @@ void CS(uint dtid : SV_DispatchThreadID)
         MeshletRenderItem mri;
         mri.instanceIdx                  = visibleInstancesIndex;
         mri.meshletLocalIdx              = i;
-        g_meshletRenderItems[writeIndex] = mri;
+        g_meshletCandidates[writeIndex] = mri;
       }
     }
   }

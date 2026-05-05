@@ -18,7 +18,8 @@ namespace gfx
 
      nvrhi::IBuffer* visibleInstancesBuffer() const { return m_visibleInstancesBuffer; }
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }
-     nvrhi::IBuffer* meshletRenderItemsBuffer() const { return m_meshletRenderItemsBuffer; }
+     nvrhi::IBuffer* meshletCandidatesBuffer() const { return m_meshletCandidatesBuffer; }
+     nvrhi::IBuffer* frameCountsBuffer() const { return m_frameCountsRawBuffer; }
     
   private:
     bool createShaders();
@@ -33,7 +34,7 @@ namespace gfx
     nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;
 
     nvrhi::BufferHandle m_visibleInstancesBuffer;
-    nvrhi::BufferHandle m_meshletRenderItemsBuffer;
+    nvrhi::BufferHandle m_meshletCandidatesBuffer;
     nvrhi::BufferHandle m_indirectArgsBuffer;
     nvrhi::BufferHandle m_frameCountsRawBuffer;
 

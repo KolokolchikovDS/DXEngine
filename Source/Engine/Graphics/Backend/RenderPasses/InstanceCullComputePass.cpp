@@ -64,7 +64,7 @@ void gfx::CInstanceCullComputePass::execute(
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->meshletBuffer().lodsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_frameCountsRawBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(2, m_meshletRenderItemsBuffer));
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(2, m_meshletCandidatesBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);
 
     nvrhi::ComputeState state;
@@ -127,8 +127,9 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: instanced batch payload
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: instance data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: LODs
+    
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: visible instances (output)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)) // u1: frame counters (output)
+                      .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(1)) // u1: frame counters Raw(output)
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(2)); // u2: MeshletRenderItem (output)
 
     m_bindingLayoutMainCS = m_device->createBindingLayout(layoutDesc);
@@ -196,8 +197,8 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
                       .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
                       .setDebugName("Per Meshlet Instance Indexes");
 
-    m_meshletRenderItemsBuffer = m_device->createBuffer(desc);
-    if (!m_meshletRenderItemsBuffer)
+    m_meshletCandidatesBuffer = m_device->createBuffer(desc);
+    if (!m_meshletCandidatesBuffer)
       return false;
   }
 
