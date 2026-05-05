@@ -5,25 +5,33 @@ module Engine.Graphics.RenderGraph;
 
 gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
 {
-  m_cullPass.init(device, buffManager);
-  m_meshletGPass.init(device, fbInfo, buffManager);
-  m_ssTextPass.init(device, fbInfo, buffManager);
-  m_compositePass.init(device, fbInfo);
-  m_debugDrawPass.init(device, fbInfo, buffManager);
+  m_instanceCull.init(device, buffManager);
+  m_meshletCull.init(device, buffManager);
+  m_meshletGeo.init(device, fbInfo, buffManager);
+  m_ssText.init(device, fbInfo, buffManager);
+  m_composite.init(device, fbInfo);
+  m_debugDraw.init(device, fbInfo, buffManager);
 }
 
 void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameCounts& counts)
 {
-  m_cullPass.execute(cmdList, resources, counts);
-  m_meshletGPass.execute(cmdList, resources, counts, m_cullPass);
-  m_debugDrawPass.execute(cmdList, resources, counts);
-  m_ssTextPass.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), counts);
-  m_compositePass.execute(cmdList, resources.pFrameBuffer, m_ssTextPass.resultTexture());
+  m_instanceCull.execute(cmdList, resources, counts);
+  m_meshletCull.execute(
+      cmdList,
+      resources,
+      m_instanceCull.visibleInstancesBuffer(),
+      m_instanceCull.meshletCandidatesBuffer(),
+      m_instanceCull.indirectArgsBuffer(),
+      m_instanceCull.frameCountsBuffer());
+  m_meshletGeo.execute(cmdList, resources, counts, m_instanceCull);
+  m_debugDraw.execute(cmdList, resources, counts);
+  m_ssText.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), counts);
+  m_composite.execute(cmdList, resources.pFrameBuffer, m_ssText.resultTexture());
 }
 
 void gfx::CRenderGraph::resize()
 {
-  m_ssTextPass.resize();
-  m_compositePass.resize();
-  m_debugDrawPass.resize();
+  m_ssText.resize();
+  m_composite.resize();
+  m_debugDraw.resize();
 }

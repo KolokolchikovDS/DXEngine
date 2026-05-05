@@ -7,6 +7,7 @@ import Engine.Graphics.Backend.ScreenSpaceTextPass;
 import Engine.Graphics.Backend.CompositePass;
 import Engine.Graphics.Backend.DebugDrawPass;
 import Engine.Graphics.Backend.InstanceCullPass;
+import Engine.Graphics.Backend.MeshletCullPass;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
 
@@ -24,10 +25,11 @@ namespace gfx
     void resize();
 
   private:
-    CInstanceCullComputePass m_cullPass;
-    CMeshletGPass m_meshletGPass;
-    CScreenSpaceTextPass m_ssTextPass;
-    CCompositePass m_compositePass;
-    CDebugDrawPass m_debugDrawPass;
+    CInstanceCullComputePass m_instanceCull;
+    CMeshletCullComputePass m_meshletCull;
+    CMeshletGPass m_meshletGeo;
+    CScreenSpaceTextPass m_ssText;
+    CCompositePass m_composite;
+    CDebugDrawPass m_debugDraw;
   };
 }
