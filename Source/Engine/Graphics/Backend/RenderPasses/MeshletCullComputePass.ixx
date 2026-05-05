@@ -4,6 +4,7 @@ export module Engine.Graphics.Backend.MeshletCullPass;
 
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Backend.InstanceCullPass;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -17,10 +18,7 @@ namespace gfx
     void execute(
         nvrhi::CommandListHandle,
         const RenderResources&,
-        nvrhi::BufferHandle visibleInstances,
-        nvrhi::BufferHandle meshletCandidates,
-        nvrhi::BufferHandle instanceCullIndirectArgs,
-        nvrhi::BufferHandle frameCounters);
+        const CInstanceCullComputePass&);
 
     nvrhi::IBuffer* visibleMeshletsBuffer() const { return m_visibleMeshletsBuffer; }
     nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }

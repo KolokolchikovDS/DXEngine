@@ -68,10 +68,10 @@ void gfx::CDebugDrawPass::execute(
   cmdList->setMeshletState(state);
 
   DebugLines lines;
-  lines.linesCount = counts.debugLinesCount;
+  lines.linesCount = static_cast<uint32>(counts.debugLinesCount);
   cmdList->setPushConstants(&lines, sizeof(DebugLines));
 
-  const auto dispatchXSize = counts.debugLinesCount / 64 + 1;
+  const auto dispatchXSize = static_cast<uint32>(counts.debugLinesCount) / 64 + 1;
   cmdList->dispatchMesh(dispatchXSize, 1, 1);
 }
 

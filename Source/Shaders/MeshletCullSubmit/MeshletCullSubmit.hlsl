@@ -17,7 +17,7 @@ void CS()
   }
   else
   {
-    uint groupX = 256; 
+    uint groupX = MS_GROUP_X; 
     uint groupY = (visibleMeshletCount + groupX - 1) / groupX;
       
     g_indirectArgs[0].threadGroupCountX = groupX;

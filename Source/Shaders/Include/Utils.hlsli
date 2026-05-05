@@ -133,3 +133,4 @@ bool coneCull(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 w
 
   return dot(dirToCenter, axisVS) >= cutoff + radiusWorld / max(dist, 1e-6f);
 }
+

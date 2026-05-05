@@ -49,32 +49,29 @@ bool gfx::CMeshletCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffer
 void gfx::CMeshletCullComputePass::execute(
     nvrhi::CommandListHandle cmdList,
     const RenderResources& resources,
-    nvrhi::BufferHandle visibleInstances,
-    nvrhi::BufferHandle meshletCandidates,
-    nvrhi::BufferHandle instanceCullIndirectArgs,
-    nvrhi::BufferHandle frameCounters)
+    const CInstanceCullComputePass& cullPass)
 {
   // Compute
   {
     const auto& meshletBuffer = m_buffersManager->meshletBuffer();
     auto bindingSetDesc       = nvrhi::BindingSetDesc()
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.frameDataBuffer))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.monitorDataBuffer))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instanceDataBuffer))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletBoundsBuffer()))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletCones()))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, visibleInstances))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletCandidates))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.frameDataBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.monitorDataBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instanceDataBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletBoundsBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletCones()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, cullPass.visibleInstancesBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, cullPass.meshletCandidatesBuffer()))
 
-                                .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, frameCounters))
-                                .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_visibleMeshletsBuffer));
-    
+                          .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, cullPass.frameCountsBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_visibleMeshletsBuffer));
+
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);
 
     nvrhi::ComputeState state;
     state.pipeline = m_pipelineMain;
     state.addBindingSet(bindingSet);
-    state.indirectParams = instanceCullIndirectArgs;
+    state.indirectParams = cullPass.indirectArgsBuffer();
     cmdList->setComputeState(state);
 
     cmdList->clearBufferUInt(m_indirectArgsBuffer, 0);
@@ -83,7 +80,7 @@ void gfx::CMeshletCullComputePass::execute(
   // Submit
   {
     auto bindingSetDesc = nvrhi::BindingSetDesc()
-                          .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, frameCounters))
+                          .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, cullPass.frameCountsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_indirectArgsBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutSubmit);
 
@@ -130,7 +127,7 @@ bool gfx::CMeshletCullComputePass::createBindingLayout()
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: Visible Instances
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)) // t6: Meshlet Candidates
 
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: Frame Counters (output)
+                      .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(0)) // u0: Frame Counters (output)
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)); // u1: Visible Meshlets (output)
 
     m_bindingLayoutMainCS = m_device->createBindingLayout(layoutDesc);
@@ -141,7 +138,7 @@ bool gfx::CMeshletCullComputePass::createBindingLayout()
   {
     auto layoutDesc = nvrhi::BindingLayoutDesc{}
                       .setVisibility(nvrhi::ShaderType::Compute)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: frame counters
+                      .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(0)) // t0: frame counters
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)); // u0: indirect args
 
     m_bindingLayoutSubmit = m_device->createBindingLayout(layoutDesc);
@@ -191,6 +188,7 @@ bool gfx::CMeshletCullComputePass::createOutputBuffers()
 
   {
     const auto desc = nvrhi::BufferDesc{}
+                      .setIsDrawIndirectArgs(true)
                       .setStructStride(sizeof(DispatchIndirectArgs))
                       .setByteSize(sizeof(DispatchIndirectArgs) * 1)
                       .setCanHaveUAVs(true)
