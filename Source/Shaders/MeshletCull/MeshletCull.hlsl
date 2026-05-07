@@ -41,8 +41,9 @@ void CS(uint dtid : SV_DispatchThreadID)
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, g_frameData[0].frustum);
     visible = visible && visibleFrustumPlanes(meshletSphere, g_frameData[0].frustum);
     visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_frameData[0].viewProj, g_monitorData[0].resolution);
-
-    //TODO: add cone backface cull.
+    //visible = visible && visibleCone(g_meshletCones[globalMeshletIdx], centerWorld.xyz, radiusWorld, instanceData.world, g_frameData[0].frustum.cone.tip);
+   // visible = visible && visibleCone2(g_meshletCones[globalMeshletIdx], centerWorld.xyz, meshletBounds.w, instanceData.world, g_frameData[0].frustum.cone.tip);
+    
     //TODO: add HZB.
   }
 
