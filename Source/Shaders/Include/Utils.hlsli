@@ -114,36 +114,29 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
   return pixelRadius > 1.5f;
 }
 
-bool visibleCone(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 world, float3 cameraPosWorld)
+bool visibleCone(
+    float3 centerLocal,
+    float radiusLocal,
+    float3 coneAxisLocal,
+    float coneCutoff,
+    float4x4 worldInstance,
+    float3 cameraWorld)
 {
-  int cx   = (int(packedCone) << 24) >> 24;
-  int cy   = (int(packedCone) << 16) >> 24;
-  int cz   = (int(packedCone) << 8) >> 24;
-  int ccut = int(packedCone) >> 24;
-  
-  float3 axisLocal = float3(cx, cy, cz) / 127.0f;
-  float cutoff     = float(ccut) / 127.0f;
-  
-  float3 axisWorld = normalize(mul(axisLocal, (float3x3)world));
-  
-  float3 dirToCenter = centerWorld - cameraPosWorld;
-  float dist         = length(dirToCenter);
-  dirToCenter        = dirToCenter / max(dist, 1e-6f);
-  
-  return dot(dirToCenter, axisWorld) < (cutoff + radiusWorld / max(dist, 1e-6f));
-}
+  if (coneCutoff > 0.999f)
+    return true;
 
-bool visibleCone2(uint packedCone, float3 centerWorld, float radiusWorld, float4x4 world, float3 cameraPosition)
-{
-  int cx   = (int(packedCone) << 24) >> 24;
-  int cy   = (int(packedCone) << 16) >> 24;
-  int cz   = (int(packedCone) << 8) >> 24;
-  int ccut = int(packedCone) >> 24;
-  
-  float3 axisLocal = float3(cx, cy, cz) / 127.0f;
-  float coneCutoff     = float(ccut) / 127.0f;
-  float3 coneAxisWorld = normalize(mul(axisLocal, (float3x3)world));
-  
-  return dot(centerWorld - cameraPosition, coneAxisWorld) <= coneCutoff * length(centerWorld - cameraPosition) + radiusWorld;
-}
+  float maxScale = getMaxScale(worldInstance);
 
+  float3 centerWorld = mul(float4(centerLocal, 1.0f), worldInstance).xyz;
+  float radiusWorld = radiusLocal * maxScale;
+
+  float3 v = centerWorld - cameraWorld;
+  float dist = length(v);
+
+  float3 coneAxisWorld = normalize(mul(coneAxisLocal, (float3x3)worldInstance));
+
+  // backfacing if true
+  bool culled = dot(v, coneAxisWorld) >= coneCutoff * dist + radiusWorld;
+
+  return !culled;
+}

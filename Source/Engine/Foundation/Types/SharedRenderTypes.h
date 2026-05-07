@@ -152,6 +152,15 @@ struct MeshLod
   float padding;
 };
 
+struct MeshletBounds
+{
+  FLOAT4 sphere;
+  FLOAT3 coneApex;
+  float coneCutoff;
+  FLOAT3 coneAxis;
+  float padding;
+};
+
 struct DispatchIndirectArgs
 {
   UINT32 threadGroupCountX;

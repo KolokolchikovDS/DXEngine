@@ -251,16 +251,13 @@ namespace
           positions.size(),
           sizeof(Vec3));
 
-      Vec4 bound{bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
-      result.meshletSpheres.push_back(bound);
-
-      uint32 cone;
-      cone = (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[0])) << 0) |
-                  (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[1])) << 8) |
-                  (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_axis_s8[2])) << 16) |
-                  (static_cast<uint32_t>(static_cast<uint8_t>(bounds.cone_cutoff_s8)) << 24);
-      result.meshletCones.push_back(cone);
-
+      MeshletBounds meshletBounds;
+      meshletBounds.sphere = {bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
+      meshletBounds.coneApex = {bounds.cone_apex[0], bounds.cone_apex[1], bounds.cone_apex[2]};
+      meshletBounds.coneAxis = {bounds.cone_axis[0], bounds.cone_axis[1], bounds.cone_axis[2]};
+      meshletBounds.coneCutoff = bounds.cone_cutoff;
+      result.meshletBounds.push_back(meshletBounds);
+      
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
       for (uint32 i = 0; i < meshlet.triangle_count; ++i)

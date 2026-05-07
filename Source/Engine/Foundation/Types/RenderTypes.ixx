@@ -41,8 +41,7 @@ export namespace core
   {
     FVector<Vertex> vertexes;
     FVector<Meshlet> meshlets;
-    FVector<Vec4> meshletSpheres;
-    FVector<uint32> meshletCones;
+    FVector<MeshletBounds> meshletBounds;
     FVector<uint32> meshletVertexIndices;
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;
