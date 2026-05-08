@@ -28,27 +28,22 @@ void CS(uint dtid : SV_DispatchThreadID)
   {
     meshletRi                       = g_meshletCandidates[dispatchMeshletIdx];
     VisibleInstance visibleInstance = g_visibleInstances[meshletRi.instanceIdx];
-    InstanceData instanceData       = g_instanceData[visibleInstance.globalInstanceIdx];
+    InstanceData instance           = g_instanceData[visibleInstance.globalInstanceIdx];
     uint globalMeshletIdx           = visibleInstance.meshletOffset + meshletRi.meshletLocalIdx;
-    MeshletBounds meshletBounds     = g_meshletBounds[globalMeshletIdx];
+    MeshletBounds bounds            = g_meshletBounds[globalMeshletIdx];
+    FrustumData frustum             = g_frameData[0].frustum;
 
-    float maxScale       = getMaxScale(instanceData.world);
-    float4 centerWorld   = mul(float4(meshletBounds.sphere.xyz, 1.0), instanceData.world);
-    float radiusWorld    = meshletBounds.sphere.w * maxScale;
+    float maxScale       = getMaxScale(instance.world);
+    float4 centerWorld   = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
+    float radiusWorld    = bounds.sphere.w * maxScale;
     float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
 
-    visible = visibleFrustumSphere(meshletSphere, g_frameData[0].frustum.sphere);
-    visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, g_frameData[0].frustum);
-    visible = visible && visibleFrustumPlanes(meshletSphere, g_frameData[0].frustum);
+    visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
+    visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);
+    visible = visible && visibleFrustumPlanes(meshletSphere, frustum);
     visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_frameData[0].viewProj, g_monitorData[0].resolution);
-    visible = visible && visibleCone(
-       meshletBounds.sphere.xyz,
-       meshletBounds.sphere.w,
-       meshletBounds.coneAxis,
-       meshletBounds.coneCutoff,
-       instanceData.world,
-       g_frameData[0].frustum.cone.tip);
-    
+    visible = visible && visibleCone(bounds, instance.world, frustum.cone.tip);
+
     //TODO: add HZB.
   }
 

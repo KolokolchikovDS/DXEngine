@@ -81,7 +81,7 @@ uint selectLOD(
   if (lodsCount <= 1)
     return 0;
 
-  const float thresholdPixels = 1.0f;
+  const float thresholdPixels = 1.0f; // TODO: move to settings.
 
   float errorToPixels = (proj[1][1] * resolution.y * 0.5f) / max(dist, 1e-5f);
 
@@ -114,29 +114,19 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
   return pixelRadius > 1.5f;
 }
 
-bool visibleCone(
-    float3 centerLocal,
-    float radiusLocal,
-    float3 coneAxisLocal,
-    float coneCutoff,
-    float4x4 worldInstance,
-    float3 cameraWorld)
+bool visibleCone(MeshletBounds bounds, float4x4 worldInstance, float3 cameraWorld)
 {
-  if (coneCutoff > 0.999f)
-    return true;
-
   float maxScale = getMaxScale(worldInstance);
 
-  float3 centerWorld = mul(float4(centerLocal, 1.0f), worldInstance).xyz;
-  float radiusWorld = radiusLocal * maxScale;
+  float3 centerWorld = mul(float4(bounds.sphere.xyz, 1.0f), worldInstance).xyz;
+  float radiusWorld  = bounds.sphere.w * maxScale;
 
-  float3 v = centerWorld - cameraWorld;
+  float3 v   = centerWorld - cameraWorld;
   float dist = length(v);
 
-  float3 coneAxisWorld = normalize(mul(coneAxisLocal, (float3x3)worldInstance));
+  float3 coneAxisWorld = normalize(mul(bounds.coneAxis, (float3x3)worldInstance));
 
   // backfacing if true
-  bool culled = dot(v, coneAxisWorld) >= coneCutoff * dist + radiusWorld;
-
+  bool culled = dot(v, coneAxisWorld) >= bounds.coneCutoff * dist + radiusWorld;
   return !culled;
 }
