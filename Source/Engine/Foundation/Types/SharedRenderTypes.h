@@ -155,10 +155,8 @@ struct MeshLod
 struct MeshletBounds
 {
   FLOAT4 sphere;
-  FLOAT3 coneApex;
-  float coneCutoff;
   FLOAT3 coneAxis;
-  float padding;
+  float coneCutoff;
 };
 
 struct DispatchIndirectArgs

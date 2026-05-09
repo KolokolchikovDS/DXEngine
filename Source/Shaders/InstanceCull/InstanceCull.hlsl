@@ -61,30 +61,25 @@ void CS(uint dtid : SV_DispatchThreadID)
       localMeshletCount = activeLOD.meshletCount;
     }
   }
-
-  // Instance Compaction
+  
   uint waveInstanceCount = WaveActiveCountBits(visible);
   uint localInstanceIdx  = WavePrefixCountBits(visible);
-
   uint baseInstanceSlot = 0;
   if (WaveIsFirstLane() && waveInstanceCount > 0)
   {
     g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveInstanceCount, baseInstanceSlot);
   }
   baseInstanceSlot = WaveReadLaneFirst(baseInstanceSlot);
-
-  // Meshlet Compaction 
+  
   uint waveTotalMeshlets  = WaveActiveSum(localMeshletCount);
   uint wavePrefixMeshlets = WavePrefixSum(localMeshletCount);
-
   uint baseMeshletSlot = 0;
   if (WaveIsFirstLane() && waveTotalMeshlets > 0)
   {
     g_frameCounters.InterlockedAdd(MESHLET_CANDIDATE_COUNTER_OFFSET, waveTotalMeshlets, baseMeshletSlot);
   }
   baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
-
-  //  Memory Writes
+  
   if (visible)
   {
     VisibleInstance vi;
@@ -96,8 +91,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     uint visibleInstancesIndex = baseInstanceSlot + localInstanceIdx;
     if (visibleInstancesIndex < MAX_VISIBLE_INSTANCES)
       g_visibleInstances[visibleInstancesIndex] = vi;
-
-    // Expand meshlets: write instance index for each meshlet
+    
     uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
     for (uint i = 0; i < localMeshletCount; ++i)
     {
