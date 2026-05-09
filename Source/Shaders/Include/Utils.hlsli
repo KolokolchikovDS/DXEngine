@@ -114,19 +114,33 @@ bool visibleSubPixel(float3 centerWorld, float radiusWorld, float4x4 viewProj, f
   return pixelRadius > 1.5f;
 }
 
-bool visibleCone(MeshletBounds bounds, float4x4 worldInstance, float3 cameraWorld)
+float calcPixelRadius(float3 centerWorld, float radiusWorld, float4x4 viewProj, float2 resolution)
+{
+  float4 clipCenter = mul(float4(centerWorld, 1.0f), viewProj);
+  float safeW       = max(clipCenter.w, 1e-6f);
+  float p11         = viewProj[1][1];
+  float clipRadius  = (radiusWorld * p11) / safeW;
+  return clipRadius * resolution.y * 0.5f;
+}
+
+bool visibleCone(
+    MeshletBounds bounds,
+    float4x4 worldInstance,
+    float3 cameraWorld,
+    float4x4 viewProj,
+    float2 resolution)
 {
   float maxScale = getMaxScale(worldInstance);
 
-  float3 centerWorld = mul(float4(bounds.sphere.xyz, 1.0f), worldInstance).xyz;
-  float radiusWorld  = bounds.sphere.w * maxScale;
+  float3 centerWorld     = mul(float4(bounds.sphere.xyz, 1.0f), worldInstance).xyz;
+  float radiusWorld      = bounds.sphere.w * maxScale;
+  float3 coneAxisWorld   = normalize(mul(bounds.coneAxis, (float3x3)worldInstance));
+  float3 cameraToMeshlet = centerWorld - cameraWorld;
 
-  float3 v   = centerWorld - cameraWorld;
-  float dist = length(v);
+  float pixelRadius = calcPixelRadius(centerWorld, radiusWorld, viewProj, resolution);
+  float factor      = saturate((pixelRadius - 6.0f) / 30.0f);
 
-  float3 coneAxisWorld = normalize(mul(bounds.coneAxis, (float3x3)worldInstance));
+  bool culled = dot(cameraToMeshlet, coneAxisWorld) >= bounds.coneCutoff * length(cameraToMeshlet) * factor + radiusWorld * factor;
 
-  // backfacing if true
-  bool culled = dot(v, coneAxisWorld) >= bounds.coneCutoff * dist + radiusWorld;
   return !culled;
 }

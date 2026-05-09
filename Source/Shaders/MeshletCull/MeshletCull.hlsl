@@ -42,7 +42,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);
     visible = visible && visibleFrustumPlanes(meshletSphere, frustum);
     visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_frameData[0].viewProj, g_monitorData[0].resolution);
-    visible = visible && visibleCone(bounds, instance.world, frustum.cone.tip);
+    visible = visible && visibleCone(bounds, instance.world, frustum.cone.tip, g_frameData[0].viewProj, g_monitorData[0].resolution);
 
     //TODO: add HZB.
   }
