@@ -67,7 +67,9 @@ void gfx::CMeshletGPass::execute(
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletsBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletVerticesBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletTrianglesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(7, instanceCullPass.frameCountsBuffer()));
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(7, resources.monitorDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(8, instanceCullPass.frameCountsBuffer()));
+
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -113,7 +115,9 @@ bool gfx::CMeshletGPass::createBindingLayout()
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: g_meshlets
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: g_meshletVertices
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)) // t6:  g_meshletTriangles
-                    .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(7)); // t7: g_frameCounters
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(7)) // t7: g_monitorData
+                    .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(8)); // t8: g_frameCounters
+
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
   return m_bindingLayout != nullptr;

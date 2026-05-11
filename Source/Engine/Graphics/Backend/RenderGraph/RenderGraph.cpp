@@ -25,6 +25,7 @@ void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderRes
 
 void gfx::CRenderGraph::resize()
 {
+  m_meshletGeo.resize();
   m_ssText.resize();
   m_composite.resize();
   m_debugDraw.resize();
