@@ -15,7 +15,7 @@ namespace
   constexpr size_t c_maxVertices                   = 64;
   constexpr size_t c_maxTriangles                  = 124;
   constexpr size_t c_minTriangles                  = 96;
-  constexpr float c_coneWeight                     = 0.5f;
+  constexpr float c_coneWeight                     = 0.75f;
   constexpr size_t c_maxLodCount                   = 12;
   constexpr size_t c_targetMeshletsAtLast          = 2;
   constexpr float c_simplifyRatio                  = 0.5f;
@@ -192,13 +192,6 @@ namespace
     return SimplifyResult{std::move(nextIndices), simplificationError};
   }
 
-
-  size_t countMeshlets(size_t indexCount)
-  {
-    return meshopt_buildMeshletsBound(indexCount, c_maxVertices, c_maxTriangles);
-  }
-
-
   void processMeshlets(
       const FVector<uint32>& indices,
       const FVector<Vec3>& positions,
@@ -252,11 +245,11 @@ namespace
           sizeof(Vec3));
 
       MeshletBounds meshletBounds;
-      meshletBounds.sphere = {bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
-      meshletBounds.coneAxis = {bounds.cone_axis[0], bounds.cone_axis[1], bounds.cone_axis[2]};
+      meshletBounds.sphere     = {bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
+      meshletBounds.coneAxis   = {bounds.cone_axis[0], bounds.cone_axis[1], bounds.cone_axis[2]};
       meshletBounds.coneCutoff = bounds.cone_cutoff;
       result.meshletBounds.push_back(meshletBounds);
-      
+
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
       for (uint32 i = 0; i < meshlet.triangle_count; ++i)
@@ -312,13 +305,13 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
       mesh.vertices.data(),
       mesh.vertices.size(),
       vertexSize);
-  
+
   // Fill vertex data
   core::MeshletGeometry result;
   result.vertexes.reserve(mesh.vertices.size());
   for (const auto& v : mesh.vertices)
     result.vertexes.push_back(v);
-  
+
 
   // Dequantize positions 
   FVector<Vec3> positions(mesh.vertices.size());
@@ -374,11 +367,9 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
 
     const auto& lastLod = result.lods.back();
 
-    // Stop: reached target meshlet count 
     if (lastLod.meshletCount <= c_targetMeshletsAtLast)
       break;
 
-    // Stop: meshlet count is not decreasing 
     if (lastLod.meshletCount >= prevMeshletCount)
     {
       ++stagnationCount;
@@ -387,16 +378,13 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
     }
     else
       stagnationCount = 0;
-    
+
     prevMeshletCount = lastLod.meshletCount;
 
-    // Stop: already at minimum triangle count 
     size_t currentTriCount = currentIndices.size() / 3;
     if (currentTriCount <= minTrianglesForLastLod)
       break;
 
-    // Compute simplification target 
-    // More aggressive ratio for later LODs to converge faster
     float adaptiveRatio = c_simplifyRatio;
     if (lodIndex >= 3)
       adaptiveRatio = 0.35f;
@@ -406,7 +394,6 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
     size_t nextTriTarget = static_cast<size_t>(
       static_cast<double>(currentTriCount) * adaptiveRatio);
 
-    // Ensure we don't target below minimum, but do allow targeting it
     if (nextTriTarget < minTrianglesForLastLod)
       nextTriTarget = minTrianglesForLastLod;
 
@@ -425,10 +412,8 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
     if (!simplified.has_value())
       break;
 
-    //  Check if simplification actually reduced triangle count
     if (static_cast<float>(simplified->indices.size()) >= static_cast<float>(currentIndices.size()) * 0.95f)
     {
-      // Almost no reduction — try one more time with much more aggressive settings
       auto aggressive = simplifyLod(
           currentIndices,
           positions,
@@ -465,6 +450,6 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
   for (size_t i = 1; i < result.lods.size(); ++i)
     if (result.lods[i].error < result.lods[i - 1].error)
       result.lods[i].error = result.lods[i - 1].error;
-  
+
   return result;
 }
