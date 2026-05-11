@@ -37,9 +37,7 @@ void MS(
 
   uint visibleMeshletCount = g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET);
 
-  bool isValidMeshlet = true;
-  if (linearMeshletIdx >= visibleMeshletCount)
-    isValidMeshlet = false;
+  bool isValidMeshlet = linearMeshletIdx < visibleMeshletCount;
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
 
