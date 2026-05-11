@@ -27,8 +27,6 @@ export namespace gfx
     gpuDesc.debugName    = debugName;
     gpuDesc.cpuAccess    = nvrhi::CpuAccessMode::None;
     gpuDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    gpuDesc.canHaveUAVs     = true;
-    gpuDesc.canHaveRawViews = true;
     return device->createBuffer(gpuDesc);
   }
 
