@@ -12,9 +12,8 @@ StructuredBuffer<InstancedBatchPayload> g_instancedBatchPayload : register(t2);
 StructuredBuffer<InstanceData> g_instanceData : register(t3);
 StructuredBuffer<MeshLod> g_meshLods : register(t4);
 
-RWStructuredBuffer<VisibleInstance> g_visibleInstances : register(u0);
-RWByteAddressBuffer g_frameCounters : register(u1);
-RWStructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(u2);
+RWByteAddressBuffer g_frameCounters : register(u0);
+RWStructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(u1);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -62,36 +61,17 @@ void CS(uint dtid : SV_DispatchThreadID)
     }
   }
   
-  uint waveInstanceCount = WaveActiveCountBits(visible);
-  uint localInstanceIdx  = WavePrefixCountBits(visible);
-  uint baseInstanceSlot = 0;
-  if (WaveIsFirstLane() && waveInstanceCount > 0)
-  {
-    g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveInstanceCount, baseInstanceSlot);
-  }
-  baseInstanceSlot = WaveReadLaneFirst(baseInstanceSlot);
-  
   uint waveTotalMeshlets  = WaveActiveSum(localMeshletCount);
   uint wavePrefixMeshlets = WavePrefixSum(localMeshletCount);
-  uint baseMeshletSlot = 0;
+  uint baseMeshletSlot    = 0;
   if (WaveIsFirstLane() && waveTotalMeshlets > 0)
   {
     g_frameCounters.InterlockedAdd(MESHLET_CANDIDATE_COUNTER_OFFSET, waveTotalMeshlets, baseMeshletSlot);
   }
   baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
-  
+
   if (visible)
   {
-    VisibleInstance vi;
-    vi.globalInstanceIdx = globalInstanceIdx;
-    vi.meshBatchIdx      = batchIndex;
-    vi.meshletOffset     = activeLOD.meshletOffset;
-    vi.meshletCount      = activeLOD.meshletCount;
-
-    uint visibleInstancesIndex = baseInstanceSlot + localInstanceIdx;
-    if (visibleInstancesIndex < MAX_VISIBLE_INSTANCES)
-      g_visibleInstances[visibleInstancesIndex] = vi;
-    
     uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
     for (uint i = 0; i < localMeshletCount; ++i)
     {
@@ -100,8 +80,9 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (writeIndex < MAX_VISIBLE_MESHLETS)
       {
         MeshletRenderItem mri;
-        mri.instanceIdx                  = visibleInstancesIndex;
-        mri.meshletLocalIdx              = i;
+        mri.globalInstanceIdx           = globalInstanceIdx;
+        mri.meshletOffset               = activeLOD.meshletOffset;
+        mri.meshletLocalIdx             = i;
         g_meshletCandidates[writeIndex] = mri;
       }
     }

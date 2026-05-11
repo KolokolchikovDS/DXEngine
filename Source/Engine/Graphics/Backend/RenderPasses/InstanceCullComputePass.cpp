@@ -62,9 +62,8 @@ void gfx::CInstanceCullComputePass::execute(
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instancedBatchBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, resources.instanceDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->meshletBuffer().lodsBuffer()))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(0, m_visibleInstancesBuffer))
-                          .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(1, m_frameCountsRawBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(2, m_meshletCandidatesBuffer));
+                          .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, m_frameCountsRawBuffer))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_meshletCandidatesBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);
 
     nvrhi::ComputeState state;
@@ -125,10 +124,9 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: instanced batch payload
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: instance data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: LODs
-
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(0)) // u0: visible instances (output)
-                      .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(1)) // u1: frame counters Raw(output)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(2)); // u2: MeshletRenderItem (output)
+    
+                      .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(0)) // u0: frame counters Raw(output)
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)); // u1: MeshletRenderItem (output)
 
     m_bindingLayoutMainCS = m_device->createBindingLayout(layoutDesc);
     if (!m_bindingLayoutMainCS)
@@ -174,19 +172,6 @@ bool gfx::CInstanceCullComputePass::createPipeline()
 
 bool gfx::CInstanceCullComputePass::createOutputBuffers()
 {
-  {
-    const auto desc = nvrhi::BufferDesc{}
-                      .setStructStride(sizeof(VisibleInstance))
-                      .setByteSize(sizeof(VisibleInstance) * MAX_VISIBLE_INSTANCES)
-                      .setCanHaveUAVs(true)
-                      .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
-                      .setDebugName("Cull Visible Instances");
-
-    m_visibleInstancesBuffer = m_device->createBuffer(desc);
-    if (!m_visibleInstancesBuffer)
-      return false;
-  }
-
   {
     const auto desc = nvrhi::BufferDesc{}
                       .setStructStride(sizeof(MeshletRenderItem))

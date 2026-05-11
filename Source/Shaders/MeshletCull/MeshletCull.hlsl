@@ -5,9 +5,7 @@ StructuredBuffer<FrameData> g_frameData : register(t0);
 StructuredBuffer<MonitorData> g_monitorData : register(t1);
 StructuredBuffer<InstanceData> g_instanceData : register(t2);
 StructuredBuffer<MeshletBounds> g_meshletBounds : register(t3);
-
-StructuredBuffer<VisibleInstance> g_visibleInstances : register(t5);
-StructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(t6);
+StructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(t4);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);
@@ -26,12 +24,11 @@ void CS(uint dtid : SV_DispatchThreadID)
 
   if (isValidThread)
   {
-    meshletRi                       = g_meshletCandidates[dispatchMeshletIdx];
-    VisibleInstance visibleInstance = g_visibleInstances[meshletRi.instanceIdx];
-    InstanceData instance           = g_instanceData[visibleInstance.globalInstanceIdx];
-    uint globalMeshletIdx           = visibleInstance.meshletOffset + meshletRi.meshletLocalIdx;
-    MeshletBounds bounds            = g_meshletBounds[globalMeshletIdx];
-    FrustumData frustum             = g_frameData[0].frustum;
+    meshletRi             = g_meshletCandidates[dispatchMeshletIdx];
+    InstanceData instance = g_instanceData[meshletRi.globalInstanceIdx];
+    uint globalMeshletIdx = meshletRi.meshletOffset + meshletRi.meshletLocalIdx;
+    MeshletBounds bounds  = g_meshletBounds[globalMeshletIdx];
+    FrustumData frustum   = g_frameData[0].frustum;
 
     float maxScale       = getMaxScale(instance.world);
     float4 centerWorld   = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
@@ -51,9 +48,8 @@ void CS(uint dtid : SV_DispatchThreadID)
   uint waveVisibleMeshletIdx    = WavePrefixCountBits(visible);
   uint baseSlot                 = 0;
   if (WaveIsFirstLane() && waveVisibleMeshletsCount > 0)
-  {
     g_frameCounters.InterlockedAdd(VISIBLE_MESHLETS_COUNTER_OFFSET, waveVisibleMeshletsCount, baseSlot);
-  }
+
   baseSlot = WaveReadLaneFirst(baseSlot);
 
   if (visible)

@@ -1,14 +1,13 @@
 #include "SharedRenderTypes.h"
 
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t0);
-StructuredBuffer<VisibleInstance> g_visibleInstances : register(t1);
-StructuredBuffer<InstanceData> g_instanceData : register(t2);
-StructuredBuffer<Vertex> g_vertexes : register(t3);
-StructuredBuffer<Meshlet> g_meshlets : register(t4);
-StructuredBuffer<uint> g_meshletVertices : register(t5);
-StructuredBuffer<uint> g_meshletTriangles : register(t6);
-StructuredBuffer<MonitorData> g_monitorData : register(t7);
-ByteAddressBuffer g_frameCounters : register(t8);
+StructuredBuffer<InstanceData> g_instanceData : register(t1);
+StructuredBuffer<Vertex> g_vertexes : register(t2);
+StructuredBuffer<Meshlet> g_meshlets : register(t3);
+StructuredBuffer<uint> g_meshletVertices : register(t4);
+StructuredBuffer<uint> g_meshletTriangles : register(t5);
+StructuredBuffer<MonitorData> g_monitorData : register(t6);
+ByteAddressBuffer g_frameCounters : register(t7);
 
 
 struct MeshOutput
@@ -40,10 +39,9 @@ void MS(
   bool isValidMeshlet = linearMeshletIdx < visibleMeshletCount;
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
-
-  VisibleInstance visibleInstance = g_visibleInstances[meshletRi.instanceIdx];
-  float4x4 instanceMvp            = g_instanceData[visibleInstance.globalInstanceIdx].mvp;
-  uint globalMeshletIdx           = visibleInstance.meshletOffset + meshletRi.meshletLocalIdx;
+  
+  float4x4 instanceMvp            = g_instanceData[meshletRi.globalInstanceIdx].mvp;
+  uint globalMeshletIdx           = meshletRi.meshletOffset + meshletRi.meshletLocalIdx;
 
   Meshlet meshlet    = g_meshlets[globalMeshletIdx];
   uint vertexCount   = isValidMeshlet ? meshlet.vertexCount : 0;

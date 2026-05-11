@@ -166,16 +166,9 @@ struct DispatchIndirectArgs
   UINT32 threadGroupCountZ;
 };
 
-struct VisibleInstance
-{
-  UINT32 globalInstanceIdx;
-  UINT32 meshBatchIdx;
-  UINT32 meshletOffset;
-  UINT32 meshletCount;
-};
-
 struct MeshletRenderItem
 {
-  UINT32 instanceIdx;
+  UINT32 globalInstanceIdx;
+  UINT32 meshletOffset;
   UINT32 meshletLocalIdx;
 };

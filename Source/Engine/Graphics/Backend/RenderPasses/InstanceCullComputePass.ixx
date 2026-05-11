@@ -15,8 +15,7 @@ namespace gfx
   public:
     bool init(nvrhi::IDevice*, const CGpuBuffersManager&);
     void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
-
-     nvrhi::IBuffer* visibleInstancesBuffer() const { return m_visibleInstancesBuffer; }
+    
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }
      nvrhi::IBuffer* meshletCandidatesBuffer() const { return m_meshletCandidatesBuffer; }
      nvrhi::IBuffer* frameCountsBuffer() const { return m_frameCountsRawBuffer; }
@@ -32,8 +31,7 @@ namespace gfx
     nvrhi::ShaderHandle m_computeShader;
     nvrhi::ComputePipelineHandle m_pipelineMain;
     nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;
-
-    nvrhi::BufferHandle m_visibleInstancesBuffer;
+    
     nvrhi::BufferHandle m_meshletCandidatesBuffer;
     nvrhi::BufferHandle m_indirectArgsBuffer;
     nvrhi::BufferHandle m_frameCountsRawBuffer;

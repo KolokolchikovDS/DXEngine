@@ -61,14 +61,13 @@ void gfx::CMeshletGPass::execute(
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, meshletCullPass.visibleMeshletsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, instanceCullPass.visibleInstancesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instanceDataBuffer))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.vertexBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletVerticesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, meshletBuffer.meshletTrianglesBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(7, resources.monitorDataBuffer))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(8, instanceCullPass.frameCountsBuffer()));
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.instanceDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.vertexBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletsBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, meshletBuffer.meshletVerticesBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletTrianglesBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(6, resources.monitorDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(7, instanceCullPass.frameCountsBuffer()));
 
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
@@ -109,14 +108,13 @@ bool gfx::CMeshletGPass::createBindingLayout()
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: g_meshletRenderItems
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: g_visibleInstances
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: g_instanceData
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: g_vertexes
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: g_meshlets
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: g_meshletVertices
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)) // t6:  g_meshletTriangles
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(7)) // t7: g_monitorData
-                    .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(8)); // t8: g_frameCounters
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: g_instanceData
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: g_vertexes
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: g_meshlets
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: g_meshletVertices
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5:  g_meshletTriangles
+                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(6)) // t6: g_monitorData
+                    .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(7)); // t7: g_frameCounters
 
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);
