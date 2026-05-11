@@ -144,3 +144,23 @@ bool visibleCone(
 
   return !culled;
 }
+
+uint hash(uint x)
+{
+  x ^= x >> 16;
+  x *= 0x7feb352d;
+  x ^= x >> 15;
+  x *= 0x846ca68b;
+  x ^= x >> 16;
+  return x;
+}
+
+float3 debugColor(uint id)
+{
+  uint h = hash(id);
+
+  return float3(
+      float((h >> 0) & 255) / 255.0,
+      float((h >> 8) & 255) / 255.0,
+      float((h >> 16) & 255) / 255.0);
+}

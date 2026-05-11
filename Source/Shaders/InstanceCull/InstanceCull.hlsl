@@ -14,7 +14,7 @@ StructuredBuffer<MeshLod> g_meshLods : register(t4);
 StructuredBuffer<Meshlet> g_meshlets : register(t5);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
-RWStructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(u1);
+RWStructuredBuffer<MeshletCandidate> g_meshletCandidates : register(u1);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -80,19 +80,19 @@ void CS(uint dtid : SV_DispatchThreadID)
 
       if (writeIndex < MAX_VISIBLE_MESHLETS)
       {
-        MeshletRenderItem mri;
-        mri.globalInstanceIdx = globalInstanceIdx;
-        mri.globalMeshletIdx  = activeLOD.meshletOffset + i;
+        MeshletCandidate candidate;
+        candidate.globalInstanceIdx = globalInstanceIdx;
+        candidate.globalMeshletIdx  = activeLOD.meshletOffset + i;
 
-        uint globalMeshletIdx = mri.globalMeshletIdx;
+        uint globalMeshletIdx = candidate.globalMeshletIdx;
         Meshlet meshlet       = g_meshlets[globalMeshletIdx];
 
-        mri.triangleCount  = meshlet.triangleCount;
-        mri.vertexCount    = meshlet.vertexCount;
-        mri.triangleOffset = meshlet.triangleOffset;
-        mri.vertexOffset   = meshlet.vertexOffset;
+        candidate.vertexOffset   = meshlet.vertexOffset;
+        candidate.triangleOffset = meshlet.triangleOffset;
+        candidate.packedCounts   = (meshlet.vertexCount & 0xFF) |
+                                 ((meshlet.triangleCount & 0xFF) << 8);
 
-        g_meshletCandidates[writeIndex] = mri;
+        g_meshletCandidates[writeIndex] = candidate;
       }
     }
   }

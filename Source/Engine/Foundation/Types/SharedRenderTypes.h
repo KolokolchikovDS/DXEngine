@@ -166,12 +166,19 @@ struct DispatchIndirectArgs
   UINT32 threadGroupCountZ;
 };
 
-struct MeshletRenderItem
+struct MeshletCandidate
 {
   UINT32 globalInstanceIdx;
   UINT32 globalMeshletIdx;
   UINT32 vertexOffset;
   UINT32 triangleOffset;
-  UINT32 vertexCount;
-  UINT32 triangleCount;
+  UINT32 packedCounts;
+};
+
+struct MeshletRenderItem
+{
+  UINT32 globalInstanceIdx;
+  UINT32 vertexOffset;
+  UINT32 triangleOffset;
+  UINT32 packedCounts;
 };

@@ -178,11 +178,11 @@ bool gfx::CInstanceCullComputePass::createOutputBuffers()
 {
   {
     const auto desc = nvrhi::BufferDesc{}
-                      .setStructStride(sizeof(MeshletRenderItem))
-                      .setByteSize(sizeof(MeshletRenderItem) * MAX_VISIBLE_MESHLETS)
+                      .setStructStride(sizeof(MeshletCandidate))
+                      .setByteSize(sizeof(MeshletCandidate) * MAX_VISIBLE_MESHLETS)
                       .setCanHaveUAVs(true)
                       .enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess)
-                      .setDebugName("Per Meshlet Instance Indexes");
+                      .setDebugName("Meshlet Candidates");
 
     m_meshletCandidatesBuffer = m_device->createBuffer(desc);
     if (!m_meshletCandidatesBuffer)

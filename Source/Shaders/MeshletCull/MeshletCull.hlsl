@@ -5,7 +5,7 @@ StructuredBuffer<FrameData> g_frameData : register(t0);
 StructuredBuffer<MonitorData> g_monitorData : register(t1);
 StructuredBuffer<InstanceData> g_instanceData : register(t2);
 StructuredBuffer<MeshletBounds> g_meshletBounds : register(t3);
-StructuredBuffer<MeshletRenderItem> g_meshletCandidates : register(t4);
+StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t4);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);
@@ -20,13 +20,12 @@ void CS(uint dtid : SV_DispatchThreadID)
   bool isValidThread = dispatchMeshletIdx < meshletCandidateCount;
   bool visible       = false;
 
-  MeshletRenderItem meshletRi;
-
+  MeshletCandidate candidate;
   if (isValidThread)
   {
-    meshletRi             = g_meshletCandidates[dispatchMeshletIdx];
-    InstanceData instance = g_instanceData[meshletRi.globalInstanceIdx];
-    MeshletBounds bounds  = g_meshletBounds[meshletRi.globalMeshletIdx];
+    candidate             = g_meshletCandidates[dispatchMeshletIdx];
+    InstanceData instance = g_instanceData[candidate.globalInstanceIdx];
+    MeshletBounds bounds  = g_meshletBounds[candidate.globalMeshletIdx];
     FrustumData frustum   = g_frameData[0].frustum;
 
     float maxScale       = getMaxScale(instance.world);
@@ -54,7 +53,16 @@ void CS(uint dtid : SV_DispatchThreadID)
   if (visible)
   {
     uint writeIndex = baseSlot + waveVisibleMeshletIdx;
+
     if (writeIndex < MAX_VISIBLE_MESHLETS)
-      g_meshletRenderItems[writeIndex] = meshletRi;
+    {
+      MeshletRenderItem outItem;
+      outItem.globalInstanceIdx = candidate.globalInstanceIdx;
+      outItem.vertexOffset      = candidate.vertexOffset;
+      outItem.triangleOffset    = candidate.triangleOffset;
+      outItem.packedCounts      = candidate.packedCounts;
+
+      g_meshletRenderItems[writeIndex] = outItem;
+    }
   }
 }

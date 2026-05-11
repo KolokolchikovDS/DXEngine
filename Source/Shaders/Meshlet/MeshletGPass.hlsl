@@ -1,4 +1,5 @@
 #include "SharedRenderTypes.h"
+#include "Include/Utils.hlsli"
 
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t0);
 StructuredBuffer<InstanceData> g_instanceData : register(t1);
@@ -36,16 +37,16 @@ void MS(
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
 
-  float4x4 instanceMvp  = g_instanceData[meshletRi.globalInstanceIdx].mvp;
-
-  uint vertexCount   = isValidMeshlet ? meshletRi.vertexCount : 0;
-  uint triangleCount = isValidMeshlet ? meshletRi.triangleCount : 0;
+  float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
+  
+  uint vertexCount   = isValidMeshlet ? meshletRi.packedCounts & 0xFF : 0;
+  uint triangleCount = isValidMeshlet ? (meshletRi.packedCounts >> 8) & 0xFF : 0;
   SetMeshOutputCounts(vertexCount, triangleCount);
 
-  if (gtid < meshletRi.vertexCount)
+  if (gtid < vertexCount)
   {
     Vertex vertex = g_vertexes[meshletRi.vertexOffset + gtid];
-    float3 vPos      = float3(vertex.x, vertex.y, vertex.z);
+    float3 vPos   = float3(vertex.x, vertex.y, vertex.z);
 
     float4 clip         = mul(float4(vPos, 1.0), instanceMvp);
     vertices[gtid].posH = clip;
@@ -55,16 +56,12 @@ void MS(
     else
       gs_vertexClip[gtid] = float3(0, 0, clip.w);
     
-    float3 color = float3(
-        float(meshletRi.globalMeshletIdx & 1),
-        float(meshletRi.globalMeshletIdx & 3) / 4.0f,
-        float(meshletRi.globalMeshletIdx & 7) / 8.0f);
-    vertices[gtid].color = color;
+    vertices[gtid].color = debugColor(meshletRi.vertexOffset);
   }
 
   GroupMemoryBarrierWithGroupSync();
 
-  if (gtid < meshletRi.triangleCount)
+  if (gtid < triangleCount)
   {
     uint packedTri  = g_meshletTriangles[meshletRi.triangleOffset + gtid];
     uint a          = (packedTri >> 0) & 0xFF;
