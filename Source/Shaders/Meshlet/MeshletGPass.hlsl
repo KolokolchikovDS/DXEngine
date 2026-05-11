@@ -99,8 +99,6 @@ void MS(
     float2 bmin  = min(pa, min(pb, pc));
     float2 bmax  = max(pa, max(pb, pc));
     float sbprec = 1.0 / 256.0; // note: this can be set to 1/2^subpixelPrecisionBits
-
-    // note: this is slightly imprecise (doesn't fully match hw behavior and is both too loose and too strict)
     culled = culled || (round(bmin.x - sbprec) == round(bmax.x) || round(bmin.y) == round(bmax.y + sbprec));
 
     // the computations above are only valid if all vertices are in front of perspective plane
