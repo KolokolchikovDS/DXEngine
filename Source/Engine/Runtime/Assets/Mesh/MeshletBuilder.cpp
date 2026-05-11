@@ -193,11 +193,12 @@ namespace
   }
 
   void processMeshlets(
-      const FVector<uint32>& indices,
-      const FVector<Vec3>& positions,
-      float lodError,
-      float lodScale,
-      core::MeshletGeometry& result)
+    const FVector<uint32>& indices,
+    const FVector<Vec3>& positions,
+    const FVector<core::MeshData::VertexType>& sourceVertices,
+    float lodError,
+    float lodScale,
+    core::MeshletGeometry& result)
   {
     if (indices.empty() || positions.empty())
       return;
@@ -265,9 +266,13 @@ namespace
         result.meshletTriangleIndices.push_back(packed);
       }
 
-      uint32 globalVertexOffset = static_cast<uint32>(result.meshletVertexIndices.size());
+      uint32 globalVertexOffset = static_cast<uint32>(result.vertexes.size());
+
       for (uint32 i = 0; i < meshlet.vertex_count; ++i)
-        result.meshletVertexIndices.push_back(localMeshletVertices[meshlet.vertex_offset + i]);
+      {
+        uint32 sourceVertexIndex = localMeshletVertices[meshlet.vertex_offset + i];
+        result.vertexes.push_back(sourceVertices[sourceVertexIndex]);
+      }
 
       Meshlet em;
       em.triangleCount  = meshlet.triangle_count;
@@ -305,13 +310,9 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
       mesh.vertices.data(),
       mesh.vertices.size(),
       vertexSize);
-
-  // Fill vertex data
+  
   core::MeshletGeometry result;
   result.vertexes.reserve(mesh.vertices.size());
-  for (const auto& v : mesh.vertices)
-    result.vertexes.push_back(v);
-
 
   // Dequantize positions 
   FVector<Vec3> positions(mesh.vertices.size());
@@ -363,7 +364,7 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
 
   for (size_t lodIndex = 0; lodIndex < c_maxLodCount; ++lodIndex)
   {
-    processMeshlets(currentIndices, positions, currentError, lodScale, result);
+    processMeshlets(currentIndices, positions, mesh.vertices, currentError, lodScale, result);
 
     const auto& lastLod = result.lods.back();
 

@@ -42,7 +42,6 @@ export namespace core
     FVector<Vertex> vertexes;
     FVector<Meshlet> meshlets;
     FVector<MeshletBounds> meshletBounds;
-    FVector<uint32> meshletVertexIndices;
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;
     Vec4 meshBounds;

@@ -3,11 +3,9 @@
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t0);
 StructuredBuffer<InstanceData> g_instanceData : register(t1);
 StructuredBuffer<Vertex> g_vertexes : register(t2);
-
-StructuredBuffer<uint> g_meshletVertices : register(t4);
-StructuredBuffer<uint> g_meshletTriangles : register(t5);
-StructuredBuffer<MonitorData> g_monitorData : register(t6);
-ByteAddressBuffer g_frameCounters : register(t7);
+StructuredBuffer<uint> g_meshletTriangles : register(t3);
+StructuredBuffer<MonitorData> g_monitorData : register(t4);
+ByteAddressBuffer g_frameCounters : register(t5);
 
 
 struct MeshOutput
@@ -46,9 +44,7 @@ void MS(
 
   if (gtid < meshletRi.vertexCount)
   {
-    uint vertexIndex = meshletRi.vertexOffset + gtid;
-    vertexIndex      = g_meshletVertices[vertexIndex];
-    Vertex vertex    = g_vertexes[vertexIndex];
+    Vertex vertex = g_vertexes[meshletRi.vertexOffset + gtid];
     float3 vPos      = float3(vertex.x, vertex.y, vertex.z);
 
     float4 clip         = mul(float4(vPos, 1.0), instanceMvp);
