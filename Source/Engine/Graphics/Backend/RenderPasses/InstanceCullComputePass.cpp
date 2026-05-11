@@ -55,6 +55,8 @@ void gfx::CInstanceCullComputePass::execute(
   cmdList->clearBufferUInt(m_indirectArgsBuffer, 0);
   // Compute
   {
+    const auto& meshletBuffer = m_buffersManager->meshletBuffer();
+
     auto bindingSetDesc = nvrhi::BindingSetDesc()
                           .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(uint32)))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.frameDataBuffer))
@@ -62,6 +64,7 @@ void gfx::CInstanceCullComputePass::execute(
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instancedBatchBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, resources.instanceDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->meshletBuffer().lodsBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletsBuffer()))
                           .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, m_frameCountsRawBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_meshletCandidatesBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);
@@ -124,7 +127,8 @@ bool gfx::CInstanceCullComputePass::createBindingLayout()
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: instanced batch payload
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: instance data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: LODs
-    
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: Meshlets
+
                       .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(0)) // u0: frame counters Raw(output)
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)); // u1: MeshletRenderItem (output)
 

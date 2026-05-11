@@ -26,8 +26,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   {
     meshletRi             = g_meshletCandidates[dispatchMeshletIdx];
     InstanceData instance = g_instanceData[meshletRi.globalInstanceIdx];
-    uint globalMeshletIdx = meshletRi.meshletOffset + meshletRi.meshletLocalIdx;
-    MeshletBounds bounds  = g_meshletBounds[globalMeshletIdx];
+    MeshletBounds bounds  = g_meshletBounds[meshletRi.globalMeshletIdx];
     FrustumData frustum   = g_frameData[0].frustum;
 
     float maxScale       = getMaxScale(instance.world);

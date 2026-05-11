@@ -169,6 +169,9 @@ struct DispatchIndirectArgs
 struct MeshletRenderItem
 {
   UINT32 globalInstanceIdx;
-  UINT32 meshletOffset;
-  UINT32 meshletLocalIdx;
+  UINT32 globalMeshletIdx;
+  UINT32 vertexOffset;
+  UINT32 triangleOffset;
+  UINT32 vertexCount;
+  UINT32 triangleCount;
 };

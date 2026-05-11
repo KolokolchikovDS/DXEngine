@@ -3,7 +3,7 @@
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t0);
 StructuredBuffer<InstanceData> g_instanceData : register(t1);
 StructuredBuffer<Vertex> g_vertexes : register(t2);
-StructuredBuffer<Meshlet> g_meshlets : register(t3);
+
 StructuredBuffer<uint> g_meshletVertices : register(t4);
 StructuredBuffer<uint> g_meshletTriangles : register(t5);
 StructuredBuffer<MonitorData> g_monitorData : register(t6);
@@ -32,25 +32,21 @@ void MS(
     out vertices MeshOutput vertices[64],
     out primitives PrimitiveOutput primitives[124])
 {
-  uint linearMeshletIdx = gid.y * MS_GROUP_X + gid.x;
-
+  uint linearMeshletIdx    = gid.y * MS_GROUP_X + gid.x;
   uint visibleMeshletCount = g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET);
-
-  bool isValidMeshlet = linearMeshletIdx < visibleMeshletCount;
+  bool isValidMeshlet      = linearMeshletIdx < visibleMeshletCount;
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
-  
-  float4x4 instanceMvp            = g_instanceData[meshletRi.globalInstanceIdx].mvp;
-  uint globalMeshletIdx           = meshletRi.meshletOffset + meshletRi.meshletLocalIdx;
 
-  Meshlet meshlet    = g_meshlets[globalMeshletIdx];
-  uint vertexCount   = isValidMeshlet ? meshlet.vertexCount : 0;
-  uint triangleCount = isValidMeshlet ? meshlet.triangleCount : 0;
+  float4x4 instanceMvp  = g_instanceData[meshletRi.globalInstanceIdx].mvp;
+
+  uint vertexCount   = isValidMeshlet ? meshletRi.vertexCount : 0;
+  uint triangleCount = isValidMeshlet ? meshletRi.triangleCount : 0;
   SetMeshOutputCounts(vertexCount, triangleCount);
 
-  if (gtid < meshlet.vertexCount)
+  if (gtid < meshletRi.vertexCount)
   {
-    uint vertexIndex = meshlet.vertexOffset + gtid;
+    uint vertexIndex = meshletRi.vertexOffset + gtid;
     vertexIndex      = g_meshletVertices[vertexIndex];
     Vertex vertex    = g_vertexes[vertexIndex];
     float3 vPos      = float3(vertex.x, vertex.y, vertex.z);
@@ -62,20 +58,19 @@ void MS(
       gs_vertexClip[gtid] = float3((clip.xy / clip.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, clip.w);
     else
       gs_vertexClip[gtid] = float3(0, 0, clip.w);
-
-
+    
     float3 color = float3(
-        float(globalMeshletIdx & 1),
-        float(globalMeshletIdx & 3) / 4.0f,
-        float(globalMeshletIdx & 7) / 8.0f);
+        float(meshletRi.globalMeshletIdx & 1),
+        float(meshletRi.globalMeshletIdx & 3) / 4.0f,
+        float(meshletRi.globalMeshletIdx & 7) / 8.0f);
     vertices[gtid].color = color;
   }
 
   GroupMemoryBarrierWithGroupSync();
 
-  if (gtid < meshlet.triangleCount)
+  if (gtid < meshletRi.triangleCount)
   {
-    uint packedTri  = g_meshletTriangles[meshlet.triangleOffset + gtid];
+    uint packedTri  = g_meshletTriangles[meshletRi.triangleOffset + gtid];
     uint a          = (packedTri >> 0) & 0xFF;
     uint b          = (packedTri >> 8) & 0xFF;
     uint c          = (packedTri >> 16) & 0xFF;
@@ -95,7 +90,7 @@ void MS(
     float2 bmin  = min(pa, min(pb, pc));
     float2 bmax  = max(pa, max(pb, pc));
     float sbprec = 1.0 / 256.0; // note: this can be set to 1/2^subpixelPrecisionBits
-    culled = culled || (round(bmin.x - sbprec) == round(bmax.x) || round(bmin.y) == round(bmax.y + sbprec));
+    culled       = culled || (round(bmin.x - sbprec) == round(bmax.x) || round(bmin.y) == round(bmax.y + sbprec));
 
     // the computations above are only valid if all vertices are in front of perspective plane
     culled = culled && (gs_vertexClip[a].z > 0 && gs_vertexClip[b].z > 0 && gs_vertexClip[c].z > 0);
