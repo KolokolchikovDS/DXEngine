@@ -36,8 +36,10 @@ void MS(
   uint linearMeshletIdx = gid.y * MS_GROUP_X + gid.x;
 
   uint visibleMeshletCount = g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET);
+
+  bool isValidMeshlet = true;
   if (linearMeshletIdx >= visibleMeshletCount)
-    return;
+    isValidMeshlet = false;
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
 
@@ -45,9 +47,10 @@ void MS(
   float4x4 instanceMvp            = g_instanceData[visibleInstance.globalInstanceIdx].mvp;
   uint globalMeshletIdx           = visibleInstance.meshletOffset + meshletRi.meshletLocalIdx;
 
-  Meshlet meshlet = g_meshlets[globalMeshletIdx];
-
-  SetMeshOutputCounts(meshlet.vertexCount, meshlet.triangleCount);
+  Meshlet meshlet    = g_meshlets[globalMeshletIdx];
+  uint vertexCount   = isValidMeshlet ? meshlet.vertexCount : 0;
+  uint triangleCount = isValidMeshlet ? meshlet.triangleCount : 0;
+  SetMeshOutputCounts(vertexCount, triangleCount);
 
   if (gtid < meshlet.vertexCount)
   {
@@ -58,7 +61,12 @@ void MS(
 
     float4 clip         = mul(float4(vPos, 1.0), instanceMvp);
     vertices[gtid].posH = clip;
-    gs_vertexClip[gtid] = float3((clip.xy / clip.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, clip.w);
+
+    if (clip.w > 0)
+      gs_vertexClip[gtid] = float3((clip.xy / clip.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, clip.w);
+    else
+      gs_vertexClip[gtid] = float3(0, 0, clip.w);
+
 
     float3 color = float3(
         float(globalMeshletIdx & 1),
@@ -88,8 +96,8 @@ void MS(
     culled = culled || (eb.x * ec.y > eb.y * ec.x);
 
     // small primitive culling
-    float2 bmin = min(pa, min(pb, pc));
-    float2 bmax = max(pa, max(pb, pc));
+    float2 bmin  = min(pa, min(pb, pc));
+    float2 bmax  = max(pa, max(pb, pc));
     float sbprec = 1.0 / 256.0; // note: this can be set to 1/2^subpixelPrecisionBits
 
     // note: this is slightly imprecise (doesn't fully match hw behavior and is both too loose and too strict)
@@ -98,7 +106,7 @@ void MS(
     // the computations above are only valid if all vertices are in front of perspective plane
     culled = culled && (gs_vertexClip[a].z > 0 && gs_vertexClip[b].z > 0 && gs_vertexClip[c].z > 0);
 
-    primitives[gtid] = PrimitiveOutput(culled);
+    primitives[gtid].cull = culled;
   }
 }
 
