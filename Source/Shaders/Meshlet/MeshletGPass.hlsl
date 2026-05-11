@@ -8,7 +8,6 @@ StructuredBuffer<uint> g_meshletTriangles : register(t3);
 StructuredBuffer<MonitorData> g_monitorData : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
 
-
 struct MeshOutput
 {
   float4 posH : SV_POSITION;
@@ -37,11 +36,15 @@ void MS(
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
 
-  float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
-  
-  uint vertexCount   = isValidMeshlet ? meshletRi.packedCounts & 0xFF : 0;
-  uint triangleCount = isValidMeshlet ? (meshletRi.packedCounts >> 8) & 0xFF : 0;
+  uint realVertexCount   = meshletRi.packedCounts & 0xFF;
+  uint realTriangleCount = (meshletRi.packedCounts >> 8) & 0xFF;
+
+  uint vertexCount   = isValidMeshlet ? realVertexCount : 0;
+  uint triangleCount = isValidMeshlet ? realTriangleCount : 0;
+
   SetMeshOutputCounts(vertexCount, triangleCount);
+
+  float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
 
   if (gtid < vertexCount)
   {
@@ -55,7 +58,7 @@ void MS(
       gs_vertexClip[gtid] = float3((clip.xy / clip.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, clip.w);
     else
       gs_vertexClip[gtid] = float3(0, 0, clip.w);
-    
+
     vertices[gtid].color = debugColor(meshletRi.vertexOffset);
   }
 
@@ -69,24 +72,29 @@ void MS(
     uint c          = (packedTri >> 16) & 0xFF;
     triangles[gtid] = uint3(a, b, c);
 
-    // primitive cull
     bool culled = false;
-    float2 pa   = gs_vertexClip[a].xy, pb = gs_vertexClip[b].xy, pc = gs_vertexClip[c].xy;
 
-    // backface culling + zero-area culling
+    float2 pa = gs_vertexClip[a].xy;
+    float2 pb = gs_vertexClip[b].xy;
+    float2 pc = gs_vertexClip[c].xy;
+
     float2 eb = pb - pa;
     float2 ec = pc - pa;
 
     culled = culled || (eb.x * ec.y > eb.y * ec.x);
 
-    // small primitive culling
     float2 bmin  = min(pa, min(pb, pc));
     float2 bmax  = max(pa, max(pb, pc));
-    float sbprec = 1.0 / 256.0; // note: this can be set to 1/2^subpixelPrecisionBits
-    culled       = culled || (round(bmin.x - sbprec) == round(bmax.x) || round(bmin.y) == round(bmax.y + sbprec));
+    float sbprec = 1.0 / 256.0;
 
-    // the computations above are only valid if all vertices are in front of perspective plane
-    culled = culled && (gs_vertexClip[a].z > 0 && gs_vertexClip[b].z > 0 && gs_vertexClip[c].z > 0);
+    culled = culled || (
+               round(bmin.x - sbprec) == round(bmax.x) ||
+               round(bmin.y) == round(bmax.y + sbprec));
+
+    culled = culled && (
+               gs_vertexClip[a].z > 0 &&
+               gs_vertexClip[b].z > 0 &&
+               gs_vertexClip[c].z > 0);
 
     primitives[gtid].cull = culled;
   }
