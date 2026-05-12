@@ -13,39 +13,47 @@ target_compile_options(project_warnings INTERFACE
         /WX                # TREAT ALL WARNINGS AS ERRORS
         /volatile:iso      # strict volatile semantics
         
-         # --- Conversion & Promotion Warnings ---
+               # --- Conversion & Promotion Warnings ---
         /w14242            # warn: conversion, possible loss of data
         /w14365            # warn: signed/unsigned mismatch
         /w14388            # warn: signed/unsigned mismatch in comparison
         /w14287            # warn: unsigned/negative constant mismatch
         /w14254            # warn: type conversion in bit field
-        /we4062            # error: enumerator in switch not handled
+        /w14800            # warn: implicit conversion from type to bool
+        
+        # --- Object Lifecycle & Initialization ---
         /we4265            # error: class has virtual functions, but non-virtual destructor
+        /w15038            # warn: initialization order in constructors doesn't match member declaration
 
-        # --- Extra Strict Warnings ---
-        /w14245            # warn: conversion from 'int' to 'const unsigned int', signed/unsigned mismatch
+        # --- Flow Control & Logic ---
+        /we4062            # error: enumerator in switch not handled
+        /we5262            # error: implicit fall-through in switch (use [[fallthrough]])
+        /w14289            # warn: for-loop control variable used outside scope
+        /w14296            # warn: operator has undefined behavior (e.g. expression is always false)
+        /w14545            # warn: comma operator misuse
+        /w14546 /w14547 /w14549 /w14555 # comma operator and side-effect warnings
+        
+        # --- Inheritance & Virtual Functions ---
         /w14263            # warn: member function does not override any base class virtual member function
-        /w14289            # warn: nonstandard extension used: 'for' loop control variable declared in the for-loop is used outside
-        /w14296            # warn: operator has undefined behavior
-        /w14311            # warn: 'variable' : pointer truncation from 'type' to 'type'
-        /w14545            # warn: expression before comma evaluates to a function which is missing an argument list
-        /w14546            # warn: function call before comma missing argument list
-        /w14547            # warn: 'operator' : operator before comma has no effect; expected operator with side-effect
-        /w14549            # warn: 'operator' : operator before comma has no effect; did you intend 'operator'?
-        /w14555            # warn: expression has no effect; expected expression with side-effect
-        /w14619            # warn: pragma warning: there is no warning number 'number'
-        /w14640            # warn: Enable warning on thread un-safe static member initialization
-        /w14826            # warn: Conversion from 'type1' to 'type_2' is sign-extended. This may cause unexpected runtime behavior.
-        /w14905            # warn: wide string literal cast to 'LPSTR'
-        /w14906            # warn: string literal cast to 'LPWSTR'
-        /w14928            # warn: illegal copy-initialization; more than one user-defined conversion has been implicitly applied
-        /w15219            # warn: implicit conversion from 'type' to 'type', possible loss of data
+        /w14264            # warn: virtual function is hidden by derived class
+        /w14266            # warn: override hidden
+        
+        # --- Safety & Pointers ---
+        /w14311            # warn: pointer truncation
+        /w14640            # warn: thread un-safe static member initialization
+        /w14774            # warn: format string is not a string literal
+        /w14777            # warn: format string arguments mismatch
+        /w14826            # warn: sign-extended conversion
+        /w14905 /w14906    # warn: string literal cast to LPSTR/LPWSTR
+        /w14928            # warn: illegal copy-initialization
+        /w15219            # warn: implicit conversion, possible loss of data
 
-         # ---  EXTERNAL ---
+        # --- EXTERNAL ---
         /external:W0           
         /external:anglebrackets 
+        /external:templates-
 
-        # ---  DISABLE ---
+        # --- DISABLE ---
         /wd4324            # structure was padded due to alignment specifier
     >
 )
