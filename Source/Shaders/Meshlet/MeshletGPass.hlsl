@@ -1,10 +1,10 @@
 #include "SharedRenderTypes.h"
 #include "Include/Utils.hlsli"
 
-StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t0);
-StructuredBuffer<InstanceData> g_instanceData : register(t1);
-StructuredBuffer<Vertex> g_vertexes : register(t2);
-StructuredBuffer<uint> g_meshletTriangles : register(t3);
+StructuredBuffer<Vertex> g_vertexes : register(t0);
+StructuredBuffer<uint> g_meshletTriangles : register(t1);
+StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t2);
+StructuredBuffer<InstanceData> g_instanceData : register(t3);
 StructuredBuffer<MonitorData> g_monitorData : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
 
