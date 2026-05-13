@@ -114,7 +114,7 @@ struct InstanceData
   float padding[3];
 };
 
-struct Vertex
+struct RawVertex
 {
   FLOAT16 x;
   FLOAT16 y;
@@ -123,6 +123,24 @@ struct Vertex
   UINT32 normal; // 10-10-10-2
   FLOAT16 tu;
   FLOAT16 tv;
+};
+
+struct VertexPos
+{
+  FLOAT16 x;
+  FLOAT16 y;
+  FLOAT16 z;
+  UINT16 padd;
+};
+
+struct VertexAttr
+{
+  UINT32 normal; // 10-10-10-2
+  FLOAT16 tu;
+  FLOAT16 tv;
+  UINT16 tangent; // 8-8 octahedral
+  UINT16 padd;
+  float padding[2];
 };
 
 struct Meshlet

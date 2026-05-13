@@ -5,7 +5,7 @@ module;
 #include <Types/SharedRenderTypes.h>
 export module Engine.Graphics.MeshletBuffer;
 
-import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
+import Engine.Graphics.Resources.Utils.DynamicBuffer;
 import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.Core.Types;
 
@@ -28,24 +28,25 @@ namespace gfx
   public:
     explicit CMeshletBuffer(nvrhi::DeviceHandle device)
       : m_device(device),
-        m_vertexBuffer{device, "Meshlet Vertexes", c_initialVerticesCapacity},
-        m_meshletsBuffer{device, "Meshlets Buffer", c_initialMeshletsCapacity},
-        m_meshletBoundsBuffer{device, "Meshlet Bounds Buffer", c_initialMeshletsCapacity},
-        m_meshletTrianglesBuffer{device, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity},
-        m_lodsBuffer{device, "Meshlet LODs Buffer", c_initialLodsCapacity}
+        m_vertexPosBuffer{device, EBufferType::Raw, "Meshlet Vertexes", c_initialVerticesCapacity},
+        m_vertexAttrBuffer{device, EBufferType::Raw, "Meshlet Vertexes", c_initialVerticesCapacity},
+        m_meshletsBuffer{device, EBufferType::Structured, "Meshlets Buffer", c_initialMeshletsCapacity},
+        m_meshletBoundsBuffer{device, EBufferType::Structured, "Meshlet Bounds Buffer", c_initialMeshletsCapacity},
+        m_meshletTrianglesBuffer{device, EBufferType::Structured, "Meshlet Triangles Buffer", c_initialMeshletTrianglesCapacity},
+        m_lodsBuffer{device, EBufferType::Structured, "Meshlet LODs Buffer", c_initialLodsCapacity}
     {
     }
 
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo)
     {
-      const auto globalVertexBase           = static_cast<uint32>(m_vertexBuffer.size());
+      const auto globalVertexBase           = static_cast<uint32>(m_vertexPosBuffer.size());
       const auto globalMeshletTrianglesBase = static_cast<uint32>(m_meshletTrianglesBuffer.size());
       const auto globalMeshletBase          = static_cast<uint32>(m_meshletsBuffer.size());
       const auto globalLodsBase             = static_cast<uint32>(m_lodsBuffer.size());
 
       for (auto& meshlet : meshletGeo.meshlets)
       {
-        meshlet.vertexOffset   += globalVertexBase;
+        meshlet.vertexOffset += globalVertexBase;
         meshlet.triangleOffset += globalMeshletTrianglesBase;
       }
 
@@ -60,7 +61,8 @@ namespace gfx
       {
         ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
 
-        m_vertexBuffer.appendData(cmdList, meshletGeo.vertexes);
+        m_vertexPosBuffer.appendData(cmdList, meshletGeo.vertexPos);
+        m_vertexAttrBuffer.appendData(cmdList, meshletGeo.vertexAttrs);
         m_meshletTrianglesBuffer.appendData(cmdList, meshletGeo.meshletTriangleIndices);
         m_meshletsBuffer.appendData(cmdList, meshletGeo.meshlets);
         m_meshletBoundsBuffer.appendData(cmdList, meshletGeo.meshletBounds);
@@ -71,10 +73,10 @@ namespace gfx
       m_device->executeCommandList(cmdList);
 
       MeshRenderItem res;
-      res.lodBufferOffset    = globalLodsBase;
-      res.lodsCount          = static_cast<uint32>(meshletGeo.lods.size());
-      res.lod0MeshletsCount  = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
-      res.meshBounds         = meshletGeo.meshBounds;
+      res.lodBufferOffset   = globalLodsBase;
+      res.lodsCount         = static_cast<uint32>(meshletGeo.lods.size());
+      res.lod0MeshletsCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
+      res.meshBounds        = meshletGeo.meshBounds;
 
       auto key = core::CGpuMeshId{};
       m_meshletRenderItems.emplace(key, std::move(res));
@@ -90,7 +92,8 @@ namespace gfx
       BROKEN_INVARIANT(" Not found Mesh id ");
     }
 
-    nvrhi::BufferHandle vertexBuffer() const { return m_vertexBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle vertexPosBuffer() const { return m_vertexPosBuffer.gpuBuffer(0); }
+    nvrhi::BufferHandle vertexAttrBuffer() const { return m_vertexAttrBuffer.gpuBuffer(0); }
     nvrhi::BufferHandle meshletsBuffer() const { return m_meshletsBuffer.gpuBuffer(0); }
     nvrhi::BufferHandle meshletBoundsBuffer() const { return m_meshletBoundsBuffer.gpuBuffer(0); }
     nvrhi::BufferHandle meshletTrianglesBuffer() const { return m_meshletTrianglesBuffer.gpuBuffer(0); }
@@ -101,10 +104,11 @@ namespace gfx
 
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
 
-    CDynamicStructuredBuffer<Vertex, 1> m_vertexBuffer;
-    CDynamicStructuredBuffer<Meshlet, 1> m_meshletsBuffer;
-    CDynamicStructuredBuffer<MeshletBounds, 1> m_meshletBoundsBuffer;
-    CDynamicStructuredBuffer<uint32, 1> m_meshletTrianglesBuffer;
-    CDynamicStructuredBuffer<MeshLod, 1> m_lodsBuffer;
+    CDynamicBuffer<VertexPos, 1> m_vertexPosBuffer;
+    CDynamicBuffer<VertexAttr, 1> m_vertexAttrBuffer;
+    CDynamicBuffer<Meshlet, 1> m_meshletsBuffer;
+    CDynamicBuffer<MeshletBounds, 1> m_meshletBoundsBuffer;
+    CDynamicBuffer<uint32, 1> m_meshletTrianglesBuffer;
+    CDynamicBuffer<MeshLod, 1> m_lodsBuffer;
   };
 }

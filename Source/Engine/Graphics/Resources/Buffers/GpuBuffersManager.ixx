@@ -7,7 +7,7 @@ export module Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
-import Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
+import Engine.Graphics.Resources.Utils.DynamicBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
@@ -39,40 +39,40 @@ namespace gfx
   export struct TextBuffers
   {
     explicit TextBuffers(nvrhi::IDevice* pDevice)
-      : glyphVertexBuffer{pDevice, "Glyph vertexes ", c_initialGlyphsVerticesCapacity},
-        glyphTrianglesBuffer{pDevice, "Glyph triangles", c_initialGlyphsTrianglesCapacity},
-        glyphPerPrimitiveBuffer{pDevice, "Glyph per primitive", c_initialGlyphsTrianglesCapacity},
-        glypletInfoBuffer{pDevice, "Glyphlet info", c_initialGlyphsCapacity},
-        textRenderQueueBuffer{pDevice, "Text Render Queue", c_initialRenderQueueGlyphsCapacity}
+      : glyphVertexBuffer{pDevice, EBufferType::Structured, "Glyph vertexes ", c_initialGlyphsVerticesCapacity},
+        glyphTrianglesBuffer{pDevice, EBufferType::Structured, "Glyph triangles", c_initialGlyphsTrianglesCapacity},
+        glyphPerPrimitiveBuffer{pDevice, EBufferType::Structured, "Glyph per primitive", c_initialGlyphsTrianglesCapacity},
+        glypletInfoBuffer{pDevice, EBufferType::Structured, "Glyphlet info", c_initialGlyphsCapacity},
+        textRenderQueueBuffer{pDevice, EBufferType::Structured, "Text Render Queue", c_initialRenderQueueGlyphsCapacity}
     {
     }
 
-    CDynamicStructuredBuffer<GlyphVertexType, 1> glyphVertexBuffer;
-    CDynamicStructuredBuffer<GlyphTriangleType, 1> glyphTrianglesBuffer;
-    CDynamicStructuredBuffer<core::EGlyphPrimitiveType, 1> glyphPerPrimitiveBuffer;
-    CDynamicStructuredBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
-    CDynamicStructuredBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
+    CDynamicBuffer<GlyphVertexType, 1> glyphVertexBuffer;
+    CDynamicBuffer<GlyphTriangleType, 1> glyphTrianglesBuffer;
+    CDynamicBuffer<core::EGlyphPrimitiveType, 1> glyphPerPrimitiveBuffer;
+    CDynamicBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
+    CDynamicBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
   };
 
 
   export class CGpuBuffersManager
   {
-    using DebugPrimitivesBuffer         = CDynamicStructuredBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
-    using InstanceBuffer                = CDynamicStructuredBuffer<InstanceData, core::c_numFlyFrames>;
-    using InstancedBatchesPayloadBuffer = CDynamicStructuredBuffer<InstancedBatchPayload, core::c_numFlyFrames>;
-    using FrameDataBuffer               = CDynamicStructuredBuffer<FrameData, core::c_numFlyFrames>;
-    using MonitorDataBuffer             = CDynamicStructuredBuffer<MonitorData, core::c_numFlyFrames>;
+    using DebugPrimitivesBuffer         = CDynamicBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
+    using InstanceBuffer                = CDynamicBuffer<InstanceData, core::c_numFlyFrames>;
+    using InstancedBatchesPayloadBuffer = CDynamicBuffer<InstancedBatchPayload, core::c_numFlyFrames>;
+    using FrameDataBuffer               = CDynamicBuffer<FrameData, core::c_numFlyFrames>;
+    using MonitorDataBuffer             = CDynamicBuffer<MonitorData, core::c_numFlyFrames>;
 
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
         m_textBuffers{m_device},
         m_meshletBuffer{m_device},
-        m_debugPrimitives{pDevice, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
-        m_instanceBuffer{pDevice, "Instance Data", c_initialInstanceCapacity},
-        m_frameDataBuffer{pDevice, "Frame Data", 1},
-        m_monitorBuffer{pDevice, "Monitor Data", 1},
-        m_instancedBatchesPayloadBuffer{pDevice, "Instanced Batches Data", c_initialInstanceCapacity}
+        m_debugPrimitives{pDevice, EBufferType::Structured, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
+        m_instanceBuffer{pDevice, EBufferType::Structured, "Instance Data", c_initialInstanceCapacity},
+        m_frameDataBuffer{pDevice, EBufferType::Structured, "Frame Data", 1},
+        m_monitorBuffer{pDevice, EBufferType::Structured, "Monitor Data", 1},
+        m_instancedBatchesPayloadBuffer{pDevice, EBufferType::Structured, "Instanced Batches Data", c_initialInstanceCapacity}
     {
     }
 

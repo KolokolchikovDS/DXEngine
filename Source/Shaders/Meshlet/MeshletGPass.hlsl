@@ -1,12 +1,13 @@
 #include "SharedRenderTypes.h"
 #include "Include/Utils.hlsli"
 
-StructuredBuffer<Vertex> g_vertexes : register(t0);
-StructuredBuffer<uint> g_meshletTriangles : register(t1);
-StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t2);
-StructuredBuffer<InstanceData> g_instanceData : register(t3);
-StructuredBuffer<MonitorData> g_monitorData : register(t4);
-ByteAddressBuffer g_frameCounters : register(t5);
+ByteAddressBuffer g_vertexPos : register(t0);
+ByteAddressBuffer g_vertexAttrs : register(t1);
+StructuredBuffer<uint> g_meshletTriangles : register(t2);
+StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
+StructuredBuffer<InstanceData> g_instanceData : register(t4);
+StructuredBuffer<MonitorData> g_monitorData : register(t5);
+ByteAddressBuffer g_frameCounters : register(t6);
 
 struct MeshOutput
 {
@@ -20,6 +21,18 @@ struct PrimitiveOutput
 };
 
 groupshared float3 gs_vertexClip[64];
+
+float3 loadVertexPos(uint vertexIndex)
+{
+  uint byteOffset = vertexIndex * 8;
+  
+  uint2 packedData = g_vertexPos.Load2(byteOffset);
+
+  return float3(
+      f16tof32(packedData.x & 0xFFFF),
+      f16tof32(packedData.x >> 16),
+      f16tof32(packedData.y & 0xFFFF));
+}
 
 [outputtopology("triangle")]
 [numthreads(128, 1, 1)]
@@ -48,8 +61,7 @@ void MS(
 
   if (gtid < vertexCount)
   {
-    Vertex vertex = g_vertexes[meshletRi.vertexOffset + gtid];
-    float3 vPos   = float3(vertex.x, vertex.y, vertex.z);
+    float3 vPos = loadVertexPos(meshletRi.vertexOffset + gtid);
 
     float4 clip         = mul(float4(vPos, 1.0), instanceMvp);
     vertices[gtid].posH = clip;

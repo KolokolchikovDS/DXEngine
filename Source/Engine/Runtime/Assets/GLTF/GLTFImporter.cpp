@@ -36,11 +36,11 @@ namespace
   }
 
 
-  core::MeshData processPrimitive(
+  core::RawMeshData processPrimitive(
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive)
   {
-    core::MeshData result;
+    core::RawMeshData result;
 
     if (primitive.indicesAccessor.has_value())
     {
@@ -53,14 +53,14 @@ namespace
         asset,
         primitive,
         "POSITION",
-        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
+        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
           result.vertices.resize(acc.count);
 
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
-              [&](fastgltf::math::fvec3 pos,std::size_t idx)
+              [&](fastgltf::math::fvec3 pos, std::size_t idx)
               {
                 result.vertices[idx].x = meshopt_quantizeHalf(pos.x());
                 result.vertices[idx].y = meshopt_quantizeHalf(pos.y());
@@ -73,20 +73,20 @@ namespace
       logError("Mesh does not have vertex positions");
       return {};
     }
+    
 
     // NORMAL
     processAttribute(
         asset,
         primitive,
         "NORMAL",
-        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
+        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          assert(result.vertices.size() == acc.count);
-
+          // TODO: need populate container by default if acc.size < result.vertexPos.size()
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
-              [&](fastgltf::math::fvec3 norm,std::size_t idx)
+              [&](fastgltf::math::fvec3 norm, std::size_t idx)
               {
                 const float nx = norm.x();
                 const float ny = norm.y();
@@ -106,14 +106,14 @@ namespace
         asset,
         primitive,
         "TANGENT",
-        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
+        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          assert(result.vertices.size() == acc.count);
-
+          // TODO: need populate container by default if acc.size < result.vertexPos.size()
+          
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
               acc,
-              [&](fastgltf::math::fvec4 tang,std::size_t idx)
+              [&](fastgltf::math::fvec4 tang, std::size_t idx)
               {
                 const float tx   = tang.x();
                 const float ty   = tang.y();
@@ -126,11 +126,11 @@ namespace
                 }
 
                 const float tu = tz >= 0.0f
-                    ? tx / tsum
-                    : (1.0f - std::abs(ty / tsum)) * (tx >= 0.0f ? 1.0f : -1.0f);
+                                   ? tx / tsum
+                                   : (1.0f - std::abs(ty / tsum)) * (tx >= 0.0f ? 1.0f : -1.0f);
                 const float tv = tz >= 0.0f
-                    ? ty / tsum
-                    : (1.0f - std::abs(tx / tsum)) * (ty >= 0.0f ? 1.0f : -1.0f);
+                                   ? ty / tsum
+                                   : (1.0f - std::abs(tx / tsum)) * (ty >= 0.0f ? 1.0f : -1.0f);
 
                 const auto encU = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
                 const auto encV = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
@@ -147,14 +147,13 @@ namespace
         asset,
         primitive,
         "TEXCOORD_0",
-        [&](const fastgltf::Asset&ass,const fastgltf::Accessor&acc)
+        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          assert(result.vertices.size() == acc.count);
-
+          // TODO: need populate container by default if acc.size < result.vertexPos.size()
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
-              [&](fastgltf::math::fvec2 uv,std::size_t idx)
+              [&](fastgltf::math::fvec2 uv, std::size_t idx)
               {
                 result.vertices[idx].tu = meshopt_quantizeHalf(uv.x());
                 result.vertices[idx].tv = meshopt_quantizeHalf(uv.y());
@@ -164,10 +163,10 @@ namespace
     return result;
   }
 
-  FVector<core::MeshData> processAsset(const fastgltf::Asset& asset)
+  // TODO: refac this - need loading scene instead single mesh.
+  FVector<core::RawMeshData> processAsset(const fastgltf::Asset& asset)
   {
-    FVector<core::MeshData> resultMeshes;
-    // TODO: refac this - need loading scene instead single mesh.
+    FVector<core::RawMeshData> resultMeshes;
     for (const auto& mesh : asset.meshes)
       for (const auto& primitive : mesh.primitives)
         resultMeshes.push_back(processPrimitive(asset, primitive));
@@ -175,7 +174,7 @@ namespace
     return resultMeshes;
   }
 
-  FVector<core::MeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
+  FVector<core::RawMeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
   {
     fastgltf::Parser parser{};
 
@@ -200,7 +199,7 @@ namespace
 
 namespace asset
 {
-  FVector<core::MeshData> loadMeshFromGltfFile(std::string_view name)
+  FVector<core::RawMeshData> loadMeshFromGltfFile(std::string_view name)
   {
     const auto meshFolder = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
     if (!efs::folderExists(meshFolder))

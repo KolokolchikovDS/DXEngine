@@ -27,19 +27,20 @@ export namespace core
     uint64 MSInvocations{};
     uint64 MSPrimitives{};
   };
-
-  struct MeshData
+  
+  struct RawMeshData
   {
-    using VertexType = Vertex;
+    using VertexType = RawVertex;
     using IndexType  = uint32;
 
-    FVector<VertexType> vertices;
+    FVector<RawVertex> vertices;
     FVector<IndexType> indices;
   };
 
   struct MeshletGeometry
   {
-    FVector<Vertex> vertexes;
+    FVector<VertexPos> vertexPos;
+    FVector<VertexAttr> vertexAttrs;
     FVector<Meshlet> meshlets;
     FVector<MeshletBounds> meshletBounds;
     FVector<uint32> meshletTriangleIndices;

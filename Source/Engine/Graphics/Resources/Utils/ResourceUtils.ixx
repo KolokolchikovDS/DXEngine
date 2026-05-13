@@ -19,7 +19,7 @@ export namespace gfx
   }
 
   template <typename Type>
-  nvrhi::BufferHandle createGpuStructuredBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
+  nvrhi::BufferHandle createStructuredBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
   {
     nvrhi::BufferDesc gpuDesc;
     gpuDesc.byteSize     = sizeof(Type) * countTypes;
@@ -28,6 +28,17 @@ export namespace gfx
     gpuDesc.cpuAccess    = nvrhi::CpuAccessMode::None;
     gpuDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
     return device->createBuffer(gpuDesc);
+  }
+
+  template <typename Type>
+  nvrhi::BufferHandle createRawBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
+  {
+    auto desc = nvrhi::BufferDesc{}
+                .setCanHaveRawViews(true)
+                .setByteSize(sizeof(Type) * countTypes)
+                .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+    desc.debugName = debugName.data();
+    return device->createBuffer(desc);
   }
 
   template <typename Type>

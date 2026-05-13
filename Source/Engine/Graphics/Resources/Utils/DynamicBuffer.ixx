@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Resources.Utils.DynamicStructuredBuffer;
+export module Engine.Graphics.Resources.Utils.DynamicBuffer;
 
 import Engine.Graphics.Resources.Utils;
 import Engine.Foundation.CoreTypes;
@@ -10,13 +10,20 @@ import <algorithm>;
 
 namespace gfx
 {
+  export enum class EBufferType
+  {
+    Structured,
+    Raw
+  };
+
+
   export template <typename Type, size_t numBuffs>
-  class CDynamicStructuredBuffer
+  class CDynamicBuffer
   {
     static_assert(numBuffs > 0);
 
   public:
-    explicit CDynamicStructuredBuffer(nvrhi::IDevice* device, const FString& name, size_t initialCapacity);
+    explicit CDynamicBuffer(nvrhi::IDevice* device, EBufferType bufferType, const FString& name, size_t initialCapacity);
 
     size_t appendData(nvrhi::CommandListHandle commandList, const FVector<Type>& data);
 
@@ -36,25 +43,31 @@ namespace gfx
     size_t m_capacity;
     size_t m_currentCount;
     FArray<nvrhi::BufferHandle, numBuffs> m_gpuBuffers;
+    EBufferType m_bufferType;
   };
 
 
   template <typename Type, size_t numBuffs>
-  CDynamicStructuredBuffer<Type, numBuffs>::CDynamicStructuredBuffer(
+  CDynamicBuffer<Type, numBuffs>::CDynamicBuffer(
       nvrhi::IDevice* device,
+      EBufferType bufferType,
       const FString& name,
       size_t initialCapacity)
     : m_device{device},
       m_debugName{name},
       m_capacity{initialCapacity},
-      m_currentCount{0}
+      m_currentCount{0},
+      m_bufferType{bufferType}
   {
-    for (size_t i     = 0; i < numBuffs; ++i)
-      m_gpuBuffers[i] = createGpuStructuredBuffer<Type>(m_device, m_capacity, name + "StructuredBuffer");
+    for (size_t i = 0; i < numBuffs; ++i)
+      if (m_bufferType == EBufferType::Structured)
+        m_gpuBuffers[i] = createStructuredBuffer<Type>(m_device, m_capacity, name + "StructuredBuffer");
+      else if (m_bufferType == EBufferType::Raw)
+        m_gpuBuffers[i] = createRawBuffer<Type>(m_device, m_capacity, name + "RawBuffer");
   }
 
   template <typename Type, size_t numBuffs>
-  size_t CDynamicStructuredBuffer<Type, numBuffs>::appendData(nvrhi::CommandListHandle commandList, const FVector<Type>& data)
+  size_t CDynamicBuffer<Type, numBuffs>::appendData(nvrhi::CommandListHandle commandList, const FVector<Type>& data)
   {
     if (data.empty())
       return m_currentCount;
@@ -74,7 +87,7 @@ namespace gfx
   }
 
   template <typename Type, size_t numBuffs>
-  void CDynamicStructuredBuffer<Type, numBuffs>::updateData(
+  void CDynamicBuffer<Type, numBuffs>::updateData(
       nvrhi::CommandListHandle commandList,
       size_t bufferIndex,
       const FVector<Type>& data)
@@ -86,7 +99,7 @@ namespace gfx
   }
 
   template <typename Type, size_t numBuffs>
-  void CDynamicStructuredBuffer<Type, numBuffs>::updateData(
+  void CDynamicBuffer<Type, numBuffs>::updateData(
       nvrhi::CommandListHandle commandList,
       size_t bufferIndex,
       const void* data,
@@ -99,7 +112,7 @@ namespace gfx
   }
 
   template <typename Type, size_t numBuffs>
-  void CDynamicStructuredBuffer<Type, numBuffs>::resize(nvrhi::CommandListHandle commandList, size_t neededCapacity)
+  void CDynamicBuffer<Type, numBuffs>::resize(nvrhi::CommandListHandle commandList, size_t neededCapacity)
   {
     auto candidateCapacity1 = static_cast<double>(neededCapacity) * 1.2;
     auto candidateCapacity2 = static_cast<double>(m_capacity) * 1.5;
@@ -110,8 +123,12 @@ namespace gfx
       newCapacity = 128;
 
     FArray<nvrhi::BufferHandle, numBuffs> newBuffers;
-    for (size_t i   = 0; i < numBuffs; ++i)
-      newBuffers[i] = createGpuStructuredBuffer<Type>(m_device, newCapacity, m_debugName);
+    for (size_t i = 0; i < numBuffs; ++i)
+      if (m_bufferType == EBufferType::Structured)
+        newBuffers[i] = createStructuredBuffer<Type>(m_device, newCapacity, m_debugName);
+      else if (m_bufferType == EBufferType::Raw)
+        newBuffers[i] = createRawBuffer<Type>(m_device, newCapacity, m_debugName);
+
 
     if (m_currentCount > 0)
       for (size_t i = 0; i < numBuffs; ++i)

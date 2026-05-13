@@ -195,7 +195,7 @@ namespace
   void processMeshlets(
     const FVector<uint32>& indices,
     const FVector<Vec3>& positions,
-    const FVector<core::MeshData::VertexType>& sourceVertices,
+    const FVector<core::RawMeshData::VertexType>& sourceVertices,
     float lodError,
     float lodScale,
     core::MeshletGeometry& result)
@@ -266,12 +266,28 @@ namespace
         result.meshletTriangleIndices.push_back(packed);
       }
 
-      uint32 globalVertexOffset = static_cast<uint32>(result.vertexes.size());
+      uint32 globalVertexOffset = static_cast<uint32>(result.vertexPos.size());
 
       for (uint32 i = 0; i < meshlet.vertex_count; ++i)
       {
         uint32 sourceVertexIndex = localMeshletVertices[meshlet.vertex_offset + i];
-        result.vertexes.push_back(sourceVertices[sourceVertexIndex]);
+        const auto& sourceVertex = sourceVertices[sourceVertexIndex];
+
+        VertexPos vertexPos;
+        vertexPos.x = sourceVertex.x;
+        vertexPos.y = sourceVertex.y;
+        vertexPos.z = sourceVertex.z;
+        result.vertexPos.push_back(vertexPos);
+
+        VertexAttr vertexAttr;
+        vertexAttr.normal     = sourceVertex.normal;
+        vertexAttr.tu         = sourceVertex.tu;
+        vertexAttr.tv         = sourceVertex.tv;
+        vertexAttr.tangent    = sourceVertex.tangent;
+        vertexAttr.padd       = 0;
+        vertexAttr.padding[0] = 0.0f;
+        vertexAttr.padding[1] = 0.0f;
+        result.vertexAttrs.push_back(vertexAttr);
       }
 
       Meshlet em;
@@ -285,10 +301,10 @@ namespace
 }
 
 
-core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
+core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 {
   // Mesh Optimization
-  constexpr auto vertexSize = sizeof(core::MeshData::VertexType);
+  constexpr auto vertexSize = sizeof(core::RawMeshData::VertexType);
   FVector<uint32> remap(mesh.vertices.size());
   size_t uniqueVertices = meshopt_generateVertexRemap(
       remap.data(),
@@ -312,7 +328,8 @@ core::MeshletGeometry asset::buildMeshlets(core::MeshData& mesh)
       vertexSize);
   
   core::MeshletGeometry result;
-  result.vertexes.reserve(mesh.vertices.size());
+  result.vertexPos.reserve(mesh.vertices.size());
+  result.vertexAttrs.reserve(mesh.vertices.size());
 
   // Dequantize positions 
   FVector<Vec3> positions(mesh.vertices.size());
