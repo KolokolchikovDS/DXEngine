@@ -1,5 +1,9 @@
 #pragma once
 
+#define MAX_MESHLET_VERTEXES 64
+#define MAX_MESHLET_TRIANGLES 96
+#define MIN_MESHLET_TRIANGLES 64
+
 
 #define COMPUTE_GROUP_SIZE_X 64
 #define AS_GROUP_SIZE 32

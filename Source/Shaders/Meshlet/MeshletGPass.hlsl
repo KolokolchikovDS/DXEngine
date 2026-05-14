@@ -36,13 +36,13 @@ float3 loadVertexPos(uint vertexIndex)
 }
 
 [outputtopology("triangle")]
-[numthreads(128, 1, 1)]
+[numthreads(MAX_MESHLET_TRIANGLES, 1, 1)]
 void MS(
     uint gtid : SV_GroupThreadID,
     uint3 gid : SV_GroupID,
-    out indices uint3 triangles[124],
-    out vertices MeshOutput vertices[64],
-    out primitives PrimitiveOutput primitives[124])
+    out indices uint3 triangles[MAX_MESHLET_TRIANGLES],
+    out vertices MeshOutput vertices[MAX_MESHLET_VERTEXES],
+    out primitives PrimitiveOutput primitives[MAX_MESHLET_TRIANGLES])
 {
   uint linearMeshletIdx    = gid.y * MS_GROUP_X + gid.x;
   uint visibleMeshletCount = g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET);

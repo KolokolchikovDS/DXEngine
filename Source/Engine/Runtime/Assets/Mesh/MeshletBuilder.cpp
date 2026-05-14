@@ -1,6 +1,7 @@
 module;
 #include <meshoptimizer.h>
 #include <Shared/SharedRenderTypes.h>
+#include <Shared/GraphicConfig.h>
 module Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Math;
@@ -12,9 +13,7 @@ import <cmath>;
 
 namespace
 {
-  constexpr size_t c_maxVertices                   = 64;
-  constexpr size_t c_maxTriangles                  = 124;
-  constexpr size_t c_minTriangles                  = 96;
+  
   constexpr float c_coneWeight                     = 0.75f;
   constexpr size_t c_maxLodCount                   = 12;
   constexpr size_t c_targetMeshletsAtLast          = 2;
@@ -203,10 +202,10 @@ namespace
     if (indices.empty() || positions.empty())
       return;
 
-    size_t maxMeshlets = meshopt_buildMeshletsBound(indices.size(), c_maxVertices, c_maxTriangles);
+    size_t maxMeshlets = meshopt_buildMeshletsBound(indices.size(), MAX_MESHLET_VERTEXES, MAX_MESHLET_TRIANGLES);
     FVector<meshopt_Meshlet> localMeshlets(maxMeshlets);
-    FVector<uint32> localMeshletVertices(maxMeshlets * c_maxVertices);
-    FVector<uint8> localMeshletTriangles(maxMeshlets * c_maxTriangles * 3);
+    FVector<uint32> localMeshletVertices(maxMeshlets * MAX_MESHLET_VERTEXES);
+    FVector<uint8> localMeshletTriangles(maxMeshlets * MAX_MESHLET_TRIANGLES * 3);
 
     size_t meshletCount = meshopt_buildMeshlets(
         localMeshlets.data(),
@@ -217,8 +216,8 @@ namespace
         &positions.data()->m_data[0],
         positions.size(),
         sizeof(Vec3),
-        c_maxVertices,
-        c_maxTriangles,
+        MAX_MESHLET_VERTEXES,
+        MAX_MESHLET_TRIANGLES,
         c_coneWeight);
 
     localMeshlets.resize(meshletCount);
@@ -366,7 +365,7 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
   result.meshBounds = Vec4{center.x(), center.y(), center.z(), radius};
 
   // Build LODs and meshlets
-  constexpr size_t minTrianglesForLastLod = c_minTriangles * c_targetMeshletsAtLast;
+  constexpr size_t minTrianglesForLastLod = MIN_MESHLET_TRIANGLES * c_targetMeshletsAtLast;
 
   FVector<uint32> currentIndices = mesh.indices;
   float currentError             = 0.0f;
