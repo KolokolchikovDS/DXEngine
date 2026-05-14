@@ -1,6 +1,6 @@
 module;
 #include <Windows.h>
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.Engine;
 
 import Engine.Graphics.Renderer;

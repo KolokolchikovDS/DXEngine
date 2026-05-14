@@ -1,5 +1,5 @@
 module;
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Runtime.Debug.DrawManager;
 
 import Engine.Runtime.Debug.Primitives;

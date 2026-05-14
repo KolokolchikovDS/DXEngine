@@ -26,7 +26,7 @@ set_target_properties(Shaders PROPERTIES
 
 target_include_directories(Shaders PRIVATE
     "${BASE_DIR}"
-    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Types"
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared"
 )
 
 set_source_files_properties(${SHADER_FILES}
@@ -40,7 +40,7 @@ target_link_libraries(Shaders  PRIVATE
 ) 
 
 target_sources(Shaders PRIVATE 
-    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Types/SharedRenderTypes.h"
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/SharedRenderTypes.h"
 )
 
 # ================ Shaders Compile ================
@@ -55,7 +55,7 @@ compile_shaders_dx12(
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
     SOURCES ${SHADER_FILES}
-    INCLUDES "${BASE_DIR}"  "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Types"
+    INCLUDES "${BASE_DIR}"  "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared"
     IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"

@@ -1,5 +1,5 @@
 module;
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 module Engine.Runtime.Debug.DrawManager;
 
 import <cmath>;

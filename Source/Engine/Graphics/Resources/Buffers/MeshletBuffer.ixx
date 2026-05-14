@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
 #include <Core/CheckMacros.h>
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.MeshletBuffer;
 
 import Engine.Graphics.Resources.Utils.DynamicBuffer;

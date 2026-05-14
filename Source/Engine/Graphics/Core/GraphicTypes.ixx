@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.Core.Types;
 
 import Engine.Foundation.Math;

@@ -1,6 +1,6 @@
 module;
 #include <tbb/tbb.h>
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Foundation.RenderTypes;

@@ -1,5 +1,5 @@
 module;
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;

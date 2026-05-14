@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 module Engine.Graphics.Backend.MeshletCullPass;
 
 import Engine.Graphics.Resources.ShaderFactory;

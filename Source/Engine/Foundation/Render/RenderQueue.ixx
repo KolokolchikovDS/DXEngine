@@ -1,5 +1,5 @@
 module;
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Foundation.Render.Queue;
 
 import Engine.Foundation.Render.Batch;

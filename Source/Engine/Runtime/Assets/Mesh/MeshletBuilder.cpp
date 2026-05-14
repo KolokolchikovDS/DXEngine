@@ -1,6 +1,6 @@
 module;
 #include <meshoptimizer.h>
-#include <Types/SharedRenderTypes.h>
+#include <Shared/SharedRenderTypes.h>
 module Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Math;
