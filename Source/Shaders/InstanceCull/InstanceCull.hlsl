@@ -1,5 +1,5 @@
 #include "SharedRenderTypes.h"
-#include "Config.h"
+#include "GraphicConfig.h"
 #include <Include/Utils.hlsli>
 
 cbuffer PushConstants : register(b0)

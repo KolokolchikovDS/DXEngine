@@ -1,5 +1,5 @@
 #include "SharedRenderTypes.h"
-#include "Config.h"
+#include "GraphicConfig.h"
 #include "Include/Utils.hlsli"
 
 ByteAddressBuffer g_vertexPos : register(t0);
