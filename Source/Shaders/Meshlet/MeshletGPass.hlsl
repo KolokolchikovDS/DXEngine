@@ -60,6 +60,7 @@ void MS(
 
   float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
 
+  [FLATTEN]
   if (gtid < vertexCount)
   {
     float3 vPos = loadVertexPos(meshletRi.vertexOffset + gtid);
@@ -77,6 +78,7 @@ void MS(
 
   GroupMemoryBarrierWithGroupSync();
 
+  [FLATTEN]
   if (gtid < triangleCount)
   {
     uint packedTri  = g_meshletTriangles[meshletRi.triangleOffset + gtid];
