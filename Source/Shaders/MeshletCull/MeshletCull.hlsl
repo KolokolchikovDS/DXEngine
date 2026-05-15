@@ -36,12 +36,13 @@ void CS(uint dtid : SV_DispatchThreadID)
     float radiusWorld     = bounds.sphere.w * maxScale;
     float4 meshletSphere  = float4(centerWorld.xyz, radiusWorld);
     float4 coneAxisCutoff = float4(bounds.coneAxis, bounds.coneCutoff);
+    float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, viewProj, resolution);
 
     visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);
     visible = visible && visibleFrustumPlanes(meshletSphere, frustum);
-    visible = visible && visibleSubPixel(meshletSphere, viewProj, resolution);
-    visible = visible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, viewProj, resolution);
+    visible = visible && visibleSubPixel(pixelRadiusClip);
+    visible = visible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, pixelRadiusClip);
     //TODO: add HZB.
   }
 

@@ -101,20 +101,7 @@ uint selectLOD(
   return selectedLod;
 }
 
-bool visibleSubPixel(float4 sphereW, float4x4 viewProj, float2 resolution)
-{
-  float4 clipCenter = mul(float4(sphereW.xyz, 1.0f), viewProj);
-
-  if (clipCenter.w <= 0.0f)
-    return true;
-
-  float p11         = viewProj[1][1];
-  float clipRadius  = (sphereW.w * p11) / clipCenter.w;
-  float pixelRadius = clipRadius * resolution.y * 0.5f;
-  return pixelRadius > 1.5f;
-}
-
-float calcPixelRadius(float4 sphereW, float4x4 viewProj, float2 resolution)
+float calcPixelRadiusClip(float4 sphereW, float4x4 viewProj, float2 resolution)
 {
   float4 clipCenter = mul(float4(sphereW.xyz, 1.0f), viewProj);
   float safeW       = max(clipCenter.w, 1e-6f);
@@ -123,22 +110,20 @@ float calcPixelRadius(float4 sphereW, float4x4 viewProj, float2 resolution)
   return clipRadius * resolution.y * 0.5f;
 }
 
-bool visibleCone(
-    float4 sphereW,
-    float4 coneAxisCutoff,
-    float4x4 worldInstance,
-    float3 cameraWorld,
-    float4x4 viewProj,
-    float2 resolution)
+bool visibleSubPixel(float pixelRadius)
+{
+  return pixelRadius > 1.5f;
+}
+
+
+bool visibleCone(float4 sphereW, float4 coneAxisCutoff, float4x4 worldInstance, float3 cameraWorld, float pixelRadius)
 {
   float3 coneAxisWorld   = normalize(mul(coneAxisCutoff.xyz, (float3x3)worldInstance));
   float3 cameraToMeshlet = sphereW.xyz - cameraWorld;
-
-  float pixelRadius = calcPixelRadius(sphereW, viewProj, resolution);
-  float factor      = saturate((pixelRadius - 6.0f) / 30.0f);
-
-  bool culled = dot(cameraToMeshlet, coneAxisWorld) >= coneAxisCutoff.w * length(cameraToMeshlet) * factor + sphereW.w * factor;
-
+  
+  float factor = saturate((pixelRadius - 6.0f) / 30.0f);
+  
+  bool culled  = dot(cameraToMeshlet, coneAxisWorld) >= coneAxisCutoff.w * length(cameraToMeshlet) * factor + sphereW.w * factor;
   return !culled;
 }
 
