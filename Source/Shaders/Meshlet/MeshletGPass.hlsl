@@ -23,16 +23,69 @@ struct PrimitiveOutput
 
 groupshared float3 gs_vertexClip[64];
 
-float3 loadVertexPos(uint vertexIndex)
+float3 loadVertexLocalPos(uint vertexIndex)
 {
   uint byteOffset = vertexIndex * 8;
-  
+
   uint2 packedData = g_vertexPos.Load2(byteOffset);
 
   return float3(
       f16tof32(packedData.x & 0xFFFF),
       f16tof32(packedData.x >> 16),
       f16tof32(packedData.y & 0xFFFF));
+}
+
+float4 processVertexToH(float3 vPosL, float4x4 instanceMvp)
+{
+  return mul(float4(vPosL, 1.0), instanceMvp);
+}
+
+void processVertexToClip(float4 vPosH, uint gtid)
+{
+  if (vPosH.w > 0)
+    gs_vertexClip[gtid] = float3((vPosH.xy / vPosH.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, vPosH.w);
+  else
+    gs_vertexClip[gtid] = float3(0, 0, vPosH.w);
+}
+
+uint3 unpackTriangle(uint packedTri)
+{
+  uint a = (packedTri >> 0) & 0xFF;
+  uint b = (packedTri >> 8) & 0xFF;
+  uint c = (packedTri >> 16) & 0xFF;
+  return uint3(a, b, c);
+}
+
+bool cullPrimitive(uint3 unpackedTri)
+{
+  uint a = unpackedTri.x;
+  uint b = unpackedTri.y;
+  uint c = unpackedTri.z;
+
+  bool culled = false;
+
+  float2 pa = gs_vertexClip[a].xy;
+  float2 pb = gs_vertexClip[b].xy;
+  float2 pc = gs_vertexClip[c].xy;
+
+  float2 eb = pb - pa;
+  float2 ec = pc - pa;
+
+  culled = culled || (eb.x * ec.y > eb.y * ec.x);
+
+  float2 bmin  = min(pa, min(pb, pc));
+  float2 bmax  = max(pa, max(pb, pc));
+  float sbprec = 1.0 / 256.0;
+
+  culled = culled || (
+             round(bmin.x - sbprec) == round(bmax.x) ||
+             round(bmin.y) == round(bmax.y + sbprec));
+
+  culled = culled && (
+             gs_vertexClip[a].z > 0 &&
+             gs_vertexClip[b].z > 0 &&
+             gs_vertexClip[c].z > 0);
+  return culled;
 }
 
 [outputtopology("triangle")]
@@ -59,57 +112,26 @@ void MS(
   SetMeshOutputCounts(vertexCount, triangleCount);
 
   float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
-  
+
   [flatten] if (gtid < vertexCount)
   {
-    float3 vPos = loadVertexPos(meshletRi.vertexOffset + gtid);
-
-    float4 clip         = mul(float4(vPos, 1.0), instanceMvp);
-    vertices[gtid].posH = clip;
-
-    if (clip.w > 0)
-      gs_vertexClip[gtid] = float3((clip.xy / clip.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, clip.w);
-    else
-      gs_vertexClip[gtid] = float3(0, 0, clip.w);
-
+    float3 vPosL = loadVertexLocalPos(meshletRi.vertexOffset + gtid);
+    float4 vPosH = processVertexToH(vPosL, instanceMvp);
+    processVertexToClip(vPosH, gtid);
+    
+    vertices[gtid].posH  = vPosH;
     vertices[gtid].color = debugColor(meshletRi.vertexOffset);
   }
 
   GroupMemoryBarrierWithGroupSync();
-  
+
   [flatten] if (gtid < triangleCount)
   {
-    uint packedTri  = g_meshletTriangles[meshletRi.triangleOffset + gtid];
-    uint a          = (packedTri >> 0) & 0xFF;
-    uint b          = (packedTri >> 8) & 0xFF;
-    uint c          = (packedTri >> 16) & 0xFF;
-    triangles[gtid] = uint3(a, b, c);
-
-    bool culled = false;
-
-    float2 pa = gs_vertexClip[a].xy;
-    float2 pb = gs_vertexClip[b].xy;
-    float2 pc = gs_vertexClip[c].xy;
-
-    float2 eb = pb - pa;
-    float2 ec = pc - pa;
-
-    culled = culled || (eb.x * ec.y > eb.y * ec.x);
-
-    float2 bmin  = min(pa, min(pb, pc));
-    float2 bmax  = max(pa, max(pb, pc));
-    float sbprec = 1.0 / 256.0;
-
-    culled = culled || (
-               round(bmin.x - sbprec) == round(bmax.x) ||
-               round(bmin.y) == round(bmax.y + sbprec));
-
-    culled = culled && (
-               gs_vertexClip[a].z > 0 &&
-               gs_vertexClip[b].z > 0 &&
-               gs_vertexClip[c].z > 0);
-
-    primitives[gtid].cull = culled;
+    uint triangleIndex = meshletRi.triangleOffset + gtid;
+    uint3 unpackedTri  = unpackTriangle(g_meshletTriangles[triangleIndex]);
+    
+    triangles[gtid]       = unpackedTri;
+    primitives[gtid].cull = cullPrimitive(unpackedTri);
   }
 }
 
