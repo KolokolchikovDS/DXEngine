@@ -21,17 +21,7 @@ namespace debug
   CDebugRawString g_space0{U"", U""};
   CDebugRawString g_sceneObjects{U"Scene Objects: ", U"50'000"};
   CDebugRawString g_space1{U"", U""};
-  CDebugRawString g_pipelineStats{U"Pipeline Stats:", U""};
-  CDebugRawString g_iaVert{U"IAVertices", U"0"};
-  CDebugRawString g_iaPrim{U"IAPrimitives", U"0"};
-  CDebugRawString g_vsInvocations{U"VSInvocations", U"0"};
-  CDebugRawString g_cInvoctaions{U"CInvocations", U"0"};
-  CDebugRawString g_cPrimitives{U"CPrimitives", U"0"};
-  CDebugRawString g_psInvocations{U"PSInvocations", U"0"};
-  CDebugRawString g_csInvocations{U"CSInvocations", U"0"};
-  CDebugRawString g_asInvocations{U"ASInvocations", U"0"};
-  CDebugRawString g_msInvocations{U"MSInvocations", U"0"};
-  CDebugRawString g_msPrim{U"MSPrimitives", U"0"};
+
 
 
   // TODO: Use pool allocators including in all nested classes
@@ -52,17 +42,6 @@ namespace debug
           g_space0,
           g_sceneObjects,
           g_space1,
-          g_pipelineStats,
-          g_iaVert,
-          g_iaPrim,
-          g_vsInvocations,
-          g_cInvoctaions,
-          g_cPrimitives,
-          g_psInvocations,
-          g_csInvocations,
-          g_asInvocations,
-          g_msInvocations,
-          g_msPrim
       };
 
       text::STextLayoutOptions opt;
@@ -75,7 +54,6 @@ namespace debug
 
     FVector<core::CharacterRenderInfo> debugText(std::optional<int32> oFps)
     {
-      const auto& pipeStats = m_gfx.gfxStats();
       if (oFps.has_value())
       {
         const auto fps = oFps.value();
@@ -84,18 +62,7 @@ namespace debug
         m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(mspf));
       }
       m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.entityCount()));
-
-      m_textContainer.setRowDynamicPart(g_iaVert.staticPart, utils::toU32String(pipeStats.IAVertices));
-      m_textContainer.setRowDynamicPart(g_iaPrim.staticPart, utils::toU32String(pipeStats.IAPrimitives));
-      m_textContainer.setRowDynamicPart(g_vsInvocations.staticPart, utils::toU32String(pipeStats.VSInvocations));
-      m_textContainer.setRowDynamicPart(g_cInvoctaions.staticPart, utils::toU32String(pipeStats.CInvocations));
-      m_textContainer.setRowDynamicPart(g_cPrimitives.staticPart, utils::toU32String(pipeStats.CPrimitives));
-      m_textContainer.setRowDynamicPart(g_psInvocations.staticPart, utils::toU32String(pipeStats.PSInvocations));
-      m_textContainer.setRowDynamicPart(g_csInvocations.staticPart, utils::toU32String(pipeStats.CSInvocations));
-      m_textContainer.setRowDynamicPart(g_asInvocations.staticPart, utils::toU32String(pipeStats.ASInvocations));
-      m_textContainer.setRowDynamicPart(g_msInvocations.staticPart, utils::toU32String(pipeStats.MSInvocations));
-      m_textContainer.setRowDynamicPart(g_msPrim.staticPart, utils::toU32String(pipeStats.MSPrimitives));
-
+      
       return m_textContainer.debugText();
     }
 

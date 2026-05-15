@@ -29,7 +29,6 @@ gfx::CRenderer::CRenderer(
                    device.graphicQueue()},
     m_renderGraph{device.rhiDevice(), m_frameManager.framebufferInfo(), buffManager},
     m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)},
-    m_pipelineStats{device.rhiDevice()},
     m_device{device.rhiDevice()}
 {
 }
@@ -49,9 +48,7 @@ void gfx::CRenderer::drawFrame(RenderResources& resources, const RenderFrameCoun
   
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-    m_pipelineStats.begin(cmdList, m_frameIndex);
     m_renderGraph.render(cmdList, resources, counts);
-    m_pipelineStats.end(cmdList, m_frameIndex);
   }
   
   cmdList->close();

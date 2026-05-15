@@ -37,14 +37,12 @@ namespace gfx
     void onWindowSizeChanged(int32 width, int32 height);
 
     const dx12::CD3D12FrameManager& frameManager() const { return m_frameManager; }
-
-    const core::PipelineStatistics& stats() const noexcept { return m_pipelineStats.stats(); }
+  
 
   private:
     dx12::CD3D12FrameManager m_frameManager;
     CRenderGraph m_renderGraph;
     EventHandler<int32, int32> m_windowsResizedEvent;
-    dx12::CD3D12PipelineStats m_pipelineStats;
     nvrhi::DeviceHandle m_device;
     size_t m_frameIndex = 0;
   };

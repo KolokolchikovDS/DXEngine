@@ -34,7 +34,6 @@ namespace gfx
 
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
-    const core::PipelineStatistics& gfxStats() const noexcept { return m_renderer.stats(); }
 
   private:
     void beginFrame() noexcept;

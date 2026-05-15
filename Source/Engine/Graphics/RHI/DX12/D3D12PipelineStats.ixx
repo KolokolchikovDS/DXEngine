@@ -7,7 +7,6 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Constants;
 import Engine.Foundation.RenderTypes;
 
-
 namespace dx12
 {
   export class CD3D12PipelineStats
@@ -32,18 +31,30 @@ namespace dx12
       resDesc.MipLevels           = 1;
       resDesc.SampleDesc.Count    = 1;
       resDesc.Layout              = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-
-      D3D12_HEAP_PROPERTIES heapProps = {};
-      heapProps.Type                  = D3D12_HEAP_TYPE_READBACK;
+      
+      D3D12_HEAP_PROPERTIES defaultHeapProps = {};
+      defaultHeapProps.Type                  = D3D12_HEAP_TYPE_DEFAULT;
 
       d3d12Device->CreateCommittedResource(
-          &heapProps,
+          &defaultHeapProps,
+          D3D12_HEAP_FLAG_NONE,
+          &resDesc,
+          D3D12_RESOURCE_STATE_COPY_DEST, 
+          nullptr,
+          IID_PPV_ARGS(&m_resultBuffer)
+      );
+      
+      D3D12_HEAP_PROPERTIES readbackHeapProps = {};
+      readbackHeapProps.Type                  = D3D12_HEAP_TYPE_READBACK;
+
+      d3d12Device->CreateCommittedResource(
+          &readbackHeapProps,
           D3D12_HEAP_FLAG_NONE,
           &resDesc,
           D3D12_RESOURCE_STATE_COPY_DEST,
           nullptr,
           IID_PPV_ARGS(&m_readbackBuffer)
-          );
+      );
     }
 
     void begin(nvrhi::ICommandList* cmdList, size_t frameIndex)
@@ -60,14 +71,35 @@ namespace dx12
       {
         d3d12CmdList->EndQuery(m_queryHeap.Get(), D3D12_QUERY_TYPE_PIPELINE_STATISTICS1, 0);
 
+        uint64 offset = frameIndex * sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1);
+        
         d3d12CmdList->ResolveQueryData(
             m_queryHeap.Get(),
             D3D12_QUERY_TYPE_PIPELINE_STATISTICS1,
             0,
             1,
+            m_resultBuffer.Get(),
+            offset
+        );
+        
+        D3D12_RESOURCE_BARRIER barrier = {};
+        barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+        barrier.Transition.pResource = m_resultBuffer.Get();
+        barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_COPY_DEST;
+        barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_COPY_SOURCE;
+        barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+        d3d12CmdList->ResourceBarrier(1, &barrier);
+        
+        d3d12CmdList->CopyBufferRegion(
             m_readbackBuffer.Get(),
-            frameIndex * sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1)
-            );
+            offset,
+            m_resultBuffer.Get(),
+            offset,
+            sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1)
+        );
+        
+        std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
+        d3d12CmdList->ResourceBarrier(1, &barrier);
       }
     }
 
@@ -79,7 +111,7 @@ namespace dx12
   private:
     void readStats(size_t frameIndex)
     {
-      if (m_frameCounter < 3)
+      if (m_frameCounter < core::c_numFlyFrames) 
       {
         ++m_frameCounter;
         return;
@@ -92,6 +124,7 @@ namespace dx12
 
       if (SUCCEEDED(m_readbackBuffer->Map(0, &readRange, (void**)&pData)))
       {
+ 
         auto* statsData = reinterpret_cast<D3D12_QUERY_DATA_PIPELINE_STATISTICS1*>((uint8_t*)pData + offset);
 
         m_stats.IAVertices    = statsData->IAVertices;
@@ -105,14 +138,15 @@ namespace dx12
         m_stats.MSInvocations = statsData->MSInvocations;
         m_stats.MSPrimitives  = statsData->MSPrimitives;
 
-        D3D12_RANGE writeRange = {0, 0};
+        D3D12_RANGE writeRange = {0, 0}; 
         m_readbackBuffer->Unmap(0, &writeRange);
       }
     }
 
     core::PipelineStatistics m_stats{};
     nvrhi::RefCountPtr<ID3D12QueryHeap> m_queryHeap;
+    nvrhi::RefCountPtr<ID3D12Resource> m_resultBuffer;   
     nvrhi::RefCountPtr<ID3D12Resource> m_readbackBuffer;
-    int m_frameCounter = -1;
+    size_t m_frameCounter = 0;
   };
 }
