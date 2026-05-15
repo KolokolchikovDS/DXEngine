@@ -86,10 +86,11 @@ namespace
 
   void createStaticScene(const asset::CAssetManager& assets, ecs::CScene& scene)
   {
-    float step = 100.0f;
+    float step = 50.0f;
+    int num = 200;
     if (const auto pDuckMesh = assets.meshManager().mesh(asset::c_duckMeshName))
-      for (int i = 0; i < 50; ++i)
-        for (int j = 0; j < 50; ++j)
+      for (int i = 0; i < num; ++i)
+        for (int j = 0; j < num; ++j)
           scene.world().add<BaseArchetype>(
               PositionComp{Vec3{step * static_cast<float>(i), 0.0f, step * static_cast<float>(j)}},
               RotationComp{},
@@ -98,8 +99,8 @@ namespace
               RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
 
     if (const auto pHelmetMesh = assets.meshManager().mesh(asset::c_helmetMeshName))
-      for (int i = 0; i < 50; ++i)
-        for (int j = 0; j < 50; ++j)
+      for (int i = 0; i < num; ++i)
+        for (int j = 0; j < num; ++j)
         scene.world().add<BaseArchetype>(
             PositionComp{Vec3{step * static_cast<float>(i), 100.0f, step * static_cast<float>(j)}},
             RotationComp{},
@@ -108,8 +109,8 @@ namespace
             RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
 
     if (const auto pSuzanneMesh = assets.meshManager().mesh(asset::c_suzanneMeshName))
-      for (int i = 0; i < 50; ++i)
-        for (int j = 0; j < 50; ++j)
+      for (int i = 0; i < num; ++i)
+        for (int j = 0; j < num; ++j)
         scene.world().add<BaseArchetype>(
             PositionComp{Vec3{step * static_cast<float>(i), 200.0f, step * static_cast<float>(j)}},
             RotationComp{},
