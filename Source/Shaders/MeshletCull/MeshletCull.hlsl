@@ -28,17 +28,20 @@ void CS(uint dtid : SV_DispatchThreadID)
     InstanceData instance = g_instanceData[candidate.globalInstanceIdx];
     MeshletBounds bounds  = g_meshletBounds[candidate.globalMeshletIdx];
     FrustumData frustum   = g_frameData[0].frustum;
+    float4x4 viewProj     = g_frameData[0].viewProj;
+    float2 resolution     = g_monitorData[0].resolution;
 
-    float maxScale       = getMaxScale(instance.world);
-    float4 centerWorld   = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
-    float radiusWorld    = bounds.sphere.w * maxScale;
-    float4 meshletSphere = float4(centerWorld.xyz, radiusWorld);
+    float maxScale        = getMaxScale(instance.world);
+    float4 centerWorld    = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
+    float radiusWorld     = bounds.sphere.w * maxScale;
+    float4 meshletSphere  = float4(centerWorld.xyz, radiusWorld);
+    float4 coneAxisCutoff = float4(bounds.coneAxis, bounds.coneCutoff);
 
     visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);
     visible = visible && visibleFrustumPlanes(meshletSphere, frustum);
-    visible = visible && visibleSubPixel(centerWorld.xyz, radiusWorld, g_frameData[0].viewProj, g_monitorData[0].resolution);
-    visible = visible && visibleCone(bounds, instance.world, frustum.cone.tip, g_frameData[0].viewProj, g_monitorData[0].resolution);
+    visible = visible && visibleSubPixel(meshletSphere, viewProj, resolution);
+    visible = visible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, viewProj, resolution);
     //TODO: add HZB.
   }
 
