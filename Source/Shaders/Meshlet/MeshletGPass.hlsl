@@ -88,6 +88,17 @@ bool cullPrimitive(uint3 unpackedTri)
   return culled;
 }
 
+uint2 calcVertexTriangleCount(uint packedCounts, bool isValidMeshlet)
+{
+  uint realVertexCount   = packedCounts & 0xFF;
+  uint realTriangleCount = (packedCounts >> 8) & 0xFF;
+
+  uint vertexCount   = isValidMeshlet ? realVertexCount : 0;
+  uint triangleCount = isValidMeshlet ? realTriangleCount : 0;
+  
+  return uint2(vertexCount, triangleCount);
+}
+
 [outputtopology("triangle")]
 [numthreads(MAX_MESHLET_TRIANGLES, 1, 1)]
 void MS(
@@ -103,14 +114,12 @@ void MS(
 
   MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
 
-  uint realVertexCount   = meshletRi.packedCounts & 0xFF;
-  uint realTriangleCount = (meshletRi.packedCounts >> 8) & 0xFF;
-
-  uint vertexCount   = isValidMeshlet ? realVertexCount : 0;
-  uint triangleCount = isValidMeshlet ? realTriangleCount : 0;
-
+  uint2 vertexTriangleCount = calcVertexTriangleCount(meshletRi.packedCounts, isValidMeshlet);
+  uint vertexCount = vertexTriangleCount.x;
+  uint triangleCount = vertexTriangleCount.y;
+  
   SetMeshOutputCounts(vertexCount, triangleCount);
-
+  
   float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
 
   [flatten] if (gtid < vertexCount)
@@ -122,8 +131,6 @@ void MS(
     vertices[gtid].posH  = vPosH;
     vertices[gtid].color = debugColor(meshletRi.vertexOffset);
   }
-
-  GroupMemoryBarrierWithGroupSync();
 
   [flatten] if (gtid < triangleCount)
   {
