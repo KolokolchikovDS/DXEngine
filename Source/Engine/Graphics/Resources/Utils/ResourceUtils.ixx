@@ -36,9 +36,34 @@ export namespace gfx
     auto desc = nvrhi::BufferDesc{}
                 .setCanHaveRawViews(true)
                 .setByteSize(sizeof(Type) * countTypes)
-                .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    desc.debugName = debugName.data();
+                .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest)
+                .setDebugName(debugName);
     return device->createBuffer(desc);
+  }
+
+  template <typename Type>
+  nvrhi::BufferHandle createVolatileConstantBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
+  {
+    auto constantBufferDesc = nvrhi::BufferDesc()
+                              .setByteSize(sizeof(Type))
+                              .setIsConstantBuffer(true)
+                              .setIsVolatile(true)
+                              .setDebugName(debugName)
+                              .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+
+    return device->createBuffer(constantBufferDesc);
+  }
+
+  template <typename Type>
+  nvrhi::BufferHandle createConstantBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
+  {
+    auto constantBufferDesc = nvrhi::BufferDesc()
+                              .setByteSize(sizeof(Type))
+                              .setIsConstantBuffer(true)
+                              .setDebugName(debugName)
+                              .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+
+    return device->createBuffer(constantBufferDesc);
   }
 
   template <typename Type>
