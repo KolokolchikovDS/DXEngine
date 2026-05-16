@@ -35,7 +35,7 @@ bool gfx::CDebugDrawPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferI
     logError(__FUNCTION__, " - createGraphicPipeline failed");
     return false;
   }
-  
+
   return true;
 }
 
@@ -54,7 +54,7 @@ void gfx::CDebugDrawPass::execute(
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(DebugLines)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.frameDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, resources.frameDataBuffer))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.debugLineRenderQueue));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
@@ -97,8 +97,8 @@ bool gfx::CDebugDrawPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(0, sizeof(DebugLines))) //b1 LinesCount
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: frame data
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(0, sizeof(DebugLines))) //b0 LinesCount
+                    .addItem(nvrhi::BindingLayoutItem::ConstantBuffer(1)) // b1: frame data
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)); // t1: LineRender Item
 
   m_bindingLayout = m_device->createBindingLayout(layoutDesc);

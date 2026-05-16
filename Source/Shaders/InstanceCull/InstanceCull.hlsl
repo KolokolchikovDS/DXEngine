@@ -7,8 +7,11 @@ cbuffer PushConstants : register(b0)
   uint g_instanceCount;
 };
 
-StructuredBuffer<FrameData> g_frameData : register(t0);
-StructuredBuffer<MonitorData> g_monitorData : register(t1);
+cbuffer ConstanBuffer : register(b1)
+{
+  FrameData g_frameData;
+}
+
 StructuredBuffer<InstancedBatchPayload> g_instancedBatchPayload : register(t2);
 StructuredBuffer<InstanceData> g_instanceData : register(t3);
 StructuredBuffer<MeshLod> g_meshLods : register(t4);
@@ -27,17 +30,15 @@ void CS(uint dtid : SV_DispatchThreadID)
   bool visible           = false;
   uint localMeshletCount = 0;
 
-  uint batchIndex   = 0;
   MeshLod activeLOD = (MeshLod)0;
 
   [flatten] if (isValidThread)
   {
     InstanceData instanceData            = g_instanceData[globalInstanceIdx];
-    FrameData frameData                  = g_frameData[0];
-    FrustumData frustum                  = frameData.frustum;
-    uint2 resolution                     = g_monitorData[0].resolution;
+    FrustumData frustum                  = g_frameData.frustum;
+    uint2 resolution                     = g_frameData.resolution;
     float4x4 world                       = instanceData.world;
-    batchIndex                           = instanceData.batchIndex;
+    uint batchIndex                      = instanceData.batchIndex;
     InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
     float maxScale                       = getMaxScale(world);
 
@@ -45,7 +46,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
     float meshRadius       = instancedBatch.meshBounds.w * maxScale;
     float4 meshSphere      = float4(meshCenterWorld, meshRadius);
-    float pixelRadiusClip  = calcPixelRadiusClip(meshSphere, frameData.viewProj, resolution);
+    float pixelRadiusClip  = calcPixelRadiusClip(meshSphere, g_frameData.viewProj, resolution);
 
     visible = visibleFrustumSphere(meshSphere, frustum.sphere);
     visible = visible && visibleFrustumPlanes(meshSphere, frustum);
@@ -59,7 +60,7 @@ void CS(uint dtid : SV_DispatchThreadID)
           instancedBatch.lodsCount,
           dist,
           maxScale,
-          frameData.proj,
+          g_frameData.proj,
           resolution,
           g_meshLods);
 

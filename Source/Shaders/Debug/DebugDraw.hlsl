@@ -8,7 +8,11 @@ cbuffer PushConstants : register(b0)
   float padding[3];
 };
 
-StructuredBuffer<FrameData> g_frameData : register(t0);
+cbuffer ConstanBuffer : register(b1)
+{
+  FrameData g_frameData;
+}
+
 StructuredBuffer<DebugLineRenderItem> g_lines : register(t1);
 
 struct VertOut
@@ -51,7 +55,7 @@ void MS(
     
     float3 lineVec       = lineItem.end - lineItem.start;
     float3 lineDirection = normalize(lineVec);
-    float3 lineToCamera  = normalize(lineItem.start - g_frameData[0].frustum.cone.tip);
+    float3 lineToCamera  = normalize(lineItem.start - g_frameData.frustum.cone.tip);
     float3 sideLineVec   = cross(lineDirection, lineToCamera);
 
     float3 p0 = lineItem.start + sideLineVec * lineItem.thickness;
@@ -68,16 +72,16 @@ void MS(
     
     uint vBase = gtid * 4;
 
-    outputVertices[vBase + 0].position = mul(float4(p0, 1.0f), g_frameData[0].viewProj);
+    outputVertices[vBase + 0].position = mul(float4(p0, 1.0f), g_frameData.viewProj);
     outputVertices[vBase + 0].color    = finalColor;
 
-    outputVertices[vBase + 1].position = mul(float4(p1, 1.0f), g_frameData[0].viewProj);
+    outputVertices[vBase + 1].position = mul(float4(p1, 1.0f), g_frameData.viewProj);
     outputVertices[vBase + 1].color    = finalColor;
 
-    outputVertices[vBase + 2].position = mul(float4(p2, 1.0f), g_frameData[0].viewProj);
+    outputVertices[vBase + 2].position = mul(float4(p2, 1.0f), g_frameData.viewProj);
     outputVertices[vBase + 2].color    = finalColor;
 
-    outputVertices[vBase + 3].position = mul(float4(p3, 1.0f), g_frameData[0].viewProj);
+    outputVertices[vBase + 3].position = mul(float4(p3, 1.0f), g_frameData.viewProj);
     outputVertices[vBase + 3].color    = finalColor;
     
     uint tBase = gtid * 2;

@@ -7,6 +7,7 @@ export module Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Graphics.Resources.Utils.DynamicBuffer;
+import Engine.Graphics.Resources.Utils.ConstantBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
@@ -59,8 +60,7 @@ namespace gfx
     using DebugPrimitivesBuffer         = CDynamicBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
     using InstanceBuffer                = CDynamicBuffer<InstanceData, core::c_numFlyFrames>;
     using InstancedBatchesPayloadBuffer = CDynamicBuffer<InstancedBatchPayload, core::c_numFlyFrames>;
-    using FrameDataBuffer               = CDynamicBuffer<FrameData, core::c_numFlyFrames>;
-    using MonitorDataBuffer             = CDynamicBuffer<MonitorData, core::c_numFlyFrames>;
+    using FrameDataBuffer               = CConstantBuffer<FrameData, core::c_numFlyFrames>;
 
   public:
     explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
@@ -69,8 +69,7 @@ namespace gfx
         m_meshletBuffer{m_device},
         m_debugPrimitives{pDevice, EBufferType::Structured, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
         m_instanceBuffer{pDevice, EBufferType::Structured, "Instance Data", c_initialInstanceCapacity},
-        m_frameDataBuffer{pDevice, EBufferType::Structured, "Frame Data", 1},
-        m_monitorBuffer{pDevice, EBufferType::Structured, "Monitor Data", 1},
+        m_frameDataBuffer{pDevice,  "Frame Data"},
         m_instancedBatchesPayloadBuffer{pDevice, EBufferType::Structured, "Instanced Batches Data", c_initialInstanceCapacity}
     {
     }
@@ -89,10 +88,7 @@ namespace gfx
 
     FrameDataBuffer& frameDataBuffer() noexcept { return m_frameDataBuffer; }
     const FrameDataBuffer& frameDataBuffer() const noexcept { return m_frameDataBuffer; }
-
-    MonitorDataBuffer& monitorDataBuffer() noexcept { return m_monitorBuffer; }
-    const MonitorDataBuffer& monitorDataBuffer() const noexcept { return m_monitorBuffer; }
-
+    
     InstancedBatchesPayloadBuffer& instancedBatchesBuffer() noexcept { return m_instancedBatchesPayloadBuffer; }
     const InstancedBatchesPayloadBuffer& instancedBatchesBuffer() const noexcept { return m_instancedBatchesPayloadBuffer; }
 
@@ -125,7 +121,6 @@ namespace gfx
     DebugPrimitivesBuffer m_debugPrimitives;
     InstanceBuffer m_instanceBuffer;
     FrameDataBuffer m_frameDataBuffer;
-    MonitorDataBuffer m_monitorBuffer;
     InstancedBatchesPayloadBuffer m_instancedBatchesPayloadBuffer;
   };
 }

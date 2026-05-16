@@ -2,12 +2,17 @@
 #include "GraphicConfig.h"
 #include "Include/Utils.hlsli"
 
+cbuffer ConstanBuffer : register(b0)
+{
+  FrameData g_frameData;
+}
+
+
 ByteAddressBuffer g_vertexPos : register(t0);
 ByteAddressBuffer g_vertexAttrs : register(t1);
 StructuredBuffer<uint> g_meshletTriangles : register(t2);
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
 StructuredBuffer<InstanceData> g_instanceData : register(t4);
-StructuredBuffer<MonitorData> g_monitorData : register(t5);
 ByteAddressBuffer g_frameCounters : register(t6);
 
 struct MeshOutput
@@ -43,7 +48,7 @@ float4 processVertexToH(float3 vPosL, float4x4 instanceMvp)
 void processVertexToClip(float4 vPosH, uint gtid)
 {
   if (vPosH.w > 0)
-    gs_vertexClip[gtid] = float3((vPosH.xy / vPosH.w * 0.5 + float2(0.5f, 0.5f)) * g_monitorData[0].resolution, vPosH.w);
+    gs_vertexClip[gtid] = float3((vPosH.xy / vPosH.w * 0.5 + float2(0.5f, 0.5f)) * g_frameData.resolution, vPosH.w);
   else
     gs_vertexClip[gtid] = float3(0, 0, vPosH.w);
 }

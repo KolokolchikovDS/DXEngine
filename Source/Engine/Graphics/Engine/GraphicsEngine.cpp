@@ -6,7 +6,7 @@ import Engine.Foundation.Math;
 
 
 void gfx::CGraphicsEngine::draw(
-    const ecs::CScene& scene,
+    ecs::CScene& scene,
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
@@ -22,7 +22,7 @@ void gfx::CGraphicsEngine::beginFrame() noexcept
 }
 
 void gfx::CGraphicsEngine::updateResources(
-    const ecs::CScene& scene,
+    ecs::CScene& scene,
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
@@ -36,12 +36,11 @@ void gfx::CGraphicsEngine::updateResources(
     m_buffersManager.textBuffer().textRenderQueueBuffer.updateData(cmdList, m_currFrameIndex, text);
     m_buffersManager.debugBuffer().updateData(cmdList, m_currFrameIndex, linesQueue);
 
-    const auto& frameData = scene.frameData();
-    m_buffersManager.frameDataBuffer().updateData(cmdList, m_currFrameIndex, &frameData, 1);
-
+    auto& frameData = scene.frameData();
     const auto& fbInfo = m_renderer.frameManager().framebufferInfo();
-    const MonitorData monitorData{.resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)}};
-    m_buffersManager.monitorDataBuffer().updateData(cmdList, m_currFrameIndex, &monitorData, 1);
+    frameData.resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
+    m_buffersManager.frameDataBuffer().updateData(cmdList, m_currFrameIndex, frameData);
+    
 
     updateInstancedBatchesPayload(scene);
     m_buffersManager.instancedBatchesBuffer().updateData(cmdList, m_currFrameIndex, m_instancedBatches.data(), m_instancedBatches.size());
@@ -62,7 +61,6 @@ void gfx::CGraphicsEngine::drawImpl(
   resources.instanceDataBuffer   = m_buffersManager.instanceDataBuffer().gpuBuffer(m_currFrameIndex);
   resources.instancedBatchBuffer = m_buffersManager.instancedBatchesBuffer().gpuBuffer(m_currFrameIndex);
   resources.frameDataBuffer      = m_buffersManager.frameDataBuffer().gpuBuffer(m_currFrameIndex);
-  resources.monitorDataBuffer    = m_buffersManager.monitorDataBuffer().gpuBuffer(m_currFrameIndex);
   resources.debugLineRenderQueue = m_buffersManager.debugBuffer().gpuBuffer(m_currFrameIndex);
 
   RenderFrameCounts frameCounts;

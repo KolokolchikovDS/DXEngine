@@ -30,14 +30,14 @@ namespace gfx
       m_instancedBatches.reserve(512);
     }
 
-    void draw(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
+    void draw(ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
 
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
 
   private:
     void beginFrame() noexcept;
-    void updateResources(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
+    void updateResources(ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
     void drawImpl(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
 
     void updateInstancedBatchesPayload(const ecs::CScene&);

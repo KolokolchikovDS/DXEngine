@@ -2,8 +2,11 @@
 #include "GraphicConfig.h"
 #include <Include/Utils.hlsli>
 
-StructuredBuffer<FrameData> g_frameData : register(t0);
-StructuredBuffer<MonitorData> g_monitorData : register(t1);
+cbuffer ConstanBuffer : register(b0)
+{
+  FrameData g_frameData;
+}
+
 StructuredBuffer<InstanceData> g_instanceData : register(t2);
 StructuredBuffer<MeshletBounds> g_meshletBounds : register(t3);
 StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t4);
@@ -27,16 +30,14 @@ void CS(uint dtid : SV_DispatchThreadID)
     candidate             = g_meshletCandidates[dispatchMeshletIdx];
     InstanceData instance = g_instanceData[candidate.globalInstanceIdx];
     MeshletBounds bounds  = g_meshletBounds[candidate.globalMeshletIdx];
-    FrustumData frustum   = g_frameData[0].frustum;
-    float4x4 viewProj     = g_frameData[0].viewProj;
-    float2 resolution     = g_monitorData[0].resolution;
+    FrustumData frustum   = g_frameData.frustum;
 
     float maxScale        = getMaxScale(instance.world);
     float4 centerWorld    = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
     float radiusWorld     = bounds.sphere.w * maxScale;
     float4 meshletSphere  = float4(centerWorld.xyz, radiusWorld);
     float4 coneAxisCutoff = float4(bounds.coneAxis, bounds.coneCutoff);
-    float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, viewProj, resolution);
+    float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, g_frameData.viewProj, g_frameData.resolution);
 
     visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);

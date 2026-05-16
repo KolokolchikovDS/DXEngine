@@ -5,8 +5,6 @@ export module Engine.Graphics.Resources.Utils.ConstantBuffer;
 import Engine.Graphics.Resources.Utils;
 import Engine.Foundation.CoreTypes;
 
-import <algorithm>;
-
 
 namespace gfx
 {
@@ -33,6 +31,8 @@ namespace gfx
     : m_device(device),
       m_debugName(name)
   {
+    for (size_t i = 0; i < numBuffs; ++i)
+        m_gpuBuffers[i] = createConstantBuffer<Type>(m_device, name + "StructuredBuffer");
   }
 
   template <typename Type, size_t numBuffs>
@@ -42,6 +42,6 @@ namespace gfx
       const Type& data)
   {
     assert(bufferIndex < numBuffs);
-    writeToGpuBuffer<Type>(commandList, m_gpuBuffers[bufferIndex], data.data(), 1, 0);
+    writeToGpuBuffer<Type>(commandList, m_gpuBuffers[bufferIndex], &data, 1, 0);
   }
 }

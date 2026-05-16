@@ -12,6 +12,7 @@
 #define UINT16 std::uint16_t
 #define FLOAT16 std::uint16_t
 #define ALIGNAS16 alignas(16)
+#define ALIGNAS256 alignas(256)
 #else
 #define FLOAT2 float2
 #define FLOAT3 float3
@@ -21,6 +22,7 @@
 #define UINT16 uint16_t
 #define FLOAT16 float16_t
 #define ALIGNAS16
+#define ALIGNAS256
 #endif
 
 
@@ -78,10 +80,6 @@ struct FrameData
   FLOAT4X4 proj;
   FLOAT4X4 viewProj;
   FrustumData frustum;
-};
-
-struct MonitorData
-{
   FLOAT2 resolution;
   float padding[2];
 };

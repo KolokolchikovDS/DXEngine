@@ -60,12 +60,12 @@ void gfx::CMeshletGPass::execute(
   const auto& meshletBuffer = m_buffersManager->meshletBuffer();
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, meshletBuffer.vertexPosBuffer() ))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(1, meshletBuffer.vertexAttrBuffer() ))
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, resources.frameDataBuffer))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, meshletBuffer.vertexPosBuffer()))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(1, meshletBuffer.vertexAttrBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.meshletTrianglesBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletCullPass.visibleMeshletsBuffer()))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, resources.instanceDataBuffer))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, resources.monitorDataBuffer))
                         .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(6, instanceCullPass.frameCountsBuffer()));
 
 
@@ -106,12 +106,12 @@ bool gfx::CMeshletGPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
+                    .addItem(nvrhi::BindingLayoutItem::ConstantBuffer(0)) // b0: frame data
                     .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(0)) // t0: g_vertexes Pos 
                     .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(1)) // t1: g_vertexes  Attrs
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: g_meshletTriangles 
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: g_meshletRenderItems 
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: g_instanceData
-                    .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(5)) // t5: g_monitorData
                     .addItem(nvrhi::BindingLayoutItem::RawBuffer_SRV(6)); // t6: g_frameCounters
 
 

@@ -56,8 +56,7 @@ void gfx::CMeshletCullComputePass::execute(
   {
     const auto& meshletBuffer = m_buffersManager->meshletBuffer();
     auto bindingSetDesc       = nvrhi::BindingSetDesc()
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, resources.frameDataBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.monitorDataBuffer))
+                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, resources.frameDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instanceDataBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletBoundsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, cullPass.meshletCandidatesBuffer()))
@@ -118,8 +117,7 @@ bool gfx::CMeshletCullComputePass::createBindingLayout()
   {
     auto layoutDesc = nvrhi::BindingLayoutDesc{}
                       .setVisibility(nvrhi::ShaderType::Compute)
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: frame data
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: monitor data
+                      .addItem(nvrhi::BindingLayoutItem::ConstantBuffer(0)) // b0: frame data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: instance data
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: Meshlet Bounds
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlet Candidates
