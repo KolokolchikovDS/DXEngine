@@ -6,7 +6,6 @@ export module Engine.Graphics.Resources.Buffers.Manager;
 
 import Engine.Graphics.MeshletBuffer;
 import Engine.Graphics.Resources.Utils;
-import Engine.Graphics.Resources.Utils.StaticStructuredBuffer;
 import Engine.Graphics.Resources.Utils.DynamicBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
@@ -99,9 +98,9 @@ namespace gfx
 
     void updateTextBuffers(
         const FVector<GlyphVertexType>& vertices,
-        FVector<GlyphTriangleType> triangles,
-        FVector<core::EGlyphPrimitiveType> types,
-        FVector<core::GlyphletInfo> info)
+        const FVector<GlyphTriangleType>& triangles,
+        const FVector<core::EGlyphPrimitiveType>& types,
+        const FVector<core::GlyphletInfo>& info)
     {
       auto cmdList = m_device->createCommandList();
       cmdList->open();
