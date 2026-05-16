@@ -110,9 +110,9 @@ float calcPixelRadiusClip(float4 sphereW, float4x4 viewProj, float2 resolution)
   return clipRadius * resolution.y * 0.5f;
 }
 
-bool visibleSubPixel(float pixelRadius)
+bool visibleSubPixel(float pixelRadius, float threshold)
 {
-  return pixelRadius > 1.5f;
+  return pixelRadius > threshold;
 }
 
 

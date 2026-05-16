@@ -41,7 +41,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);
     visible = visible && visibleFrustumPlanes(meshletSphere, frustum);
-    visible = visible && visibleSubPixel(pixelRadiusClip);
+    visible = visible && visibleSubPixel(pixelRadiusClip, VISIBLE_MESHLET_PIXEL_THRESHOLD);
     visible = visible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, pixelRadiusClip);
     //TODO: add HZB.
   }

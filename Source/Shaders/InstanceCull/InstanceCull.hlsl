@@ -30,9 +30,12 @@ void CS(uint dtid : SV_DispatchThreadID)
   uint batchIndex   = 0;
   MeshLod activeLOD = (MeshLod)0;
 
-  if (isValidThread)
+  [flatten] if (isValidThread)
   {
     InstanceData instanceData            = g_instanceData[globalInstanceIdx];
+    FrameData frameData                  = g_frameData[0];
+    FrustumData frustum                  = frameData.frustum;
+    uint2 resolution                     = g_monitorData[0].resolution;
     float4x4 world                       = instanceData.world;
     batchIndex                           = instanceData.batchIndex;
     InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
@@ -42,20 +45,22 @@ void CS(uint dtid : SV_DispatchThreadID)
     float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
     float meshRadius       = instancedBatch.meshBounds.w * maxScale;
     float4 meshSphere      = float4(meshCenterWorld, meshRadius);
+    float pixelRadiusClip  = calcPixelRadiusClip(meshSphere, frameData.viewProj, resolution);
 
-    visible = visibleFrustumSphere(meshSphere, g_frameData[0].frustum.sphere);
-    visible = visible && visibleFrustumPlanes(meshSphere, g_frameData[0].frustum);
+    visible = visibleFrustumSphere(meshSphere, frustum.sphere);
+    visible = visible && visibleFrustumPlanes(meshSphere, frustum);
+    visible = visible && visibleSubPixel(pixelRadiusClip, VISIBLE_INSTANCE_PIXEL_THRESHOLD);
 
-    if (visible)
+    [flatten] if (visible)
     {
-      float dist  = distance(g_frameData[0].frustum.cone.tip, meshCenterWorld);
+      float dist  = distance(frustum.cone.tip, meshCenterWorld);
       uint lodIdx = selectLOD(
           instancedBatch.lodsOffset,
           instancedBatch.lodsCount,
           dist,
           maxScale,
-          g_frameData[0].proj,
-          g_monitorData[0].resolution,
+          frameData.proj,
+          resolution,
           g_meshLods);
 
       activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
