@@ -10,6 +10,7 @@ void gfx::CGraphicsEngine::draw(
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   beginFrame();
   updateResources(scene, text, linesQueue);
   drawImpl(scene, text, linesQueue);
@@ -26,6 +27,8 @@ void gfx::CGraphicsEngine::updateResources(
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)
 {
+  core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
+  
   auto cmdList = m_deviceManager.rhiDevice()->createCommandList();
   cmdList->open();
   {
@@ -74,6 +77,8 @@ void gfx::CGraphicsEngine::drawImpl(
 
 void gfx::CGraphicsEngine::updateInstancedBatchesPayload(const ecs::CScene& scene)
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  
   m_instancedBatches.clear();
 
   for (const auto& batch : scene.renderQueue().batches())
