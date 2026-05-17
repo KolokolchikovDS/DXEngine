@@ -89,8 +89,7 @@ bool gfx::CMeshletGPass::createShaders()
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
-
-  // Компилируем только MS и PS
+  
   m_meshShader  = shaderFactory.createShader(shaderName.data(), "MS", nullptr, nvrhi::ShaderType::Mesh);
   m_pixelShader = shaderFactory.createShader(shaderName.data(), "PS", nullptr, nvrhi::ShaderType::Pixel);
 

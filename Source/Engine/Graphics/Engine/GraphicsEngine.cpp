@@ -13,7 +13,7 @@ void gfx::CGraphicsEngine::draw(
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   beginFrame();
   updateResources(scene, text, linesQueue);
-  drawImpl(scene, text, linesQueue);
+  drawInternal(scene, text, linesQueue);
 }
 
 void gfx::CGraphicsEngine::beginFrame() noexcept
@@ -53,7 +53,7 @@ void gfx::CGraphicsEngine::updateResources(
   m_deviceManager.rhiDevice()->executeCommandList(cmdList);
 }
 
-void gfx::CGraphicsEngine::drawImpl(
+void gfx::CGraphicsEngine::drawInternal(
     const ecs::CScene& scene,
     const FVector<core::CharacterRenderInfo>& text,
     const FVector<DebugLineRenderItem>& linesQueue)

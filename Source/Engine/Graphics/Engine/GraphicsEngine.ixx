@@ -38,7 +38,7 @@ namespace gfx
   private:
     void beginFrame() noexcept;
     void updateResources(ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
-    void drawImpl(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
+    void drawInternal(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
 
     void updateInstancedBatchesPayload(const ecs::CScene&);
 
