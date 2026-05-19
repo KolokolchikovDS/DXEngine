@@ -1,6 +1,7 @@
 module;
 #include <Windows.h>
 #include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.Renderer;
 
 import Engine.Graphics.RenderGraph;
@@ -21,29 +22,52 @@ namespace gfx
   {
   public:
     CRenderer(
-        dx12::CD3D12DeviceManager& device,
         HWND windowHandle,
         int32 width,
         int32 height,
-        bool startFullscreen,
-        const CGpuBuffersManager& buffManager);
+        bool startFullscreen)
+      : m_frameManager{[&]
+                       {
+                         dx12::SBackBufferParams backBufferParams;
+                         backBufferParams.windowHandle     = windowHandle;
+                         backBufferParams.backBufferWidth  = width;
+                         backBufferParams.backBufferHeight = height;
+                         backBufferParams.startFullscreen  = startFullscreen;
+                         return backBufferParams;
+                       }(),
+                       m_deviceManager.rhiDevice(),
+                       m_deviceManager.nativeFactory(),
+                       m_deviceManager.nativeDevice(),
+                       m_deviceManager.graphicQueue()},
+        m_buffersManager{m_deviceManager.rhiDevice()},
+        m_renderGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_buffersManager},
+        m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)}
+    {
+      m_instancedBatches.reserve(512);
+    }
+
+    void draw(const core::SceneRenderInfo&);
+
+    CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
+    const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
     
-    size_t beginFrame();
-
-    void drawFrame(RenderResources&, const RenderFrameCounts&);
-
-    void endFrame(dx12::CD3D12GraphicsQueue&);
-
     void onWindowSizeChanged(int32 width, int32 height);
 
-    const dx12::CD3D12FrameManager& frameManager() const { return m_frameManager; }
-  
-
   private:
+    void beginFrame();
+    
+    void updateResources(const core::SceneRenderInfo&);
+    void drawFrame(const core::SceneRenderInfo&);
+    void updateInstancedBatchesPayload(const core::SceneRenderInfo&);
+
+
+    dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
+    CGpuBuffersManager m_buffersManager;
     CRenderGraph m_renderGraph;
     EventHandler<int32, int32> m_windowsResizedEvent;
-    nvrhi::DeviceHandle m_device;
     size_t m_frameIndex = 0;
+
+    FVector<InstancedBatchPayload> m_instancedBatches;
   };
 }

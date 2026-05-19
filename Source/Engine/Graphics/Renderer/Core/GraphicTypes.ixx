@@ -34,5 +34,6 @@ export namespace gfx
     size_t instanceCount;
     size_t glyphCount;
     size_t debugLinesCount;
+    size_t frameIndex;
   };
 }

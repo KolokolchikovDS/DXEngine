@@ -123,13 +123,13 @@ namespace
 app::CApp::CApp()
   : m_window{wnd::SWindowParams{}},
     m_input{m_window.mouse(), m_window.keyboard()},
-    m_graphics{m_window.getHwnd(),
+    m_renderer{m_window.getHwnd(),
                m_window.windowWidth(),
                m_window.windowHeight(),
                m_window.isFullScreen()},
-    m_assetManager{m_graphics.gpuBuffersManager()},
+    m_assetManager{m_renderer.gpuBuffersManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
-    m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_graphics}
+    m_debugInfo{m_assetManager.fontManager(), m_ecsScene}
 {
   defaultInputRegistration();
   createTestScene();
@@ -164,7 +164,7 @@ void app::CApp::gameLoop()
                                    .batches = renderQueue.batches(),
                                    .characters = debugText,
                                    .debugLines = m_debugDraw.debugRenderQueue()};
-  m_graphics.draw(renderInfo);
+  m_renderer.draw(renderInfo);
 }
 
 void app::CApp::createTestScene()

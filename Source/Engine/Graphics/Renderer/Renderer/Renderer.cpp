@@ -1,63 +1,114 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
 module Engine.Graphics.Renderer;
 import Engine.Graphics.RenderGraph;
+
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.Core.GpuProfiler;
 
-gfx::CRenderer::CRenderer(
-    dx12::CD3D12DeviceManager& device,
-    HWND windowHandle,
-    int32 width,
-    int32 height,
-    bool startFullscreen,
-    const CGpuBuffersManager& buffManager)
-  : m_frameManager{[&]
-                   {
-                     dx12::SBackBufferParams backBufferParams;
-                     backBufferParams.windowHandle     = windowHandle;
-                     backBufferParams.backBufferWidth  = width;
-                     backBufferParams.backBufferHeight = height;
-                     backBufferParams.startFullscreen  = startFullscreen;
-                     return backBufferParams;
-                   }(),
-                   device.rhiDevice(),
-                   device.nativeFactory(),
-                   device.nativeDevice(),
-                   device.graphicQueue()},
-    m_renderGraph{device.rhiDevice(), m_frameManager.framebufferInfo(), buffManager},
-    m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)},
-    m_device{device.rhiDevice()}
+import Engine.Foundation.CpuProfiler;
+import Engine.Foundation.Math;
+
+
+void gfx::CRenderer::draw(const core::SceneRenderInfo& renderInfo)
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+  beginFrame();
+  updateResources(renderInfo);
+  drawFrame(renderInfo);
 }
 
-size_t gfx::CRenderer::beginFrame()
+
+void gfx::CRenderer::beginFrame()
 {
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   m_frameIndex = m_frameManager.beginFrame();
-  return m_frameIndex;
 }
 
-void gfx::CRenderer::drawFrame(RenderResources& resources, const RenderFrameCounts& counts)
+void gfx::CRenderer::updateResources(const core::SceneRenderInfo& renderInfo)
 {
+  core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
+
+  auto cmdList = m_deviceManager.rhiDevice()->createCommandList();
+  cmdList->open();
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+
+    const auto& instanceData = renderInfo.instanceData;
+    m_buffersManager.instanceDataBuffer().updateData(cmdList, m_frameIndex, instanceData.data(), instanceData.size());
+    m_buffersManager.textBuffer().textRenderQueueBuffer.updateData(cmdList, m_frameIndex, renderInfo.characters);
+    m_buffersManager.debugBuffer().updateData(cmdList, m_frameIndex, renderInfo.debugLines);
+
+    const auto& fbInfo    = m_frameManager.framebufferInfo();
+    const auto& frameData = FrameData{.camera = renderInfo.camera,
+                                      .resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)}};
+    m_buffersManager.frameDataBuffer().updateData(cmdList, m_frameIndex, frameData);
+
+    updateInstancedBatchesPayload(renderInfo);
+    m_buffersManager.instancedBatchesBuffer().updateData(cmdList, m_frameIndex, m_instancedBatches.data(), m_instancedBatches.size());
+  }
+
+  cmdList->close();
+  m_deviceManager.rhiDevice()->executeCommandList(cmdList);
+}
+
+void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
+{
+  core::ProfileCpu cpuProfile(__FUNCTION__, c_gfxColor);
+
+  RenderResources resources;
+  resources.instanceDataBuffer   = m_buffersManager.instanceDataBuffer().gpuBuffer(m_frameIndex);
+  resources.instancedBatchBuffer = m_buffersManager.instancedBatchesBuffer().gpuBuffer(m_frameIndex);
+  resources.frameDataBuffer      = m_buffersManager.frameDataBuffer().gpuBuffer(m_frameIndex);
+  resources.debugLineRenderQueue = m_buffersManager.debugBuffer().gpuBuffer(m_frameIndex);
   resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
+
+  RenderFrameCounts frameCounts;
+  frameCounts.instanceCount   = renderInfo.instanceData.size();
+  frameCounts.glyphCount      = renderInfo.characters.size();
+  frameCounts.debugLinesCount = renderInfo.debugLines.size();
+
+ 
+  auto pDevice = m_deviceManager.rhiDevice();
   
-  auto cmdList = m_device->createCommandList();
+  auto cmdList = pDevice->createCommandList();
   cmdList->open();
   
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-    m_renderGraph.render(cmdList, resources, counts);
+    ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, c_gpuColor};
+    m_renderGraph.render(cmdList, resources, frameCounts);
   }
   
   cmdList->close();
-  m_device->executeCommandList(cmdList);
+  pDevice->executeCommandList(cmdList);
+  
+  m_frameManager.endFrame(m_deviceManager.graphicQueue());
 }
 
-void gfx::CRenderer::endFrame(dx12::CD3D12GraphicsQueue& queue)
+void gfx::CRenderer::updateInstancedBatchesPayload(const core::SceneRenderInfo& renderInfo)
 {
-  m_frameManager.endFrame(queue);
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+
+  m_instancedBatches.clear();
+
+  for (const auto& batch : renderInfo.batches)
+  {
+    const auto renderItem = m_buffersManager.meshletBuffer().meshletRenderItem(batch.meshId);
+    if (renderItem.lod0MeshletsCount == 0)
+      continue;
+
+    InstancedBatchPayload payload;
+    payload.lodsOffset      = renderItem.lodBufferOffset;
+    payload.lodsCount       = renderItem.lodsCount;
+    payload.instanceOffset  = batch.firstInstance;
+    payload.instanceCount   = batch.instanceCount;
+    payload.meshBounds      = renderItem.meshBounds;
+    payload.maxMeshletCount = renderItem.lod0MeshletsCount;
+    m_instancedBatches.push_back(std::move(payload));
+  }
 }
 
 void gfx::CRenderer::onWindowSizeChanged(int32 width, int32 height)

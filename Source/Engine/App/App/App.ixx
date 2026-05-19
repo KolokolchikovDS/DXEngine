@@ -5,7 +5,7 @@ import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
 
-import Engine.Graphics.Engine;
+import Engine.Graphics.Renderer;
 import Engine.Graphics.Core.Types;
 
 import Engine.Runtime.Assets.Manager;
@@ -33,7 +33,7 @@ namespace app
     CFpsCounter m_fpsCounter{};
     wnd::CWindow m_window;
     input::CInputSystem m_input;
-    gfx::CGraphicsEngine m_graphics;
+    gfx::CRenderer m_renderer;
     asset::CAssetManager m_assetManager;
 
     ecs::CScene m_ecsScene;

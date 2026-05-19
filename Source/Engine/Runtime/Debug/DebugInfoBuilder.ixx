@@ -5,8 +5,6 @@ import Engine.Runtime.Text.Layout;
 import Engine.Runtime.Assets.Font.Manager;
 import Engine.Runtime.Gameplay.Ecs.Scene;
 
-import Engine.Graphics.Engine;
-
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
 import Engine.Foundation.Logger;
@@ -31,10 +29,9 @@ namespace debug
   export class CDebugInfoBuilder
   {
   public:
-    explicit CDebugInfoBuilder(const asset::CFontManager& fm, const ecs::CScene& scene, const gfx::CGraphicsEngine& gfx)
+    explicit CDebugInfoBuilder(const asset::CFontManager& fm, const ecs::CScene& scene)
       : m_fontManager{fm},
-        m_scene{scene},
-        m_gfx{gfx}
+        m_scene{scene}
     {
       FVector<CDebugRawString> strings{
           g_fps,
@@ -70,6 +67,5 @@ namespace debug
     CDebugInfoContainer m_textContainer;
     const asset::CFontManager& m_fontManager;
     const ecs::CScene& m_scene;
-    const gfx::CGraphicsEngine& m_gfx;
   };
 }

@@ -44,7 +44,7 @@ endif()
 # ================ LINKS ================
 target_link_libraries(${TARGET_NAME} PRIVATE 
         Engine.Foundation
-        Engine.Graphics.Engine
+        Engine.Graphics.Renderer
         Engine.Platform.Window 
         TBB::tbb
         TBB::tbbmalloc

@@ -28,7 +28,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Runtime.Text
     Engine.Runtime.Assets
     Engine.Runtime.Gameplay
-    Engine.Graphics.Engine
     TBB::tbb
 ) 
 
