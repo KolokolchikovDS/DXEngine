@@ -1,10 +1,10 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Backend.MeshletCullPass;
+export module Engine.Graphics.MeshletCullPass;
 
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
-import Engine.Graphics.Backend.InstanceCullPass;
+import Engine.Graphics.InstanceCullPass;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;

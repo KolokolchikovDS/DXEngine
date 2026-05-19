@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Backend.InstanceCullPass;
+export module Engine.Graphics.InstanceCullPass;
 
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;

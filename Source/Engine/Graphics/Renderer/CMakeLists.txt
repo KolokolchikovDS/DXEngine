@@ -1,10 +1,10 @@
-# ================ Engine.Graphics.Backend ================
-set(TARGET_NAME Engine.Graphics.Backend)
+# ================ Engine.Graphics.Renderer ================
+set(TARGET_NAME Engine.Graphics.Renderer)
 add_library(${TARGET_NAME} STATIC)
 
 set_target_properties(${TARGET_NAME}  PROPERTIES
     LINKER_LANGUAGE CXX
-    FOLDER "Engine/Graphics/Backend"
+    FOLDER "Engine/Graphics/Renderer"
 )
 target_compile_features(${TARGET_NAME}  PRIVATE cxx_std_23)
 
@@ -31,7 +31,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.RHI
     Engine.Graphics.Core
-    Engine.Graphics.Resources
     nvrhi
     TBB::tbb
 ) 

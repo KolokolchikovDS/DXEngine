@@ -2,12 +2,12 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.RenderGraph;
 
-import Engine.Graphics.Backend.MeshletGPass;
-import Engine.Graphics.Backend.ScreenSpaceTextPass;
-import Engine.Graphics.Backend.CompositePass;
-import Engine.Graphics.Backend.DebugDrawPass;
-import Engine.Graphics.Backend.InstanceCullPass;
-import Engine.Graphics.Backend.MeshletCullPass;
+import Engine.Graphics.MeshletGPass;
+import Engine.Graphics.ScreenSpaceTextPass;
+import Engine.Graphics.CompositePass;
+import Engine.Graphics.DebugDrawPass;
+import Engine.Graphics.InstanceCullPass;
+import Engine.Graphics.MeshletCullPass;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Resources.Buffers.Manager;
 

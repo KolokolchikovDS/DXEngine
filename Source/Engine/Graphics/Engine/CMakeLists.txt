@@ -31,9 +31,8 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     nvrhi
     Engine.Graphics.RHI
-    Engine.Graphics.Backend
+    Engine.Graphics.Renderer
     Engine.Graphics.Core
-    Engine.Graphics.Resources
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

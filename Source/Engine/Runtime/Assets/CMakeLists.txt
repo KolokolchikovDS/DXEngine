@@ -25,7 +25,7 @@ source_group(TREE "${BASE_DIR}" FILES ${PROJ_FILES})
 
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
-    Engine.Graphics.Resources
+    Engine.Graphics.Renderer
     meshoptimizer
     CDT
     TBB::tbb

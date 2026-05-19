@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
 #include <Shared/SharedRenderTypes.h>
-module Engine.Graphics.Backend.DebugDrawPass;
+module Engine.Graphics.DebugDrawPass;
 
 import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;

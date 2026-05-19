@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Backend.ScreenSpaceTextPass;
+export module Engine.Graphics.ScreenSpaceTextPass;
 
 import Engine.Graphics.Resources.ShaderFactory;
 import Engine.Graphics.Utils;
