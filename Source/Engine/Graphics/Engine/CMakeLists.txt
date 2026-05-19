@@ -32,7 +32,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     nvrhi
     Engine.Graphics.RHI
     Engine.Graphics.Renderer
-    Engine.Graphics.Core
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE
@@ -40,4 +39,3 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_SOURCE_DIR}/External"
 )
 
-add_dependencies(${TARGET_NAME}  Shaders)

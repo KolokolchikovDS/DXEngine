@@ -30,7 +30,6 @@ target_compile_definitions(${TARGET_NAME}  PRIVATE
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.RHI
-    Engine.Graphics.Core
     nvrhi
     TBB::tbb
 ) 
@@ -39,3 +38,5 @@ target_include_directories(${TARGET_NAME} PRIVATE
     "${CMAKE_SOURCE_DIR}/External"
     "${CMAKE_SOURCE_DIR}/External"
 )
+
+add_dependencies(${TARGET_NAME}  Shaders)
