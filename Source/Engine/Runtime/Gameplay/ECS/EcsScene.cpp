@@ -269,14 +269,14 @@ void ecs::CScene::updateRenderQueue()
 
   m_renderQueue.clear();
 
-  const auto& frustum = m_frameData.frustum;
+  const auto& frustum = m_cameraData.frustum;
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
         if (isVisible(frustum, pos.position, rend.scale, rend.sphere))
         {
           auto world = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
-          auto mvp   = m_frameData.viewProj * world;
+          auto mvp   = m_cameraData.viewProj * world;
           m_renderQueue.push(id, std::move(world), std::move(mvp), rend.meshId);
         }
       });
@@ -318,8 +318,8 @@ void ecs::CScene::updateFrameConstants()
 
   const auto viewProjRow = viewRow * projRow;
 
-  m_frameData.frustum  = ::createFrustumData(viewProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), farClip);
-  m_frameData.view     = viewRow.transpose();
-  m_frameData.proj     = projRow.transpose();
-  m_frameData.viewProj = viewProjRow.transpose();
+  m_cameraData.frustum  = ::createFrustumData(viewProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), farClip);
+  m_cameraData.view     = viewRow.transpose();
+  m_cameraData.proj     = projRow.transpose();
+  m_cameraData.viewProj = viewProjRow.transpose();
 }

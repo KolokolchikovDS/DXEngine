@@ -35,8 +35,9 @@ void CS(uint dtid : SV_DispatchThreadID)
   [flatten] if (isValidThread)
   {
     InstanceData instanceData            = g_instanceData[globalInstanceIdx];
-    FrustumData frustum                  = g_frameData.frustum;
+    FrustumData frustum                  = g_frameData.camera.frustum;
     uint2 resolution                     = g_frameData.resolution;
+    CameraData camera                    = g_frameData.camera;
     float4x4 world                       = instanceData.world;
     uint batchIndex                      = instanceData.batchIndex;
     InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
@@ -46,7 +47,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
     float meshRadius       = instancedBatch.meshBounds.w * maxScale;
     float4 meshSphere      = float4(meshCenterWorld, meshRadius);
-    float pixelRadiusClip  = calcPixelRadiusClip(meshSphere, g_frameData.viewProj, resolution);
+    float pixelRadiusClip  = calcPixelRadiusClip(meshSphere, camera.viewProj, resolution);
 
     visible = visibleFrustumSphere(meshSphere, frustum.sphere);
     visible = visible && visibleFrustumPlanes(meshSphere, frustum);
@@ -60,7 +61,7 @@ void CS(uint dtid : SV_DispatchThreadID)
           instancedBatch.lodsCount,
           dist,
           maxScale,
-          g_frameData.proj,
+          camera.proj,
           resolution,
           g_meshLods);
 

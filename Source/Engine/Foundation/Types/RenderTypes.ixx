@@ -5,7 +5,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
 import Engine.Foundation.GpuMeshId;
-
+import Engine.Foundation.TextTypes;
 
 export namespace core
 {
@@ -54,5 +54,14 @@ export namespace core
     CGpuMeshId  meshId; 
     uint32 firstInstance;  
     uint32 instanceCount;
+  };
+
+  struct SceneRenderInfo
+  {
+    const CameraData& camera;
+    const FVector<InstanceData>& instanceData;
+    const FVector<RenderBatch>& batches;
+    const FVector<CharacterRenderInfo>& characters;
+    const FVector<DebugLineRenderItem>& debugLines;
   };
 }

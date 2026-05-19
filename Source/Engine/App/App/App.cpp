@@ -87,7 +87,7 @@ namespace
   void createStaticScene(const asset::CAssetManager& assets, ecs::CScene& scene)
   {
     float step = 50.0f;
-    int num = 200;
+    int num    = 200;
     if (const auto pDuckMesh = assets.meshManager().mesh(asset::c_duckMeshName))
       for (int i = 0; i < num; ++i)
         for (int j = 0; j < num; ++j)
@@ -101,22 +101,22 @@ namespace
     if (const auto pHelmetMesh = assets.meshManager().mesh(asset::c_helmetMeshName))
       for (int i = 0; i < num; ++i)
         for (int j = 0; j < num; ++j)
-        scene.world().add<BaseArchetype>(
-            PositionComp{Vec3{step * static_cast<float>(i), 100.0f, step * static_cast<float>(j)}},
-            RotationComp{},
-            VelocityComp{},
-            AngularVelocityComp{},
-            RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
+          scene.world().add<BaseArchetype>(
+              PositionComp{Vec3{step * static_cast<float>(i), 100.0f, step * static_cast<float>(j)}},
+              RotationComp{},
+              VelocityComp{},
+              AngularVelocityComp{},
+              RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
 
     if (const auto pSuzanneMesh = assets.meshManager().mesh(asset::c_suzanneMeshName))
       for (int i = 0; i < num; ++i)
         for (int j = 0; j < num; ++j)
-        scene.world().add<BaseArchetype>(
-            PositionComp{Vec3{step * static_cast<float>(i), 200.0f, step * static_cast<float>(j)}},
-            RotationComp{},
-            VelocityComp{},
-            AngularVelocityComp{},
-            RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
+          scene.world().add<BaseArchetype>(
+              PositionComp{Vec3{step * static_cast<float>(i), 200.0f, step * static_cast<float>(j)}},
+              RotationComp{},
+              VelocityComp{},
+              AngularVelocityComp{},
+              RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
   }
 }
 
@@ -157,7 +157,14 @@ void app::CApp::gameLoop()
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
 
-  m_graphics.draw(m_ecsScene, m_debugInfo.debugText(m_fpsCounter.calculateFps()), m_debugDraw.debugRenderQueue());
+  const auto& renderQueue = m_ecsScene.renderQueue();
+  const auto& debugText   = m_debugInfo.debugText(m_fpsCounter.calculateFps());
+  core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
+                                   .instanceData = renderQueue.instanceData(),
+                                   .batches = renderQueue.batches(),
+                                   .characters = debugText,
+                                   .debugLines = m_debugDraw.debugRenderQueue()};
+  m_graphics.draw(renderInfo);
 }
 
 void app::CApp::createTestScene()

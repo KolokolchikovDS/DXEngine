@@ -61,8 +61,8 @@ namespace ecs
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
 
-    FrameData& frameData() noexcept { return m_frameData; }
-    const FrameData& frameData() const noexcept { return m_frameData; }
+    CameraData& cameraData() noexcept { return m_cameraData; }
+    const CameraData& cameraData() const noexcept { return m_cameraData; }
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
@@ -92,6 +92,6 @@ namespace ecs
     const input::CInputSystem& m_input;
 
     core::CRenderQueue m_renderQueue;
-    FrameData m_frameData{};
+    CameraData m_cameraData{};
   };
 }

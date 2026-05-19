@@ -93,7 +93,7 @@ namespace core
     }
 
 
-    const FVector<InstanceData>& matrices() const noexcept { return m_instanceData; }
+    const FVector<InstanceData>& instanceData() const noexcept { return m_instanceData; }
     const FVector<RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:

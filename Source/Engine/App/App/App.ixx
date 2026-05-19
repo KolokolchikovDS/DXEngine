@@ -15,8 +15,6 @@ import Engine.Runtime.Input.System;
 import Engine.Runtime.Debug.InfoBuilder;
 import Engine.Runtime.Debug.DrawManager;
 
-import <optional>;
-
 
 namespace app
 {

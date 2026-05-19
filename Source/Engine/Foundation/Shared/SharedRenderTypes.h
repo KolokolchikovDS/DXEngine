@@ -74,12 +74,17 @@ struct FrustumData
   FLOAT4 corners[8];
 };
 
-struct FrameData
+struct CameraData
 {
   FLOAT4X4 view;
   FLOAT4X4 proj;
   FLOAT4X4 viewProj;
   FrustumData frustum;
+};
+
+struct FrameData
+{
+  CameraData camera;
   FLOAT2 resolution;
   float padding[2];
 };

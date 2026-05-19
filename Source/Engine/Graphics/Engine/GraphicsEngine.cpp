@@ -5,15 +5,12 @@ module Engine.Graphics.Engine;
 import Engine.Foundation.Math;
 
 
-void gfx::CGraphicsEngine::draw(
-    ecs::CScene& scene,
-    const FVector<core::CharacterRenderInfo>& text,
-    const FVector<DebugLineRenderItem>& linesQueue)
+void gfx::CGraphicsEngine::draw(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   beginFrame();
-  updateResources(scene, text, linesQueue);
-  drawInternal(scene, text, linesQueue);
+  updateResources(renderInfo);
+  drawInternal(renderInfo);
 }
 
 void gfx::CGraphicsEngine::beginFrame() noexcept
@@ -22,30 +19,26 @@ void gfx::CGraphicsEngine::beginFrame() noexcept
   m_currFrameIndex = m_renderer.beginFrame();
 }
 
-void gfx::CGraphicsEngine::updateResources(
-    ecs::CScene& scene,
-    const FVector<core::CharacterRenderInfo>& text,
-    const FVector<DebugLineRenderItem>& linesQueue)
+void gfx::CGraphicsEngine::updateResources(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
-  
+
   auto cmdList = m_deviceManager.rhiDevice()->createCommandList();
   cmdList->open();
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
 
-    const auto& matrices = scene.renderQueue().matrices();
-    m_buffersManager.instanceDataBuffer().updateData(cmdList, m_currFrameIndex, matrices.data(), matrices.size());
-    m_buffersManager.textBuffer().textRenderQueueBuffer.updateData(cmdList, m_currFrameIndex, text);
-    m_buffersManager.debugBuffer().updateData(cmdList, m_currFrameIndex, linesQueue);
+    const auto& instanceData = renderInfo.instanceData;
+    m_buffersManager.instanceDataBuffer().updateData(cmdList, m_currFrameIndex, instanceData.data(), instanceData.size());
+    m_buffersManager.textBuffer().textRenderQueueBuffer.updateData(cmdList, m_currFrameIndex, renderInfo.characters);
+    m_buffersManager.debugBuffer().updateData(cmdList, m_currFrameIndex, renderInfo.debugLines);
 
-    auto& frameData = scene.frameData();
-    const auto& fbInfo = m_renderer.frameManager().framebufferInfo();
-    frameData.resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
+    const auto& fbInfo    = m_renderer.frameManager().framebufferInfo();
+    const auto& frameData = FrameData{.camera = renderInfo.camera,
+                                      .resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)}};
     m_buffersManager.frameDataBuffer().updateData(cmdList, m_currFrameIndex, frameData);
-    
 
-    updateInstancedBatchesPayload(scene);
+    updateInstancedBatchesPayload(renderInfo);
     m_buffersManager.instancedBatchesBuffer().updateData(cmdList, m_currFrameIndex, m_instancedBatches.data(), m_instancedBatches.size());
   }
 
@@ -53,10 +46,7 @@ void gfx::CGraphicsEngine::updateResources(
   m_deviceManager.rhiDevice()->executeCommandList(cmdList);
 }
 
-void gfx::CGraphicsEngine::drawInternal(
-    const ecs::CScene& scene,
-    const FVector<core::CharacterRenderInfo>& text,
-    const FVector<DebugLineRenderItem>& linesQueue)
+void gfx::CGraphicsEngine::drawInternal(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
@@ -67,21 +57,21 @@ void gfx::CGraphicsEngine::drawInternal(
   resources.debugLineRenderQueue = m_buffersManager.debugBuffer().gpuBuffer(m_currFrameIndex);
 
   RenderFrameCounts frameCounts;
-  frameCounts.instanceCount   = scene.renderQueue().matrices().size();
-  frameCounts.glyphCount      = text.size();
-  frameCounts.debugLinesCount = linesQueue.size();
+  frameCounts.instanceCount   = renderInfo.instanceData.size();
+  frameCounts.glyphCount      = renderInfo.characters.size();
+  frameCounts.debugLinesCount = renderInfo.debugLines.size();
 
   m_renderer.drawFrame(resources, frameCounts);
   m_renderer.endFrame(m_deviceManager.graphicQueue());
 }
 
-void gfx::CGraphicsEngine::updateInstancedBatchesPayload(const ecs::CScene& scene)
+void gfx::CGraphicsEngine::updateInstancedBatchesPayload(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
-  
+
   m_instancedBatches.clear();
 
-  for (const auto& batch : scene.renderQueue().batches())
+  for (const auto& batch : renderInfo.batches)
   {
     const auto renderItem = m_buffersManager.meshletBuffer().meshletRenderItem(batch.meshId);
     if (renderItem.lod0MeshletsCount == 0)

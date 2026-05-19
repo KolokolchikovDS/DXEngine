@@ -9,8 +9,6 @@ import Engine.Graphics.Resources.Buffers.Manager;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
-import Engine.Runtime.Gameplay.Ecs.Scene;
-
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.RenderTypes;
@@ -29,17 +27,17 @@ namespace gfx
       m_instancedBatches.reserve(512);
     }
 
-    void draw(ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
+    void draw(const core::SceneRenderInfo&);
 
     CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
     const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
 
   private:
     void beginFrame() noexcept;
-    void updateResources(ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
-    void drawInternal(const ecs::CScene&, const FVector<core::CharacterRenderInfo>&, const FVector<DebugLineRenderItem>&);
+    void updateResources(const core::SceneRenderInfo&);
+    void drawInternal(const core::SceneRenderInfo&);
 
-    void updateInstancedBatchesPayload(const ecs::CScene&);
+    void updateInstancedBatchesPayload(const core::SceneRenderInfo&);
 
     dx12::CD3D12DeviceManager m_deviceManager;
     CGpuBuffersManager m_buffersManager;

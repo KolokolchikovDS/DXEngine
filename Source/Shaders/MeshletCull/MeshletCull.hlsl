@@ -30,14 +30,14 @@ void CS(uint dtid : SV_DispatchThreadID)
     candidate             = g_meshletCandidates[dispatchMeshletIdx];
     InstanceData instance = g_instanceData[candidate.globalInstanceIdx];
     MeshletBounds bounds  = g_meshletBounds[candidate.globalMeshletIdx];
-    FrustumData frustum   = g_frameData.frustum;
+    FrustumData frustum   = g_frameData.camera.frustum;
 
     float maxScale        = getMaxScale(instance.world);
     float4 centerWorld    = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
     float radiusWorld     = bounds.sphere.w * maxScale;
     float4 meshletSphere  = float4(centerWorld.xyz, radiusWorld);
     float4 coneAxisCutoff = float4(bounds.coneAxis, bounds.coneCutoff);
-    float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, g_frameData.viewProj, g_frameData.resolution);
+    float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, g_frameData.camera.viewProj, g_frameData.resolution);
 
     visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
     visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);

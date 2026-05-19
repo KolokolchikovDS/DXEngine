@@ -30,7 +30,6 @@ target_compile_definitions(${TARGET_NAME}  PRIVATE
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     nvrhi
-    Engine.Runtime.Gameplay
     Engine.Graphics.RHI
     Engine.Graphics.Backend
     Engine.Graphics.Core
