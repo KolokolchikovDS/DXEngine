@@ -4,7 +4,7 @@ export module Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Runtime.Assets.Font.Builder;
 
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;

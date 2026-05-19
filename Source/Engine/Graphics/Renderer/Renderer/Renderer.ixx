@@ -9,7 +9,7 @@ import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.RHI.DX12.PipelineStats;
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;

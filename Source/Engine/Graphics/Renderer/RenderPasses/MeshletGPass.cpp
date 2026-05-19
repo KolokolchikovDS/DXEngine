@@ -3,7 +3,7 @@ module;
 #include <nvrhi/utils.h>
 module Engine.Graphics.MeshletGPass;
 
-import Engine.Graphics.Resources.ShaderFactory;
+import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.MeshletBuffer;

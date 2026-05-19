@@ -3,7 +3,7 @@ export module Engine.Runtime.Assets.Manager;
 export import Engine.Runtime.Assets.MeshManager;
 import Engine.Runtime.Assets.Font.Manager;
 
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 
 
 import Engine.Foundation.CoreTypes;

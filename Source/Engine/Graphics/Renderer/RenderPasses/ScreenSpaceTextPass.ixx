@@ -2,9 +2,9 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.ScreenSpaceTextPass;
 
-import Engine.Graphics.Resources.ShaderFactory;
+import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.CoreTypes;

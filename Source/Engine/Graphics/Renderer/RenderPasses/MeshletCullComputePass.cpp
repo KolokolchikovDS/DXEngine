@@ -5,7 +5,7 @@ module;
 #include <Shared/GraphicConfig.h>
 module Engine.Graphics.MeshletCullPass;
 
-import Engine.Graphics.Resources.ShaderFactory;
+import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.MeshletBuffer;

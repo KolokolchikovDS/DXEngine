@@ -1,8 +1,8 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Resources.Utils.DynamicBuffer;
+export module Engine.Graphics.DynamicBuffer;
 
-import Engine.Graphics.Resources.Utils;
+import Engine.Graphics.Utils;
 import Engine.Foundation.CoreTypes;
 
 import <algorithm>;

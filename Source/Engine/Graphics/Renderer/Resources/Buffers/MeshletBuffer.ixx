@@ -5,7 +5,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.MeshletBuffer;
 
-import Engine.Graphics.Resources.Utils.DynamicBuffer;
+import Engine.Graphics.DynamicBuffer;
 import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.Core.Types;
 

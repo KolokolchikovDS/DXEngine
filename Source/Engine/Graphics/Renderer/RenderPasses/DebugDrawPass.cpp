@@ -4,7 +4,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 module Engine.Graphics.DebugDrawPass;
 
-import Engine.Graphics.Resources.ShaderFactory;
+import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.MeshletBuffer;

@@ -1,11 +1,23 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Resources.Utils;
+export module Engine.Graphics.Utils;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Logger;
 
 export namespace gfx
 {
+  bool checkShaderHandle(nvrhi::ShaderHandle handle, const FString& shaderName)
+  {
+    if (handle)
+    {
+      logInfo("Created shader with name: ", shaderName);
+      return true;
+    }
+    logError("Failed to create shader with name: ", shaderName);
+    return false;
+  }
+  
   template <typename Type>
   nvrhi::BufferHandle createUploadBuffer(nvrhi::DeviceHandle device, size_t countTypes, const FString& debugName)
   {

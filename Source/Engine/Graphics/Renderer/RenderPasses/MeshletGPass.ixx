@@ -3,7 +3,7 @@ module;
 export module Engine.Graphics.MeshletGPass;
 
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 import Engine.Graphics.InstanceCullPass;
 import Engine.Graphics.MeshletCullPass;
 

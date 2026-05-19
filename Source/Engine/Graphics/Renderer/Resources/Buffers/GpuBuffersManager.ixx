@@ -2,12 +2,12 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
 #include <Shared/SharedRenderTypes.h>
-export module Engine.Graphics.Resources.Buffers.Manager;
+export module Engine.Graphics.Buffers.Manager;
 
 import Engine.Graphics.MeshletBuffer;
-import Engine.Graphics.Resources.Utils;
-import Engine.Graphics.Resources.Utils.DynamicBuffer;
-import Engine.Graphics.Resources.Utils.ConstantBuffer;
+import Engine.Graphics.Utils;
+import Engine.Graphics.DynamicBuffer;
+import Engine.Graphics.ConstantBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 

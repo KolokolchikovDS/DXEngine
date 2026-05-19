@@ -3,7 +3,7 @@ module;
 export module Engine.Graphics.InstanceCullPass;
 
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;

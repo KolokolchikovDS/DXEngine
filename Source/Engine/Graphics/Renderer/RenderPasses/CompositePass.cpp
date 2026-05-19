@@ -3,7 +3,7 @@ module;
 module Engine.Graphics.CompositePass;
 
 import Engine.Graphics.Utils;
-import Engine.Graphics.Resources.ShaderFactory;
+import Engine.Graphics.ShaderFactory;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.FileSystem;

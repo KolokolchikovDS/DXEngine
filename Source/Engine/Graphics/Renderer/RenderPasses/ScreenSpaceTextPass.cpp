@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.ScreenSpaceTextPass;
 
-import Engine.Graphics.Resources.Utils;
+import Engine.Graphics.Utils;
 
 import Engine.Foundation.Math;
 

@@ -3,7 +3,7 @@ export import :Mesh;
 export import :MeshFactory;
 export import :PrimitiveCreationData;
 
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;

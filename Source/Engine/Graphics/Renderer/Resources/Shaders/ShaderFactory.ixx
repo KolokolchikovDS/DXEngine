@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <filesystem>
-export module Engine.Graphics.Resources.ShaderFactory;
+export module Engine.Graphics.ShaderFactory;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Blob;
 

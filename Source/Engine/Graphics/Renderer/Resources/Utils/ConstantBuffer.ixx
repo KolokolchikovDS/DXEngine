@@ -1,8 +1,8 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.Resources.Utils.ConstantBuffer;
+export module Engine.Graphics.ConstantBuffer;
 
-import Engine.Graphics.Resources.Utils;
+import Engine.Graphics.Utils;
 import Engine.Foundation.CoreTypes;
 
 

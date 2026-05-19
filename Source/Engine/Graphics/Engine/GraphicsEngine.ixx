@@ -5,7 +5,7 @@ export module Engine.Graphics.Engine;
 
 import Engine.Graphics.Renderer;
 import Engine.Graphics.RHI.DX12.DeviceManager;
-import Engine.Graphics.Resources.Buffers.Manager;
+import Engine.Graphics.Buffers.Manager;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
