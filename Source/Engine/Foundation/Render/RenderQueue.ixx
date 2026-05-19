@@ -2,7 +2,6 @@ module;
 #include <Shared/SharedRenderTypes.h>
 export module Engine.Foundation.Render.Queue;
 
-import Engine.Foundation.Render.Batch;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;

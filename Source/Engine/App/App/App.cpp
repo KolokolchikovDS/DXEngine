@@ -135,8 +135,6 @@ app::CApp::CApp()
   createTestScene();
 }
 
-app::CApp::~CApp() = default;
-
 std::optional<int32> app::CApp::go()
 {
   while (true)

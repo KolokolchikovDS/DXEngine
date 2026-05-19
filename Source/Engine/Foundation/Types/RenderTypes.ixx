@@ -4,6 +4,7 @@ export module Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
+import Engine.Foundation.GpuMeshId;
 
 
 export namespace core
@@ -46,5 +47,12 @@ export namespace core
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;
     Vec4 meshBounds;
+  };
+
+  struct RenderBatch
+  {
+    CGpuMeshId  meshId; 
+    uint32 firstInstance;  
+    uint32 instanceCount;
   };
 }

@@ -14,7 +14,6 @@ import Engine.Runtime.Gameplay.Ecs.Scene;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.Render.Batch;
 import Engine.Foundation.CpuProfiler;
 
 

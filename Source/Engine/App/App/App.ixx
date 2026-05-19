@@ -24,7 +24,6 @@ namespace app
   {
   public:
     CApp();
-    ~CApp();
 
     std::optional<int32> go();
 
