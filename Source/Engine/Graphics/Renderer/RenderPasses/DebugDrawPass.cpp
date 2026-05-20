@@ -13,7 +13,7 @@ import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
 
 
-bool gfx::CDebugDrawPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CGpuBuffersManager& buffManager)
+bool gfx::CDebugDrawPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CRenderResourceManager& buffManager)
 {
   m_device         = device;
   m_buffersManager = &buffManager; // Сохраняем указатель на менеджер буферов

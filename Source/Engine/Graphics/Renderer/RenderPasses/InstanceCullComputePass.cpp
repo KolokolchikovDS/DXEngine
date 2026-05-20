@@ -15,7 +15,7 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 
 
-bool gfx::CInstanceCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffersManager& buffManager)
+bool gfx::CInstanceCullComputePass::init(nvrhi::IDevice* device, const CRenderResourceManager& buffManager)
 {
   m_device         = device;
   m_buffersManager = &buffManager;

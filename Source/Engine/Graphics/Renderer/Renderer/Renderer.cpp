@@ -21,7 +21,6 @@ void gfx::CRenderer::draw(const core::SceneRenderInfo& renderInfo)
   drawFrame(renderInfo);
 }
 
-
 void gfx::CRenderer::beginFrame()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
@@ -39,7 +38,7 @@ void gfx::CRenderer::updateResources(const core::SceneRenderInfo& renderInfo)
 
     const auto& instanceData = renderInfo.instanceData;
     m_buffersManager.instanceDataBuffer().updateData(cmdList, m_frameIndex, instanceData.data(), instanceData.size());
-    m_buffersManager.textBuffer().textRenderQueueBuffer.updateData(cmdList, m_frameIndex, renderInfo.characters);
+    m_buffersManager.textResources().m_textRenderQueueBuffer.updateData(cmdList, m_frameIndex, renderInfo.characters);
     m_buffersManager.debugBuffer().updateData(cmdList, m_frameIndex, renderInfo.debugLines);
 
     const auto& fbInfo    = m_frameManager.framebufferInfo();

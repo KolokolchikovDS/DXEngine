@@ -22,7 +22,7 @@ namespace asset
   export class CFontManager
   {
   public:
-    explicit CFontManager(gfx::CGpuBuffersManager& buffs)
+    explicit CFontManager(gfx::CRenderResourceManager& buffs)
       : m_gpuBuffers{buffs}
     {
       buildFontGlyphs(c_testFontName);
@@ -89,12 +89,12 @@ namespace asset
       }
 
       //TODO: Implement loading multiple fonts. Currently, each new font overwrites the buffers of the old one.
-      m_gpuBuffers.textBuffer().updateTextBuffers(vertices, triangles, primitiveTypes, glyphlets);
+      m_gpuBuffers.textResources().updateTextBuffers(vertices, triangles, primitiveTypes, glyphlets);
 
       m_fontData.emplace(result.name, std::move(result));
     }
 
-    gfx::CGpuBuffersManager& m_gpuBuffers;
+    gfx::CRenderResourceManager& m_gpuBuffers;
     FHashFlatMap<FString, core::FontData> m_fontData;
   };
 }

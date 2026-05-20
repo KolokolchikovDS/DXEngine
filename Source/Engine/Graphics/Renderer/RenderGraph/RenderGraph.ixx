@@ -20,7 +20,7 @@ namespace gfx
   export class CRenderGraph
   {
   public:
-    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
+    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CRenderResourceManager&);
     void render(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
     void resize();
 

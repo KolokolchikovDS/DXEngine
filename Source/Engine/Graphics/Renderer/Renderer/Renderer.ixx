@@ -48,8 +48,8 @@ namespace gfx
 
     void draw(const core::SceneRenderInfo&);
 
-    CGpuBuffersManager& gpuBuffersManager() noexcept { return m_buffersManager; }
-    const CGpuBuffersManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
+    CRenderResourceManager& gpuBuffersManager() noexcept { return m_buffersManager; }
+    const CRenderResourceManager& gpuBuffersManager() const noexcept { return m_buffersManager; }
     
     void onWindowSizeChanged(int32 width, int32 height);
 
@@ -63,7 +63,7 @@ namespace gfx
 
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
-    CGpuBuffersManager m_buffersManager;
+    CRenderResourceManager m_buffersManager;
     CRenderGraph m_renderGraph;
     EventHandler<int32, int32> m_windowsResizedEvent;
     size_t m_frameIndex = 0;

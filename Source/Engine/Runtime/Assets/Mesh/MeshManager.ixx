@@ -15,7 +15,7 @@ namespace asset
   export class CMeshManager
   {
   public:
-    explicit CMeshManager(gfx::CGpuBuffersManager&);
+    explicit CMeshManager(gfx::CRenderResourceManager&);
     
     bool contains(core::CAssetId) const;
     const CMeshAsset* mesh(FStringView name) const;
@@ -24,7 +24,7 @@ namespace asset
     void loadMesh(FStringView);
     core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);
 
-    gfx::CGpuBuffersManager& m_bufferManager;
+    gfx::CRenderResourceManager& m_bufferManager;
     FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
     FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
     CMeshFactory m_meshFactory;

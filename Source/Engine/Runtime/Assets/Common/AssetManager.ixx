@@ -13,7 +13,7 @@ namespace asset
   export class CAssetManager
   {
   public:
-    explicit CAssetManager(gfx::CGpuBuffersManager& resourceManager)
+    explicit CAssetManager(gfx::CRenderResourceManager& resourceManager)
       : m_meshManager{resourceManager},
         m_fontManager{resourceManager}
     {

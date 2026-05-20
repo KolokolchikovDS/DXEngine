@@ -13,7 +13,7 @@ namespace gfx
   export class CDebugDrawPass
   {
   public:
-    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CGpuBuffersManager&);
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CRenderResourceManager&);
     void resize();
     void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
 
@@ -23,7 +23,7 @@ namespace gfx
     bool createPipeline(const nvrhi::FramebufferInfo&);
 
     nvrhi::DeviceHandle m_device;
-    const CGpuBuffersManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_buffersManager = nullptr;
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;
     nvrhi::MeshletPipelineHandle m_pipeline;

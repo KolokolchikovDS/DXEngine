@@ -25,15 +25,15 @@ namespace gfx
   constexpr size_t c_initialRenderQueueGlyphsCapacity = 1024;
 
 
-  export struct TextBuffers
+  export struct TextResources
   {
-    explicit TextBuffers(nvrhi::IDevice* pDevice)
+    explicit TextResources(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
         m_glyphVertexBuffer{pDevice, EBufferType::Structured, "Glyph vertexes ", c_initialGlyphsVerticesCapacity},
         m_glyphTrianglesBuffer{pDevice, EBufferType::Structured, "Glyph triangles", c_initialGlyphsTrianglesCapacity},
         m_glyphPerPrimitiveBuffer{pDevice, EBufferType::Structured, "Glyph per primitive", c_initialGlyphsTrianglesCapacity},
         m_glypletInfoBuffer{pDevice, EBufferType::Structured, "Glyphlet info", c_initialGlyphsCapacity},
-        textRenderQueueBuffer{pDevice, EBufferType::Structured, "Text Render Queue", c_initialRenderQueueGlyphsCapacity}
+        m_textRenderQueueBuffer{pDevice, EBufferType::Structured, "Text Render Queue", c_initialRenderQueueGlyphsCapacity}
     {
     }
 
@@ -64,6 +64,6 @@ namespace gfx
     CDynamicBuffer<GlyphTriangleType, 1> m_glyphTrianglesBuffer;
     CDynamicBuffer<core::EGlyphPrimitiveType, 1> m_glyphPerPrimitiveBuffer;
     CDynamicBuffer<core::GlyphletInfo, 1> m_glypletInfoBuffer;
-    CDynamicBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
+    CDynamicBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> m_textRenderQueueBuffer;
   };
 }

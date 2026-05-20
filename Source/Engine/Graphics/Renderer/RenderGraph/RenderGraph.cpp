@@ -3,7 +3,7 @@ module;
 module Engine.Graphics.RenderGraph;
 
 
-gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CGpuBuffersManager& buffManager)
+gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CRenderResourceManager& buffManager)
 {
   m_instanceCull.init(device, buffManager);
   m_meshletCull.init(device, buffManager);

@@ -13,7 +13,7 @@ namespace gfx
   export class CInstanceCullComputePass
   {
   public:
-    bool init(nvrhi::IDevice*, const CGpuBuffersManager&);
+    bool init(nvrhi::IDevice*, const CRenderResourceManager&);
     void execute(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
     
      nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }
@@ -27,7 +27,7 @@ namespace gfx
     bool createOutputBuffers();
 
     nvrhi::DeviceHandle m_device;
-    const CGpuBuffersManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_buffersManager = nullptr;
     nvrhi::ShaderHandle m_computeShader;
     nvrhi::ComputePipelineHandle m_pipelineMain;
     nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;

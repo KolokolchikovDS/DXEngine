@@ -16,7 +16,7 @@ namespace gfx
   export class CScreenSpaceTextPass
   {
   public:
-    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CGpuBuffersManager&);
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CRenderResourceManager&);
     void resize();
     void execute(nvrhi::CommandListHandle, const nvrhi::FramebufferInfoEx&, const RenderFrameCounts&);
     
@@ -31,7 +31,7 @@ namespace gfx
     bool initFrameBuffer();
 
     nvrhi::DeviceHandle m_device;
-    const CGpuBuffersManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_buffersManager = nullptr;
     
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;

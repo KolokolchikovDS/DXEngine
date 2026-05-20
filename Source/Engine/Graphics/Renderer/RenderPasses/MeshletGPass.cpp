@@ -13,7 +13,7 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 
 
-bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CGpuBuffersManager& buffManager)
+bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CRenderResourceManager& buffManager)
 {
   m_device         = device;
   m_buffersManager = &buffManager;

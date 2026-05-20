@@ -28,7 +28,7 @@ namespace gfx
   constexpr size_t c_initialInstanceCapacity          = 1000 * 1024;
 
   
-  export class CGpuBuffersManager
+  export class CRenderResourceManager
   {
     using DebugPrimitivesBuffer         = CDynamicBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
     using InstanceBuffer                = CDynamicBuffer<InstanceData, core::c_numFlyFrames>;
@@ -36,9 +36,9 @@ namespace gfx
     using FrameDataBuffer               = CConstantBuffer<FrameData, core::c_numFlyFrames>;
 
   public:
-    explicit CGpuBuffersManager(nvrhi::IDevice* pDevice)
+    explicit CRenderResourceManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},
-        m_textBuffers{m_device},
+        m_textResources{m_device},
         m_meshletBuffer{m_device},
         m_debugPrimitives{pDevice, EBufferType::Structured, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
         m_instanceBuffer{pDevice, EBufferType::Structured, "Instance Data", c_initialInstanceCapacity},
@@ -50,8 +50,8 @@ namespace gfx
     InstanceBuffer& instanceDataBuffer() noexcept { return m_instanceBuffer; }
     const InstanceBuffer& instanceDataBuffer() const noexcept { return m_instanceBuffer; }
 
-    TextBuffers& textBuffer() noexcept { return m_textBuffers; }
-    const TextBuffers& textBuffer() const noexcept { return m_textBuffers; }
+    TextResources& textResources() noexcept { return m_textResources; }
+    const TextResources& textResources() const noexcept { return m_textResources; }
 
     CMeshletResources& meshletBuffer() noexcept { return m_meshletBuffer; }
     const CMeshletResources& meshletBuffer() const noexcept { return m_meshletBuffer; }
@@ -68,7 +68,7 @@ namespace gfx
   private:
     nvrhi::IDevice* m_device;
 
-    TextBuffers m_textBuffers;
+    TextResources m_textResources;
     CMeshletResources m_meshletBuffer;
     DebugPrimitivesBuffer m_debugPrimitives;
     InstanceBuffer m_instanceBuffer;

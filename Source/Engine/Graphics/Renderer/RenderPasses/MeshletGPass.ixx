@@ -15,7 +15,7 @@ namespace gfx
   export class CMeshletGPass
   {
   public:
-    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CGpuBuffersManager&);
+    bool init(nvrhi::IDevice*, const nvrhi::FramebufferInfo&, const CRenderResourceManager&);
     void resize();
     
     void execute(nvrhi::CommandListHandle, const RenderResources&, const CMeshletCullComputePass&, const CInstanceCullComputePass&);
@@ -26,7 +26,7 @@ namespace gfx
     bool createPipeline(const nvrhi::FramebufferInfo&);
 
     nvrhi::DeviceHandle m_device;
-    const CGpuBuffersManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_buffersManager = nullptr;
     
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;

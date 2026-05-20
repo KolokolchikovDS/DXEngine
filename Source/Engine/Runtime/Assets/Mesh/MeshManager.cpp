@@ -9,7 +9,7 @@ import Engine.Runtime.Assets.MeshNames;
 import Engine.Foundation.Logger;
 
 
-asset::CMeshManager::CMeshManager(gfx::CGpuBuffersManager& manager)
+asset::CMeshManager::CMeshManager(gfx::CRenderResourceManager& manager)
   : m_bufferManager{manager},
     m_meshFactory{manager.meshletBuffer()}
 {

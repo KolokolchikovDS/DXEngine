@@ -15,7 +15,7 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 
 
-bool gfx::CMeshletCullComputePass::init(nvrhi::IDevice* device, const CGpuBuffersManager& buffManager)
+bool gfx::CMeshletCullComputePass::init(nvrhi::IDevice* device, const CRenderResourceManager& buffManager)
 {
   m_device         = device;
   m_buffersManager = &buffManager;
