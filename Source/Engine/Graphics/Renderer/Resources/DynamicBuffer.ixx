@@ -17,7 +17,7 @@ namespace gfx
   };
 
 
-  export template <typename Type, size_t numBuffs>
+  export template <typename Type, size_t numBuffs = 1>
   class CDynamicBuffer
   {
     static_assert(numBuffs > 0);

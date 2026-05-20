@@ -19,8 +19,8 @@ namespace gfx
   export using GlyphVertexType   = Vec2;
   export using GlyphTriangleType = Vec3UI;
 
-  constexpr size_t c_initialGlyphsVerticesCapacity    = 10 * 1024;
-  constexpr size_t c_initialGlyphsTrianglesCapacity   = 10 * 1024;
+  constexpr size_t c_initialGlyphsVerticesCapacity    = 1024;
+  constexpr size_t c_initialGlyphsTrianglesCapacity   = 1024;
   constexpr size_t c_initialGlyphsCapacity            = 1024;
   constexpr size_t c_initialRenderQueueGlyphsCapacity = 1024;
 
@@ -37,21 +37,30 @@ namespace gfx
     {
     }
 
-    void updateTextBuffers(
+    void allocateFont(
         const FVector<GlyphVertexType>& vertices,
         const FVector<GlyphTriangleType>& triangles,
         const FVector<core::EGlyphPrimitiveType>& types,
-        const FVector<core::GlyphletInfo>& info)
+        FVector<core::GlyphletInfo>& info)
     {
+      const auto verticesBase = static_cast<uint32>(m_glyphVertexBuffer.size());
+      const auto trianglesBase = static_cast<uint32>(m_glyphTrianglesBuffer.size());
+      
       auto cmdList = m_device->createCommandList();
       cmdList->open();
       {
         ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
 
-        m_glyphVertexBuffer.updateData(cmdList, 0, vertices);
-        m_glyphTrianglesBuffer.updateData(cmdList, 0, triangles);
-        m_glyphPerPrimitiveBuffer.updateData(cmdList, 0, types);
-        m_glypletInfoBuffer.updateData(cmdList, 0, info);
+        m_glyphVertexBuffer.appendData(cmdList,  vertices);
+        m_glyphTrianglesBuffer.appendData(cmdList,  triangles);
+        m_glyphPerPrimitiveBuffer.appendData(cmdList,  types);
+        
+        for (auto& glyph : info)
+        {
+          glyph.vertexBaseIndex = verticesBase + glyph.vertexBaseIndex;
+          glyph.triangleBaseIndex = trianglesBase + glyph.triangleBaseIndex;
+        }
+        m_glypletInfoBuffer.appendData(cmdList, info);
       }
 
       cmdList->close();
@@ -60,10 +69,12 @@ namespace gfx
 
     nvrhi::IDevice* m_device;
 
-    CDynamicBuffer<GlyphVertexType, 1> m_glyphVertexBuffer;
-    CDynamicBuffer<GlyphTriangleType, 1> m_glyphTrianglesBuffer;
-    CDynamicBuffer<core::EGlyphPrimitiveType, 1> m_glyphPerPrimitiveBuffer;
-    CDynamicBuffer<core::GlyphletInfo, 1> m_glypletInfoBuffer;
+    CDynamicBuffer<GlyphVertexType> m_glyphVertexBuffer;
+    CDynamicBuffer<GlyphTriangleType> m_glyphTrianglesBuffer;
+    CDynamicBuffer<core::EGlyphPrimitiveType> m_glyphPerPrimitiveBuffer;
+    CDynamicBuffer<core::GlyphletInfo> m_glypletInfoBuffer;
+
+    // Todo: move to frame resources
     CDynamicBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> m_textRenderQueueBuffer;
   };
 }

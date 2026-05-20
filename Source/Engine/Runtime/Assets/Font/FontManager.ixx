@@ -88,8 +88,7 @@ namespace asset
         result.glyphsRenderData.emplace(unicode, std::move(grd));
       }
 
-      //TODO: Implement loading multiple fonts. Currently, each new font overwrites the buffers of the old one.
-      m_gpuBuffers.textResources().updateTextBuffers(vertices, triangles, primitiveTypes, glyphlets);
+      m_gpuBuffers.textResources().allocateFont(vertices, triangles, primitiveTypes, glyphlets);
 
       m_fontData.emplace(result.name, std::move(result));
     }
