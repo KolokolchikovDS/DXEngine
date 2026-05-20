@@ -4,7 +4,7 @@ export module Engine.Graphics.ScreenSpaceTextPass;
 
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
-import Engine.Graphics.Buffers.Manager;
+import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.CoreTypes;

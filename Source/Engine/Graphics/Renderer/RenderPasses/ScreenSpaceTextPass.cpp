@@ -77,10 +77,10 @@ void gfx::CScreenSpaceTextPass::execute(
 
   const auto& textBuffers = m_buffersManager->textBuffer();
   auto bindingSetDesc     = nvrhi::BindingSetDesc()
-                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, textBuffers.glyphVertexBuffer.gpuBuffer(0)))
-                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.glyphTrianglesBuffer.gpuBuffer(0)))
-                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, textBuffers.glyphPerPrimitiveBuffer.gpuBuffer(0)))
-                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, textBuffers.glypletInfoBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, textBuffers.m_glyphVertexBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, textBuffers.m_glyphTrianglesBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, textBuffers.m_glyphPerPrimitiveBuffer.gpuBuffer(0)))
+                            .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, textBuffers.m_glypletInfoBuffer.gpuBuffer(0)))
                             .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, textBuffers.textRenderQueueBuffer.gpuBuffer(0)))
                             .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(Matrix)));
 

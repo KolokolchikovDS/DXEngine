@@ -4,7 +4,8 @@ export module Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Runtime.Assets.Font.Builder;
 
-import Engine.Graphics.Buffers.Manager;
+import Engine.Graphics.RenderResourceManager;
+import Engine.Graphics.TextResources;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
@@ -88,7 +89,7 @@ namespace asset
       }
 
       //TODO: Implement loading multiple fonts. Currently, each new font overwrites the buffers of the old one.
-      m_gpuBuffers.updateTextBuffers(vertices, triangles, primitiveTypes, glyphlets);
+      m_gpuBuffers.textBuffer().updateTextBuffers(vertices, triangles, primitiveTypes, glyphlets);
 
       m_fontData.emplace(result.name, std::move(result));
     }

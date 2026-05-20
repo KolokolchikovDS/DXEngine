@@ -9,7 +9,7 @@ import Engine.Graphics.DebugDrawPass;
 import Engine.Graphics.InstanceCullPass;
 import Engine.Graphics.MeshletCullPass;
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.Buffers.Manager;
+import Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;

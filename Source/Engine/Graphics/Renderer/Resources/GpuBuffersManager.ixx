@@ -2,7 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <d3d12.h>
 #include <Shared/SharedRenderTypes.h>
-export module Engine.Graphics.Buffers.Manager;
+export module Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.MeshletResources;
 import Engine.Graphics.Utils;
@@ -10,6 +10,7 @@ import Engine.Graphics.DynamicBuffer;
 import Engine.Graphics.ConstantBuffer;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
+import Engine.Graphics.TextResources;
 
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Constants;
@@ -23,38 +24,10 @@ import Engine.Foundation.Color;
 
 namespace gfx
 {
-  export using GlyphVertexType   = Vec2;
-  export using GlyphTriangleType = Vec3UI;
-
-  constexpr size_t c_initialGlyphsVerticesCapacity    = 10 * 1024;
-  constexpr size_t c_initialGlyphsTrianglesCapacity   = 10 * 1024;
-  constexpr size_t c_initialGlyphsCapacity            = 1024;
-  constexpr size_t c_initialRenderQueueGlyphsCapacity = 1024;
   constexpr size_t c_initialDebugLinesCapacity        = 1024;
-  
   constexpr size_t c_initialInstanceCapacity          = 1000 * 1024;
 
-
-  // TODO: It needs to be moved into a separate file and implemented similarly to CMeshletBuffer.
-  export struct TextBuffers
-  {
-    explicit TextBuffers(nvrhi::IDevice* pDevice)
-      : glyphVertexBuffer{pDevice, EBufferType::Structured, "Glyph vertexes ", c_initialGlyphsVerticesCapacity},
-        glyphTrianglesBuffer{pDevice, EBufferType::Structured, "Glyph triangles", c_initialGlyphsTrianglesCapacity},
-        glyphPerPrimitiveBuffer{pDevice, EBufferType::Structured, "Glyph per primitive", c_initialGlyphsTrianglesCapacity},
-        glypletInfoBuffer{pDevice, EBufferType::Structured, "Glyphlet info", c_initialGlyphsCapacity},
-        textRenderQueueBuffer{pDevice, EBufferType::Structured, "Text Render Queue", c_initialRenderQueueGlyphsCapacity}
-    {
-    }
-
-    CDynamicBuffer<GlyphVertexType, 1> glyphVertexBuffer;
-    CDynamicBuffer<GlyphTriangleType, 1> glyphTrianglesBuffer;
-    CDynamicBuffer<core::EGlyphPrimitiveType, 1> glyphPerPrimitiveBuffer;
-    CDynamicBuffer<core::GlyphletInfo, 1> glypletInfoBuffer;
-    CDynamicBuffer<core::CharacterRenderInfo, core::c_numFlyFrames> textRenderQueueBuffer;
-  };
-
-
+  
   export class CGpuBuffersManager
   {
     using DebugPrimitivesBuffer         = CDynamicBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
@@ -91,28 +64,7 @@ namespace gfx
     
     InstancedBatchesPayloadBuffer& instancedBatchesBuffer() noexcept { return m_instancedBatchesPayloadBuffer; }
     const InstancedBatchesPayloadBuffer& instancedBatchesBuffer() const noexcept { return m_instancedBatchesPayloadBuffer; }
-
-    void updateTextBuffers(
-        const FVector<GlyphVertexType>& vertices,
-        const FVector<GlyphTriangleType>& triangles,
-        const FVector<core::EGlyphPrimitiveType>& types,
-        const FVector<core::GlyphletInfo>& info)
-    {
-      auto cmdList = m_device->createCommandList();
-      cmdList->open();
-      {
-        ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-
-        m_textBuffers.glyphVertexBuffer.updateData(cmdList, 0, vertices);
-        m_textBuffers.glyphTrianglesBuffer.updateData(cmdList, 0, triangles);
-        m_textBuffers.glyphPerPrimitiveBuffer.updateData(cmdList, 0, types);
-        m_textBuffers.glypletInfoBuffer.updateData(cmdList, 0, info);
-      }
-
-      cmdList->close();
-      m_device->executeCommandList(cmdList);
-    }
-
+  
   private:
     nvrhi::IDevice* m_device;
 
