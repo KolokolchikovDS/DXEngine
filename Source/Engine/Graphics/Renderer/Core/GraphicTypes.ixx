@@ -22,11 +22,7 @@ export namespace gfx
 
   struct RenderResources
   {
-    nvrhi::IFramebuffer* pFrameBuffer        = nullptr;
-    nvrhi::BufferHandle instanceDataBuffer   = nullptr;
-    nvrhi::BufferHandle instancedBatchBuffer = nullptr;
-    nvrhi::BufferHandle frameDataBuffer      = nullptr;
-    nvrhi::BufferHandle debugLineRenderQueue = nullptr;
+    nvrhi::IFramebuffer* pFrameBuffer = nullptr;
   };
 
   struct RenderFrameCounts

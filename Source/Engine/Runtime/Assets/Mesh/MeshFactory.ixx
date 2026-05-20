@@ -19,15 +19,15 @@ namespace asset
   export class CMeshFactory
   {
   public:
-    explicit CMeshFactory(gfx::CMeshletResources& meshletBuffer)
-      : m_meshletBuffer{meshletBuffer}
+    explicit CMeshFactory(gfx::CMeshletResources& meshletResources)
+      : m_meshletResources{meshletResources}
     {
     }
 
     FUniquePtr<CMeshAsset> createMesh(std::string_view name);
 
   private:
-    gfx::CMeshletResources& m_meshletBuffer;
+    gfx::CMeshletResources& m_meshletResources;
   };
 }
 
@@ -43,6 +43,6 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view n
 
   auto meshletGeo = buildMeshlets(meshData.front());
   auto bounds     = meshletGeo.meshBounds;
-  auto meshId     = m_meshletBuffer.allocateMesh(std::move(meshletGeo));
+  auto meshId     = m_meshletResources.allocateMesh(std::move(meshletGeo));
   return makeUniquePtr<CMeshAsset>(name, bounds, core::CAssetId{}, meshId);
 }

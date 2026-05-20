@@ -15,8 +15,8 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
 
 void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameCounts& counts)
 {
-  m_instanceCull.execute(cmdList, resources, counts);
-  m_meshletCull.execute(cmdList, resources, m_instanceCull);
+  m_instanceCull.execute(cmdList,  counts);
+  m_meshletCull.execute(cmdList,  m_instanceCull);
   m_meshletGeo.execute(cmdList, resources, m_meshletCull, m_instanceCull);
   m_debugDraw.execute(cmdList, resources, counts);
   m_ssText.execute(cmdList, resources.pFrameBuffer->getFramebufferInfo(), counts);

@@ -15,10 +15,7 @@ namespace gfx
   {
   public:
     bool init(nvrhi::IDevice*, const CRenderResourceManager&);
-    void execute(
-        nvrhi::CommandListHandle,
-        const RenderResources&,
-        const CInstanceCullComputePass&);
+    void execute(nvrhi::CommandListHandle, const CInstanceCullComputePass&);
 
     nvrhi::IBuffer* visibleMeshletsBuffer() const { return m_visibleMeshletsBuffer; }
     nvrhi::IBuffer* indirectArgsBuffer() const { return m_indirectArgsBuffer; }
@@ -30,7 +27,7 @@ namespace gfx
     bool createOutputBuffers();
 
     nvrhi::DeviceHandle m_device;
-    const CRenderResourceManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_renderResources = nullptr;
     nvrhi::ShaderHandle m_computeShader;
     nvrhi::ComputePipelineHandle m_pipelineMain;
     nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;

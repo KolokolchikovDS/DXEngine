@@ -20,14 +20,15 @@ import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.Color;
+import Engine.Foundation.CpuProfiler;
 
 
 namespace gfx
 {
-  constexpr size_t c_initialDebugLinesCapacity        = 1024;
-  constexpr size_t c_initialInstanceCapacity          = 1000 * 1024;
+  constexpr size_t c_initialDebugLinesCapacity = 1024;
+  constexpr size_t c_initialInstanceCapacity   = 1000 * 1024;
 
-  
+
   export class CRenderResourceManager
   {
     using DebugPrimitivesBuffer         = CDynamicBuffer<DebugLineRenderItem, core::c_numFlyFrames>;
@@ -36,37 +37,27 @@ namespace gfx
     using FrameDataBuffer               = CConstantBuffer<FrameData, core::c_numFlyFrames>;
 
   public:
-    explicit CRenderResourceManager(nvrhi::IDevice* pDevice)
-      : m_device{pDevice},
-        m_textResources{m_device},
-        m_meshletBuffer{m_device},
-        m_debugPrimitives{pDevice, EBufferType::Structured, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
-        m_instanceBuffer{pDevice, EBufferType::Structured, "Instance Data", c_initialInstanceCapacity},
-        m_frameDataBuffer{pDevice,  "Frame Data"},
-        m_instancedBatchesPayloadBuffer{pDevice, EBufferType::Structured, "Instanced Batches Data", c_initialInstanceCapacity}
-    {
-    }
+    explicit CRenderResourceManager(nvrhi::IDevice*);
 
-    InstanceBuffer& instanceDataBuffer() noexcept { return m_instanceBuffer; }
-    const InstanceBuffer& instanceDataBuffer() const noexcept { return m_instanceBuffer; }
-
+    void beginFrame(size_t frameIndex) noexcept { m_frameIndex = frameIndex; }
+    void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);
+    
     TextResources& textResources() noexcept { return m_textResources; }
     const TextResources& textResources() const noexcept { return m_textResources; }
 
-    CMeshletResources& meshletBuffer() noexcept { return m_meshletBuffer; }
-    const CMeshletResources& meshletBuffer() const noexcept { return m_meshletBuffer; }
-
-    DebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
-    const DebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
-
-    FrameDataBuffer& frameDataBuffer() noexcept { return m_frameDataBuffer; }
-    const FrameDataBuffer& frameDataBuffer() const noexcept { return m_frameDataBuffer; }
+    CMeshletResources& meshletResources() noexcept { return m_meshletBuffer; }
+    const CMeshletResources& meshletResources() const noexcept { return m_meshletBuffer; }
     
-    InstancedBatchesPayloadBuffer& instancedBatchesBuffer() noexcept { return m_instancedBatchesPayloadBuffer; }
-    const InstancedBatchesPayloadBuffer& instancedBatchesBuffer() const noexcept { return m_instancedBatchesPayloadBuffer; }
-  
+    nvrhi::BufferHandle instanceDataBuffer() const noexcept { return m_instanceBuffer.gpuBuffer(m_frameIndex); }
+    nvrhi::BufferHandle debugBuffer() const noexcept { return m_debugPrimitives.gpuBuffer(m_frameIndex); }
+    nvrhi::BufferHandle frameDataBuffer() const noexcept { return m_frameDataBuffer.gpuBuffer(m_frameIndex); }
+    nvrhi::BufferHandle instancedBatchesBuffer() const noexcept { return m_instancedBatchesPayloadBuffer.gpuBuffer(m_frameIndex); }
+
   private:
+    void updateInstancedBatchesPayload(const core::SceneRenderInfo&);
+
     nvrhi::IDevice* m_device;
+    size_t m_frameIndex = 0;
 
     TextResources m_textResources;
     CMeshletResources m_meshletBuffer;
@@ -74,5 +65,7 @@ namespace gfx
     InstanceBuffer m_instanceBuffer;
     FrameDataBuffer m_frameDataBuffer;
     InstancedBatchesPayloadBuffer m_instancedBatchesPayloadBuffer;
+
+    FVector<InstancedBatchPayload> m_instancedBatches;
   };
 }

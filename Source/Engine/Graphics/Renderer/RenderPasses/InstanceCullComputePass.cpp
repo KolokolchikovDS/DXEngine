@@ -18,7 +18,7 @@ import Engine.Foundation.Math;
 bool gfx::CInstanceCullComputePass::init(nvrhi::IDevice* device, const CRenderResourceManager& buffManager)
 {
   m_device         = device;
-  m_buffersManager = &buffManager;
+  m_renderResources = &buffManager;
 
   if (!createShaders())
   {
@@ -47,23 +47,20 @@ bool gfx::CInstanceCullComputePass::init(nvrhi::IDevice* device, const CRenderRe
   return true;
 }
 
-void gfx::CInstanceCullComputePass::execute(
-    nvrhi::CommandListHandle cmdList,
-    const RenderResources& resources,
-    const RenderFrameCounts& frameCounts)
+void gfx::CInstanceCullComputePass::execute(nvrhi::CommandListHandle cmdList, const RenderFrameCounts& frameCounts)
 {
   cmdList->clearBufferUInt(m_frameCountsRawBuffer, 0);
   cmdList->clearBufferUInt(m_indirectArgsBuffer, 0);
   // Compute
   {
-    const auto& meshletBuffer = m_buffersManager->meshletBuffer();
+    const auto& meshletBuffer = m_renderResources->meshletResources();
 
     auto bindingSetDesc = nvrhi::BindingSetDesc()
                           .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(uint32)))
-                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, resources.frameDataBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, resources.instancedBatchBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, resources.instanceDataBuffer))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_buffersManager->meshletBuffer().lodsBuffer()))
+                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_renderResources->frameDataBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_renderResources->instancedBatchesBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_renderResources->instanceDataBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_renderResources->meshletResources().lodsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(5, meshletBuffer.meshletsBuffer()))
                           .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, m_frameCountsRawBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_meshletCandidatesBuffer));

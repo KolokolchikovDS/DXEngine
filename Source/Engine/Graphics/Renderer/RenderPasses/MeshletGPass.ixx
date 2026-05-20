@@ -26,7 +26,7 @@ namespace gfx
     bool createPipeline(const nvrhi::FramebufferInfo&);
 
     nvrhi::DeviceHandle m_device;
-    const CRenderResourceManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_renderResources = nullptr;
     
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;

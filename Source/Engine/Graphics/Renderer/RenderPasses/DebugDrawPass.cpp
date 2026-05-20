@@ -16,7 +16,7 @@ import Engine.Foundation.FileSystem;
 bool gfx::CDebugDrawPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CRenderResourceManager& buffManager)
 {
   m_device         = device;
-  m_buffersManager = &buffManager; // Сохраняем указатель на менеджер буферов
+  m_renderResources = &buffManager; // Сохраняем указатель на менеджер буферов
 
   if (!createShaders())
   {
@@ -54,8 +54,8 @@ void gfx::CDebugDrawPass::execute(
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(DebugLines)))
-                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, resources.frameDataBuffer))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, resources.debugLineRenderQueue));
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_renderResources->frameDataBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_renderResources->debugBuffer()));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
