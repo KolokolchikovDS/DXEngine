@@ -1,8 +1,8 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <d3d12.h>
 #include <Shared/SharedRenderTypes.h>
 module Engine.Graphics.RenderResourceManager;
+
 
 gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::IDevice* pDevice)
       : m_device{pDevice},

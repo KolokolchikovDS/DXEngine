@@ -10,6 +10,7 @@ import Engine.Foundation.Color;
 
 export
 {
+  // TODO: move to config
   constexpr auto c_profilingEnabled = true;
   
   constexpr auto c_sceneColor = core::CColor::blue();

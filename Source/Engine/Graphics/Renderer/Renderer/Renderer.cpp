@@ -48,7 +48,6 @@ void gfx::CRenderer::beginFrame()
   m_renderResources.beginFrame(m_frameIndex);
 }
 
-
 void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu cpuProfile(__FUNCTION__, c_gfxColor);
