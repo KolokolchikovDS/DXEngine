@@ -3,7 +3,7 @@ module;
 #include <d3d12.h>
 #include <Core/CheckMacros.h>
 #include <Shared/SharedRenderTypes.h>
-export module Engine.Graphics.MeshletBuffer;
+export module Engine.Graphics.MeshletResources;
 
 import Engine.Graphics.DynamicBuffer;
 import Engine.Graphics.Core.GpuProfiler;
@@ -23,10 +23,10 @@ namespace gfx
   constexpr uint32 c_initialMeshletTrianglesCapacity = 262'144;
   constexpr uint32 c_initialLodsCapacity             = 4096;
 
-  export class CMeshletBuffer
+  export class CMeshletResources
   {
   public:
-    explicit CMeshletBuffer(nvrhi::DeviceHandle device)
+    explicit CMeshletResources(nvrhi::DeviceHandle device)
       : m_device(device),
         m_vertexPosBuffer{device, EBufferType::Raw, "Meshlet Vertexes", c_initialVerticesCapacity},
         m_vertexAttrBuffer{device, EBufferType::Raw, "Meshlet Vertexes", c_initialVerticesCapacity},

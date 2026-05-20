@@ -4,7 +4,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.Buffers.Manager;
 
-import Engine.Graphics.MeshletBuffer;
+import Engine.Graphics.MeshletResources;
 import Engine.Graphics.Utils;
 import Engine.Graphics.DynamicBuffer;
 import Engine.Graphics.ConstantBuffer;
@@ -80,8 +80,8 @@ namespace gfx
     TextBuffers& textBuffer() noexcept { return m_textBuffers; }
     const TextBuffers& textBuffer() const noexcept { return m_textBuffers; }
 
-    CMeshletBuffer& meshletBuffer() noexcept { return m_meshletBuffer; }
-    const CMeshletBuffer& meshletBuffer() const noexcept { return m_meshletBuffer; }
+    CMeshletResources& meshletBuffer() noexcept { return m_meshletBuffer; }
+    const CMeshletResources& meshletBuffer() const noexcept { return m_meshletBuffer; }
 
     DebugPrimitivesBuffer& debugBuffer() noexcept { return m_debugPrimitives; }
     const DebugPrimitivesBuffer& debugBuffer() const noexcept { return m_debugPrimitives; }
@@ -117,7 +117,7 @@ namespace gfx
     nvrhi::IDevice* m_device;
 
     TextBuffers m_textBuffers;
-    CMeshletBuffer m_meshletBuffer;
+    CMeshletResources m_meshletBuffer;
     DebugPrimitivesBuffer m_debugPrimitives;
     InstanceBuffer m_instanceBuffer;
     FrameDataBuffer m_frameDataBuffer;

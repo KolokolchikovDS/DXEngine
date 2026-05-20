@@ -5,7 +5,7 @@ import :Mesh;
 import Engine.Runtime.Assets.GLTFfImporter;
 import Engine.Runtime.Assets.MeshletBuilder;
 
-import Engine.Graphics.MeshletBuffer;
+import Engine.Graphics.MeshletResources;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
@@ -19,7 +19,7 @@ namespace asset
   export class CMeshFactory
   {
   public:
-    explicit CMeshFactory(gfx::CMeshletBuffer& meshletBuffer)
+    explicit CMeshFactory(gfx::CMeshletResources& meshletBuffer)
       : m_meshletBuffer{meshletBuffer}
     {
     }
@@ -27,7 +27,7 @@ namespace asset
     FUniquePtr<CMeshAsset> createMesh(std::string_view name);
 
   private:
-    gfx::CMeshletBuffer& m_meshletBuffer;
+    gfx::CMeshletResources& m_meshletBuffer;
   };
 }
 

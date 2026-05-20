@@ -8,7 +8,7 @@ module Engine.Graphics.InstanceCullPass;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.MeshletBuffer;
+import Engine.Graphics.MeshletResources;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
