@@ -49,13 +49,13 @@ namespace debug
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
     }
 
-    FVector<core::CharacterRenderInfo> debugText(std::optional<int32> oFps)
+    FVector<core::CharacterRenderInfo> debugText(std::optional<size_t> oFps)
     {
       if (oFps.has_value())
       {
         const auto fps = oFps.value();
         m_textContainer.setRowDynamicPart(g_fps.staticPart, utils::toU32String(fps));
-        const auto mspf = (fps > 0) ? (1000.0 / fps) : 0.0;
+        const auto mspf = (fps > 0) ? (1000.0 / static_cast<double>(fps)) : 0.0;
         m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(mspf));
       }
       m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.entityCount()));
