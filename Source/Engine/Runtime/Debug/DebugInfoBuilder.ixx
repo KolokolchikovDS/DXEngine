@@ -16,10 +16,11 @@ namespace debug
 {
   CDebugRawString g_fps{U"FPS: ", U"90"};
   CDebugRawString g_mspf{U"MSPF: ", U"6.044"};
+  CDebugRawString g_cpuTime{U"CPU: ", U"6.044"};
+  CDebugRawString g_gpuTime{U"GPU: ", U"6.044"};
   CDebugRawString g_space0{U"", U""};
   CDebugRawString g_sceneObjects{U"Scene Objects: ", U"50'000"};
   CDebugRawString g_space1{U"", U""};
-
 
 
   // TODO: Use pool allocators including in all nested classes
@@ -36,6 +37,8 @@ namespace debug
       FVector<CDebugRawString> strings{
           g_fps,
           g_mspf,
+          g_cpuTime,
+          g_gpuTime,
           g_space0,
           g_sceneObjects,
           g_space1,
@@ -49,17 +52,18 @@ namespace debug
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
     }
 
-    FVector<core::CharacterRenderInfo> debugText(std::optional<size_t> oFps)
+    FVector<core::CharacterRenderInfo> debugText(std::optional<TimerResult> oTimer)
     {
-      if (oFps.has_value())
+      if (oTimer.has_value())
       {
-        const auto fps = oFps.value();
-        m_textContainer.setRowDynamicPart(g_fps.staticPart, utils::toU32String(fps));
-        const auto mspf = (fps > 0) ? (1000.0 / static_cast<double>(fps)) : 0.0;
-        m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(mspf));
+        const auto timer = oTimer.value();
+        m_textContainer.setRowDynamicPart(g_fps.staticPart, utils::toU32String(timer.fps));
+        m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(timer.mspf));
+        m_textContainer.setRowDynamicPart(g_cpuTime.staticPart, utils::toU32String(timer.cpuTime));
+        m_textContainer.setRowDynamicPart(g_gpuTime.staticPart, utils::toU32String(timer.gpuTime));
       }
       m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.entityCount()));
-      
+
       return m_textContainer.debugText();
     }
 

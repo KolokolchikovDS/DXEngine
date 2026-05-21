@@ -159,7 +159,7 @@ export // STRING
   using FU8String  = std::basic_string<char8_t, std::char_traits<char8_t>, DefaultAllocator<char8_t>>;
   using FU16String = std::basic_string<char16_t, std::char_traits<char16_t>, DefaultAllocator<char16_t>>;
   using FU32String = std::basic_string<char32_t, std::char_traits<char32_t>, DefaultAllocator<char32_t>>;
-  
+
   using FStringView = std::basic_string_view<char>;
 }
 
@@ -238,5 +238,13 @@ export // ints
 export
 {
   using TickFunction = std::function<void(float)>;
-
 }
+
+export struct TimerResult
+{
+  size_t fps     = 0;
+  double dt      = 0.0;
+  double cpuTime = 0.0;
+  double gpuTime = 0.0;
+  double mspf    = 0.0;
+};

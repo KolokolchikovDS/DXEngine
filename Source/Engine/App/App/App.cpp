@@ -150,7 +150,7 @@ void app::CApp::gameLoop()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
-  m_timer.tick();
+  m_timer.startFrame();
   const auto dt = static_cast<float>(m_timer.getDeltaTime());
 
   m_input.update();
@@ -158,14 +158,17 @@ void app::CApp::gameLoop()
   m_debugDraw.update(dt);
 
   const auto& renderQueue = m_ecsScene.renderQueue();
-  const auto& debugText   = m_debugInfo.debugText(m_timer.calculateFps());
+
+  const auto oTimerResult = m_timer.timerResult();
+  const auto& debugText   = m_debugInfo.debugText(oTimerResult);
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
                                    .instanceData = renderQueue.instanceData(),
                                    .batches = renderQueue.batches(),
                                    .characters = debugText,
                                    .debugLines = m_debugDraw.debugRenderQueue()};
-  
+  m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
+  m_timer.stopGpuDrawing();
 }
 
 void app::CApp::createTestScene()
