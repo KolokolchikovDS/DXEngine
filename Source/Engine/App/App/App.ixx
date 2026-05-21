@@ -1,5 +1,5 @@
 export module Engine.App;
-import :FpsCounter;
+import :Timer;
 
 import Engine.Platform.Window.WindowApp;
 
@@ -30,7 +30,7 @@ namespace app
     void createTestScene();
     void defaultInputRegistration();
 
-    CFpsCounter m_fpsCounter{};
+    CAppTimer m_timer;
     wnd::CWindow m_window;
     input::CInputSystem m_input;
     gfx::CRenderer m_renderer;
