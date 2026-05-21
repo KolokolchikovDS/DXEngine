@@ -13,8 +13,6 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CpuProfiler;
 
-import <atomic>;
-
 
 using namespace dx12;
 
