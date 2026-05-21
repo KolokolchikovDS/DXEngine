@@ -157,10 +157,10 @@ void app::CApp::gameLoop()
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
 
-  const auto& renderQueue = m_ecsScene.renderQueue();
-
   const auto oTimerResult = m_timer.timerResult();
   const auto& debugText   = m_debugInfo.debugText(oTimerResult);
+
+  const auto& renderQueue = m_ecsScene.renderQueue();
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
                                    .instanceData = renderQueue.instanceData(),
                                    .batches = renderQueue.batches(),
