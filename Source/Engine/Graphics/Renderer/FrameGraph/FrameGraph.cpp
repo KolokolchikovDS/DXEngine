@@ -1,9 +1,9 @@
 module;
 #include <nvrhi/nvrhi.h>
-module Engine.Graphics.RenderGraph;
+module Engine.Graphics.FrameGraph;
 
 
-gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CRenderResourceManager& buffManager)
+gfx::CFrameGraph::CFrameGraph(nvrhi::IDevice* device, const nvrhi::FramebufferInfoEx& fbInfo, const CRenderResourceManager& buffManager)
 {
   m_instanceCull.init(device, buffManager);
   m_meshletCull.init(device, buffManager);
@@ -13,7 +13,7 @@ gfx::CRenderGraph::CRenderGraph(nvrhi::IDevice* device, const nvrhi::Framebuffer
   m_debugDraw.init(device, fbInfo, buffManager);
 }
 
-void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameCounts& counts)
+void gfx::CFrameGraph::render(nvrhi::CommandListHandle cmdList, const RenderResources& resources, const RenderFrameCounts& counts)
 {
   m_instanceCull.execute(cmdList,  counts);
   m_meshletCull.execute(cmdList,  m_instanceCull);
@@ -23,7 +23,7 @@ void gfx::CRenderGraph::render(nvrhi::CommandListHandle cmdList, const RenderRes
   m_composite.execute(cmdList, resources.pFrameBuffer, m_ssText.resultTexture());
 }
 
-void gfx::CRenderGraph::resize()
+void gfx::CFrameGraph::resize()
 {
   m_meshletGeo.resize();
   m_ssText.resize();

@@ -2,7 +2,7 @@ module;
 #include <Windows.h>
 export module Engine.Graphics.Renderer;
 
-import Engine.Graphics.RenderGraph;
+import Engine.Graphics.FrameGraph;
 
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
@@ -34,7 +34,7 @@ namespace gfx
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
     CRenderResourceManager m_renderResources;
-    CRenderGraph m_renderGraph;
+    CFrameGraph m_renderGraph;
     EventHandler<int32, int32> m_windowsResizedEvent;
     size_t m_frameIndex = 0;
   };

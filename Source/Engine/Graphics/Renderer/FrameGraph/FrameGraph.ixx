@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-export module Engine.Graphics.RenderGraph;
+export module Engine.Graphics.FrameGraph;
 
 import Engine.Graphics.MeshletGPass;
 import Engine.Graphics.ScreenSpaceTextPass;
@@ -17,10 +17,10 @@ import Engine.Foundation.RenderTypes;
 
 namespace gfx
 {
-  export class CRenderGraph
+  export class CFrameGraph
   {
   public:
-    CRenderGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CRenderResourceManager&);
+    CFrameGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CRenderResourceManager&);
     void render(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
     void resize();
 

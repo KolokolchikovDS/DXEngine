@@ -1,7 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.Renderer;
-import Engine.Graphics.RenderGraph;
 
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.CreationParameters;
