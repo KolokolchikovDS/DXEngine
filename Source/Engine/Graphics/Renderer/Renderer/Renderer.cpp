@@ -27,9 +27,13 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
                    m_deviceManager.nativeDevice(),
                    m_deviceManager.graphicQueue()},
     m_renderResources{m_deviceManager.rhiDevice()},
-    m_renderGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_renderResources},
-    m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged)} // TODO: fix using this in ctor.
+    m_renderGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_renderResources}
 {
+}
+
+void gfx::CRenderer::init()
+{
+  m_windowsResizedEvent = createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged);
 }
 
 void gfx::CRenderer::draw(const core::SceneRenderInfo& renderInfo)
@@ -52,13 +56,13 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   core::ProfileCpu cpuProfile(__FUNCTION__, c_gfxColor);
 
   RenderResources resources;
-  resources.pFrameBuffer         = &m_frameManager.currentFrameBuffer();
+  resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
 
   RenderFrameCounts frameCounts;
   frameCounts.instanceCount   = renderInfo.instanceData.size();
   frameCounts.glyphCount      = renderInfo.characters.size();
   frameCounts.debugLinesCount = renderInfo.debugLines.size();
-  
+
   auto pDevice = m_deviceManager.rhiDevice();
   auto cmdList = pDevice->createCommandList();
   cmdList->open();

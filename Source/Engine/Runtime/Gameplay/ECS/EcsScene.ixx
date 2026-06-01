@@ -36,21 +36,25 @@ namespace ecs
   export class CScene
   {
   public:
-    explicit CScene(core::WindowDimensions window, const input::CInputSystem& input)
+    CScene(core::WindowDimensions window, const input::CInputSystem& input)
       : m_window{window},
-        m_windowsResizedEvent{createEventHandler(&getEventStorage().OnMainWindowResized, this, &CScene::onWindowSizeChanged)},
         m_input{input},
         m_renderQueue{c_defaultRenderQueueSize}
     {
     }
 
+    void init()
+    {
+      m_windowsResizedEvent = createEventHandler(&getEventStorage().OnMainWindowResized, this, &CScene::onWindowSizeChanged);
+    }
+
     void update(float dt) noexcept
     {
       core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
-      
+
       updateMainCameraMovement(dt);
 
-      tbb::parallel_invoke([&](){updateMovement(dt);}, [&](){updateRotation(dt);});
+      tbb::parallel_invoke([&]() { updateMovement(dt); }, [&]() { updateRotation(dt); });
 
       updateFrameConstants();
       updateRenderQueue();

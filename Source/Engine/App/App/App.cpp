@@ -131,6 +131,8 @@ app::CApp::CApp()
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
     m_debugInfo{m_assetManager.fontManager(), m_ecsScene}
 {
+  m_renderer.init();
+  m_ecsScene.init();
   defaultInputRegistration();
   createTestScene();
 }

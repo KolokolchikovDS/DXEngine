@@ -18,6 +18,7 @@ namespace gfx
   {
   public:
     CRenderer(HWND, int32 width, int32 height, bool startFullscreen);
+    void init();
 
     void draw(const core::SceneRenderInfo&);
 
