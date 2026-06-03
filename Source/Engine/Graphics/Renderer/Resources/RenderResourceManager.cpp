@@ -113,7 +113,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
                                       .resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)}};
     frameDataBuff.updateData(cmdList, m_frameIndex, &frameData, 1);
 
-    updateInstancedBatchesPayload(renderInfo);
+    updateLocalInstancedBatches(renderInfo);
     instancedBatches.updateData(cmdList, m_frameIndex, m_instancedBatchesLocal.data(), m_instancedBatchesLocal.size());
   }
 
@@ -203,7 +203,7 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
   return key;
 }
 
-nvrhi::BufferHandle gfx::CRenderResourceManager::resource(EResource resource) const
+nvrhi::BufferHandle gfx::CRenderResourceManager::gpuResource(EResource resource) const
 {
   if (auto it = m_buffers.find(resource); it != m_buffers.end())
   {
@@ -218,10 +218,10 @@ const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::
 {
   if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
     return it->second;
-  BROKEN_INVARIANT(" Not found Mesh id ");
+  BROKEN_INVARIANT("Mesh id not found");
 }
 
-void gfx::CRenderResourceManager::updateInstancedBatchesPayload(const core::SceneRenderInfo& renderInfo)
+void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 

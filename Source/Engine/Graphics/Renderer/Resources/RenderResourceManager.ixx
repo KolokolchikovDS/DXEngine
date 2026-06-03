@@ -62,13 +62,11 @@ namespace gfx
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
 
-    nvrhi::BufferHandle resource(EResource resource) const;
-
+    nvrhi::BufferHandle gpuResource(EResource resource) const;
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
-
   
   private:
-    void updateInstancedBatchesPayload(const core::SceneRenderInfo&);
+    void updateLocalInstancedBatches(const core::SceneRenderInfo&);
 
     nvrhi::IDevice* m_device;
     size_t m_frameIndex = 0;
