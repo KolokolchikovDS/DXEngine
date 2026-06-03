@@ -128,8 +128,8 @@ void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
   auto& glyphPrimitives     = m_buffers.at(EResource::GlyphPrimitives);
   auto& renderItems         = m_buffers.at(EResource::GlyphRenderItems);
 
-  const auto verticesBase  = static_cast<uint32>(glyphVertexBuffer.size());
-  const auto trianglesBase = static_cast<uint32>(glyphTriangleBuffer.size());
+  const auto verticesBase  = static_cast<uint32>(glyphVertexBuffer.count());
+  const auto trianglesBase = static_cast<uint32>(glyphTriangleBuffer.count());
 
   auto cmdList = m_device->createCommandList();
   cmdList->open();
@@ -161,10 +161,10 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
   auto& meshletBounds    = m_buffers.at(EResource::MeshletBounds);
   auto& lods             = m_buffers.at(EResource::MeshletLods);
 
-  const auto globalVertexBase           = static_cast<uint32>(vertexPositions.size());
-  const auto globalMeshletTrianglesBase = static_cast<uint32>(triangles.size());
-  const auto globalMeshletBase          = static_cast<uint32>(meshlets.size());
-  const auto globalLodsBase             = static_cast<uint32>(lods.size());
+  const auto globalVertexBase           = static_cast<uint32>(vertexPositions.count());
+  const auto globalMeshletTrianglesBase = static_cast<uint32>(triangles.count());
+  const auto globalMeshletBase          = static_cast<uint32>(meshlets.count());
+  const auto globalLodsBase             = static_cast<uint32>(lods.count());
 
   for (auto& meshlet : meshletGeo.meshlets)
   {

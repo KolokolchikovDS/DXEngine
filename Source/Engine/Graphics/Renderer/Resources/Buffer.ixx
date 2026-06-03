@@ -55,7 +55,8 @@ namespace gfx
     void updateData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t count);
 
     size_t buffersCount() const noexcept { return m_gpuBuffers.size(); }
-    size_t size() const noexcept { return m_currentCount; }
+    size_t count() const noexcept { return m_currentCount; }
+    size_t typeSize() const noexcept { return m_typeSize; }
 
   private:
     void resize(nvrhi::CommandListHandle commandList, size_t neededCapacity);
@@ -68,7 +69,6 @@ namespace gfx
     EBufferType m_bufferType;
     size_t m_typeSize;
   };
-
 
   CBuffer::CBuffer(
       nvrhi::IDevice* device,

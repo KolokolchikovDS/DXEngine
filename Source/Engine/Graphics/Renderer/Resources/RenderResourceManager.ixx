@@ -22,8 +22,6 @@ import Engine.Foundation.CpuProfiler;
 
 namespace gfx
 {
-
-
   export enum class EResource
   {
     InstancesData,
