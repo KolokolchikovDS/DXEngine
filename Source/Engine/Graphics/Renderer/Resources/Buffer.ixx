@@ -1,0 +1,150 @@
+module;
+#include <nvrhi/nvrhi.h>
+#include <Core/CheckMacros.h>
+export module Engine.Graphics.Buffer;
+
+import Engine.Graphics.Utils;
+
+import Engine.Foundation.CoreTypes;
+
+import <algorithm>;
+
+
+namespace gfx
+{
+  export enum class EBufferType
+  {
+    Structured,
+    Raw,
+    Constant
+  };
+
+  void createBuffers(
+      FVector<nvrhi::BufferHandle>& result,
+      EBufferType bufferType,
+      size_t numBuffs,
+      nvrhi::IDevice* device,
+      size_t capacity,
+      size_t typeSize,
+      const FString& name)
+  {
+    for (size_t i = 0; i < numBuffs; ++i)
+      if (bufferType == EBufferType::Structured)
+        result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer"));
+      else if (bufferType == EBufferType::Raw)
+        result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer"));
+      else if (bufferType == EBufferType::Constant)
+        result.push_back(createConstantBuffer(device, typeSize, name + "ConstantBuffer"));
+  }
+
+  export class CBuffer
+  {
+  public:
+    explicit CBuffer(
+        nvrhi::IDevice* device,
+        EBufferType bufferType,
+        const FString& name,
+        size_t initialCapacity,
+        size_t typeSize,
+        size_t numBuffs);
+
+    bool operator==(const CBuffer& other) const = default;
+
+    nvrhi::BufferHandle gpuBuffer(size_t index = 0) const noexcept { return m_gpuBuffers[index]; }
+    size_t appendData(nvrhi::CommandListHandle commandList, const void* data, size_t count);
+    void updateData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t count);
+
+    size_t buffersCount() const noexcept { return m_gpuBuffers.size(); }
+    size_t size() const noexcept { return m_currentCount; }
+
+  private:
+    void resize(nvrhi::CommandListHandle commandList, size_t neededCapacity);
+
+    nvrhi::IDevice* m_device;
+    FString m_debugName;
+    size_t m_capacity;
+    size_t m_currentCount;
+    FVector<nvrhi::BufferHandle> m_gpuBuffers;
+    EBufferType m_bufferType;
+    size_t m_typeSize;
+  };
+
+
+  CBuffer::CBuffer(
+      nvrhi::IDevice* device,
+      EBufferType bufferType,
+      const FString& name,
+      size_t initialCapacity,
+      size_t typeSize,
+      size_t numBuffs
+      )
+    : m_device{device},
+      m_debugName{name},
+      m_capacity{initialCapacity},
+      m_currentCount{0},
+      m_bufferType{bufferType},
+      m_typeSize{typeSize}
+  {
+    if (numBuffs == 0)
+      BROKEN_INVARIANT("Count of buffers must be grater than 0")
+
+    m_gpuBuffers.reserve(numBuffs);
+    createBuffers(m_gpuBuffers, bufferType, numBuffs, m_device, initialCapacity, typeSize, name);
+  }
+
+  size_t CBuffer::appendData(nvrhi::CommandListHandle commandList, const void* data, size_t count)
+  {
+    if (m_bufferType == EBufferType::Constant)
+      return m_currentCount;
+
+    if (count == 0)
+      return m_currentCount;
+
+    auto countToAdd = count;
+    auto newCount   = m_currentCount + countToAdd;
+
+    if (newCount > m_capacity)
+      resize(commandList, newCount);
+
+    for (size_t i = 0; i < m_gpuBuffers.size(); ++i)
+      writeToGpuBuffer(commandList, m_gpuBuffers[i], data, countToAdd, m_typeSize, m_currentCount);
+
+    auto retOffset = m_currentCount;
+    m_currentCount = newCount;
+    return retOffset;
+  }
+
+  void CBuffer::updateData(
+      nvrhi::CommandListHandle commandList,
+      size_t bufferIndex,
+      const void* data,
+      size_t count)
+  {
+    if (bufferIndex < m_gpuBuffers.size() && count <= m_capacity)
+      writeToGpuBuffer(commandList, m_gpuBuffers[bufferIndex], data, count, m_typeSize, 0);
+  }
+
+  void CBuffer::resize(nvrhi::CommandListHandle commandList, size_t neededCapacity)
+  {
+    auto candidateCapacity1 = static_cast<double>(neededCapacity) * 1.2;
+    auto candidateCapacity2 = static_cast<double>(m_capacity) * 1.5;
+    auto maxCapacity        = std::max(candidateCapacity1, candidateCapacity2);
+    auto newCapacity        = static_cast<size_t>(maxCapacity);
+
+    if (newCapacity < 128)
+      newCapacity = 128;
+
+    const auto buffersCount = m_gpuBuffers.size();
+
+    FVector<nvrhi::BufferHandle> newBuffers;
+    newBuffers.reserve(buffersCount);
+    createBuffers(newBuffers, m_bufferType, buffersCount, m_device, newCapacity, m_typeSize, m_debugName);
+
+    if (m_currentCount > 0)
+      for (size_t i = 0; i < buffersCount; ++i)
+        copyGpuBuffer(commandList, newBuffers[i], m_gpuBuffers[i], m_currentCount, m_typeSize);
+
+    m_gpuBuffers = newBuffers;
+    m_capacity   = newCapacity;
+  }
+}

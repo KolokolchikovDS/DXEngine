@@ -11,7 +11,7 @@ import Engine.Foundation.Logger;
 
 asset::CMeshManager::CMeshManager(gfx::CRenderResourceManager& manager)
   : m_bufferManager{manager},
-    m_meshFactory{manager.meshletResources()}
+    m_meshFactory{manager}
 {
   loadMesh(c_duckMeshName);
   loadMesh(c_helmetMeshName);

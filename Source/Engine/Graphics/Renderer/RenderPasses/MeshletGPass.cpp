@@ -6,7 +6,6 @@ module Engine.Graphics.MeshletGPass;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.MeshletResources;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
@@ -15,8 +14,8 @@ import Engine.Foundation.Math;
 
 bool gfx::CMeshletGPass::init(nvrhi::IDevice* device, const nvrhi::FramebufferInfo& fbInfo, const CRenderResourceManager& buffManager)
 {
-  m_device         = device;
-  m_renderResources = &buffManager;
+  m_device    = device;
+  m_resources = &buffManager;
 
   if (!createShaders())
   {
@@ -57,17 +56,14 @@ void gfx::CMeshletGPass::execute(
   nvrhi::utils::ClearColorAttachment(cmdList, resources.pFrameBuffer, 0, nvrhi::Color(1.0f));
   nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
 
-  const auto& meshletBuffer = m_renderResources->meshletResources();
-
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_renderResources->frameDataBuffer()))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, meshletBuffer.vertexPosBuffer()))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(1, meshletBuffer.vertexAttrBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, meshletBuffer.meshletTrianglesBuffer()))
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->resource(EResource::FrameData)))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, m_resources->resource(EResource::MeshletVertexPositions)))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(1, m_resources->resource(EResource::MeshletVertexAttributes)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->resource(EResource::MeshletTriangles)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletCullPass.visibleMeshletsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_renderResources->instanceDataBuffer()))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_resources->resource(EResource::InstancesData)))
                         .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(6, instanceCullPass.frameCountsBuffer()));
-
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 
@@ -89,7 +85,7 @@ bool gfx::CMeshletGPass::createShaders()
 
   const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
   CShaderFactory shaderFactory{m_device, shaderPath};
-  
+
   m_meshShader  = shaderFactory.createShader(shaderName.data(), "MS", nullptr, nvrhi::ShaderType::Mesh);
   m_pixelShader = shaderFactory.createShader(shaderName.data(), "PS", nullptr, nvrhi::ShaderType::Pixel);
 

@@ -44,9 +44,9 @@ namespace debug
       m_glyphsSize = glyphsSize + 10u;
     }
 
-    FVector<core::CharacterRenderInfo> debugText() const
+    FVector<core::CharacterRenderPayload> debugText() const
     {
-      FVector<core::CharacterRenderInfo> res;
+      FVector<core::CharacterRenderPayload> res;
       res.reserve(m_glyphsSize);
       for (const auto& str : m_debugStrings)
         res.append_range(str.bakedGlyphs());

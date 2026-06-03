@@ -8,6 +8,9 @@ import Engine.Foundation.Math;
 
 export namespace core
 {
+ using GlyphVertexType   = Vec2;
+ using GlyphTriangleType = Vec3UI;
+  
   enum class EGlyphPrimitiveType : uint32
   {
     Solid = 0,
@@ -15,20 +18,20 @@ export namespace core
     Concave = 2
   };
 
-  struct GlyphletInfo
+  struct GlyphRenderItem
   {
     uint32 vertexBaseIndex{};
     uint32 triangleBaseIndex{};
     uint32 vertexCount{};
     uint32 primitiveCount{};
 
-    bool operator==(const GlyphletInfo&) const noexcept = default;
+    bool operator==(const GlyphRenderItem&) const noexcept = default;
   };
 
-  struct CharacterRenderInfo
+  struct CharacterRenderPayload
   {
-    Vec2 pos; // TODO: should be replace to the half float
-    float scale; // uniform scale TODO: should be replace to the half float
+    Vec2 pos;
+    float scale;
     uint32 glyphIndex;
   };
 
@@ -108,9 +111,17 @@ export namespace core
     }
   };
 
+  struct GpuFontData
+  {
+    FVector<GlyphVertexType> vertices;
+    FVector<GlyphTriangleType> triangles;
+    FVector<EGlyphPrimitiveType> primitiveTypes;
+    FVector<GlyphRenderItem> glyphRenderItems;
+  };
+
   struct BakedTextLine
   {
-    FVector<CharacterRenderInfo> glyphs;
+    FVector<CharacterRenderPayload> glyphs;
     float width;
   };
 

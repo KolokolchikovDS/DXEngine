@@ -5,7 +5,7 @@ import :Mesh;
 import Engine.Runtime.Assets.GLTFfImporter;
 import Engine.Runtime.Assets.MeshletBuilder;
 
-import Engine.Graphics.MeshletResources;
+import Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
@@ -19,15 +19,15 @@ namespace asset
   export class CMeshFactory
   {
   public:
-    explicit CMeshFactory(gfx::CMeshletResources& meshletResources)
-      : m_meshletResources{meshletResources}
+    explicit CMeshFactory(gfx::CRenderResourceManager& renderResources)
+      : m_renderResources{renderResources}
     {
     }
 
     FUniquePtr<CMeshAsset> createMesh(std::string_view name);
 
   private:
-    gfx::CMeshletResources& m_meshletResources;
+    gfx::CRenderResourceManager& m_renderResources;
   };
 }
 
@@ -43,6 +43,6 @@ FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view n
 
   auto meshletGeo = buildMeshlets(meshData.front());
   auto bounds     = meshletGeo.meshBounds;
-  auto meshId     = m_meshletResources.allocateMesh(std::move(meshletGeo));
+  auto meshId     = m_renderResources.allocateMesh(std::move(meshletGeo));
   return makeUniquePtr<CMeshAsset>(name, bounds, core::CAssetId{}, meshId);
 }

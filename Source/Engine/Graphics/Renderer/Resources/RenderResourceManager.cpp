@@ -1,66 +1,245 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
+#include <Core/CheckMacros.h>
 module Engine.Graphics.RenderResourceManager;
+
+constexpr size_t c_glyphVerticesCapacity   = 2048;
+constexpr size_t c_glyphPrimitivesCapacity = 1024;
+constexpr size_t c_glyphsCapacity          = 256;
+constexpr size_t c_textRenderQueueCapacity = 1024;
+
+constexpr size_t c_verticesCapacity         = 64 * 1024;
+constexpr size_t c_meshletsCapacity         = 16 * 1024;
+constexpr size_t c_meshletTrianglesCapacity = 48 * 1024;
+constexpr size_t c_lodsCapacity             = 1024;
+
+constexpr size_t c_initialDebugLinesCapacity = 1024;
+constexpr size_t c_initialInstanceCapacity   = 1000 * 1024;
 
 
 gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::IDevice* pDevice)
-      : m_device{pDevice},
-        m_textResources{m_device},
-        m_meshletBuffer{m_device},
-        m_debugPrimitives{pDevice, EBufferType::Structured, "Debug Lines Render Queue", c_initialDebugLinesCapacity},
-        m_instanceBuffer{pDevice, EBufferType::Structured, "Instance Data", c_initialInstanceCapacity},
-        m_frameDataBuffer{pDevice, "Frame Data"},
-        m_instancedBatchesPayloadBuffer{pDevice, EBufferType::Structured, "Instanced Batches Data", c_initialInstanceCapacity}
+  : m_device{pDevice}
 {
-  m_instancedBatches.reserve(512);
+  m_instancedBatchesLocal.reserve(512);
+
+  m_buffers.emplace(
+      EResource::GlyphVertices,
+      CBuffer{m_device, EBufferType::Structured, "Glyph Vertices ", c_glyphVerticesCapacity, sizeof(core::GlyphVertexType), 1});
+
+  m_buffers.emplace(
+      EResource::GlyphTriangles,
+      CBuffer{m_device, EBufferType::Structured, "Glyph Triangles ", c_glyphPrimitivesCapacity, sizeof(core::GlyphTriangleType), 1});
+
+  m_buffers.emplace(
+      EResource::GlyphPrimitives,
+      CBuffer{m_device, EBufferType::Structured, "Glyph Primitives ", c_glyphPrimitivesCapacity, sizeof(core::EGlyphPrimitiveType), 1});
+
+  m_buffers.emplace(
+      EResource::GlyphRenderItems,
+      CBuffer{m_device, EBufferType::Structured, "Glyph Render Items ", c_glyphsCapacity, sizeof(core::GlyphRenderItem), 1});
+
+  m_buffers.emplace(
+      EResource::MeshletVertexPositions,
+      CBuffer{m_device, EBufferType::Raw, "Vertex Positions ", c_verticesCapacity, sizeof(VertexPosition), 1});
+
+  m_buffers.emplace(
+      EResource::MeshletVertexAttributes,
+      CBuffer{m_device, EBufferType::Raw, "Vertex Attributes ", c_verticesCapacity, sizeof(VertexAttribute), 1});
+
+  m_buffers.emplace(
+      EResource::Meshlets,
+      CBuffer{m_device, EBufferType::Structured, "Meshlets ", c_meshletsCapacity, sizeof(Meshlet), 1});
+
+  m_buffers.emplace(
+      EResource::MeshletBounds,
+      CBuffer{m_device, EBufferType::Structured, "Meshlet Bounds", c_meshletsCapacity, sizeof(MeshletBounds), 1});
+
+  m_buffers.emplace(
+      EResource::MeshletTriangles,
+      CBuffer{m_device, EBufferType::Structured, "Meshlet Triangles", c_meshletTrianglesCapacity, sizeof(uint32), 1});
+
+  m_buffers.emplace(
+      EResource::MeshletLods,
+      CBuffer{m_device, EBufferType::Structured, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
+
+
+  m_buffers.emplace(
+      EResource::TextRenderQueue,
+      CBuffer{m_device, EBufferType::Structured, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
+              core::c_numFlyFrames});
+
+  m_buffers.emplace(
+      EResource::DebugLinesRenderQueue,
+      CBuffer{m_device, EBufferType::Structured, "Debug Lines Render Queue ", c_initialDebugLinesCapacity, sizeof(DebugLineRenderItem),
+              core::c_numFlyFrames});
+
+  m_buffers.emplace(
+      EResource::InstancesData,
+      CBuffer{m_device, EBufferType::Structured, "Instance Data ", c_initialInstanceCapacity, sizeof(InstanceData),
+              core::c_numFlyFrames});
+
+  m_buffers.emplace(
+      EResource::InstancesBatches,
+      CBuffer{m_device, EBufferType::Structured, "Instanced Batches ", c_initialInstanceCapacity, sizeof(InstancedBatch),
+              core::c_numFlyFrames});
+
+  m_buffers.emplace(
+      EResource::FrameData,
+      CBuffer{m_device, EBufferType::Constant, "Frame Data ", c_initialInstanceCapacity, sizeof(FrameData),
+              core::c_numFlyFrames});
 }
 
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
 
+  auto& instanceData =  m_buffers.at(EResource::InstancesData);
+  auto& textRenderQueue = m_buffers.at(EResource::TextRenderQueue);
+  auto& debugLines = m_buffers.at(EResource::DebugLinesRenderQueue);
+  auto& frameDataBuff = m_buffers.at(EResource::FrameData);
+  auto& instancedBatches = m_buffers.at(EResource::InstancesBatches);
+
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-
-    const auto& instanceData = renderInfo.instanceData;
-    m_instanceBuffer.updateData(cmdList, m_frameIndex, instanceData.data(), instanceData.size());
-    m_textResources.m_textRenderQueueBuffer.updateData(cmdList, m_frameIndex, renderInfo.characters);
-    m_debugPrimitives.updateData(cmdList, m_frameIndex, renderInfo.debugLines);
+    
+    instanceData.updateData(cmdList, m_frameIndex, renderInfo.instanceData.data(), renderInfo.instanceData.size());
+    textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
+    debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
 
     const auto& frameData = FrameData{.camera = renderInfo.camera,
                                       .resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)}};
-    m_frameDataBuffer.updateData(cmdList, m_frameIndex, frameData);
+    frameDataBuff.updateData(cmdList, m_frameIndex, &frameData, 1);
 
     updateInstancedBatchesPayload(renderInfo);
-    m_instancedBatchesPayloadBuffer.updateData(cmdList, m_frameIndex, m_instancedBatches.data(), m_instancedBatches.size());
+    instancedBatches.updateData(cmdList, m_frameIndex, m_instancedBatchesLocal.data(), m_instancedBatchesLocal.size());
   }
 
   cmdList->close();
   m_device->executeCommandList(cmdList);
 }
 
+void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
+{
+  auto& glyphVertexBuffer   = m_buffers.at(EResource::GlyphVertices);
+  auto& glyphTriangleBuffer = m_buffers.at(EResource::GlyphTriangles);
+  auto& glyphPrimitives     = m_buffers.at(EResource::GlyphPrimitives);
+  auto& renderItems         = m_buffers.at(EResource::GlyphRenderItems);
+
+  const auto verticesBase  = static_cast<uint32>(glyphVertexBuffer.size());
+  const auto trianglesBase = static_cast<uint32>(glyphTriangleBuffer.size());
+
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+
+    glyphVertexBuffer.appendData(cmdList, font.vertices.data(), font.vertices.size());
+    glyphTriangleBuffer.appendData(cmdList, font.triangles.data(), font.triangles.size());
+    glyphPrimitives.appendData(cmdList, font.primitiveTypes.data(), font.primitiveTypes.size());
+
+    for (auto& glyph : font.glyphRenderItems)
+    {
+      glyph.vertexBaseIndex   = verticesBase + glyph.vertexBaseIndex;
+      glyph.triangleBaseIndex = trianglesBase + glyph.triangleBaseIndex;
+    }
+    renderItems.appendData(cmdList, font.glyphRenderItems.data(), font.glyphRenderItems.size());
+  }
+
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
+}
+
+core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry meshletGeo)
+{
+  auto& vertexPositions  = m_buffers.at(EResource::MeshletVertexPositions);
+  auto& vertexAttributes = m_buffers.at(EResource::MeshletVertexAttributes);
+  auto& triangles        = m_buffers.at(EResource::MeshletTriangles);
+  auto& meshlets         = m_buffers.at(EResource::Meshlets);
+  auto& meshletBounds    = m_buffers.at(EResource::MeshletBounds);
+  auto& lods             = m_buffers.at(EResource::MeshletLods);
+
+  const auto globalVertexBase           = static_cast<uint32>(vertexPositions.size());
+  const auto globalMeshletTrianglesBase = static_cast<uint32>(triangles.size());
+  const auto globalMeshletBase          = static_cast<uint32>(meshlets.size());
+  const auto globalLodsBase             = static_cast<uint32>(lods.size());
+
+  for (auto& meshlet : meshletGeo.meshlets)
+  {
+    meshlet.vertexOffset += globalVertexBase;
+    meshlet.triangleOffset += globalMeshletTrianglesBase;
+  }
+
+  for (auto& lod : meshletGeo.lods)
+    lod.meshletOffset += globalMeshletBase;
+
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+
+    vertexPositions.appendData(cmdList, meshletGeo.vertexPos.data(), meshletGeo.vertexPos.size());
+    vertexAttributes.appendData(cmdList, meshletGeo.vertexAttrs.data(), meshletGeo.vertexAttrs.size());
+    triangles.appendData(cmdList, meshletGeo.meshletTriangleIndices.data(), meshletGeo.meshletTriangleIndices.size());
+    meshlets.appendData(cmdList, meshletGeo.meshlets.data(), meshletGeo.meshlets.size());
+    meshletBounds.appendData(cmdList, meshletGeo.meshletBounds.data(), meshletGeo.meshletBounds.size());
+    lods.appendData(cmdList, meshletGeo.lods.data(), meshletGeo.lods.size());
+  }
+
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
+
+  MeshRenderItem res;
+  res.lodBufferOffset   = globalLodsBase;
+  res.lodsCount         = static_cast<uint32>(meshletGeo.lods.size());
+  res.lod0MeshletsCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
+  res.meshBounds        = meshletGeo.meshBounds;
+
+  auto key = core::CGpuMeshId{};
+  m_meshletRenderItems.emplace(key, std::move(res));
+  return key;
+}
+
+nvrhi::BufferHandle gfx::CRenderResourceManager::resource(EResource resource) const
+{
+  if (auto it = m_buffers.find(resource); it != m_buffers.end())
+  {
+    const auto& [_, buffer] = *it;
+    const auto index        = buffer.buffersCount() == 1 ? 0 : m_frameIndex;
+    return buffer.gpuBuffer(index);
+  }
+  BROKEN_INVARIANT("GpuBuffer not found")
+}
+
+const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const
+{
+  if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
+    return it->second;
+  BROKEN_INVARIANT(" Not found Mesh id ");
+}
+
 void gfx::CRenderResourceManager::updateInstancedBatchesPayload(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
-  m_instancedBatches.clear();
+  m_instancedBatchesLocal.clear();
 
   for (const auto& batch : renderInfo.batches)
   {
-    const auto renderItem = m_meshletBuffer.meshletRenderItem(batch.meshId);
+    const auto renderItem = meshletRenderItem(batch.meshId);
     if (renderItem.lod0MeshletsCount == 0)
       continue;
 
-    InstancedBatchPayload payload;
+    InstancedBatch payload;
     payload.lodsOffset      = renderItem.lodBufferOffset;
     payload.lodsCount       = renderItem.lodsCount;
     payload.instanceOffset  = batch.firstInstance;
     payload.instanceCount   = batch.instanceCount;
     payload.meshBounds      = renderItem.meshBounds;
     payload.maxMeshletCount = renderItem.lod0MeshletsCount;
-    m_instancedBatches.push_back(std::move(payload));
+    m_instancedBatchesLocal.push_back(std::move(payload));
   }
 }

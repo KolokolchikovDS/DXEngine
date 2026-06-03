@@ -5,7 +5,6 @@ export module Engine.Runtime.Assets.Font.Manager;
 import Engine.Runtime.Assets.Font.Builder;
 
 import Engine.Graphics.RenderResourceManager;
-import Engine.Graphics.TextResources;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
@@ -22,8 +21,8 @@ namespace asset
   export class CFontManager
   {
   public:
-    explicit CFontManager(gfx::CRenderResourceManager& buffs)
-      : m_gpuBuffers{buffs}
+    explicit CFontManager(gfx::CRenderResourceManager& resources)
+      : m_gpuResourceManager{resources}
     {
       buildFontGlyphs(c_testFontName);
     }
@@ -45,10 +44,10 @@ namespace asset
       core::FontData result;
       result.name = std::move(fontRawData.name);
 
-      FVector<gfx::GlyphVertexType> vertices;
-      FVector<gfx::GlyphTriangleType> triangles;
+      FVector<core::GlyphVertexType> vertices;
+      FVector<core::GlyphTriangleType> triangles;
       FVector<core::EGlyphPrimitiveType> primitiveTypes;
-      FVector<core::GlyphletInfo> glyphlets;
+      FVector<core::GlyphRenderItem> glyphlets;
 
       const float scaleFactor = 1.0f / static_cast<float>(fontRawData.metaData.unitsPerEm);
 
@@ -65,7 +64,7 @@ namespace asset
         auto& [mesh, layout] = rawData;
         assert(mesh.triangles.size() == mesh.primitiveTypes.size());
 
-        core::GlyphletInfo glyphlet;
+        core::GlyphRenderItem glyphlet;
         glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
         glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
         glyphlet.vertexCount       = static_cast<uint32>(mesh.vertices.size());
@@ -88,12 +87,13 @@ namespace asset
         result.glyphsRenderData.emplace(unicode, std::move(grd));
       }
 
-      m_gpuBuffers.textResources().allocateFont(vertices, triangles, primitiveTypes, glyphlets);
+      core::GpuFontData fontData{std::move(vertices), std::move(triangles), std::move(primitiveTypes), std::move(glyphlets)};
+      m_gpuResourceManager.allocateFont(std::move(fontData));
 
       m_fontData.emplace(result.name, std::move(result));
     }
 
-    gfx::CRenderResourceManager& m_gpuBuffers;
+    gfx::CRenderResourceManager& m_gpuResourceManager;
     FHashFlatMap<FString, core::FontData> m_fontData;
   };
 }

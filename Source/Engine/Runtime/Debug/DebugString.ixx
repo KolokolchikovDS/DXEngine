@@ -52,9 +52,9 @@ namespace debug
       return true;
     }
 
-    FVector<core::CharacterRenderInfo> bakedGlyphs() const noexcept
+    FVector<core::CharacterRenderPayload> bakedGlyphs() const noexcept
     {
-      FVector<core::CharacterRenderInfo> res;
+      FVector<core::CharacterRenderPayload> res;
       res.reserve(m_staticGlyphs.size() + m_dynamicGlyphs.size());
       res.append_range(m_staticGlyphs);
       res.append_range(m_dynamicGlyphs);
@@ -85,8 +85,8 @@ namespace debug
     FU32String m_staticPart;
     FU32String m_dynamicPart;
     text::STextLayoutOptions m_options;
-    FVector<core::CharacterRenderInfo> m_staticGlyphs;
-    FVector<core::CharacterRenderInfo> m_dynamicGlyphs;
+    FVector<core::CharacterRenderPayload> m_staticGlyphs;
+    FVector<core::CharacterRenderPayload> m_dynamicGlyphs;
     const core::FontData& m_font;
     float m_staticPartWidth  = 0.0f;
     float m_dynamicPartWidth = 0.0f;

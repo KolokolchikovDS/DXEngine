@@ -1,11 +1,15 @@
+module;
+#include <nvrhi/nvrhi.h>
 export module Engine.Graphics.RenderPassBuilder;
+
+import Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.CoreTypes;
 
 import <optional>;
 
 
-namespace gfx
+export namespace gfx
 {
   enum class EPipeLineType
   {
@@ -24,8 +28,8 @@ namespace gfx
 
   struct ShaderDesc
   {
-    FString name;
-    FString entryPoint;
+    FStringView name;
+    FStringView entryPoint;
     EShaderType type;
   };
 
@@ -39,6 +43,7 @@ namespace gfx
 
   enum class EResourceType
   {
+    Texture,
     StructuredBuffer,
     RawBuffer,
     ConstantBuffer,
@@ -50,12 +55,13 @@ namespace gfx
   {
     EResourceSlotType slotType;
     EResourceType type;
+    EResource resource;
   };
-  
+
   struct RenderPassDesc
   {
     EPipeLineType pipeLineType;
-    
+
     ShaderDesc mainShader;
     std::optional<ShaderDesc> pixelShader;
 
@@ -65,7 +71,17 @@ namespace gfx
 
   class RenderPassBuilder
   {
+  public:
+    RenderPassBuilder(nvrhi::DeviceHandle device, const CRenderResourceManager& resourceManager)
+      : m_device(device),
+        m_resourceManager(resourceManager)
+    {
+    }
+
     
+
+  private:
+    nvrhi::DeviceHandle m_device;
+    const CRenderResourceManager& m_resourceManager;
   };
-  
 }

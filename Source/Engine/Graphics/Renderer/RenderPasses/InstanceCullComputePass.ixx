@@ -27,7 +27,7 @@ namespace gfx
     bool createOutputBuffers();
 
     nvrhi::DeviceHandle m_device;
-    const CRenderResourceManager* m_renderResources = nullptr;
+    const CRenderResourceManager* m_resources = nullptr;
     nvrhi::ShaderHandle m_computeShader;
     nvrhi::ComputePipelineHandle m_pipelineMain;
     nvrhi::BindingLayoutHandle m_bindingLayoutMainCS;

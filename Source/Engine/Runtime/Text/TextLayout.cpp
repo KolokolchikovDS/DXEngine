@@ -38,7 +38,7 @@ core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData&
     if (const auto glyphIt = glyphsData.find(static_cast<core::Unicode>(c)); glyphIt != glyphsData.end())
     {
       const auto& [unicode, glyphData] = *glyphIt;
-      core::CharacterRenderInfo glyphResult;
+      core::CharacterRenderPayload glyphResult;
       glyphResult.scale      = opt.fontSize;
       glyphResult.glyphIndex = glyphData.index;
 

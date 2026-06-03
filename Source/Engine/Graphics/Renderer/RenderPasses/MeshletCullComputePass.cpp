@@ -8,7 +8,6 @@ module Engine.Graphics.MeshletCullPass;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Core.Types;
-import Engine.Graphics.MeshletResources;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
@@ -17,8 +16,8 @@ import Engine.Foundation.Math;
 
 bool gfx::CMeshletCullComputePass::init(nvrhi::IDevice* device, const CRenderResourceManager& buffManager)
 {
-  m_device         = device;
-  m_renderResources = &buffManager;
+  m_device    = device;
+  m_resources = &buffManager;
 
   if (!createShaders())
   {
@@ -51,11 +50,10 @@ void gfx::CMeshletCullComputePass::execute(nvrhi::CommandListHandle cmdList, con
 {
   // Compute
   {
-    const auto& meshletBuffer = m_renderResources->meshletResources();
-    auto bindingSetDesc       = nvrhi::BindingSetDesc()
-                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_renderResources->frameDataBuffer()))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_renderResources->instanceDataBuffer()))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletBuffer.meshletBoundsBuffer()))
+    auto bindingSetDesc = nvrhi::BindingSetDesc()
+                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->resource(EResource::FrameData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->resource(EResource::InstancesData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->resource(EResource::MeshletBounds)))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, cullPass.meshletCandidatesBuffer()))
 
                           .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, cullPass.frameCountsBuffer()))

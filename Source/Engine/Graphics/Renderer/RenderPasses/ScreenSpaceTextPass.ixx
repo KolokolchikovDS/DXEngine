@@ -31,7 +31,7 @@ namespace gfx
     bool initFrameBuffer();
 
     nvrhi::DeviceHandle m_device;
-    const CRenderResourceManager* m_buffersManager = nullptr;
+    const CRenderResourceManager* m_resources = nullptr;
     
     nvrhi::ShaderHandle m_meshShader;
     nvrhi::ShaderHandle m_pixelShader;

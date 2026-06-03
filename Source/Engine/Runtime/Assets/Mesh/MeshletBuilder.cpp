@@ -272,13 +272,13 @@ namespace
         uint32 sourceVertexIndex = localMeshletVertices[meshlet.vertex_offset + i];
         const auto& sourceVertex = sourceVertices[sourceVertexIndex];
 
-        VertexPos vertexPos;
+        VertexPosition vertexPos;
         vertexPos.x = sourceVertex.x;
         vertexPos.y = sourceVertex.y;
         vertexPos.z = sourceVertex.z;
         result.vertexPos.push_back(vertexPos);
 
-        VertexAttr vertexAttr;
+        VertexAttribute vertexAttr;
         vertexAttr.normal     = sourceVertex.normal;
         vertexAttr.tu         = sourceVertex.tu;
         vertexAttr.tv         = sourceVertex.tv;

@@ -40,8 +40,8 @@ export namespace core
 
   struct MeshletGeometry
   {
-    FVector<VertexPos> vertexPos;
-    FVector<VertexAttr> vertexAttrs;
+    FVector<VertexPosition> vertexPos;
+    FVector<VertexAttribute> vertexAttrs;
     FVector<Meshlet> meshlets;
     FVector<MeshletBounds> meshletBounds;
     FVector<uint32> meshletTriangleIndices;
@@ -61,7 +61,7 @@ export namespace core
     const CameraData& camera;
     const FVector<InstanceData>& instanceData;
     const FVector<RenderBatch>& batches;
-    const FVector<CharacterRenderInfo>& characters;
+    const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
   };
 }

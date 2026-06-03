@@ -12,7 +12,7 @@ cbuffer ConstanBuffer : register(b1)
   FrameData g_frameData;
 }
 
-StructuredBuffer<InstancedBatchPayload> g_instancedBatchPayload : register(t2);
+StructuredBuffer<InstancedBatch> g_instancedBatchPayload : register(t2);
 StructuredBuffer<InstanceData> g_instanceData : register(t3);
 StructuredBuffer<MeshLod> g_meshLods : register(t4);
 StructuredBuffer<Meshlet> g_meshlets : register(t5);
@@ -40,7 +40,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     CameraData camera                    = g_frameData.camera;
     float4x4 world                       = instanceData.world;
     uint batchIndex                      = instanceData.batchIndex;
-    InstancedBatchPayload instancedBatch = g_instancedBatchPayload[batchIndex];
+    InstancedBatch instancedBatch = g_instancedBatchPayload[batchIndex];
     float maxScale                       = getMaxScale(world);
 
     float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);

@@ -28,7 +28,7 @@ namespace
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
 
-    FrustumData res;
+    FrustumData res{};
 
     const auto invVP = camViewProj.inverse();
 

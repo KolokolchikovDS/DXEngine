@@ -114,7 +114,7 @@ struct RawVertex
   FLOAT16 tv;
 };
 
-struct VertexPos
+struct VertexPosition
 {
   FLOAT16 x;
   FLOAT16 y;
@@ -122,7 +122,7 @@ struct VertexPos
   UINT16 padd;
 };
 
-struct VertexAttr
+struct VertexAttribute
 {
   UINT32 normal; // 10-10-10-2
   FLOAT16 tu;
@@ -140,7 +140,7 @@ struct Meshlet
   UINT32 triangleCount;
 };
 
-struct InstancedBatchPayload
+struct InstancedBatch
 {
   UINT32 lodsOffset;
   UINT32 lodsCount;

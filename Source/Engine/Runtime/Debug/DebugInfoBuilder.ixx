@@ -52,7 +52,7 @@ namespace debug
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
     }
 
-    FVector<core::CharacterRenderInfo> debugText(std::optional<TimerResult> oTimer)
+    FVector<core::CharacterRenderPayload> debugText(std::optional<TimerResult> oTimer)
     {
       if (oTimer.has_value())
       {
