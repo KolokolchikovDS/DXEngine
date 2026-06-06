@@ -79,3 +79,9 @@ BreakInheritanceList: AfterColon
 #PenaltyReturnTypeOnItsOwnLine: 60
 
 PenaltyReturnTypeOnItsOwnLine: 500 # Penalty for breaking function parameters into lines is somewhat like 94 + 41 * parameter count.
+
+
+IndentWidth: 2
+TabWidth: 2
+IndentCaseLabels: true
+IndentCaseBlocks: true
