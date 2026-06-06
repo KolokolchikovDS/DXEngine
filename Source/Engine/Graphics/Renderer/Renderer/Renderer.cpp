@@ -8,6 +8,9 @@ import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.Core.Types;
 
+import Engine.Graphics.RenderPassBuilder;
+import Engine.Graphics.RenderPassDescription;
+
 import Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Math;
 
@@ -29,6 +32,18 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
     m_renderResources{m_deviceManager.rhiDevice()},
     m_renderGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_renderResources}
 {
+  CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources};
+
+  RenderPassDescriptor instanceCullDesc;
+
+  instanceCullDesc.addResource(pushConstantsDesc(sizeof(uint32)))
+                  .addResource(constantsBufferDesc(ERenderResource::FrameData))
+                  .addResource(srvStructuredBufferDesc(ERenderResource::InstancesBatches))
+                  .addResource(srvStructuredBufferDesc(ERenderResource::InstancesData))
+                  .addResource(srvStructuredBufferDesc(ERenderResource::MeshletLods))
+                  .addResource(srvStructuredBufferDesc(ERenderResource::Meshlets))
+                  .addResource(uavRawBufferDesc(ERenderResource::FrameCounts))
+                  .addResource(uavStructuredBufferDesc(ERenderResource::MeshletCandidates));
 }
 
 void gfx::CRenderer::init()

@@ -47,6 +47,8 @@ namespace gfx
     GlyphPrimitives,
     GlyphRenderItems,
     TextRenderQueue,
+
+    Undefined,
   };
 
   export class CRenderResourceManager
