@@ -214,11 +214,11 @@ nvrhi::BufferHandle gfx::CRenderResourceManager::getBuffer(ERenderResource resou
   BROKEN_INVARIANT("GpuBuffer not found")
 }
 
-nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(ERenderResource resource) const
+nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(ERenderResource) const
 {
 }
 
-nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ERenderResource resource) const
+nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ERenderResource) const
 {
 }
 

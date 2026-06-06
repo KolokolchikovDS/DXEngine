@@ -51,7 +51,7 @@ export namespace gfx
 
   struct ResourceDesc
   {
-    size_t size                      = 0;
+    uint32 size                      = 0;
     EResourceSlotType slotType       = EResourceSlotType::ShaderResource;
     EResourceType type               = EResourceType::Texture;
     ERenderResource resourceInstance = ERenderResource::Undefined;
@@ -76,7 +76,7 @@ export namespace gfx
   };
 
 
-  ResourceDesc pushConstantsDesc(size_t size) noexcept
+  ResourceDesc pushConstantsDesc(uint32 size) noexcept
   {
     return ResourceDesc{.size = size, .slotType = EResourceSlotType::ConstantBuffer, .type = EResourceType::PushConstants,
                         .resourceInstance = ERenderResource::Undefined};

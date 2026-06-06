@@ -27,8 +27,8 @@ namespace gfx
 
   export nvrhi::BindingSetHandle createBindingSet(
       nvrhi::DeviceHandle,
-      nvrhi::BindingLayoutHandle,
       const CRenderResourceManager&,
+      nvrhi::BindingLayoutHandle,
       const CRenderPassDescriptor&);
 
 
@@ -189,8 +189,8 @@ namespace gfx
 
   nvrhi::BindingSetHandle createBindingSet(
       nvrhi::DeviceHandle device,
-      nvrhi::BindingLayoutHandle layout,
       const CRenderResourceManager& resources,
+      nvrhi::BindingLayoutHandle layout,
       const CRenderPassDescriptor& desc)
   {
     BindingSlots slots{};

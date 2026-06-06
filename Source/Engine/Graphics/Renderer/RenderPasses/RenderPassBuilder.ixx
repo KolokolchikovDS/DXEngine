@@ -1,6 +1,5 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <Core/CheckMacros.h>
 export module Engine.Graphics.RenderPassBuilder;
 import :Utils;
 
@@ -12,10 +11,6 @@ import Engine.Graphics.RenderPassDescription;
 namespace gfx
 {
   
-
- 
-
-
   export class CRenderPassBuilder
   {
   public:
@@ -27,7 +22,8 @@ namespace gfx
 
     CComputeRenderPass buildComputeRenderPass(const CRenderPassDescriptor& desc)
     {
-      auto bindingLayout = createBindingLayout(m_device, desc, nvrhi::ShaderType::Compute);
+      auto bindingLayout = createBindingLayout(m_device, m_resourceManager, desc, nvrhi::ShaderType::Compute);
+      auto bindingSet = createBindingSet(m_device, m_resourceManager, bindingLayout, desc);
     }
 
   private:
