@@ -34,7 +34,7 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
 {
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources};
 
-  RenderPassDescriptor instanceCullDesc;
+  CRenderPassDescriptor instanceCullDesc;
 
   instanceCullDesc.addResource(pushConstantsDesc(sizeof(uint32)))
                   .addResource(constantsBufferDesc(ERenderResource::FrameData))

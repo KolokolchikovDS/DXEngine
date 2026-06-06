@@ -5,31 +5,38 @@ export module Engine.Graphics.RenderPass;
 import <functional>;
 
 
-namespace gfx
+export namespace gfx
 {
-  class CRenderPass
+  class CComputeRenderPass
   {
   public:
-
     nvrhi::ComputeState getComputeState()
     {
-      
     }
-
-    nvrhi::MeshletState getMeshletState()
-    {
-      
-    }
-
-    nvrhi::GraphicsState getGraphicsState()
-    {
-      
-    }
-    
 
   private:
-    nvrhi::ComputeState m_computeState;
-    nvrhi::MeshletState m_meshletState;
-    nvrhi::GraphicsState m_graphicsState;
+    nvrhi::ComputeState m_computeState{};
+  };
+
+  class CGraphicRenderPass
+  {
+  public:
+    nvrhi::GraphicsState getGraphicsState()
+    {
+    }
+
+  private:
+    nvrhi::GraphicsState m_graphicsState{};
+  };
+
+  class CMeshletRenderPass
+  {
+  public:
+    nvrhi::MeshletState getMeshletState()
+    {
+    }
+
+  private:
+    nvrhi::MeshletState m_meshletState{};
   };
 }

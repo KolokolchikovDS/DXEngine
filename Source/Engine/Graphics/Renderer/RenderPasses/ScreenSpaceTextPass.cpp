@@ -79,11 +79,11 @@ void gfx::CScreenSpaceTextPass::execute(
   const auto projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->gpuResource(ERenderResource::GlyphVertices)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->gpuResource(ERenderResource::GlyphTriangles)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->gpuResource(ERenderResource::GlyphPrimitives)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->gpuResource(ERenderResource::GlyphRenderItems)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_resources->gpuResource(ERenderResource::TextRenderQueue)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->getBuffer(ERenderResource::GlyphVertices)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(ERenderResource::GlyphTriangles)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->getBuffer(ERenderResource::GlyphPrimitives)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->getBuffer(ERenderResource::GlyphRenderItems)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_resources->getBuffer(ERenderResource::TextRenderQueue)))
                         .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(Matrix)));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);

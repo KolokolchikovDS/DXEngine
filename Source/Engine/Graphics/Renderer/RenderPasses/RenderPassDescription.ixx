@@ -57,20 +57,22 @@ export namespace gfx
     ERenderResource resourceInstance = ERenderResource::Undefined;
   };
 
-  struct RenderPassDescriptor
+  class CRenderPassDescriptor
   {
-    ERenderPassType type;
-
-    ShaderDesc mainShader;
-    std::optional<ShaderDesc> pixelShader;
-
-    FVector<ResourceDesc> resources;
-
-    RenderPassDescriptor& addResource(ResourceDesc resourceDesc)
+  public:
+    CRenderPassDescriptor& addResource(ResourceDesc resourceDesc)
     {
-      resources.push_back(std::move(resourceDesc));
+      m_resources.push_back(std::move(resourceDesc));
       return *this;
     }
+
+    const FVector<ResourceDesc>& resources() const noexcept {return m_resources;}
+
+  private:
+    ShaderDesc m_mainShader{};
+    std::optional<ShaderDesc> m_pixelShader;
+    ERenderPassType m_type = ERenderPassType::Graphics;
+    FVector<ResourceDesc> m_resources;
   };
 
 
@@ -121,6 +123,4 @@ export namespace gfx
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture,
                         .resourceInstance = resourceInstance};
   }
-
-  
 }

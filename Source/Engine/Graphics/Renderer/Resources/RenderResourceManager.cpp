@@ -203,7 +203,7 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
   return key;
 }
 
-nvrhi::BufferHandle gfx::CRenderResourceManager::gpuResource(ERenderResource resource) const
+nvrhi::BufferHandle gfx::CRenderResourceManager::getBuffer(ERenderResource resource) const
 {
   if (auto it = m_buffers.find(resource); it != m_buffers.end())
   {
@@ -212,6 +212,14 @@ nvrhi::BufferHandle gfx::CRenderResourceManager::gpuResource(ERenderResource res
     return buffer.gpuBuffer(index);
   }
   BROKEN_INVARIANT("GpuBuffer not found")
+}
+
+nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(ERenderResource resource) const
+{
+}
+
+nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ERenderResource resource) const
+{
 }
 
 const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const
