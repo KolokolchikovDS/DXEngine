@@ -22,7 +22,7 @@ import Engine.Foundation.CpuProfiler;
 
 namespace gfx
 {
-  export enum class EResource
+  export enum class ERenderResource
   {
     InstancesData,
     InstancesBatches,
@@ -60,7 +60,7 @@ namespace gfx
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
 
-    nvrhi::BufferHandle gpuResource(EResource resource) const;
+    nvrhi::BufferHandle gpuResource(ERenderResource resource) const;
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
   
   private:
@@ -69,7 +69,7 @@ namespace gfx
     nvrhi::IDevice* m_device;
     size_t m_frameIndex = 0;
 
-    FHashFlatMap<EResource, CBuffer> m_buffers;
+    FHashFlatMap<ERenderResource, CBuffer> m_buffers;
     
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;

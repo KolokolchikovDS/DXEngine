@@ -57,12 +57,12 @@ void gfx::CMeshletGPass::execute(
   nvrhi::utils::ClearDepthStencilAttachment(cmdList, resources.pFrameBuffer, 1, 0);
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->gpuResource(EResource::FrameData)))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, m_resources->gpuResource(EResource::MeshletVertexPositions)))
-                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(1, m_resources->gpuResource(EResource::MeshletVertexAttributes)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->gpuResource(EResource::MeshletTriangles)))
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->gpuResource(ERenderResource::FrameData)))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(0, m_resources->gpuResource(ERenderResource::MeshletVertexPositions)))
+                        .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(1, m_resources->gpuResource(ERenderResource::MeshletVertexAttributes)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->gpuResource(ERenderResource::MeshletTriangles)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, meshletCullPass.visibleMeshletsBuffer()))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_resources->gpuResource(EResource::InstancesData)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, m_resources->gpuResource(ERenderResource::InstancesData)))
                         .addItem(nvrhi::BindingSetItem::RawBuffer_SRV(6, instanceCullPass.frameCountsBuffer()));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);

@@ -55,7 +55,7 @@ export namespace gfx
   {
     EResourceSlotType slotType;
     EResourceType type;
-    EResource resource;
+    ERenderResource resource;
   };
 
   struct RenderPassDesc
