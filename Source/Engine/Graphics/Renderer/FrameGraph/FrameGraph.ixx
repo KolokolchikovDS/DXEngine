@@ -11,6 +11,8 @@ import Engine.Graphics.MeshletCullPass;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.RenderResourceManager;
 
+import Engine.Graphics.RenderPass;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 
@@ -23,6 +25,10 @@ namespace gfx
     CFrameGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CRenderResourceManager&);
     void render(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
     void resize();
+
+    void addPass(CRenderPass)
+    {
+    }
 
   private:
     CInstanceCullComputePass m_instanceCull;

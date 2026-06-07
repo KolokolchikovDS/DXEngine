@@ -11,31 +11,11 @@ import Engine.Graphics.ShaderFactory;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.FileSystem;
 
+import <optional>;
+
 namespace gfx
 {
   struct BindingSlots;
-
-  export nvrhi::BindingLayoutHandle createBindingLayout(
-      nvrhi::DeviceHandle,
-      const CRenderResourceManager&,
-      const CRenderPassDescriptor&,
-      nvrhi::ShaderType);
-
-  export nvrhi::BindingSetHandle createBindingSet(
-      nvrhi::DeviceHandle,
-      const CRenderResourceManager&,
-      nvrhi::BindingLayoutHandle,
-      const CRenderPassDescriptor&);
-
-  export nvrhi::ComputePipelineHandle createComputePipeline(nvrhi::DeviceHandle, nvrhi::BindingLayoutHandle, const FString& shaderName);
-
-  export nvrhi::ComputeState createComputeState(nvrhi::ComputePipelineHandle pipeline, nvrhi::BindingSetHandle bindingSet)
-  {
-    nvrhi::ComputeState state;
-    state.pipeline = pipeline;
-    state.addBindingSet(bindingSet);
-    return state;
-  }
 
   FString getShaderEntryPoint(nvrhi::ShaderType type)
   {
@@ -66,17 +46,68 @@ namespace gfx
     CHECK(result != nullptr)
     return result;
   }
-  
-  nvrhi::ComputePipelineHandle createComputePipeline(
+
+  export nvrhi::BindingLayoutHandle createBindingLayout(
+      nvrhi::DeviceHandle,
+      const CRenderResourceManager&,
+      const CRenderPassDesc&);
+
+  export nvrhi::BindingSetHandle createBindingSet(
+      nvrhi::DeviceHandle,
+      const CRenderResourceManager&,
+      nvrhi::BindingLayoutHandle,
+      const CRenderPassDesc&);
+
+  export nvrhi::ComputePipelineHandle createComputePipeline(
       nvrhi::DeviceHandle device,
       nvrhi::BindingLayoutHandle layout,
-      const ShaderDesc& shader)
+      const CRenderPassDesc& desc)
   {
     auto psoDesc = nvrhi::ComputePipelineDesc{}
-                   .setComputeShader(createShader(device, shader.name, nvrhi::ShaderType::Compute))
+                   .setComputeShader(createShader(device, desc.mainShaderName(), nvrhi::ShaderType::Compute))
                    .addBindingLayout(layout);
 
     auto result = device->createComputePipeline(psoDesc);
+    CHECK(result != nullptr)
+    return result;
+  }
+
+  export nvrhi::MeshletPipelineHandle createMeshletPipeline(
+      nvrhi::DeviceHandle device,
+      nvrhi::BindingLayoutHandle layout,
+      const CRenderPassDesc& desc,
+      const nvrhi::FramebufferInfo& fbInfo,
+      nvrhi::RenderState renderState)
+  {
+    auto psoDesc = nvrhi::MeshletPipelineDesc{}
+                   .setMeshShader(createShader(device, desc.mainShaderName(), nvrhi::ShaderType::Mesh))
+                   .setPixelShader(createShader(device, desc.pixelShaderName().value(), nvrhi::ShaderType::Pixel))
+                   .addBindingLayout(layout)
+                   .setPrimType(nvrhi::PrimitiveType::TriangleList);
+
+    psoDesc.renderState = renderState;
+
+    auto result = device->createMeshletPipeline(psoDesc, fbInfo);
+    CHECK(result != nullptr)
+    return result;
+  }
+
+  export nvrhi::GraphicsPipelineHandle createGraphicPipeline(
+      nvrhi::DeviceHandle device,
+      nvrhi::BindingLayoutHandle layout,
+      const CRenderPassDesc& desc,
+      const nvrhi::FramebufferInfo& fbInfo,
+      nvrhi::RenderState renderState)
+  {
+    auto psoDesc = nvrhi::GraphicsPipelineDesc{}
+                   .setVertexShader(createShader(device, desc.mainShaderName(), nvrhi::ShaderType::Vertex))
+                   .setPixelShader(createShader(device, desc.pixelShaderName().value(), nvrhi::ShaderType::Pixel))
+                   .addBindingLayout(layout)
+                   .setPrimType(nvrhi::PrimitiveType::TriangleList);
+
+    psoDesc.renderState = renderState;
+
+    auto result = device->createGraphicsPipeline(psoDesc, fbInfo);
     CHECK(result != nullptr)
     return result;
   }
@@ -179,6 +210,8 @@ namespace gfx
               return nvrhi::BindingSetItem::RawBuffer_UAV(slots.uav++, resources.getBuffer(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_UAV(slots.uav++);
+            else
+              BROKEN_INVARIANT("Not implemented")
           }
           case EResourceType::StructuredBuffer:
           {
@@ -186,6 +219,8 @@ namespace gfx
               return nvrhi::BindingSetItem::StructuredBuffer_UAV(slots.uav++, resources.getBuffer(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_UAV(slots.uav++);
+            else
+              BROKEN_INVARIANT("Not implemented")
           }
           case EResourceType::Texture:
           {
@@ -193,6 +228,8 @@ namespace gfx
               return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, resources.getTexture(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_UAV(slots.uav++);
+            else
+              BROKEN_INVARIANT("Not implemented")
           }
           case EResourceType::Sampler:
           case EResourceType::ConstantBuffer:
@@ -230,15 +267,29 @@ namespace gfx
     }
   }
 
+  nvrhi::ShaderType getShaderVisibilityByPassType(ERenderPassType type)
+  {
+    switch (type)
+    {
+      case ERenderPassType::Compute:
+        return nvrhi::ShaderType::Compute;
+      case ERenderPassType::Mesh:
+        return nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel;
+      case ERenderPassType::Graphics:
+        return nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel;
+      default: BROKEN_INVARIANT("Not implemented")
+    }
+  }
+
   nvrhi::BindingLayoutHandle createBindingLayout(
       nvrhi::DeviceHandle device,
       const CRenderResourceManager& resources,
-      const CRenderPassDescriptor& desc,
-      nvrhi::ShaderType visibility)
+      const CRenderPassDesc& desc)
   {
     BindingSlots slots{};
 
-    auto layoutDesc = nvrhi::BindingLayoutDesc{}.setVisibility(visibility);
+    const auto visibility = getShaderVisibilityByPassType(desc.type());
+    auto layoutDesc       = nvrhi::BindingLayoutDesc{}.setVisibility(visibility);
     for (const auto& resourceDesc : desc.resources())
       layoutDesc.addItem(getBindingItem<nvrhi::BindingLayoutItem>(resourceDesc, slots, resources));
 
@@ -251,13 +302,14 @@ namespace gfx
       nvrhi::DeviceHandle device,
       const CRenderResourceManager& resources,
       nvrhi::BindingLayoutHandle layout,
-      const CRenderPassDescriptor& desc)
+      const CRenderPassDesc& desc)
   {
     BindingSlots slots{};
 
     auto setDesc = nvrhi::BindingSetDesc{};
     for (const auto& resourceDesc : desc.resources())
       setDesc.addItem(getBindingItem<nvrhi::BindingSetItem>(resourceDesc, slots, resources));
+
     auto result = device->createBindingSet(setDesc, layout);
     CHECK(result != nullptr)
     return result;

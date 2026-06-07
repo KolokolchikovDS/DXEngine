@@ -35,7 +35,7 @@ namespace gfx
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
     CRenderResourceManager m_renderResources;
-    CFrameGraph m_renderGraph;
+    CFrameGraph m_frameGraph;
     
     EventHandler<int32, int32> m_windowsResizedEvent;
     size_t m_frameIndex = 0;

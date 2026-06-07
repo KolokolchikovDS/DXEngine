@@ -1,6 +1,10 @@
+module;
+#include <nvrhi/nvrhi.h>
+#include "Core/CheckMacros.h"
 export module Engine.Graphics.RenderPassDescription;
 
 import Engine.Graphics.RenderResourceManager;
+import Engine.Graphics.RenderPassInstance;
 
 import Engine.Foundation.CoreTypes;
 
@@ -22,12 +26,6 @@ export namespace gfx
     Pixel,
     Mesh,
     Compute,
-  };
-
-  struct ShaderDesc
-  {
-    FStringView name;
-    EShaderType type;
   };
 
   enum class EResourceSlotType
@@ -55,22 +53,47 @@ export namespace gfx
     EResourceType type               = EResourceType::Texture;
     ERenderResource resourceInstance = ERenderResource::Undefined;
   };
-
-  class CRenderPassDescriptor
+  
+  class CRenderPassDesc
   {
   public:
-    CRenderPassDescriptor& addResource(ResourceDesc resourceDesc)
+    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FStringView csName)
+      : m_mainShader(csName),
+        m_type(type),
+        m_passInstance{pass}
+    {
+      if (type == ERenderPassType::Graphics || type == ERenderPassType::Mesh)
+        BROKEN_INVARIANT("A Pixel Shader must be set for the Graphics and Mesh passes.")
+    }
+
+    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FStringView mainShader, FStringView pixelShader)
+      : m_mainShader(mainShader),
+        m_pixelShader{pixelShader},
+        m_type(type),
+        m_passInstance{pass}
+    {
+      if (type == ERenderPassType::Compute)
+        BROKEN_INVARIANT("Cannot set a Pixel Shader for a Compute Pass.")
+    }
+
+    CRenderPassDesc& addResource(ResourceDesc resourceDesc)
     {
       m_resources.push_back(std::move(resourceDesc));
       return *this;
     }
 
-    const FVector<ResourceDesc>& resources() const noexcept {return m_resources;}
+    const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
+
+    FStringView mainShaderName() const noexcept { return m_mainShader; }
+    std::optional<FStringView> pixelShaderName() const noexcept { return m_pixelShader; }
+    ERenderPassType type() const noexcept { return m_type; }
+    ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
 
   private:
-    ShaderDesc m_mainShader{};
-    std::optional<ShaderDesc> m_pixelShader;
-    ERenderPassType m_type = ERenderPassType::Graphics;
+    FStringView m_mainShader{};
+    std::optional<FStringView> m_pixelShader;
+    ERenderPassType m_type             = ERenderPassType::Graphics;
+    ERenderPassInstance m_passInstance = ERenderPassInstance::Undefined;
     FVector<ResourceDesc> m_resources;
   };
 

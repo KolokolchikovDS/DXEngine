@@ -216,10 +216,12 @@ nvrhi::BufferHandle gfx::CRenderResourceManager::getBuffer(ERenderResource resou
 
 nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(ERenderResource) const
 {
+  return nvrhi::TextureHandle{};
 }
 
 nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ERenderResource) const
 {
+  return nvrhi::SamplerHandle{};
 }
 
 const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const
