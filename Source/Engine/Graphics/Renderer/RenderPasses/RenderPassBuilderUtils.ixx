@@ -290,6 +290,7 @@ namespace gfx
 
     const auto visibility = getShaderVisibilityByPassType(desc.type());
     auto layoutDesc       = nvrhi::BindingLayoutDesc{}.setVisibility(visibility);
+    
     for (const auto& resourceDesc : desc.resources())
       layoutDesc.addItem(getBindingItem<nvrhi::BindingLayoutItem>(resourceDesc, slots, resources));
 
@@ -307,6 +308,7 @@ namespace gfx
     BindingSlots slots{};
 
     auto setDesc = nvrhi::BindingSetDesc{};
+    
     for (const auto& resourceDesc : desc.resources())
       setDesc.addItem(getBindingItem<nvrhi::BindingSetItem>(resourceDesc, slots, resources));
 
