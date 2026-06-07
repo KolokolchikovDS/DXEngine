@@ -24,6 +24,7 @@ namespace gfx
     {
       auto bindingLayout = createBindingLayout(m_device, m_resourceManager, desc, nvrhi::ShaderType::Compute);
       auto bindingSet = createBindingSet(m_device, m_resourceManager, bindingLayout, desc);
+      auto pipeline = createComputePipeline(m_device, bindingLayout, "InstanceCull");
     }
 
   private:

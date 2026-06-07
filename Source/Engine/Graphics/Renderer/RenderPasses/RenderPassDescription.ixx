@@ -27,7 +27,6 @@ export namespace gfx
   struct ShaderDesc
   {
     FStringView name;
-    FStringView entryPoint;
     EShaderType type;
   };
 

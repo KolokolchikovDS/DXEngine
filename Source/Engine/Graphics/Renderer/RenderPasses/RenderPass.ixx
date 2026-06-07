@@ -7,6 +7,20 @@ import <functional>;
 
 export namespace gfx
 {
+  enum class ERenderPassInstance
+  {
+    InstanceCullCompute,
+    MeshletCullCompute,
+    MeshletGeo,
+
+    ScreenSpaceText,
+    ScreenSpaceComposite,
+
+    DebugDraw,
+  };
+
+  
+  
   class CComputeRenderPass
   {
   public:
