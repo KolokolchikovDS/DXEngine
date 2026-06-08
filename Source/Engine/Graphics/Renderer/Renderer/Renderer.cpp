@@ -39,7 +39,7 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager};
 
   registerInstanceCullPass(builder, m_frameGraph);
-  
+ // registerMeshletCullPass(builder, m_frameGraph);
 }
 
 void gfx::CRenderer::init()

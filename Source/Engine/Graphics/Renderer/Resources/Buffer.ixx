@@ -45,6 +45,7 @@ namespace gfx
           break;
         case EBufferType::RawUav:
           result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer Srv", true));
+          break;
         case EBufferType::Constant:
           result.push_back(createConstantBuffer(device, typeSize, name + "ConstantBuffer"));
           break;

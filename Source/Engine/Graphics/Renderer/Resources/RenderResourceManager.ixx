@@ -24,16 +24,13 @@ namespace gfx
 {
   export enum class ERenderResource
   {
+    Undefined,
+
     InstancesData,
     InstancesBatches,
     FrameData,
-    FrameCounts,
 
-    MeshletCandidates,
-    VisibleMeshlets,
-    IndirectArgsMeshletCull,
-    IndirectArgsMeshletDraw,
-
+    
     MeshletVertexPositions,
     MeshletVertexAttributes,
     Meshlets,
@@ -49,7 +46,13 @@ namespace gfx
     GlyphRenderItems,
     TextRenderQueue,
 
-    Undefined,
+    // Transient
+    FrameCounts,
+    MeshletCandidates,
+    VisibleMeshlets,
+    MeshletCullArgs,
+    MeshletDrawArgs,
+ 
   };
 
   export class CRenderResourceManager
@@ -67,9 +70,9 @@ namespace gfx
     nvrhi::TextureHandle getTexture(ERenderResource resource) const;
     nvrhi::SamplerHandle getSampler(ERenderResource resource) const;
 
-    
+
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
-  
+
   private:
     void updateLocalInstancedBatches(const core::SceneRenderInfo&);
 
@@ -77,7 +80,7 @@ namespace gfx
     size_t m_frameIndex = 0;
 
     FHashFlatMap<ERenderResource, CBuffer> m_buffers;
-    
+
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
   };

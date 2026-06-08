@@ -41,7 +41,7 @@ export namespace gfx
     desc.structStride = static_cast<uint32>(typeSize);
     desc.debugName    = debugName;
     desc.cpuAccess    = nvrhi::CpuAccessMode::None;
-    desc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+    desc.enableAutomaticStateTracking(haveUAVs ? nvrhi::ResourceStates::UnorderedAccess : nvrhi::ResourceStates::CopyDest);
     desc.canHaveUAVs = haveUAVs;
     return device->createBuffer(desc);
   }
@@ -56,7 +56,7 @@ export namespace gfx
     auto desc = nvrhi::BufferDesc{}
                 .setCanHaveRawViews(true)
                 .setByteSize(typeSize * countTypes)
-                .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest)
+                .enableAutomaticStateTracking(haveUAVs ? nvrhi::ResourceStates::UnorderedAccess : nvrhi::ResourceStates::CopyDest)
                 .setDebugName(debugName.data()).setCanHaveUAVs(haveUAVs);
     return device->createBuffer(desc);
   }

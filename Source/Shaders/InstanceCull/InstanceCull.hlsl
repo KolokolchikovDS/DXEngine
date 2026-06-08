@@ -12,10 +12,10 @@ cbuffer ConstanBuffer : register(b1)
   FrameData g_frameData;
 }
 
-StructuredBuffer<InstancedBatch> g_instancedBatchPayload : register(t2);
-StructuredBuffer<InstanceData> g_instanceData : register(t3);
-StructuredBuffer<MeshLod> g_meshLods : register(t4);
-StructuredBuffer<Meshlet> g_meshlets : register(t5);
+StructuredBuffer<InstancedBatch> g_instancedBatchPayload : register(t0);
+StructuredBuffer<InstanceData> g_instanceData : register(t1);
+StructuredBuffer<MeshLod> g_meshLods : register(t2);
+StructuredBuffer<Meshlet> g_meshlets : register(t3);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletCandidate> g_meshletCandidates : register(u1);

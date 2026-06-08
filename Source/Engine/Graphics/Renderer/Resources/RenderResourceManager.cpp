@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
+#include <Shared/GraphicConfig.h>
 #include <Core/CheckMacros.h>
 module Engine.Graphics.RenderResourceManager;
 
@@ -18,101 +19,115 @@ constexpr size_t c_initialDebugLinesCapacity = 1024;
 constexpr size_t c_initialInstanceCapacity   = 1000 * 1024;
 
 
+namespace
+{
+  void tryEmplaceBuffer(FHashFlatMap<gfx::ERenderResource, gfx::CBuffer>& buffers, gfx::ERenderResource key, gfx::CBuffer buffer)
+  {
+    auto [_, result] = buffers.try_emplace(key, std::move(buffer));
+    CHECK_MSG(result, "The key has already been added")
+  }
+}
+
 gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::IDevice* pDevice)
   : m_device{pDevice}
 {
   m_instancedBatchesLocal.reserve(512);
 
+  auto bufferInserter = [this](gfx::ERenderResource key, gfx::CBuffer buffer) { tryEmplaceBuffer(m_buffers, key, std::move(buffer)); };
+
   // Persistent Buffers
-  
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::GlyphVertices,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Vertices ", c_glyphVerticesCapacity, sizeof(core::GlyphVertexType), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::GlyphTriangles,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Triangles ", c_glyphPrimitivesCapacity, sizeof(core::GlyphTriangleType), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::GlyphPrimitives,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Primitives ", c_glyphPrimitivesCapacity, sizeof(core::EGlyphPrimitiveType), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::GlyphRenderItems,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Render Items ", c_glyphsCapacity, sizeof(core::GlyphRenderItem), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::MeshletVertexPositions,
       CBuffer{m_device, EBufferType::RawSrv, "Vertex Positions ", c_verticesCapacity, sizeof(VertexPosition), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::MeshletVertexAttributes,
       CBuffer{m_device, EBufferType::RawSrv, "Vertex Attributes ", c_verticesCapacity, sizeof(VertexAttribute), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::Meshlets,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlets ", c_meshletsCapacity, sizeof(Meshlet), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::MeshletBounds,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet Bounds", c_meshletsCapacity, sizeof(MeshletBounds), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::MeshletTriangles,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet Triangles", c_meshletTrianglesCapacity, sizeof(uint32), 1});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::MeshletLods,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
 
-
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::TextRenderQueue,
       CBuffer{m_device, EBufferType::StructuredSrv, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
               core::c_numFlyFrames});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::DebugLinesRenderQueue,
       CBuffer{m_device, EBufferType::StructuredSrv, "Debug Lines Render Queue ", c_initialDebugLinesCapacity, sizeof(DebugLineRenderItem),
               core::c_numFlyFrames});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::InstancesData,
       CBuffer{m_device, EBufferType::StructuredSrv, "Instance Data ", c_initialInstanceCapacity, sizeof(InstanceData),
               core::c_numFlyFrames});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::InstancesBatches,
       CBuffer{m_device, EBufferType::StructuredSrv, "Instanced Batches ", c_initialInstanceCapacity, sizeof(InstancedBatch),
               core::c_numFlyFrames});
 
-  m_buffers.emplace(
+  bufferInserter(
       ERenderResource::FrameData,
       CBuffer{m_device, EBufferType::Constant, "Frame Data ", c_initialInstanceCapacity, sizeof(FrameData),
               core::c_numFlyFrames});
 
-  
   // Transient Buffers
-  
+  bufferInserter(
+      ERenderResource::FrameCounts,
+      CBuffer{m_device, EBufferType::RawUav, "Frame Counts ", 1, FRAME_COUNTERS_BUFFER_SIZE,
+              core::c_numFlyFrames});
 
-  
+  bufferInserter(
+      ERenderResource::MeshletCandidates,
+      CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Candidates ", MAX_VISIBLE_MESHLETS, sizeof(MeshletCandidate),
+              core::c_numFlyFrames});
 }
 
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
 
-  auto& instanceData =  m_buffers.at(ERenderResource::InstancesData);
-  auto& textRenderQueue = m_buffers.at(ERenderResource::TextRenderQueue);
-  auto& debugLines = m_buffers.at(ERenderResource::DebugLinesRenderQueue);
-  auto& frameDataBuff = m_buffers.at(ERenderResource::FrameData);
+  auto& instanceData     = m_buffers.at(ERenderResource::InstancesData);
+  auto& textRenderQueue  = m_buffers.at(ERenderResource::TextRenderQueue);
+  auto& debugLines       = m_buffers.at(ERenderResource::DebugLinesRenderQueue);
+  auto& frameDataBuff    = m_buffers.at(ERenderResource::FrameData);
   auto& instancedBatches = m_buffers.at(ERenderResource::InstancesBatches);
 
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
-    
+
     instanceData.updateData(cmdList, m_frameIndex, renderInfo.instanceData.data(), renderInfo.instanceData.size());
     textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
     debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());

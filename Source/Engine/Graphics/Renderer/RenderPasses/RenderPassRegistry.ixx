@@ -48,39 +48,43 @@ export namespace gfx
             }));
   }
 
-  void registerMeshletCullArgsPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  void registerMeshletCullArgsPass(const CRenderPassBuilder&, CFrameGraph&)
   {
-    
   }
 
-  void registerMeshletCullPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
-  {
-    CRenderPassDesc passDesc{ERenderPassInstance::MeshletCull, ERenderPassType::Compute, "MeshletCull"};
-    passDesc.addResource(constantBufferDesc(ERenderResource::FrameData))
-            .addResource(srvStructuredBufferDesc(ERenderResource::InstancesData))
-            .addResource(srvStructuredBufferDesc(ERenderResource::MeshletBounds))
-            .addResource(srvStructuredBufferDesc(ERenderResource::MeshletCandidates))
+  // void registerMeshletCullPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  // {
+  //   CRenderPassDesc passDesc{ERenderPassInstance::MeshletCull, ERenderPassType::Compute, "MeshletCull"};
+  //   passDesc.addResource(constantBufferDesc(ERenderResource::FrameData))
+  //           .addResource(srvStructuredBufferDesc(ERenderResource::InstancesData))
+  //           .addResource(srvStructuredBufferDesc(ERenderResource::MeshletBounds))
+  //           .addResource(srvStructuredBufferDesc(ERenderResource::MeshletCandidates))
+  //           .addResource(uavRawBufferDesc(ERenderResource::FrameCounts))
+  //           .addResource(uavStructuredBufferDesc(ERenderResource::VisibleMeshlets));
+  //
+  //   frameGraph.addPass(
+  //       builder.buildRenderPass(
+  //           passDesc,
+  //           [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameCounts&)
+  //           {
+  //             const auto& resources = pass.resourceManager();
+  //             cmdList->clearBufferUInt(resources.getBuffer(ERenderResource::MeshletDrawArgs), 0);
+  //             
+  //             nvrhi::ComputeState state;
+  //             state.pipeline = pass.computePipeline();
+  //             state.addBindingSet(pass.bindingSet());
+  //             state.indirectParams = resources.getBuffer(ERenderResource::MeshletCullArgs);
+  //             cmdList->setComputeState(state);
+  //             
+  //             cmdList->dispatchIndirect(0);
+  //           }));
+  // }
 
-            .addResource(uavRawBufferDesc(ERenderResource::FrameCounts))
-            .addResource(uavStructuredBufferDesc(ERenderResource::VisibleMeshlets));
+  void registerMeshletDrawArgsPass(const CRenderPassBuilder&, CFrameGraph&)
+  {
   }
 
-  auto bindingSetDesc = nvrhi::BindingSetDesc()
-                      .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->getBuffer(ERenderResource::FrameData)))
-                      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->getBuffer(ERenderResource::InstancesData)))
-                      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->getBuffer(ERenderResource::MeshletBounds)))
-                      .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, cullPass.meshletCandidatesBuffer()))
-
-                      .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, cullPass.frameCountsBuffer()))
-                      .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_visibleMeshletsBuffer));
-
-  void registerMeshletDrawArgsPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  void registerMeshletDrawPass(const CRenderPassBuilder&, CFrameGraph&)
   {
-    
-  }
-
-  void registerMeshletDrawPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
-  {
-    
   }
 }
