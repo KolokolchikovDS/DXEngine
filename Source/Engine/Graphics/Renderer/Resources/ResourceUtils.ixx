@@ -29,24 +29,35 @@ export namespace gfx
     return device->createBuffer(uploadDesc);
   }
 
-  nvrhi::BufferHandle createStructuredBuffer(nvrhi::DeviceHandle device, size_t countTypes, size_t typeSize, const FString& debugName)
+  nvrhi::BufferHandle createStructuredBuffer(
+      nvrhi::DeviceHandle device,
+      size_t countTypes,
+      size_t typeSize,
+      const FString& debugName,
+      bool haveUAVs)
   {
-    nvrhi::BufferDesc gpuDesc;
-    gpuDesc.byteSize     = typeSize * countTypes;
-    gpuDesc.structStride = static_cast<uint32>(typeSize);
-    gpuDesc.debugName    = debugName;
-    gpuDesc.cpuAccess    = nvrhi::CpuAccessMode::None;
-    gpuDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    return device->createBuffer(gpuDesc);
+    nvrhi::BufferDesc desc;
+    desc.byteSize     = typeSize * countTypes;
+    desc.structStride = static_cast<uint32>(typeSize);
+    desc.debugName    = debugName;
+    desc.cpuAccess    = nvrhi::CpuAccessMode::None;
+    desc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+    desc.canHaveUAVs = haveUAVs;
+    return device->createBuffer(desc);
   }
 
-  nvrhi::BufferHandle createRawBuffer(nvrhi::DeviceHandle device, size_t countTypes, size_t typeSize, const FString& debugName)
+  nvrhi::BufferHandle createRawBuffer(
+      nvrhi::DeviceHandle device,
+      size_t countTypes,
+      size_t typeSize,
+      const FString& debugName,
+      bool haveUAVs)
   {
     auto desc = nvrhi::BufferDesc{}
                 .setCanHaveRawViews(true)
                 .setByteSize(typeSize * countTypes)
                 .enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest)
-                .setDebugName(debugName.data());
+                .setDebugName(debugName.data()).setCanHaveUAVs(haveUAVs);
     return device->createBuffer(desc);
   }
 

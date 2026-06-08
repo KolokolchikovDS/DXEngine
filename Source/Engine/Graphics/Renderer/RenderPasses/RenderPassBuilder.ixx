@@ -29,7 +29,7 @@ namespace gfx
     CRenderPass buildRenderPass(
         const CRenderPassDesc& passDesc,
         PassExecuteFunction executeFunction,
-        nvrhi::RenderState renderState = {})
+        nvrhi::RenderState renderState = {}) const
     {
       auto bindingLayout = createBindingLayout(m_device, m_resourceManager, passDesc);
       auto bindingSet    = createBindingSet(m_device, m_resourceManager, bindingLayout, passDesc);

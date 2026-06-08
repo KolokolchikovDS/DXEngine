@@ -5,14 +5,16 @@ namespace gfx
   export enum class ERenderPassInstance
   {
     Undefined,
-    InstanceCullCompute,
-    MeshletCullCompute,
-    MeshletGeo,
+    
+    InstanceCull,
+    MeshletCullArgs,
+    MeshletCull,
+    MeshletDrawArgs,
+    MeshletDraw,
 
     ScreenSpaceText,
     ScreenSpaceComposite,
 
     DebugDraw,
   };
-
 }

@@ -1,6 +1,5 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include  <Shared/GraphicConfig.h>
 module Engine.Graphics.Renderer;
 
 import Engine.Graphics.RHI.DX12.FrameManager;
@@ -13,6 +12,7 @@ import Engine.Graphics.RenderPassBuilder;
 import Engine.Graphics.RenderPassDescription;
 import Engine.Graphics.RenderPassInstance;
 import Engine.Graphics.RenderPass;
+import Engine.Graphics.RenderPassRegistry;
 
 import Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Math;
@@ -36,38 +36,10 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
     m_renderResources{m_deviceManager.rhiDevice()},
     m_frameGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_renderResources}
 {
-  using namespace std::literals;
-
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager};
 
-  CRenderPassDesc instanceCullDesc{ERenderPassInstance::InstanceCullCompute, ERenderPassType::Compute, "InstanceCull"sv};
-  instanceCullDesc.addResource(pushConstantsDesc(sizeof(uint32)))
-                  .addResource(constantsBufferDesc(ERenderResource::FrameData))
-                  .addResource(srvStructuredBufferDesc(ERenderResource::InstancesBatches))
-                  .addResource(srvStructuredBufferDesc(ERenderResource::InstancesData))
-                  .addResource(srvStructuredBufferDesc(ERenderResource::MeshletLods))
-                  .addResource(srvStructuredBufferDesc(ERenderResource::Meshlets))
-                  .addResource(uavRawBufferDesc(ERenderResource::FrameCounts))
-                  .addResource(uavStructuredBufferDesc(ERenderResource::MeshletCandidates));
-
-  m_frameGraph.addPass(
-      builder.buildRenderPass(
-          instanceCullDesc,
-          [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameCounts& frameCounts)
-          {
-            const auto& resources = pass.resourceManager();
-            cmdList->clearBufferUInt(resources.getBuffer(ERenderResource::FrameCounts), 0);
-
-            nvrhi::ComputeState state;
-            state.pipeline = pass.computePipeline();
-            state.addBindingSet(pass.bindingSet());
-            cmdList->setComputeState(state);
-
-            uint32 instanceCount = static_cast<uint32>(frameCounts.instanceCount);
-            cmdList->setPushConstants(&instanceCount, sizeof(uint32));
-            const uint32 dispatchX = (instanceCount + COMPUTE_GROUP_SIZE_X - 1) / COMPUTE_GROUP_SIZE_X;
-            cmdList->dispatch(dispatchX, 1, 1);
-          }));
+  registerInstanceCullPass(builder, m_frameGraph);
+  
 }
 
 void gfx::CRenderer::init()

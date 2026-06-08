@@ -23,71 +23,79 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::IDevice* pDevice)
 {
   m_instancedBatchesLocal.reserve(512);
 
+  // Persistent Buffers
+  
   m_buffers.emplace(
       ERenderResource::GlyphVertices,
-      CBuffer{m_device, EBufferType::Structured, "Glyph Vertices ", c_glyphVerticesCapacity, sizeof(core::GlyphVertexType), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Vertices ", c_glyphVerticesCapacity, sizeof(core::GlyphVertexType), 1});
 
   m_buffers.emplace(
       ERenderResource::GlyphTriangles,
-      CBuffer{m_device, EBufferType::Structured, "Glyph Triangles ", c_glyphPrimitivesCapacity, sizeof(core::GlyphTriangleType), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Triangles ", c_glyphPrimitivesCapacity, sizeof(core::GlyphTriangleType), 1});
 
   m_buffers.emplace(
       ERenderResource::GlyphPrimitives,
-      CBuffer{m_device, EBufferType::Structured, "Glyph Primitives ", c_glyphPrimitivesCapacity, sizeof(core::EGlyphPrimitiveType), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Primitives ", c_glyphPrimitivesCapacity, sizeof(core::EGlyphPrimitiveType), 1});
 
   m_buffers.emplace(
       ERenderResource::GlyphRenderItems,
-      CBuffer{m_device, EBufferType::Structured, "Glyph Render Items ", c_glyphsCapacity, sizeof(core::GlyphRenderItem), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Render Items ", c_glyphsCapacity, sizeof(core::GlyphRenderItem), 1});
 
   m_buffers.emplace(
       ERenderResource::MeshletVertexPositions,
-      CBuffer{m_device, EBufferType::Raw, "Vertex Positions ", c_verticesCapacity, sizeof(VertexPosition), 1});
+      CBuffer{m_device, EBufferType::RawSrv, "Vertex Positions ", c_verticesCapacity, sizeof(VertexPosition), 1});
 
   m_buffers.emplace(
       ERenderResource::MeshletVertexAttributes,
-      CBuffer{m_device, EBufferType::Raw, "Vertex Attributes ", c_verticesCapacity, sizeof(VertexAttribute), 1});
+      CBuffer{m_device, EBufferType::RawSrv, "Vertex Attributes ", c_verticesCapacity, sizeof(VertexAttribute), 1});
 
   m_buffers.emplace(
       ERenderResource::Meshlets,
-      CBuffer{m_device, EBufferType::Structured, "Meshlets ", c_meshletsCapacity, sizeof(Meshlet), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Meshlets ", c_meshletsCapacity, sizeof(Meshlet), 1});
 
   m_buffers.emplace(
       ERenderResource::MeshletBounds,
-      CBuffer{m_device, EBufferType::Structured, "Meshlet Bounds", c_meshletsCapacity, sizeof(MeshletBounds), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet Bounds", c_meshletsCapacity, sizeof(MeshletBounds), 1});
 
   m_buffers.emplace(
       ERenderResource::MeshletTriangles,
-      CBuffer{m_device, EBufferType::Structured, "Meshlet Triangles", c_meshletTrianglesCapacity, sizeof(uint32), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet Triangles", c_meshletTrianglesCapacity, sizeof(uint32), 1});
 
   m_buffers.emplace(
       ERenderResource::MeshletLods,
-      CBuffer{m_device, EBufferType::Structured, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
 
 
   m_buffers.emplace(
       ERenderResource::TextRenderQueue,
-      CBuffer{m_device, EBufferType::Structured, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
+      CBuffer{m_device, EBufferType::StructuredSrv, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
               core::c_numFlyFrames});
 
   m_buffers.emplace(
       ERenderResource::DebugLinesRenderQueue,
-      CBuffer{m_device, EBufferType::Structured, "Debug Lines Render Queue ", c_initialDebugLinesCapacity, sizeof(DebugLineRenderItem),
+      CBuffer{m_device, EBufferType::StructuredSrv, "Debug Lines Render Queue ", c_initialDebugLinesCapacity, sizeof(DebugLineRenderItem),
               core::c_numFlyFrames});
 
   m_buffers.emplace(
       ERenderResource::InstancesData,
-      CBuffer{m_device, EBufferType::Structured, "Instance Data ", c_initialInstanceCapacity, sizeof(InstanceData),
+      CBuffer{m_device, EBufferType::StructuredSrv, "Instance Data ", c_initialInstanceCapacity, sizeof(InstanceData),
               core::c_numFlyFrames});
 
   m_buffers.emplace(
       ERenderResource::InstancesBatches,
-      CBuffer{m_device, EBufferType::Structured, "Instanced Batches ", c_initialInstanceCapacity, sizeof(InstancedBatch),
+      CBuffer{m_device, EBufferType::StructuredSrv, "Instanced Batches ", c_initialInstanceCapacity, sizeof(InstancedBatch),
               core::c_numFlyFrames});
 
   m_buffers.emplace(
       ERenderResource::FrameData,
       CBuffer{m_device, EBufferType::Constant, "Frame Data ", c_initialInstanceCapacity, sizeof(FrameData),
               core::c_numFlyFrames});
+
+  
+  // Transient Buffers
+  
+
+  
 }
 
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)

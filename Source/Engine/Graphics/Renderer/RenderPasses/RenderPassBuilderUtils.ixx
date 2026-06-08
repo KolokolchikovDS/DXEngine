@@ -35,13 +35,13 @@ namespace gfx
     }
   }
 
-  nvrhi::ShaderHandle createShader(nvrhi::DeviceHandle device, FStringView shaderName, nvrhi::ShaderType type)
+  nvrhi::ShaderHandle createShader(nvrhi::DeviceHandle device, FString shaderName, nvrhi::ShaderType type)
   {
     const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
     CShaderFactory shaderFactory{device, shaderPath};
 
     const auto entryPoint = getShaderEntryPoint(type);
-    const auto name       = FString{shaderName};
+    const auto name       = std::move(shaderName);
     auto result           = shaderFactory.createShader(name.data(), entryPoint.c_str(), nullptr, type);
     CHECK(result != nullptr)
     return result;
@@ -290,7 +290,7 @@ namespace gfx
 
     const auto visibility = getShaderVisibilityByPassType(desc.type());
     auto layoutDesc       = nvrhi::BindingLayoutDesc{}.setVisibility(visibility);
-    
+
     for (const auto& resourceDesc : desc.resources())
       layoutDesc.addItem(getBindingItem<nvrhi::BindingLayoutItem>(resourceDesc, slots, resources));
 
@@ -308,7 +308,7 @@ namespace gfx
     BindingSlots slots{};
 
     auto setDesc = nvrhi::BindingSetDesc{};
-    
+
     for (const auto& resourceDesc : desc.resources())
       setDesc.addItem(getBindingItem<nvrhi::BindingSetItem>(resourceDesc, slots, resources));
 

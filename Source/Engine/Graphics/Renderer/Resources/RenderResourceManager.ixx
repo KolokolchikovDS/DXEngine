@@ -30,6 +30,7 @@ namespace gfx
     FrameCounts,
 
     MeshletCandidates,
+    VisibleMeshlets,
     IndirectArgsMeshletCull,
     IndirectArgsMeshletDraw,
 

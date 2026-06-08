@@ -14,8 +14,10 @@ namespace gfx
 {
   export enum class EBufferType
   {
-    Structured,
-    Raw,
+    StructuredSrv,
+    StructuredUav,
+    RawSrv,
+    RawUav,
     Constant
   };
 
@@ -29,12 +31,26 @@ namespace gfx
       const FString& name)
   {
     for (size_t i = 0; i < numBuffs; ++i)
-      if (bufferType == EBufferType::Structured)
-        result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer"));
-      else if (bufferType == EBufferType::Raw)
-        result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer"));
-      else if (bufferType == EBufferType::Constant)
-        result.push_back(createConstantBuffer(device, typeSize, name + "ConstantBuffer"));
+    {
+      switch (bufferType)
+      {
+        case EBufferType::StructuredSrv:
+          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer Srv", false));
+          break;
+        case EBufferType::StructuredUav:
+          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer Srv", true));
+          break;
+        case EBufferType::RawSrv:
+          result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer Srv", false));
+          break;
+        case EBufferType::RawUav:
+          result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer Srv", true));
+        case EBufferType::Constant:
+          result.push_back(createConstantBuffer(device, typeSize, name + "ConstantBuffer"));
+          break;
+        default: BROKEN_INVARIANT("Not implemented")
+      }
+    }
   }
 
   export class CBuffer
@@ -73,6 +89,7 @@ namespace gfx
   CBuffer::CBuffer(
       nvrhi::IDevice* device,
       EBufferType bufferType,
+
       const FString& name,
       size_t initialCapacity,
       size_t typeSize,
