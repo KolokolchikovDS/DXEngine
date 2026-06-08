@@ -12,6 +12,7 @@ import Engine.Graphics.Core.Types;
 import Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.RenderPass;
+import Engine.Graphics.RenderPassInstance;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -26,11 +27,14 @@ namespace gfx
     void render(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
     void resize();
 
-    void addPass(CRenderPass)
+    void addPass(ERenderPassInstance key, CRenderPass pass)
     {
+      renderPasses.emplace(key, std::move(pass));
     }
 
   private:
+    FHashFlatMap<ERenderPassInstance, CRenderPass> renderPasses;
+
     CInstanceCullComputePass m_instanceCull;
     CMeshletCullComputePass m_meshletCull;
     CMeshletGPass m_meshletGeo;

@@ -1,6 +1,5 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <Core/CheckMacros.h>
 export module Engine.Graphics.RenderPass;
 
 import Engine.Graphics.RenderPassDescription;
