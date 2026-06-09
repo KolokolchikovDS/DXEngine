@@ -2,20 +2,16 @@ export module Engine.Graphics.RenderPassRegistry;
 
 import Engine.Graphics.FrameGraph;
 import Engine.Graphics.RenderPassBuilder;
-import Engine.Graphics.RenderPassDescription;
-import Engine.Graphics.RenderPassInstance;
-import Engine.Graphics.RenderResourceManager;
 
-import Engine.Graphics.Core.Types;
-
-import Engine.Foundation.CoreTypes;
+import Engine.Graphics.InstanceCullPassRegistry;
+import Engine.Graphics.MeshletCullPassRegistry;
 
 
-export namespace gfx
+ namespace gfx
 {
-  void registerInstanceCullPass(const CRenderPassBuilder&, CFrameGraph&);
-  void registerMeshletCullArgsPass(const CRenderPassBuilder&, CFrameGraph&);
-  void registerMeshletCullPass(const CRenderPassBuilder&, CFrameGraph&);
-  void registerMeshletDrawArgsPass(const CRenderPassBuilder&, CFrameGraph&);
-  void registerMeshletDrawPass(const CRenderPassBuilder&, CFrameGraph&);
+  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    registerInstanceCullPass(builder, frameGraph);
+    registerMeshletCullPass(builder, frameGraph);
+  }
 }

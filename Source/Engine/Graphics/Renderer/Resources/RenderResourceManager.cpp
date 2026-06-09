@@ -111,6 +111,11 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::IDevice* pDevice)
       ERenderResource::MeshletCandidates,
       CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Candidates ", MAX_VISIBLE_MESHLETS, sizeof(MeshletCandidate),
               core::c_numFlyFrames});
+
+  bufferInserter(
+    ERenderResource::VisibleMeshlets,
+    CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", MAX_VISIBLE_MESHLETS, sizeof(MeshletRenderItem),
+            core::c_numFlyFrames});
 }
 
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)

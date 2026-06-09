@@ -7,9 +7,9 @@ cbuffer ConstanBuffer : register(b0)
   FrameData g_frameData;
 }
 
-StructuredBuffer<InstanceData> g_instanceData : register(t2);
-StructuredBuffer<MeshletBounds> g_meshletBounds : register(t3);
-StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t4);
+StructuredBuffer<InstanceData> g_instanceData : register(t0);
+StructuredBuffer<MeshletBounds> g_meshletBounds : register(t1);
+StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t2);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);

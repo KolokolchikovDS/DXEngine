@@ -52,9 +52,9 @@ void gfx::CMeshletCullComputePass::execute(nvrhi::CommandListHandle cmdList, con
   {
     auto bindingSetDesc = nvrhi::BindingSetDesc()
                           .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->getBuffer(ERenderResource::FrameData)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->getBuffer(ERenderResource::InstancesData)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->getBuffer(ERenderResource::MeshletBounds)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(4, cullPass.meshletCandidatesBuffer()))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->getBuffer(ERenderResource::InstancesData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(ERenderResource::MeshletBounds)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, cullPass.meshletCandidatesBuffer()))
 
                           .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, cullPass.frameCountsBuffer()))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_visibleMeshletsBuffer));
@@ -113,9 +113,9 @@ bool gfx::CMeshletCullComputePass::createBindingLayout()
     auto layoutDesc = nvrhi::BindingLayoutDesc{}
                       .setVisibility(nvrhi::ShaderType::Compute)
                       .addItem(nvrhi::BindingLayoutItem::ConstantBuffer(0)) // b0: frame data
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: instance data
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(3)) // t3: Meshlet Bounds
-                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(4)) // t4: Meshlet Candidates
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(0)) // t0: instance data
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)) // t1: Meshlet Bounds
+                      .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(2)) // t2: Meshlet Candidates
 
                       .addItem(nvrhi::BindingLayoutItem::RawBuffer_UAV(0)) // u0: Frame Counters (output)
                       .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_UAV(1)); // u1: Visible Meshlets (output)

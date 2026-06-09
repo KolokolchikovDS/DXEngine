@@ -11,12 +11,12 @@ import Engine.Graphics.RenderResourceManager;
 import <functional>;
 import <variant>;
 
-export namespace gfx
+namespace gfx
 {
-  class CRenderPass;
+  export class CRenderPass;
 
-  using PassExecuteFunction = std::function<void(const CRenderPass&, nvrhi::CommandListHandle, const RenderFrameCounts&)>;
-  using PipelineVariant     = std::variant<nvrhi::ComputePipelineHandle, nvrhi::MeshletPipelineHandle, nvrhi::GraphicsPipelineHandle>;
+  export using PassExecuteFunction = std::function<void(const CRenderPass&, nvrhi::CommandListHandle, const RenderFrameCounts&)>;
+  export using PipelineVariant     = std::variant<nvrhi::ComputePipelineHandle, nvrhi::MeshletPipelineHandle, nvrhi::GraphicsPipelineHandle>;
 
   class CRenderPass
   {
