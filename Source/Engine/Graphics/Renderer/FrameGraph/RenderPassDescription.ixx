@@ -110,25 +110,25 @@ export namespace gfx
                         .resourceInstance = resourceInstance};
   }
 
-  ResourceDesc srvStructuredBufferDesc(ERenderResource resourceInstance)
+  ResourceDesc structuredBufferSrvDesc(ERenderResource resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::StructuredBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  ResourceDesc uavStructuredBufferDesc(ERenderResource resourceInstance)
+  ResourceDesc structuredBufferUavDesc(ERenderResource resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::StructuredBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  ResourceDesc srvRawBufferDesc(ERenderResource resourceInstance)
+  ResourceDesc rawBufferSrvDesc(ERenderResource resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::RawBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  ResourceDesc uavRawBufferDesc(ERenderResource resourceInstance)
+  ResourceDesc rawBufferUavDesc(ERenderResource resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::RawBuffer,
                         .resourceInstance = resourceInstance};

@@ -21,13 +21,13 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "MeshletCull"};
     passDesc.addResource(constantBufferDesc(ERenderResource::FrameData))
-            .addResource(srvStructuredBufferDesc(ERenderResource::InstancesData))
-            .addResource(srvStructuredBufferDesc(ERenderResource::MeshletBounds))
-            .addResource(srvStructuredBufferDesc(ERenderResource::MeshletCandidates))
-            .addResource(uavRawBufferDesc(ERenderResource::FrameCounts))
-            .addResource(uavStructuredBufferDesc(ERenderResource::VisibleMeshlets));
+            .addResource(structuredBufferSrvDesc(ERenderResource::InstancesData))
+            .addResource(structuredBufferSrvDesc(ERenderResource::MeshletBounds))
+            .addResource(structuredBufferSrvDesc(ERenderResource::MeshletCandidates))
+            .addResource(rawBufferUavDesc(ERenderResource::FrameCounts))
+            .addResource(structuredBufferUavDesc(ERenderResource::VisibleMeshlets));
 
-    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameCounts&)
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
     {
       const auto& resources = pass.resourceManager();
       cmdList->clearBufferUInt(resources.getBuffer(ERenderResource::MeshletDrawArgs), 0);

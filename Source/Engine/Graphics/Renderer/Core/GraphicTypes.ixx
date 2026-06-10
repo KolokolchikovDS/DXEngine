@@ -20,16 +20,17 @@ export namespace gfx
     bool operator==(const MeshRenderItem& rhs) const noexcept = default;
   };
 
-  struct RenderResources
-  {
-    nvrhi::IFramebuffer* pFrameBuffer = nullptr;
-  };
-
   struct RenderFrameCounts
   {
     size_t instanceCount;
     size_t glyphCount;
     size_t debugLinesCount;
     size_t frameIndex;
+  };
+
+  struct RenderFrameContext
+  {
+    RenderFrameCounts counts;
+    nvrhi::IFramebuffer* pFrameBuffer = nullptr;
   };
 }

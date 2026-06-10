@@ -15,7 +15,7 @@ namespace gfx
 {
   export class CRenderPass;
 
-  export using PassExecuteFunction = std::function<void(const CRenderPass&, nvrhi::CommandListHandle, const RenderFrameCounts&)>;
+  export using PassExecuteFunction = std::function<void(const CRenderPass&, nvrhi::CommandListHandle, const RenderFrameContext&)>;
   export using PipelineVariant     = std::variant<nvrhi::ComputePipelineHandle, nvrhi::MeshletPipelineHandle, nvrhi::GraphicsPipelineHandle>;
 
   class CRenderPass
@@ -48,10 +48,10 @@ namespace gfx
     void disable() noexcept { m_disabled = true; }
     void activate() noexcept { m_disabled = false; }
 
-    void execute(nvrhi::CommandListHandle cmdList, const RenderFrameCounts& counts)
+    void execute(nvrhi::CommandListHandle cmdList, const RenderFrameContext& context) const
     {
       if (!m_disabled)
-        m_executeFunc(*this, cmdList, counts);
+        m_executeFunc(*this, cmdList, context);
     }
 
     const CRenderResourceManager& resourceManager() const noexcept { return m_resourceManager; }

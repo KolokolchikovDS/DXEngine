@@ -24,7 +24,7 @@ namespace gfx
   {
   public:
     CFrameGraph(nvrhi::IDevice*, const nvrhi::FramebufferInfoEx&, const CRenderResourceManager&);
-    void render(nvrhi::CommandListHandle, const RenderResources&, const RenderFrameCounts&);
+    void render(nvrhi::CommandListHandle, const RenderFrameContext&);
     void resize();
 
     void addPass(ERenderPassInstance key, CRenderPass pass)
@@ -34,12 +34,5 @@ namespace gfx
 
   private:
     FHashFlatMap<ERenderPassInstance, CRenderPass> renderPasses;
-
-    CInstanceCullComputePass m_instanceCull;
-    CMeshletCullComputePass m_meshletCull;
-    CMeshletGPass m_meshletGeo;
-    CScreenSpaceTextPass m_ssText;
-    CCompositePass m_composite;
-    CDebugDrawPass m_debugDraw;
   };
 }
