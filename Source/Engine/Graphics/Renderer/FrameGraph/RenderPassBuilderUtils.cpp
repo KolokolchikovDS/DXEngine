@@ -201,7 +201,7 @@ namespace
     {
       case ERenderPassType::Compute:
         return nvrhi::ShaderType::Compute;
-      case ERenderPassType::Mesh:
+      case ERenderPassType::Meshlet:
         return nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel;
       case ERenderPassType::Graphics:
         return nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel;

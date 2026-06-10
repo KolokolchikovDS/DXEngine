@@ -4,8 +4,7 @@
 
 cbuffer PushConstants : register(b0)
 {
-  uint dispatchLinesCount;
-  float padding[3];
+  DebugLinesCount g_count;
 };
 
 cbuffer ConstanBuffer : register(b1)
@@ -37,19 +36,17 @@ void MS(
     )
 {
   uint globalIndex = gid * GROUP_SIZE + gtid;
-  bool isValid     = globalIndex < dispatchLinesCount;
+  bool isValid     = globalIndex < g_count.value;
 
   uint linesInGroup = 0;
   
-  if ((gid + 1) * GROUP_SIZE <= dispatchLinesCount)
+  if ((gid + 1) * GROUP_SIZE <= g_count.value)
     linesInGroup = GROUP_SIZE;
   else
-    linesInGroup = dispatchLinesCount - (gid * GROUP_SIZE);
-
-
+    linesInGroup = g_count.value - (gid * GROUP_SIZE);
+  
   SetMeshOutputCounts(linesInGroup * 4, linesInGroup * 2);
-
-
+  
   CameraData camera = g_frameData.camera;
   if (isValid)
   {

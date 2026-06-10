@@ -28,7 +28,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     case ERenderPassType::Compute:
       pipeline = createComputePipeline(m_device, bindingLayout, passDesc);
       break;
-    case ERenderPassType::Mesh:
+    case ERenderPassType::Meshlet:
       pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState));
       break;
     case ERenderPassType::Graphics:

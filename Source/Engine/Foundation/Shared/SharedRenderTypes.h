@@ -34,9 +34,9 @@ struct DebugLineRenderItem
   UINT32 color;
 };
 
-struct DebugLines
+struct DebugLinesCount
 {
-  UINT32 linesCount;
+  UINT32 value;
   float padding[3];
 };
 

@@ -17,7 +17,7 @@ export namespace gfx
   {
     Graphics,
     Compute,
-    Mesh,
+    Meshlet,
   };
 
   enum class EShaderType
@@ -62,7 +62,7 @@ export namespace gfx
         m_type(type),
         m_passInstance{pass}
     {
-      if (type == ERenderPassType::Graphics || type == ERenderPassType::Mesh)
+      if (type == ERenderPassType::Graphics || type == ERenderPassType::Meshlet)
         BROKEN_INVARIANT("A Pixel Shader must be set for the Graphics and Mesh passes.")
     }
 

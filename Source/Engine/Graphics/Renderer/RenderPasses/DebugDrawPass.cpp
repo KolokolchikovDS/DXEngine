@@ -52,7 +52,7 @@ void gfx::CDebugDrawPass::execute(
     createPipeline(resources.pFrameBuffer->getFramebufferInfo());
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
-                        .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(DebugLines)))
+                        .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(DebugLinesCount)))
                         .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_resources->getBuffer(ERenderResource::FrameData)))
                         .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(ERenderResource::DebugLinesRenderQueue)));
 
@@ -66,9 +66,9 @@ void gfx::CDebugDrawPass::execute(
 
   cmdList->setMeshletState(state);
 
-  DebugLines lines;
+  DebugLinesCount lines;
   lines.linesCount = static_cast<uint32>(counts.debugLinesCount);
-  cmdList->setPushConstants(&lines, sizeof(DebugLines));
+  cmdList->setPushConstants(&lines, sizeof(DebugLinesCount));
 
   const auto dispatchXSize = static_cast<uint32>(counts.debugLinesCount) / 64 + 1;
   cmdList->dispatchMesh(dispatchXSize, 1, 1);
@@ -96,7 +96,7 @@ bool gfx::CDebugDrawPass::createBindingLayout()
 {
   auto layoutDesc = nvrhi::BindingLayoutDesc{}
                     .setVisibility(nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel)
-                    .addItem(nvrhi::BindingLayoutItem::PushConstants(0, sizeof(DebugLines))) //b0 LinesCount
+                    .addItem(nvrhi::BindingLayoutItem::PushConstants(0, sizeof(DebugLinesCount))) //b0 LinesCount
                     .addItem(nvrhi::BindingLayoutItem::ConstantBuffer(1)) // b1: frame data
                     .addItem(nvrhi::BindingLayoutItem::StructuredBuffer_SRV(1)); // t1: LineRender Item
 
