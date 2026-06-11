@@ -8,7 +8,7 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  export enum class ESamplerPreset
+  export enum class ESampler
   {
     PointClamp,
     PointWrap,
@@ -16,50 +16,48 @@ namespace gfx
     LinearWrap,
     AnisotropicClamp,
     AnisotropicWrap,
-    Shadow,
-    
-    Count
+    Shadow
   };
   
-  export inline nvrhi::SamplerHandle createSamplerFromPreset(nvrhi::IDevice* device, ESamplerPreset preset)
+  nvrhi::SamplerHandle createSampler(nvrhi::IDevice* device, ESampler sampler)
   {
     nvrhi::SamplerDesc desc;
 
-    switch (preset)
+    switch (sampler)
     {
-      case ESamplerPreset::PointClamp:
+      case ESampler::PointClamp:
         desc.setAllFilters(false);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
         break;
 
-      case ESamplerPreset::PointWrap:
+      case ESampler::PointWrap:
         desc.setAllFilters(false);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
         break;
 
-      case ESamplerPreset::LinearClamp:
+      case ESampler::LinearClamp:
         desc.setAllFilters(true);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
         break;
 
-      case ESamplerPreset::LinearWrap:
+      case ESampler::LinearWrap:
         desc.setAllFilters(true);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
         break;
 
-      case ESamplerPreset::AnisotropicClamp:
+      case ESampler::AnisotropicClamp:
         desc.setAllFilters(true);
         desc.setMaxAnisotropy(16.f);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
         break;
 
-      case ESamplerPreset::AnisotropicWrap:
+      case ESampler::AnisotropicWrap:
         desc.setAllFilters(true);
         desc.setMaxAnisotropy(16.f);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
         break;
 
-      case ESamplerPreset::Shadow:
+      case ESampler::Shadow:
         desc.setAllFilters(true);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Border);
         desc.setBorderColor(nvrhi::Color(1.f));
@@ -80,22 +78,28 @@ namespace gfx
 
     explicit CSamplerCache(nvrhi::IDevice* device)
     {
-      for (uint8 i = 0; i < static_cast<uint8>(ESamplerPreset::Count); ++i)
-        m_samplers[i] = createSamplerFromPreset(device, static_cast<ESamplerPreset>(i));
+      auto samplerCreator = [&](ESampler sampler) { m_samplers.emplace(sampler, createSampler(device, sampler)); };
+      
+      samplerCreator(ESampler::PointClamp);
+      samplerCreator(ESampler::PointWrap);
+      samplerCreator(ESampler::LinearClamp);
+      samplerCreator(ESampler::LinearWrap);
+      samplerCreator(ESampler::AnisotropicClamp);
+      samplerCreator(ESampler::AnisotropicWrap);
+      samplerCreator(ESampler::Shadow);
     }
 
-    nvrhi::SamplerHandle get(ESamplerPreset preset) const noexcept
+    nvrhi::SamplerHandle get(ESampler preset) const noexcept
     {
-      return m_samplers[static_cast<uint8>(preset)];
+      return m_samplers.at(preset);
     }
 
-    nvrhi::SamplerHandle operator[](ESamplerPreset preset) const noexcept
+    nvrhi::SamplerHandle operator[](ESampler preset) const noexcept
     {
       return get(preset);
     }
 
   private:
-    static constexpr size_t c_count = static_cast<size_t>(ESamplerPreset::Count);
-    nvrhi::SamplerHandle m_samplers[c_count] = {};
+    FHashFlatMap<ESampler, nvrhi::SamplerHandle> m_samplers;
   };
 }
