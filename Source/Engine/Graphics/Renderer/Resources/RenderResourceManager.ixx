@@ -6,6 +6,7 @@ export module Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.Utils;
 import Engine.Graphics.Buffer;
+import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
@@ -68,7 +69,7 @@ namespace gfx
 
     nvrhi::BufferHandle getBuffer(ERenderResource resource) const;
     nvrhi::TextureHandle getTexture(ERenderResource resource) const;
-    nvrhi::SamplerHandle getSampler(ERenderResource resource) const;
+    nvrhi::SamplerHandle getSampler(ESampler) const;
 
 
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
@@ -80,6 +81,7 @@ namespace gfx
     size_t m_frameIndex = 0;
 
     FHashFlatMap<ERenderResource, CBuffer> m_buffers;
+    CSamplerCache m_samplers;
 
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;

@@ -247,9 +247,9 @@ nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(ERenderResource) co
   return nvrhi::TextureHandle{};
 }
 
-nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ERenderResource) const
+nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ESampler sampler) const
 {
-  return nvrhi::SamplerHandle{};
+  return m_samplers.get(sampler);
 }
 
 const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const

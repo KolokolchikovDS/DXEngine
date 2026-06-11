@@ -89,12 +89,12 @@ namespace gfx
       samplerCreator(ESampler::Shadow);
     }
 
-    nvrhi::SamplerHandle get(ESampler preset) const noexcept
+    nvrhi::SamplerHandle get(ESampler preset) const
     {
       return m_samplers.at(preset);
     }
 
-    nvrhi::SamplerHandle operator[](ESampler preset) const noexcept
+    nvrhi::SamplerHandle operator[](ESampler preset) const
     {
       return get(preset);
     }
