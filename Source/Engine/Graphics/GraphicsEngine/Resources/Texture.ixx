@@ -3,8 +3,10 @@ module;
 #include <Core/CheckMacros.h>
 export module Engine.Graphics.Texture;
 
-import Engine.Graphics.Utils;
 import Engine.Foundation.CoreTypes;
+
+import <algorithm>;
+import <utility>;
 
 
 export namespace gfx
@@ -25,7 +27,6 @@ export namespace gfx
     bool isTypeless                   = false;
     nvrhi::Color clearValue           = nvrhi::Color(0.f);
   };
-
 
   TextureParams colorTarget(uint32 width, uint32 height, nvrhi::Format fmt = nvrhi::Format::RGBA8_UNORM, uint32 samples = 1)
   {
@@ -84,88 +85,118 @@ export namespace gfx
     params.dimension = nvrhi::TextureDimension::TextureCube;
     return params;
   }
+  
+  nvrhi::TextureHandle createTexture(nvrhi::IDevice* device, const TextureParams& params, const FString& debugName)
+  {
+    nvrhi::TextureDesc desc;
+    desc.width          = params.width;
+    desc.height         = params.height;
+    desc.depth          = params.depth;
+    desc.mipLevels      = params.mipLevels;
+    desc.arraySize      = params.arraySize;
+    desc.sampleCount    = params.sampleCount;
+    desc.format         = params.format;
+    desc.dimension      = params.dimension;
+    desc.isRenderTarget = params.isRenderTarget;
+    desc.isUAV          = params.isUAV;
+    desc.isTypeless     = params.isTypeless;
+    desc.debugName      = debugName;
 
+    if (params.isRenderTarget || params.isDepthStencil)
+    {
+      desc.useClearValue = true;
+      desc.clearValue    = params.clearValue;
+    }
+
+    if (params.isDepthStencil)
+      desc.enableAutomaticStateTracking(nvrhi::ResourceStates::DepthWrite);
+    else if (params.isRenderTarget)
+      desc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget);
+    else if (params.isUAV)
+      desc.enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess);
+    else
+      desc.enableAutomaticStateTracking(nvrhi::ResourceStates::ShaderResource);
+
+    return device->createTexture(desc);
+  }
+
+  void writeTextureData(
+      nvrhi::CommandListHandle cmdList,
+      nvrhi::TextureHandle texture,
+      const TextureParams& params,
+      const void* data,
+      uint32 mipLevel,
+      uint32 arraySlice)
+  {
+    if (!data)
+      return;
+
+    const uint32 mipWidth   = std::max(1u, params.width >> mipLevel);
+    const auto bytesPerBlock = nvrhi::getFormatInfo(params.format).bytesPerBlock;
+    const auto rowPitch      = mipWidth * bytesPerBlock;
+
+    cmdList->writeTexture(texture, arraySlice, mipLevel, data, rowPitch);
+  }
+  
   class CTexture
   {
   public:
-    CTexture() = default;
-
-    explicit CTexture(nvrhi::IDevice* device, const TextureParams& params, const FString& debugName)
-      : m_params{params},
+    explicit CTexture(nvrhi::IDevice* device, const TextureParams& params, const FString& debugName, size_t numTextures = 1)
+      : m_device{device},
+        m_params{params},
         m_debugName{debugName}
     {
-      m_handle = createFromParams(device);
-      CHECK_MSG(m_handle, "Failed to create texture: " + debugName)
+      CHECK_MSG(numTextures > 0, "Count of textures must be greater than 0")
+      m_handles.reserve(numTextures);
+      createHandles(numTextures);
     }
+    
+    nvrhi::TextureHandle handle(size_t index = 0) const noexcept { return m_handles[index]; }
+    nvrhi::TextureHandle readHandle() const noexcept { return m_handles[m_readIndex]; }
+    nvrhi::TextureHandle writeHandle() const noexcept { return m_handles[1 - m_readIndex]; }
+    
+    void swap() noexcept { m_readIndex = 1 - m_readIndex; }
 
-    void resize(nvrhi::IDevice* device, uint32 width, uint32 height)
+    size_t count() const noexcept { return m_handles.size(); }
+
+    void resize(uint32 width, uint32 height)
     {
       m_params.width  = width;
       m_params.height = height;
-      m_handle        = createFromParams(device);
-      CHECK_MSG(m_handle, "Failed to recreate texture: " + m_debugName)
+      const auto n    = m_handles.size();
+      m_handles.clear();
+      createHandles(n);
     }
 
-    void uploadData(nvrhi::CommandListHandle cmdList, const void* data, size_t dataSize, uint32 mipLevel = 0, uint32 arraySlice = 0)
+    void uploadData(nvrhi::CommandListHandle cmdList, const void* data, uint32 mipLevel = 0, uint32 arraySlice = 0, size_t index = 0)
     {
-      if (!data || dataSize == 0)
-        return;
-
-      const uint32 mipWidth  = std::max(1u, m_params.width >> mipLevel);
-      const uint32 mipHeight = std::max(1u, m_params.height >> mipLevel);
-
-      const auto bytesPerPixel = nvrhi::getFormatInfo(m_params.format).bytesPerBlock;
-      const auto rowPitch      = mipWidth * bytesPerPixel;
-
-      cmdList->writeTexture(m_handle, arraySlice, mipLevel, data, rowPitch);
+      writeTextureData(cmdList, m_handles[index], m_params, data, mipLevel, arraySlice);
     }
 
-    nvrhi::TextureHandle handle() const noexcept { return m_handle; }
     const TextureParams& params() const noexcept { return m_params; }
     uint32 width() const noexcept { return m_params.width; }
     uint32 height() const noexcept { return m_params.height; }
     nvrhi::Format format() const noexcept { return m_params.format; }
 
-    bool operator==(const CTexture& other) const { return m_handle == other.m_handle; }
-    explicit operator bool() const noexcept { return m_handle != nullptr; }
+    bool operator==(const CTexture& other) const { return m_handles == other.m_handles; }
+    explicit operator bool() const noexcept { return !m_handles.empty() && m_handles[0] != nullptr; }
 
   private:
-    nvrhi::TextureHandle createFromParams(nvrhi::IDevice* device) const
+    void createHandles(size_t numTextures)
     {
-      nvrhi::TextureDesc desc;
-      desc.width          = m_params.width;
-      desc.height         = m_params.height;
-      desc.depth          = m_params.depth;
-      desc.mipLevels      = m_params.mipLevels;
-      desc.arraySize      = m_params.arraySize;
-      desc.sampleCount    = m_params.sampleCount;
-      desc.format         = m_params.format;
-      desc.dimension      = m_params.dimension;
-      desc.isRenderTarget = m_params.isRenderTarget;
-      desc.isUAV          = m_params.isUAV;
-      desc.isTypeless     = m_params.isTypeless;
-      desc.debugName      = m_debugName;
-
-      if (m_params.isRenderTarget || m_params.isDepthStencil)
+      for (size_t i = 0; i < numTextures; ++i)
       {
-        desc.useClearValue = true;
-        desc.clearValue    = m_params.clearValue;
+        const auto name = numTextures == 1 ? m_debugName : m_debugName + FString(std::to_string(i).c_str());
+        auto handle     = createTexture(m_device, m_params, name);
+        CHECK_MSG(handle, "Failed to create texture: " + name)
+        m_handles.push_back(handle);
       }
-
-      if (m_params.isDepthStencil)
-        desc.enableAutomaticStateTracking(nvrhi::ResourceStates::DepthWrite);
-      else if (m_params.isRenderTarget)
-        desc.enableAutomaticStateTracking(nvrhi::ResourceStates::RenderTarget);
-      else if (m_params.isUAV)
-        desc.enableAutomaticStateTracking(nvrhi::ResourceStates::UnorderedAccess);
-      else
-        desc.enableAutomaticStateTracking(nvrhi::ResourceStates::ShaderResource);
-
-      return device->createTexture(desc);
     }
 
-    TextureParams m_params        = {};
-    FString m_debugName           = {};
-    nvrhi::TextureHandle m_handle = nullptr;
+    nvrhi::IDevice* m_device = nullptr;
+    TextureParams m_params   = {};
+    FString m_debugName      = {};
+    FVector<nvrhi::TextureHandle> m_handles;
+    size_t m_readIndex = 0;
   };
 }
