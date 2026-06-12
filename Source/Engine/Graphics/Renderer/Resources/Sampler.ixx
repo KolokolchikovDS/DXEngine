@@ -74,8 +74,6 @@ namespace gfx
   export class CSamplerCache
   {
   public:
-    CSamplerCache() = default;
-
     explicit CSamplerCache(nvrhi::IDevice* device)
     {
       auto samplerCreator = [&](ESampler sampler) { m_samplers.emplace(sampler, createSampler(device, sampler)); };
@@ -89,14 +87,14 @@ namespace gfx
       samplerCreator(ESampler::Shadow);
     }
 
-    nvrhi::SamplerHandle get(ESampler preset) const
+    nvrhi::SamplerHandle handle(ESampler preset) const
     {
       return m_samplers.at(preset);
     }
 
     nvrhi::SamplerHandle operator[](ESampler preset) const
     {
-      return get(preset);
+      return handle(preset);
     }
 
   private:

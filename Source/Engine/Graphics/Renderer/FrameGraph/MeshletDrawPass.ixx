@@ -21,13 +21,13 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::MeshletDraw;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw", "MeshletDraw"};
-    passDesc.addResource(constantBufferDesc(ERenderResource::FrameData))
-            .addResource(rawBufferSrvDesc(ERenderResource::MeshletVertexPositions))
-            .addResource(rawBufferSrvDesc(ERenderResource::MeshletVertexAttributes))
-            .addResource(structuredBufferSrvDesc(ERenderResource::MeshletTriangles))
-            .addResource(structuredBufferSrvDesc(ERenderResource::VisibleMeshlets))
-            .addResource(structuredBufferSrvDesc(ERenderResource::InstancesData))
-            .addResource(rawBufferSrvDesc(ERenderResource::FrameCounts));
+    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
+            .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleMeshlets))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
+            .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts));
     
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
@@ -37,7 +37,7 @@ namespace gfx
       nvrhi::MeshletState state;
       state.pipeline       = pass.meshletPipeline();
       state.framebuffer    = context.pFrameBuffer;
-      state.indirectParams = pass.resourceManager().getBuffer(ERenderResource::MeshletDrawArgs);
+      state.indirectParams = pass.resourceManager().getBuffer(EBufferInstance::MeshletDrawArgs);
       state.addBindingSet(pass.bindingSet());
       state.viewport.addViewportAndScissorRect(context.pFrameBuffer->getFramebufferInfo().getViewport());
 

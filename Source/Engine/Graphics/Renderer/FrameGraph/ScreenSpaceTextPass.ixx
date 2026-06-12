@@ -23,8 +23,8 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "ScreenSpaceText", "ScreenSpaceText"};
     passDesc.addResource(pushConstantsDesc(sizeof(DebugLinesCount)))
-            .addResource(constantBufferDesc(ERenderResource::FrameData))
-            .addResource(structuredBufferSrvDesc(ERenderResource::DebugLinesRenderQueue));
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::DebugLinesRenderQueue));
     
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {

@@ -7,6 +7,7 @@ export module Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.Utils;
 import Engine.Graphics.Buffer;
 import Engine.Graphics.Sampler;
+import Engine.Graphics.Texture;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
@@ -23,7 +24,7 @@ import Engine.Foundation.CpuProfiler;
 
 namespace gfx
 {
-  export enum class ERenderResource
+  export enum class EBufferInstance
   {
     Undefined,
 
@@ -53,8 +54,9 @@ namespace gfx
     VisibleMeshlets,
     MeshletCullArgs,
     MeshletDrawArgs,
- 
   };
+
+  
 
   export class CRenderResourceManager
   {
@@ -67,11 +69,10 @@ namespace gfx
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
 
-    nvrhi::BufferHandle getBuffer(ERenderResource resource) const;
-    nvrhi::TextureHandle getTexture(ERenderResource resource) const;
+    nvrhi::BufferHandle getBuffer(EBufferInstance resource) const;
+    nvrhi::TextureHandle getTexture(EBufferInstance resource) const;
     nvrhi::SamplerHandle getSampler(ESampler) const;
-
-
+    
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
 
   private:
@@ -80,7 +81,7 @@ namespace gfx
     nvrhi::IDevice* m_device;
     size_t m_frameIndex = 0;
 
-    FHashFlatMap<ERenderResource, CBuffer> m_buffers;
+    FHashFlatMap<EBufferInstance, CBuffer> m_buffers;
     CSamplerCache m_samplers;
 
     FVector<InstancedBatch> m_instancedBatchesLocal;

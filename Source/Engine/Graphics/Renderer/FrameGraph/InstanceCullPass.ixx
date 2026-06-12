@@ -21,18 +21,18 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "InstanceCull"};
     passDesc.addResource(pushConstantsDesc(sizeof(uint32)))
-            .addResource(constantBufferDesc(ERenderResource::FrameData))
-            .addResource(structuredBufferSrvDesc(ERenderResource::InstancesBatches))
-            .addResource(structuredBufferSrvDesc(ERenderResource::InstancesData))
-            .addResource(structuredBufferSrvDesc(ERenderResource::MeshletLods))
-            .addResource(structuredBufferSrvDesc(ERenderResource::Meshlets))
-            .addResource(rawBufferUavDesc(ERenderResource::FrameCounts))
-            .addResource(structuredBufferUavDesc(ERenderResource::MeshletCandidates));
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesBatches))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletLods))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::Meshlets))
+            .addResource(rawBufferUavDesc(EBufferInstance::FrameCounts))
+            .addResource(structuredBufferUavDesc(EBufferInstance::MeshletCandidates));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
       const auto& resources = pass.resourceManager();
-      cmdList->clearBufferUInt(resources.getBuffer(ERenderResource::FrameCounts), 0);
+      cmdList->clearBufferUInt(resources.getBuffer(EBufferInstance::FrameCounts), 0);
 
       nvrhi::ComputeState state;
       state.pipeline = pass.computePipeline();

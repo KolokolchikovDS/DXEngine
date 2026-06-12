@@ -51,7 +51,7 @@ export namespace gfx
     uint32 size                      = 0;
     EResourceSlotType slotType       = EResourceSlotType::ShaderResource;
     EResourceType type               = EResourceType::Texture;
-    ERenderResource resourceInstance = ERenderResource::Undefined;
+    EBufferInstance resourceInstance = EBufferInstance::Undefined;
   };
   
   class CRenderPassDesc
@@ -101,46 +101,46 @@ export namespace gfx
   constexpr ResourceDesc pushConstantsDesc(uint32 size) noexcept
   {
     return ResourceDesc{.size = size, .slotType = EResourceSlotType::ConstantBuffer, .type = EResourceType::PushConstants,
-                        .resourceInstance = ERenderResource::Undefined};
+                        .resourceInstance = EBufferInstance::Undefined};
   }
 
-  constexpr ResourceDesc constantBufferDesc(ERenderResource resourceInstance) noexcept
+  constexpr ResourceDesc constantBufferDesc(EBufferInstance resourceInstance) noexcept
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ConstantBuffer, .type = EResourceType::ConstantBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  constexpr ResourceDesc structuredBufferSrvDesc(ERenderResource resourceInstance)
+  constexpr ResourceDesc structuredBufferSrvDesc(EBufferInstance resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::StructuredBuffer,
                         .resourceInstance = resourceInstance};
   }
 
- constexpr  ResourceDesc structuredBufferUavDesc(ERenderResource resourceInstance)
+ constexpr  ResourceDesc structuredBufferUavDesc(EBufferInstance resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::StructuredBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  constexpr ResourceDesc rawBufferSrvDesc(ERenderResource resourceInstance)
+  constexpr ResourceDesc rawBufferSrvDesc(EBufferInstance resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::RawBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  constexpr ResourceDesc rawBufferUavDesc(ERenderResource resourceInstance)
+  constexpr ResourceDesc rawBufferUavDesc(EBufferInstance resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::RawBuffer,
                         .resourceInstance = resourceInstance};
   }
 
-  constexpr ResourceDesc srvTextureDesc(ERenderResource resourceInstance)
+  constexpr ResourceDesc srvTextureDesc(EBufferInstance resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture,
                         .resourceInstance = resourceInstance};
   }
 
-  constexpr ResourceDesc uavTextureDesc(ERenderResource resourceInstance)
+  constexpr ResourceDesc uavTextureDesc(EBufferInstance resourceInstance)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture,
                         .resourceInstance = resourceInstance};

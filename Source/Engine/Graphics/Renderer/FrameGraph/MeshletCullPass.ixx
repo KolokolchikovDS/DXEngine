@@ -20,22 +20,22 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::MeshletCull;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "MeshletCull"};
-    passDesc.addResource(constantBufferDesc(ERenderResource::FrameData))
-            .addResource(structuredBufferSrvDesc(ERenderResource::InstancesData))
-            .addResource(structuredBufferSrvDesc(ERenderResource::MeshletBounds))
-            .addResource(structuredBufferSrvDesc(ERenderResource::MeshletCandidates))
-            .addResource(rawBufferUavDesc(ERenderResource::FrameCounts))
-            .addResource(structuredBufferUavDesc(ERenderResource::VisibleMeshlets));
+    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletBounds))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletCandidates))
+            .addResource(rawBufferUavDesc(EBufferInstance::FrameCounts))
+            .addResource(structuredBufferUavDesc(EBufferInstance::VisibleMeshlets));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
     {
       const auto& resources = pass.resourceManager();
-      cmdList->clearBufferUInt(resources.getBuffer(ERenderResource::MeshletDrawArgs), 0);
+      cmdList->clearBufferUInt(resources.getBuffer(EBufferInstance::MeshletDrawArgs), 0);
   
       nvrhi::ComputeState state;
       state.pipeline = pass.computePipeline();
       state.addBindingSet(pass.bindingSet());
-      state.indirectParams = resources.getBuffer(ERenderResource::MeshletCullArgs);
+      state.indirectParams = resources.getBuffer(EBufferInstance::MeshletCullArgs);
       cmdList->setComputeState(state);
       cmdList->dispatchIndirect(0);
     };

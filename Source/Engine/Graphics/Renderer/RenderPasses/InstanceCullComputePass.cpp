@@ -54,11 +54,11 @@ void gfx::CInstanceCullComputePass::execute(nvrhi::CommandListHandle cmdList, co
   {
     auto bindingSetDesc = nvrhi::BindingSetDesc()
                           .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(uint32)))
-                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_resources->getBuffer(ERenderResource::FrameData)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->getBuffer(ERenderResource::InstancesBatches)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(ERenderResource::InstancesData)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->getBuffer(ERenderResource::MeshletLods)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->getBuffer(ERenderResource::Meshlets)))
+                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_resources->getBuffer(EBufferInstance::FrameData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->getBuffer(EBufferInstance::InstancesBatches)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(EBufferInstance::InstancesData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, m_resources->getBuffer(EBufferInstance::MeshletLods)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(3, m_resources->getBuffer(EBufferInstance::Meshlets)))
                           .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, m_frameCountsRawBuffer))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_UAV(1, m_meshletCandidatesBuffer));
     nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayoutMainCS);

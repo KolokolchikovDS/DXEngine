@@ -53,8 +53,8 @@ void gfx::CDebugDrawPass::execute(
 
   auto bindingSetDesc = nvrhi::BindingSetDesc()
                         .addItem(nvrhi::BindingSetItem::PushConstants(0, sizeof(DebugLinesCount)))
-                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_resources->getBuffer(ERenderResource::FrameData)))
-                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(ERenderResource::DebugLinesRenderQueue)));
+                        .addItem(nvrhi::BindingSetItem::ConstantBuffer(1, m_resources->getBuffer(EBufferInstance::FrameData)))
+                        .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(EBufferInstance::DebugLinesRenderQueue)));
 
   nvrhi::BindingSetHandle bindingSet = m_device->createBindingSet(bindingSetDesc, m_bindingLayout);
 

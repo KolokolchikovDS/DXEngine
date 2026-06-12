@@ -67,7 +67,7 @@ namespace gfx
 
     bool operator==(const CBuffer& other) const = default;
 
-    nvrhi::BufferHandle gpuBuffer(size_t index = 0) const noexcept { return m_gpuBuffers[index]; }
+    nvrhi::BufferHandle handle(size_t index = 0) const noexcept { return m_gpuBuffers[index]; }
     size_t appendData(nvrhi::CommandListHandle commandList, const void* data, size_t count);
     void updateData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t count);
 

@@ -21,112 +21,119 @@ constexpr size_t c_initialInstanceCapacity   = 1000 * 1024;
 
 namespace
 {
-  void tryEmplaceBuffer(FHashFlatMap<gfx::ERenderResource, gfx::CBuffer>& buffers, gfx::ERenderResource key, gfx::CBuffer buffer)
+  void tryEmplaceBuffer(FHashFlatMap<gfx::EBufferInstance, gfx::CBuffer>& buffers, gfx::EBufferInstance key, gfx::CBuffer buffer)
   {
     auto [_, result] = buffers.try_emplace(key, std::move(buffer));
     CHECK_MSG(result, "The key has already been added")
   }
+
+  void tryEmplaceTexture(FHashFlatMap<gfx::EBufferInstance, gfx::CTexture>& textures, gfx::EBufferInstance key, gfx::CTexture texture)
+  {
+    auto [_, result] = textures.try_emplace(key, std::move(texture));
+    CHECK_MSG(result, "Texture key has already been added")
+  }
 }
 
 gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::IDevice* pDevice)
-  : m_device{pDevice}
+  : m_device{pDevice},
+    m_samplers{m_device}
 {
   m_instancedBatchesLocal.reserve(512);
 
-  auto bufferInserter = [this](gfx::ERenderResource key, gfx::CBuffer buffer) { tryEmplaceBuffer(m_buffers, key, std::move(buffer)); };
+  auto bufferInserter = [this](gfx::EBufferInstance key, gfx::CBuffer buffer) { tryEmplaceBuffer(m_buffers, key, std::move(buffer)); };
 
   // Persistent Buffers
   bufferInserter(
-      ERenderResource::GlyphVertices,
+      EBufferInstance::GlyphVertices,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Vertices ", c_glyphVerticesCapacity, sizeof(core::GlyphVertexType), 1});
 
   bufferInserter(
-      ERenderResource::GlyphTriangles,
+      EBufferInstance::GlyphTriangles,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Triangles ", c_glyphPrimitivesCapacity, sizeof(core::GlyphTriangleType), 1});
 
   bufferInserter(
-      ERenderResource::GlyphPrimitives,
+      EBufferInstance::GlyphPrimitives,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Primitives ", c_glyphPrimitivesCapacity, sizeof(core::EGlyphPrimitiveType), 1});
 
   bufferInserter(
-      ERenderResource::GlyphRenderItems,
+      EBufferInstance::GlyphRenderItems,
       CBuffer{m_device, EBufferType::StructuredSrv, "Glyph Render Items ", c_glyphsCapacity, sizeof(core::GlyphRenderItem), 1});
 
   bufferInserter(
-      ERenderResource::MeshletVertexPositions,
+      EBufferInstance::MeshletVertexPositions,
       CBuffer{m_device, EBufferType::RawSrv, "Vertex Positions ", c_verticesCapacity, sizeof(VertexPosition), 1});
 
   bufferInserter(
-      ERenderResource::MeshletVertexAttributes,
+      EBufferInstance::MeshletVertexAttributes,
       CBuffer{m_device, EBufferType::RawSrv, "Vertex Attributes ", c_verticesCapacity, sizeof(VertexAttribute), 1});
 
   bufferInserter(
-      ERenderResource::Meshlets,
+      EBufferInstance::Meshlets,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlets ", c_meshletsCapacity, sizeof(Meshlet), 1});
 
   bufferInserter(
-      ERenderResource::MeshletBounds,
+      EBufferInstance::MeshletBounds,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet Bounds", c_meshletsCapacity, sizeof(MeshletBounds), 1});
 
   bufferInserter(
-      ERenderResource::MeshletTriangles,
+      EBufferInstance::MeshletTriangles,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet Triangles", c_meshletTrianglesCapacity, sizeof(uint32), 1});
 
   bufferInserter(
-      ERenderResource::MeshletLods,
+      EBufferInstance::MeshletLods,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
 
   bufferInserter(
-      ERenderResource::TextRenderQueue,
+      EBufferInstance::TextRenderQueue,
       CBuffer{m_device, EBufferType::StructuredSrv, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
               core::c_numFlyFrames});
 
   bufferInserter(
-      ERenderResource::DebugLinesRenderQueue,
+      EBufferInstance::DebugLinesRenderQueue,
       CBuffer{m_device, EBufferType::StructuredSrv, "Debug Lines Render Queue ", c_initialDebugLinesCapacity, sizeof(DebugLineRenderItem),
               core::c_numFlyFrames});
 
   bufferInserter(
-      ERenderResource::InstancesData,
+      EBufferInstance::InstancesData,
       CBuffer{m_device, EBufferType::StructuredSrv, "Instance Data ", c_initialInstanceCapacity, sizeof(InstanceData),
               core::c_numFlyFrames});
 
   bufferInserter(
-      ERenderResource::InstancesBatches,
+      EBufferInstance::InstancesBatches,
       CBuffer{m_device, EBufferType::StructuredSrv, "Instanced Batches ", c_initialInstanceCapacity, sizeof(InstancedBatch),
               core::c_numFlyFrames});
 
   bufferInserter(
-      ERenderResource::FrameData,
+      EBufferInstance::FrameData,
       CBuffer{m_device, EBufferType::Constant, "Frame Data ", c_initialInstanceCapacity, sizeof(FrameData),
               core::c_numFlyFrames});
 
   // Transient Buffers
   bufferInserter(
-      ERenderResource::FrameCounts,
+      EBufferInstance::FrameCounts,
       CBuffer{m_device, EBufferType::RawUav, "Frame Counts ", 1, FRAME_COUNTERS_BUFFER_SIZE,
               core::c_numFlyFrames});
 
   bufferInserter(
-      ERenderResource::MeshletCandidates,
+      EBufferInstance::MeshletCandidates,
       CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Candidates ", MAX_VISIBLE_MESHLETS, sizeof(MeshletCandidate),
               core::c_numFlyFrames});
 
   bufferInserter(
-    ERenderResource::VisibleMeshlets,
-    CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", MAX_VISIBLE_MESHLETS, sizeof(MeshletRenderItem),
-            core::c_numFlyFrames});
+      EBufferInstance::VisibleMeshlets,
+      CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", MAX_VISIBLE_MESHLETS, sizeof(MeshletRenderItem),
+              core::c_numFlyFrames});
 }
 
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
 
-  auto& instanceData     = m_buffers.at(ERenderResource::InstancesData);
-  auto& textRenderQueue  = m_buffers.at(ERenderResource::TextRenderQueue);
-  auto& debugLines       = m_buffers.at(ERenderResource::DebugLinesRenderQueue);
-  auto& frameDataBuff    = m_buffers.at(ERenderResource::FrameData);
-  auto& instancedBatches = m_buffers.at(ERenderResource::InstancesBatches);
+  auto& instanceData     = m_buffers.at(EBufferInstance::InstancesData);
+  auto& textRenderQueue  = m_buffers.at(EBufferInstance::TextRenderQueue);
+  auto& debugLines       = m_buffers.at(EBufferInstance::DebugLinesRenderQueue);
+  auto& frameDataBuff    = m_buffers.at(EBufferInstance::FrameData);
+  auto& instancedBatches = m_buffers.at(EBufferInstance::InstancesBatches);
 
   auto cmdList = m_device->createCommandList();
   cmdList->open();
@@ -151,10 +158,10 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
 
 void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
 {
-  auto& glyphVertexBuffer   = m_buffers.at(ERenderResource::GlyphVertices);
-  auto& glyphTriangleBuffer = m_buffers.at(ERenderResource::GlyphTriangles);
-  auto& glyphPrimitives     = m_buffers.at(ERenderResource::GlyphPrimitives);
-  auto& renderItems         = m_buffers.at(ERenderResource::GlyphRenderItems);
+  auto& glyphVertexBuffer   = m_buffers.at(EBufferInstance::GlyphVertices);
+  auto& glyphTriangleBuffer = m_buffers.at(EBufferInstance::GlyphTriangles);
+  auto& glyphPrimitives     = m_buffers.at(EBufferInstance::GlyphPrimitives);
+  auto& renderItems         = m_buffers.at(EBufferInstance::GlyphRenderItems);
 
   const auto verticesBase  = static_cast<uint32>(glyphVertexBuffer.count());
   const auto trianglesBase = static_cast<uint32>(glyphTriangleBuffer.count());
@@ -182,12 +189,12 @@ void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
 
 core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry meshletGeo)
 {
-  auto& vertexPositions  = m_buffers.at(ERenderResource::MeshletVertexPositions);
-  auto& vertexAttributes = m_buffers.at(ERenderResource::MeshletVertexAttributes);
-  auto& triangles        = m_buffers.at(ERenderResource::MeshletTriangles);
-  auto& meshlets         = m_buffers.at(ERenderResource::Meshlets);
-  auto& meshletBounds    = m_buffers.at(ERenderResource::MeshletBounds);
-  auto& lods             = m_buffers.at(ERenderResource::MeshletLods);
+  auto& vertexPositions  = m_buffers.at(EBufferInstance::MeshletVertexPositions);
+  auto& vertexAttributes = m_buffers.at(EBufferInstance::MeshletVertexAttributes);
+  auto& triangles        = m_buffers.at(EBufferInstance::MeshletTriangles);
+  auto& meshlets         = m_buffers.at(EBufferInstance::Meshlets);
+  auto& meshletBounds    = m_buffers.at(EBufferInstance::MeshletBounds);
+  auto& lods             = m_buffers.at(EBufferInstance::MeshletLods);
 
   const auto globalVertexBase           = static_cast<uint32>(vertexPositions.count());
   const auto globalMeshletTrianglesBase = static_cast<uint32>(triangles.count());
@@ -231,25 +238,25 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
   return key;
 }
 
-nvrhi::BufferHandle gfx::CRenderResourceManager::getBuffer(ERenderResource resource) const
+nvrhi::BufferHandle gfx::CRenderResourceManager::getBuffer(EBufferInstance resource) const
 {
   if (auto it = m_buffers.find(resource); it != m_buffers.end())
   {
     const auto& [_, buffer] = *it;
     const auto index        = buffer.buffersCount() == 1 ? 0 : m_frameIndex;
-    return buffer.gpuBuffer(index);
+    return buffer.handle(index);
   }
   BROKEN_INVARIANT("GpuBuffer not found")
 }
 
-nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(ERenderResource) const
+nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(EBufferInstance) const
 {
   return nvrhi::TextureHandle{};
 }
 
 nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ESampler sampler) const
 {
-  return m_samplers.get(sampler);
+  return m_samplers.handle(sampler);
 }
 
 const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const

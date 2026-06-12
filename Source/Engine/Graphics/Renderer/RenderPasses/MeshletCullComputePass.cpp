@@ -51,9 +51,9 @@ void gfx::CMeshletCullComputePass::execute(nvrhi::CommandListHandle cmdList, con
   // Compute
   {
     auto bindingSetDesc = nvrhi::BindingSetDesc()
-                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->getBuffer(ERenderResource::FrameData)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->getBuffer(ERenderResource::InstancesData)))
-                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(ERenderResource::MeshletBounds)))
+                          .addItem(nvrhi::BindingSetItem::ConstantBuffer(0, m_resources->getBuffer(EBufferInstance::FrameData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(0, m_resources->getBuffer(EBufferInstance::InstancesData)))
+                          .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(1, m_resources->getBuffer(EBufferInstance::MeshletBounds)))
                           .addItem(nvrhi::BindingSetItem::StructuredBuffer_SRV(2, cullPass.meshletCandidatesBuffer()))
 
                           .addItem(nvrhi::BindingSetItem::RawBuffer_UAV(0, cullPass.frameCountsBuffer()))
