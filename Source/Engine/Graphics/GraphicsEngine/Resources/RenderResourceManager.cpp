@@ -138,6 +138,7 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
 
 nvrhi::BufferHandle gfx::CRenderResourceManager::bufferHandle(EBufferInstance resource) const
 {
+  return m_bufferManager.handle(resource, m_frameIndex);
 }
 
 nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(EBufferInstance) const

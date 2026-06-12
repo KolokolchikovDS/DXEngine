@@ -5,7 +5,7 @@ module;
 export module Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.Utils;
-import Engine.Graphics.BufferManager;
+export import Engine.Graphics.BufferManager;
 import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;

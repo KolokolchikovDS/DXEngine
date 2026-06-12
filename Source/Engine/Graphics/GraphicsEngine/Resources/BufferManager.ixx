@@ -48,13 +48,13 @@ namespace gfx
   public:
     explicit CBufferManager(nvrhi::DeviceHandle);
 
-    const CBuffer& buffer(EBufferInstance buffer) const { return m_bufferInstances.at(buffer); }
-    CBuffer& buffer(EBufferInstance buffer) { return m_bufferInstances.at(buffer); }
+    const CBuffer& buffer(EBufferInstance buffer) const { return m_buffers.at(buffer); }
+    CBuffer& buffer(EBufferInstance buffer) { return m_buffers.at(buffer); }
 
-    nvrhi::BufferHandle bufferHandle(EBufferInstance, size_t frameIndex) const;
+    nvrhi::BufferHandle handle(EBufferInstance, size_t frameIndex) const;
 
   private:
     nvrhi::DeviceHandle m_device;
-    FHashFlatMap<EBufferInstance, CBuffer> m_bufferInstances;
+    FHashFlatMap<EBufferInstance, CBuffer> m_buffers;
   };
 }

@@ -33,7 +33,7 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
 {
   auto bufferInserter = [this](gfx::EBufferInstance key, gfx::CBuffer buffer)
   {
-    tryEmplaceBuffer(m_bufferInstances, key, std::move(buffer));
+    tryEmplaceBuffer(m_buffers, key, std::move(buffer));
   };
 
   // Persistent Buffers
@@ -119,9 +119,9 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
               core::c_numFlyFrames});
 }
 
-nvrhi::BufferHandle gfx::CBufferManager::bufferHandle(EBufferInstance buffer, size_t frameIndex) const
+nvrhi::BufferHandle gfx::CBufferManager::handle(EBufferInstance buffer, size_t frameIndex) const
 {
-  auto& bufferInstance = m_bufferInstances.at(buffer);
+  auto& bufferInstance = m_buffers.at(buffer);
   const auto index     = bufferInstance.buffersCount() == 1 ? 0 : frameIndex;
   return bufferInstance.handle(index);
 }
