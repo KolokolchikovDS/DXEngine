@@ -14,7 +14,7 @@ export namespace gfx
     uint32 width  = 0;
     uint32 height = 0;
     nvrhi::Format format = nvrhi::Format::SRGBA8_UNORM;
-    const void* pixels   = nullptr; // tightly packed mip 0
+    const void* pixels   = nullptr; 
   };
   
   constexpr uint32 c_invalidTextureIndex = 0xFFFFFFFFu;
@@ -39,8 +39,7 @@ export namespace gfx
 
       m_textures.reserve(capacity);
     }
-
-    // Upload one asset texture, returns its bindless index.
+    
     uint32 allocate(nvrhi::CommandListHandle cmdList, const TextureAsset& asset)
     {
       CHECK_MSG(asset.pixels, "Texture asset has no pixel data")
@@ -52,8 +51,7 @@ export namespace gfx
 
       CTexture texture{m_device, params, name, 1};
       texture.uploadData(cmdList, asset.pixels);
-
-      // publish into the descriptor heap at slot = index
+      
       auto item = nvrhi::BindingSetItem::Texture_SRV(index, texture.handle());
       m_device->writeDescriptorTable(m_descriptorTable, item);
 
