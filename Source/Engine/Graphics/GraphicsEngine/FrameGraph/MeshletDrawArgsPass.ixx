@@ -26,7 +26,7 @@ namespace gfx
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
     {
       const auto& resources = pass.resourceManager();
-      cmdList->clearBufferUInt(resources.getBuffer(EBufferInstance::MeshletDrawArgs), 0);
+      cmdList->clearBufferUInt(resources.bufferHandle(EBufferInstance::MeshletDrawArgs), 0);
   
       nvrhi::ComputeState state;
       state.pipeline = pass.computePipeline();

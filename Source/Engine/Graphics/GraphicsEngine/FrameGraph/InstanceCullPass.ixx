@@ -32,7 +32,7 @@ namespace gfx
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
       const auto& resources = pass.resourceManager();
-      cmdList->clearBufferUInt(resources.getBuffer(EBufferInstance::FrameCounts), 0);
+      cmdList->clearBufferUInt(resources.bufferHandle(EBufferInstance::FrameCounts), 0);
 
       nvrhi::ComputeState state;
       state.pipeline = pass.computePipeline();

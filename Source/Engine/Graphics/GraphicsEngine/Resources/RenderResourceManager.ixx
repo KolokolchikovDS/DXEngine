@@ -5,9 +5,8 @@ module;
 export module Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.Utils;
-import Engine.Graphics.Buffer;
+import Engine.Graphics.BufferManager;
 import Engine.Graphics.Sampler;
-import Engine.Graphics.Texture;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 
@@ -24,44 +23,10 @@ import Engine.Foundation.CpuProfiler;
 
 namespace gfx
 {
-  export enum class EBufferInstance
-  {
-    Undefined,
-
-    InstancesData,
-    InstancesBatches,
-    FrameData,
-
-    
-    MeshletVertexPositions,
-    MeshletVertexAttributes,
-    Meshlets,
-    MeshletBounds,
-    MeshletTriangles,
-    MeshletLods,
-
-    DebugLinesRenderQueue,
-
-    GlyphVertices,
-    GlyphTriangles,
-    GlyphPrimitives,
-    GlyphRenderItems,
-    TextRenderQueue,
-
-    // Transient
-    FrameCounts,
-    MeshletCandidates,
-    VisibleMeshlets,
-    MeshletCullArgs,
-    MeshletDrawArgs,
-  };
-
-  
-
   export class CRenderResourceManager
   {
   public:
-    explicit CRenderResourceManager(nvrhi::IDevice*);
+    explicit CRenderResourceManager(nvrhi::DeviceHandle);
 
     void beginFrame(size_t frameIndex) noexcept { m_frameIndex = frameIndex; }
     void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);
@@ -69,7 +34,7 @@ namespace gfx
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
 
-    nvrhi::BufferHandle getBuffer(EBufferInstance resource) const;
+    nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
     nvrhi::TextureHandle getTexture(EBufferInstance resource) const;
     nvrhi::SamplerHandle getSampler(ESampler) const;
     
@@ -78,10 +43,10 @@ namespace gfx
   private:
     void updateLocalInstancedBatches(const core::SceneRenderInfo&);
 
-    nvrhi::IDevice* m_device;
+    nvrhi::DeviceHandle m_device;
     size_t m_frameIndex = 0;
 
-    FHashFlatMap<EBufferInstance, CBuffer> m_buffers;
+    CBufferManager m_bufferManager;
     CSamplerCache m_samplers;
 
     FVector<InstancedBatch> m_instancedBatchesLocal;

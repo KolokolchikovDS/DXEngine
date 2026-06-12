@@ -37,7 +37,7 @@ namespace gfx
       nvrhi::MeshletState state;
       state.pipeline       = pass.meshletPipeline();
       state.framebuffer    = context.pFrameBuffer;
-      state.indirectParams = pass.resourceManager().getBuffer(EBufferInstance::MeshletDrawArgs);
+      state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
       state.addBindingSet(pass.bindingSet());
       state.viewport.addViewportAndScissorRect(context.pFrameBuffer->getFramebufferInfo().getViewport());
 

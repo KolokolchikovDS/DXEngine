@@ -1,3 +1,3 @@
 # ================ Graphics ================
-add_subdirectory(Renderer)
+add_subdirectory(GraphicsEngine)
 add_subdirectory(RHI)

@@ -61,7 +61,7 @@ namespace
           case EResourceType::ConstantBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::ConstantBuffer(slots.cb++, resources.getBuffer(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::ConstantBuffer(slots.cb++, resources.bufferHandle(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::ConstantBuffer(slots.cb++);
             else
@@ -96,7 +96,7 @@ namespace
           case EResourceType::RawBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::RawBuffer_SRV(slots.srv++, resources.getBuffer(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::RawBuffer_SRV(slots.srv++, resources.bufferHandle(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_SRV(slots.srv++);
             else
@@ -105,7 +105,7 @@ namespace
           case EResourceType::StructuredBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::StructuredBuffer_SRV(slots.srv++, resources.getBuffer(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::StructuredBuffer_SRV(slots.srv++, resources.bufferHandle(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_SRV(slots.srv++);
             else
@@ -135,7 +135,7 @@ namespace
           case EResourceType::RawBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::RawBuffer_UAV(slots.uav++, resources.getBuffer(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::RawBuffer_UAV(slots.uav++, resources.bufferHandle(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_UAV(slots.uav++);
             else
@@ -144,7 +144,7 @@ namespace
           case EResourceType::StructuredBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::StructuredBuffer_UAV(slots.uav++, resources.getBuffer(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::StructuredBuffer_UAV(slots.uav++, resources.bufferHandle(resourceDesc.resourceInstance));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_UAV(slots.uav++);
             else
