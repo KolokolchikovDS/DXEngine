@@ -13,6 +13,7 @@ import Engine.Graphics.RenderPass;
 import Engine.Graphics.Core.Types;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
 
 
 namespace gfx
@@ -22,18 +23,47 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::ScreenSpaceText;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "ScreenSpaceText", "ScreenSpaceText"};
-    passDesc.addResource(pushConstantsDesc(sizeof(DebugLinesCount)))
-            .addResource(constantBufferDesc(EBufferInstance::FrameData))
-            .addResource(structuredBufferSrvDesc(EBufferInstance::DebugLinesRenderQueue));
-    
+    passDesc
+    .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphVertices))
+    .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphTriangles))
+    .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphPrimitives))
+    .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphRenderItems))
+    .addResource(structuredBufferSrvDesc(EBufferInstance::TextRenderQueue))
+    .addResource(pushConstantsDesc(sizeof(Matrix)));
+
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
+      auto msaaTexture = pass.resourceManager().textureHandle(ETextureInstance::ScreenSpaceTextMsaa);
+      cmdList->clearTextureFloat(msaaTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
+
+      nvrhi::FramebufferDesc fbDesc;
+      fbDesc.addColorAttachment(msaaTexture);
+      auto textFramebuffer = context.device->createFramebuffer(fbDesc);
+      
+      nvrhi::MeshletState state;
+      state.pipeline    = pass.meshletPipeline();
+      state.framebuffer = textFramebuffer;
+      state.addBindingSet(pass.bindingSet());
+
+      nvrhi::ViewportState viewportState;
+      const auto width  = static_cast<float>(textFramebuffer->getFramebufferInfo().width);
+      const auto height = static_cast<float>(textFramebuffer->getFramebufferInfo().height);
+      viewportState.addViewportAndScissorRect(nvrhi::Viewport(width, height));
+      state.viewport = viewportState;
+      cmdList->setMeshletState(state);
+
+      const auto projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
+      cmdList->setPushConstants(&projMatrix, sizeof(Matrix));
+
+      cmdList->dispatchMesh(static_cast<uint32>(context.counts.glyphCount));
+
+      auto resolveTexture = pass.resourceManager().textureHandle(ETextureInstance::ScreenSpaceTextResolveTexture);
+      cmdList->resolveTexture(resolveTexture, nvrhi::TextureSubresourceSet{}, msaaTexture, nvrhi::TextureSubresourceSet{});
     };
 
     nvrhi::RenderState rs{};
     rs.depthStencilState.depthTestEnable = false;
     rs.rasterState.cullMode              = nvrhi::RasterCullMode::None;
-    
     frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, execFunc, std::move(rs)));
   }
 }

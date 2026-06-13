@@ -1,23 +1,14 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
-#include <Shared/GraphicConfig.h>
 #include <Core/CheckMacros.h>
 module Engine.Graphics.RenderResourceManager;
 
 
-namespace
-{
-  void tryEmplaceTexture(FHashFlatMap<gfx::EBufferInstance, gfx::CTexture>& textures, gfx::EBufferInstance key, gfx::CTexture texture)
-  {
-    auto [_, result] = textures.try_emplace(key, std::move(texture));
-    CHECK_MSG(result, "Texture key has already been added")
-  }
-}
-
-gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice)
+gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice, const dx12::CD3D12FrameManager& fm)
   : m_device{pDevice},
     m_bufferManager{m_device},
+    m_textureManager{m_device, fm},
     m_samplers{m_device}
 {
   m_instancedBatchesLocal.reserve(512);
@@ -141,9 +132,9 @@ nvrhi::BufferHandle gfx::CRenderResourceManager::bufferHandle(EBufferInstance re
   return m_bufferManager.handle(resource, m_frameIndex);
 }
 
-nvrhi::TextureHandle gfx::CRenderResourceManager::getTexture(EBufferInstance) const
+nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandle(ETextureInstance texture) const
 {
-  return nvrhi::TextureHandle{};
+  return m_textureManager.handle(texture, m_frameIndex);
 }
 
 nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ESampler sampler) const

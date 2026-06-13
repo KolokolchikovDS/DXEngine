@@ -8,7 +8,7 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  export enum class ESampler
+  export enum class ESamplerInstance
   {
     PointClamp,
     PointWrap,
@@ -19,45 +19,45 @@ namespace gfx
     Shadow
   };
   
-  nvrhi::SamplerHandle createSampler(nvrhi::IDevice* device, ESampler sampler)
+  nvrhi::SamplerHandle createSampler(nvrhi::IDevice* device, ESamplerInstance sampler)
   {
     nvrhi::SamplerDesc desc;
 
     switch (sampler)
     {
-      case ESampler::PointClamp:
+      case ESamplerInstance::PointClamp:
         desc.setAllFilters(false);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
         break;
 
-      case ESampler::PointWrap:
+      case ESamplerInstance::PointWrap:
         desc.setAllFilters(false);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
         break;
 
-      case ESampler::LinearClamp:
+      case ESamplerInstance::LinearClamp:
         desc.setAllFilters(true);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
         break;
 
-      case ESampler::LinearWrap:
+      case ESamplerInstance::LinearWrap:
         desc.setAllFilters(true);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
         break;
 
-      case ESampler::AnisotropicClamp:
+      case ESamplerInstance::AnisotropicClamp:
         desc.setAllFilters(true);
         desc.setMaxAnisotropy(16.f);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
         break;
 
-      case ESampler::AnisotropicWrap:
+      case ESamplerInstance::AnisotropicWrap:
         desc.setAllFilters(true);
         desc.setMaxAnisotropy(16.f);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
         break;
 
-      case ESampler::Shadow:
+      case ESamplerInstance::Shadow:
         desc.setAllFilters(true);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Border);
         desc.setBorderColor(nvrhi::Color(1.f));
@@ -76,28 +76,28 @@ namespace gfx
   public:
     explicit CSamplerCache(nvrhi::IDevice* device)
     {
-      auto samplerCreator = [&](ESampler sampler) { m_samplers.emplace(sampler, createSampler(device, sampler)); };
+      auto samplerCreator = [&](ESamplerInstance sampler) { m_samplers.emplace(sampler, createSampler(device, sampler)); };
       
-      samplerCreator(ESampler::PointClamp);
-      samplerCreator(ESampler::PointWrap);
-      samplerCreator(ESampler::LinearClamp);
-      samplerCreator(ESampler::LinearWrap);
-      samplerCreator(ESampler::AnisotropicClamp);
-      samplerCreator(ESampler::AnisotropicWrap);
-      samplerCreator(ESampler::Shadow);
+      samplerCreator(ESamplerInstance::PointClamp);
+      samplerCreator(ESamplerInstance::PointWrap);
+      samplerCreator(ESamplerInstance::LinearClamp);
+      samplerCreator(ESamplerInstance::LinearWrap);
+      samplerCreator(ESamplerInstance::AnisotropicClamp);
+      samplerCreator(ESamplerInstance::AnisotropicWrap);
+      samplerCreator(ESamplerInstance::Shadow);
     }
 
-    nvrhi::SamplerHandle handle(ESampler preset) const
+    nvrhi::SamplerHandle handle(ESamplerInstance preset) const
     {
       return m_samplers.at(preset);
     }
 
-    nvrhi::SamplerHandle operator[](ESampler preset) const
+    nvrhi::SamplerHandle operator[](ESamplerInstance preset) const
     {
       return handle(preset);
     }
 
   private:
-    FHashFlatMap<ESampler, nvrhi::SamplerHandle> m_samplers;
+    FHashFlatMap<ESamplerInstance, nvrhi::SamplerHandle> m_samplers;
   };
 }

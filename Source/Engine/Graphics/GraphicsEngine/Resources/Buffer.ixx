@@ -71,7 +71,7 @@ namespace gfx
     size_t appendData(nvrhi::CommandListHandle commandList, const void* data, size_t count);
     void updateData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t count);
 
-    size_t buffersCount() const noexcept { return m_gpuBuffers.size(); }
+    size_t handleCount() const noexcept { return m_gpuBuffers.size(); }
     size_t count() const noexcept { return m_currentCount; }
     size_t typeSize() const noexcept { return m_typeSize; }
 

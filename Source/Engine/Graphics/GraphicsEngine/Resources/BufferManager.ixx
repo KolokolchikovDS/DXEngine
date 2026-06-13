@@ -51,7 +51,12 @@ namespace gfx
     const CBuffer& buffer(EBufferInstance buffer) const { return m_buffers.at(buffer); }
     CBuffer& buffer(EBufferInstance buffer) { return m_buffers.at(buffer); }
 
-    nvrhi::BufferHandle handle(EBufferInstance, size_t frameIndex) const;
+    nvrhi::BufferHandle handle(EBufferInstance buffer, size_t frameIndex) const
+    {
+      auto& bufferInstance = m_buffers.at(buffer);
+      const auto index     = bufferInstance.handleCount() == 1 ? 0 : frameIndex;
+      return bufferInstance.handle(index);
+    }
 
   private:
     nvrhi::DeviceHandle m_device;

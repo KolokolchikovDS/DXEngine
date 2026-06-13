@@ -6,9 +6,11 @@ export module Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.Utils;
 export import Engine.Graphics.BufferManager;
+export import Engine.Graphics.TextureManager;
 import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
+import Engine.Graphics.RHI.DX12.FrameManager;
 
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Constants;
@@ -26,7 +28,7 @@ namespace gfx
   export class CRenderResourceManager
   {
   public:
-    explicit CRenderResourceManager(nvrhi::DeviceHandle);
+    explicit CRenderResourceManager(nvrhi::DeviceHandle, const dx12::CD3D12FrameManager&);
 
     void beginFrame(size_t frameIndex) noexcept { m_frameIndex = frameIndex; }
     void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);
@@ -35,8 +37,8 @@ namespace gfx
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
-    nvrhi::TextureHandle getTexture(EBufferInstance resource) const;
-    nvrhi::SamplerHandle getSampler(ESampler) const;
+    nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;
+    nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
     
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
 
@@ -47,6 +49,7 @@ namespace gfx
     size_t m_frameIndex = 0;
 
     CBufferManager m_bufferManager;
+    CTextureManager m_textureManager;
     CSamplerCache m_samplers;
 
     FVector<InstancedBatch> m_instancedBatchesLocal;

@@ -118,10 +118,3 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", MAX_VISIBLE_MESHLETS, sizeof(MeshletRenderItem),
               core::c_numFlyFrames});
 }
-
-nvrhi::BufferHandle gfx::CBufferManager::handle(EBufferInstance buffer, size_t frameIndex) const
-{
-  auto& bufferInstance = m_buffers.at(buffer);
-  const auto index     = bufferInstance.buffersCount() == 1 ? 0 : frameIndex;
-  return bufferInstance.handle(index);
-}

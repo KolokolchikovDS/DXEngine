@@ -32,5 +32,6 @@ export namespace gfx
   {
     RenderFrameCounts counts;
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
+    nvrhi::DeviceHandle device;
   };
 }

@@ -33,7 +33,7 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
                    m_deviceManager.nativeFactory(),
                    m_deviceManager.nativeDevice(),
                    m_deviceManager.graphicQueue()},
-    m_renderResources{m_deviceManager.rhiDevice()},
+    m_renderResources{m_deviceManager.rhiDevice(), m_frameManager},
     m_frameGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_renderResources}
 {
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager};
