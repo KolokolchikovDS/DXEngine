@@ -1,4 +1,5 @@
 module;
+#include <nvrhi/nvrhi.h>
 #include "Shared/SharedRenderTypes.h"
 #include <Core/CheckMacros.h>
 module Engine.Graphics.TextureManager;

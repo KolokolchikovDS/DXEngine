@@ -33,8 +33,7 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
                    m_deviceManager.nativeFactory(),
                    m_deviceManager.nativeDevice(),
                    m_deviceManager.graphicQueue()},
-    m_renderResources{m_deviceManager.rhiDevice(), m_frameManager},
-    m_frameGraph{m_deviceManager.rhiDevice(), m_frameManager.framebufferInfo(), m_renderResources}
+    m_renderResources{m_deviceManager.rhiDevice(), m_frameManager}
 {
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager};
 
@@ -65,21 +64,23 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
 {
   core::ProfileCpu cpuProfile(__FUNCTION__, c_gfxColor);
 
-  RenderResources resources;
-  resources.pFrameBuffer = &m_frameManager.currentFrameBuffer();
+  RenderFrameContext context;
+  context.pFrameBuffer = &m_frameManager.currentFrameBuffer();
 
-  RenderFrameCounts frameCounts;
-  frameCounts.instanceCount   = renderInfo.instanceData.size();
-  frameCounts.glyphCount      = renderInfo.characters.size();
-  frameCounts.debugLinesCount = renderInfo.debugLines.size();
+  context.counts.instanceCount   = renderInfo.instanceData.size();
+  context.counts.glyphCount      = renderInfo.characters.size();
+  context.counts.debugLinesCount = renderInfo.debugLines.size();
+  context.counts.frameIndex      = m_frameIndex;
 
   auto pDevice = m_deviceManager.rhiDevice();
+  context.device = pDevice;
+  
   auto cmdList = pDevice->createCommandList();
   cmdList->open();
 
   {
     ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, c_gpuColor};
-    m_frameGraph.render(cmdList, resources, frameCounts);
+    m_frameGraph.render(cmdList, context);
   }
 
   cmdList->close();

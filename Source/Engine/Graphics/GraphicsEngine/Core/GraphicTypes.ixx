@@ -22,10 +22,10 @@ export namespace gfx
 
   struct RenderFrameCounts
   {
-    size_t instanceCount;
-    size_t glyphCount;
-    size_t debugLinesCount;
-    size_t frameIndex;
+    size_t instanceCount{};
+    size_t glyphCount{};
+    size_t debugLinesCount{};
+    size_t frameIndex{};
   };
 
   struct RenderFrameContext
