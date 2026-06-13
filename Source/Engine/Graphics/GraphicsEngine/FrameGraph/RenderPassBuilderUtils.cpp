@@ -61,7 +61,7 @@ namespace
           case EResourceType::ConstantBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::ConstantBuffer(slots.cb++, resources.bufferHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::ConstantBuffer(slots.cb++, resources.bufferHandle(resourceDesc.buffer));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::ConstantBuffer(slots.cb++);
             else
@@ -96,7 +96,7 @@ namespace
           case EResourceType::RawBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::RawBuffer_SRV(slots.srv++, resources.bufferHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::RawBuffer_SRV(slots.srv++, resources.bufferHandle(resourceDesc.buffer));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_SRV(slots.srv++);
             else
@@ -105,7 +105,7 @@ namespace
           case EResourceType::StructuredBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::StructuredBuffer_SRV(slots.srv++, resources.bufferHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::StructuredBuffer_SRV(slots.srv++, resources.bufferHandle(resourceDesc.buffer));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_SRV(slots.srv++);
             else
@@ -114,7 +114,7 @@ namespace
           case EResourceType::Texture:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::Texture_SRV(slots.srv++, resources.textureHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::Texture_SRV(slots.srv++, resources.textureHandle(resourceDesc.texture));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_SRV(slots.srv++);
             else
@@ -135,7 +135,7 @@ namespace
           case EResourceType::RawBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::RawBuffer_UAV(slots.uav++, resources.bufferHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::RawBuffer_UAV(slots.uav++, resources.bufferHandle(resourceDesc.buffer));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_UAV(slots.uav++);
             else
@@ -144,7 +144,7 @@ namespace
           case EResourceType::StructuredBuffer:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::StructuredBuffer_UAV(slots.uav++, resources.bufferHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::StructuredBuffer_UAV(slots.uav++, resources.bufferHandle(resourceDesc.buffer));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_UAV(slots.uav++);
             else
@@ -153,7 +153,7 @@ namespace
           case EResourceType::Texture:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, resources.textureHandle(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, resources.textureHandle(resourceDesc.texture));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_UAV(slots.uav++);
             else
@@ -174,7 +174,7 @@ namespace
           case EResourceType::Sampler:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::Sampler(slots.sampler++, resources.getSampler(resourceDesc.resourceInstance));
+              return nvrhi::BindingSetItem::Sampler(slots.sampler++, resources.samplerHandle(resourceDesc.sampler));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Sampler(slots.sampler++);
             else

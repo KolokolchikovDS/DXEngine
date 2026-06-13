@@ -10,6 +10,8 @@ namespace gfx
 {
   export enum class ETextureInstance
   {
+    Undefined,
+    
     ScreenSpaceTextMsaa,
     ScreenSpaceTextResolveTexture,
   };

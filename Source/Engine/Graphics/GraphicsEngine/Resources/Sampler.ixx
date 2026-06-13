@@ -10,6 +10,8 @@ namespace gfx
 {
   export enum class ESamplerInstance
   {
+    Undefined,
+    
     PointClamp,
     PointWrap,
     LinearClamp,

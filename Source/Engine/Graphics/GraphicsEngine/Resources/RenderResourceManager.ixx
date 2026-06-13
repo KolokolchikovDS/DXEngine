@@ -7,7 +7,7 @@ export module Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.Utils;
 export import Engine.Graphics.BufferManager;
 export import Engine.Graphics.TextureManager;
-import Engine.Graphics.Sampler;
+export import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.RHI.DX12.FrameManager;

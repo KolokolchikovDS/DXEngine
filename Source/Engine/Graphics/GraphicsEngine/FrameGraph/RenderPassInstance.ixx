@@ -13,7 +13,7 @@ namespace gfx
     MeshletDraw,
 
     ScreenSpaceText,
-    ScreenSpaceComposite,
+    Composite,
 
     DebugDraw,
   };
