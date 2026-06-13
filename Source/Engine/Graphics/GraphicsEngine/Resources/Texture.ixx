@@ -13,12 +13,12 @@ import <string>;
 export namespace gfx
 {
 
-  nvrhi::TextureDesc renderTargetMsaaDesc(uint32 width, uint32 height, uint32 sampleCount, nvrhi::Format format, FString debugName)
+  nvrhi::TextureDesc renderTargetMsaaDesc(int32 width, int32 height, uint32 sampleCount, nvrhi::Format format, FString debugName)
   {
     nvrhi::TextureDesc desc;
     desc.dimension      = nvrhi::TextureDimension::Texture2DMS;
-    desc.width          = width;
-    desc.height         = height;
+    desc.width          = static_cast<uint32>(width);
+    desc.height         = static_cast<uint32>(height);
     desc.sampleCount    = sampleCount;
     desc.sampleQuality  = 0;
     desc.mipLevels      = 1;

@@ -137,7 +137,7 @@ nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandle(ETextureInstance
   return m_textureManager.handle(texture, m_frameIndex);
 }
 
-nvrhi::SamplerHandle gfx::CRenderResourceManager::getSampler(ESampler sampler) const
+nvrhi::SamplerHandle gfx::CRenderResourceManager::samplerHandle(ESamplerInstance sampler) const
 {
   return m_samplers.handle(sampler);
 }
