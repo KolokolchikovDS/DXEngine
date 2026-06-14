@@ -121,11 +121,11 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
 
   bufferInserter(
     EBufferInstance::MeshletCullArgs,
-    CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Cull Args ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
+    CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletCullArgs ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
             core::c_numFlyFrames});
 
   bufferInserter(
    EBufferInstance::MeshletDrawArgs,
-   CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Draw Args ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
+   CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
            core::c_numFlyFrames});
 }

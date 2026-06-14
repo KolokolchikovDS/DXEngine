@@ -30,10 +30,10 @@ export namespace gfx
 
   enum class EResourceSlotType
   {
-    ShaderResource,  // t slot
+    ShaderResource, // t slot
     UnorderedAccess, // u slot
-    ConstantBuffer,  // b slot
-    Sampler,         // s slot
+    ConstantBuffer, // b slot
+    Sampler, // s slot
   };
 
   enum class EResourceType
@@ -103,10 +103,10 @@ export namespace gfx
   constexpr ResourceDesc pushConstantsDesc(uint32 size) noexcept
   {
     return ResourceDesc{
-        .size     = size,
+        .size = size,
         .slotType = EResourceSlotType::ConstantBuffer,
-        .type     = EResourceType::PushConstants,
-        .buffer   = EBufferInstance::Undefined};
+        .type = EResourceType::PushConstants,
+        .buffer = EBufferInstance::Undefined};
   }
 
   constexpr ResourceDesc constantBufferDesc(EBufferInstance buffer) noexcept
@@ -117,19 +117,19 @@ export namespace gfx
   constexpr ResourceDesc structuredBufferSrvDesc(EBufferInstance buffer)
   {
     return ResourceDesc{
-        .size     = 0,
+        .size = 0,
         .slotType = EResourceSlotType::ShaderResource,
-        .type     = EResourceType::StructuredBuffer,
-        .buffer   = buffer};
+        .type = EResourceType::StructuredBuffer,
+        .buffer = buffer};
   }
 
   constexpr ResourceDesc structuredBufferUavDesc(EBufferInstance buffer)
   {
     return ResourceDesc{
-        .size     = 0,
+        .size = 0,
         .slotType = EResourceSlotType::UnorderedAccess,
-        .type     = EResourceType::StructuredBuffer,
-        .buffer   = buffer};
+        .type = EResourceType::StructuredBuffer,
+        .buffer = buffer};
   }
 
   constexpr ResourceDesc rawBufferSrvDesc(EBufferInstance buffer)

@@ -34,7 +34,8 @@ export namespace gfx
       size_t countTypes,
       size_t typeSize,
       const FString& debugName,
-      bool haveUAVs)
+      bool haveUAVs,
+      bool isDrawIndirectArgs)
   {
     nvrhi::BufferDesc desc;
     desc.byteSize     = typeSize * countTypes;
@@ -43,6 +44,7 @@ export namespace gfx
     desc.cpuAccess    = nvrhi::CpuAccessMode::None;
     desc.enableAutomaticStateTracking(haveUAVs ? nvrhi::ResourceStates::UnorderedAccess : nvrhi::ResourceStates::CopyDest);
     desc.canHaveUAVs = haveUAVs;
+    desc.isDrawIndirectArgs = isDrawIndirectArgs;
     return device->createBuffer(desc);
   }
 
