@@ -1,5 +1,6 @@
 module;
 #include <Shared/SharedRenderTypes.h>
+#include <span>
 export module Engine.Runtime.Debug.DrawManager;
 
 import Engine.Runtime.Debug.Primitives;
@@ -8,8 +9,6 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Color;
-
-import <span>;
 
 
 namespace debug

@@ -1,6 +1,8 @@
 module;
+#include <tuple>
+#include <type_traits>
 export module Engine.Foundation.TupleUtils;
-import  <tuple>;
+
 
 export namespace utils
 {

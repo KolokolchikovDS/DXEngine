@@ -1,6 +1,8 @@
 module;
-#include <nvrhi/nvrhi.h>
 #include "Core/CheckMacros.h"
+#include <functional>
+#include <nvrhi/nvrhi.h>
+#include <optional>
 export module Engine.Graphics.RenderPassDescription;
 
 import Engine.Graphics.RenderResourceManager;
@@ -8,8 +10,6 @@ import Engine.Graphics.RenderPassInstance;
 
 import Engine.Foundation.CoreTypes;
 
-import <functional>;
-import <optional>;
 
 export namespace gfx
 {
@@ -30,10 +30,10 @@ export namespace gfx
 
   enum class EResourceSlotType
   {
-    ShaderResource, // t slot
+    ShaderResource,  // t slot
     UnorderedAccess, // u slot
-    ConstantBuffer, // b slot
-    Sampler, // s slot
+    ConstantBuffer,  // b slot
+    Sampler,         // s slot
   };
 
   enum class EResourceType
@@ -102,55 +102,58 @@ export namespace gfx
 
   constexpr ResourceDesc pushConstantsDesc(uint32 size) noexcept
   {
-    return ResourceDesc{.size = size, .slotType = EResourceSlotType::ConstantBuffer, .type = EResourceType::PushConstants,
-                        .buffer = EBufferInstance::Undefined};
+    return ResourceDesc{
+        .size     = size,
+        .slotType = EResourceSlotType::ConstantBuffer,
+        .type     = EResourceType::PushConstants,
+        .buffer   = EBufferInstance::Undefined};
   }
 
   constexpr ResourceDesc constantBufferDesc(EBufferInstance buffer) noexcept
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ConstantBuffer, .type = EResourceType::ConstantBuffer,
-                        .buffer = buffer};
+    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ConstantBuffer, .type = EResourceType::ConstantBuffer, .buffer = buffer};
   }
 
   constexpr ResourceDesc structuredBufferSrvDesc(EBufferInstance buffer)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::StructuredBuffer,
-                        .buffer = buffer};
+    return ResourceDesc{
+        .size     = 0,
+        .slotType = EResourceSlotType::ShaderResource,
+        .type     = EResourceType::StructuredBuffer,
+        .buffer   = buffer};
   }
 
   constexpr ResourceDesc structuredBufferUavDesc(EBufferInstance buffer)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::StructuredBuffer,
-                        .buffer = buffer};
+    return ResourceDesc{
+        .size     = 0,
+        .slotType = EResourceSlotType::UnorderedAccess,
+        .type     = EResourceType::StructuredBuffer,
+        .buffer   = buffer};
   }
 
   constexpr ResourceDesc rawBufferSrvDesc(EBufferInstance buffer)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::RawBuffer,
-                        .buffer = buffer};
+    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::RawBuffer, .buffer = buffer};
   }
 
   constexpr ResourceDesc rawBufferUavDesc(EBufferInstance buffer)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::RawBuffer,
-                        .buffer = buffer};
+    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::RawBuffer, .buffer = buffer};
   }
 
   constexpr ResourceDesc textureSrvDesc(ETextureInstance texture)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture,
-                        .texture = texture};
+    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture, .texture = texture};
   }
 
   constexpr ResourceDesc textureUavDesc(ETextureInstance texture)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture,
-                        .texture = texture};
+    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture, .texture = texture};
   }
 
   constexpr ResourceDesc samplerDesc(ESamplerInstance sampler)
   {
-    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::Sampler, .type = EResourceType::Sampler,
-                        .sampler = sampler};
+    return ResourceDesc{.size = 0, .slotType = EResourceSlotType::Sampler, .type = EResourceType::Sampler, .sampler = sampler};
   }
 }

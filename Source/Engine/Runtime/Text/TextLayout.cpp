@@ -1,3 +1,5 @@
+module;
+#include <optional>
 module Engine.Runtime.Text.Layout;
 
 import Engine.Foundation.Math;
@@ -5,7 +7,6 @@ import Engine.Foundation.Math;
 import Engine.Runtime.Assets.Font.Manager;
 import Engine.Foundation.Logger;
 
-import <optional>;
 
 namespace
 {

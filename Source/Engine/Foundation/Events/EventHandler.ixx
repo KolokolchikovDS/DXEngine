@@ -1,7 +1,9 @@
+module;
+#include  <optional>
 export module Engine.Foundation.EventSystem:EventHandler;
 import Engine.Foundation.CoreTypes;
 import :Event;
-import <optional>;
+
 
 namespace eventSystem
 {

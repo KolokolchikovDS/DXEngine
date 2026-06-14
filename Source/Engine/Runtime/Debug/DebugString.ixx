@@ -1,4 +1,6 @@
-export module Engine.Runtime.Debug.InfoBuilder:DebugLine;
+module;
+#include <utility>
+export module Engine.Runtime.Debug.DebugLine;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
@@ -6,6 +8,7 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
 
 import Engine.Runtime.Text.Layout;
+
 
 namespace debug
 {

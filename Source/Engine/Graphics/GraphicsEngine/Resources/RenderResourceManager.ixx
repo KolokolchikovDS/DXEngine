@@ -1,7 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <d3d12.h>
 #include <Shared/SharedRenderTypes.h>
+#include <compare>
 export module Engine.Graphics.RenderResourceManager;
 
 import Engine.Graphics.Utils;

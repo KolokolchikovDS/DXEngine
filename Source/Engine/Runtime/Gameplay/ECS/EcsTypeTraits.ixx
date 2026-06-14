@@ -1,11 +1,10 @@
+module;
+#include <tuple>
+#include <type_traits>
+#include <string_view>
 export module Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
 import Engine.Foundation.EntityId;
-
-import <tuple>;
-import <type_traits>;
-import <string_view>;
-
 
 export namespace ecs
 {

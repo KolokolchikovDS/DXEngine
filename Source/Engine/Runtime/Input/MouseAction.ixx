@@ -7,15 +7,13 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
 
-import <string>;
-
 
 namespace input
 {
   export class CMouseAction
   {
   public:
-    explicit CMouseAction(std::string_view name, EMouseInputType type)
+    explicit CMouseAction(FString name, EMouseInputType type)
       : m_name{name},
         m_inputType{type}
     {
@@ -109,7 +107,7 @@ namespace input
     Vec2 mouseMovementDirection() const noexcept { return mouseDelta().normalize(); }
     float mouseMovementDistance() const noexcept{ return m_mousePos.distance(m_prevMousePos); }
 
-    std::string_view name() const noexcept { return std::string_view{m_name}; }
+    FString name() const noexcept { return FString{m_name}; }
 
     EMouseInputType type() const noexcept { return m_inputType; }
 

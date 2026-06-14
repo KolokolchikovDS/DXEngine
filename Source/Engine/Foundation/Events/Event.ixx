@@ -1,11 +1,12 @@
+module;
+#include <functional>
+#include <vector>
+#include <type_traits>
+#include <ranges>
 export module Engine.Foundation.EventSystem:Event;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
-import <functional>;
-import <vector>;
-import <type_traits>;
-import <ranges>;
-import <cassert>;
+
 
 
 namespace eventSystem

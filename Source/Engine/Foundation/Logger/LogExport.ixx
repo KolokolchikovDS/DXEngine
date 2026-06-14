@@ -1,7 +1,10 @@
+module;
+#include <utility>
 export module Engine.Foundation.Logger;
-import :StringFormatter;
-import :LogWriter;
-import :LogManager;
+import Engine.Foundation.StringFormatter;
+import Engine.Foundation.LogWriter;
+import Engine.Foundation.LogManager;
+
 
 namespace logger
 {

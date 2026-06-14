@@ -1,13 +1,13 @@
+module;
+#include <string>
+#include <type_traits>
+#include <charconv>
+#include <format>
+#include <ostream>
+#include <utility>
 export module Engine.Foundation.StringUtils;
 import Engine.Foundation.CoreTypes;
-import <string>;
-import <type_traits>;
-import <concepts>;
-import <charconv>;
-import <cmath>;
-import  <format>;
-import  <ostream>;
-import  <utility>;
+
 
 export namespace utils
 {

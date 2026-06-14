@@ -1,5 +1,10 @@
 module;
 #include <tbb/tbb.h>
+#include <optional>
+#include <ostream>
+#include <string_view>
+#include <tuple>
+
 export module Engine.Runtime.Gameplay.Ecs.Archetype;
 
 import Engine.Runtime.Gameplay.Ecs.ComponentStorage;
@@ -10,11 +15,6 @@ import Engine.Foundation.EntityId;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
 import Engine.Foundation.TbbUtils;
-
-import  <optional>;
-import  <ostream>;
-import  <string_view>;
-import  <tuple>;
 
 
 export namespace ecs

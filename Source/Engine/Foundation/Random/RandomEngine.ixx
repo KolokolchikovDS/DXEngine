@@ -1,6 +1,7 @@
+module;
+#include <random>
 export module Engine.Foundation.Random:RandomEngine;
 import Engine.Foundation.CoreTypes;
-import <random>;
 
 
 namespace rnd

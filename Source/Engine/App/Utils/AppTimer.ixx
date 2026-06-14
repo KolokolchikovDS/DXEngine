@@ -1,8 +1,8 @@
+module;
+#include <optional>
 export module Engine.App:Timer;
 import Engine.Foundation.Timer;
 import Engine.Foundation.CoreTypes;
-import <memory>;
-import <optional>;
 
 
 namespace app

@@ -1,3 +1,5 @@
+module;
+#include <optional>
 module Engine.Platform.Window.Keyboard;
 import Engine.Foundation.CoreTypes;
 

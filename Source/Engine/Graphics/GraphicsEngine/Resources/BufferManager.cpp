@@ -118,4 +118,14 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       EBufferInstance::VisibleMeshlets,
       CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", MAX_VISIBLE_MESHLETS, sizeof(MeshletRenderItem),
               core::c_numFlyFrames});
+
+  bufferInserter(
+    EBufferInstance::MeshletCullArgs,
+    CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Cull Args ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
+            core::c_numFlyFrames});
+
+  bufferInserter(
+   EBufferInstance::MeshletDrawArgs,
+   CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Draw Args ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
+           core::c_numFlyFrames});
 }

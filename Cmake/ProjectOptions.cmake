@@ -109,7 +109,7 @@ target_link_options(project_options INTERFACE
         /ignore:4099       # Disable LNK4099 (missing PDB for static libraries)
     >
     $<$<AND:$<CXX_COMPILER_ID:MSVC>,$<CONFIG:Debug>>:
-        /DEBUG:FASTLINK
+        /DEBUG:FULL
         /INCREMENTAL
         /GUARD:CF          # enable control flow guard in linker
     >

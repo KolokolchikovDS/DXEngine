@@ -2,6 +2,7 @@ module;
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <nvrhi/d3d12.h>
+#include <atomic>
 export module Engine.Graphics.RHI.DX12.FrameManager;
 
 import Engine.Graphics.RHI.DX12.NativeFactory;
@@ -15,7 +16,6 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Constants;
 import Engine.Foundation.Logger;
 
-import <atomic>;
 
 namespace dx12
 {

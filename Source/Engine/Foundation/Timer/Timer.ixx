@@ -1,6 +1,5 @@
 export module Engine.Foundation.Timer;
 import Engine.Foundation.CoreTypes;
-import <cstdint>;
 
 
 namespace timer

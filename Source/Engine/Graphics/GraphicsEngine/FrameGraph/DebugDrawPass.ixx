@@ -1,10 +1,10 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <nvrhi/utils.h>
 #include "Shared/SharedRenderTypes.h"
 export module Engine.Graphics.DebugDrawPassRegistry;
 
 import Engine.Graphics.FrameGraph;
+import Engine.Graphics.RenderPassDescription;
 import Engine.Graphics.RenderPassBuilder;
 import Engine.Graphics.RenderPassDescription;
 import Engine.Graphics.RenderPassInstance;

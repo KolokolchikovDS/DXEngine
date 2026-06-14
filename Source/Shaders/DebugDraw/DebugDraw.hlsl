@@ -12,7 +12,7 @@ cbuffer ConstanBuffer : register(b1)
   FrameData g_frameData;
 }
 
-StructuredBuffer<DebugLineRenderItem> g_lines : register(t1);
+StructuredBuffer<DebugLineRenderItem> g_lines : register(t0);
 
 struct VertOut
 {

@@ -1,11 +1,14 @@
 module;
 #include <tbb/scalable_allocator.h>
-export module Engine.Runtime.Debug.InfoBuilder:Container;
-import :DebugLine;
+#include <utility>
+#include <vector>
+export module Engine.Runtime.Debug.Container;
+import Engine.Runtime.Debug.DebugLine;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.TextTypes;
+import Engine.Runtime.Text.Layout;
 
-import <utility>;
 
 namespace debug
 {

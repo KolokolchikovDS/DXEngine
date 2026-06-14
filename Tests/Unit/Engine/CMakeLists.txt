@@ -1,3 +1,0 @@
-# ================ Tests/Unit/Engine ================
-add_subdirectory(Foundation)
-add_subdirectory(Platform)

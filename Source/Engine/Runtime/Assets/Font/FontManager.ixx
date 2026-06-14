@@ -1,5 +1,6 @@
 module;
 #include <oneapi/tbb/scalable_allocator.h>
+#include <cassert>
 export module Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Runtime.Assets.Font.Builder;
@@ -10,8 +11,6 @@ import Engine.Foundation.TextTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
-
-import <cassert>;
 
 
 namespace asset

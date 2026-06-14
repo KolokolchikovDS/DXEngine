@@ -3,13 +3,13 @@ module;
 #include "Vector.h"
 #include "Quat.h"
 #include "Matrix.h"
+#include <tuple>
 
 export module Engine.Foundation.Math:Transform;
 import Engine.Foundation.CoreTypes;
 import :VectorUtils;
 import :MatrixUtils;
-import <tuple>;
-import <string>;
+
 
 
 namespace math

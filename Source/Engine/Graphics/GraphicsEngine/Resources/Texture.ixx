@@ -1,13 +1,12 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Core/CheckMacros.h>
+#include <algorithm>
+#include <utility>
+#include <string>
 export module Engine.Graphics.Texture;
 
 import Engine.Foundation.CoreTypes;
-
-import <algorithm>;
-import <utility>;
-import <string>;
 
 
 export namespace gfx

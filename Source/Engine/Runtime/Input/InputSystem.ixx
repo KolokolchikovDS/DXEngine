@@ -1,3 +1,6 @@
+module;
+#include <utility>
+#include <oneapi/tbb/scalable_allocator.h>
 export module Engine.Runtime.Input.System;
 
 import Engine.Runtime.Input.Controller;

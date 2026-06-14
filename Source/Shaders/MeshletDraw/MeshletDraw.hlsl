@@ -13,7 +13,7 @@ ByteAddressBuffer g_vertexAttrs : register(t1);
 StructuredBuffer<uint> g_meshletTriangles : register(t2);
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
 StructuredBuffer<InstanceData> g_instanceData : register(t4);
-ByteAddressBuffer g_frameCounters : register(t6);
+ByteAddressBuffer g_frameCounters : register(t5);
 
 struct MeshOutput
 {

@@ -1,13 +1,12 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Core/CheckMacros.h>
+#include <algorithm>
 export module Engine.Graphics.Buffer;
 
 import Engine.Graphics.Utils;
 
 import Engine.Foundation.CoreTypes;
-
-import <algorithm>;
 
 
 namespace gfx

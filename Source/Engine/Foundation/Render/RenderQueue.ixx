@@ -1,5 +1,7 @@
 module;
 #include <Shared/SharedRenderTypes.h>
+#include <algorithm>
+#include <compare>
 export module Engine.Foundation.Render.Queue;
 
 import Engine.Foundation.Math;
@@ -9,7 +11,7 @@ import Engine.Foundation.GpuMeshId;
 
 import Engine.Foundation.EntityId;
 
-import <algorithm>;
+
 
 namespace core
 {

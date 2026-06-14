@@ -21,8 +21,8 @@ import Engine.Graphics.CompositePassRegistry;
     registerMeshletCullPass(builder, frameGraph);
     registerMeshletDrawArgsPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
-    registerDebugDrawPass(builder, frameGraph);
-    registerScreenSpaceTextPass(builder, frameGraph);
-    registerCompositePass(builder, frameGraph);
+    //registerDebugDrawPass(builder, frameGraph);
+   // registerScreenSpaceTextPass(builder, frameGraph);
+    //registerCompositePass(builder, frameGraph);
   }
 }

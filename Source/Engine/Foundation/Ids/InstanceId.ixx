@@ -3,7 +3,6 @@ module;
 export module Engine.Foundation.InstanceId;
 import Engine.Foundation.CoreTypes;
 
-export import <compare>;
 
 namespace core
 {
@@ -17,7 +16,7 @@ namespace core
     {
     }
 
-    auto operator<=>(const CInstanceId&) const = default;
+    bool operator==(const CInstanceId&) const = default;
 
     CInstanceId operator++(int)
     {

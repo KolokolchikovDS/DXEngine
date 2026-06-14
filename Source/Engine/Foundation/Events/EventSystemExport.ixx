@@ -1,8 +1,10 @@
+module;
+#include <concepts>
 export module Engine.Foundation.EventSystem;
 import :Event;
 import :EventHandler;
 import :EventStorage;
-import <concepts>;
+
 
 
 export eventSystem::SEventStorage& getEventStorage() noexcept

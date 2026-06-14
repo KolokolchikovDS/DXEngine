@@ -3,14 +3,17 @@ module;
 #include <fastgltf/tools.hpp>
 #include <fastgltf/types.hpp>
 #include <meshoptimizer.h>
+#include <concepts>
+#include <cassert>
+#include <vector>
+#include <filesystem>
+#include <string>
 module Engine.Runtime.Assets.GLTFfImporter;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 
-import <concepts>;
-import <cassert>;
 
 
 namespace
@@ -199,7 +202,7 @@ namespace
 
 namespace asset
 {
-  FVector<core::RawMeshData> loadMeshFromGltfFile(std::string_view name)
+  FVector<core::RawMeshData> loadMeshFromGltfFile(FStringView name)
   {
     const auto meshFolder = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
     if (!efs::folderExists(meshFolder))

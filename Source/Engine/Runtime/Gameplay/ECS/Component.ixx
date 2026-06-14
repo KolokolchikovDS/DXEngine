@@ -1,3 +1,6 @@
+module;
+#include <ostream>
+#include <string_view>
 export module Engine.Runtime.Gameplay.Ecs.Component;
 
 import Engine.Foundation.CoreTypes;
@@ -8,12 +11,6 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.GpuMeshId;
-
-import <type_traits>;
-import <format>;
-import <ostream>;
-import <utility>;
-import <string_view>;
 
 
 export namespace ecs

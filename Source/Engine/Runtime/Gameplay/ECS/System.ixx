@@ -1,4 +1,4 @@
-// export module Engine.Runtime.Gameplay.Ecs.System;
+export module Engine.Runtime.Gameplay.Ecs.System;
 //
 // import Engine.Runtime.Gameplay.Ecs.Meta;
 // import Engine.Runtime.Gameplay.Ecs.Component;

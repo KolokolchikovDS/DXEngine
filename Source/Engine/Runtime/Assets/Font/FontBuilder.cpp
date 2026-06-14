@@ -2,6 +2,10 @@ module;
 #include <oneapi/tbb/scalable_allocator.h>
 #include "CDT.h"
 #include "CDTUtils.h"
+#include  <cassert>
+#include  <ranges>
+#include  <optional>
+#include  <algorithm>
 module Engine.Runtime.Assets.Font.Builder;
 
 import Engine.Runtime.Assets.Tools.TTFParser;
@@ -11,11 +15,6 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
-
-import <cassert>;
-import <ranges>;
-import <optional>;
-import <algorithm>;
 
 namespace
 {

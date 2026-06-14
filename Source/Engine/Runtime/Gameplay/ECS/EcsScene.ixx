@@ -1,6 +1,7 @@
 module;
 #include <tbb/tbb.h>
 #include <Shared/SharedRenderTypes.h>
+#include <string_view>
 export module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Foundation.RenderTypes;
@@ -16,7 +17,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.CpuProfiler;
 
-import <string_view>;
+
 
 namespace ecs
 {

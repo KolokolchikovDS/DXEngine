@@ -1,12 +1,13 @@
-export module Engine.Foundation.Logger:LogManager;
-import :StringFormatter;
-import :LogWriter;
-import <string>;
+module;
+#include <utility>
+export module Engine.Foundation.LogManager;
+import Engine.Foundation.StringFormatter;
+import Engine.Foundation.LogWriter;
 
 
 namespace logger
 {
-  class CLogManager
+  export class CLogManager
   {
   public:
     template <typename... Ts>

@@ -4,6 +4,7 @@ export module Engine.Foundation.GpuMeshId;
 import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.IdConstants;
 import Engine.Foundation.SequenceIdGenerator;
+
 export import <compare>;
 
 namespace core
@@ -18,6 +19,7 @@ namespace core
     {}
 
     auto operator<=>(const CGpuMeshId&) const = default;
+
     explicit operator IdType() const { return m_id; }
     static CGpuMeshId invalid() { return CGpuMeshId{c_invalidId}; }
 

@@ -1,11 +1,10 @@
 module;
+#include <cassert>
+#include <tuple>
 export module Engine.Runtime.Gameplay.Ecs.EntityView;
 
 import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 import Engine.Foundation.EntityId;
-
-import <cassert>;
-import <tuple>;
 
 
 export namespace ecs

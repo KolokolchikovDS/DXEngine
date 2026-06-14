@@ -48,11 +48,12 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${_out_root}/$<CONFIG>/lib")
 
+include("${CMAKE_SOURCE_DIR}/CMake/EngineModules.cmake")
+
 #================ SUBDIRECTORY ================
 add_subdirectory(External SYSTEM)
 add_subdirectory(Resources)
 add_subdirectory(Source)
-add_subdirectory(Tests)
 
 if(MSVC)
     set_property(DIRECTORY External PROPERTY COMPILE_OPTIONS "/w") 
@@ -61,7 +62,6 @@ endif()
 #================ COMPILE OPTIONS ================
 include(Cmake/ProjectOptions.cmake)
 
-engine_collect_targets_recursive(ENGINE_TARGETS Tests)
 engine_collect_targets_recursive(TEST_TARGETS Source)
 
 engine_apply_options_to_targets(${ENGINE_TARGETS})

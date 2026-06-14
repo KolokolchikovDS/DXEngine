@@ -1,7 +1,8 @@
+module;
+#include <atomic>
 export module Engine.Foundation.SequenceIdGenerator;
 import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.IdConstants;
-import <atomic>;
 
 
 namespace core

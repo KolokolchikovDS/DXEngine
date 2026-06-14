@@ -3,13 +3,15 @@ module;
 #include "Matrix.h"
 #include "Quat.h"
 #include "Rotator.h"
+#include "Helper.h"
 
 export module Engine.Foundation.Math;
 export import :QuatUtils;
 export import :VectorUtils;
 export import :Transform;
 export import :MatrixUtils;
-export import "Helper.h";
+
+import Engine.Foundation.CoreTypes;
 
 export using Vec2     = math::CVector<float, 2>;
 export using Vec3     = math::CVector<float, 3>;

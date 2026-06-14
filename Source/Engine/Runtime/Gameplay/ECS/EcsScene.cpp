@@ -1,16 +1,14 @@
 module;
 #include <tbb/tbb.h>
 #include <Shared/SharedRenderTypes.h>
+#include <cmath>
+#include <algorithm>
 module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Runtime.Input.Export;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
-
-import <cmath>;
-import <algorithm>;
-
 
 namespace
 {

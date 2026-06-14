@@ -1,6 +1,6 @@
+module;
+#include <atomic>
 export module Engine.Foundation.EntityId;
-
-import <atomic>;
 
 
 export namespace core

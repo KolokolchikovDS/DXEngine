@@ -4,7 +4,6 @@ export module Engine.Foundation.GpuBufferId;
 import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.IdConstants;
 import Engine.Foundation.SequenceIdGenerator;
-export import <compare>;
 
 namespace core
 {
@@ -17,7 +16,7 @@ namespace core
       : m_id{g_gpuBufferIdGenerator.nextId()}
     {}
 
-    auto operator<=>(const CGpuBufferId&) const = default;
+    bool operator==(const CGpuBufferId&) const = default;
     explicit operator IdType() const { return m_id; }
     static CGpuBufferId invalid() { return CGpuBufferId{c_invalidId}; }
 

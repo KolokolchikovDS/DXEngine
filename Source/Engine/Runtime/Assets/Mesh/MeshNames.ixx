@@ -1,7 +1,6 @@
+module;
+#include <string>
 export module Engine.Runtime.Assets.MeshNames;
-
-import <string>;
-
 
 using namespace std::literals;
 

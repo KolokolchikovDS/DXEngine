@@ -4,7 +4,6 @@ export module Engine.Foundation.MaterialId;
 import Engine.Foundation.CoreTypes;
 export import Engine.Foundation.IdConstants;
 import Engine.Foundation.SequenceIdGenerator;
-export import <compare>;
 
 
 namespace core
@@ -18,7 +17,7 @@ namespace core
       : m_id{g_materialIdGenerator.nextId()}
     {}
 
-    auto operator<=>(const CMaterialId&) const = default;
+    bool operator==(const CMaterialId&) const = default;
     explicit operator IdType() const { return m_id; }
     static CMaterialId invalid() { return CMaterialId{c_invalidId}; }
 

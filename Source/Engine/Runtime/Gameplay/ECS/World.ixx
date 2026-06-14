@@ -1,3 +1,7 @@
+module;
+#include <optional>
+#include <string_view>
+#include <tuple>
 export module Engine.Runtime.Gameplay.Ecs.World;
 
 export import Engine.Runtime.Gameplay.Ecs.Archetype;
@@ -7,10 +11,6 @@ import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 import Engine.Foundation.EntityId;
 import Engine.Foundation.TupleUtils;
 import Engine.Foundation.CoreTypes;
-
-import <optional>;
-import <string_view>;
-import <tuple>;
 
 
 export namespace ecs

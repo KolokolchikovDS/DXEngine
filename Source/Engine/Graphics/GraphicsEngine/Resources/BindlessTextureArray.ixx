@@ -1,8 +1,8 @@
-// module;
-// #include <nvrhi/nvrhi.h>
-// #include <Core/CheckMacros.h>
-// export module Engine.Graphics.BindlessTextureArray;
-//
+ module;
+ #include <nvrhi/nvrhi.h>
+ #include <Core/CheckMacros.h>
+ export module Engine.Graphics.BindlessTextureArray;
+
 // import Engine.Graphics.Texture;
 // import Engine.Foundation.CoreTypes;
 //

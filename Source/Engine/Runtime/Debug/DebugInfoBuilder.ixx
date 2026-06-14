@@ -1,5 +1,7 @@
+module;
+#include <optional>
 export module Engine.Runtime.Debug.InfoBuilder;
-import :Container;
+import Engine.Runtime.Debug.Container;
 
 import Engine.Runtime.Text.Layout;
 import Engine.Runtime.Assets.Font.Manager;
@@ -10,7 +12,6 @@ import Engine.Foundation.StringUtils;
 import Engine.Foundation.Logger;
 import Engine.Foundation.TextTypes;
 
-import <optional>;
 
 namespace debug
 {

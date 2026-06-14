@@ -1,3 +1,5 @@
+module;
+#include <utility>
 export module Engine.Runtime.Assets.MeshManager:MeshFactory;
 import :PrimitiveCreationData;
 import :Mesh;
@@ -10,8 +12,7 @@ import Engine.Graphics.RenderResourceManager;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.Logger;
-import <optional>;
-import <cassert>;
+
 
 
 namespace asset
@@ -24,14 +25,14 @@ namespace asset
     {
     }
 
-    FUniquePtr<CMeshAsset> createMesh(std::string_view name);
+    FUniquePtr<CMeshAsset> createMesh(FStringView name);
 
   private:
     gfx::CRenderResourceManager& m_renderResources;
   };
 }
 
-FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(std::string_view name)
+FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(FStringView name)
 {
   auto meshData = loadMeshFromGltfFile(name);
 

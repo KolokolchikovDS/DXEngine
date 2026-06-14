@@ -6,15 +6,13 @@ import Engine.Runtime.Input.Types;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 
-import <string>;
-
 
 namespace input
 {
   export class CKeyboardAction
   {
   public:
-    explicit CKeyboardAction(std::string_view name, EKeyboardInputType type, const unsigned char keyCode)
+    explicit CKeyboardAction(FString name, EKeyboardInputType type, const unsigned char keyCode)
       : m_name{name},
         m_inputType{type},
         m_keyCode{keyCode}
@@ -46,7 +44,7 @@ namespace input
     }
 
 
-    std::string_view name() const noexcept { return std::string_view{m_name}; }
+    FString name() const noexcept { return FString{m_name}; }
 
     EKeyboardInputType type() const noexcept { return m_inputType; }
 

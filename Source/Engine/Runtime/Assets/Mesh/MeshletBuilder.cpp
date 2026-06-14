@@ -2,14 +2,15 @@ module;
 #include <meshoptimizer.h>
 #include <Shared/SharedRenderTypes.h>
 #include <Shared/GraphicConfig.h>
+#include <algorithm>
+#include <optional>
+#include <cmath>
+#include <utility>
 module Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
 
-import <algorithm>;
-import <optional>;
-import <cmath>;
 
 namespace
 {

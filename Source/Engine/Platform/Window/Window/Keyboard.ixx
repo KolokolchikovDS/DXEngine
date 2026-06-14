@@ -1,8 +1,8 @@
+module;
+#include <optional>
 export module Engine.Platform.Window.Keyboard;
 import Engine.Foundation.CoreTypes;
-import <queue>;
-import <bitset>;
-import <optional>;
+
 
 namespace wnd
 {

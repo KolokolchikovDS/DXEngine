@@ -1,7 +1,5 @@
 module;
-#include <d3d12.h>
 #include <nvrhi/d3d12.h>
-#include <nvrhi/utils.h>
 #include <nvrhi/validation.h>
 export module Engine.Graphics.RHI.DX12.DeviceManager;
 export import Engine.Graphics.RHI.DX12.CreationParameters;
@@ -12,8 +10,6 @@ import Engine.Graphics.RHI.DX12.NativeQueue;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
-
-import <memory>;
 
 
 namespace dx12

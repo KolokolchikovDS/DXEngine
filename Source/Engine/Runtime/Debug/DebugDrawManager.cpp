@@ -1,12 +1,11 @@
 module;
 #include <Shared/SharedRenderTypes.h>
+#include <cmath>
+#include <numbers>
+#include <utility>
+#include <vector>
 module Engine.Runtime.Debug.DrawManager;
 
-import <cmath>;
-import <numbers>;
-import <algorithm>;
-import <utility>;
-import <vector>;
 
 namespace
 {

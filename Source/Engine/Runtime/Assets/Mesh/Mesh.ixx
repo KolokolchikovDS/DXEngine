@@ -1,10 +1,11 @@
+module;
+#include <utility>
 export module Engine.Runtime.Assets.MeshManager:Mesh;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
 
-import <string>;
 
 
 namespace asset
@@ -12,7 +13,7 @@ namespace asset
   export class CMeshAsset
   {
   public:
-    explicit CMeshAsset(std::string_view name, const Vec4& bounds, core::CAssetId assetId, core::CGpuMeshId gpuMeshId)
+    explicit CMeshAsset(FStringView name, const Vec4& bounds, core::CAssetId assetId, core::CGpuMeshId gpuMeshId)
       : m_name{name},
         m_bounds{bounds},
         m_assetId{assetId},
@@ -43,7 +44,7 @@ namespace asset
     core::CAssetId assetId() const noexcept { return m_assetId; }
     Vec4 bounds() const noexcept { return m_bounds; }
     core::CGpuMeshId gpuId() const noexcept { return m_gpuMeshId; }
-    std::string_view name() const noexcept { return m_name; }
+    FStringView name() const noexcept { return m_name; }
 
   private:
     FString m_name;

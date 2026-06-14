@@ -2,11 +2,10 @@ module;
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <nvrhi/d3d12.h>
+#include <string>
 export module Engine.Graphics.RHI.DX12.NativeFactory;
 import Engine.Foundation.Logger;
 import Engine.Graphics.RHI.DX12.CheckError;
-import <string>;
-
 
 namespace dx12
 {

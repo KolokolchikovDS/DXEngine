@@ -10,7 +10,6 @@ import Engine.Graphics.RenderPassDescription;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.FileSystem;
 
-import <optional>;
 
 namespace gfx
 {

@@ -1,17 +1,17 @@
 module;
 #include <Windows.h>
-
-export module Engine.Foundation.Logger:StringFormatter;
+#include <array>
+#include <memory_resource>
+#include <memory>
+#include <string>
+#include <charconv>
+#include <type_traits>
+#include <utility>
+#include <cstddef>
+export module Engine.Foundation.StringFormatter;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
-import <array>;
-import <memory_resource>;
-import <memory>;
-import <string>;
-import <charconv>;
-import <type_traits>;
-import <utility>;
-import <cstddef>;
+
 
 namespace logger
 {

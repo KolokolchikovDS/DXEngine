@@ -1,8 +1,8 @@
 module;
 #include <Windows.h>
+#include <iostream>
+export module Engine.Foundation.LogWriter;
 
-export module Engine.Foundation.Logger:LogWriter;
-import <iostream>;
 
 namespace logger
 {

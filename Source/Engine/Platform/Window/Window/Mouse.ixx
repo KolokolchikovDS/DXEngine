@@ -1,8 +1,6 @@
 export module Engine.Platform.Window.Mouse;
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;
-import <queue>;
-
 
 namespace wnd
 {
