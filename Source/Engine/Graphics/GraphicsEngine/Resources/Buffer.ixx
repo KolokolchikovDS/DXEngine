@@ -36,25 +36,25 @@ namespace gfx
       switch (bufferType)
       {
         case EBufferType::StructuredSrv:
-          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer Srv", false, false));
+          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer", false, false));
           break;
         case EBufferType::StructuredUav:
-          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer Srv", true, false));
+          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer", true, false));
           break;
         case EBufferType::RawSrv:
-          result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer Srv", false));
+          result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer", false));
           break;
         case EBufferType::RawUav:
-          result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer Srv", true));
+          result.push_back(createRawBuffer(device, capacity, typeSize, name + "RawBuffer", true));
           break;
         case EBufferType::Constant:
           result.push_back(createConstantBuffer(device, typeSize, name + "ConstantBuffer"));
           break;
         case EBufferType::StructuredIndirectSrv:
-          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer Srv", false, true));
+          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer", false, true));
           break;
         case EBufferType::StructuredIndirectUav:
-          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer Srv", true, true));
+          result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer", true, true));
           break;
         default: BROKEN_INVARIANT("Not implemented")
       }
