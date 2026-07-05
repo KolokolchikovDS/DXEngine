@@ -7,8 +7,8 @@ module Engine.Graphics.BufferManager;
 
 import Engine.Foundation.Constants;
 
-constexpr size_t c_glyphVerticesCapacity   = 2048;
-constexpr size_t c_glyphPrimitivesCapacity = 1024;
+constexpr size_t c_glyphVerticesCapacity   = 10 * 1024;
+constexpr size_t c_glyphPrimitivesCapacity = 10 * 1024;
 constexpr size_t c_glyphsCapacity          = 256;
 constexpr size_t c_textRenderQueueCapacity = 1024;
 
