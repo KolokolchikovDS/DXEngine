@@ -41,6 +41,8 @@ namespace gfx
     nvrhi::BindingSetHandle bindingSet() const noexcept { return m_bindingSet; }
 
     nvrhi::BindingLayoutHandle bindingLayout() const noexcept { return m_bindingLayout; }
+    
+    const CRenderPassDesc& passDesc() const noexcept { return m_passDesc; }
 
     void update(nvrhi::BindingSetHandle bindingSet, PipelineVariant pipeline) noexcept
     {

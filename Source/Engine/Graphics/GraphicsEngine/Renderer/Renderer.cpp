@@ -17,7 +17,6 @@ import Engine.Graphics.RenderPassRegistry;
 import Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Math;
 
-import <optional>;
 
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
   : m_frameManager{[&]
@@ -33,7 +32,8 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
                    m_deviceManager.nativeFactory(),
                    m_deviceManager.nativeDevice(),
                    m_deviceManager.graphicQueue()},
-    m_renderResources{m_deviceManager.rhiDevice(), m_frameManager}
+    m_renderResources{m_deviceManager.rhiDevice(), m_frameManager},
+    m_frameGraph{m_deviceManager.rhiDevice(), m_renderResources}
 {
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager};
 
@@ -50,6 +50,7 @@ void gfx::CRenderer::draw(const core::SceneRenderInfo& renderInfo)
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   beginFrame();
   m_renderResources.updateResources(renderInfo, m_frameManager.framebufferInfo());
+  m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
 }
 
@@ -72,9 +73,9 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   context.counts.debugLinesCount = renderInfo.debugLines.size();
   context.counts.frameIndex      = m_frameIndex;
 
-  auto pDevice = m_deviceManager.rhiDevice();
+  auto pDevice   = m_deviceManager.rhiDevice();
   context.device = pDevice;
-  
+
   auto cmdList = pDevice->createCommandList();
   cmdList->open();
 
