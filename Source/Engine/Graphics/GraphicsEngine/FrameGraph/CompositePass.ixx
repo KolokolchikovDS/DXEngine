@@ -45,6 +45,6 @@ namespace gfx
     renderState.blendState.targets[0].destBlend      = nvrhi::BlendFactor::InvSrcAlpha;
     renderState.blendState.targets[0].srcBlendAlpha  = nvrhi::BlendFactor::One;
     renderState.blendState.targets[0].destBlendAlpha = nvrhi::BlendFactor::One;
-    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, std::move(execFunc), std::move(renderState)));
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), std::move(renderState)));
   }
 }

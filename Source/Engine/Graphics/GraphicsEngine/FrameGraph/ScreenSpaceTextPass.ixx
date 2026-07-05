@@ -64,6 +64,6 @@ namespace gfx
     nvrhi::RenderState renderState{};
     renderState.depthStencilState.depthTestEnable = false;
     renderState.rasterState.cullMode              = nvrhi::RasterCullMode::None;
-    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, std::move(execFunc), std::move(renderState)));
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), std::move(renderState)));
   }
 }

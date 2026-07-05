@@ -11,26 +11,26 @@ import Engine.Foundation.CoreTypes;
 import Engine.Graphics.RenderResourceManager;
 
 
-
 namespace gfx
 {
   export class CRenderPass;
 
   export using PassExecuteFunction = std::function<void(const CRenderPass&, nvrhi::CommandListHandle, const RenderFrameContext&)>;
-  export using PipelineVariant     = std::variant<nvrhi::ComputePipelineHandle, nvrhi::MeshletPipelineHandle, nvrhi::GraphicsPipelineHandle>;
+  export using PipelineVariant = std::variant<nvrhi::ComputePipelineHandle, nvrhi::MeshletPipelineHandle, nvrhi::GraphicsPipelineHandle>;
 
   class CRenderPass
   {
   public:
     CRenderPass(
         const CRenderResourceManager& resourceManager,
-        const CRenderPassDesc& passDesc,
+        CRenderPassDesc passDesc,
+        nvrhi::BindingLayoutHandle layout,
         nvrhi::BindingSetHandle bindingSet,
         PipelineVariant pipeline,
         PassExecuteFunction executeFunc)
       : m_resourceManager{resourceManager},
-        m_passInstance{passDesc.passInstance()},
-        m_type{passDesc.type()},
+        m_passDesc{std::move(passDesc)},
+        m_bindingLayout{layout},
         m_bindingSet{bindingSet},
         m_pipeline{pipeline},
         m_executeFunc{std::move(executeFunc)}
@@ -39,6 +39,8 @@ namespace gfx
 
     void updateBindingSet(nvrhi::BindingSetHandle bindingSet) noexcept { m_bindingSet = bindingSet; }
     nvrhi::BindingSetHandle bindingSet() const noexcept { return m_bindingSet; }
+
+    nvrhi::BindingLayoutHandle bindingLayout() const noexcept { return m_bindingLayout; }
 
     void update(nvrhi::BindingSetHandle bindingSet, PipelineVariant pipeline) noexcept
     {
@@ -64,9 +66,9 @@ namespace gfx
 
   private:
     const CRenderResourceManager& m_resourceManager;
-    ERenderPassInstance m_passInstance   = ERenderPassInstance::Undefined;
-    ERenderPassType m_type               = ERenderPassType::Graphics;
-    nvrhi::BindingSetHandle m_bindingSet = nullptr;
+    CRenderPassDesc m_passDesc;
+    nvrhi::BindingLayoutHandle m_bindingLayout = nullptr;
+    nvrhi::BindingSetHandle m_bindingSet       = nullptr;
     PipelineVariant m_pipeline;
     PassExecuteFunction m_executeFunc{};
     bool m_disabled = false;

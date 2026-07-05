@@ -8,14 +8,14 @@ gfx::CRenderPassBuilder::CRenderPassBuilder(
     nvrhi::DeviceHandle device,
     const CRenderResourceManager& resourceManager,
     const dx12::CD3D12FrameManager& frameManager)
-: m_device(device),
-   m_resourceManager(resourceManager),
-   m_frameManager{frameManager}
+  : m_device(device),
+    m_resourceManager(resourceManager),
+    m_frameManager{frameManager}
 {
 }
 
 gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
-    const CRenderPassDesc& passDesc,
+    CRenderPassDesc passDesc,
     PassExecuteFunction executeFunction,
     nvrhi::RenderState renderState) const
 {
@@ -37,5 +37,5 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     default: BROKEN_INVARIANT("Not implemented")
   }
 
-  return CRenderPass{m_resourceManager, passDesc, bindingSet, pipeline, std::move(executeFunction)};
+  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction)};
 }

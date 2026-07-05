@@ -16,7 +16,7 @@ namespace gfx
   public:
     CRenderPassBuilder(nvrhi::DeviceHandle, const CRenderResourceManager&, const dx12::CD3D12FrameManager&);
 
-    CRenderPass buildRenderPass(const CRenderPassDesc&, PassExecuteFunction, nvrhi::RenderState = {}) const;
+    CRenderPass buildRenderPass(CRenderPassDesc, PassExecuteFunction, nvrhi::RenderState = {}) const;
 
   private:
     nvrhi::DeviceHandle m_device;
