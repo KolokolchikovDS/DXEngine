@@ -61,9 +61,9 @@ namespace gfx
       cmdList->resolveTexture(resolveTexture, nvrhi::TextureSubresourceSet{}, msaaTexture, nvrhi::TextureSubresourceSet{});
     };
 
-    nvrhi::RenderState rs{};
-    rs.depthStencilState.depthTestEnable = false;
-    rs.rasterState.cullMode              = nvrhi::RasterCullMode::None;
-    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, execFunc, std::move(rs)));
+    nvrhi::RenderState renderState{};
+    renderState.depthStencilState.depthTestEnable = false;
+    renderState.rasterState.cullMode              = nvrhi::RasterCullMode::None;
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, std::move(execFunc), std::move(renderState)));
   }
 }

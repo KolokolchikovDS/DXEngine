@@ -35,6 +35,6 @@ namespace gfx
       cmdList->dispatch(1, 1, 1);
     };
 
-    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, execFunc));
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, std::move(execFunc)));
   }
 }

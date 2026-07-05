@@ -39,12 +39,12 @@ namespace gfx
       cmdList->draw(args);
     };
 
-    nvrhi::RenderState rs{};
-    rs.blendState.targets[0].blendEnable    = true;
-    rs.blendState.targets[0].srcBlend       = nvrhi::BlendFactor::SrcAlpha;
-    rs.blendState.targets[0].destBlend      = nvrhi::BlendFactor::InvSrcAlpha;
-    rs.blendState.targets[0].srcBlendAlpha  = nvrhi::BlendFactor::One;
-    rs.blendState.targets[0].destBlendAlpha = nvrhi::BlendFactor::One;
-    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, execFunc, std::move(rs)));
+    nvrhi::RenderState renderState{};
+    renderState.blendState.targets[0].blendEnable    = true;
+    renderState.blendState.targets[0].srcBlend       = nvrhi::BlendFactor::SrcAlpha;
+    renderState.blendState.targets[0].destBlend      = nvrhi::BlendFactor::InvSrcAlpha;
+    renderState.blendState.targets[0].srcBlendAlpha  = nvrhi::BlendFactor::One;
+    renderState.blendState.targets[0].destBlendAlpha = nvrhi::BlendFactor::One;
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, std::move(execFunc), std::move(renderState)));
   }
 }

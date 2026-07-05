@@ -28,11 +28,9 @@ namespace gfx
     void addPass(ERenderPassInstance, CRenderPass pass)
     {
       m_renderPasses.push_back(pass);
-      //renderPasses.emplace(key, std::move(pass));
     }
 
   private:
     FVector<CRenderPass> m_renderPasses;
-    //FHashFlatMap<ERenderPassInstance, CRenderPass> renderPasses;
   };
 }

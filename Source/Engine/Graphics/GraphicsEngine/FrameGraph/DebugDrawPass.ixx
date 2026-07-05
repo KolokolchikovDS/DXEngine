@@ -43,9 +43,9 @@ namespace gfx
       cmdList->dispatchMesh(dispatchXSize, 1, 1);
     };
 
-    nvrhi::RenderState rs{};
-    rs.rasterState.cullMode = nvrhi::RasterCullMode::None;
+    nvrhi::RenderState renderState{};
+    renderState.rasterState.cullMode = nvrhi::RasterCullMode::None;
     
-    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, execFunc, std::move(rs)));
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(passDesc, std::move(execFunc), std::move(renderState)));
   }
 }
