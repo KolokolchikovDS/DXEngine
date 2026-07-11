@@ -28,12 +28,12 @@ namespace gfx
       nvrhi::BindingLayoutHandle,
       const CRenderPassDesc&,
       const nvrhi::FramebufferInfo&,
-      nvrhi::RenderState);
+      const nvrhi::RenderState&);
 
   export nvrhi::GraphicsPipelineHandle createGraphicPipeline(
       nvrhi::DeviceHandle,
       nvrhi::BindingLayoutHandle,
       const CRenderPassDesc&,
       const nvrhi::FramebufferInfo&,
-      nvrhi::RenderState);
+      const nvrhi::RenderState&);
 }

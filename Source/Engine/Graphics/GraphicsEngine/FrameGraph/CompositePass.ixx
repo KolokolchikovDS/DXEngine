@@ -21,7 +21,7 @@ namespace gfx
   {
     constexpr auto renderPassInstance = ERenderPassInstance::Composite;
 
-    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "Composite", "Composite"};
+    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "Composite"};
     passDesc.addResource(textureSrvDesc(ETextureInstance::ScreenSpaceTextResolveTexture))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp));
 

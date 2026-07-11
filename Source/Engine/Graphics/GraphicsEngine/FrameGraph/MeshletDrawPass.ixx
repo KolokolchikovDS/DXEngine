@@ -20,7 +20,7 @@ namespace gfx
   {
     constexpr auto renderPassInstance = ERenderPassInstance::MeshletDraw;
 
-    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw", "MeshletDraw"};
+    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw"};
     passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))

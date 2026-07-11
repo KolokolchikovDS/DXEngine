@@ -59,25 +59,13 @@ export namespace gfx
   class CRenderPassDesc
   {
   public:
-    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FString csName)
-      : m_mainShader(std::move(csName)),
+    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FString shaderName)
+      : m_shaderName(std::move(shaderName)),
         m_type(type),
         m_passInstance{pass}
     {
-      if (type == ERenderPassType::Graphics || type == ERenderPassType::Meshlet)
-        BROKEN_INVARIANT("A Pixel Shader must be set for the Graphics and Mesh passes.")
     }
-
-    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FString mainShader, FString pixelShader)
-      : m_mainShader(mainShader),
-        m_pixelShader{pixelShader},
-        m_type(type),
-        m_passInstance{pass}
-    {
-      if (type == ERenderPassType::Compute)
-        BROKEN_INVARIANT("Cannot set a Pixel Shader for a Compute Pass.")
-    }
-
+    
     CRenderPassDesc& addResource(ResourceDesc resourceDesc)
     {
       m_resources.push_back(std::move(resourceDesc));
@@ -86,14 +74,12 @@ export namespace gfx
 
     const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
 
-    FString mainShaderName() const noexcept { return m_mainShader; }
-    std::optional<FString> pixelShaderName() const noexcept { return m_pixelShader; }
+    const FString& shaderName() const noexcept { return m_shaderName; }
     ERenderPassType type() const noexcept { return m_type; }
     ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
 
   private:
-    FString m_mainShader{};
-    std::optional<FString> m_pixelShader;
+    FString m_shaderName{};
     ERenderPassType m_type             = ERenderPassType::Graphics;
     ERenderPassInstance m_passInstance = ERenderPassInstance::Undefined;
     FVector<ResourceDesc> m_resources;

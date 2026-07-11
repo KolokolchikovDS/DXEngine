@@ -252,7 +252,7 @@ nvrhi::ComputePipelineHandle gfx::createComputePipeline(
     const CRenderPassDesc& desc)
 {
   auto psoDesc = nvrhi::ComputePipelineDesc{}
-                 .setComputeShader(createShader(device, desc.mainShaderName(), nvrhi::ShaderType::Compute))
+                 .setComputeShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Compute))
                  .addBindingLayout(layout);
 
   auto result = device->createComputePipeline(psoDesc);
@@ -265,11 +265,11 @@ nvrhi::MeshletPipelineHandle gfx::createMeshletPipeline(
     nvrhi::BindingLayoutHandle layout,
     const CRenderPassDesc& desc,
     const nvrhi::FramebufferInfo& fbInfo,
-    nvrhi::RenderState renderState)
+    const nvrhi::RenderState& renderState)
 {
   auto psoDesc = nvrhi::MeshletPipelineDesc{}
-                 .setMeshShader(createShader(device, desc.mainShaderName(), nvrhi::ShaderType::Mesh))
-                 .setPixelShader(createShader(device, desc.pixelShaderName().value(), nvrhi::ShaderType::Pixel))
+                 .setMeshShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Mesh))
+                 .setPixelShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Pixel))
                  .addBindingLayout(layout)
                  .setPrimType(nvrhi::PrimitiveType::TriangleList);
 
@@ -285,11 +285,11 @@ nvrhi::GraphicsPipelineHandle gfx::createGraphicPipeline(
     nvrhi::BindingLayoutHandle layout,
     const CRenderPassDesc& desc,
     const nvrhi::FramebufferInfo& fbInfo,
-    nvrhi::RenderState renderState)
+    const nvrhi::RenderState& renderState)
 {
   auto psoDesc = nvrhi::GraphicsPipelineDesc{}
-                 .setVertexShader(createShader(device, desc.mainShaderName(), nvrhi::ShaderType::Vertex))
-                 .setPixelShader(createShader(device, desc.pixelShaderName().value(), nvrhi::ShaderType::Pixel))
+                 .setVertexShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Vertex))
+                 .setPixelShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Pixel))
                  .addBindingLayout(layout)
                  .setPrimType(nvrhi::PrimitiveType::TriangleList);
 

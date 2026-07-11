@@ -22,7 +22,7 @@ namespace gfx
   {
     constexpr auto renderPassInstance = ERenderPassInstance::ScreenSpaceText;
 
-    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "ScreenSpaceText", "ScreenSpaceText"};
+    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "ScreenSpaceText"};
     passDesc
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphVertices))
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphTriangles))
