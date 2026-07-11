@@ -34,7 +34,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     case ERenderPassType::Graphics:
       pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState));
       break;
-    default: BROKEN_INVARIANT("Not implemented")
+    default: NOT_IMPLEMENTED()
   }
 
   return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction)};

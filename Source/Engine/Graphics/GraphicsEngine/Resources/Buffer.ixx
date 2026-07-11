@@ -56,7 +56,7 @@ namespace gfx
         case EBufferType::StructuredIndirectUav:
           result.push_back(createStructuredBuffer(device, capacity, typeSize, name + "StructuredBuffer", true, true));
           break;
-        default: BROKEN_INVARIANT("Not implemented")
+        default: NOT_IMPLEMENTED()
       }
     }
   }

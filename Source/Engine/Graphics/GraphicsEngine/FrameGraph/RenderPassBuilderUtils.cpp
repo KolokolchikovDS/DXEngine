@@ -22,7 +22,7 @@ namespace
         return FString{"VS"};
       case nvrhi::ShaderType::Pixel:
         return FString{"PS"};
-      default: BROKEN_INVARIANT("Not implemented")
+      default: NOT_IMPLEMENTED()
     }
   }
 
@@ -65,7 +65,7 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::ConstantBuffer(slots.cb++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::PushConstants:
           {
@@ -76,7 +76,7 @@ namespace
               else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
                 return nvrhi::BindingLayoutItem::PushConstants(slots.cb++, resourceDesc.size);
               else
-                BROKEN_INVARIANT("Not implemented")
+                NOT_IMPLEMENTED()
             }
             BROKEN_INVARIANT("Size of push constants must be greater than zero.")
           }
@@ -86,7 +86,7 @@ namespace
           case EResourceType::StructuredBuffer:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Constant Buffers slot")
           default:
-            BROKEN_INVARIANT("Not implemented")
+            NOT_IMPLEMENTED()
         }
       }
       case EResourceSlotType::ShaderResource:
@@ -100,7 +100,7 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_SRV(slots.srv++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::StructuredBuffer:
           {
@@ -109,7 +109,7 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_SRV(slots.srv++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::Texture:
           {
@@ -118,14 +118,14 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_SRV(slots.srv++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::Sampler:
           case EResourceType::ConstantBuffer:
           case EResourceType::PushConstants:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Srv slot")
           default:
-            BROKEN_INVARIANT("Not implemented")
+            NOT_IMPLEMENTED()
         }
       }
       case EResourceSlotType::UnorderedAccess:
@@ -139,7 +139,7 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::RawBuffer_UAV(slots.uav++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::StructuredBuffer:
           {
@@ -148,7 +148,7 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::StructuredBuffer_UAV(slots.uav++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::Texture:
           {
@@ -157,14 +157,14 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_UAV(slots.uav++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::Sampler:
           case EResourceType::ConstantBuffer:
           case EResourceType::PushConstants:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Uav slot")
           default:
-            BROKEN_INVARIANT("Not implemented")
+            NOT_IMPLEMENTED()
         }
       }
       case EResourceSlotType::Sampler:
@@ -178,7 +178,7 @@ namespace
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Sampler(slots.sampler++);
             else
-              BROKEN_INVARIANT("Not implemented")
+              NOT_IMPLEMENTED()
           }
           case EResourceType::RawBuffer:
           case EResourceType::StructuredBuffer:
@@ -187,11 +187,11 @@ namespace
           case EResourceType::PushConstants:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Sampler slot")
           default:
-            BROKEN_INVARIANT("Not implemented")
+            NOT_IMPLEMENTED()
         }
       }
       default:
-        BROKEN_INVARIANT("Not implemented")
+        NOT_IMPLEMENTED()
     }
   }
 
@@ -205,7 +205,7 @@ namespace
         return nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel;
       case ERenderPassType::Graphics:
         return nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel;
-      default: BROKEN_INVARIANT("Not implemented")
+      default: NOT_IMPLEMENTED()
     }
   }
 }
