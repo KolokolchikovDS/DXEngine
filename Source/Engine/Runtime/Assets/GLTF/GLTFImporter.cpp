@@ -15,10 +15,39 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 
 
-
 namespace
 {
   using AttributeGetterFunc = std::function<void(const fastgltf::Asset&, const fastgltf::Accessor&)>;
+
+  core::EImageEncoding encodingFromMime(fastgltf::MimeType mime)
+  {
+    switch (mime)
+    {
+      case fastgltf::MimeType::PNG:
+        return core::EImageEncoding::PNG;
+      case fastgltf::MimeType::JPEG:
+        return core::EImageEncoding::JPEG;
+      case fastgltf::MimeType::KTX2:
+        return core::EImageEncoding::KTX2;
+      case fastgltf::MimeType::DDS:
+        return core::EImageEncoding::DDS;
+      default:
+        return core::EImageEncoding::Unknown;
+    }
+  }
+
+  core::EImageEncoding encodingFromPath(std::string_view uri)
+  {
+    if (uri.ends_with(".png"))
+      return core::EImageEncoding::PNG;
+    if (uri.ends_with(".jpg") || uri.ends_with(".jpeg"))
+      return core::EImageEncoding::JPEG;
+    if (uri.ends_with(".ktx2"))
+      return core::EImageEncoding::KTX2;
+    if (uri.ends_with(".dds"))
+      return core::EImageEncoding::DDS;
+    return core::EImageEncoding::Unknown;
+  }
 
   void processAttribute(
       const fastgltf::Asset& asset,
@@ -36,6 +65,129 @@ namespace
       }
     }
     logWarning(attrName, " accessor does not have value or attribute");
+  }
+
+  core::RawTextureData extractImage(
+      const fastgltf::Asset& asset,
+      const fastgltf::Image& image,
+      const std::filesystem::path& baseDir)
+  {
+    core::RawTextureData result;
+    result.debugName = FString{image.name.c_str()};
+
+    std::visit(
+        fastgltf::visitor{
+            [](auto&)
+            {
+              logWarning("Unsupported image data source");
+            },
+
+            [&](const fastgltf::sources::Array& arr)
+            {
+              result.encodedBytes.assign(arr.bytes.begin(), arr.bytes.end());
+              result.encoding = encodingFromMime(arr.mimeType);
+            },
+
+            [&](const fastgltf::sources::Vector& vec)
+            {
+              result.encodedBytes.assign(vec.bytes.begin(), vec.bytes.end());
+              result.encoding = encodingFromMime(vec.mimeType);
+            },
+
+            [&](const fastgltf::sources::BufferView& view)
+            {
+              const auto& bufferView = asset.bufferViews[view.bufferViewIndex];
+              const auto& buffer     = asset.buffers[bufferView.bufferIndex];
+
+              std::visit(
+                  fastgltf::visitor{
+                      [](auto&)
+                      {
+                        logWarning("Unsupported buffer source for image bufferView");
+                      },
+
+                      [&](const fastgltf::sources::Array& arr)
+                      {
+                        const auto* begin = arr.bytes.data() + bufferView.byteOffset;
+                        result.encodedBytes.assign(begin, begin + bufferView.byteLength);
+                        result.encoding = encodingFromMime(view.mimeType);
+                      },
+
+                      [&](const fastgltf::sources::Vector& vec)
+                      {
+                        const auto* begin = vec.bytes.data() + bufferView.byteOffset;
+                        result.encodedBytes.assign(begin, begin + bufferView.byteLength);
+                        result.encoding = encodingFromMime(view.mimeType);
+                      },
+                  },
+                  buffer.data);
+            },
+
+            [&](const fastgltf::sources::URI& uri)
+            {
+              assert(uri.fileByteOffset == 0 && "URI byte offset not supported here");
+              const auto full = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
+
+              //result.encodedBytes = efs::readBinaryFile(full);
+              result.encoding = encodingFromPath(uri.uri.path());
+              if (result.encodedBytes.empty())
+                logWarning("Failed to read external image: ", full.string());
+            },
+        },
+        image.data);
+
+    return result;
+  }
+
+  core::TextureSlot makeSlot(
+      const fastgltf::Optional<fastgltf::TextureInfo>& info,
+      const fastgltf::Asset& asset)
+  {
+    core::TextureSlot slot;
+    if (!info.has_value())
+      return slot;
+
+    const auto& texture = asset.textures[info->textureIndex];
+    if (texture.imageIndex.has_value())
+      slot.imageIndex = static_cast<int32>(texture.imageIndex.value());
+    slot.uvChannel = static_cast<uint32>(info->texCoordIndex);
+    return slot;
+  }
+
+  core::RawMaterialData extractMaterial(
+      const fastgltf::Asset& asset,
+      const fastgltf::Material& mat)
+  {
+    core::RawMaterialData result;
+    result.debugName = FString{mat.name.c_str()};
+
+    const auto& pbr          = mat.pbrData;
+    result.baseColor         = makeSlot(pbr.baseColorTexture, asset);
+    result.metallicRoughness = makeSlot(pbr.metallicRoughnessTexture, asset);
+    result.metallicFactor    = pbr.metallicFactor;
+    result.roughnessFactor   = pbr.roughnessFactor;
+    result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
+                                pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
+
+    if (mat.normalTexture.has_value())
+    {
+      const auto& tex = asset.textures[mat.normalTexture->textureIndex];
+      if (tex.imageIndex.has_value())
+        result.normal.imageIndex = static_cast<int32>(tex.imageIndex.value());
+      result.normal.uvChannel = static_cast<uint32>(mat.normalTexture->texCoordIndex);
+    }
+    if (mat.occlusionTexture.has_value())
+    {
+      const auto& tex = asset.textures[mat.occlusionTexture->textureIndex];
+      if (tex.imageIndex.has_value())
+        result.occlusion.imageIndex = static_cast<int32>(tex.imageIndex.value());
+    }
+
+    result.emissive       = makeSlot(mat.emissiveTexture, asset);
+    result.emissiveFactor = {mat.emissiveFactor[0], mat.emissiveFactor[1],
+                             mat.emissiveFactor[2], 0.0f};
+
+    return result;
   }
 
 
@@ -76,7 +228,7 @@ namespace
       logError("Mesh does not have vertex positions");
       return {};
     }
-    
+
 
     // NORMAL
     processAttribute(
@@ -112,7 +264,7 @@ namespace
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
           // TODO: need populate container by default if acc.size < result.vertexPos.size()
-          
+
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
               acc,
@@ -163,21 +315,34 @@ namespace
               });
         });
 
+    if (primitive.materialIndex.has_value())
+      result.materialIndex = static_cast<int32>(primitive.materialIndex.value());
+
     return result;
   }
 
-  // TODO: refac this - need loading scene instead single mesh.
-  FVector<core::RawMeshData> processAsset(const fastgltf::Asset& asset)
+  core::RawSceneData processAsset(
+      const fastgltf::Asset& asset,
+      const std::filesystem::path& baseDir)
   {
-    FVector<core::RawMeshData> resultMeshes;
+    core::RawSceneData scene;
+
+    scene.images.reserve(asset.images.size());
+    for (const auto& image : asset.images)
+      scene.images.push_back(extractImage(asset, image, baseDir));
+
+    scene.materials.reserve(asset.materials.size());
+    for (const auto& mat : asset.materials)
+      scene.materials.push_back(extractMaterial(asset, mat));
+
     for (const auto& mesh : asset.meshes)
       for (const auto& primitive : mesh.primitives)
-        resultMeshes.push_back(processPrimitive(asset, primitive));
+        scene.meshes.push_back(processPrimitive(asset, primitive));
 
-    return resultMeshes;
+    return scene;
   }
 
-  FVector<core::RawMeshData> loadMeshFromGltfFileImpl(const std::filesystem::path& path)
+  core::RawSceneData loadMeshFromGltfFileImpl(const std::filesystem::path& path)
   {
     fastgltf::Parser parser{};
 
@@ -188,21 +353,25 @@ namespace
       return {};
     }
 
-    auto asset = parser.loadGltf(data.get(), path.parent_path(), fastgltf::Options::LoadExternalBuffers);
+    auto asset = parser.loadGltf(
+        data.get(),
+        path.parent_path(),
+        fastgltf::Options::LoadExternalBuffers | fastgltf::Options::LoadExternalImages);
+
     if (asset.error() != fastgltf::Error::None)
     {
       logError(fastgltf::getErrorMessage(asset.error()));
       return {};
     }
 
-    return processAsset(asset.get());
+    return processAsset(asset.get(), path);
   }
 }
 
 
 namespace asset
 {
-  FVector<core::RawMeshData> loadMeshFromGltfFile(FStringView name)
+  core::RawSceneData loadMeshFromGltfFile(FStringView name)
   {
     const auto meshFolder = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
     if (!efs::folderExists(meshFolder))

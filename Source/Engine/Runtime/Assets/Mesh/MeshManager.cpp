@@ -10,7 +10,7 @@ import Engine.Foundation.Logger;
 
 
 asset::CMeshManager::CMeshManager(gfx::CRenderResourceManager& manager)
-  : m_bufferManager{manager},
+  : m_gfxResourceManager{manager},
     m_meshFactory{manager}
 {
   loadMesh(c_duckMeshName);

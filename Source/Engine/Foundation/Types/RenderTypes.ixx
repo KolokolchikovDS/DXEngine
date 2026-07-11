@@ -36,7 +36,10 @@ export namespace core
 
     FVector<RawVertex> vertices;
     FVector<IndexType> indices;
+    int32 materialIndex{-1};
   };
+  
+
 
   struct MeshletGeometry
   {
@@ -47,6 +50,51 @@ export namespace core
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;
     Vec4 meshBounds;
+  };
+  
+  enum class EImageEncoding : uint8
+  {
+    Unknown,
+    PNG,
+    JPEG,
+    KTX2,  
+    DDS
+  };
+  
+  struct RawTextureData
+  {
+    FVector<uint8> encodedBytes;   
+    EImageEncoding encoding{EImageEncoding::Unknown};
+    FString        debugName;    
+  };
+  
+  struct TextureSlot
+  {
+    int32  imageIndex{-1};   
+    uint32 uvChannel{0};     
+  };
+
+  struct RawMaterialData
+  {
+    TextureSlot baseColor;
+    TextureSlot metallicRoughness;
+    TextureSlot normal;
+    TextureSlot occlusion;
+    TextureSlot emissive;
+
+    Vec4  baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
+    float metallicFactor{1.0f};
+    float roughnessFactor{1.0f};
+    Vec4  emissiveFactor{0.0f, 0.0f, 0.0f, 0.0f};
+
+    FString debugName;
+  };
+  
+  struct RawSceneData
+  {
+    FVector<RawMeshData>     meshes;  
+    FVector<RawMaterialData> materials;
+    FVector<RawTextureData>  images;
   };
 
   struct RenderBatch
@@ -64,4 +112,5 @@ export namespace core
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
   };
+  
 }

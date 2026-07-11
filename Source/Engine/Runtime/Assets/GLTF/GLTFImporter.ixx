@@ -7,5 +7,5 @@ import Engine.Foundation.CoreTypes;
 
 namespace asset
 {
-  export FVector<core::RawMeshData> loadMeshFromGltfFile(FStringView name);
+  export core::RawSceneData loadMeshFromGltfFile(FStringView name);
 }

@@ -24,7 +24,7 @@ namespace asset
     void loadMesh(FStringView);
     core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);
 
-    gfx::CRenderResourceManager& m_bufferManager;
+    gfx::CRenderResourceManager& m_gfxResourceManager;
     FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
     FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
     CMeshFactory m_meshFactory;
