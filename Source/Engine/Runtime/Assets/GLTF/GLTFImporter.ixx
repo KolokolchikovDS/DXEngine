@@ -4,8 +4,7 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 
 
-
 namespace asset
 {
-  export core::RawSceneData loadMeshFromGltfFile(FStringView name);
+  export core::RawSceneData loadGltfScene(FStringView);
 }

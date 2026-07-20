@@ -34,7 +34,7 @@ namespace asset
 
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(FStringView name)
 {
-  auto sceneData = loadMeshFromGltfFile(name);
+  auto sceneData = loadGltfScene(name);
   
   auto meshletGeo = buildMeshlets(sceneData.meshes);
   auto bounds     = meshletGeo.meshBounds;

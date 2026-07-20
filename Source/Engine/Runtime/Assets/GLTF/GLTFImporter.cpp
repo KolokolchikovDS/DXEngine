@@ -3,7 +3,6 @@ module;
 #include <fastgltf/tools.hpp>
 #include <fastgltf/types.hpp>
 #include <meshoptimizer.h>
-#include <concepts>
 #include <cassert>
 #include <vector>
 #include <filesystem>
@@ -77,42 +76,30 @@ namespace
 
     std::visit(
         fastgltf::visitor{
-            [](auto&)
-            {
-              logWarning("Unsupported image data source");
-            },
-
+            [](auto&) { logWarning("Unsupported image data source"); },
             [&](const fastgltf::sources::Array& arr)
             {
               result.encodedBytes.assign(arr.bytes.begin(), arr.bytes.end());
               result.encoding = encodingFromMime(arr.mimeType);
             },
-
             [&](const fastgltf::sources::Vector& vec)
             {
               result.encodedBytes.assign(vec.bytes.begin(), vec.bytes.end());
               result.encoding = encodingFromMime(vec.mimeType);
             },
-
             [&](const fastgltf::sources::BufferView& view)
             {
               const auto& bufferView = asset.bufferViews[view.bufferViewIndex];
               const auto& buffer     = asset.buffers[bufferView.bufferIndex];
-
               std::visit(
                   fastgltf::visitor{
-                      [](auto&)
-                      {
-                        logWarning("Unsupported buffer source for image bufferView");
-                      },
-
+                      [](auto&) { logWarning("Unsupported buffer source for image bufferView"); },
                       [&](const fastgltf::sources::Array& arr)
                       {
                         const auto* begin = arr.bytes.data() + bufferView.byteOffset;
                         result.encodedBytes.assign(begin, begin + bufferView.byteLength);
                         result.encoding = encodingFromMime(view.mimeType);
                       },
-
                       [&](const fastgltf::sources::Vector& vec)
                       {
                         const auto* begin = vec.bytes.data() + bufferView.byteOffset;
@@ -122,14 +109,12 @@ namespace
                   },
                   buffer.data);
             },
-
             [&](const fastgltf::sources::URI& uri)
             {
               assert(uri.fileByteOffset == 0 && "URI byte offset not supported here");
-              const auto full = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
-
+              const auto full     = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
               result.encodedBytes = core::readFile(full)->toVector();
-              result.encoding = encodingFromPath(uri.uri.path());
+              result.encoding     = encodingFromPath(uri.uri.path());
               if (result.encodedBytes.empty())
                 logWarning("Failed to read external image: ", full.string());
             },
@@ -154,9 +139,7 @@ namespace
     return slot;
   }
 
-  core::RawMaterialData extractMaterial(
-      const fastgltf::Asset& asset,
-      const fastgltf::Material& mat)
+  core::RawMaterialData extractMaterial(const fastgltf::Asset& asset, const fastgltf::Material& mat)
   {
     core::RawMaterialData result;
     result.debugName = FString{mat.name.c_str()};
@@ -167,7 +150,7 @@ namespace
     result.metallicFactor    = pbr.metallicFactor;
     result.roughnessFactor   = pbr.roughnessFactor;
     result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
-                              pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
+                                pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
 
     if (mat.normalTexture.has_value())
     {
@@ -186,14 +169,10 @@ namespace
     result.emissive       = makeTextureSlot(mat.emissiveTexture, asset);
     result.emissiveFactor = {mat.emissiveFactor[0], mat.emissiveFactor[1],
                              mat.emissiveFactor[2], 0.0f};
-
     return result;
   }
 
-
-  core::RawMeshData processPrimitive(
-      const fastgltf::Asset& asset,
-      const fastgltf::Primitive& primitive)
+  core::RawMeshData processPrimitive(const fastgltf::Asset& asset, const fastgltf::Primitive& primitive)
   {
     core::RawMeshData result;
 
@@ -211,7 +190,6 @@ namespace
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
           result.vertices.resize(acc.count);
-
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
@@ -229,82 +207,57 @@ namespace
       return {};
     }
 
-
-    // NORMAL
     processAttribute(
         asset,
         primitive,
         "NORMAL",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          // TODO: need populate container by default if acc.size < result.vertexPos.size()
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
               [&](fastgltf::math::fvec3 norm, std::size_t idx)
               {
-                const float nx = norm.x();
-                const float ny = norm.y();
-                const float nz = norm.z();
-
-                const auto snormX = static_cast<uint32>(meshopt_quantizeSnorm(nx, 10) + 511) & 0x3FFu;
-                const auto snormY = static_cast<uint32>(meshopt_quantizeSnorm(ny, 10) + 511) & 0x3FFu;
-                const auto snormZ = static_cast<uint32>(meshopt_quantizeSnorm(nz, 10) + 511) & 0x3FFu;
-
-                result.vertices[idx].normal =
-                    snormX | (snormY << 10u) | (snormZ << 20u);
+                const auto snormX           = static_cast<uint32>(meshopt_quantizeSnorm(norm.x(), 10) + 511) & 0x3FFu;
+                const auto snormY           = static_cast<uint32>(meshopt_quantizeSnorm(norm.y(), 10) + 511) & 0x3FFu;
+                const auto snormZ           = static_cast<uint32>(meshopt_quantizeSnorm(norm.z(), 10) + 511) & 0x3FFu;
+                result.vertices[idx].normal = snormX | (snormY << 10u) | (snormZ << 20u);
               });
         });
 
-    // TANGENT
     processAttribute(
         asset,
         primitive,
         "TANGENT",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          // TODO: need populate container by default if acc.size < result.vertexPos.size()
-
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
               acc,
               [&](fastgltf::math::fvec4 tang, std::size_t idx)
               {
-                const float tx   = tang.x();
-                const float ty   = tang.y();
-                const float tz   = tang.z();
+                const float tx   = tang.x(), ty = tang.y(), tz = tang.z();
                 const float tsum = std::abs(tx) + std::abs(ty) + std::abs(tz);
                 if (tsum < 1e-6f)
                 {
                   result.vertices[idx].tangent = 127u | (127u << 8u);
                   return;
                 }
-
-                const float tu = tz >= 0.0f
-                                   ? tx / tsum
-                                   : (1.0f - std::abs(ty / tsum)) * (tx >= 0.0f ? 1.0f : -1.0f);
-                const float tv = tz >= 0.0f
-                                   ? ty / tsum
-                                   : (1.0f - std::abs(tx / tsum)) * (ty >= 0.0f ? 1.0f : -1.0f);
-
-                const auto encU = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
-                const auto encV = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
-
+                const float tu               = tz >= 0.0f ? tx / tsum : (1.0f - std::abs(ty / tsum)) * (tx >= 0.0f ? 1.0f : -1.0f);
+                const float tv               = tz >= 0.0f ? ty / tsum : (1.0f - std::abs(tx / tsum)) * (ty >= 0.0f ? 1.0f : -1.0f);
+                const auto encU              = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
+                const auto encV              = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
                 result.vertices[idx].tangent = static_cast<uint16>(encU | (encV << 8u));
-
-                result.vertices[idx].normal |=
-                    static_cast<uint32>(tang.w() >= 0.0f ? 0u : 1u) << 30u;
+                result.vertices[idx].normal  |= static_cast<uint32>(tang.w() >= 0.0f ? 0u : 1u) << 30u;
               });
         });
 
-    // TEXCOORD_0
     processAttribute(
         asset,
         primitive,
         "TEXCOORD_0",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          // TODO: need populate container by default if acc.size < result.vertexPos.size()
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
@@ -321,9 +274,112 @@ namespace
     return result;
   }
 
-  core::RawSceneData processAsset(
-      const fastgltf::Asset& asset,
-      const std::filesystem::path& baseDir)
+  Matrix nodeTransform(const fastgltf::Node& node)
+  {
+    Matrix res;
+
+    std::visit(
+        fastgltf::visitor{
+            [&](const fastgltf::TRS& trs)
+            {
+              const Vec3 translation{trs.translation[0], trs.translation[1], trs.translation[2]};
+              const Quat rotation{trs.rotation[3], trs.rotation[0], trs.rotation[1], trs.rotation[2]};
+              const Vec3 scale{trs.scale[0], trs.scale[1], trs.scale[2]};
+              res = createWorldMatrixTRS(translation, rotation, scale);
+            },
+
+            [&](const fastgltf::math::fmat4x4& matrix)
+            {
+              fastgltf::math::fvec3 scale;
+              fastgltf::math::fquat rotation;
+              fastgltf::math::fvec3 translation;
+              fastgltf::math::decomposeTransformMatrix(matrix, scale, rotation, translation);
+
+              const Vec3 t{translation[0], translation[1], translation[2]};
+              const Quat r{rotation[3], rotation[0], rotation[1], rotation[2]};
+              const Vec3 s{scale[0], scale[1], scale[2]};
+              res = createWorldMatrixTRS(t, r, s);
+            }},
+        node.transform);
+
+    return res;
+  }
+
+  core::ELightType lightType(fastgltf::LightType type)
+  {
+    switch (type)
+    {
+      case fastgltf::LightType::Directional:
+        return core::ELightType::Directional;
+      case fastgltf::LightType::Spot:
+        return core::ELightType::Spot;
+      default:
+        return core::ELightType::Point;
+    }
+  }
+
+  void processNodes(const fastgltf::Asset& asset, core::RawSceneData& scene)
+  {
+    scene.nodes.reserve(asset.nodes.size());
+    for (const auto& node : asset.nodes)
+    {
+      core::RawNode raw;
+      raw.debugName      = FString{node.name.c_str()};
+      raw.localTransform = nodeTransform(node);
+      raw.meshIndex      = node.meshIndex.has_value() ? static_cast<int32>(node.meshIndex.value()) : -1;
+      raw.cameraIndex    = node.cameraIndex.has_value() ? static_cast<int32>(node.cameraIndex.value()) : -1;
+      raw.lightIndex     = node.lightIndex.has_value() ? static_cast<int32>(node.lightIndex.value()) : -1;
+      scene.nodes.push_back(std::move(raw));
+    }
+
+    for (int32 parent = 0; parent < static_cast<int32>(asset.nodes.size()); ++parent)
+      for (const auto child : asset.nodes[parent].children)
+        scene.nodes[child].parentIndex = parent;
+  }
+
+  void processCameras(const fastgltf::Asset& asset, core::RawSceneData& scene)
+  {
+    scene.cameras.reserve(asset.cameras.size());
+    for (const auto& cam : asset.cameras)
+    {
+      core::RawCamera raw;
+      raw.debugName = FString{cam.name.c_str()};
+      if (const auto* persp = std::get_if<fastgltf::Camera::Perspective>(&cam.camera))
+      {
+        raw.isPerspective = true;
+        raw.yfov          = persp->yfov;
+        raw.aspect        = persp->aspectRatio.value_or(0.0f);
+        raw.znear         = persp->znear;
+        raw.zfar          = persp->zfar.value_or(1000.0f);
+      }
+      else if (const auto* ortho = std::get_if<fastgltf::Camera::Orthographic>(&cam.camera))
+      {
+        raw.isPerspective = false;
+        raw.znear         = ortho->znear;
+        raw.zfar          = ortho->zfar;
+      }
+      scene.cameras.push_back(std::move(raw));
+    }
+  }
+
+  void processLights(const fastgltf::Asset& asset, core::RawSceneData& scene)
+  {
+    scene.lights.reserve(asset.lights.size());
+    for (const auto& light : asset.lights)
+    {
+      core::RawLight raw;
+      raw.debugName      = FString{light.name.c_str()};
+      raw.type           = lightType(light.type);
+      raw.color          = {light.color[0], light.color[1], light.color[2]};
+      raw.intensity      = light.intensity;
+      raw.range          = light.range.value_or(0.0f);
+      raw.innerConeAngle = light.innerConeAngle.value_or(0.0f);
+      raw.outerConeAngle = light.outerConeAngle.value_or(0.0f);
+      scene.lights.push_back(std::move(raw));
+    }
+  }
+
+  core::RawSceneData processAsset(const fastgltf::Asset& asset, const std::filesystem::path& baseDir)
   {
     core::RawSceneData scene;
 
@@ -339,39 +395,15 @@ namespace
       for (const auto& primitive : mesh.primitives)
         scene.meshes.push_back(processPrimitive(asset, primitive));
 
+    processNodes(asset, scene);
+    processCameras(asset, scene);
+    processLights(asset, scene);
+
+    scene.valid = true;
     return scene;
   }
 
-  core::RawSceneData loadMeshFromGltfFileImpl(const std::filesystem::path& path)
-  {
-    fastgltf::Parser parser{};
-
-    auto data = fastgltf::GltfDataBuffer::FromPath(path);
-    if (data.error() != fastgltf::Error::None)
-    {
-      logError("Failed to load Gltf file");
-      return {};
-    }
-
-    auto asset = parser.loadGltf(
-        data.get(),
-        path.parent_path(),
-        fastgltf::Options::LoadExternalBuffers | fastgltf::Options::LoadExternalImages | fastgltf::Options::DecomposeNodeMatrices |
-        fastgltf::Options::GenerateMeshIndices);
-
-    if (asset.error() != fastgltf::Error::None)
-    {
-      logError(fastgltf::getErrorMessage(asset.error()));
-      return {};
-    }
-
-    return processAsset(asset.get(), path);
-  }
-}
-
-namespace asset
-{
-  core::RawSceneData loadMeshFromGltfFile(FStringView name)
+  std::filesystem::path resolveGltfPath(FStringView name)
   {
     const auto meshFolder = core::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
     if (!core::folderExists(meshFolder))
@@ -382,33 +414,57 @@ namespace asset
 
     std::filesystem::path glbCandidate;
     std::filesystem::path gltfCandidate;
-
     for (const auto& entry : std::filesystem::directory_iterator(meshFolder))
     {
       if (!core::fileExists(entry.path()))
         continue;
-
       const auto ext = entry.path().extension().string();
-
       if (ext == ".glb")
       {
         glbCandidate = entry.path();
         break;
       }
-
       if (ext == ".gltf" && gltfCandidate.empty())
         gltfCandidate = entry.path();
     }
 
-    const auto& filePath = !glbCandidate.empty() ? glbCandidate : gltfCandidate;
+    if (!glbCandidate.empty())
+      return glbCandidate;
+    if (!gltfCandidate.empty())
+      return gltfCandidate;
 
-    if (filePath.empty())
-    {
-      logError("No .gltf or .glb file found in: ", meshFolder.string());
-      return {};
-    }
-
-    logInfo("Loading mesh from: ", filePath.string());
-    return loadMeshFromGltfFileImpl(filePath);
+    logError("No .gltf or .glb file found in: ", meshFolder.string());
+    return {};
   }
+}
+
+core::RawSceneData loadGltfScene(FStringView name)
+{
+  const auto path = resolveGltfPath(name);
+  if (path.empty())
+    return {};
+
+  logInfo("Loading gltf from: ", path.string());
+
+  fastgltf::Parser parser{};
+  auto data = fastgltf::GltfDataBuffer::FromPath(path);
+  if (data.error() != fastgltf::Error::None)
+  {
+    logError("Failed to load gltf file");
+    return {};
+  }
+
+  auto asset = parser.loadGltf(
+      data.get(),
+      path.parent_path(),
+      fastgltf::Options::LoadExternalBuffers | fastgltf::Options::LoadExternalImages |
+      fastgltf::Options::DecomposeNodeMatrices | fastgltf::Options::GenerateMeshIndices);
+
+  if (asset.error() != fastgltf::Error::None)
+  {
+    logError(fastgltf::getErrorMessage(asset.error()));
+    return {};
+  }
+
+  return processAsset(asset.get(), path);
 }
