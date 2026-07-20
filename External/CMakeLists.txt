@@ -136,3 +136,7 @@ target_include_directories(hlslpp INTERFACE
 )
 
 set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
+
+# ================ DirectXTex ================
+add_subdirectory(DirectXTex)
+set_target_properties(DirectXTex PROPERTIES FOLDER "External/DirectXTex")
