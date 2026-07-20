@@ -140,3 +140,7 @@ set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
 # ================ DirectXTex ================
 add_subdirectory(DirectXTex)
 set_target_properties(DirectXTex PROPERTIES FOLDER "External/DirectXTex")
+set_target_properties(ddsview PROPERTIES FOLDER "External/DirectXTex")
+set_target_properties(texassemble PROPERTIES FOLDER "External/DirectXTex")
+set_target_properties(texconv PROPERTIES FOLDER "External/DirectXTex")
+set_target_properties(texdiag PROPERTIES FOLDER "External/DirectXTex")
