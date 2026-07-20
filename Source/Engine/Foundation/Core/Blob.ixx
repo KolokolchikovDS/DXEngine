@@ -5,6 +5,7 @@ export module Engine.Foundation.Blob;
 import Engine.Foundation.CoreTypes;
 import <cstddef>;
 import <cstring>;
+import <utility>;
 
 namespace core
 {
@@ -25,6 +26,26 @@ namespace core
         m_data = nullptr;
       }
       m_size = 0;
+    }
+    
+    CBlob(const CBlob&) = delete;
+    CBlob& operator=(const CBlob&) = delete;
+
+    CBlob(CBlob&& other) noexcept
+      : m_data(std::exchange(other.m_data, nullptr))
+      , m_size(std::exchange(other.m_size, 0))
+    {
+    }
+
+    CBlob& operator=(CBlob&& other) noexcept
+    {
+      if (this != &other)
+      {
+        std::free(m_data);
+        m_data = std::exchange(other.m_data, nullptr);
+        m_size = std::exchange(other.m_size, 0);
+      }
+      return *this;
     }
 
     const void* data() const
