@@ -356,7 +356,8 @@ namespace
     auto asset = parser.loadGltf(
         data.get(),
         path.parent_path(),
-        fastgltf::Options::LoadExternalBuffers | fastgltf::Options::LoadExternalImages);
+        fastgltf::Options::LoadExternalBuffers | fastgltf::Options::LoadExternalImages | fastgltf::Options::DecomposeNodeMatrices |
+        fastgltf::Options::GenerateMeshIndices);
 
     if (asset.error() != fastgltf::Error::None)
     {

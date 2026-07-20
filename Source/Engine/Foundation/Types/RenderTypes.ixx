@@ -39,8 +39,6 @@ export namespace core
     int32 materialIndex{-1};
   };
   
-
-
   struct MeshletGeometry
   {
     FVector<VertexPosition> vertexPos;
