@@ -29,7 +29,7 @@ export namespace core
     uint64 MSInvocations{};
     uint64 MSPrimitives{};
   };
-  
+
   struct RawMeshData
   {
     using VertexType = RawVertex;
@@ -39,7 +39,7 @@ export namespace core
     FVector<IndexType> indices;
     int32 materialIndex{-1};
   };
-  
+
   struct MeshletGeometry
   {
     FVector<VertexPosition> vertexPos;
@@ -50,27 +50,27 @@ export namespace core
     FVector<MeshLod> lods;
     Vec4 meshBounds;
   };
-  
+
   enum class EImageEncoding : uint8
   {
     Unknown,
     PNG,
     JPEG,
-    KTX2,  
+    KTX2,
     DDS
   };
-  
+
   struct RawTextureData
   {
-    FVector<std::byte> encodedBytes;   
+    FVector<std::byte> encodedBytes;
     EImageEncoding encoding{EImageEncoding::Unknown};
-    FString        debugName;    
+    FString debugName;
   };
-  
+
   struct TextureSlot
   {
-    int32  imageIndex{-1};   
-    uint32 uvChannel{0};     
+    int32 imageIndex{-1};
+    uint32 uvChannel{0};
   };
 
   struct RawMaterialData
@@ -81,25 +81,69 @@ export namespace core
     TextureSlot occlusion;
     TextureSlot emissive;
 
-    Vec4  baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
+    Vec4 baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
     float metallicFactor{1.0f};
     float roughnessFactor{1.0f};
-    Vec4  emissiveFactor{0.0f, 0.0f, 0.0f, 0.0f};
+    Vec4 emissiveFactor{0.0f, 0.0f, 0.0f, 0.0f};
 
     FString debugName;
   };
-  
+
+  enum class ELightType : uint8
+  {
+    Directional,
+    Point,
+    Spot
+  };
+
+  struct RawCamera
+  {
+    FString debugName;
+    int32 nodeIndex    = -1;
+    float yfov         = 0.0f;
+    float aspect       = 0.0f;
+    float znear        = 0.1f;
+    float zfar         = 1000.0f;
+    bool isPerspective = true;
+  };
+
+  struct RawLight
+  {
+    FString debugName;
+    int32 nodeIndex      = -1;
+    ELightType type      = ELightType::Point;
+    Vec3 color           = {1.0f, 1.0f, 1.0f};
+    float intensity      = 1.0f;
+    float range          = 0.0f;
+    float innerConeAngle = 0.0f;
+    float outerConeAngle = 0.0f;
+  };
+
+  struct RawNode
+  {
+    FString debugName;
+    Matrix localTransform = {};
+    int32 parentIndex     = -1;
+    int32 meshIndex       = -1;
+    int32 cameraIndex     = -1;
+    int32 lightIndex      = -1;
+  };
+
   struct RawSceneData
   {
-    FVector<RawMeshData>     meshes;  
+    FVector<RawTextureData> images;
     FVector<RawMaterialData> materials;
-    FVector<RawTextureData>  images;
+    FVector<RawMeshData> meshes;
+    FVector<RawNode> nodes;
+    FVector<RawCamera> cameras;
+    FVector<RawLight> lights;
+    bool valid = false;
   };
 
   struct RenderBatch
   {
-    CGpuMeshId  meshId; 
-    uint32 firstInstance;  
+    CGpuMeshId meshId;
+    uint32 firstInstance;
     uint32 instanceCount;
   };
 
@@ -111,5 +155,4 @@ export namespace core
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
   };
-  
 }

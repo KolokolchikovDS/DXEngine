@@ -139,7 +139,7 @@ namespace
     return result;
   }
 
-  core::TextureSlot makeSlot(
+  core::TextureSlot makeTextureSlot(
       const fastgltf::Optional<fastgltf::TextureInfo>& info,
       const fastgltf::Asset& asset)
   {
@@ -162,8 +162,8 @@ namespace
     result.debugName = FString{mat.name.c_str()};
 
     const auto& pbr          = mat.pbrData;
-    result.baseColor         = makeSlot(pbr.baseColorTexture, asset);
-    result.metallicRoughness = makeSlot(pbr.metallicRoughnessTexture, asset);
+    result.baseColor         = makeTextureSlot(pbr.baseColorTexture, asset);
+    result.metallicRoughness = makeTextureSlot(pbr.metallicRoughnessTexture, asset);
     result.metallicFactor    = pbr.metallicFactor;
     result.roughnessFactor   = pbr.roughnessFactor;
     result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
@@ -183,7 +183,7 @@ namespace
         result.occlusion.imageIndex = static_cast<int32>(tex.imageIndex.value());
     }
 
-    result.emissive       = makeSlot(mat.emissiveTexture, asset);
+    result.emissive       = makeTextureSlot(mat.emissiveTexture, asset);
     result.emissiveFactor = {mat.emissiveFactor[0], mat.emissiveFactor[1],
                              mat.emissiveFactor[2], 0.0f};
 
@@ -368,7 +368,6 @@ namespace
     return processAsset(asset.get(), path);
   }
 }
-
 
 namespace asset
 {

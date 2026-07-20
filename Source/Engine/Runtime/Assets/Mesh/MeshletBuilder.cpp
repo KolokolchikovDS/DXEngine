@@ -471,3 +471,13 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
   return result;
 }
+
+
+FVector<core::MeshletGeometry> asset::buildMeshlets(FVector<core::RawMeshData>& meshes)
+{
+  FVector<core::MeshletGeometry> res;
+  res.reserve(meshes.size());
+  for (auto& mesh : meshes)
+    res.push_back(buildMeshlets(mesh));
+  return res;
+}
