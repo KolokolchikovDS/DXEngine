@@ -40,7 +40,7 @@ void asset::CMeshManager::loadMesh(FStringView name)
 
 core::CAssetId asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMeshAsset> pMesh)
 {
-  const auto id = pMesh->assetId();
+  auto id = pMesh->assetId();
   m_primitiveMeshes.emplace(id, std::move(pMesh));
   return id;
 }

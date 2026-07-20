@@ -1,7 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.Core.Constants;
-import Engine.Foundation.CoreTypes;
 
 export namespace gfx
 {

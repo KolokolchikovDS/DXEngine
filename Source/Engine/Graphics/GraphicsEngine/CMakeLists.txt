@@ -22,7 +22,8 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.RHI
     nvrhi
-    TBB::tbb
+    TBB::tbb 
+    DirectXTex
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

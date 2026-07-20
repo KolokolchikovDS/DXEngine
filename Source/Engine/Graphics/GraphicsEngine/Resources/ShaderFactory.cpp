@@ -45,7 +45,7 @@ gfx::CShaderFactory::CShaderFactory(nvrhi::DeviceHandle device, const std::files
 {
 }
 
-efs::CBlob* gfx::CShaderFactory::getBytecode(const char* fileName, const char* entryName)
+core::CBlob* gfx::CShaderFactory::getBytecode(const char* fileName, const char* entryName)
 {
   if (!entryName)
     entryName = "main";
@@ -58,7 +58,7 @@ efs::CBlob* gfx::CShaderFactory::getBytecode(const char* fileName, const char* e
   if (m_bytecodeCache.contains(key))
     return m_bytecodeCache.at(key).get();
 
-  FUniquePtr<efs::CBlob> pData = efs::readFile(fullPath);
+  FUniquePtr<core::CBlob> pData = core::readFile(fullPath);
   if (!pData)
   {
     logError("Couldn't read shader binary: ", key.c_str());

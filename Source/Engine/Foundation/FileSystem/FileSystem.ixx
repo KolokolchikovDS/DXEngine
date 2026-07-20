@@ -5,7 +5,7 @@ export module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
 
 
-export namespace efs
+export namespace core
 {
   bool folderExists(const std::filesystem::path& name) noexcept;
   bool fileExists(const std::filesystem::path& name) noexcept;

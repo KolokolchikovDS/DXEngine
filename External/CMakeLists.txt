@@ -138,9 +138,9 @@ target_include_directories(hlslpp INTERFACE
 set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
 
 # ================ DirectXTex ================
+set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(BUILD_SAMPLE OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(BC_USE_OPENMP OFF CACHE BOOL "" FORCE)
 add_subdirectory(DirectXTex)
 set_target_properties(DirectXTex PROPERTIES FOLDER "External/DirectXTex")
-set_target_properties(ddsview PROPERTIES FOLDER "External/DirectXTex")
-set_target_properties(texassemble PROPERTIES FOLDER "External/DirectXTex")
-set_target_properties(texconv PROPERTIES FOLDER "External/DirectXTex")
-set_target_properties(texdiag PROPERTIES FOLDER "External/DirectXTex")

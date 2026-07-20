@@ -128,7 +128,7 @@ namespace
               assert(uri.fileByteOffset == 0 && "URI byte offset not supported here");
               const auto full = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
 
-              //result.encodedBytes = efs::readBinaryFile(full);
+              result.encodedBytes = core::readFile(full)->toVector();
               result.encoding = encodingFromPath(uri.uri.path());
               if (result.encodedBytes.empty())
                 logWarning("Failed to read external image: ", full.string());
@@ -167,7 +167,7 @@ namespace
     result.metallicFactor    = pbr.metallicFactor;
     result.roughnessFactor   = pbr.roughnessFactor;
     result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
-                                pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
+                              pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
 
     if (mat.normalTexture.has_value())
     {
@@ -374,8 +374,8 @@ namespace asset
 {
   core::RawSceneData loadMeshFromGltfFile(FStringView name)
   {
-    const auto meshFolder = efs::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
-    if (!efs::folderExists(meshFolder))
+    const auto meshFolder = core::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
+    if (!core::folderExists(meshFolder))
     {
       logError("Mesh folder not found: ", meshFolder.string());
       return {};
@@ -386,7 +386,7 @@ namespace asset
 
     for (const auto& entry : std::filesystem::directory_iterator(meshFolder))
     {
-      if (!efs::fileExists(entry.path()))
+      if (!core::fileExists(entry.path()))
         continue;
 
       const auto ext = entry.path().extension().string();

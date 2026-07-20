@@ -9,7 +9,7 @@ import Engine.Foundation.CoreTypes;
 
 
 
-bool efs::folderExists(const std::filesystem::path& name) noexcept
+bool core::folderExists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
   if (!std::filesystem::is_directory(name, ec))
@@ -20,7 +20,7 @@ bool efs::folderExists(const std::filesystem::path& name) noexcept
   return true;
 }
 
-bool efs::fileExists(const std::filesystem::path& name) noexcept
+bool core::fileExists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
   if (!std::filesystem::is_regular_file(name, ec))
@@ -31,7 +31,7 @@ bool efs::fileExists(const std::filesystem::path& name) noexcept
   return true;
 }
 
-bool efs::exists(const std::filesystem::path& name) noexcept
+bool core::exists(const std::filesystem::path& name) noexcept
 {
   std::error_code ec;
   if (!std::filesystem::exists(name, ec))
@@ -42,7 +42,7 @@ bool efs::exists(const std::filesystem::path& name) noexcept
   return true;
 }
 
-std::unique_ptr<efs::CBlob> efs::readFile(const std::filesystem::path& name)
+std::unique_ptr<core::CBlob> core::readFile(const std::filesystem::path& name)
 {
   std::error_code ec;
   auto fsize = std::filesystem::file_size(name, ec);
@@ -84,7 +84,7 @@ std::unique_ptr<efs::CBlob> efs::readFile(const std::filesystem::path& name)
   return makeUniquePtr<CBlob>(buf.release(), size);
 }
 
-bool efs::writeFile(const std::filesystem::path& name, const void* data, size_t size)
+bool core::writeFile(const std::filesystem::path& name, const void* data, size_t size)
 {
   std::ofstream file(name, std::ios::binary);
 
@@ -106,7 +106,7 @@ bool efs::writeFile(const std::filesystem::path& name, const void* data, size_t 
   return true;
 }
 
-std::filesystem::path efs::getDirectoryWithExecutable()
+std::filesystem::path core::getDirectoryWithExecutable()
 {
   namespace fs = std::filesystem;
   std::wstring buf(260, L'\0');

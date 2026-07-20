@@ -33,7 +33,7 @@ export namespace gfx
         nvrhi::DeviceHandle device,
         const std::filesystem::path& basePath);
 
-    efs::CBlob* getBytecode(const char* fileName, const char* entryName);
+    core::CBlob* getBytecode(const char* fileName, const char* entryName);
 
     nvrhi::ShaderHandle createShader(
         const char* fileName,
@@ -51,7 +51,7 @@ export namespace gfx
 
   private:
     nvrhi::DeviceHandle m_device;
-    FHashFlatMap<FString, FUniquePtr<efs::CBlob>> m_bytecodeCache;
+    FHashFlatMap<FString, FUniquePtr<core::CBlob>> m_bytecodeCache;
     std::filesystem::path m_basePath;
   };
 }

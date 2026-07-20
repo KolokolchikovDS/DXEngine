@@ -251,7 +251,7 @@ core::FontRawData asset::loadFont(const FString& fontName)
 {
   core::FontRawData res;
   FString fileName     = fontName + ".ttf";
-  const auto fontsPath = efs::getDirectoryWithExecutable() / "Resources" / "Fonts";
+  const auto fontsPath = core::getDirectoryWithExecutable() / "Resources" / "Fonts";
   const auto path      = fontsPath / fileName;
 
   ttf::TTFFontData fontData;

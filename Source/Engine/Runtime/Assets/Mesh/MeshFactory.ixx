@@ -35,13 +35,13 @@ namespace asset
 FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(FStringView name)
 {
   auto meshData = loadMeshFromGltfFile(name);
-
+  
   if (meshData.empty())
   {
     logError("Failed to load mesh from GLTF file", name);
     return nullptr;
   }
-
+  
   auto meshletGeo = buildMeshlets(meshData.front());
   auto bounds     = meshletGeo.meshBounds;
   auto meshId     = m_renderResources.allocateMesh(std::move(meshletGeo));

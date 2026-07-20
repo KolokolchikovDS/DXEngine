@@ -68,7 +68,7 @@ option(ENABLE_LIBJPEG_SUPPORT "Build with libjpeg support" OFF)
 # See http://www.libpng.org/pub/png/libpng.html
 option(ENABLE_LIBPNG_SUPPORT "Build with libpng support" OFF)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 

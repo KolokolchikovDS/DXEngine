@@ -28,7 +28,7 @@ namespace
 
   nvrhi::ShaderHandle createShader(nvrhi::DeviceHandle device, FString shaderName, nvrhi::ShaderType type)
   {
-    const auto shaderPath = efs::getDirectoryWithExecutable() / "Shaders";
+    const auto shaderPath = core::getDirectoryWithExecutable() / "Shaders";
     gfx::CShaderFactory shaderFactory{device, shaderPath};
 
     const auto entryPoint = getShaderEntryPoint(type);

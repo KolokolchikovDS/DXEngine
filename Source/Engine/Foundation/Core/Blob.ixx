@@ -2,7 +2,11 @@ module;
 #include <malloc.h>
 export module Engine.Foundation.Blob;
 
-namespace efs
+import Engine.Foundation.CoreTypes;
+import <cstddef>;
+import <cstring>;
+
+namespace core
 {
   export class CBlob
   {
@@ -31,6 +35,18 @@ namespace efs
     size_t size() const
     {
       return m_size;
+    }
+
+    bool isEmpty() const noexcept { return m_size == 0; }
+    
+    FVector<std::byte> toVector() const
+    {
+      FVector<std::byte> result(m_size);
+
+      if (m_size != 0)
+        std::memcpy(result.data(), m_data, m_size);
+      
+      return result;
     }
 
   private:

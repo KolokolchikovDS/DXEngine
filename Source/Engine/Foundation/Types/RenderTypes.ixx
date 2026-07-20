@@ -6,6 +6,7 @@ import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
 import Engine.Foundation.GpuMeshId;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.Blob;
 
 export namespace core
 {
@@ -61,7 +62,7 @@ export namespace core
   
   struct RawTextureData
   {
-    FVector<uint8> encodedBytes;   
+    FVector<std::byte> encodedBytes;   
     EImageEncoding encoding{EImageEncoding::Unknown};
     FString        debugName;    
   };
