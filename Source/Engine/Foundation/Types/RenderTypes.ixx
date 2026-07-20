@@ -155,4 +155,14 @@ export namespace core
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
   };
+  
+  struct DecodedImage
+  {
+    FVector<std::byte> pixels;
+    uint32 width     = 0;
+    uint32 height    = 0;
+    uint32 mipLevels = 1;
+    uint32 dxgiFormat = 0;
+    bool   valid     = false;
+  };
 }
