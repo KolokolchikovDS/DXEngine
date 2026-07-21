@@ -66,6 +66,17 @@ export namespace core
     EImageEncoding encoding{EImageEncoding::Unknown};
     FString debugName;
   };
+  
+  struct DecodedTextureData
+  {
+    FVector<std::byte> pixels;
+    uint32 width     = 0;
+    uint32 height    = 0;
+    uint32 mipLevels = 1;
+    uint32 dxgiFormat = 0;
+    FString debugName;
+    bool   valid     = false;
+  };
 
   struct TextureSlot
   {
@@ -156,13 +167,5 @@ export namespace core
     const FVector<DebugLineRenderItem>& debugLines;
   };
   
-  struct DecodedImage
-  {
-    FVector<std::byte> pixels;
-    uint32 width     = 0;
-    uint32 height    = 0;
-    uint32 mipLevels = 1;
-    uint32 dxgiFormat = 0;
-    bool   valid     = false;
-  };
+
 }

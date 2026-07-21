@@ -1,11 +1,10 @@
 module;
 #include <utility>
-export module Engine.Runtime.Assets.MeshManager:Mesh;
+export module Engine.Runtime.Assets.Mesh;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.IdExport;
 import Engine.Foundation.Math;
-
 
 
 namespace asset

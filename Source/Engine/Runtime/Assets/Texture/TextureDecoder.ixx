@@ -16,13 +16,13 @@ namespace asset
     CTextureDecoder() { CoInitializeEx(nullptr, COINIT_MULTITHREADED); }
     ~CTextureDecoder() { CoUninitialize(); }
 
-    core::DecodedImage decode(const core::RawTextureData& raw, bool srgb) const;
+    core::DecodedTextureData decode(const core::RawTextureData& raw, bool srgb) const;
   };
   
   
-  core::DecodedImage fromScratchImage(const DirectX::ScratchImage& scratch, bool srgb)
+  core::DecodedTextureData createDecodedTexture(const DirectX::ScratchImage& scratch, const core::RawTextureData& raw, bool srgb)
   {
-    core::DecodedImage out;
+    core::DecodedTextureData out;
     const auto& meta = scratch.GetMetadata();
 
     auto format = meta.format;
@@ -36,11 +36,12 @@ namespace asset
 
     const auto* begin = reinterpret_cast<const std::byte*>(scratch.GetPixels());
     out.pixels.assign(begin, begin + scratch.GetPixelsSize());
+    out.debugName = std::move(raw.debugName);
     out.valid = true;
     return out;
   }
   
-  core::DecodedImage CTextureDecoder::decode(const core::RawTextureData& raw, bool srgb) const
+  core::DecodedTextureData CTextureDecoder::decode(const core::RawTextureData& raw, bool srgb) const
   {
     if (raw.encodedBytes.empty())
       return {};
@@ -70,6 +71,6 @@ namespace asset
       return {};
     }
 
-    return fromScratchImage(scratch, srgb);
+    return createDecodedTexture(scratch, raw, srgb);
   }
 }

@@ -438,7 +438,7 @@ namespace
   }
 }
 
-core::RawSceneData loadGltfScene(FStringView name)
+core::RawSceneData asset::loadGltfScene(FStringView name)
 {
   const auto path = resolveGltfPath(name);
   if (path.empty())

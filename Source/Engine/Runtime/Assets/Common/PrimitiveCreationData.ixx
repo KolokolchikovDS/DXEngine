@@ -1,4 +1,4 @@
-export module Engine.Runtime.Assets.MeshManager:PrimitiveCreationData;
+export module Engine.Runtime.Assets.PrimitiveCreationData;
 import Engine.Foundation.CoreTypes;
 
 namespace asset

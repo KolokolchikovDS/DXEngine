@@ -1,8 +1,8 @@
 module;
 #include <utility>
-export module Engine.Runtime.Assets.MeshManager:MeshFactory;
-import :PrimitiveCreationData;
-import :Mesh;
+export module Engine.Runtime.Assets.SceneLoader;
+import Engine.Runtime.Assets.Mesh;
+import Engine.Runtime.Assets.PrimitiveCreationData;
 
 import Engine.Runtime.Assets.GLTFfImporter;
 import Engine.Runtime.Assets.MeshletBuilder;
@@ -14,30 +14,27 @@ import Engine.Foundation.AssetId;
 import Engine.Foundation.Logger;
 
 
-
 namespace asset
 {
-  export class CMeshFactory
+  export class CSceneLoader
   {
   public:
-    explicit CMeshFactory(gfx::CRenderResourceManager& renderResources)
+    explicit CSceneLoader(gfx::CRenderResourceManager& renderResources)
       : m_renderResources{renderResources}
     {
     }
 
-    FUniquePtr<CMeshAsset> createMesh(FStringView name);
+    CGpuSceneHandle load(FStringView name);
 
   private:
-    gfx::CRenderResourceManager& m_renderResources;
-  };
-}
+    core::CGpuTextureId resolveTexture(const core::RawSceneData&, int32 imageIndex, bool srgb,
+                                       FHashFlatMap<uint64, core::CGpuTextureId>& cache);
+    void loadMaterials(const core::RawSceneData&, CGpuSceneHandle&);
+    void loadMeshes(const core::RawSceneData&, CGpuSceneHandle&);
+    void buildNodes(const core::RawSceneData&, CGpuSceneHandle&);
 
-FUniquePtr<asset::CMeshAsset> asset::CMeshFactory::createMesh(FStringView name)
-{
-  auto sceneData = loadGltfScene(name);
-  
-  auto meshletGeo = buildMeshlets(sceneData.meshes);
-  auto bounds     = meshletGeo.meshBounds;
-  auto meshId     = m_renderResources.allocateMesh(std::move(meshletGeo));
-  return makeUniquePtr<CMeshAsset>(name, bounds, core::CAssetId{}, meshId);
+    gfx::CRenderResourceManager& m_renderResources;
+    CGltfImporter   m_importer;
+    CTextureDecoder m_decoder;
+  };
 }
