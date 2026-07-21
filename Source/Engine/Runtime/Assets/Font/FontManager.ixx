@@ -15,84 +15,82 @@ import Engine.Foundation.Logger;
 
 namespace asset
 {
-  export const FString c_testFontName = "PTN77F";
-
   export class CFontManager
   {
   public:
     explicit CFontManager(gfx::CRenderResourceManager& resources)
       : m_gpuResourceManager{resources}
     {
-      buildFontGlyphs(c_testFontName);
     }
 
     bool containsFont(const FString& fontName) const { return m_fontData.contains(fontName); }
     const core::FontData& fontData(const FString& fontName) const { return m_fontData.at(fontName); }
+    void loadFont(const FString& fontName);
 
   private:
-    void buildFontGlyphs(const FString& fontName)
-    {
-      auto fontRawData = loadFont(fontName);
-
-      if (fontRawData.metaData.unitsPerEm == 0)
-      {
-        logError("buildFontGlyphs: build font ", fontName, "failed. UnitsPerEm is equal 0.");
-        return;
-      }
-
-      core::FontData result;
-      result.name = std::move(fontRawData.name);
-
-      FVector<core::GlyphVertexType> vertices;
-      FVector<core::GlyphTriangleType> triangles;
-      FVector<core::EGlyphPrimitiveType> primitiveTypes;
-      FVector<core::GlyphRenderItem> glyphlets;
-
-      const float scaleFactor = 1.0f / static_cast<float>(fontRawData.metaData.unitsPerEm);
-
-      result.metaData.unitsPerEm = fontRawData.metaData.unitsPerEm;
-      result.metaData.ascender   = fontRawData.metaData.ascender * scaleFactor;
-      result.metaData.descender  = fontRawData.metaData.descender * scaleFactor * -1.0f;
-      result.metaData.lineGap    = fontRawData.metaData.lineGap * scaleFactor;
-
-      for (auto& [key, kern] : fontRawData.kerningTable)
-        result.kerningTable.emplace(key, static_cast<float>(kern) * scaleFactor);
-
-      for (auto& [unicode, rawData] : fontRawData.glyphsRawData)
-      {
-        auto& [mesh, layout] = rawData;
-        assert(mesh.triangles.size() == mesh.primitiveTypes.size());
-
-        core::GlyphRenderItem glyphlet;
-        glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
-        glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
-        glyphlet.vertexCount       = static_cast<uint32>(mesh.vertices.size());
-        glyphlet.primitiveCount    = static_cast<uint32>(mesh.triangles.size());
-
-        for (const auto& v : mesh.vertices)
-          vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
-
-        triangles.append_range(mesh.triangles);
-        primitiveTypes.append_range(mesh.primitiveTypes);
-        glyphlets.push_back(std::move(glyphlet));
-
-        core::GlyphRenderData grd;
-        grd.index = static_cast<uint32>(glyphlets.size()) - 1;
-
-        grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
-        grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;
-        grd.layout.glyphCenter     = layout.glyphCenter * scaleFactor;
-
-        result.glyphsRenderData.emplace(unicode, std::move(grd));
-      }
-
-      core::GpuFontData fontData{std::move(vertices), std::move(triangles), std::move(primitiveTypes), std::move(glyphlets)};
-      m_gpuResourceManager.allocateFont(std::move(fontData));
-
-      m_fontData.emplace(result.name, std::move(result));
-    }
-
     gfx::CRenderResourceManager& m_gpuResourceManager;
     FHashFlatMap<FString, core::FontData> m_fontData;
   };
+
+  void CFontManager::loadFont(const FString& fontName)
+  {
+    auto fontRawData = loadFontImpl(fontName);
+
+    if (fontRawData.metaData.unitsPerEm == 0)
+    {
+      logError("buildFontGlyphs: build font ", fontName, "failed. UnitsPerEm is equal 0.");
+      return;
+    }
+
+    core::FontData result;
+    result.name = std::move(fontRawData.name);
+
+    FVector<core::GlyphVertexType> vertices;
+    FVector<core::GlyphTriangleType> triangles;
+    FVector<core::EGlyphPrimitiveType> primitiveTypes;
+    FVector<core::GlyphRenderItem> glyphlets;
+
+    const float scaleFactor = 1.0f / static_cast<float>(fontRawData.metaData.unitsPerEm);
+
+    result.metaData.unitsPerEm = fontRawData.metaData.unitsPerEm;
+    result.metaData.ascender   = fontRawData.metaData.ascender * scaleFactor;
+    result.metaData.descender  = fontRawData.metaData.descender * scaleFactor * -1.0f;
+    result.metaData.lineGap    = fontRawData.metaData.lineGap * scaleFactor;
+
+    for (auto& [key, kern] : fontRawData.kerningTable)
+      result.kerningTable.emplace(key, static_cast<float>(kern) * scaleFactor);
+
+    for (auto& [unicode, rawData] : fontRawData.glyphsRawData)
+    {
+      auto& [mesh, layout] = rawData;
+      assert(mesh.triangles.size() == mesh.primitiveTypes.size());
+
+      core::GlyphRenderItem glyphlet;
+      glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
+      glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
+      glyphlet.vertexCount       = static_cast<uint32>(mesh.vertices.size());
+      glyphlet.primitiveCount    = static_cast<uint32>(mesh.triangles.size());
+
+      for (const auto& v : mesh.vertices)
+        vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
+
+      triangles.append_range(mesh.triangles);
+      primitiveTypes.append_range(mesh.primitiveTypes);
+      glyphlets.push_back(std::move(glyphlet));
+
+      core::GlyphRenderData grd;
+      grd.index = static_cast<uint32>(glyphlets.size()) - 1;
+
+      grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
+      grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;
+      grd.layout.glyphCenter     = layout.glyphCenter * scaleFactor;
+
+      result.glyphsRenderData.emplace(unicode, std::move(grd));
+    }
+
+    core::GpuFontData fontData{std::move(vertices), std::move(triangles), std::move(primitiveTypes), std::move(glyphlets)};
+    m_gpuResourceManager.allocateFont(std::move(fontData));
+
+    m_fontData.emplace(result.name, std::move(result));
+  }
 }

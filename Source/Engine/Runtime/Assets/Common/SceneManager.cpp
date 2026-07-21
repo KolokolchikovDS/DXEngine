@@ -1,29 +1,29 @@
 module;
 #include <Core/CheckMacros.h>
 
-module Engine.Runtime.Assets.MeshManager;
-import :Mesh;
+module Engine.Runtime.Assets.SceneManager;
+import Engine.Runtime.Assets.MeshAsset;
 
 import Engine.Runtime.Assets.MeshNames;
 
 import Engine.Foundation.Logger;
 
 
-asset::CMeshManager::CMeshManager(gfx::CRenderResourceManager& manager)
+asset::CSceneManager::CSceneManager(gfx::CRenderResourceManager& manager)
   : m_gfxResourceManager{manager},
-    m_meshFactory{manager}
+    m_sceneLoader{manager}
 {
   loadMesh(c_duckMeshName);
   loadMesh(c_helmetMeshName);
   loadMesh(c_suzanneMeshName);
 }
 
-bool asset::CMeshManager::contains(core::CAssetId id) const
+bool asset::CSceneManager::contains(core::CAssetId id) const
 {
   return m_primitiveMeshes.contains(id);
 }
 
-const asset::CMeshAsset* asset::CMeshManager::mesh(FStringView name) const
+const asset::CMeshAsset* asset::CSceneManager::mesh(FStringView name) const
 {
   // TODO: implement hash of string_view.
   if (auto it = m_meshes.find(FString{name}); it != m_meshes.end())
@@ -31,14 +31,14 @@ const asset::CMeshAsset* asset::CMeshManager::mesh(FStringView name) const
   return nullptr;;
 }
 
-void asset::CMeshManager::loadMesh(FStringView name)
+void asset::CSceneManager::loadMesh(FStringView name)
 {
-  auto pRes = m_meshFactory.createMesh(name);
+  auto pRes = m_sceneLoader.createMesh(name);
   if (pRes)
     m_meshes.emplace(FString{name}, std::move(pRes));
 }
 
-core::CAssetId asset::CMeshManager::emplaceNewPrimitive(FUniquePtr<CMeshAsset> pMesh)
+core::CAssetId asset::CSceneManager::emplaceNewPrimitive(FUniquePtr<CMeshAsset> pMesh)
 {
   auto id = pMesh->assetId();
   m_primitiveMeshes.emplace(id, std::move(pMesh));

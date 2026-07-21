@@ -150,7 +150,18 @@ export namespace core
     FVector<RawLight> lights;
     bool valid = false;
   };
-
+  
+  struct SceneNode
+  {
+    FString debugName;
+    Matrix    worldTransform = {};
+    int32   meshIndex     = -1;
+    int32   materialIndex = -1;
+    int32   cameraIndex   = -1;
+    int32   lightIndex    = -1;
+    Vec4 bounds;
+  };
+  
   struct RenderBatch
   {
     CGpuMeshId meshId;

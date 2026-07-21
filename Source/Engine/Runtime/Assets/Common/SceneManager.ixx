@@ -1,7 +1,7 @@
-export module Engine.Runtime.Assets.MeshManager;
-export import :Mesh;
-export import :MeshFactory;
-export import :PrimitiveCreationData;
+export module Engine.Runtime.Assets.SceneManager;
+export import Engine.Runtime.Assets.MeshAsset;
+import Engine.Runtime.Assets.SceneLoader;
+import Engine.Runtime.Assets.PrimitiveCreationData;
 
 import Engine.Graphics.RenderResourceManager;
 
@@ -12,10 +12,10 @@ import Engine.Foundation.RenderTypes;
 
 namespace asset
 {
-  export class CMeshManager
+  export class CSceneManager
   {
   public:
-    explicit CMeshManager(gfx::CRenderResourceManager&);
+    explicit CSceneManager(gfx::CRenderResourceManager&);
     
     bool contains(core::CAssetId) const;
     const CMeshAsset* mesh(FStringView name) const;
@@ -27,6 +27,7 @@ namespace asset
     gfx::CRenderResourceManager& m_gfxResourceManager;
     FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
     FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
-    CMeshFactory m_meshFactory;
+    
+    CSceneLoader m_sceneLoader;
   };
 }

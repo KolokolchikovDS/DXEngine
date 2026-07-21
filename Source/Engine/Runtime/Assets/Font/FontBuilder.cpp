@@ -247,7 +247,7 @@ namespace
   }
 }
 
-core::FontRawData asset::loadFont(const FString& fontName)
+core::FontRawData asset::loadFontImpl(const FString& fontName)
 {
   core::FontRawData res;
   FString fileName     = fontName + ".ttf";

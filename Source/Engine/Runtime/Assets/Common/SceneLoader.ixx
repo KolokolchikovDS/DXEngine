@@ -1,7 +1,7 @@
 module;
 #include <utility>
 export module Engine.Runtime.Assets.SceneLoader;
-import Engine.Runtime.Assets.Mesh;
+import Engine.Runtime.Assets.MeshAsset;
 import Engine.Runtime.Assets.PrimitiveCreationData;
 
 import Engine.Runtime.Assets.GLTFfImporter;
