@@ -27,6 +27,7 @@ namespace asset
     gfx::CRenderResourceManager& m_gfxResourceManager;
     FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
     FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
+    FHashFlatMap<FString, FUniquePtr<CSceneAsset>> m_scenes;
     
     CSceneLoader m_sceneLoader;
   };

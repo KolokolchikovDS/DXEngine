@@ -17,30 +17,18 @@ namespace asset
   export class CAssetManager
   {
   public:
-    explicit CAssetManager(gfx::CRenderResourceManager& resourceManager)
-      : m_sceneManager{resourceManager},
-        m_fontManager{resourceManager}
-    {
-      loadFont(c_defaultFont);
-    }
+    explicit CAssetManager(gfx::CRenderResourceManager&);
     
     
-    const CMeshAsset*  loadMesh(FStringView name);
+    const CMeshAsset*  loadMesh(FStringView);
     const CSceneAsset* loadScene(FStringView name);
 
     const CMeshAsset*  mesh(FStringView name) const;
     const CSceneAsset* scene(FStringView name) const;
     
-    void loadFont(const FString& fontName)
-    {
-      m_fontManager.loadFont(fontName);
-    }
-    
-    const core::FontData& fontData(const FString& fontName) const
-    {
-      return m_fontManager.fontData(fontName);
-    }
-
+    void loadFont(const FString& fontName);
+    const core::FontData& fontData(const FString& fontName) const;
+  
   private:
     CSceneManager m_sceneManager;
     CFontManager m_fontManager;
