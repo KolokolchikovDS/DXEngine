@@ -13,6 +13,8 @@ export namespace core
   constexpr IdType c_startMaterialIdGeneration = 50'000;
   constexpr IdType c_startAssetIdGeneration = 100'000;
   
+  constexpr IdType c_startGpuTextureIdGeneration = 1'000'000;
+  
   constexpr IdType c_startObjectIdGeneration = 10'000'000;
 
 }

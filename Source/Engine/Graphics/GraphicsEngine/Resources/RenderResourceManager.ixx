@@ -35,6 +35,7 @@ namespace gfx
 
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
+    
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
     nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;

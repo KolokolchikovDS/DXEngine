@@ -157,7 +157,7 @@ void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneR
 
   for (const auto& batch : renderInfo.batches)
   {
-    const auto renderItem = meshletRenderItem(batch.meshId);
+    const auto& renderItem = meshletRenderItem(batch.meshId);
     if (renderItem.lod0MeshletsCount == 0)
       continue;
 

@@ -164,6 +164,13 @@ export namespace core
     Vec4 bounds;
   };
   
+  struct PreparedMeshAndMaterials
+  {
+    FVector<MeshletGeometry> geometries;
+    FVector<RawMaterialData> materials;
+    FVector<DecodedTextureData> textures;
+  };
+  
   struct LoadedScene
   {
     FVector<CGpuMeshId> meshes;
