@@ -5,6 +5,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
 import Engine.Foundation.GpuMeshId;
+import Engine.Foundation.MaterialId;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.Blob;
 
@@ -37,7 +38,7 @@ export namespace core
 
     FVector<RawVertex> vertices;
     FVector<IndexType> indices;
-    int32 materialIndex{-1};
+    int32 materialIdx{-1};
   };
 
   struct MeshletGeometry
@@ -49,6 +50,7 @@ export namespace core
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;
     Vec4 meshBounds;
+    int32 materialIdx{-1};
   };
 
   enum class EImageEncoding : uint8
@@ -66,16 +68,16 @@ export namespace core
     EImageEncoding encoding{EImageEncoding::Unknown};
     FString debugName;
   };
-  
+
   struct DecodedTextureData
   {
     FVector<std::byte> pixels;
-    uint32 width     = 0;
-    uint32 height    = 0;
-    uint32 mipLevels = 1;
+    uint32 width      = 0;
+    uint32 height     = 0;
+    uint32 mipLevels  = 1;
     uint32 dxgiFormat = 0;
     FString debugName;
-    bool   valid     = false;
+    bool valid = false;
   };
 
   struct TextureSlot
@@ -154,14 +156,24 @@ export namespace core
   struct SceneNode
   {
     FString debugName;
-    Matrix    worldTransform = {};
-    int32   meshIndex     = -1;
-    int32   materialIndex = -1;
-    int32   cameraIndex   = -1;
-    int32   lightIndex    = -1;
+    Matrix worldTransform = {};
+    int32 meshIndex       = -1;
+    int32 materialIndex   = -1;
+    int32 cameraIndex     = -1;
+    int32 lightIndex      = -1;
     Vec4 bounds;
   };
   
+  struct LoadedScene
+  {
+    FVector<CGpuMeshId> meshes;
+    FVector<CMaterialId> materials;
+    FVector<SceneNode> nodes;
+    FVector<RawCamera> cameras;
+    FVector<RawLight> lights;
+    bool valid = false;
+  };
+
   struct RenderBatch
   {
     CGpuMeshId meshId;
@@ -177,6 +189,4 @@ export namespace core
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
   };
-  
-
 }

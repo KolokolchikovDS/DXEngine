@@ -269,7 +269,7 @@ namespace
         });
 
     if (primitive.materialIndex.has_value())
-      result.materialIndex = static_cast<int32>(primitive.materialIndex.value());
+      result.materialIdx = static_cast<int32>(primitive.materialIndex.value());
 
     return result;
   }
@@ -405,7 +405,7 @@ namespace
 
   std::filesystem::path resolveGltfPath(FStringView name)
   {
-    const auto meshFolder = core::getDirectoryWithExecutable() / "Resources" / "Meshes" / name;
+    const auto meshFolder = core::getDirectoryWithExecutable() / "Resources" / "Scenes" / name;
     if (!core::folderExists(meshFolder))
     {
       logError("Mesh folder not found: ", meshFolder.string());

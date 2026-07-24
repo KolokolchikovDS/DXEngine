@@ -469,6 +469,8 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
     if (result.lods[i].error < result.lods[i - 1].error)
       result.lods[i].error = result.lods[i - 1].error;
 
+  result.materialIdx = mesh.materialIdx;
+  
   return result;
 }
 

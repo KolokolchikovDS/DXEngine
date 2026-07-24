@@ -1,6 +1,5 @@
 export module Engine.Runtime.Assets.SceneManager;
 export import Engine.Runtime.Assets.MeshAsset;
-import Engine.Runtime.Assets.SceneLoader;
 import Engine.Runtime.Assets.PrimitiveCreationData;
 
 import Engine.Graphics.RenderResourceManager;
@@ -17,18 +16,16 @@ namespace asset
   public:
     explicit CSceneManager(gfx::CRenderResourceManager&);
     
-    bool contains(core::CAssetId) const;
-    const CMeshAsset* mesh(FStringView name) const;
+    const CMeshAsset*  loadMesh(FStringView name);
+    const core::LoadedScene* loadScene(FStringView name);
 
-  private:
-    void loadMesh(FStringView);
-    core::CAssetId emplaceNewPrimitive(FUniquePtr<CMeshAsset>);
-
-    gfx::CRenderResourceManager& m_gfxResourceManager;
-    FHashFlatMap<core::CAssetId, FUniquePtr<CMeshAsset>> m_primitiveMeshes;
-    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
-    FHashFlatMap<FString, FUniquePtr<CSceneAsset>> m_scenes;
+    const CMeshAsset*  mesh(FStringView name) const;
+    const core::LoadedScene* scene(FStringView name) const;
     
-    CSceneLoader m_sceneLoader;
+  private:
+    gfx::CRenderResourceManager& m_gfxResourceManager;
+    
+
+    
   };
 }

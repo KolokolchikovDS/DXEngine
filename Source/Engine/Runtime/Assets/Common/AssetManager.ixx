@@ -2,7 +2,9 @@ export module Engine.Runtime.Assets.Manager;
 
 export import Engine.Runtime.Assets.SceneManager;
 export import Engine.Foundation.TextTypes;
+export import Engine.Foundation.RenderTypes;
 import Engine.Runtime.Assets.Font.Manager;
+
 
 import Engine.Graphics.RenderResourceManager;
 
@@ -19,12 +21,11 @@ namespace asset
   public:
     explicit CAssetManager(gfx::CRenderResourceManager&);
     
-    
-    const CMeshAsset*  loadMesh(FStringView);
-    const CSceneAsset* loadScene(FStringView name);
+    const CMeshAsset*  loadMesh(FStringView name);
+    const core::LoadedScene* loadScene(FStringView name);
 
     const CMeshAsset*  mesh(FStringView name) const;
-    const CSceneAsset* scene(FStringView name) const;
+    const core::LoadedScene* scene(FStringView name) const;
     
     void loadFont(const FString& fontName);
     const core::FontData& fontData(const FString& fontName) const;
@@ -32,5 +33,9 @@ namespace asset
   private:
     CSceneManager m_sceneManager;
     CFontManager m_fontManager;
+    
+    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
+    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_materials;
+    FHashFlatMap<FString, FUniquePtr<core::LoadedScene>> m_scenes;
   };
 }

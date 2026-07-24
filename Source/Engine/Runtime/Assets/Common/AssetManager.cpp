@@ -7,6 +7,22 @@ asset::CAssetManager::CAssetManager(gfx::CRenderResourceManager& resourceManager
   loadFont(c_defaultFont);
 }
 
+const asset::CMeshAsset* asset::CAssetManager::loadMesh(FStringView name)
+{
+}
+
+const core::LoadedScene* asset::CAssetManager::loadScene(FStringView name)
+{
+}
+
+const asset::CMeshAsset* asset::CAssetManager::mesh(FStringView name) const
+{
+}
+
+const core::LoadedScene* asset::CAssetManager::scene(FStringView name) const
+{
+}
+
 void asset::CAssetManager::loadFont(const FString& fontName)
 {
   m_fontManager.loadFont(fontName);
