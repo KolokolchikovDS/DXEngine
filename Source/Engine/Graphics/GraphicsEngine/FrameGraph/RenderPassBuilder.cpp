@@ -23,16 +23,17 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
   auto bindingSet    = createBindingSet(m_device, m_resourceManager, bindingLayout, passDesc);
 
   auto pipeline = PipelineVariant{};
+  const auto bindlessLayout = passDesc.useBindlessTextures() ? m_resourceManager.bindlessTextureLayout() : nvrhi::BindingLayoutHandle{};
   switch (passDesc.type())
   {
     case ERenderPassType::Compute:
       pipeline = createComputePipeline(m_device, bindingLayout, passDesc);
       break;
     case ERenderPassType::Meshlet:
-      pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState));
+      pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), bindlessLayout);
       break;
     case ERenderPassType::Graphics:
-      pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState));
+      pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), bindlessLayout);
       break;
     default: NOT_IMPLEMENTED()
   }

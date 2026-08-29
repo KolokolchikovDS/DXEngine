@@ -8,6 +8,7 @@ import Engine.Graphics.Utils;
 export import Engine.Graphics.BufferManager;
 export import Engine.Graphics.TextureManager;
 export import Engine.Graphics.Sampler;
+import Engine.Graphics.BindlessTextureArray;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.RHI.DX12.FrameManager;
@@ -43,6 +44,10 @@ namespace gfx
     nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const;
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
+
+    uint32 textureDescriptorIndex(core::CGpuTextureId id) const;
+    nvrhi::BindingLayoutHandle bindlessTextureLayout() const;
+    nvrhi::DescriptorTableHandle bindlessTextureTable() const;
     
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
 
@@ -59,5 +64,7 @@ namespace gfx
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
     FHashFlatMap<core::CGpuTextureId, nvrhi::TextureHandle> m_textures;
+    FHashFlatMap<core::CGpuTextureId, uint32> m_textureIndices;
+    CBindlessTextureArray m_bindlessTextures;
   };
 }

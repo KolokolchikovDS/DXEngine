@@ -15,10 +15,14 @@ StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
 StructuredBuffer<InstanceData> g_instanceData : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
 
+SamplerState g_linearSampler : register(s0);
+
+Texture2D g_textures[] : register(t0, space1);
+
 struct MeshOutput
 {
   float4 posH : SV_POSITION;
-  float3 color : COLOR;
+  float2 uv : TEXCOORD0;
 };
 
 struct PrimitiveOutput
@@ -38,6 +42,15 @@ float3 loadVertexLocalPos(uint vertexIndex)
       f16tof32(packedData.x & 0xFFFF),
       f16tof32(packedData.x >> 16),
       f16tof32(packedData.y & 0xFFFF));
+}
+
+float2 loadVertexUV(uint vertexIndex)
+{
+  uint byteOffset = vertexIndex * 20 + 4;
+
+  uint packed = g_vertexAttrs.Load(byteOffset);
+
+  return float2(f16tof32(packed & 0xFFFF), f16tof32(packed >> 16));
 }
 
 float4 processVertexToH(float3 vPosL, float4x4 instanceMvp)
@@ -133,8 +146,8 @@ void MS(
     float4 vPosH = processVertexToH(vPosL, instanceMvp);
     processVertexToClip(vPosH, gtid);
     
-    vertices[gtid].posH  = vPosH;
-    vertices[gtid].color = debugColor(meshletRi.vertexOffset);
+    vertices[gtid].posH = vPosH;
+    vertices[gtid].uv   = loadVertexUV(meshletRi.vertexOffset + gtid);
   }
 
   [flatten] if (gtid < triangleCount)
@@ -149,5 +162,6 @@ void MS(
 
 float4 PS(MeshOutput input) : SV_TARGET
 {
-  return float4(input.color, 1);
+  float3 albedo = g_textures[0].Sample(g_linearSampler, input.uv).rgb;
+  return float4(albedo, 1);
 }

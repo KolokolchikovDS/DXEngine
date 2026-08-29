@@ -28,12 +28,14 @@ namespace gfx
       nvrhi::BindingLayoutHandle,
       const CRenderPassDesc&,
       const nvrhi::FramebufferInfo&,
-      const nvrhi::RenderState&);
+      const nvrhi::RenderState&,
+      nvrhi::BindingLayoutHandle bindlessLayout = nullptr);
 
   export nvrhi::GraphicsPipelineHandle createGraphicPipeline(
       nvrhi::DeviceHandle,
       nvrhi::BindingLayoutHandle,
       const CRenderPassDesc&,
       const nvrhi::FramebufferInfo&,
-      const nvrhi::RenderState&);
+      const nvrhi::RenderState&,
+      nvrhi::BindingLayoutHandle bindlessLayout = nullptr);
 }

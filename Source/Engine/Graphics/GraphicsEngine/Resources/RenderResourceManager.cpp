@@ -12,7 +12,8 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
   : m_device{pDevice},
     m_bufferManager{m_device},
     m_textureManager{m_device, fm},
-    m_samplers{m_device}
+    m_samplers{m_device},
+    m_bindlessTextures{m_device, 256, "AssetTextures"}
 {
   m_instancedBatchesLocal.reserve(512);
 }
@@ -136,6 +137,8 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
 
   auto id = core::CGpuTextureId{};
   m_textures.emplace(id, handle);
+  const auto index = m_bindlessTextures.allocate(handle);
+  m_textureIndices.emplace(id, index);
   return id;
 }
 
@@ -205,6 +208,23 @@ nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandle(core::CGpuTextur
   if (auto it = m_textures.find(id); it != m_textures.end())
     return it->second;
   return nullptr;
+}
+
+uint32 gfx::CRenderResourceManager::textureDescriptorIndex(core::CGpuTextureId id) const
+{
+  if (auto it = m_textureIndices.find(id); it != m_textureIndices.end())
+    return it->second;
+  return 0;
+}
+
+nvrhi::BindingLayoutHandle gfx::CRenderResourceManager::bindlessTextureLayout() const
+{
+  return m_bindlessTextures.layout();
+}
+
+nvrhi::DescriptorTableHandle gfx::CRenderResourceManager::bindlessTextureTable() const
+{
+  return m_bindlessTextures.descriptorTable();
 }
 
 nvrhi::SamplerHandle gfx::CRenderResourceManager::samplerHandle(ESamplerInstance sampler) const

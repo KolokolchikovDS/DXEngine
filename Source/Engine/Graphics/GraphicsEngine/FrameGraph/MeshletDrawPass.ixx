@@ -21,14 +21,16 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::MeshletDraw;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw"};
-    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+    passDesc.setUseBindlessTextures(true)
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))
             .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleMeshlets))
             .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
-            .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts));
-    
+            .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
+            .addResource(samplerDesc(ESamplerInstance::LinearWrap));
+
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
       nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
@@ -39,6 +41,7 @@ namespace gfx
       state.framebuffer    = context.pFrameBuffer;
       state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
       state.addBindingSet(pass.bindingSet());
+      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
       state.viewport.addViewportAndScissorRect(context.pFrameBuffer->getFramebufferInfo().getViewport());
 
       cmdList->setMeshletState(state);

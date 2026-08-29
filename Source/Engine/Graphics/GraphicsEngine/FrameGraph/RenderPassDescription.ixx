@@ -72,17 +72,25 @@ export namespace gfx
       return *this;
     }
 
+    CRenderPassDesc& setUseBindlessTextures(bool value) noexcept
+    {
+      m_useBindlessTextures = value;
+      return *this;
+    }
+
     const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
 
     const FString& shaderName() const noexcept { return m_shaderName; }
     ERenderPassType type() const noexcept { return m_type; }
     ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
+    bool useBindlessTextures() const noexcept { return m_useBindlessTextures; }
 
   private:
     FString m_shaderName{};
     ERenderPassType m_type             = ERenderPassType::Graphics;
     ERenderPassInstance m_passInstance = ERenderPassInstance::Undefined;
     FVector<ResourceDesc> m_resources;
+    bool m_useBindlessTextures = false;
   };
 
 
