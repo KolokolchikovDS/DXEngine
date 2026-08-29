@@ -5,6 +5,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 export module Engine.Runtime.Debug.InfoBuilder;
 import Engine.Runtime.Debug.Container;
+import Engine.Runtime.Debug.InfoRows;
 
 import Engine.Runtime.Text.Layout;
 import Engine.Runtime.Assets.Font.Manager;
@@ -23,52 +24,6 @@ import Engine.Foundation.ProcessMemory;
 
 namespace debug
 {
-  // Headers
-  CDebugRawString g_headerFrame{U"=== Frame Info ===", U""};
-  CDebugRawString g_headerScene{U"=== Scene Info ===", U""};
-  CDebugRawString g_headerMemory{U"=== Memory Info ===", U""};
-  CDebugRawString g_headerResources{U"=== Resources Info ===", U""};
-  CDebugRawString g_headerGpuStats{U"=== GPU Stats Info ===", U""};
-  CDebugRawString g_headerGpuPasses{U"=== GPU Passes Info ===", U""};
-
-  // Frame
-  CDebugRawString g_fps{U"FPS: ", U""};
-  CDebugRawString g_frameTime{U"Frame Time: ", U""};
-  CDebugRawString g_cpuTime{U"CPU Time: ", U""};
-  CDebugRawString g_gpuTime{U"GPU Time: ", U""};
-  CDebugRawString g_space0{U"", U""};
-
-  // Scene
-  CDebugRawString g_sceneObjects{U"Scene Objects: ", U""};
-  CDebugRawString g_renderMode{U"Render Mode: ", U""};
-  CDebugRawString g_space1{U"", U""};
-
-  // Memory
-  CDebugRawString g_cpuRam{U"CPU RAM: ", U""};
-  CDebugRawString g_gpuVram{U"VRAM (used / budget): ", U""};
-  CDebugRawString g_engineVram{U"Engine VRAM: ", U""};
-  CDebugRawString g_engineVramBuffers{U"  Buffers: ", U""};
-  CDebugRawString g_engineVramTransient{U"  Transient: ", U""};
-  CDebugRawString g_engineVramRt{U"  Render Targets: ", U""};
-  CDebugRawString g_engineVramTex{U"  Textures: ", U""};
-  CDebugRawString g_space2{U"", U""};
-
-  // Resources
-  CDebugRawString g_meshes{U"Meshes: ", U""};
-  CDebugRawString g_materials{U"Materials: ", U""};
-  CDebugRawString g_textures{U"Textures: ", U""};
-  CDebugRawString g_space3{U"", U""};
-
-  // GPU stats
-  CDebugRawString g_visibleInstances{U"Visible Instances: ", U""};
-  CDebugRawString g_visibleMeshlets{U"Visible Meshlets: ", U""};
-  CDebugRawString g_triangles{U"Triangles Rendered: ", U""};
-  CDebugRawString g_candidates{U"Meshlet Candidates: ", U""};
-  CDebugRawString g_space4{U"", U""};
-
-  // GPU passes (dynamic rows inserted after g_headerGpuPasses)
-
-
   FU32String formatBytes(uint64 bytes)
   {
     const double mb = static_cast<double>(bytes) / (1024.0 * 1024.0);
@@ -158,9 +113,9 @@ namespace debug
           g_engineVramTex,
           g_space2,
           g_headerResources,
-          g_meshes,
-          g_materials,
-          g_textures,
+          g_meshCount,
+          g_materialCount,
+          g_textureCount,
           g_space3,
           g_headerGpuStats,
           g_visibleInstances,
@@ -219,9 +174,9 @@ namespace debug
       m_textContainer.setRowDynamicPart(g_engineVramRt.staticPart, formatBytes(rtBytes));
       m_textContainer.setRowDynamicPart(g_engineVramTex.staticPart, formatBytes(texBytes));
 
-      m_textContainer.setRowDynamicPart(g_meshes.staticPart, utils::toU32String(resources.meshCount()));
-      m_textContainer.setRowDynamicPart(g_materials.staticPart, utils::toU32String(resources.materialCount()));
-      m_textContainer.setRowDynamicPart(g_textures.staticPart, utils::toU32String(resources.textureCount()));
+      m_textContainer.setRowDynamicPart(g_meshCount.staticPart, utils::toU32String(resources.meshCount()));
+      m_textContainer.setRowDynamicPart(g_materialCount.staticPart, utils::toU32String(resources.materialCount()));
+      m_textContainer.setRowDynamicPart(g_textureCount.staticPart, utils::toU32String(resources.textureCount()));
 
       if (resources.gpuCountersValid())
       {
