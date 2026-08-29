@@ -122,6 +122,7 @@ namespace debug
           g_visibleMeshlets,
           g_triangles,
           g_candidates,
+          g_lightingAvg,
           g_space4,
           g_headerGpuPasses,
       };
@@ -187,6 +188,22 @@ namespace debug
         m_textContainer.setRowDynamicPart(g_candidates.staticPart, utils::toU32String(counters.meshletCandidates));
       }
 
+      if (resources.lightingDebugValid())
+      {
+        const auto& lighting = resources.lightingDebug();
+        if (lighting.count > 0)
+        {
+          const auto count = static_cast<float>(lighting.count);
+          FU32String lightingLine = U"NdotL ";
+          lightingLine += utils::toU32String(static_cast<float>(lighting.ndotlSum) / 1024.0f / count, std::chars_format::fixed, 2);
+          lightingLine += U"  NdotH ";
+          lightingLine += utils::toU32String(static_cast<float>(lighting.ndothSum) / 1024.0f / count, std::chars_format::fixed, 2);
+          lightingLine += U"  Spec ";
+          lightingLine += utils::toU32String(static_cast<float>(lighting.specSum) / 1024.0f / count, std::chars_format::fixed, 2);
+          m_textContainer.setRowDynamicPart(g_lightingAvg.staticPart, lightingLine);
+        }
+      }
+
       if (m_renderer.passTimesValid())
       {
         const auto& times = m_renderer.passTimesMs();
@@ -206,6 +223,9 @@ namespace debug
           break;
         case RENDER_MODE_WIREFRAME:
           modeLine = U"3 - Wireframe";
+          break;
+        case RENDER_MODE_NORMALS:
+          modeLine = U"4 - Normals";
           break;
         default:
           modeLine = U"?";

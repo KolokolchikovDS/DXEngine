@@ -46,5 +46,6 @@ export namespace debug
   export CDebugRawString g_visibleMeshlets{U"Visible Meshlets: ", U""};
   export CDebugRawString g_triangles{U"Triangles Rendered: ", U""};
   export CDebugRawString g_candidates{U"Meshlet Candidates: ", U""};
+  export CDebugRawString g_lightingAvg{U"Lighting Avg: ", U""};
   export CDebugRawString g_space4{U"", U""};
 }

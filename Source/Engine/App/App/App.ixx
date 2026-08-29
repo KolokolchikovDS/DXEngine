@@ -35,6 +35,7 @@ namespace app
     uint32 m_renderMode = RENDER_MODE_LIT;
     bool m_showDebugInfo = true;
     bool m_debugTogglePrev = false;
+    SunData m_sun{};
 
     CAppTimer m_timer;
     wnd::CWindow m_window;

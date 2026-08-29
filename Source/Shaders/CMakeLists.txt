@@ -13,6 +13,11 @@ file(GLOB_RECURSE CONFIG_FILES
     "${BASE_DIR}/*.cfg"
 )
 
+set(SHARED_SHADER_HEADERS
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/SharedRenderTypes.h"
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/GraphicConfig.h"
+)
+
 add_library(Shaders OBJECT
     ${SHADER_FILES}
     ${CONFIG_FILES}
@@ -54,7 +59,7 @@ compile_shaders_dx12(
     DXC_TARGET        DXC          
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
-    SOURCES ${SHADER_FILES}
+    SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS}
     INCLUDES "${BASE_DIR}"  "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared"
     IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint"
     SHADER_MODEL 6_6

@@ -27,6 +27,14 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     readbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
     for (size_t i = 0; i < core::c_numFlyFrames; ++i)
       m_countersReadback.push_back(m_device->createBuffer(readbackDesc));
+
+    nvrhi::BufferDesc lightingReadbackDesc;
+    lightingReadbackDesc.byteSize  = 64;
+    lightingReadbackDesc.debugName = "LightingDebugReadback";
+    lightingReadbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
+    lightingReadbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+    for (size_t i = 0; i < core::c_numFlyFrames; ++i)
+      m_lightingDebugReadback.push_back(m_device->createBuffer(lightingReadbackDesc));
   }
 
   auto cmdList = m_device->createCommandList();
@@ -83,6 +91,28 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
       m_device->unmapBuffer(m_countersReadback[readIdx]);
       m_gpuCountersValid = true;
     }
+
+    auto* pLighting = m_device->mapBuffer(m_lightingDebugReadback[readIdx], nvrhi::CpuAccessMode::Read);
+    if (pLighting)
+    {
+      std::memcpy(&m_lightingDebug, pLighting, sizeof(LightingDebugData));
+      m_device->unmapBuffer(m_lightingDebugReadback[readIdx]);
+      m_lightingDebugValid = true;
+
+      if (m_lightingDebug.count > 0)
+      {
+        const auto count = static_cast<float>(m_lightingDebug.count);
+        logInfo("Lighting debug (avg over ", m_lightingDebug.count, " samples): NdotL=",
+                static_cast<float>(m_lightingDebug.ndotlSum) / 1024.0f / count,
+                " NdotH=", static_cast<float>(m_lightingDebug.ndothSum) / 1024.0f / count,
+                " Spec=", static_cast<float>(m_lightingDebug.specSum) / 1024.0f / count,
+                " N=(", static_cast<float>(m_lightingDebug.ndotxSum) / 1024.0f / count * 2.0f - 1.0f, ", ",
+                static_cast<float>(m_lightingDebug.ndotySum) / 1024.0f / count * 2.0f - 1.0f, ", ",
+                static_cast<float>(m_lightingDebug.ndotzSum) / 1024.0f / count * 2.0f - 1.0f, ")",
+                " hist=[", m_lightingDebug.hist0, ", ", m_lightingDebug.hist1, ", ",
+                m_lightingDebug.hist2, ", ", m_lightingDebug.hist3, "]");
+      }
+    }
   }
 
   auto& instanceData     = m_bufferManager.buffer(EBufferInstance::InstancesData);
@@ -109,6 +139,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     frameData.cameraPosition = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
     frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode     = renderInfo.renderMode;
+    frameData.sun            = renderInfo.sun;
     for (uint32 i = 0; i < frameData.lightCount; ++i)
       frameData.lights[i] = renderInfo.lights[i];
 

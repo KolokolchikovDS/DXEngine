@@ -36,6 +36,21 @@ namespace gfx
     uint32 triangles         = 0;
   };
 
+  export struct LightingDebugData
+  {
+    uint32 ndotlSum = 0;
+    uint32 ndothSum = 0;
+    uint32 specSum  = 0;
+    uint32 ndotySum = 0;
+    uint32 count    = 0;
+    uint32 hist0    = 0;
+    uint32 hist1    = 0;
+    uint32 hist2    = 0;
+    uint32 hist3    = 0;
+    uint32 ndotxSum = 0;
+    uint32 ndotzSum = 0;
+  };
+
   export class CRenderResourceManager
   {
   public:
@@ -89,8 +104,16 @@ namespace gfx
       return m_countersReadback[frameIndex % core::c_numFlyFrames];
     }
 
+    nvrhi::BufferHandle lightingDebugReadbackBuffer(size_t frameIndex) const
+    {
+      return m_lightingDebugReadback[frameIndex % core::c_numFlyFrames];
+    }
+
     const GpuCounters& gpuCounters() const { return m_gpuCounters; }
     bool gpuCountersValid() const { return m_gpuCountersValid; }
+
+    const LightingDebugData& lightingDebug() const { return m_lightingDebug; }
+    bool lightingDebugValid() const { return m_lightingDebugValid; }
 
   private:
     void updateLocalInstancedBatches(const core::SceneRenderInfo&);
@@ -112,5 +135,9 @@ namespace gfx
     FVector<nvrhi::BufferHandle> m_countersReadback;
     GpuCounters m_gpuCounters{};
     bool m_gpuCountersValid = false;
+
+    FVector<nvrhi::BufferHandle> m_lightingDebugReadback;
+    LightingDebugData m_lightingDebug{};
+    bool m_lightingDebugValid = false;
   };
 }

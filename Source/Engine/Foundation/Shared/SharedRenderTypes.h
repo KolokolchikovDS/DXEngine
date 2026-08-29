@@ -96,6 +96,7 @@ enum
   RENDER_MODE_LIT = 1,
   RENDER_MODE_MESHLET_COLOR = 2,
   RENDER_MODE_WIREFRAME = 3,
+  RENDER_MODE_NORMALS = 4,
 };
 
 #define DEBUG_TEXT_COLOR_R 0.0f
@@ -119,6 +120,12 @@ struct LightData
   float padding[2];
 };
 
+struct SunData
+{
+  FLOAT4 directionAndIntensity; // xyz = direction the light travels, w = intensity
+  FLOAT4 colorAndPadding;       // xyz = color
+};
+
 struct FrameData
 {
   CameraData camera;
@@ -130,6 +137,7 @@ struct FrameData
   UINT32 renderMode;
   float padding2;
   float padding3;
+  SunData sun;
   LightData lights[MAX_LIGHTS];
 };
 

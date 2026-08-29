@@ -168,6 +168,8 @@ void app::CApp::gameLoop()
     m_renderMode = RENDER_MODE_MESHLET_COLOR;
   if (m_input.keyboardAction("RenderMode3")->state() == input::EActionState::Triggered)
     m_renderMode = RENDER_MODE_WIREFRAME;
+  if (m_input.keyboardAction("RenderMode4")->state() == input::EActionState::Triggered)
+    m_renderMode = RENDER_MODE_NORMALS;
 
   const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->state() == input::EActionState::Triggered;
   if (debugToggleHeld && !m_debugTogglePrev)
@@ -186,7 +188,8 @@ void app::CApp::gameLoop()
                                    .lights = m_ecsScene.lights(),
                                    .renderMode = m_renderMode,
                                    .gpuStatsEnabled = m_showDebugInfo,
-                                   .debugPanelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{}};
+                                   .debugPanelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{},
+                                   .sun = m_sun};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -202,17 +205,11 @@ void app::CApp::createTestScene()
       VelocityComp{},
       AngularVelocityComp{},
       PerspectiveCameraComp{}); // TODO: use settings
-  m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
+m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
 
-  const auto sunDirection = Vec3{0.35f, -1.0f, 0.55f}.normalize();
-  const auto forward      = Vec3{0.0f, 0.0f, 1.0f};
-  const auto rotationAxis = forward.cross(sunDirection).normalize();
-  const auto rotationDeg  = std::acos(std::clamp(forward.dot(sunDirection), -1.0f, 1.0f)) * (180.0f / 3.14159265358979323846f);
-
-  m_ecsScene.world().add<ecs::LightArchetype>(
-      PositionComp{Vec3{0.0f, 300.0f, 0.0f}},
-      RotationComp{math::createQuatFromAxisAngleDegrees(rotationAxis, rotationDeg)},
-      LightComp{.type = 0, .color = Vec3{1.0f, 0.95f, 0.9f}, .intensity = 3.0f});
+  const auto sunDirection = Vec3{0.3f, -0.8f, 0.75f}.normalize();
+  m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), 3.0f};
+  m_sun.colorAndPadding       = Vec4{1.0f, 0.95f, 0.9f, 0.0f};
 
   createStaticScene(m_assetManager, m_ecsScene);
   //createDynamicScene(m_assetManager, m_ecsScene);
@@ -249,6 +246,9 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction renderMode3{"RenderMode3", input::EKeyboardInputType::ButtonDown, '3'};
   m_input.attachKeyboardAction("RenderMode3", std::move(renderMode3));
+
+  input::CKeyboardAction renderMode4{"RenderMode4", input::EKeyboardInputType::ButtonDown, '4'};
+  m_input.attachKeyboardAction("RenderMode4", std::move(renderMode4));
 
   input::CKeyboardAction toggleDebug{"ToggleDebug", input::EKeyboardInputType::ButtonDown, VK_OEM_3};
   m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));

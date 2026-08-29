@@ -37,6 +37,7 @@ namespace
       case gfx::EBufferInstance::VisibleMeshlets:
       case gfx::EBufferInstance::MeshletCullArgs:
       case gfx::EBufferInstance::MeshletDrawArgs:
+      case gfx::EBufferInstance::LightingDebug:
         return true;
       default:
         return false;
@@ -154,6 +155,10 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
    EBufferInstance::MeshletDrawArgs,
    CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
            core::c_numFlyFrames});
+
+  bufferInserter(
+      EBufferInstance::LightingDebug,
+      CBuffer{m_device, EBufferType::RawUav, "Lighting Debug ", 1, 64, core::c_numFlyFrames});
 }
 
 size_t gfx::CBufferManager::totalMemoryBytes() const
