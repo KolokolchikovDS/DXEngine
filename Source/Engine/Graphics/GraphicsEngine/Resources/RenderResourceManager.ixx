@@ -17,6 +17,7 @@ import Engine.Foundation.Constants;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdExport;
+import Engine.Foundation.GpuTextureId;
 import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.Color;
@@ -35,10 +36,12 @@ namespace gfx
 
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
-    
+    core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture);
+
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
     nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;
+    nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const;
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
     
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
@@ -55,5 +58,6 @@ namespace gfx
 
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
+    FHashFlatMap<core::CGpuTextureId, nvrhi::TextureHandle> m_textures;
   };
 }

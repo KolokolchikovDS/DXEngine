@@ -4,23 +4,27 @@ asset::CAssetManager::CAssetManager(gfx::CRenderResourceManager& resourceManager
   : m_sceneManager{resourceManager},
     m_fontManager{resourceManager}
 {
-  loadFont(c_defaultFont);
+  loadFont(asset::c_defaultFont);
 }
 
 const asset::CMeshAsset* asset::CAssetManager::loadMesh(FStringView name)
 {
+  return m_sceneManager.loadMesh(name);
 }
 
 const core::LoadedScene* asset::CAssetManager::loadScene(FStringView name)
 {
+  return m_sceneManager.loadScene(name);
 }
 
 const asset::CMeshAsset* asset::CAssetManager::mesh(FStringView name) const
 {
+  return m_sceneManager.mesh(name);
 }
 
 const core::LoadedScene* asset::CAssetManager::scene(FStringView name) const
 {
+  return m_sceneManager.scene(name);
 }
 
 void asset::CAssetManager::loadFont(const FString& fontName)

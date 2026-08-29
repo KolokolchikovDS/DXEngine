@@ -2,7 +2,10 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
 #include <Core/CheckMacros.h>
+#include <algorithm>
 module Engine.Graphics.RenderResourceManager;
+
+import Engine.Foundation.Logger;
 
 
 gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice, const dx12::CD3D12FrameManager& fm)
@@ -76,6 +79,66 @@ void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
   m_device->executeCommandList(cmdList);
 }
 
+core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::DecodedTextureData& texture)
+{
+  if (!texture.valid || texture.pixels.empty())
+  {
+    logError("Failed to allocate texture, invalid data: ", texture.debugName);
+    return core::CGpuTextureId::invalid();
+  }
+
+  const auto format = dxgiFormatToNvrhiFormat(texture.dxgiFormat);
+  if (format == nvrhi::Format::UNKNOWN)
+  {
+    logError("Failed to allocate texture, unsupported format: ", texture.debugName);
+    return core::CGpuTextureId::invalid();
+  }
+
+  auto desc = nvrhi::TextureDesc{}
+              .setDimension(nvrhi::TextureDimension::Texture2D)
+              .setWidth(texture.width)
+              .setHeight(texture.height)
+              .setMipLevels(texture.mipLevels)
+              .setFormat(format)
+              .setIsRenderTarget(false)
+              .setIsUAV(false)
+              .setDebugName(texture.debugName.data());
+  desc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+
+  auto handle = m_device->createTexture(desc);
+  CHECK_MSG(handle, "Failed to create texture: " + texture.debugName)
+
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+
+    const auto& fmtInfo = nvrhi::getFormatInfo(desc.format);
+    size_t offset       = 0;
+    for (uint32 mip = 0; mip < texture.mipLevels; ++mip)
+    {
+      const uint32 mipWidth     = std::max(texture.width >> mip, 1u);
+      const uint32 mipHeight    = std::max(texture.height >> mip, 1u);
+      const uint32 blocksX      = (mipWidth + fmtInfo.blockSize - 1) / fmtInfo.blockSize;
+      const uint32 blocksY      = (mipHeight + fmtInfo.blockSize - 1) / fmtInfo.blockSize;
+      const size_t rowPitch     = static_cast<size_t>(blocksX) * fmtInfo.bytesPerBlock;
+      const size_t mipRowCount  = blocksY;
+      const size_t mipSize      = rowPitch * mipRowCount;
+
+      cmdList->writeTexture(handle, 0, mip, texture.pixels.data() + offset, rowPitch);
+      offset += mipSize;
+    }
+
+    cmdList->setTextureState(handle, nvrhi::AllSubresources, nvrhi::ResourceStates::ShaderResource);
+  }
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
+
+  auto id = core::CGpuTextureId{};
+  m_textures.emplace(id, handle);
+  return id;
+}
+
 core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry meshletGeo)
 {
   auto& vertexPositions  = m_bufferManager.buffer(EBufferInstance::MeshletVertexPositions);
@@ -135,6 +198,13 @@ nvrhi::BufferHandle gfx::CRenderResourceManager::bufferHandle(EBufferInstance re
 nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandle(ETextureInstance texture) const
 {
   return m_textureManager.handle(texture, m_frameIndex);
+}
+
+nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandle(core::CGpuTextureId id) const
+{
+  if (auto it = m_textures.find(id); it != m_textures.end())
+    return it->second;
+  return nullptr;
 }
 
 nvrhi::SamplerHandle gfx::CRenderResourceManager::samplerHandle(ESamplerInstance sampler) const

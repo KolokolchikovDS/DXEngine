@@ -9,10 +9,22 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.AssetId;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.GpuTextureId;
+import Engine.Foundation.MaterialId;
+import Engine.Foundation.Math;
 
 
 namespace asset
 {
+  struct MaterialData
+  {
+    core::RawMaterialData raw;
+    core::CGpuTextureId baseColor         = core::CGpuTextureId::invalid();
+    core::CGpuTextureId metallicRoughness = core::CGpuTextureId::invalid();
+    core::CGpuTextureId normal            = core::CGpuTextureId::invalid();
+    core::CGpuTextureId occlusion         = core::CGpuTextureId::invalid();
+    core::CGpuTextureId emissive          = core::CGpuTextureId::invalid();
+  };
+
   export class CSceneManager
   {
   public:
@@ -31,9 +43,20 @@ namespace asset
         bool srgb,
         FHashFlatMap<uint64, core::CGpuTextureId>& cache);
 
+    core::CMaterialId createMaterial(
+        const core::RawSceneData& raw,
+        const core::RawMaterialData& material,
+        FHashFlatMap<uint64, core::CGpuTextureId>& cache);
+
+    Matrix computeWorldTransform(const core::RawSceneData& raw, int32 nodeIndex) const;
+
 
     gfx::CRenderResourceManager& m_gfxResourceManager;
 
     CTextureDecoder m_textureDecoder;
+
+    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
+    FHashFlatMap<FString, FUniquePtr<core::LoadedScene>> m_scenes;
+    FHashFlatMap<core::CMaterialId, MaterialData> m_materials;
   };
 }

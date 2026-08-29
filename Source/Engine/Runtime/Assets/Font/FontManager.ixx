@@ -15,6 +15,8 @@ import Engine.Foundation.Logger;
 
 namespace asset
 {
+  export const FString c_defaultFont = "PTN77F";
+
   export class CFontManager
   {
   public:

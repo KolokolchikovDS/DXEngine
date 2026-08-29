@@ -13,9 +13,6 @@ import Engine.Foundation.CoreTypes;
 
 namespace asset
 {
-  export const FString c_defaultFont = "PTN77F";
-  
-  
   export class CAssetManager
   {
   public:
@@ -29,13 +26,10 @@ namespace asset
     
     void loadFont(const FString& fontName);
     const core::FontData& fontData(const FString& fontName) const;
+    const CFontManager& fontManager() const noexcept { return m_fontManager; }
   
-  private:
+private:
     CSceneManager m_sceneManager;
     CFontManager m_fontManager;
-    
-    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
-    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_materials;
-    FHashFlatMap<FString, FUniquePtr<core::LoadedScene>> m_scenes;
   };
 }

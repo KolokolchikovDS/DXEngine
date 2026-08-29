@@ -50,7 +50,7 @@ namespace debug
       opt.startPosition   = {100.0f, 100.0f};
       opt.staticPartWidth = 200.0f;
       opt.spaceOffset     = 0.3f;
-      m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_testFontName));
+      m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_defaultFont));
     }
 
     FVector<core::CharacterRenderPayload> debugText(std::optional<TimerResult> oTimer)

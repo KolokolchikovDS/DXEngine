@@ -38,7 +38,7 @@ namespace
     const float pos       = 10000.0f;
     const int count       = 300;
 
-    if (const auto pDuckMesh = assets.meshManager().mesh(asset::c_duckMeshName))
+    if (const auto pDuckMesh = assets.mesh(asset::c_duckMeshName))
     {
       for (int i = 0; i < count; ++i)
         for (int j = 0; j < count; ++j)
@@ -53,7 +53,7 @@ namespace
         }
     }
 
-    if (const auto pHelmetMesh = assets.meshManager().mesh(asset::c_helmetMeshName))
+    if (const auto pHelmetMesh = assets.mesh(asset::c_helmetMeshName))
     {
       for (int i = 0; i < count; ++i)
         for (int j = 0; j < count; ++j)
@@ -68,7 +68,7 @@ namespace
         }
     }
 
-    if (const auto pSuzanneMesh = assets.meshManager().mesh(asset::c_suzanneMeshName))
+    if (const auto pSuzanneMesh = assets.mesh(asset::c_suzanneMeshName))
     {
       for (int i = 0; i < count; ++i)
         for (int j = 0; j < count; ++j)
@@ -88,7 +88,7 @@ namespace
   {
     float step = 50.0f;
     int num    = 200;
-    if (const auto pDuckMesh = assets.meshManager().mesh(asset::c_duckMeshName))
+    if (const auto pDuckMesh = assets.mesh(asset::c_duckMeshName))
       for (int i = 0; i < num; ++i)
         for (int j = 0; j < num; ++j)
           scene.world().add<BaseArchetype>(
@@ -98,7 +98,7 @@ namespace
               AngularVelocityComp{},
               RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
 
-    if (const auto pHelmetMesh = assets.meshManager().mesh(asset::c_helmetMeshName))
+    if (const auto pHelmetMesh = assets.mesh(asset::c_helmetMeshName))
       for (int i = 0; i < num; ++i)
         for (int j = 0; j < num; ++j)
           scene.world().add<BaseArchetype>(
@@ -108,7 +108,7 @@ namespace
               AngularVelocityComp{},
               RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
 
-    if (const auto pSuzanneMesh = assets.meshManager().mesh(asset::c_suzanneMeshName))
+    if (const auto pSuzanneMesh = assets.mesh(asset::c_suzanneMeshName))
       for (int i = 0; i < num; ++i)
         for (int j = 0; j < num; ++j)
           scene.world().add<BaseArchetype>(
