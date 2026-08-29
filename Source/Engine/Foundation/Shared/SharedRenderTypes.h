@@ -98,14 +98,13 @@ enum
   RENDER_MODE_WIREFRAME = 3,
 };
 
-// Debug overlay appearance. Edit these to experiment.
 #define DEBUG_TEXT_COLOR_R 0.0f
-#define DEBUG_TEXT_COLOR_G 1.0f
-#define DEBUG_TEXT_COLOR_B 0.45f
+#define DEBUG_TEXT_COLOR_G 0.0f
+#define DEBUG_TEXT_COLOR_B 0.0f
 #define DEBUG_BACKGROUND_COLOR_R 0.9f
 #define DEBUG_BACKGROUND_COLOR_G 0.9f
 #define DEBUG_BACKGROUND_COLOR_B 0.9f
-#define DEBUG_BACKGROUND_ALPHA 0.6f
+#define DEBUG_BACKGROUND_ALPHA 0.8f
 
 struct LightData
 {
