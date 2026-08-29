@@ -52,7 +52,7 @@ namespace debug
 
       m_panelRect = Vec4{
           opts.startPosition.x() - c_panelPadding,
-          opts.startPosition.y() - c_panelPadding,
+          opts.startPosition.y() - font.metaData.ascender * opts.fontSize - c_panelPadding,
           opts.staticPartWidth + c_panelMaxDynamicWidth + 2.0f * c_panelPadding,
           static_cast<float>(strCount) * m_perRowOffset + 2.0f * c_panelPadding};
     }

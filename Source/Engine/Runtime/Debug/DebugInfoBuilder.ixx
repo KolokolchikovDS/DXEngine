@@ -38,6 +38,7 @@ namespace debug
   CDebugRawString g_gpuVram{U"VRAM: ", U""};
   CDebugRawString g_engineVram{U"Engine VRAM: ", U""};
   CDebugRawString g_engineVramBuffers{U"  Buffers: ", U""};
+  CDebugRawString g_engineVramTransient{U"  Transient: ", U""};
   CDebugRawString g_engineVramRt{U"  Render Targets: ", U""};
   CDebugRawString g_engineVramTex{U"  Textures: ", U""};
   CDebugRawString g_space2{U"", U""};
@@ -142,6 +143,7 @@ namespace debug
           g_gpuVram,
           g_engineVram,
           g_engineVramBuffers,
+          g_engineVramTransient,
           g_engineVramRt,
           g_engineVramTex,
           g_space2,
@@ -202,13 +204,8 @@ namespace debug
       const auto texBytes      = resources.textureMemoryBytes();
 
       m_textContainer.setRowDynamicPart(g_engineVram.staticPart, formatBytes(totalBuffers + rtBytes + texBytes));
-
-      auto buffersLine = formatBytes(totalBuffers);
-      buffersLine += U" (Transient: ";
-      buffersLine += formatBytes(transientBufs);
-      buffersLine += U")";
-      m_textContainer.setRowDynamicPart(g_engineVramBuffers.staticPart, buffersLine);
-
+      m_textContainer.setRowDynamicPart(g_engineVramBuffers.staticPart, formatBytes(totalBuffers));
+      m_textContainer.setRowDynamicPart(g_engineVramTransient.staticPart, formatBytes(transientBufs));
       m_textContainer.setRowDynamicPart(g_engineVramRt.staticPart, formatBytes(rtBytes));
       m_textContainer.setRowDynamicPart(g_engineVramTex.staticPart, formatBytes(texBytes));
 

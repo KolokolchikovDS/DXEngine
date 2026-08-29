@@ -99,9 +99,9 @@ enum
 };
 
 // Debug overlay appearance. Edit these to experiment.
-#define DEBUG_TEXT_COLOR_R 0.25f
-#define DEBUG_TEXT_COLOR_G 0.7f
-#define DEBUG_TEXT_COLOR_B 0.4f
+#define DEBUG_TEXT_COLOR_R 0.0f
+#define DEBUG_TEXT_COLOR_G 1.0f
+#define DEBUG_TEXT_COLOR_B 0.45f
 #define DEBUG_BACKGROUND_COLOR_R 0.9f
 #define DEBUG_BACKGROUND_COLOR_G 0.9f
 #define DEBUG_BACKGROUND_COLOR_B 0.9f
