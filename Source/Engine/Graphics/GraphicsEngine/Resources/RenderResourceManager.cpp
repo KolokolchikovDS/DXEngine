@@ -83,6 +83,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     frameData.resolution     = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
     frameData.cameraPosition = Vec4{camPos4.x(), camPos4.y(), camPos4.z(), 1.0f};
     frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
+    frameData.renderMode     = renderInfo.renderMode;
     for (uint32 i = 0; i < frameData.lightCount; ++i)
       frameData.lights[i] = renderInfo.lights[i];
 

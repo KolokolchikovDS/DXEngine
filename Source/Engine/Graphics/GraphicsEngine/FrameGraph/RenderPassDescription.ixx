@@ -78,12 +78,19 @@ export namespace gfx
       return *this;
     }
 
+    CRenderPassDesc& setWireframeVariant(bool value) noexcept
+    {
+      m_wireframeVariant = value;
+      return *this;
+    }
+
     const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
 
     const FString& shaderName() const noexcept { return m_shaderName; }
     ERenderPassType type() const noexcept { return m_type; }
     ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
     bool useBindlessTextures() const noexcept { return m_useBindlessTextures; }
+    bool wireframeVariant() const noexcept { return m_wireframeVariant; }
 
   private:
     FString m_shaderName{};
@@ -91,6 +98,7 @@ export namespace gfx
     ERenderPassInstance m_passInstance = ERenderPassInstance::Undefined;
     FVector<ResourceDesc> m_resources;
     bool m_useBindlessTextures = false;
+    bool m_wireframeVariant    = false;
   };
 
 

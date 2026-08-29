@@ -72,6 +72,7 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   context.counts.glyphCount      = renderInfo.characters.size();
   context.counts.debugLinesCount = renderInfo.debugLines.size();
   context.counts.frameIndex      = m_frameIndex;
+  context.renderMode             = renderInfo.renderMode;
 
   auto pDevice   = m_deviceManager.rhiDevice();
   context.device = pDevice;

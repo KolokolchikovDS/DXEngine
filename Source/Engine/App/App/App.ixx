@@ -1,3 +1,5 @@
+module;
+#include <Shared/SharedRenderTypes.h>
 export module Engine.App;
 import :Timer;
 
@@ -29,6 +31,8 @@ namespace app
     void gameLoop();
     void createTestScene();
     void defaultInputRegistration();
+
+    uint32 m_renderMode = RENDER_MODE_LIT;
 
     CAppTimer m_timer;
     wnd::CWindow m_window;

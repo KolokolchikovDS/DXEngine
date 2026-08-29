@@ -196,5 +196,6 @@ export namespace core
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
     const FVector<LightData>& lights;
+    uint32 renderMode = RENDER_MODE_LIT;
   };
 }

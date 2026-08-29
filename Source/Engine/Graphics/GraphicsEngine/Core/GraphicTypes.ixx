@@ -32,6 +32,7 @@ export namespace gfx
   struct RenderFrameContext
   {
     RenderFrameCounts counts;
+    uint32 renderMode = RENDER_MODE_LIT;
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::DeviceHandle device;
   };

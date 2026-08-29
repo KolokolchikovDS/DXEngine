@@ -38,5 +38,14 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     default: NOT_IMPLEMENTED()
   }
 
-  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction)};
+  nvrhi::MeshletPipelineHandle wireframePipeline;
+  if (passDesc.wireframeVariant() && passDesc.type() == ERenderPassType::Meshlet)
+  {
+    nvrhi::RenderState wireframeState;
+    wireframeState.rasterState.fillMode = nvrhi::RasterFillMode::Wireframe;
+    wireframeState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+    wireframePipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), wireframeState, bindlessLayout);
+  }
+
+  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline};
 }

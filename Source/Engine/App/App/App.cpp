@@ -162,6 +162,13 @@ void app::CApp::gameLoop()
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
 
+  if (m_input.keyboardAction("RenderMode1")->state() == input::EActionState::Triggered)
+    m_renderMode = RENDER_MODE_LIT;
+  if (m_input.keyboardAction("RenderMode2")->state() == input::EActionState::Triggered)
+    m_renderMode = RENDER_MODE_MESHLET_COLOR;
+  if (m_input.keyboardAction("RenderMode3")->state() == input::EActionState::Triggered)
+    m_renderMode = RENDER_MODE_WIREFRAME;
+
   const auto oTimerResult = m_timer.timerResult();
   const auto& debugText   = m_debugInfo.debugText(oTimerResult);
 
@@ -171,7 +178,8 @@ void app::CApp::gameLoop()
                                    .batches = renderQueue.batches(),
                                    .characters = debugText,
                                    .debugLines = m_debugDraw.debugRenderQueue(),
-                                   .lights = m_ecsScene.lights()};
+                                   .lights = m_ecsScene.lights(),
+                                   .renderMode = m_renderMode};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -225,6 +233,15 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
   m_input.attachKeyboardAction("Acceleration", std::move(acceleration));
+
+  input::CKeyboardAction renderMode1{"RenderMode1", input::EKeyboardInputType::ButtonDown, '1'};
+  m_input.attachKeyboardAction("RenderMode1", std::move(renderMode1));
+
+  input::CKeyboardAction renderMode2{"RenderMode2", input::EKeyboardInputType::ButtonDown, '2'};
+  m_input.attachKeyboardAction("RenderMode2", std::move(renderMode2));
+
+  input::CKeyboardAction renderMode3{"RenderMode3", input::EKeyboardInputType::ButtonDown, '3'};
+  m_input.attachKeyboardAction("RenderMode3", std::move(renderMode3));
 
   input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));

@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.MeshletDrawPassRegistry;
 
 import Engine.Graphics.FrameGraph;
@@ -22,6 +23,7 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw"};
     passDesc.setUseBindlessTextures(true)
+            .setWireframeVariant(true)
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))
@@ -38,7 +40,7 @@ namespace gfx
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
 
       nvrhi::MeshletState state;
-      state.pipeline       = pass.meshletPipeline();
+      state.pipeline       = context.renderMode == RENDER_MODE_WIREFRAME ? pass.wireframeMeshletPipeline() : pass.meshletPipeline();
       state.framebuffer    = context.pFrameBuffer;
       state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
       state.addBindingSet(pass.bindingSet());

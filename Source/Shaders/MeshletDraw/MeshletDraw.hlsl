@@ -27,6 +27,7 @@ struct MeshOutput
   float3 normalW : TEXCOORD1;
   float3 posW : TEXCOORD2;
   uint materialIndex : TEXCOORD3;
+  float3 debugColor : TEXCOORD4;
 };
 
 struct PrimitiveOutput
@@ -218,6 +219,7 @@ void MS(
     vertices[gtid].normalW       = normalize(mul(normalL, (float3x3)world));
     vertices[gtid].posW          = mul(float4(vPosL, 1.0f), world).xyz;
     vertices[gtid].materialIndex = materialIndex;
+    vertices[gtid].debugColor    = debugColor(meshletRi.vertexOffset);
   }
 
   [flatten] if (gtid < triangleCount)
@@ -232,6 +234,12 @@ void MS(
 
 float4 PS(MeshOutput input) : SV_TARGET
 {
+  if (g_frameData.renderMode == RENDER_MODE_MESHLET_COLOR)
+    return float4(input.debugColor, 1);
+
+  if (g_frameData.renderMode == RENDER_MODE_WIREFRAME)
+    return float4(0.85f, 0.85f, 0.85f, 1);
+
   GpuMaterialData material = g_materials[input.materialIndex];
 
   float3 albedo = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.baseColorFactor.rgb;

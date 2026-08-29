@@ -91,6 +91,13 @@ enum
   LIGHT_TYPE_SPOT = 2,
 };
 
+enum
+{
+  RENDER_MODE_LIT = 1,
+  RENDER_MODE_MESHLET_COLOR = 2,
+  RENDER_MODE_WIREFRAME = 3,
+};
+
 struct LightData
 {
   FLOAT3 position;
@@ -112,9 +119,9 @@ struct FrameData
   float padding1;
   FLOAT4 cameraPosition;
   UINT32 lightCount;
+  UINT32 renderMode;
   float padding2;
   float padding3;
-  float padding4;
   LightData lights[MAX_LIGHTS];
 };
 

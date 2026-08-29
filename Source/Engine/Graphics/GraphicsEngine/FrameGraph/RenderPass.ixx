@@ -27,12 +27,14 @@ namespace gfx
         nvrhi::BindingLayoutHandle layout,
         nvrhi::BindingSetHandle bindingSet,
         PipelineVariant pipeline,
-        PassExecuteFunction executeFunc)
+        PassExecuteFunction executeFunc,
+        nvrhi::MeshletPipelineHandle wireframePipeline = nullptr)
       : m_resourceManager{resourceManager},
         m_passDesc{std::move(passDesc)},
         m_bindingLayout{layout},
         m_bindingSet{bindingSet},
         m_pipeline{pipeline},
+        m_wireframePipeline{wireframePipeline},
         m_executeFunc{std::move(executeFunc)}
     {
     }
@@ -66,12 +68,15 @@ namespace gfx
     nvrhi::MeshletPipelineHandle meshletPipeline() const noexcept { return std::get<nvrhi::MeshletPipelineHandle>(m_pipeline); }
     nvrhi::GraphicsPipelineHandle graphicPipeline() const noexcept { return std::get<nvrhi::GraphicsPipelineHandle>(m_pipeline); }
 
+    nvrhi::MeshletPipelineHandle wireframeMeshletPipeline() const noexcept { return m_wireframePipeline; }
+
   private:
     const CRenderResourceManager& m_resourceManager;
     CRenderPassDesc m_passDesc;
     nvrhi::BindingLayoutHandle m_bindingLayout = nullptr;
     nvrhi::BindingSetHandle m_bindingSet       = nullptr;
     PipelineVariant m_pipeline;
+    nvrhi::MeshletPipelineHandle m_wireframePipeline = nullptr;
     PassExecuteFunction m_executeFunc{};
     bool m_disabled = false;
   };
