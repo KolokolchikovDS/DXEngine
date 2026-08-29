@@ -22,7 +22,15 @@ import Engine.Foundation.ProcessMemory;
 
 namespace debug
 {
-  // Performance
+  // Headers
+  CDebugRawString g_headerFrame{U"=== Frame Info ===", U""};
+  CDebugRawString g_headerScene{U"=== Scene Info ===", U""};
+  CDebugRawString g_headerMemory{U"=== Memory Info ===", U""};
+  CDebugRawString g_headerResources{U"=== Resources Info ===", U""};
+  CDebugRawString g_headerGpuStats{U"=== GPU Stats Info ===", U""};
+  CDebugRawString g_headerGpuPasses{U"=== GPU Passes Info ===", U""};
+
+  // Frame
   CDebugRawString g_fps{U"FPS: ", U""};
   CDebugRawString g_frameTime{U"Frame Time: ", U""};
   CDebugRawString g_cpuTime{U"CPU Time: ", U""};
@@ -31,11 +39,12 @@ namespace debug
 
   // Scene
   CDebugRawString g_sceneObjects{U"Scene Objects: ", U""};
+  CDebugRawString g_renderMode{U"Render Mode: ", U""};
   CDebugRawString g_space1{U"", U""};
 
   // Memory
   CDebugRawString g_cpuRam{U"CPU RAM: ", U""};
-  CDebugRawString g_gpuVram{U"VRAM: ", U""};
+  CDebugRawString g_gpuVram{U"VRAM (used / budget): ", U""};
   CDebugRawString g_engineVram{U"Engine VRAM: ", U""};
   CDebugRawString g_engineVramBuffers{U"  Buffers: ", U""};
   CDebugRawString g_engineVramTransient{U"  Transient: ", U""};
@@ -56,11 +65,7 @@ namespace debug
   CDebugRawString g_candidates{U"Meshlet Candidates: ", U""};
   CDebugRawString g_space4{U"", U""};
 
-  // GPU passes (dynamic rows inserted between g_space4 and g_space5)
-  CDebugRawString g_space5{U"", U""};
-
-  // Render mode
-  CDebugRawString g_renderMode{U"Render Mode: ", U""};
+  // GPU passes (dynamic rows inserted after g_headerGpuPasses)
 
 
   FU32String formatBytes(uint64 bytes)
@@ -132,13 +137,17 @@ namespace debug
         m_renderer{renderer}
     {
       FVector<CDebugRawString> strings{
+          g_headerFrame,
           g_fps,
           g_frameTime,
           g_cpuTime,
           g_gpuTime,
           g_space0,
+          g_headerScene,
           g_sceneObjects,
+          g_renderMode,
           g_space1,
+          g_headerMemory,
           g_cpuRam,
           g_gpuVram,
           g_engineVram,
@@ -147,15 +156,18 @@ namespace debug
           g_engineVramRt,
           g_engineVramTex,
           g_space2,
+          g_headerResources,
           g_meshes,
           g_materials,
           g_textures,
           g_space3,
+          g_headerGpuStats,
           g_visibleInstances,
           g_visibleMeshlets,
           g_triangles,
           g_candidates,
           g_space4,
+          g_headerGpuPasses,
       };
 
       m_passRowLabels.reserve(renderer.passNames().size());
@@ -166,9 +178,6 @@ namespace debug
         m_passRowLabels.push_back(label);
         strings.push_back(CDebugRawString{label, U""});
       }
-
-      strings.push_back(g_space5);
-      strings.push_back(g_renderMode);
 
       text::STextLayoutOptions opt;
       opt.fontSize        = 15.0f;
