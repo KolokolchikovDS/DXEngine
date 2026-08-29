@@ -23,6 +23,7 @@ namespace asset
     core::CGpuTextureId normal            = core::CGpuTextureId::invalid();
     core::CGpuTextureId occlusion         = core::CGpuTextureId::invalid();
     core::CGpuTextureId emissive          = core::CGpuTextureId::invalid();
+    int32 globalIndex = -1;
   };
 
   export class CSceneManager

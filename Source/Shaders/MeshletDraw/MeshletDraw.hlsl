@@ -14,6 +14,7 @@ StructuredBuffer<uint> g_meshletTriangles : register(t2);
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
 StructuredBuffer<InstanceData> g_instanceData : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
+StructuredBuffer<GpuMaterialData> g_materials : register(t6);
 
 SamplerState g_linearSampler : register(s0);
 
@@ -23,6 +24,7 @@ struct MeshOutput
 {
   float4 posH : SV_POSITION;
   float2 uv : TEXCOORD0;
+  uint baseColorTextureIndex : TEXCOORD1;
 };
 
 struct PrimitiveOutput
@@ -140,14 +142,18 @@ void MS(
   
   float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
 
+  uint materialIndex = meshletRi.materialIndex;
+  GpuMaterialData material = g_materials[materialIndex];
+
   [flatten] if (gtid < vertexCount)
   {
     float3 vPosL = loadVertexLocalPos(meshletRi.vertexOffset + gtid);
     float4 vPosH = processVertexToH(vPosL, instanceMvp);
     processVertexToClip(vPosH, gtid);
     
-    vertices[gtid].posH = vPosH;
-    vertices[gtid].uv   = loadVertexUV(meshletRi.vertexOffset + gtid);
+    vertices[gtid].posH                = vPosH;
+    vertices[gtid].uv                  = loadVertexUV(meshletRi.vertexOffset + gtid);
+    vertices[gtid].baseColorTextureIndex = material.baseColorTextureIndex;
   }
 
   [flatten] if (gtid < triangleCount)
@@ -162,6 +168,6 @@ void MS(
 
 float4 PS(MeshOutput input) : SV_TARGET
 {
-  float3 albedo = g_textures[0].Sample(g_linearSampler, input.uv).rgb;
+  float3 albedo = g_textures[input.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb;
   return float4(albedo, 1);
 }

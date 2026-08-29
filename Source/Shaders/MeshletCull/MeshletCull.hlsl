@@ -66,6 +66,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       outItem.vertexOffset      = candidate.vertexOffset;
       outItem.triangleOffset    = candidate.triangleOffset;
       outItem.packedCounts      = candidate.packedCounts;
+      outItem.materialIndex     = candidate.materialIndex;
 
       g_meshletRenderItems[writeIndex] = outItem;
     }

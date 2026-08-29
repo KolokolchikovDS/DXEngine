@@ -1,5 +1,6 @@
 module;
 #include <Core/CheckMacros.h>
+#include <Shared/SharedRenderTypes.h>
 #include <memory>
 
 module Engine.Runtime.Assets.SceneManager;
@@ -50,14 +51,15 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
   const auto bounds   = geometry.meshBounds;
   const auto materialIdx = geometry.materialIdx;
 
-  auto gpuMeshId = m_gfxResourceManager.allocateMesh(std::move(geometry));
-
   core::CMaterialId materialId = core::CMaterialId::invalid();
   if (materialIdx >= 0 && materialIdx < static_cast<int32>(raw.materials.size()))
   {
     FHashFlatMap<uint64, core::CGpuTextureId> textureCache;
     materialId = createMaterial(raw, raw.materials[static_cast<size_t>(materialIdx)], textureCache);
+    geometry.materialIdx = m_materials.at(materialId).globalIndex;
   }
+
+  auto gpuMeshId = m_gfxResourceManager.allocateMesh(std::move(geometry));
 
   auto meshAsset = std::make_unique<CMeshAsset>(FString{name}, bounds, core::CAssetId{}, gpuMeshId, materialId);
   auto [it, ok]  = m_meshes.emplace(FString{name}, std::move(meshAsset));
@@ -89,13 +91,24 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 
   auto loadedScene = std::make_unique<core::LoadedScene>();
 
+  FVector<int32> globalMaterialIndices;
+  globalMaterialIndices.reserve(raw.materials.size());
+
   loadedScene->materials.reserve(raw.materials.size());
   for (const auto& material : raw.materials)
-    loadedScene->materials.push_back(createMaterial(raw, material, textureCache));
+  {
+    auto id = createMaterial(raw, material, textureCache);
+    loadedScene->materials.push_back(id);
+    globalMaterialIndices.push_back(m_materials.at(id).globalIndex);
+  }
 
   loadedScene->meshes.reserve(geometries.size());
   for (auto& geometry : geometries)
+  {
+    if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
+      geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
     loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
+  }
 
   for (int32 i = 0; i < static_cast<int32>(raw.nodes.size()); ++i)
   {
@@ -171,6 +184,29 @@ core::CMaterialId asset::CSceneManager::createMaterial(
   data.normal            = resolveTexture(raw, material.normal.imageIndex, false, cache);
   data.occlusion         = resolveTexture(raw, material.occlusion.imageIndex, false, cache);
   data.emissive          = resolveTexture(raw, material.emissive.imageIndex, false, cache);
+
+  GpuMaterialData gpu{};
+  gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
+  gpu.metallicRoughnessTextureIndex  = m_gfxResourceManager.textureDescriptorIndex(data.metallicRoughness);
+  gpu.normalTextureIndex             = m_gfxResourceManager.textureDescriptorIndex(data.normal);
+  gpu.occlusionTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.occlusion);
+  gpu.emissiveTextureIndex           = m_gfxResourceManager.textureDescriptorIndex(data.emissive);
+  gpu.flags                          = 0;
+  if (material.baseColor.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
+  if (material.metallicRoughness.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS;
+  if (material.normal.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_NORMAL;
+  if (material.occlusion.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_OCCLUSION;
+  if (material.emissive.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_EMISSIVE;
+  gpu.baseColorFactor        = material.baseColorFactor;
+  gpu.emissiveFactor         = material.emissiveFactor;
+  gpu.metallicRoughnessFactor = Vec2{material.metallicFactor, material.roughnessFactor};
+
+  data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 
   m_materials.emplace(id, std::move(data));
   return id;

@@ -26,6 +26,7 @@ namespace gfx
     MeshletBounds,
     MeshletTriangles,
     MeshletLods,
+    Materials,
 
     DebugLinesRenderQueue,
 

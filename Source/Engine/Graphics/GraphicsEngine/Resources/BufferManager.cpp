@@ -79,6 +79,10 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
 
   bufferInserter(
+      EBufferInstance::Materials,
+      CBuffer{m_device, EBufferType::StructuredSrv, "Materials", 1024, sizeof(GpuMaterialData), 1});
+
+  bufferInserter(
       EBufferInstance::TextRenderQueue,
       CBuffer{m_device, EBufferType::StructuredSrv, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
               core::c_numFlyFrames});

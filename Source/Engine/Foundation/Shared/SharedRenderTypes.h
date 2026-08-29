@@ -146,9 +146,10 @@ struct InstancedBatch
   UINT32 lodsCount;
   UINT32 instanceOffset;
   UINT32 instanceCount;
-  FLOAT4 meshBounds;
+  UINT32 materialIndex;
   UINT32 maxMeshletCount;
-  float padding[3];
+  FLOAT4 meshBounds;
+  float padding[2];
 };
 
 struct MeshLod
@@ -180,6 +181,7 @@ struct MeshletCandidate
   UINT32 vertexOffset;
   UINT32 triangleOffset;
   UINT32 packedCounts;
+  UINT32 materialIndex;
 };
 
 struct MeshletRenderItem
@@ -188,4 +190,28 @@ struct MeshletRenderItem
   UINT32 vertexOffset;
   UINT32 triangleOffset;
   UINT32 packedCounts;
+  UINT32 materialIndex;
+};
+
+enum
+{
+  MATERIAL_FLAG_HAS_BASE_COLOR = 1 << 0,
+  MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS = 1 << 1,
+  MATERIAL_FLAG_HAS_NORMAL = 1 << 2,
+  MATERIAL_FLAG_HAS_OCCLUSION = 1 << 3,
+  MATERIAL_FLAG_HAS_EMISSIVE = 1 << 4,
+};
+
+struct GpuMaterialData
+{
+  UINT32 baseColorTextureIndex;
+  UINT32 metallicRoughnessTextureIndex;
+  UINT32 normalTextureIndex;
+  UINT32 occlusionTextureIndex;
+  UINT32 emissiveTextureIndex;
+  UINT32 flags;
+  FLOAT4 baseColorFactor;
+  FLOAT4 emissiveFactor;
+  FLOAT2 metallicRoughnessFactor;
+  float padding[2];
 };

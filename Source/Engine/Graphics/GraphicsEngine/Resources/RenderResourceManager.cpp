@@ -16,6 +16,42 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     m_bindlessTextures{m_device, 256, "AssetTextures"}
 {
   m_instancedBatchesLocal.reserve(512);
+
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+
+    const auto whiteFallbackDesc = nvrhi::TextureDesc{}
+                                   .setDimension(nvrhi::TextureDimension::Texture2D)
+                                   .setWidth(1)
+                                   .setHeight(1)
+                                   .setMipLevels(1)
+                                   .setFormat(nvrhi::Format::SRGBA8_UNORM)
+                                   .setDebugName("WhiteFallback");
+    auto whiteFallback = m_device->createTexture(whiteFallbackDesc);
+    CHECK_MSG(whiteFallback, "Failed to create white fallback texture")
+
+    const std::byte whitePixels[4] = {std::byte{0xFF}, std::byte{0xFF}, std::byte{0xFF}, std::byte{0xFF}};
+    cmdList->writeTexture(whiteFallback, 0, 0, whitePixels, 4);
+    cmdList->setTextureState(whiteFallback, nvrhi::AllSubresources, nvrhi::ResourceStates::ShaderResource);
+    m_bindlessTextures.allocate(whiteFallback);
+
+    auto& materials = m_bufferManager.buffer(EBufferInstance::Materials);
+    GpuMaterialData defaultMaterial{};
+    defaultMaterial.baseColorTextureIndex = 0;
+    defaultMaterial.metallicRoughnessTextureIndex = 0;
+    defaultMaterial.normalTextureIndex = 0;
+    defaultMaterial.occlusionTextureIndex = 0;
+    defaultMaterial.emissiveTextureIndex = 0;
+    defaultMaterial.flags = 0;
+    defaultMaterial.baseColorFactor = Vec4{1.0f, 1.0f, 1.0f, 1.0f};
+    defaultMaterial.emissiveFactor = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
+    defaultMaterial.metallicRoughnessFactor = Vec2{1.0f, 1.0f};
+    materials.appendData(cmdList, &defaultMaterial, 1);
+  }
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
 }
 
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
@@ -142,6 +178,22 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
   return id;
 }
 
+int32 gfx::CRenderResourceManager::allocateMaterial(const GpuMaterialData& material)
+{
+  auto& materials = m_bufferManager.buffer(EBufferInstance::Materials);
+
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+  {
+    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    materials.appendData(cmdList, &material, 1);
+  }
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
+
+  return static_cast<int32>(materials.count()) - 1;
+}
+
 core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry meshletGeo)
 {
   auto& vertexPositions  = m_bufferManager.buffer(EBufferInstance::MeshletVertexPositions);
@@ -186,6 +238,7 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
   res.lodBufferOffset   = globalLodsBase;
   res.lodsCount         = static_cast<uint32>(meshletGeo.lods.size());
   res.lod0MeshletsCount = meshletGeo.lods.empty() ? 0 : meshletGeo.lods[0].meshletCount;
+  res.materialIdx       = meshletGeo.materialIdx >= 0 ? static_cast<uint32>(meshletGeo.materialIdx) : 0u;
   res.meshBounds        = meshletGeo.meshBounds;
 
   auto key = core::CGpuMeshId{};
@@ -256,8 +309,9 @@ void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneR
     payload.lodsCount       = renderItem.lodsCount;
     payload.instanceOffset  = batch.firstInstance;
     payload.instanceCount   = batch.instanceCount;
-    payload.meshBounds      = renderItem.meshBounds;
+    payload.materialIndex   = renderItem.materialIdx;
     payload.maxMeshletCount = renderItem.lod0MeshletsCount;
+    payload.meshBounds      = renderItem.meshBounds;
     m_instancedBatchesLocal.push_back(std::move(payload));
   }
 }

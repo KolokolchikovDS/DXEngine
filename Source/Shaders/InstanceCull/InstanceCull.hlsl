@@ -29,6 +29,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   bool isValidThread     = globalInstanceIdx < g_instanceCount;
   bool visible           = false;
   uint localMeshletCount = 0;
+  uint instanceMaterial  = 0;
 
   MeshLod activeLOD = (MeshLod)0;
 
@@ -41,6 +42,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     float4x4 world                       = instanceData.world;
     uint batchIndex                      = instanceData.batchIndex;
     InstancedBatch instancedBatch = g_instancedBatchPayload[batchIndex];
+    instanceMaterial                     = instancedBatch.materialIndex;
     float maxScale                       = getMaxScale(world);
 
     float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);
@@ -99,6 +101,7 @@ void CS(uint dtid : SV_DispatchThreadID)
         candidate.triangleOffset = meshlet.triangleOffset;
         candidate.packedCounts   = (meshlet.vertexCount & 0xFF) |
                                  ((meshlet.triangleCount & 0xFF) << 8);
+        candidate.materialIndex  = instanceMaterial;
 
         g_meshletCandidates[writeIndex] = candidate;
       }

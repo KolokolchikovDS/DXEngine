@@ -38,6 +38,7 @@ namespace gfx
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
     core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture);
+    int32 allocateMaterial(const GpuMaterialData& material);
 
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
