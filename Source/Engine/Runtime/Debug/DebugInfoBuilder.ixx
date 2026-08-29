@@ -22,20 +22,44 @@ import Engine.Foundation.ProcessMemory;
 
 namespace debug
 {
-  CDebugRawString g_fps{U"FPS: ", U"90"};
-  CDebugRawString g_mspf{U"MSPF: ", U"6.044"};
-  CDebugRawString g_cpuTime{U"CPU: ", U"6.044"};
-  CDebugRawString g_gpuTime{U"GPU: ", U"6.044"};
+  // Performance
+  CDebugRawString g_fps{U"FPS: ", U""};
+  CDebugRawString g_frameTime{U"Frame Time: ", U""};
+  CDebugRawString g_cpuTime{U"CPU Time: ", U""};
+  CDebugRawString g_gpuTime{U"GPU Time: ", U""};
   CDebugRawString g_space0{U"", U""};
-  CDebugRawString g_sceneObjects{U"Scene Objects: ", U"50'000"};
+
+  // Scene
+  CDebugRawString g_sceneObjects{U"Scene Objects: ", U""};
+  CDebugRawString g_space1{U"", U""};
+
+  // Memory
   CDebugRawString g_cpuRam{U"CPU RAM: ", U""};
   CDebugRawString g_gpuVram{U"VRAM: ", U""};
-  CDebugRawString g_gpuEngineVram{U"VRAM Engine: ", U""};
-  CDebugRawString g_resources{U"Resources: ", U""};
-  CDebugRawString g_gpuStats{U"GPU Stats: ", U""};
-  CDebugRawString g_passTimes{U"GPU Passes(ms): ", U""};
+  CDebugRawString g_engineVram{U"Engine VRAM: ", U""};
+  CDebugRawString g_engineVramBuffers{U"  Buffers: ", U""};
+  CDebugRawString g_engineVramRt{U"  Render Targets: ", U""};
+  CDebugRawString g_engineVramTex{U"  Textures: ", U""};
+  CDebugRawString g_space2{U"", U""};
+
+  // Resources
+  CDebugRawString g_meshes{U"Meshes: ", U""};
+  CDebugRawString g_materials{U"Materials: ", U""};
+  CDebugRawString g_textures{U"Textures: ", U""};
+  CDebugRawString g_space3{U"", U""};
+
+  // GPU stats
+  CDebugRawString g_visibleInstances{U"Visible Instances: ", U""};
+  CDebugRawString g_visibleMeshlets{U"Visible Meshlets: ", U""};
+  CDebugRawString g_triangles{U"Triangles Rendered: ", U""};
+  CDebugRawString g_candidates{U"Meshlet Candidates: ", U""};
+  CDebugRawString g_space4{U"", U""};
+
+  // GPU passes (dynamic rows inserted between g_space4 and g_space5)
+  CDebugRawString g_space5{U"", U""};
+
+  // Render mode
   CDebugRawString g_renderMode{U"Render Mode: ", U""};
-  CDebugRawString g_space1{U"", U""};
 
 
   FU32String formatBytes(uint64 bytes)
@@ -69,6 +93,27 @@ namespace debug
     return out;
   }
 
+  FU32String splitCamelCase(FStringView name)
+  {
+    FU32String out;
+    out.reserve(name.size() + 4);
+    for (size_t i = 0; i < name.size(); ++i)
+    {
+      const char c = name[i];
+      if (i > 0 && c >= 'A' && c <= 'Z' && !(name[i - 1] >= 'A' && name[i - 1] <= 'Z'))
+        out += U' ';
+      out += static_cast<char32_t>(static_cast<unsigned char>(c));
+    }
+    return out;
+  }
+
+  FU32String formatMs(double ms)
+  {
+    auto s = utils::toU32String(ms, std::chars_format::fixed, 2);
+    s += U" ms";
+    return s;
+  }
+
 
   // TODO: Use pool allocators including in all nested classes
   // TODO: Compare numeric values before converting them to strings.
@@ -87,26 +132,47 @@ namespace debug
     {
       FVector<CDebugRawString> strings{
           g_fps,
-          g_mspf,
+          g_frameTime,
           g_cpuTime,
           g_gpuTime,
           g_space0,
           g_sceneObjects,
+          g_space1,
           g_cpuRam,
           g_gpuVram,
-          g_gpuEngineVram,
-          g_resources,
-          g_gpuStats,
-          g_passTimes,
-          g_renderMode,
-          g_space1,
+          g_engineVram,
+          g_engineVramBuffers,
+          g_engineVramRt,
+          g_engineVramTex,
+          g_space2,
+          g_meshes,
+          g_materials,
+          g_textures,
+          g_space3,
+          g_visibleInstances,
+          g_visibleMeshlets,
+          g_triangles,
+          g_candidates,
+          g_space4,
       };
 
+      m_passRowLabels.reserve(renderer.passNames().size());
+      for (const auto& name : renderer.passNames())
+      {
+        auto label = splitCamelCase(name);
+        label += U": ";
+        m_passRowLabels.push_back(label);
+        strings.push_back(CDebugRawString{label, U""});
+      }
+
+      strings.push_back(g_space5);
+      strings.push_back(g_renderMode);
+
       text::STextLayoutOptions opt;
-      opt.fontSize        = 22.0f;
-      opt.startPosition   = {100.0f, 100.0f};
+      opt.fontSize        = 15.0f;
+      opt.startPosition   = {20.0f, 20.0f};
       opt.staticPartWidth = 200.0f;
-      opt.spaceOffset     = 0.3f;
+      opt.spaceOffset     = 0.25f;
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_defaultFont));
     }
 
@@ -116,9 +182,9 @@ namespace debug
       {
         const auto timer = oTimer.value();
         m_textContainer.setRowDynamicPart(g_fps.staticPart, utils::toU32String(timer.fps));
-        m_textContainer.setRowDynamicPart(g_mspf.staticPart, utils::toU32String(timer.mspf));
-        m_textContainer.setRowDynamicPart(g_cpuTime.staticPart, utils::toU32String(timer.cpuTime));
-        m_textContainer.setRowDynamicPart(g_gpuTime.staticPart, utils::toU32String(timer.gpuTime));
+        m_textContainer.setRowDynamicPart(g_frameTime.staticPart, formatMs(timer.mspf));
+        m_textContainer.setRowDynamicPart(g_cpuTime.staticPart, formatMs(timer.cpuTime));
+        m_textContainer.setRowDynamicPart(g_gpuTime.staticPart, formatMs(timer.gpuTime));
       }
       m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(m_scene.entityCount()));
 
@@ -135,70 +201,49 @@ namespace debug
       const auto rtBytes       = resources.renderTargetMemoryBytes();
       const auto texBytes      = resources.textureMemoryBytes();
 
-      auto engineLine = formatBytes(totalBuffers + rtBytes + texBytes);
-      engineLine += U" (Buffers ";
-      engineLine += formatBytes(totalBuffers);
-      engineLine += U", Transient ";
-      engineLine += formatBytes(transientBufs);
-      engineLine += U", RT ";
-      engineLine += formatBytes(rtBytes);
-      engineLine += U", Tex ";
-      engineLine += formatBytes(texBytes);
-      engineLine += U")";
-      m_textContainer.setRowDynamicPart(g_gpuEngineVram.staticPart, engineLine);
+      m_textContainer.setRowDynamicPart(g_engineVram.staticPart, formatBytes(totalBuffers + rtBytes + texBytes));
 
-      auto resourcesLine = utils::toU32String(resources.meshCount());
-      resourcesLine += U" Meshes / ";
-      resourcesLine += utils::toU32String(resources.materialCount());
-      resourcesLine += U" Materials / ";
-      resourcesLine += utils::toU32String(resources.textureCount());
-      resourcesLine += U" Textures";
-      m_textContainer.setRowDynamicPart(g_resources.staticPart, resourcesLine);
+      auto buffersLine = formatBytes(totalBuffers);
+      buffersLine += U" (Transient: ";
+      buffersLine += formatBytes(transientBufs);
+      buffersLine += U")";
+      m_textContainer.setRowDynamicPart(g_engineVramBuffers.staticPart, buffersLine);
+
+      m_textContainer.setRowDynamicPart(g_engineVramRt.staticPart, formatBytes(rtBytes));
+      m_textContainer.setRowDynamicPart(g_engineVramTex.staticPart, formatBytes(texBytes));
+
+      m_textContainer.setRowDynamicPart(g_meshes.staticPart, utils::toU32String(resources.meshCount()));
+      m_textContainer.setRowDynamicPart(g_materials.staticPart, utils::toU32String(resources.materialCount()));
+      m_textContainer.setRowDynamicPart(g_textures.staticPart, utils::toU32String(resources.textureCount()));
 
       if (resources.gpuCountersValid())
       {
         const auto& counters = resources.gpuCounters();
-        auto statsLine       = utils::toU32String(counters.visibleInstances);
-        statsLine += U" Inst / ";
-        statsLine += utils::toU32String(counters.visibleMeshlets);
-        statsLine += U" Meshlets / ";
-        statsLine += utils::toU32String(counters.triangles);
-        statsLine += U" Tris / ";
-        statsLine += utils::toU32String(counters.meshletCandidates);
-        statsLine += U" Cand";
-        m_textContainer.setRowDynamicPart(g_gpuStats.staticPart, statsLine);
+        m_textContainer.setRowDynamicPart(g_visibleInstances.staticPart, utils::toU32String(counters.visibleInstances));
+        m_textContainer.setRowDynamicPart(g_visibleMeshlets.staticPart, utils::toU32String(counters.visibleMeshlets));
+        m_textContainer.setRowDynamicPart(g_triangles.staticPart, utils::toU32String(counters.triangles));
+        m_textContainer.setRowDynamicPart(g_candidates.staticPart, utils::toU32String(counters.meshletCandidates));
       }
 
       if (m_renderer.passTimesValid())
       {
-        const auto& names = m_renderer.passNames();
         const auto& times = m_renderer.passTimesMs();
-
-        FU32String passesLine;
-        const auto count = std::min(names.size(), times.size());
+        const auto count  = std::min(times.size(), m_passRowLabels.size());
         for (size_t i = 0; i < count; ++i)
-        {
-          if (i > 0)
-            passesLine += U"  ";
-          passesLine += asciiToU32(names[i]);
-          passesLine += U" ";
-          auto timeStr = utils::toU32String(times[i], std::chars_format::fixed, 2);
-          passesLine += timeStr;
-        }
-        m_textContainer.setRowDynamicPart(g_passTimes.staticPart, passesLine);
+          m_textContainer.setRowDynamicPart(m_passRowLabels[i], formatMs(times[i]));
       }
 
       FU32String modeLine;
       switch (renderMode)
       {
         case RENDER_MODE_LIT:
-          modeLine = U"1 (Lit)";
+          modeLine = U"1 - Lit";
           break;
         case RENDER_MODE_MESHLET_COLOR:
-          modeLine = U"2 (Meshlets)";
+          modeLine = U"2 - Meshlet Colors";
           break;
         case RENDER_MODE_WIREFRAME:
-          modeLine = U"3 (Wireframe)";
+          modeLine = U"3 - Wireframe";
           break;
         default:
           modeLine = U"?";
@@ -214,5 +259,6 @@ namespace debug
     const asset::CFontManager& m_fontManager;
     const ecs::CScene& m_scene;
     const gfx::CRenderer& m_renderer;
+    FVector<FU32String> m_passRowLabels;
   };
 }
