@@ -33,7 +33,7 @@ namespace core
 
     CBlob(CBlob&& other) noexcept
       : m_data(std::exchange(other.m_data, nullptr))
-      , m_size(std::exchange(other.m_size, 0))
+      , m_size(std::exchange(other.m_size, size_t{0}))
     {
     }
 
@@ -43,7 +43,7 @@ namespace core
       {
         std::free(m_data);
         m_data = std::exchange(other.m_data, nullptr);
-        m_size = std::exchange(other.m_size, 0);
+        m_size = std::exchange(other.m_size, size_t{0});
       }
       return *this;
     }

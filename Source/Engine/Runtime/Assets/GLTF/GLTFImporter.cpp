@@ -333,7 +333,7 @@ namespace
     }
 
     for (int32 parent = 0; parent < static_cast<int32>(asset.nodes.size()); ++parent)
-      for (const auto child : asset.nodes[parent].children)
+      for (const auto child : asset.nodes[static_cast<size_t>(parent)].children)
         scene.nodes[child].parentIndex = parent;
   }
 
