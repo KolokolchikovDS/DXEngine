@@ -238,7 +238,7 @@ float4 PS(MeshOutput input) : SV_TARGET
     return float4(input.debugColor, 1);
 
   if (g_frameData.renderMode == RENDER_MODE_WIREFRAME)
-    return float4(0.85f, 0.85f, 0.85f, 1);
+    return float4(0.0f, 0.0f, 0.0f, 1);
 
   GpuMaterialData material = g_materials[input.materialIndex];
 
