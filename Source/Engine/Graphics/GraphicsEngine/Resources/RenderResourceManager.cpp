@@ -1,5 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <d3d12.h>
 #include <Shared/SharedRenderTypes.h>
 #include <Core/CheckMacros.h>
 #include <algorithm>
@@ -295,6 +296,12 @@ nvrhi::DescriptorTableHandle gfx::CRenderResourceManager::bindlessTextureTable()
 nvrhi::SamplerHandle gfx::CRenderResourceManager::samplerHandle(ESamplerInstance sampler) const
 {
   return m_samplers.handle(sampler);
+}
+
+dx12::GpuMemoryInfo gfx::CRenderResourceManager::gpuMemoryInfo() const
+{
+  auto* nativeDevice = static_cast<ID3D12Device*>(m_device->getNativeObject(nvrhi::ObjectTypes::D3D12_Device));
+  return dx12::queryGpuMemoryInfo(nativeDevice);
 }
 
 const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const

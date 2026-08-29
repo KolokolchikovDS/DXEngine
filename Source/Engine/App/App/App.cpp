@@ -132,7 +132,7 @@ app::CApp::CApp()
                m_window.isFullScreen()},
     m_assetManager{m_renderer.gpuBuffersManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
-    m_debugInfo{m_assetManager.fontManager(), m_ecsScene}
+    m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_renderer.gpuBuffersManager()}
 {
   m_renderer.init();
   m_ecsScene.init();
@@ -170,7 +170,7 @@ void app::CApp::gameLoop()
     m_renderMode = RENDER_MODE_WIREFRAME;
 
   const auto oTimerResult = m_timer.timerResult();
-  const auto& debugText   = m_debugInfo.debugText(oTimerResult);
+  const auto& debugText   = m_debugInfo.debugText(oTimerResult, m_renderMode);
 
   const auto& renderQueue = m_ecsScene.renderQueue();
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),

@@ -81,6 +81,8 @@ namespace gfx
     size_t handleCount() const noexcept { return m_gpuBuffers.size(); }
     size_t count() const noexcept { return m_currentCount; }
     size_t typeSize() const noexcept { return m_typeSize; }
+    size_t capacity() const noexcept { return m_capacity; }
+    EBufferType bufferType() const noexcept { return m_bufferType; }
 
   private:
     void resize(nvrhi::CommandListHandle commandList, size_t neededCapacity);

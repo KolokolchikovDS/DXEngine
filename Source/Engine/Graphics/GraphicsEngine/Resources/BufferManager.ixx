@@ -52,6 +52,9 @@ namespace gfx
     const CBuffer& buffer(EBufferInstance buffer) const { return m_buffers.at(buffer); }
     CBuffer& buffer(EBufferInstance buffer) { return m_buffers.at(buffer); }
 
+    size_t totalMemoryBytes() const;
+    size_t transientMemoryBytes() const;
+
     nvrhi::BufferHandle handle(EBufferInstance buffer, size_t frameIndex) const
     {
       auto& bufferInstance = m_buffers.at(buffer);

@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <dxgiformat.h>
+#include <algorithm>
 export module Engine.Graphics.Utils;
 
 import Engine.Foundation.CoreTypes;
@@ -8,6 +9,23 @@ import Engine.Foundation.Logger;
 
 export namespace gfx
 {
+  size_t textureMemoryBytes(const nvrhi::TextureDesc& desc)
+  {
+    const auto& fmtInfo = nvrhi::getFormatInfo(desc.format);
+    uint64 total        = 0;
+
+    for (uint32 mip = 0; mip < desc.mipLevels; ++mip)
+    {
+      const uint32 mipWidth  = std::max(desc.width >> mip, 1u);
+      const uint32 mipHeight = std::max(desc.height >> mip, 1u);
+      const uint32 blocksX   = (mipWidth + fmtInfo.blockSize - 1) / fmtInfo.blockSize;
+      const uint32 blocksY   = (mipHeight + fmtInfo.blockSize - 1) / fmtInfo.blockSize;
+      total += static_cast<uint64>(blocksX) * blocksY * fmtInfo.bytesPerBlock;
+    }
+
+    return static_cast<size_t>(total * desc.arraySize);
+  }
+
   nvrhi::Format dxgiFormatToNvrhiFormat(uint32 dxgiFormat)
   {
     switch (static_cast<DXGI_FORMAT>(dxgiFormat))

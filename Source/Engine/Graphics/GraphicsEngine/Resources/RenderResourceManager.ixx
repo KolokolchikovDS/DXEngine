@@ -10,6 +10,7 @@ export import Engine.Graphics.TextureManager;
 export import Engine.Graphics.Sampler;
 import Engine.Graphics.BindlessTextureArray;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.RHI.DX12.MemoryInfo;
 import Engine.Graphics.Core.GpuProfiler;
 import Engine.Graphics.RHI.DX12.FrameManager;
 
@@ -51,6 +52,25 @@ namespace gfx
     nvrhi::DescriptorTableHandle bindlessTextureTable() const;
     
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
+
+    size_t bufferMemoryBytes() const { return m_bufferManager.totalMemoryBytes(); }
+    size_t transientBufferMemoryBytes() const { return m_bufferManager.transientMemoryBytes(); }
+    size_t renderTargetMemoryBytes() const { return m_textureManager.totalMemoryBytes(); }
+
+    size_t textureMemoryBytes() const
+    {
+      size_t total = 0;
+      for (const auto& [_, handle] : m_textures)
+        if (handle)
+          total += gfx::textureMemoryBytes(handle->getDesc());
+      return total;
+    }
+
+    size_t meshCount() const { return m_meshletRenderItems.size(); }
+    size_t materialCount() const { return m_bufferManager.buffer(EBufferInstance::Materials).count(); }
+    size_t textureCount() const { return m_textures.size(); }
+
+    dx12::GpuMemoryInfo gpuMemoryInfo() const;
 
   private:
     void updateLocalInstancedBatches(const core::SceneRenderInfo&);

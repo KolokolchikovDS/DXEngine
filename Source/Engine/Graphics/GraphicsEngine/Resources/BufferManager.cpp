@@ -27,6 +27,28 @@ namespace
     auto [_, result] = buffers.try_emplace(key, std::move(buffer));
     CHECK_MSG(result, "The key has already been added")
   }
+
+  bool isTransient(gfx::EBufferInstance instance)
+  {
+    switch (instance)
+    {
+      case gfx::EBufferInstance::FrameCounts:
+      case gfx::EBufferInstance::MeshletCandidates:
+      case gfx::EBufferInstance::VisibleMeshlets:
+      case gfx::EBufferInstance::MeshletCullArgs:
+      case gfx::EBufferInstance::MeshletDrawArgs:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  size_t bufferMemoryBytes(const gfx::CBuffer& buffer)
+  {
+    if (buffer.bufferType() == gfx::EBufferType::Constant)
+      return buffer.typeSize() * buffer.handleCount();
+    return buffer.typeSize() * buffer.capacity() * buffer.handleCount();
+  }
 }
 
 gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
@@ -132,4 +154,21 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
    EBufferInstance::MeshletDrawArgs,
    CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
            core::c_numFlyFrames});
+}
+
+size_t gfx::CBufferManager::totalMemoryBytes() const
+{
+  size_t total = 0;
+  for (const auto& [_, buffer] : m_buffers)
+    total += bufferMemoryBytes(buffer);
+  return total;
+}
+
+size_t gfx::CBufferManager::transientMemoryBytes() const
+{
+  size_t total = 0;
+  for (const auto& [instance, buffer] : m_buffers)
+    if (isTransient(instance))
+      total += bufferMemoryBytes(buffer);
+  return total;
 }

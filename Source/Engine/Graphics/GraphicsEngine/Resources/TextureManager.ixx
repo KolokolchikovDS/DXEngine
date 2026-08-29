@@ -3,6 +3,7 @@ module;
 export module Engine.Graphics.TextureManager;
 
 import Engine.Graphics.Texture;
+import Engine.Graphics.Utils;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Foundation.CoreTypes;
 
@@ -23,6 +24,14 @@ namespace gfx
 
     const CTexture& texture(ETextureInstance instance) const { return m_textures.at(instance); }
     CTexture& texture(ETextureInstance instance) { return m_textures.at(instance); }
+
+    size_t totalMemoryBytes() const
+    {
+      size_t total = 0;
+      for (const auto& [_, texture] : m_textures)
+        total += textureMemoryBytes(texture.params());
+      return total;
+    }
 
     nvrhi::TextureHandle handle(ETextureInstance instance, size_t frameIndex) const
     {
