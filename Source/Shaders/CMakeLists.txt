@@ -16,6 +16,7 @@ file(GLOB_RECURSE CONFIG_FILES
 set(SHARED_SHADER_HEADERS
     "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/SharedRenderTypes.h"
     "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/GraphicConfig.h"
+    "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/EngineSettings.h"
 )
 
 add_library(Shaders OBJECT

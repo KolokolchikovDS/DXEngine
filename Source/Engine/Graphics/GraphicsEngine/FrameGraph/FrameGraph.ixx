@@ -37,7 +37,7 @@ namespace gfx
     {
       ++m_frameIndex;
 
-      const bool sampleFrame = context.gpuStatsEnabled && (m_frameIndex % core::c_gpuStatsSampleInterval == 0);
+      const bool sampleFrame = context.gpuStatsEnabled && (m_frameIndex % GPU_STATS_SAMPLE_INTERVAL == 0);
 
       if (sampleFrame)
       {

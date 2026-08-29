@@ -137,10 +137,10 @@ namespace debug
       }
 
       text::STextLayoutOptions opt;
-      opt.fontSize        = 15.0f;
-      opt.startPosition   = {20.0f, 20.0f};
-      opt.staticPartWidth = 200.0f;
-      opt.spaceOffset     = 0.25f;
+      opt.fontSize        = DEBUG_TEXT_FONT_SIZE;
+      opt.startPosition   = {DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y};
+      opt.staticPartWidth = DEBUG_TEXT_STATIC_PART_WIDTH;
+      opt.spaceOffset     = DEBUG_TEXT_SPACE_OFFSET;
       m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_defaultFont));
     }
 

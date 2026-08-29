@@ -286,7 +286,7 @@ float4 PS(MeshOutput input) : SV_TARGET
 
   float3 V = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
-  float3 ambient = albedo * (0.10f + 0.10f * N.y);
+  float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(N.y));
   float3 lit     = calcSunLighting(albedo, N, V, material, (uint2)input.posH.xy) +
                    calcLocalLighting(albedo, N, V, input.posW, material);
 

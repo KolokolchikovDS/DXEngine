@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GraphicConfig.h"
+#include "EngineSettings.h"
 
 #ifdef __cplusplus
 #include "Math/Vector.h"
@@ -98,14 +99,6 @@ enum
   RENDER_MODE_WIREFRAME = 3,
   RENDER_MODE_NORMALS = 4,
 };
-
-#define DEBUG_TEXT_COLOR_R 0.0f
-#define DEBUG_TEXT_COLOR_G 0.0f
-#define DEBUG_TEXT_COLOR_B 0.0f
-#define DEBUG_BACKGROUND_COLOR_R 0.9f
-#define DEBUG_BACKGROUND_COLOR_G 0.9f
-#define DEBUG_BACKGROUND_COLOR_B 0.9f
-#define DEBUG_BACKGROUND_ALPHA 0.5f
 
 struct LightData
 {

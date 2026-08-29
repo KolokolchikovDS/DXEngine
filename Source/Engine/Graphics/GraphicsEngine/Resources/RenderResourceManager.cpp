@@ -80,8 +80,8 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
 
-  if (renderInfo.gpuStatsEnabled && m_frameCount >= 2 * core::c_gpuStatsSampleInterval &&
-      m_frameCount % core::c_gpuStatsSampleInterval == 0)
+  if (renderInfo.gpuStatsEnabled && m_frameCount >= 2 * GPU_STATS_SAMPLE_INTERVAL &&
+      m_frameCount % GPU_STATS_SAMPLE_INTERVAL == 0)
   {
     const auto readIdx = m_frameCount % core::c_numFlyFrames;
     auto* pData        = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessMode::Read);

@@ -124,7 +124,9 @@ namespace
 }
 
 app::CApp::CApp()
-  : m_window{wnd::SWindowParams{}},
+  : m_window{wnd::SWindowParams{.isFullScreen = WINDOW_FULLSCREEN,
+                                .windowWidth = WINDOW_WIDTH,
+                                .windowHeight = WINDOW_HEIGHT}},
     m_input{m_window.mouse(), m_window.keyboard()},
     m_renderer{m_window.getHwnd(),
                m_window.windowWidth(),
@@ -200,16 +202,16 @@ void app::CApp::createTestScene()
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
   auto cameraId = m_ecsScene.world().add<CameraArchetype>(
-      PositionComp{Vec3{0.0f, 50.0f, -150.0f}},
+      PositionComp{Vec3{CAMERA_START_POS_X, CAMERA_START_POS_Y, CAMERA_START_POS_Z}},
       RotationComp{},
       VelocityComp{},
       AngularVelocityComp{},
-      PerspectiveCameraComp{}); // TODO: use settings
+      PerspectiveCameraComp{.zNear = CAMERA_Z_NEAR, .zFar = CAMERA_Z_FAR, .verticalFov = CAMERA_FOV_DEGREES});
 m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
 
-  const auto sunDirection = Vec3{0.3f, -0.8f, 0.75f}.normalize();
-  m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), 3.0f};
-  m_sun.colorAndPadding       = Vec4{1.0f, 0.95f, 0.9f, 0.0f};
+  const auto sunDirection = Vec3{SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z}.normalize();
+  m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};
+  m_sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
 
   createStaticScene(m_assetManager, m_ecsScene);
   //createDynamicScene(m_assetManager, m_ecsScene);

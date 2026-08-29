@@ -2,6 +2,7 @@ module;
 #include <tbb/scalable_allocator.h>
 #include <utility>
 #include <vector>
+#include <Shared/EngineSettings.h>
 export module Engine.Runtime.Debug.Container;
 import Engine.Runtime.Debug.DebugLine;
 
@@ -14,9 +15,6 @@ import Engine.Runtime.Text.Layout;
 
 namespace debug
 {
-  constexpr float c_panelPadding = 8.0f;
-  constexpr float c_panelMaxDynamicWidth = 160.0f;
-
   export struct CDebugRawString
   {
     FU32String staticPart;
@@ -53,10 +51,10 @@ namespace debug
       m_glyphsSize = glyphsSize + 10u;
 
       m_panelRect = Vec4{
-          opts.startPosition.x() - c_panelPadding,
-          opts.startPosition.y() - font.metaData.ascender * opts.fontSize - c_panelPadding,
-          opts.staticPartWidth + c_panelMaxDynamicWidth + 2.0f * c_panelPadding,
-          static_cast<float>(strCount) * m_perRowOffset + 2.0f * c_panelPadding};
+          opts.startPosition.x() - DEBUG_PANEL_PADDING,
+          opts.startPosition.y() - font.metaData.ascender * opts.fontSize - DEBUG_PANEL_PADDING,
+          opts.staticPartWidth + DEBUG_PANEL_MAX_DYNAMIC_WIDTH + 2.0f * DEBUG_PANEL_PADDING,
+          static_cast<float>(strCount) * m_perRowOffset + 2.0f * DEBUG_PANEL_PADDING};
     }
 
     FVector<core::CharacterRenderPayload> debugText() const
