@@ -24,6 +24,10 @@ namespace gfx
 
     CRenderResourceManager& gpuBuffersManager() noexcept { return m_renderResources; }
     const CRenderResourceManager& gpuBuffersManager() const noexcept { return m_renderResources; }
+
+    const FVector<float>& passTimesMs() const { return m_frameGraph.passTimesMs(); }
+    const FVector<FString>& passNames() const { return m_frameGraph.passNames(); }
+    bool passTimesValid() const { return m_frameGraph.passTimesValid(); }
     
     void onWindowSizeChanged(int32 width, int32 height);
 

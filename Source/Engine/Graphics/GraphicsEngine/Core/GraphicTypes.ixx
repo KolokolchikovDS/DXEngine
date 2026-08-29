@@ -33,6 +33,7 @@ export namespace gfx
   {
     RenderFrameCounts counts;
     uint32 renderMode = RENDER_MODE_LIT;
+    bool gpuStatsEnabled = false;
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::DeviceHandle device;
   };

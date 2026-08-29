@@ -4,6 +4,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <Core/CheckMacros.h>
 #include <algorithm>
+#include <cstring>
 module Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.Logger;
@@ -17,6 +18,16 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     m_bindlessTextures{m_device, 256, "AssetTextures"}
 {
   m_instancedBatchesLocal.reserve(512);
+
+  {
+    nvrhi::BufferDesc readbackDesc;
+    readbackDesc.byteSize  = FRAME_COUNTERS_BUFFER_SIZE;
+    readbackDesc.debugName = "FrameCountersReadback";
+    readbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
+    readbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
+    for (size_t i = 0; i < core::c_numFlyFrames; ++i)
+      m_countersReadback.push_back(m_device->createBuffer(readbackDesc));
+  }
 
   auto cmdList = m_device->createCommandList();
   cmdList->open();
@@ -60,6 +71,19 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
 void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
+
+  if (renderInfo.gpuStatsEnabled && m_frameCount >= 2 * core::c_gpuStatsSampleInterval &&
+      m_frameCount % core::c_gpuStatsSampleInterval == 0)
+  {
+    const auto readIdx = m_frameCount % core::c_numFlyFrames;
+    auto* pData        = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessMode::Read);
+    if (pData)
+    {
+      std::memcpy(&m_gpuCounters, pData, sizeof(GpuCounters));
+      m_device->unmapBuffer(m_countersReadback[readIdx]);
+      m_gpuCountersValid = true;
+    }
+  }
 
   auto& instanceData     = m_bufferManager.buffer(EBufferInstance::InstancesData);
   auto& textRenderQueue  = m_bufferManager.buffer(EBufferInstance::TextRenderQueue);

@@ -1,5 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.FrameGraph;
 
 import Engine.Graphics.Core.Types;
@@ -11,6 +12,7 @@ import Engine.Graphics.RenderPassBuilderUtils;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.Constants;
 
 
 namespace gfx
@@ -32,8 +34,47 @@ namespace gfx
 
     void render(nvrhi::CommandListHandle cmd, const RenderFrameContext& context)
     {
-      for (const auto& pass : m_renderPasses)
-        pass.execute(cmd, context);
+      ++m_frameIndex;
+
+      const bool sampleFrame = context.gpuStatsEnabled && (m_frameIndex % core::c_gpuStatsSampleInterval == 0);
+
+      if (sampleFrame)
+      {
+        if (m_passTimers.size() != m_renderPasses.size())
+        {
+          m_passTimers.assign(m_renderPasses.size(), nullptr);
+          m_passTimesMs.assign(m_renderPasses.size(), 0.0f);
+          for (auto& timer : m_passTimers)
+            timer = m_device->createTimerQuery();
+        }
+
+        if (m_hasPreviousSample)
+        {
+          m_passTimesValid = true;
+          for (size_t i = 0; i < m_passTimers.size(); ++i)
+            if (m_device->pollTimerQuery(m_passTimers[i]))
+              m_passTimesMs[i] = m_device->getTimerQueryTime(m_passTimers[i]) * 1000.0f;
+        }
+        m_hasPreviousSample = true;
+      }
+
+      for (size_t i = 0; i < m_renderPasses.size(); ++i)
+      {
+        if (sampleFrame && i < m_passTimers.size() && m_passTimers[i])
+          cmd->beginTimerQuery(m_passTimers[i]);
+
+        m_renderPasses[i].execute(cmd, context);
+
+        if (sampleFrame && i < m_passTimers.size() && m_passTimers[i])
+          cmd->endTimerQuery(m_passTimers[i]);
+      }
+
+      if (sampleFrame)
+      {
+        auto frameCounts = m_resourceManager.bufferHandle(EBufferInstance::FrameCounts);
+        auto readback    = m_resourceManager.countersReadbackBuffer(m_frameIndex);
+        cmd->copyBuffer(readback, 0, frameCounts, 0, FRAME_COUNTERS_BUFFER_SIZE);
+      }
     }
 
 
@@ -43,13 +84,25 @@ namespace gfx
 
     void addPass(ERenderPassInstance, CRenderPass pass)
     {
-      m_renderPasses.push_back(pass);
+      m_passNames.push_back(pass.passDesc().shaderName());
+      m_renderPasses.push_back(std::move(pass));
     }
+
+    const FVector<float>& passTimesMs() const { return m_passTimesMs; }
+    const FVector<FString>& passNames() const { return m_passNames; }
+    bool passTimesValid() const { return m_passTimesValid; }
 
   private:
     nvrhi::DeviceHandle m_device;
     const CRenderResourceManager& m_resourceManager;
 
     FVector<CRenderPass> m_renderPasses;
+    FVector<FString> m_passNames;
+
+    size_t m_frameIndex = 0;
+    bool m_hasPreviousSample = false;
+    bool m_passTimesValid    = false;
+    FVector<float> m_passTimesMs;
+    FVector<nvrhi::TimerQueryHandle> m_passTimers;
   };
 }

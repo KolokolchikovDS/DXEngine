@@ -55,6 +55,11 @@ void CS(uint dtid : SV_DispatchThreadID)
 
   baseSlot = WaveReadLaneFirst(baseSlot);
 
+  uint triangleCount = (isValidThread && visible) ? (candidate.packedCounts >> 8) : 0;
+  uint waveTriangles = WaveActiveSum(triangleCount);
+  if (WaveIsFirstLane() && waveTriangles > 0)
+    g_frameCounters.InterlockedAdd(TRIANGLES_COUNTER_OFFSET, waveTriangles);
+
   if (visible)
   {
     uint writeIndex = baseSlot + waveVisibleMeshletIdx;

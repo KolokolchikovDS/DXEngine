@@ -81,6 +81,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   }
   baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
 
+  uint waveVisibleInstances = WaveActiveCountBits(visible);
+  if (WaveIsFirstLane() && waveVisibleInstances > 0)
+    g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveVisibleInstances);
+
   if (visible)
   {
     uint startSlot = baseMeshletSlot + wavePrefixMeshlets;

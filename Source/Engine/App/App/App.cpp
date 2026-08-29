@@ -132,7 +132,7 @@ app::CApp::CApp()
                m_window.isFullScreen()},
     m_assetManager{m_renderer.gpuBuffersManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
-    m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_renderer.gpuBuffersManager()}
+    m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_renderer}
 {
   m_renderer.init();
   m_ecsScene.init();
@@ -169,8 +169,13 @@ void app::CApp::gameLoop()
   if (m_input.keyboardAction("RenderMode3")->state() == input::EActionState::Triggered)
     m_renderMode = RENDER_MODE_WIREFRAME;
 
+  const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->state() == input::EActionState::Triggered;
+  if (debugToggleHeld && !m_debugTogglePrev)
+    m_showDebugInfo = !m_showDebugInfo;
+  m_debugTogglePrev = debugToggleHeld;
+
   const auto oTimerResult = m_timer.timerResult();
-  const auto& debugText   = m_debugInfo.debugText(oTimerResult, m_renderMode);
+  const auto debugText    = m_showDebugInfo ? m_debugInfo.debugText(oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
 
   const auto& renderQueue = m_ecsScene.renderQueue();
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
@@ -179,7 +184,8 @@ void app::CApp::gameLoop()
                                    .characters = debugText,
                                    .debugLines = m_debugDraw.debugRenderQueue(),
                                    .lights = m_ecsScene.lights(),
-                                   .renderMode = m_renderMode};
+                                   .renderMode = m_renderMode,
+                                   .gpuStatsEnabled = m_showDebugInfo};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -242,6 +248,9 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction renderMode3{"RenderMode3", input::EKeyboardInputType::ButtonDown, '3'};
   m_input.attachKeyboardAction("RenderMode3", std::move(renderMode3));
+
+  input::CKeyboardAction toggleDebug{"ToggleDebug", input::EKeyboardInputType::ButtonDown, VK_OEM_3};
+  m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));
 
   input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));

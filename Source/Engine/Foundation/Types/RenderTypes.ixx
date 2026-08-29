@@ -197,5 +197,6 @@ export namespace core
     const FVector<DebugLineRenderItem>& debugLines;
     const FVector<LightData>& lights;
     uint32 renderMode = RENDER_MODE_LIT;
+    bool gpuStatsEnabled = false;
   };
 }

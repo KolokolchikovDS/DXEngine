@@ -33,6 +33,8 @@ namespace app
     void defaultInputRegistration();
 
     uint32 m_renderMode = RENDER_MODE_LIT;
+    bool m_showDebugInfo = true;
+    bool m_debugTogglePrev = false;
 
     CAppTimer m_timer;
     wnd::CWindow m_window;
