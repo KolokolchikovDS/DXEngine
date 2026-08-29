@@ -73,8 +73,17 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
     debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
 
-    const auto& frameData = FrameData{.camera = renderInfo.camera,
-                                      .resolution = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)}};
+    const auto invView = renderInfo.camera.view.inverse();
+    const auto camPos4 = Vec4{0.0f, 0.0f, 0.0f, 1.0f} * invView;
+
+    FrameData frameData{};
+    frameData.camera         = renderInfo.camera;
+    frameData.resolution     = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
+    frameData.cameraPosition = Vec3{camPos4.x(), camPos4.y(), camPos4.z()};
+    frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
+    for (uint32 i = 0; i < frameData.lightCount; ++i)
+      frameData.lights[i] = renderInfo.lights[i];
+
     frameDataBuff.updateData(cmdList, m_frameIndex, &frameData, 1);
 
     updateLocalInstancedBatches(renderInfo);

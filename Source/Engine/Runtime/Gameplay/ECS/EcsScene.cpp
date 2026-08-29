@@ -282,6 +282,28 @@ void ecs::CScene::updateRenderQueue()
   m_renderQueue.build();
 }
 
+void ecs::CScene::updateLights()
+{
+  core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
+
+  m_lights.clear();
+
+  m_ecsWorld.forEach(
+      [&](core::EntityId, const PositionComp& pos, const RotationComp& rot, const LightComp& light)
+      {
+        LightData data{};
+        data.position        = pos.position;
+        data.direction       = math::rotatedForwardVec(rot.rotation);
+        data.color           = light.color;
+        data.intensity       = light.intensity;
+        data.range           = light.range;
+        data.innerConeAngle  = light.innerConeAngle;
+        data.outerConeAngle  = light.outerConeAngle;
+        data.type            = static_cast<uint32>(light.type);
+        m_lights.push_back(data);
+      });
+}
+
 void ecs::CScene::updateFrameConstants()
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);

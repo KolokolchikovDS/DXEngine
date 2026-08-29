@@ -1,6 +1,7 @@
 module;
 #include <Core/CheckMacros.h>
 #include <Core/KeyCode.h>
+#include <Shared/SharedRenderTypes.h>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -167,7 +168,8 @@ void app::CApp::gameLoop()
                                    .instanceData = renderQueue.instanceData(),
                                    .batches = renderQueue.batches(),
                                    .characters = debugText,
-                                   .debugLines = m_debugDraw.debugRenderQueue()};
+                                   .debugLines = m_debugDraw.debugRenderQueue(),
+                                   .lights = m_ecsScene.lights()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -184,6 +186,11 @@ void app::CApp::createTestScene()
       AngularVelocityComp{},
       PerspectiveCameraComp{}); // TODO: use settings
   m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
+
+  m_ecsScene.world().add<ecs::LightArchetype>(
+      PositionComp{Vec3{0.0f, 300.0f, 0.0f}},
+      RotationComp{},
+      LightComp{.type = 0, .color = Vec3{1.0f, 0.95f, 0.9f}, .intensity = 4.0f});
 
   createStaticScene(m_assetManager, m_ecsScene);
   //createDynamicScene(m_assetManager, m_ecsScene);

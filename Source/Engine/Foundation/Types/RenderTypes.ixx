@@ -195,5 +195,6 @@ export namespace core
     const FVector<RenderBatch>& batches;
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
+    const FVector<LightData>& lights;
   };
 }

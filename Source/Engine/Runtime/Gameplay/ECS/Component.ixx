@@ -44,6 +44,16 @@ export namespace ecs
     float scale = 1.0f;
   };
 
+  struct alignas(16) LightComp
+  {
+    int32 type = 0;
+    Vec3 color{1.0f, 1.0f, 1.0f};
+    float intensity = 1.0f;
+    float range = 0.0f;
+    float innerConeAngle = 0.0f;
+    float outerConeAngle = 0.0f;
+  };
+
   struct alignas(16) HealthComp
   {
     float hp{};
@@ -76,6 +86,8 @@ struct ecs::is_component<Type> : std::true_type                                 
   ECS_COMPONENT(AngularVelocityComp)
 
   ECS_COMPONENT(RenderComp)
+
+  ECS_COMPONENT(LightComp)
 
   ECS_COMPONENT(HealthComp)
 

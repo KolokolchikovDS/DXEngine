@@ -24,7 +24,9 @@ struct MeshOutput
 {
   float4 posH : SV_POSITION;
   float2 uv : TEXCOORD0;
-  uint baseColorTextureIndex : TEXCOORD1;
+  float3 normalW : TEXCOORD1;
+  float3 posW : TEXCOORD2;
+  uint materialIndex : TEXCOORD3;
 };
 
 struct PrimitiveOutput
@@ -53,6 +55,64 @@ float2 loadVertexUV(uint vertexIndex)
   uint packed = g_vertexAttrs.Load(byteOffset);
 
   return float2(f16tof32(packed & 0xFFFF), f16tof32(packed >> 16));
+}
+
+float3 loadVertexNormal(uint vertexIndex)
+{
+  uint byteOffset = vertexIndex * 20;
+
+  uint packed = g_vertexAttrs.Load(byteOffset);
+
+  float3 n;
+  n.x = (float)((packed & 0x3FF) - 511) / 511.0f;
+  n.y = (float)(((packed >> 10) & 0x3FF) - 511) / 511.0f;
+  n.z = (float)(((packed >> 20) & 0x3FF) - 511) / 511.0f;
+  return n;
+}
+
+float3 calcLighting(float3 albedo, float3 N, float3 V, float3 posW, GpuMaterialData material)
+{
+  float3 color = 0.0f;
+
+  for (uint i = 0; i < g_frameData.lightCount; ++i)
+  {
+    LightData light = g_frameData.lights[i];
+
+    float3 L;
+    float atten = 1.0f;
+
+    if (light.type == LIGHT_TYPE_DIRECTIONAL)
+    {
+      L = -normalize(light.direction);
+    }
+    else
+    {
+      float3 toLight = light.position - posW;
+      float dist     = length(toLight);
+      L              = toLight / max(dist, 1e-4f);
+      atten          = 1.0f / (1.0f + dist * dist);
+
+      if (light.type == LIGHT_TYPE_SPOT)
+      {
+        float cosAng = dot(-L, normalize(light.direction));
+        float inner  = cos(light.innerConeAngle);
+        float outer  = cos(light.outerConeAngle);
+        atten *= saturate((cosAng - outer) / max(inner - outer, 1e-4f));
+      }
+    }
+
+    float NdotL   = saturate(dot(N, L));
+    float3 diffuse = albedo * NdotL;
+
+    float3 H      = normalize(L + V);
+    float NdotH   = saturate(dot(N, H));
+    float shininess = (1.0f - material.metallicRoughnessFactor.y) * 128.0f;
+    float spec    = pow(NdotH, max(shininess, 1.0f));
+
+    color += (diffuse + spec) * light.color * light.intensity * atten;
+  }
+
+  return color;
 }
 
 float4 processVertexToH(float3 vPosL, float4x4 instanceMvp)
@@ -141,19 +201,23 @@ void MS(
   SetMeshOutputCounts(vertexCount, triangleCount);
   
   float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
+  float4x4 world       = g_instanceData[meshletRi.globalInstanceIdx].world;
 
   uint materialIndex = meshletRi.materialIndex;
   GpuMaterialData material = g_materials[materialIndex];
 
   [flatten] if (gtid < vertexCount)
   {
-    float3 vPosL = loadVertexLocalPos(meshletRi.vertexOffset + gtid);
-    float4 vPosH = processVertexToH(vPosL, instanceMvp);
+    float3 vPosL   = loadVertexLocalPos(meshletRi.vertexOffset + gtid);
+    float4 vPosH   = processVertexToH(vPosL, instanceMvp);
+    float3 normalL = loadVertexNormal(meshletRi.vertexOffset + gtid);
     processVertexToClip(vPosH, gtid);
     
-    vertices[gtid].posH                = vPosH;
-    vertices[gtid].uv                  = loadVertexUV(meshletRi.vertexOffset + gtid);
-    vertices[gtid].baseColorTextureIndex = material.baseColorTextureIndex;
+    vertices[gtid].posH          = vPosH;
+    vertices[gtid].uv            = loadVertexUV(meshletRi.vertexOffset + gtid);
+    vertices[gtid].normalW       = normalize(mul(normalL, (float3x3)world));
+    vertices[gtid].posW          = mul(float4(vPosL, 1.0f), world).xyz;
+    vertices[gtid].materialIndex = materialIndex;
   }
 
   [flatten] if (gtid < triangleCount)
@@ -168,6 +232,15 @@ void MS(
 
 float4 PS(MeshOutput input) : SV_TARGET
 {
-  float3 albedo = g_textures[input.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb;
-  return float4(albedo, 1);
+  GpuMaterialData material = g_materials[input.materialIndex];
+
+  float3 albedo = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.baseColorFactor.rgb;
+
+  float3 N = normalize(input.normalW);
+  float3 V = normalize(g_frameData.cameraPosition - input.posW);
+
+  float3 ambient = albedo * 0.05f;
+  float3 lit     = calcLighting(albedo, N, V, input.posW, material);
+
+  return float4(ambient + lit, 1);
 }

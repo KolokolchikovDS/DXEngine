@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GraphicConfig.h"
+
 #ifdef __cplusplus
 #include "Math/Vector.h"
 #include "Math/Matrix.h"
@@ -82,11 +84,36 @@ struct CameraData
   FrustumData frustum;
 };
 
+enum
+{
+  LIGHT_TYPE_DIRECTIONAL = 0,
+  LIGHT_TYPE_POINT = 1,
+  LIGHT_TYPE_SPOT = 2,
+};
+
+struct LightData
+{
+  FLOAT3 position;
+  float range;
+  FLOAT3 direction;
+  float intensity;
+  FLOAT3 color;
+  float innerConeAngle;
+  float outerConeAngle;
+  UINT32 type;
+  float padding[2];
+};
+
 struct FrameData
 {
   CameraData camera;
   FLOAT2 resolution;
   float padding[2];
+  FLOAT3 cameraPosition;
+  float padding1;
+  UINT32 lightCount;
+  float padding2[3];
+  LightData lights[MAX_LIGHTS];
 };
 
 struct PerInstanceData

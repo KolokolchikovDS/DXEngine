@@ -24,13 +24,15 @@ namespace ecs
   // TODO: need generate
   export using BaseArchetype   = Archetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, RenderComp>;
   export using CameraArchetype = Archetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, PerspectiveCameraComp>;
+  export using LightArchetype  = Archetype<PositionComp, RotationComp, LightComp>;
 
   // TODO: need generate
-  using EcsWorldType = World<BaseArchetype, CameraArchetype>;
+  using EcsWorldType = World<BaseArchetype, CameraArchetype, LightArchetype>;
 
   using namespace std::literals;
   constexpr auto c_archName1  = "BaseArchetype"sv;
   constexpr auto c_cameraName = "CameraArchetype"sv;
+  constexpr auto c_lightName  = "LightArchetype"sv;
 
   constexpr auto c_defaultRenderQueueSize = 10 * 1024;
 
@@ -59,6 +61,7 @@ namespace ecs
 
       updateFrameConstants();
       updateRenderQueue();
+      updateLights();
     }
 
     size_t entityCount() const noexcept { return m_ecsWorld.entityCount(); }
@@ -76,6 +79,11 @@ namespace ecs
       return m_renderQueue;
     }
 
+    const FVector<LightData>& lights() const noexcept
+    {
+      return m_lights;
+    }
+
     void onWindowSizeChanged(int32 width, int32 height)
     {
       m_window.width  = width;
@@ -88,15 +96,17 @@ namespace ecs
     void updateRotation(float dt);
     void updateRenderQueue();
     void updateFrameConstants();
+    void updateLights();
 
     // TODO: need pass archetypes instead of names.
     core::WindowDimensions m_window;
     EventHandler<int32, int32> m_windowsResizedEvent;
-    EcsWorldType m_ecsWorld{c_archName1, c_cameraName};
+    EcsWorldType m_ecsWorld{c_archName1, c_cameraName, c_lightName};
     core::EntityId m_mainCamera{};
     const input::CInputSystem& m_input;
 
     core::CRenderQueue m_renderQueue;
     CameraData m_cameraData{};
+    FVector<LightData> m_lights;
   };
 }
