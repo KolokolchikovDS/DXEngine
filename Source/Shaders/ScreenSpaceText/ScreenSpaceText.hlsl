@@ -1,4 +1,6 @@
 
+#include "SharedRenderTypes.h"
+
 static const uint SOLID = 0;
 static const uint CONVEX = 1;
 static const uint CONCAVE = 2;
@@ -97,5 +99,5 @@ float4 PS(PixelIn p) : SV_TARGET
     discard;
   }
 
-  return float4(0.0f, 0.0f, 0.0f, 1.0f);
+  return float4(DEBUG_TEXT_COLOR_R, DEBUG_TEXT_COLOR_G, DEBUG_TEXT_COLOR_B, 1.0f);
 }

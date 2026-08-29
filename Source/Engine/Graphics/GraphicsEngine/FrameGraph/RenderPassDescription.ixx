@@ -84,6 +84,12 @@ export namespace gfx
       return *this;
     }
 
+    CRenderPassDesc& setExtraMeshletPipeline(FString shaderName)
+    {
+      m_extraMeshletPipelineShaderName = std::move(shaderName);
+      return *this;
+    }
+
     const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
 
     const FString& shaderName() const noexcept { return m_shaderName; }
@@ -91,6 +97,7 @@ export namespace gfx
     ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
     bool useBindlessTextures() const noexcept { return m_useBindlessTextures; }
     bool wireframeVariant() const noexcept { return m_wireframeVariant; }
+    const FString& extraMeshletPipelineShaderName() const noexcept { return m_extraMeshletPipelineShaderName; }
 
   private:
     FString m_shaderName{};
@@ -99,6 +106,7 @@ export namespace gfx
     FVector<ResourceDesc> m_resources;
     bool m_useBindlessTextures = false;
     bool m_wireframeVariant    = false;
+    FString m_extraMeshletPipelineShaderName{};
   };
 
 

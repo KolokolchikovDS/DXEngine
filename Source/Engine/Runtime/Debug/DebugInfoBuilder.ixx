@@ -254,6 +254,8 @@ namespace debug
       return m_textContainer.debugText();
     }
 
+    Vec4 debugPanelRect() const noexcept { return m_textContainer.panelRect(); }
+
   private:
     CDebugInfoContainer m_textContainer;
     const asset::CFontManager& m_fontManager;

@@ -47,5 +47,22 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     wireframePipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), wireframeState, bindlessLayout);
   }
 
-  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline};
+  nvrhi::MeshletPipelineHandle extraMeshletPipeline;
+  if (!passDesc.extraMeshletPipelineShaderName().empty() && passDesc.type() == ERenderPassType::Meshlet)
+  {
+    CRenderPassDesc extraDesc{passDesc.passInstance(), ERenderPassType::Meshlet, passDesc.extraMeshletPipelineShaderName()};
+
+    nvrhi::RenderState extraState;
+    extraState.rasterState.cullMode                  = nvrhi::RasterCullMode::None;
+    extraState.depthStencilState.depthTestEnable     = false;
+    extraState.depthStencilState.depthWriteEnable    = false;
+    extraState.blendState.targets[0].blendEnable     = true;
+    extraState.blendState.targets[0].srcBlend        = nvrhi::BlendFactor::SrcAlpha;
+    extraState.blendState.targets[0].destBlend       = nvrhi::BlendFactor::InvSrcAlpha;
+    extraState.blendState.targets[0].srcBlendAlpha   = nvrhi::BlendFactor::One;
+    extraState.blendState.targets[0].destBlendAlpha  = nvrhi::BlendFactor::One;
+    extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, bindlessLayout);
+  }
+
+  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline, extraMeshletPipeline};
 }

@@ -24,12 +24,13 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "ScreenSpaceText"};
     passDesc
+    .setExtraMeshletPipeline("DebugBackground")
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphVertices))
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphTriangles))
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphPrimitives))
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphRenderItems))
     .addResource(structuredBufferSrvDesc(EBufferInstance::TextRenderQueue))
-    .addResource(pushConstantsDesc(sizeof(Matrix)));
+    .addResource(pushConstantsDesc(sizeof(Matrix) + sizeof(Vec4)));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
@@ -40,20 +41,40 @@ namespace gfx
       fbDesc.addColorAttachment(msaaTexture);
       auto textFramebuffer = context.device->createFramebuffer(fbDesc);
       
-      nvrhi::MeshletState state;
-      state.pipeline    = pass.meshletPipeline();
-      state.framebuffer = textFramebuffer;
-      state.addBindingSet(pass.bindingSet());
-
       nvrhi::ViewportState viewportState;
       const auto width  = static_cast<float>(textFramebuffer->getFramebufferInfo().width);
       const auto height = static_cast<float>(textFramebuffer->getFramebufferInfo().height);
       viewportState.addViewportAndScissorRect(nvrhi::Viewport(width, height));
+
+      struct DebugTextConstants
+      {
+        Matrix projMatrix;
+        Vec4 panelRect;
+      };
+      DebugTextConstants constants;
+      constants.projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
+      constants.panelRect  = context.debugPanelRect;
+
+      if (context.counts.glyphCount > 0 && context.debugPanelRect.w() > 0.0f)
+      {
+        nvrhi::MeshletState bgState;
+        bgState.pipeline    = pass.extraMeshletPipeline();
+        bgState.framebuffer = textFramebuffer;
+        bgState.addBindingSet(pass.bindingSet());
+        bgState.viewport = viewportState;
+        cmdList->setMeshletState(bgState);
+        cmdList->setPushConstants(&constants, sizeof(constants));
+        cmdList->dispatchMesh(1);
+      }
+
+      nvrhi::MeshletState state;
+      state.pipeline    = pass.meshletPipeline();
+      state.framebuffer = textFramebuffer;
+      state.addBindingSet(pass.bindingSet());
       state.viewport = viewportState;
       cmdList->setMeshletState(state);
 
-      const auto projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
-      cmdList->setPushConstants(&projMatrix, sizeof(Matrix));
+      cmdList->setPushConstants(&constants, sizeof(constants));
 
       cmdList->dispatchMesh(static_cast<uint32>(context.counts.glyphCount));
 

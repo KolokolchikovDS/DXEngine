@@ -74,6 +74,7 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   context.counts.frameIndex      = m_frameIndex;
   context.renderMode             = renderInfo.renderMode;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
+  context.debugPanelRect         = renderInfo.debugPanelRect;
 
   auto pDevice   = m_deviceManager.rhiDevice();
   context.device = pDevice;

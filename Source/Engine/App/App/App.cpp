@@ -185,7 +185,8 @@ void app::CApp::gameLoop()
                                    .debugLines = m_debugDraw.debugRenderQueue(),
                                    .lights = m_ecsScene.lights(),
                                    .renderMode = m_renderMode,
-                                   .gpuStatsEnabled = m_showDebugInfo};
+                                   .gpuStatsEnabled = m_showDebugInfo,
+                                   .debugPanelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{}};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();

@@ -6,12 +6,16 @@ export module Engine.Runtime.Debug.Container;
 import Engine.Runtime.Debug.DebugLine;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
 import Engine.Runtime.Text.Layout;
 
 
 namespace debug
 {
+  constexpr float c_panelPadding = 8.0f;
+  constexpr float c_panelMaxDynamicWidth = 160.0f;
+
   export struct CDebugRawString
   {
     FU32String staticPart;
@@ -45,6 +49,12 @@ namespace debug
         glyphsSize += static_cast<uint16>(str.staticPart.size() + str.dynamicPart.size());
       }
       m_glyphsSize = glyphsSize + 10u;
+
+      m_panelRect = Vec4{
+          opts.startPosition.x() - c_panelPadding,
+          opts.startPosition.y() - c_panelPadding,
+          opts.staticPartWidth + c_panelMaxDynamicWidth + 2.0f * c_panelPadding,
+          static_cast<float>(strCount) * m_perRowOffset + 2.0f * c_panelPadding};
     }
 
     FVector<core::CharacterRenderPayload> debugText() const
@@ -67,10 +77,13 @@ namespace debug
       }
     }
 
+    Vec4 panelRect() const noexcept { return m_panelRect; }
+
   private:
     FHashFlatMap<FU32String, uint32> m_stringIndexes;
     FVector<CDebugLine> m_debugStrings;
     uint16 m_glyphsSize  = 0;
     float m_perRowOffset = 10.0f;
+    Vec4 m_panelRect{};
   };
 }
