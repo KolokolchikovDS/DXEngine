@@ -98,20 +98,6 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
       std::memcpy(&m_lightingDebug, pLighting, sizeof(LightingDebugData));
       m_device->unmapBuffer(m_lightingDebugReadback[readIdx]);
       m_lightingDebugValid = true;
-
-      if (m_lightingDebug.count > 0)
-      {
-        const auto count = static_cast<float>(m_lightingDebug.count);
-        logInfo("Lighting debug (avg over ", m_lightingDebug.count, " samples): NdotL=",
-                static_cast<float>(m_lightingDebug.ndotlSum) / 1024.0f / count,
-                " NdotH=", static_cast<float>(m_lightingDebug.ndothSum) / 1024.0f / count,
-                " Spec=", static_cast<float>(m_lightingDebug.specSum) / 1024.0f / count,
-                " N=(", static_cast<float>(m_lightingDebug.ndotxSum) / 1024.0f / count * 2.0f - 1.0f, ", ",
-                static_cast<float>(m_lightingDebug.ndotySum) / 1024.0f / count * 2.0f - 1.0f, ", ",
-                static_cast<float>(m_lightingDebug.ndotzSum) / 1024.0f / count * 2.0f - 1.0f, ")",
-                " hist=[", m_lightingDebug.hist0, ", ", m_lightingDebug.hist1, ", ",
-                m_lightingDebug.hist2, ", ", m_lightingDebug.hist3, "]");
-      }
     }
   }
 
