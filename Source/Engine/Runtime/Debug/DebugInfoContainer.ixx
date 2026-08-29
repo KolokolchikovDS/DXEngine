@@ -8,6 +8,7 @@ import Engine.Runtime.Debug.DebugLine;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.Logger;
 import Engine.Runtime.Text.Layout;
 
 
@@ -44,7 +45,8 @@ namespace debug
         rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * static_cast<float>(i)};
 
         const auto& str = strs[static_cast<uint32>(i)];
-        m_stringIndexes.emplace(str.staticPart, static_cast<uint32>(m_debugStrings.size()));
+        if (!m_stringIndexes.emplace(str.staticPart, static_cast<uint32>(m_debugStrings.size())).second)
+          logWarning("Duplicate debug row static part: row will not be updated separately");
         m_debugStrings.emplace_back(str.staticPart, str.dynamicPart, rowOpt, font);
         glyphsSize += static_cast<uint16>(str.staticPart.size() + str.dynamicPart.size());
       }
