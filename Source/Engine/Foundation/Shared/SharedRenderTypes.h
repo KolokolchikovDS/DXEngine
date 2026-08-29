@@ -108,11 +108,13 @@ struct FrameData
 {
   CameraData camera;
   FLOAT2 resolution;
-  float padding[2];
-  FLOAT3 cameraPosition;
+  float padding0;
   float padding1;
+  FLOAT4 cameraPosition;
   UINT32 lightCount;
-  float padding2[3];
+  float padding2;
+  float padding3;
+  float padding4;
   LightData lights[MAX_LIGHTS];
 };
 

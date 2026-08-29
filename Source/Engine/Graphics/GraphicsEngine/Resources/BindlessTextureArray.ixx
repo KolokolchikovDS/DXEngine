@@ -39,7 +39,8 @@ namespace gfx
   {
     auto desc = nvrhi::BindlessLayoutDesc{}
                 .setVisibility(nvrhi::ShaderType::All)
-                .addRegisterSpace(nvrhi::BindingLayoutItem::Texture_SRV(1));
+                .addRegisterSpace(nvrhi::BindingLayoutItem::Texture_SRV(1))
+                .setMaxCapacity(initialCapacity);
     m_bindlessLayout = m_device->createBindlessLayout(desc);
     CHECK_MSG(m_bindlessLayout, "Failed to create bindless layout: " + debugName)
 

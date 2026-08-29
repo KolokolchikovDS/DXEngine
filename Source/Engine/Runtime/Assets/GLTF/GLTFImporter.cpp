@@ -66,6 +66,23 @@ namespace
     logWarning(attrName, " accessor does not have value or attribute");
   }
 
+  core::EImageEncoding detectEncodingFromBytes(const FVector<std::byte>& bytes)
+  {
+    if (bytes.size() >= 8)
+    {
+      const auto* b = bytes.data();
+      if (b[0] == std::byte{0x89} && b[1] == std::byte{0x50} && b[2] == std::byte{0x4E} && b[3] == std::byte{0x47})
+        return core::EImageEncoding::PNG;
+      if (b[0] == std::byte{0xFF} && b[1] == std::byte{0xD8} && b[2] == std::byte{0xFF})
+        return core::EImageEncoding::JPEG;
+      if (b[0] == std::byte{0xAB} && b[1] == std::byte{0x4B} && b[2] == std::byte{0x54} && b[3] == std::byte{0x58})
+        return core::EImageEncoding::KTX2;
+      if (b[0] == std::byte{0x44} && b[1] == std::byte{0x44} && b[2] == std::byte{0x53} && b[3] == std::byte{0x20})
+        return core::EImageEncoding::DDS;
+    }
+    return core::EImageEncoding::Unknown;
+  }
+
   core::RawTextureData extractImage(
       const fastgltf::Asset& asset,
       const fastgltf::Image& image,
@@ -81,11 +98,15 @@ namespace
             {
               result.encodedBytes.assign(arr.bytes.begin(), arr.bytes.end());
               result.encoding = encodingFromMime(arr.mimeType);
+              if (result.encoding == core::EImageEncoding::Unknown)
+                result.encoding = detectEncodingFromBytes(result.encodedBytes);
             },
             [&](const fastgltf::sources::Vector& vec)
             {
               result.encodedBytes.assign(vec.bytes.begin(), vec.bytes.end());
               result.encoding = encodingFromMime(vec.mimeType);
+              if (result.encoding == core::EImageEncoding::Unknown)
+                result.encoding = detectEncodingFromBytes(result.encodedBytes);
             },
             [&](const fastgltf::sources::BufferView& view)
             {
@@ -99,12 +120,16 @@ namespace
                         const auto* begin = arr.bytes.data() + bufferView.byteOffset;
                         result.encodedBytes.assign(begin, begin + bufferView.byteLength);
                         result.encoding = encodingFromMime(view.mimeType);
+                        if (result.encoding == core::EImageEncoding::Unknown)
+                          result.encoding = detectEncodingFromBytes(result.encodedBytes);
                       },
                       [&](const fastgltf::sources::Vector& vec)
                       {
                         const auto* begin = vec.bytes.data() + bufferView.byteOffset;
                         result.encodedBytes.assign(begin, begin + bufferView.byteLength);
                         result.encoding = encodingFromMime(view.mimeType);
+                        if (result.encoding == core::EImageEncoding::Unknown)
+                          result.encoding = detectEncodingFromBytes(result.encodedBytes);
                       },
                   },
                   buffer.data);
@@ -112,9 +137,12 @@ namespace
             [&](const fastgltf::sources::URI& uri)
             {
               assert(uri.fileByteOffset == 0 && "URI byte offset not supported here");
-              const auto full     = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
-              result.encodedBytes = core::readFile(full)->toVector();
-              result.encoding     = encodingFromPath(uri.uri.path());
+              const auto full = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
+              if (auto blob = core::readFile(full))
+                result.encodedBytes = blob->toVector();
+              result.encoding = encodingFromPath(uri.uri.path());
+              if (result.encoding == core::EImageEncoding::Unknown)
+                result.encoding = detectEncodingFromBytes(result.encodedBytes);
               if (result.encodedBytes.empty())
                 logWarning("Failed to read external image: ", full.string());
             },
@@ -457,7 +485,7 @@ core::RawSceneData asset::loadGltfScene(FStringView name)
   auto asset = parser.loadGltf(
       data.get(),
       path.parent_path(),
-      fastgltf::Options::LoadExternalBuffers | fastgltf::Options::LoadExternalImages |
+      fastgltf::Options::LoadExternalBuffers |
       fastgltf::Options::DecomposeNodeMatrices | fastgltf::Options::GenerateMeshIndices);
 
   if (asset.error() != fastgltf::Error::None)
@@ -466,5 +494,5 @@ core::RawSceneData asset::loadGltfScene(FStringView name)
     return {};
   }
 
-  return processAsset(asset.get(), path);
+  return processAsset(asset.get(), path.parent_path());
 }

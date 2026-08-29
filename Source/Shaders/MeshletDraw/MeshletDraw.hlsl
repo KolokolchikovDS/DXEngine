@@ -237,7 +237,7 @@ float4 PS(MeshOutput input) : SV_TARGET
   float3 albedo = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.baseColorFactor.rgb;
 
   float3 N = normalize(input.normalW);
-  float3 V = normalize(g_frameData.cameraPosition - input.posW);
+  float3 V = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
   float3 ambient = albedo * 0.05f;
   float3 lit     = calcLighting(albedo, N, V, input.posW, material);

@@ -22,19 +22,21 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
   {
     ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
 
-    const auto whiteFallbackDesc = nvrhi::TextureDesc{}
+    auto whiteFallbackDesc = nvrhi::TextureDesc{}
                                    .setDimension(nvrhi::TextureDimension::Texture2D)
                                    .setWidth(1)
                                    .setHeight(1)
                                    .setMipLevels(1)
                                    .setFormat(nvrhi::Format::SRGBA8_UNORM)
                                    .setDebugName("WhiteFallback");
+    whiteFallbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
     auto whiteFallback = m_device->createTexture(whiteFallbackDesc);
     CHECK_MSG(whiteFallback, "Failed to create white fallback texture")
 
     const std::byte whitePixels[4] = {std::byte{0xFF}, std::byte{0xFF}, std::byte{0xFF}, std::byte{0xFF}};
+    cmdList->beginTrackingTextureState(whiteFallback, nvrhi::AllSubresources, nvrhi::ResourceStates::CopyDest);
     cmdList->writeTexture(whiteFallback, 0, 0, whitePixels, 4);
-    cmdList->setTextureState(whiteFallback, nvrhi::AllSubresources, nvrhi::ResourceStates::ShaderResource);
+    cmdList->setPermanentTextureState(whiteFallback, nvrhi::ResourceStates::ShaderResource);
     m_bindlessTextures.allocate(whiteFallback);
 
     auto& materials = m_bufferManager.buffer(EBufferInstance::Materials);
@@ -79,7 +81,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     FrameData frameData{};
     frameData.camera         = renderInfo.camera;
     frameData.resolution     = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
-    frameData.cameraPosition = Vec3{camPos4.x(), camPos4.y(), camPos4.z()};
+    frameData.cameraPosition = Vec4{camPos4.x(), camPos4.y(), camPos4.z(), 1.0f};
     frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     for (uint32 i = 0; i < frameData.lightCount; ++i)
       frameData.lights[i] = renderInfo.lights[i];
@@ -175,7 +177,7 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
       offset += mipSize;
     }
 
-    cmdList->setTextureState(handle, nvrhi::AllSubresources, nvrhi::ResourceStates::ShaderResource);
+    cmdList->setPermanentTextureState(handle, nvrhi::ResourceStates::ShaderResource);
   }
   cmdList->close();
   m_device->executeCommandList(cmdList);
