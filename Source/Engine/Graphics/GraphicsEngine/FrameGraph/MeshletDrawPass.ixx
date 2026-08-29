@@ -30,7 +30,7 @@ namespace gfx
             .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
             .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
             .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
-            .addResource(samplerDesc(ESamplerInstance::LinearWrap));
+            .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {

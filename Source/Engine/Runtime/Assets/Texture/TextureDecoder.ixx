@@ -71,6 +71,18 @@ namespace asset
       return {};
     }
 
+    if (raw.encoding == core::EImageEncoding::PNG || raw.encoding == core::EImageEncoding::JPEG)
+    {
+      DirectX::ScratchImage mipChain;
+      const auto mipResult = DirectX::GenerateMipMaps(scratch.GetImages()[0], DirectX::TEX_FILTER_LINEAR, 0, mipChain);
+      if (FAILED(mipResult))
+      {
+        logError("Failed to generate mip chain: ", raw.debugName);
+        return {};
+      }
+      scratch = std::move(mipChain);
+    }
+
     return createDecodedTexture(scratch, raw, srgb);
   }
 }
