@@ -101,12 +101,12 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
 
     const auto invView = renderInfo.camera.view.inverse();
-    const auto camPos4 = Vec4{0.0f, 0.0f, 0.0f, 1.0f} * invView;
+    const auto camPos = math::extractTranslation(invView);
 
     FrameData frameData{};
     frameData.camera         = renderInfo.camera;
     frameData.resolution     = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
-    frameData.cameraPosition = Vec4{camPos4.x(), camPos4.y(), camPos4.z(), 1.0f};
+    frameData.cameraPosition = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
     frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode     = renderInfo.renderMode;
     for (uint32 i = 0; i < frameData.lightCount; ++i)

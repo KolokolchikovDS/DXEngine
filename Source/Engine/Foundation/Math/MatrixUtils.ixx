@@ -9,6 +9,14 @@ export module Engine.Foundation.Math:MatrixUtils;
 
 export namespace math
 {
+  [[nodiscard]] CVector<float, 3> extractTranslation(const CMatrix& m) noexcept
+  {
+    return CVector<float, 3>{
+        DirectX::XMVectorGetW(m.row0()),
+        DirectX::XMVectorGetW(m.row1()),
+        DirectX::XMVectorGetW(m.row2())};
+  }
+
   [[nodiscard]] CMatrix createTranslationMatrix(const CVector<float, 3>& offset) noexcept
   {
     return CMatrix{DirectX::XMMatrixTranslation(offset.x(), offset.y(), offset.z())};
