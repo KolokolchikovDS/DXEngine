@@ -2,6 +2,8 @@ module;
 #include <Core/CheckMacros.h>
 #include <Core/KeyCode.h>
 #include <Shared/SharedRenderTypes.h>
+#include <cmath>
+#include <algorithm>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -187,10 +189,15 @@ void app::CApp::createTestScene()
       PerspectiveCameraComp{}); // TODO: use settings
   m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
 
+  const auto sunDirection = Vec3{0.35f, -1.0f, 0.55f}.normalize();
+  const auto forward      = Vec3{0.0f, 0.0f, 1.0f};
+  const auto rotationAxis = forward.cross(sunDirection).normalize();
+  const auto rotationDeg  = std::acos(std::clamp(forward.dot(sunDirection), -1.0f, 1.0f)) * (180.0f / 3.14159265358979323846f);
+
   m_ecsScene.world().add<ecs::LightArchetype>(
       PositionComp{Vec3{0.0f, 300.0f, 0.0f}},
-      RotationComp{},
-      LightComp{.type = 0, .color = Vec3{1.0f, 0.95f, 0.9f}, .intensity = 4.0f});
+      RotationComp{math::createQuatFromAxisAngleDegrees(rotationAxis, rotationDeg)},
+      LightComp{.type = 0, .color = Vec3{1.0f, 0.95f, 0.9f}, .intensity = 3.0f});
 
   createStaticScene(m_assetManager, m_ecsScene);
   //createDynamicScene(m_assetManager, m_ecsScene);
