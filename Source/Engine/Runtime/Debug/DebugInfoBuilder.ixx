@@ -46,10 +46,10 @@ namespace debug
   CDebugRawString g_cpuRam{U"CPU RAM: ", U""};
   CDebugRawString g_gpuVram{U"VRAM (used / budget): ", U""};
   CDebugRawString g_engineVram{U"Engine VRAM: ", U""};
-  CDebugRawString g_engineVramBuffers{U"  Buffers: ", U""};
-  CDebugRawString g_engineVramTransient{U"  Transient: ", U""};
-  CDebugRawString g_engineVramRt{U"  Render Targets: ", U""};
-  CDebugRawString g_engineVramTex{U"  Textures: ", U""};
+  CDebugRawString g_engineVramBuffers{U"Buffers: ", U""};
+  CDebugRawString g_engineVramTransient{U"Transient: ", U""};
+  CDebugRawString g_engineVramRt{U"Render Targets: ", U""};
+  CDebugRawString g_engineVramTex{U"Textures: ", U""};
   CDebugRawString g_space2{U"", U""};
 
   // Resources
