@@ -10,24 +10,39 @@ import Engine.Foundation.Logger;
 
 namespace asset
 {
+  namespace
+  {
+    DXGI_FORMAT targetFormatFor(core::ETextureSemantic semantic)
+    {
+      switch (semantic)
+      {
+        case core::ETextureSemantic::BaseColor:
+        case core::ETextureSemantic::Emissive:
+          return DXGI_FORMAT_BC7_UNORM_SRGB;
+        case core::ETextureSemantic::Normal:
+        case core::ETextureSemantic::MetallicRoughness:
+          return DXGI_FORMAT_BC5_UNORM;
+        case core::ETextureSemantic::Occlusion:
+          return DXGI_FORMAT_BC4_UNORM;
+      }
+      return DXGI_FORMAT_UNKNOWN;
+    }
+  }
+
   export class CTextureDecoder
   {
   public:
     CTextureDecoder() { CoInitializeEx(nullptr, COINIT_MULTITHREADED); }
     ~CTextureDecoder() { CoUninitialize(); }
 
-    core::DecodedTextureData decode(const core::RawTextureData& raw, bool srgb) const;
+    core::DecodedTextureData decode(const core::RawTextureData& raw, core::ETextureSemantic semantic) const;
   };
   
   
-  core::DecodedTextureData createDecodedTexture(const DirectX::ScratchImage& scratch, const core::RawTextureData& raw, bool srgb)
+  core::DecodedTextureData createDecodedTexture(const DirectX::ScratchImage& scratch, const core::RawTextureData& raw, DXGI_FORMAT format)
   {
     core::DecodedTextureData out;
     const auto& meta = scratch.GetMetadata();
-
-    auto format = meta.format;
-    if (srgb)
-      format = DirectX::MakeSRGB(format);
 
     out.width      = static_cast<uint32>(meta.width);
     out.height     = static_cast<uint32>(meta.height);
@@ -41,7 +56,7 @@ namespace asset
     return out;
   }
   
-  core::DecodedTextureData CTextureDecoder::decode(const core::RawTextureData& raw, bool srgb) const
+  core::DecodedTextureData CTextureDecoder::decode(const core::RawTextureData& raw, core::ETextureSemantic semantic) const
   {
     if (raw.encodedBytes.empty())
       return {};
@@ -83,6 +98,32 @@ namespace asset
       scratch = std::move(mipChain);
     }
 
-    return createDecodedTexture(scratch, raw, srgb);
+    auto finalFormat = scratch.GetMetadata().format;
+    const auto targetFormat = targetFormatFor(semantic);
+    if (!DirectX::IsCompressed(finalFormat) && targetFormat != DXGI_FORMAT_UNKNOWN)
+    {
+      DirectX::ScratchImage compressed;
+      auto compressFlags = DirectX::TEX_COMPRESS_DEFAULT | DirectX::TEX_COMPRESS_PARALLEL;
+      if (targetFormat == DXGI_FORMAT_BC7_UNORM_SRGB)
+        compressFlags |= DirectX::TEX_COMPRESS_BC7_QUICK | DirectX::TEX_COMPRESS_SRGB;
+
+      const auto compressResult = DirectX::Compress(
+          scratch.GetImages(),
+          scratch.GetImageCount(),
+          scratch.GetMetadata(),
+          targetFormat,
+          static_cast<DirectX::TEX_COMPRESS_FLAGS>(compressFlags),
+          0.0f,
+          compressed);
+      if (FAILED(compressResult))
+      {
+        logError("Failed to compress texture: ", raw.debugName);
+        return {};
+      }
+      scratch = std::move(compressed);
+      finalFormat = targetFormat;
+    }
+
+    return createDecodedTexture(scratch, raw, finalFormat);
   }
 }

@@ -41,7 +41,7 @@ namespace asset
     core::CGpuTextureId resolveTexture(
         const core::RawSceneData& raw,
         int32 imageIndex,
-        bool srgb,
+        core::ETextureSemantic semantic,
         FHashFlatMap<uint64, core::CGpuTextureId>& cache);
 
     core::CMaterialId createMaterial(

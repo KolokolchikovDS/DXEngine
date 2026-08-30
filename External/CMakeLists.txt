@@ -141,6 +141,11 @@ set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
 set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BUILD_SAMPLE OFF CACHE BOOL "" FORCE)
 set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
-set(BC_USE_OPENMP OFF CACHE BOOL "" FORCE)
+set(BC_USE_OPENMP ON CACHE BOOL "" FORCE)
 add_subdirectory(DirectXTex)
 set_target_properties(DirectXTex PROPERTIES FOLDER "External/DirectXTex")
+# keep OpenMP local to DirectXTex so the /openmp flag does not leak into C++20 module consumers (C5050)
+target_compile_options(DirectXTex PRIVATE /openmp)
+set_target_properties(DirectXTex PROPERTIES
+    INTERFACE_COMPILE_OPTIONS ""
+    INTERFACE_LINK_LIBRARIES "")

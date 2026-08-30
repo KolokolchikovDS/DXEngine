@@ -151,17 +151,17 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 core::CGpuTextureId asset::CSceneManager::resolveTexture(
     const core::RawSceneData& raw,
     int32 imageIndex,
-    bool srgb,
+    core::ETextureSemantic semantic,
     FHashFlatMap<uint64, core::CGpuTextureId>& cache)
 {
   if (imageIndex < 0 || imageIndex >= static_cast<int32>(raw.images.size()))
     return core::CGpuTextureId::invalid();
 
-  const uint64 key = (static_cast<uint64>(imageIndex) << 1) | (srgb ? 1u : 0u);
+  const uint64 key = (static_cast<uint64>(imageIndex) << 3) | static_cast<uint64>(semantic);
   if (auto it = cache.find(key); it != cache.end())
     return it->second;
 
-  const auto decoded = m_textureDecoder.decode(raw.images[static_cast<size_t>(imageIndex)], srgb);
+  const auto decoded = m_textureDecoder.decode(raw.images[static_cast<size_t>(imageIndex)], semantic);
   if (!decoded.valid)
     return core::CGpuTextureId::invalid();
 
@@ -179,11 +179,11 @@ core::CMaterialId asset::CSceneManager::createMaterial(
 
   MaterialData data;
   data.raw               = material;
-  data.baseColor         = resolveTexture(raw, material.baseColor.imageIndex, true, cache);
-  data.metallicRoughness = resolveTexture(raw, material.metallicRoughness.imageIndex, false, cache);
-  data.normal            = resolveTexture(raw, material.normal.imageIndex, false, cache);
-  data.occlusion         = resolveTexture(raw, material.occlusion.imageIndex, false, cache);
-  data.emissive          = resolveTexture(raw, material.emissive.imageIndex, false, cache);
+  data.baseColor         = resolveTexture(raw, material.baseColor.imageIndex, core::ETextureSemantic::BaseColor, cache);
+  data.metallicRoughness = resolveTexture(raw, material.metallicRoughness.imageIndex, core::ETextureSemantic::MetallicRoughness, cache);
+  data.normal            = resolveTexture(raw, material.normal.imageIndex, core::ETextureSemantic::Normal, cache);
+  data.occlusion         = resolveTexture(raw, material.occlusion.imageIndex, core::ETextureSemantic::Occlusion, cache);
+  data.emissive          = resolveTexture(raw, material.emissive.imageIndex, core::ETextureSemantic::Emissive, cache);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);

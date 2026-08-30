@@ -69,6 +69,15 @@ export namespace core
     FString debugName;
   };
 
+  enum class ETextureSemantic : uint8
+  {
+    BaseColor,
+    Emissive,
+    Normal,
+    MetallicRoughness,
+    Occlusion
+  };
+
   struct DecodedTextureData
   {
     FVector<std::byte> pixels;
