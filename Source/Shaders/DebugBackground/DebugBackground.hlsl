@@ -2,8 +2,8 @@
 
 cbuffer PushConstants : register(b0)
 {
-  float4x4 projMatrix;
-  float4 panelRect; // xy = top-left corner, zw = size (pixels)
+  float4x4 g_projMatrix;
+  float4 g_panelRect; // xy = top-left corner, zw = size (pixels)
 };
 
 struct VS_OUT
@@ -22,16 +22,16 @@ void MS(
 
   const float2 corners[4] =
   {
-    float2(panelRect.x, panelRect.y),
-    float2(panelRect.x + panelRect.z, panelRect.y),
-    float2(panelRect.x + panelRect.z, panelRect.y + panelRect.w),
-    float2(panelRect.x, panelRect.y + panelRect.w),
+    float2(g_panelRect.x, g_panelRect.y),
+    float2(g_panelRect.x + g_panelRect.z, g_panelRect.y),
+    float2(g_panelRect.x + g_panelRect.z, g_panelRect.y + g_panelRect.w),
+    float2(g_panelRect.x, g_panelRect.y + g_panelRect.w),
   };
 
   outputTriangles[0] = uint3(0, 1, 2);
   outputTriangles[1] = uint3(0, 2, 3);
 
-  outputVertices[gtid].position = mul(float4(corners[gtid], 0.0f, 1.0f), projMatrix);
+  outputVertices[gtid].position = mul(float4(corners[gtid], 0.0f, 1.0f), g_projMatrix);
 }
 
 float4 PS(VS_OUT input) : SV_TARGET

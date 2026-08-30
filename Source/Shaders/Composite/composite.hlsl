@@ -1,6 +1,6 @@
 
-Texture2D<float4> tText : register(t0); 
-SamplerState sLinear : register(s0); 
+Texture2D<float4> g_textTexture : register(t0); 
+SamplerState g_linearSampler : register(s0); 
 
 struct PS_INPUT
 {
@@ -18,7 +18,7 @@ PS_INPUT VS(uint vID : SV_VertexID)
 
 float4 PS(PS_INPUT ps_in) : SV_Target
 {
-  float4 color = tText.Sample(sLinear, ps_in.uv);
+  float4 color = g_textTexture.Sample(g_linearSampler, ps_in.uv);
   
   float fontGamma = 1.8f;
   color.a = pow(color.a, 1.0 / fontGamma); 
