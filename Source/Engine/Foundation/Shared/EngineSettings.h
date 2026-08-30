@@ -74,3 +74,7 @@
 #define LOD_PIXEL_THRESHOLD 1.0f
 #define CONE_CULL_MIN_PIXEL_RADIUS 6.0f
 #define CONE_CULL_PIXEL_FALLOFF_RANGE 30.0f
+
+// Share of the theoretical worst-case meshlet count the transient culling buffers are sized to.
+// Excess candidates are dropped; raise if visible artifacts appear.
+#define MESHLET_CANDIDATE_BUDGET_FACTOR 0.5f

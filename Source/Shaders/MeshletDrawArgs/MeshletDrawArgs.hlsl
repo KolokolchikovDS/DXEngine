@@ -1,6 +1,11 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
 
+cbuffer ConstantBuffer : register(b0)
+{
+  FrameData g_frameData;
+}
+
 ByteAddressBuffer g_frameCounters : register(t0);
 RWStructuredBuffer<DispatchIndirectArgs> g_indirectArgs : register(u0);
 
@@ -8,7 +13,7 @@ RWStructuredBuffer<DispatchIndirectArgs> g_indirectArgs : register(u0);
 [numthreads(1, 1, 1)]
 void CS()
 {
-  uint visibleMeshletCount = g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET);
+  uint visibleMeshletCount = min(g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET), g_frameData.maxVisibleMeshlets);
   
   if (visibleMeshletCount <= MAX_MS_DISPATCH_DIM)
   {

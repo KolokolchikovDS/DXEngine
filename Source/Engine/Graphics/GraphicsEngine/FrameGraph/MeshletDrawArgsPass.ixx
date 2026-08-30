@@ -20,7 +20,8 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::MeshletDrawArgs;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "MeshletDrawArgs"};
-    passDesc.addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
+    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
             .addResource(structuredBufferUavDesc(EBufferInstance::MeshletDrawArgs));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)

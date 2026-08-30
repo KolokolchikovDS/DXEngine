@@ -366,15 +366,15 @@ void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneR
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
   m_instancedBatchesLocal.clear();
-  m_maxVisibleMeshlets = 0;
 
+  size_t worstCaseMeshlets = 0;
   for (const auto& batch : renderInfo.batches)
   {
     const auto& renderItem = meshletRenderItem(batch.meshId);
     if (renderItem.lod0MeshletsCount == 0)
       continue;
 
-    m_maxVisibleMeshlets += batch.instanceCount * renderItem.lod0MeshletsCount;
+    worstCaseMeshlets += batch.instanceCount * renderItem.lod0MeshletsCount;
 
     InstancedBatch payload;
     payload.lodsOffset      = renderItem.lodBufferOffset;
@@ -386,4 +386,7 @@ void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneR
     payload.meshBounds      = renderItem.meshBounds;
     m_instancedBatchesLocal.push_back(std::move(payload));
   }
+
+  m_maxVisibleMeshlets = static_cast<uint32>(
+      std::max<size_t>(1, static_cast<size_t>(static_cast<double>(worstCaseMeshlets) * MESHLET_CANDIDATE_BUDGET_FACTOR)));
 }
