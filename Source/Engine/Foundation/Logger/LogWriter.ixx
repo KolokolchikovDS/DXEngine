@@ -10,31 +10,26 @@ namespace logger
   inline constexpr bool c_isLogWritingToConsole = true;
   inline constexpr bool c_isLogWritingToFile    = false;
 
-  export class CLogWriter
+  void writeOnOutput(const char* str)
   {
-  public:
-    static void writeLog(const char* str)
-    {
-      if constexpr (c_isLogWritingToOutput)
-        writeOnOutput(str);
-      if constexpr (c_isLogWritingToConsole)
-        writeOnConsole(str);
-      if constexpr (c_isLogWritingToFile)
-        writeOnFile(str);
-    }
+    OutputDebugString(str);
+    OutputDebugString("\n");
+  }
 
-  private:
-    static void writeOnOutput(const char* str)
-    {
-      OutputDebugString(str);
-      OutputDebugString("\n");
-    }
+  void writeOnConsole(const char* str) { std::cout << str << "\n"; }
 
-    static void writeOnConsole(const char* str) { std::cout << str << "\n"; }
+  void writeOnFile(const char*)
+  {
+    //TODO: writeOnFileImplementation
+  }
 
-    static void writeOnFile(const char*)
-    {
-      //TODO: writeOnFileImplementation
-    }
-  };
+  export void writeLog(const char* str)
+  {
+    if constexpr (c_isLogWritingToOutput)
+      writeOnOutput(str);
+    if constexpr (c_isLogWritingToConsole)
+      writeOnConsole(str);
+    if constexpr (c_isLogWritingToFile)
+      writeOnFile(str);
+  }
 }

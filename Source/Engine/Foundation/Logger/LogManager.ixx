@@ -14,13 +14,12 @@ namespace logger
     void log(Ts&&... args)
     {
       m_formatter.createLog(std::forward<Ts>(args)...);
-      m_writer.writeLog(m_formatter.getLog());
+      writeLog(m_formatter.getLog());
     }
 
     CStringFormatter& getFormatter() { return m_formatter; }
 
   private:
     CStringFormatter m_formatter{};
-    CLogWriter m_writer;
   };
 }
