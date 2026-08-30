@@ -68,7 +68,7 @@ namespace gfx
 
       auto lightingDebug = m_resourceManager.bufferHandle(EBufferInstance::LightingDebug);
       auto lightingRb    = m_resourceManager.lightingDebugReadbackBuffer(m_frameIndex);
-      cmd->copyBuffer(lightingRb, 0, lightingDebug, 0, 64);
+      cmd->copyBuffer(lightingRb, 0, lightingDebug, 0, LIGHTING_DEBUG_BUFFER_SIZE);
     }
   }
 

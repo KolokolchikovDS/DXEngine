@@ -28,7 +28,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
       m_countersReadback.push_back(m_device->createBuffer(readbackDesc));
 
     nvrhi::BufferDesc lightingReadbackDesc;
-    lightingReadbackDesc.byteSize  = 64;
+    lightingReadbackDesc.byteSize  = LIGHTING_DEBUG_BUFFER_SIZE;
     lightingReadbackDesc.debugName = "LightingDebugReadback";
     lightingReadbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
     lightingReadbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);

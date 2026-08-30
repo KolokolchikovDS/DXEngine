@@ -158,7 +158,7 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
 
   bufferInserter(
       EBufferInstance::LightingDebug,
-      CBuffer{m_device, EBufferType::RawUav, "Lighting Debug ", 1, 64, core::c_numFlyFrames});
+      CBuffer{m_device, EBufferType::RawUav, "Lighting Debug ", 1, LIGHTING_DEBUG_BUFFER_SIZE, core::c_numFlyFrames});
 }
 
 size_t gfx::CBufferManager::totalMemoryBytes() const
