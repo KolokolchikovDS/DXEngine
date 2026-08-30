@@ -35,6 +35,7 @@ namespace
     {
       case gfx::EBufferInstance::FrameCounts:
       case gfx::EBufferInstance::MeshletCandidates:
+      case gfx::EBufferInstance::VisibleInstanceMatrices:
       case gfx::EBufferInstance::VisibleMeshlets:
       case gfx::EBufferInstance::MeshletCullArgs:
       case gfx::EBufferInstance::MeshletDrawArgs:
@@ -117,8 +118,8 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
               core::c_numFlyFrames});
 
   bufferInserter(
-      EBufferInstance::InstancesData,
-      CBuffer{m_device, EBufferType::StructuredSrv, "Instance Data ", c_initialInstanceCapacity, sizeof(InstanceData),
+      EBufferInstance::InstanceTransforms,
+      CBuffer{m_device, EBufferType::StructuredSrv, "Instance Transforms ", c_initialInstanceCapacity, sizeof(InstanceTransform),
               core::c_numFlyFrames});
 
   bufferInserter(
@@ -140,6 +141,11 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
   bufferInserter(
       EBufferInstance::MeshletCandidates,
       CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Candidates ", MAX_VISIBLE_MESHLETS, sizeof(MeshletCandidate),
+              core::c_numFlyFrames});
+
+  bufferInserter(
+      EBufferInstance::VisibleInstanceMatrices,
+      CBuffer{m_device, EBufferType::StructuredUav, "Visible Instance Matrices ", MAX_VISIBLE_INSTANCES, sizeof(InstanceMatrices),
               core::c_numFlyFrames});
 
   bufferInserter(

@@ -18,8 +18,9 @@ namespace ecs
   struct RenderCommand
   {
     core::EntityId entity;
-    Matrix world;
-    Matrix mvp;
+    Vec3 position;
+    Quat rotation;
+    float scale;
     core::CGpuMeshId meshId;
   };
 
@@ -29,19 +30,19 @@ namespace ecs
     explicit CRenderQueue(size_t initCapacity)
     {
       m_commands.reserve(initCapacity);
-      m_instanceData.reserve(initCapacity);
+      m_instanceTransforms.reserve(initCapacity);
       m_batches.reserve(32);
     }
 
-    void push(core::EntityId id, const Matrix& world, const Matrix& mvp, const core::CGpuMeshId& meshId)
+    void push(core::EntityId id, const Vec3& position, const Quat& rotation, float scale, const core::CGpuMeshId& meshId)
     {
-      m_commands.push_back({id, world, mvp, meshId});
+      m_commands.push_back({id, position, rotation, scale, meshId});
     }
 
     void clear() noexcept
     {
       m_commands.clear();
-      m_instanceData.clear();
+      m_instanceTransforms.clear();
       m_batches.clear();
     }
 
@@ -66,7 +67,11 @@ namespace ecs
       {
         auto szIndex = static_cast<size_t>(idx);
         const auto& cmd = m_commands.at(szIndex);
-        m_instanceData.push_back({cmd.world, cmd.mvp, static_cast<uint32>(m_batches.size())});
+        m_instanceTransforms.push_back(
+            {cmd.position,
+             static_cast<uint32>(m_batches.size()),
+             Vec4{cmd.rotation.x(), cmd.rotation.y(), cmd.rotation.z(), cmd.rotation.w()},
+             Vec4{cmd.scale, cmd.scale, cmd.scale, 0.0f}});
 
         bool isLast     = (idx == size - 1);
         bool keyChanged = (idx < size - 1) && (m_commands[szIndex + 1].meshId != currentMeshId);
@@ -92,12 +97,12 @@ namespace ecs
     }
 
 
-    const FVector<InstanceData>& instanceData() const noexcept { return m_instanceData; }
+    const FVector<InstanceTransform>& instanceTransforms() const noexcept { return m_instanceTransforms; }
     const FVector<core::RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:
     FVector<RenderCommand> m_commands;
-    FVector<InstanceData> m_instanceData;
+    FVector<InstanceTransform> m_instanceTransforms;
     FVector<core::RenderBatch> m_batches;
   };
 }

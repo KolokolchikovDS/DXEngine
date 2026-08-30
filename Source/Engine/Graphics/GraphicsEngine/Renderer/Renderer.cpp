@@ -68,7 +68,7 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   RenderFrameContext context;
   context.pFrameBuffer = &m_frameManager.currentFrameBuffer();
 
-  context.counts.instanceCount   = renderInfo.instanceData.size();
+  context.counts.instanceCount   = renderInfo.instanceTransforms.size();
   context.counts.glyphCount      = renderInfo.characters.size();
   context.counts.debugLinesCount = renderInfo.debugLines.size();
   context.counts.frameIndex      = m_frameIndex;

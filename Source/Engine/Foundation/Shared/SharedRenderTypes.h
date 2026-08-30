@@ -140,12 +140,18 @@ struct PerInstanceData
   float padding[3];
 };
 
-struct InstanceData
+struct InstanceTransform
+{
+  FLOAT3 position; // xyz = world position
+  UINT32 batchIndex;
+  FLOAT4 rotation; // xyzw = unit quaternion
+  FLOAT4 scale;    // xyz = scale
+};
+
+struct InstanceMatrices
 {
   FLOAT4X4 world;
   FLOAT4X4 mvp;
-  UINT32 batchIndex;
-  float padding[3];
 };
 
 struct RawVertex
@@ -221,7 +227,7 @@ struct DispatchIndirectArgs
 
 struct MeshletCandidate
 {
-  UINT32 globalInstanceIdx;
+  UINT32 instanceIdx;
   UINT32 globalMeshletIdx;
   UINT32 vertexOffset;
   UINT32 triangleOffset;
@@ -231,7 +237,7 @@ struct MeshletCandidate
 
 struct MeshletRenderItem
 {
-  UINT32 globalInstanceIdx;
+  UINT32 instanceIdx;
   UINT32 vertexOffset;
   UINT32 triangleOffset;
   UINT32 packedCounts;

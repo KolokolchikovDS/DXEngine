@@ -271,11 +271,7 @@ void ecs::CScene::updateRenderQueue()
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
         if (isVisible(frustum, pos.position, rend.scale, rend.sphere))
-        {
-          auto world = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
-          auto mvp   = m_cameraData.viewProj * world;
-          m_renderQueue.push(id, std::move(world), std::move(mvp), rend.meshId);
-        }
+          m_renderQueue.push(id, pos.position, rot.rotation, rend.scale, rend.meshId);
       });
 
   m_renderQueue.build();

@@ -12,7 +12,7 @@ ByteAddressBuffer g_vertexPos : register(t0);
 ByteAddressBuffer g_vertexAttrs : register(t1);
 StructuredBuffer<uint> g_meshletTriangles : register(t2);
 StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
-StructuredBuffer<InstanceData> g_instanceData : register(t4);
+StructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
 StructuredBuffer<GpuMaterialData> g_materials : register(t6);
 
@@ -236,8 +236,8 @@ void MS(
   
   SetMeshOutputCounts(vertexCount, triangleCount);
   
-  float4x4 instanceMvp = g_instanceData[meshletRi.globalInstanceIdx].mvp;
-  float4x4 world       = g_instanceData[meshletRi.globalInstanceIdx].world;
+  float4x4 instanceMvp = g_visibleInstanceMatrices[meshletRi.instanceIdx].mvp;
+  float4x4 world       = g_visibleInstanceMatrices[meshletRi.instanceIdx].world;
 
   uint materialIndex = meshletRi.materialIndex;
   GpuMaterialData material = g_materials[materialIndex];

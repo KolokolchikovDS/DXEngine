@@ -13,12 +13,13 @@ cbuffer ConstantBuffer : register(b1)
 }
 
 StructuredBuffer<InstancedBatch> g_instancedBatchPayload : register(t0);
-StructuredBuffer<InstanceData> g_instanceData : register(t1);
+StructuredBuffer<InstanceTransform> g_instanceTransforms : register(t1);
 StructuredBuffer<MeshLod> g_meshLods : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t3);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletCandidate> g_meshletCandidates : register(u1);
+RWStructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(u2);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -32,18 +33,24 @@ void CS(uint dtid : SV_DispatchThreadID)
   uint instanceMaterial  = 0;
 
   MeshLod activeLOD = (MeshLod)0;
+  float4x4 world    = (float4x4)0;
+  float4x4 mvp      = (float4x4)0;
 
   [flatten] if (isValidThread)
   {
-    InstanceData instanceData            = g_instanceData[globalInstanceIdx];
-    FrustumData frustum                  = g_frameData.camera.frustum;
-    uint2 resolution                     = g_frameData.resolution;
-    CameraData camera                    = g_frameData.camera;
-    float4x4 world                       = instanceData.world;
-    uint batchIndex                      = instanceData.batchIndex;
-    InstancedBatch instancedBatch = g_instancedBatchPayload[batchIndex];
-    instanceMaterial                     = instancedBatch.materialIndex;
-    float maxScale                       = getMaxScale(world);
+    InstanceTransform instanceTransform    = g_instanceTransforms[globalInstanceIdx];
+    FrustumData frustum                    = g_frameData.camera.frustum;
+    uint2 resolution                       = g_frameData.resolution;
+    CameraData camera                      = g_frameData.camera;
+    float3 position                        = instanceTransform.position.xyz;
+    float3 scale                           = instanceTransform.scale.xyz;
+    uint batchIndex                        = instanceTransform.batchIndex;
+    InstancedBatch instancedBatch          = g_instancedBatchPayload[batchIndex];
+    instanceMaterial                       = instancedBatch.materialIndex;
+    float maxScale                         = max(abs(scale.x), max(abs(scale.y), abs(scale.z)));
+
+    world = buildWorldMatrix(position, instanceTransform.rotation, scale);
+    mvp   = mul(world, camera.viewProj);
 
     float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);
     float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;
@@ -82,32 +89,46 @@ void CS(uint dtid : SV_DispatchThreadID)
   baseMeshletSlot = WaveReadLaneFirst(baseMeshletSlot);
 
   uint waveVisibleInstances = WaveActiveCountBits(visible);
+  uint waveVisiblePrefix    = WavePrefixCountBits(visible);
+  uint baseVisibleSlot      = 0;
   if (WaveIsFirstLane() && waveVisibleInstances > 0)
-    g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveVisibleInstances);
+    g_frameCounters.InterlockedAdd(VISIBLE_INSTANCES_COUNTER_OFFSET, waveVisibleInstances, baseVisibleSlot);
+
+  baseVisibleSlot = WaveReadLaneFirst(baseVisibleSlot);
 
   if (visible)
   {
-    uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
-    for (uint i = 0; i < localMeshletCount; ++i)
+    uint visibleInstanceIdx = baseVisibleSlot + waveVisiblePrefix;
+
+    if (visibleInstanceIdx < MAX_VISIBLE_INSTANCES)
     {
-      uint writeIndex = startSlot + i;
+      InstanceMatrices instanceMatrices;
+      instanceMatrices.world = world;
+      instanceMatrices.mvp   = mvp;
+      g_visibleInstanceMatrices[visibleInstanceIdx] = instanceMatrices;
 
-      if (writeIndex < MAX_VISIBLE_MESHLETS)
+      uint startSlot = baseMeshletSlot + wavePrefixMeshlets;
+      for (uint i = 0; i < localMeshletCount; ++i)
       {
-        MeshletCandidate candidate;
-        candidate.globalInstanceIdx = globalInstanceIdx;
-        candidate.globalMeshletIdx  = activeLOD.meshletOffset + i;
+        uint writeIndex = startSlot + i;
 
-        uint globalMeshletIdx = candidate.globalMeshletIdx;
-        Meshlet meshlet       = g_meshlets[globalMeshletIdx];
+        if (writeIndex < MAX_VISIBLE_MESHLETS)
+        {
+          MeshletCandidate candidate;
+          candidate.instanceIdx      = visibleInstanceIdx;
+          candidate.globalMeshletIdx = activeLOD.meshletOffset + i;
 
-        candidate.vertexOffset   = meshlet.vertexOffset;
-        candidate.triangleOffset = meshlet.triangleOffset;
-        candidate.packedCounts   = (meshlet.vertexCount & 0xFF) |
-                                 ((meshlet.triangleCount & 0xFF) << 8);
-        candidate.materialIndex  = instanceMaterial;
+          uint globalMeshletIdx = candidate.globalMeshletIdx;
+          Meshlet meshlet       = g_meshlets[globalMeshletIdx];
 
-        g_meshletCandidates[writeIndex] = candidate;
+          candidate.vertexOffset   = meshlet.vertexOffset;
+          candidate.triangleOffset = meshlet.triangleOffset;
+          candidate.packedCounts   = (meshlet.vertexCount & 0xFF) |
+                                   ((meshlet.triangleCount & 0xFF) << 8);
+          candidate.materialIndex  = instanceMaterial;
+
+          g_meshletCandidates[writeIndex] = candidate;
+        }
       }
     }
   }

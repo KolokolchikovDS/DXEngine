@@ -23,11 +23,12 @@ namespace gfx
     passDesc.addResource(pushConstantsDesc(sizeof(uint32)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesBatches))
-            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::InstanceTransforms))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletLods))
             .addResource(structuredBufferSrvDesc(EBufferInstance::Meshlets))
             .addResource(rawBufferUavDesc(EBufferInstance::FrameCounts))
-            .addResource(structuredBufferUavDesc(EBufferInstance::MeshletCandidates));
+            .addResource(structuredBufferUavDesc(EBufferInstance::MeshletCandidates))
+            .addResource(structuredBufferUavDesc(EBufferInstance::VisibleInstanceMatrices));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {

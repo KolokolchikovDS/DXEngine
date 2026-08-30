@@ -133,7 +133,7 @@ void app::CApp::gameLoop()
 
   const auto& renderQueue = m_ecsScene.renderQueue();
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
-                                   .instanceData = renderQueue.instanceData(),
+                                   .instanceTransforms = renderQueue.instanceTransforms(),
                                    .batches = renderQueue.batches(),
                                    .characters = debugText,
                                    .debugLines = m_debugDraw.debugRenderQueue(),

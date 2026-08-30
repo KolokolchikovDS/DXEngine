@@ -103,7 +103,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     }
   }
 
-  auto& instanceData     = m_bufferManager.buffer(EBufferInstance::InstancesData);
+  auto& instanceTransforms = m_bufferManager.buffer(EBufferInstance::InstanceTransforms);
   auto& textRenderQueue  = m_bufferManager.buffer(EBufferInstance::TextRenderQueue);
   auto& debugLines       = m_bufferManager.buffer(EBufferInstance::DebugLinesRenderQueue);
   auto& frameDataBuff    = m_bufferManager.buffer(EBufferInstance::FrameData);
@@ -114,7 +114,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
-    instanceData.updateData(cmdList, m_frameIndex, renderInfo.instanceData.data(), renderInfo.instanceData.size());
+    instanceTransforms.updateData(cmdList, m_frameIndex, renderInfo.instanceTransforms.data(), renderInfo.instanceTransforms.size());
     textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
     debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
 

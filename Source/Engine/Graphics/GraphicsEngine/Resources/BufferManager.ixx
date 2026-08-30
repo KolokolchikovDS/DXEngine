@@ -15,7 +15,7 @@ namespace gfx
   {
     Undefined,
 
-    InstancesData,
+    InstanceTransforms,
     InstancesBatches,
     FrameData,
 
@@ -39,6 +39,7 @@ namespace gfx
     // Transient
     FrameCounts,
     MeshletCandidates,
+    VisibleInstanceMatrices,
     VisibleMeshlets,
     MeshletCullArgs,
     MeshletDrawArgs,

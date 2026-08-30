@@ -29,7 +29,7 @@ namespace gfx
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))
             .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleMeshlets))
-            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleInstanceMatrices))
             .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
             .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
             .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))

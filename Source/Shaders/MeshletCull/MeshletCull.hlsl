@@ -7,7 +7,7 @@ cbuffer ConstantBuffer : register(b0)
   FrameData g_frameData;
 }
 
-StructuredBuffer<InstanceData> g_instanceData : register(t0);
+StructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(t0);
 StructuredBuffer<MeshletBounds> g_meshletBounds : register(t1);
 StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t2);
 
@@ -27,10 +27,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   MeshletCandidate candidate;
   if (isValidThread)
   {
-    candidate             = g_meshletCandidates[dispatchMeshletIdx];
-    InstanceData instance = g_instanceData[candidate.globalInstanceIdx];
-    MeshletBounds bounds  = g_meshletBounds[candidate.globalMeshletIdx];
-    FrustumData frustum   = g_frameData.camera.frustum;
+    candidate                    = g_meshletCandidates[dispatchMeshletIdx];
+    InstanceMatrices instance    = g_visibleInstanceMatrices[candidate.instanceIdx];
+    MeshletBounds bounds         = g_meshletBounds[candidate.globalMeshletIdx];
+    FrustumData frustum          = g_frameData.camera.frustum;
 
     float maxScale        = getMaxScale(instance.world);
     float4 centerWorld    = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
@@ -67,11 +67,11 @@ void CS(uint dtid : SV_DispatchThreadID)
     if (writeIndex < MAX_VISIBLE_MESHLETS)
     {
       MeshletRenderItem outItem;
-      outItem.globalInstanceIdx = candidate.globalInstanceIdx;
-      outItem.vertexOffset      = candidate.vertexOffset;
-      outItem.triangleOffset    = candidate.triangleOffset;
-      outItem.packedCounts      = candidate.packedCounts;
-      outItem.materialIndex     = candidate.materialIndex;
+      outItem.instanceIdx    = candidate.instanceIdx;
+      outItem.vertexOffset   = candidate.vertexOffset;
+      outItem.triangleOffset = candidate.triangleOffset;
+      outItem.packedCounts   = candidate.packedCounts;
+      outItem.materialIndex  = candidate.materialIndex;
 
       g_meshletRenderItems[writeIndex] = outItem;
     }

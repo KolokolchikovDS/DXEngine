@@ -3,3 +3,28 @@
 #include "Culling.hlsli"
 #include "Lod.hlsli"
 #include "Hash.hlsli"
+
+
+float4x4 buildWorldMatrix(float3 position, float4 rotation, float3 scale)
+{
+  float x = rotation.x;
+  float y = rotation.y;
+  float z = rotation.z;
+  float w = rotation.w;
+
+  float r00 = 1.0f - 2.0f * (y * y + z * z);
+  float r01 = 2.0f * (x * y + z * w);
+  float r02 = 2.0f * (x * z - y * w);
+  float r10 = 2.0f * (x * y - z * w);
+  float r11 = 1.0f - 2.0f * (x * x + z * z);
+  float r12 = 2.0f * (y * z + x * w);
+  float r20 = 2.0f * (x * z + y * w);
+  float r21 = 2.0f * (y * z - x * w);
+  float r22 = 1.0f - 2.0f * (x * x + y * y);
+
+  return float4x4(
+      float4(scale.x * r00, scale.x * r01, scale.x * r02, 0.0f),
+      float4(scale.y * r10, scale.y * r11, scale.y * r12, 0.0f),
+      float4(scale.z * r20, scale.z * r21, scale.z * r22, 0.0f),
+      float4(position, 1.0f));
+}

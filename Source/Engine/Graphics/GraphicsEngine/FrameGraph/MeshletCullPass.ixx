@@ -21,7 +21,7 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "MeshletCull"};
     passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
-            .addResource(structuredBufferSrvDesc(EBufferInstance::InstancesData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleInstanceMatrices))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletBounds))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletCandidates))
             .addResource(rawBufferUavDesc(EBufferInstance::FrameCounts))

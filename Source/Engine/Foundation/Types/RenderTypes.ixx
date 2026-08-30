@@ -191,7 +191,7 @@ export namespace core
   struct SceneRenderInfo
   {
     const CameraData& camera;
-    const FVector<InstanceData>& instanceData;
+    const FVector<InstanceTransform>& instanceTransforms;
     const FVector<RenderBatch>& batches;
     const FVector<CharacterRenderPayload>& characters;
     const FVector<DebugLineRenderItem>& debugLines;
