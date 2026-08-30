@@ -95,9 +95,6 @@ export namespace ecs
   template <typename... Ts>
   concept AllAreComponents = (IsComponent<Ts> && ...);
 
-  template <typename... Types>
-  concept IsStringView = (std::is_same_v<std::decay<Types>, std::string_view> && ...);
-
   template <typename T>
   concept StringViewLike = std::is_convertible_v<T, std::string_view>;
 }

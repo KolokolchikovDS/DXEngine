@@ -30,7 +30,6 @@ namespace core
     {
       m_commands.reserve(initCapacity);
       m_instanceData.reserve(initCapacity);
-      m_entities.reserve(initCapacity);
       m_batches.reserve(32);
     }
 
@@ -43,7 +42,6 @@ namespace core
     {
       m_commands.clear();
       m_instanceData.clear();
-      m_entities.clear();
       m_batches.clear();
     }
 
@@ -69,7 +67,6 @@ namespace core
         auto szIndex = static_cast<size_t>(i);
         const auto& cmd = m_commands.at(szIndex);
         m_instanceData.push_back({cmd.world, cmd.mvp, static_cast<uint32>(m_batches.size())});
-        m_entities.push_back(cmd.entity);
 
         bool isLast     = (i == size - 1);
         bool keyChanged = (i < size - 1) && (m_commands[szIndex + 1].meshId != currentMeshId);
@@ -101,7 +98,6 @@ namespace core
   private:
     FVector<RenderCommand> m_commands;
     FVector<InstanceData> m_instanceData;
-    FVector<EntityId> m_entities;
     FVector<RenderBatch> m_batches;
   };
 }

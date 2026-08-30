@@ -186,11 +186,5 @@ namespace math
     }
 
     CMatrix toRotationMatrix() const noexcept { return CMatrix{DirectX::XMMatrixRotationQuaternion(toSIMD())}; }
-
-    // FString toString() const
-    // {
-    //   return FString{"X: "} + utils::toString(m_x) + FString{" Y: "} + utils::toString(m_y) + FString{" Z: "}
-    //          + utils::toString(m_z) + FString{" W: "} + utils::toString(m_w);
-    // }
   };
 }

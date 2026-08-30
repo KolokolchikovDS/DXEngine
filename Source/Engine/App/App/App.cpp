@@ -37,59 +37,6 @@ using namespace ecs;
 
 namespace
 {
-  void createDynamicScene(const asset::CAssetManager& assets, ecs::CScene& scene)
-  {
-    const float maxVel    = 30.0f;
-    const float maxAngVel = 5.0f;
-    const float pos       = 10000.0f;
-    const int count       = 300;
-
-    if (const auto pDuckMesh = assets.mesh(asset::c_duckMeshName))
-    {
-      for (int i = 0; i < count; ++i)
-        for (int j = 0; j < count; ++j)
-        {
-          auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
-          scene.world().add<BaseArchetype>(
-              PositionComp{math::createRandomVec3(-pos, pos)},
-              RotationComp{},
-              VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-              AngularVelocityComp{randAngVel.toRotator()},
-              RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
-        }
-    }
-
-    if (const auto pHelmetMesh = assets.mesh(asset::c_helmetMeshName))
-    {
-      for (int i = 0; i < count; ++i)
-        for (int j = 0; j < count; ++j)
-        {
-          auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
-          scene.world().add<BaseArchetype>(
-              PositionComp{math::createRandomVec3(-pos, pos)},
-              RotationComp{},
-              VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-              AngularVelocityComp{randAngVel.toRotator()},
-              RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
-        }
-    }
-
-    if (const auto pSuzanneMesh = assets.mesh(asset::c_suzanneMeshName))
-    {
-      for (int i = 0; i < count; ++i)
-        for (int j = 0; j < count; ++j)
-        {
-          auto randAngVel = math::createRandomVec3(-maxAngVel, maxAngVel);
-          scene.world().add<BaseArchetype>(
-              PositionComp{math::createRandomVec3(-pos, pos)},
-              RotationComp{},
-              VelocityComp{math::createRandomVec3(-maxVel, maxVel)},
-              AngularVelocityComp{randAngVel.toRotator()},
-              RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
-        }
-    }
-  }
-
   void createStaticScene(const asset::CAssetManager& assets, ecs::CScene& scene)
   {
     float step = 50.0f;
@@ -249,8 +196,7 @@ m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the s
   m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};
   m_sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
 
-  createStaticScene(m_assetManager, m_ecsScene);
-  //createDynamicScene(m_assetManager, m_ecsScene);
+createStaticScene(m_assetManager, m_ecsScene);
 }
 
 void app::CApp::defaultInputRegistration()

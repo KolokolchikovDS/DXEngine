@@ -1,7 +1,6 @@
 module;
 #include <tbb/tbb.h>
 #include <optional>
-#include <ostream>
 #include <string_view>
 #include <tuple>
 
@@ -13,7 +12,6 @@ import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
 import Engine.Foundation.EntityId;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.StringUtils;
 import Engine.Foundation.TbbUtils;
 
 
@@ -121,30 +119,6 @@ export namespace ecs
     }
 
     void setName(std::string_view name) { m_name = FString{name}; }
-
-    friend std::ostream& operator<<(std::ostream& os, const Archetype<TComponents...>& arch)
-    {
-      utils::formatToStream(os, "Archetype: {} (Count: {})\n", arch.m_name, arch.m_entityIDs.size());
-
-      const size_t count = arch.m_entityIDs.size();
-      for (size_t i = 0; i < count; ++i)
-        arch.printEntity(os, arch.m_entityIDs[i]);
-
-      return os;
-    }
-
-    std::ostream& printEntity(std::ostream& os, core::EntityId id) const
-    {
-      auto it = m_entities.find(id);
-      if (it == m_entities.end())
-        return os;
-
-      const size_t index = it->second;
-      utils::formatToStream(os, "Entity {} in {}: ", id, m_name);
-      std::apply([&](const auto&... storage) { ((os << storage[index] << " "), ...); }, m_storage);
-      os << "\n";
-      return os;
-    }
 
     void clear() noexcept
     {

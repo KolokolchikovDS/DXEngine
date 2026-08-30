@@ -82,6 +82,5 @@ export namespace gfx
     nvrhi::IDevice* m_device  = nullptr;
     nvrhi::TextureDesc m_desc = {};
     FVector<nvrhi::TextureHandle> m_handles;
-    size_t m_readIndex = 0;
   };
 }

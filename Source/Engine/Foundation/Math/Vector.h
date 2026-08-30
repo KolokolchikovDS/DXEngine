@@ -22,8 +22,6 @@ namespace math
 
 namespace math
 {
- // const FArray<FString, 4> vectorDebugInfo{"X: ", " Y: ", " Z: ", " W: "};
-
   // macro to disable the function and impose requirements to vector size
 #define REQUIRES_SIZE_EQ(n)                                                                                                                \
   template <size_t N = size>                                                                                                               \
@@ -546,15 +544,6 @@ namespace math
     }
 
     //================= HELPERS =================
-    // FString toString() const
-    // {
-    //   FString res{};
-    //   res.reserve(128);
-    //   for (size_t i = 0; i < size; ++i)
-    //     res += vectorDebugInfo[i] + utils::toString(m_data[i]);
-    //   return res;
-    // }
-
     REQUIRES_IS_FLOATING_POINT
     CRotator<float> toRotator() const noexcept
     {

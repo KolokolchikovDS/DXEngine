@@ -129,11 +129,5 @@ namespace math
     void resetTranslation() noexcept { m_translation = CVector<float, 3>::zero(); }
     void resetRotation() noexcept { m_rotation = CQuaternion<float>{}; }
     void resetScale() noexcept { m_scale = CVector<float, 3>::one(); }
-
-    // FString toString() const
-    // {
-    //   return FString("Translation: ") + m_translation.toString() + FString{"\nRotation: "} + m_rotation.toString()
-    //          + FString{"\nScale: "} + m_scale.toString();
-    // }
   };
 }

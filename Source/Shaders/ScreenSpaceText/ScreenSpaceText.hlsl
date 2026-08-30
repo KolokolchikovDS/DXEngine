@@ -1,7 +1,6 @@
 
 #include "SharedRenderTypes.h"
 
-static const uint SOLID = 0;
 static const uint CONVEX = 1;
 static const uint CONCAVE = 2;
 

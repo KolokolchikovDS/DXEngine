@@ -20,8 +20,6 @@ export namespace ecs
   {
     std::tuple<Archetypes...> m_archetypes;
 
-    FArray<void*, sizeof...(Archetypes)> m_archetypePtrs;
-
     using ArchetypeIdx = size_t;
     FHashFlatMap<core::EntityId, ArchetypeIdx> m_entityArchetypes;
 
@@ -30,7 +28,6 @@ export namespace ecs
       requires(sizeof...(TNames) == sizeof...(Archetypes)) && (std::is_convertible_v<TNames, std::string_view> && ...)
     constexpr explicit World(TNames&&... names)
     {
-      initArchetypePtrs(std::make_index_sequence<sizeof...(Archetypes)>{});
       setNames(std::forward<TNames>(names)...);
     }
 
@@ -148,26 +145,6 @@ export namespace ecs
           });
     }
 
-    friend std::ostream& operator<<(std::ostream& os, const World& world)
-    {
-      os << "=== World Dump ===\n";
-      std::apply([&](const auto&... arch) { ((os << arch << "\n"), ...); }, world.m_archetypes);
-      return os;
-    }
-
-    std::ostream& printEntity(std::ostream& os, core::EntityId id)
-    {
-      auto it = m_entityArchetypes.find(id);
-      if (it == m_entityArchetypes.end())
-      {
-        os << "Entity " << id << " not found in World.\n";
-        return os;
-      }
-      const size_t archIndex = it->second;
-      utils::visitTupleAt(m_archetypes, archIndex, [&](const auto& arch) { arch.printEntity(os, id); });
-      return os;
-    }
-
     void clear()
     {
       m_entityArchetypes.clear();
@@ -196,12 +173,6 @@ export namespace ecs
     {
       if constexpr (HasAllComponents<TArch, TComponents...>)
         arch.template forEach<TComponents...>(func, policy);
-    }
-
-    template <size_t... I>
-    void initArchetypePtrs(std::index_sequence<I...>)
-    {
-      ((m_archetypePtrs[I] = &std::get<I>(m_archetypes)), ...);
     }
 
     template <typename... TNames>

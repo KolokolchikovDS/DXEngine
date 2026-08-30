@@ -3,8 +3,6 @@ module;
 #include <span>
 export module Engine.Runtime.Debug.DrawManager;
 
-import Engine.Runtime.Debug.Primitives;
-
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
