@@ -19,11 +19,6 @@ namespace gfx
 {
   void CFrameGraph::updateRenderPassBindingSets()
   {
-    const auto generation = m_resourceManager.resourceGeneration();
-    if (generation == m_lastBindingSetGeneration)
-      return;
-
-    m_lastBindingSetGeneration = generation;
     for (auto& pass : m_renderPasses)
       pass.updateBindingSet(createBindingSet(m_device, m_resourceManager, pass.bindingLayout(), pass.passDesc()));
   }

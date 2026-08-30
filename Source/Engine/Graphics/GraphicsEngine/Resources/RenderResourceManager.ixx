@@ -100,8 +100,6 @@ namespace gfx
 
     dx12::GpuMemoryInfo gpuMemoryInfo() const;
 
-    uint64 resourceGeneration() const noexcept { return m_resourceGeneration; }
-
     nvrhi::BufferHandle countersReadbackBuffer(size_t frameIndex) const
     {
       return m_countersReadback[frameIndex % core::c_numFlyFrames];
@@ -124,7 +122,6 @@ namespace gfx
     nvrhi::DeviceHandle m_device;
     size_t m_frameIndex = 0;
     size_t m_frameCount = 0;
-    uint64 m_resourceGeneration = 0;
 
     CBufferManager m_bufferManager;
     CTextureManager m_textureManager;

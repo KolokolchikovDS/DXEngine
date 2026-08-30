@@ -1,7 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
-#include <limits>
 export module Engine.Graphics.FrameGraph;
 
 import Engine.Graphics.Core.Types;
@@ -52,7 +51,6 @@ namespace gfx
     size_t m_frameIndex = 0;
     bool m_hasPreviousSample = false;
     bool m_passTimesValid    = false;
-    uint64 m_lastBindingSetGeneration = std::numeric_limits<uint64_t>::max();
     FVector<float> m_passTimesMs;
     FVector<nvrhi::TimerQueryHandle> m_passTimers;
   };
