@@ -140,6 +140,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
 
 void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
 {
+  ++m_resourceGeneration;
   auto& glyphVertexBuffer   = m_bufferManager.buffer(EBufferInstance::GlyphVertices);
   auto& glyphTriangleBuffer = m_bufferManager.buffer(EBufferInstance::GlyphTriangles);
   auto& glyphPrimitives     = m_bufferManager.buffer(EBufferInstance::GlyphPrimitives);
@@ -171,6 +172,7 @@ void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
 
 core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::DecodedTextureData& texture)
 {
+  ++m_resourceGeneration;
   if (!texture.valid || texture.pixels.empty())
   {
     logError("Failed to allocate texture, invalid data: ", texture.debugName);
@@ -233,6 +235,7 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
 
 int32 gfx::CRenderResourceManager::allocateMaterial(const GpuMaterialData& material)
 {
+  ++m_resourceGeneration;
   auto& materials = m_bufferManager.buffer(EBufferInstance::Materials);
 
   auto cmdList = m_device->createCommandList();
@@ -249,6 +252,7 @@ int32 gfx::CRenderResourceManager::allocateMaterial(const GpuMaterialData& mater
 
 core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry meshletGeo)
 {
+  ++m_resourceGeneration;
   auto& vertexPositions  = m_bufferManager.buffer(EBufferInstance::MeshletVertexPositions);
   auto& vertexAttributes = m_bufferManager.buffer(EBufferInstance::MeshletVertexAttributes);
   auto& triangles        = m_bufferManager.buffer(EBufferInstance::MeshletTriangles);

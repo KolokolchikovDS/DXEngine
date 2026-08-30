@@ -32,18 +32,26 @@ namespace gfx
     .addResource(structuredBufferSrvDesc(EBufferInstance::TextRenderQueue))
     .addResource(pushConstantsDesc(sizeof(Matrix) + sizeof(Vec4)));
 
-    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    PassExecuteFunction execFunc = [textFramebuffer = nvrhi::FramebufferHandle{}](
+                                     const CRenderPass& pass,
+                                     nvrhi::CommandListHandle cmdList,
+                                     const RenderFrameContext& context) mutable
     {
       auto msaaTexture = pass.resourceManager().textureHandle(ETextureInstance::ScreenSpaceTextMsaa);
       cmdList->clearTextureFloat(msaaTexture, nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
 
-      nvrhi::FramebufferDesc fbDesc;
-      fbDesc.addColorAttachment(msaaTexture);
-      auto textFramebuffer = context.device->createFramebuffer(fbDesc);
-      
+      if (!textFramebuffer || textFramebuffer->getDesc().colorAttachments[0].texture != msaaTexture)
+      {
+        nvrhi::FramebufferDesc fbDesc;
+        fbDesc.addColorAttachment(msaaTexture);
+        textFramebuffer = context.device->createFramebuffer(fbDesc);
+      }
+
+      const auto& framebufferInfo = textFramebuffer->getFramebufferInfo();
+      const auto width            = static_cast<float>(framebufferInfo.width);
+      const auto height           = static_cast<float>(framebufferInfo.height);
+
       nvrhi::ViewportState viewportState;
-      const auto width  = static_cast<float>(textFramebuffer->getFramebufferInfo().width);
-      const auto height = static_cast<float>(textFramebuffer->getFramebufferInfo().height);
       viewportState.addViewportAndScissorRect(nvrhi::Viewport(width, height));
 
       struct DebugTextConstants
