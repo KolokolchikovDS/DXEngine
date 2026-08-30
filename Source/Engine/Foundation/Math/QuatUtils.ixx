@@ -2,8 +2,8 @@ module;
 #include "Vector.h"
 #include "Quat.h"
 
-export module Engine.Foundation.Math:QuatUtils;
-import :VectorUtils;
+export module Engine.Foundation.QuatUtils;
+import Engine.Foundation.VectorUtils;
 
 export namespace math
 {

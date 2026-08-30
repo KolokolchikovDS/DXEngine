@@ -5,10 +5,10 @@ module;
 #include "Matrix.h"
 #include <tuple>
 
-export module Engine.Foundation.Math:Transform;
+export module Engine.Foundation.Transform;
 import Engine.Foundation.CoreTypes;
-import :VectorUtils;
-import :MatrixUtils;
+import Engine.Foundation.VectorUtils;
+import Engine.Foundation.MatrixUtils;
 
 
 

@@ -1,11 +1,11 @@
 module;
-export module Engine.Foundation.EventSystem:EventStorage;
+export module Engine.Foundation.EventStorage;
 import Engine.Foundation.CoreTypes;
-import :Event;
+import Engine.Foundation.Event;
 
 namespace eventSystem
 {
-  struct EventStorage
+  export struct EventStorage
   {
     // Main WindowEvent
     CEvent<> OnPauseApp{"OnPauseApp"};

@@ -4,7 +4,7 @@ module;
 #include "Rotator.h"
 #include "Quat.h"
 #include "Helper.h"
-export module Engine.Foundation.Math:MatrixUtils;
+export module Engine.Foundation.MatrixUtils;
 
 
 export namespace math

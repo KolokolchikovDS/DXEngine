@@ -58,6 +58,9 @@ Do not add new cross-layer or third-party dependencies without a strong reason.
 - C++23 modules (`.ixx`) are the primary form of engine code
 - Module names follow `Engine.<Layer>.<Name>` (e.g. `Engine.Graphics.FrameGraph`,
   `Engine.Foundation.CoreTypes`)
+- Do not use module partitions (`module Foo:Part;`); MSVC cannot split a partition into
+  interface (`.ixx`) + implementation (`.cpp`) files, so partitions cannot grow - use
+  regular modules only
 - `.cpp` files hold non-exported implementation units (e.g. `Renderer.cpp` for `Renderer.ixx`)
 - Small interfaces (roughly up to 100 lines total) may be fully implemented in the `.ixx`;
   anything larger must move its implementations into the matching `.cpp` file

@@ -3,7 +3,7 @@ module;
 #include <vector>
 #include <type_traits>
 #include <ranges>
-export module Engine.Foundation.EventSystem:Event;
+export module Engine.Foundation.Event;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CoreTypes;
 

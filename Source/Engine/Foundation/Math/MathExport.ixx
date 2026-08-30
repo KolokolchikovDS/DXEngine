@@ -6,10 +6,10 @@ module;
 #include "Helper.h"
 
 export module Engine.Foundation.Math;
-export import :QuatUtils;
-export import :VectorUtils;
-export import :Transform;
-export import :MatrixUtils;
+export import Engine.Foundation.QuatUtils;
+export import Engine.Foundation.VectorUtils;
+export import Engine.Foundation.Transform;
+export import Engine.Foundation.MatrixUtils;
 
 import Engine.Foundation.CoreTypes;
 

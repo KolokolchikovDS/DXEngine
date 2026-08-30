@@ -2,7 +2,7 @@ module;
 #include "Vector.h"
 #include "Quat.h"
 
-export module Engine.Foundation.Math:VectorUtils;
+export module Engine.Foundation.VectorUtils;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Random;
 

@@ -1,9 +1,10 @@
 module;
 #include <concepts>
+#include <functional>
 export module Engine.Foundation.EventSystem;
-import :Event;
-import :EventHandler;
-import :EventStorage;
+import Engine.Foundation.Event;
+import Engine.Foundation.EventHandler;
+import Engine.Foundation.EventStorage;
 
 
 

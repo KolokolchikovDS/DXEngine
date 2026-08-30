@@ -1,6 +1,6 @@
 module;
 #include <optional>
-export module Engine.App:Timer;
+export module Engine.App.Timer;
 import Engine.Foundation.Timer;
 import Engine.Foundation.CoreTypes;
 
