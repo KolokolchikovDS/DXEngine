@@ -65,26 +65,6 @@ namespace
     DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &borderColor, sizeof(borderColor));
   }
 
-  RECT computeWindowRectForClient(POINT monitorOrigin, SIZE clientSize, DWORD style, DWORD exStyle, UINT dpi)
-  {
-    RECT rc = {0, 0, clientSize.cx, clientSize.cy};
-
-    if (dpi != 0 && AdjustWindowRectExForDpi(&rc, style, FALSE, exStyle, dpi))
-      AdjustWindowRectExForDpi(&rc, style, FALSE, exStyle, dpi);
-    else
-      AdjustWindowRectEx(&rc, style, FALSE, exStyle);
-
-    const LONG width  = rc.right - rc.left;
-    const LONG height = rc.bottom - rc.top;
-
-    rc.left   = monitorOrigin.x - width / 2;
-    rc.top    = monitorOrigin.y - height / 2;
-    rc.right  = rc.left + width;
-    rc.bottom = rc.top + height;
-
-    return rc;
-  }
-
   MONITORINFOEX getMonitorInfoForPoint(POINT pt)
   {
     MONITORINFOEX mi{};

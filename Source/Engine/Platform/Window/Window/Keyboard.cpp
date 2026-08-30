@@ -86,19 +86,13 @@ bool wnd::CKeyboard::isAutoRepeatEnabled() const
 
 void wnd::CKeyboard::onKeyPressed(unsigned char keycode)
 {
-  if (!m_isAutorepeatEnabled && m_keyStates[keycode])
+  if (m_keyStates[keycode] && !m_isAutorepeatEnabled)
     return;
 
-  if (m_keyStates[keycode])
-  {
-    if (m_isAutorepeatEnabled)
-      m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Press, keycode));
-  }
-  else
-  {
+  if (!m_keyStates[keycode])
     m_keyStates[keycode] = true;
-    m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Press, keycode));
-  }
+
+  m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Press, keycode));
   trimBuffer(m_keyBuffer);
 }
 

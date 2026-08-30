@@ -39,7 +39,7 @@ namespace debug
 
     bool setStaticPart(const FU32String& str) noexcept
     {
-      if (m_staticPart.c_str() == str.c_str())
+      if (m_staticPart.compare(str) == 0)
         return false;
       m_staticPart = str;
       bakeStaticPart();
@@ -48,7 +48,7 @@ namespace debug
 
     bool setDynamicPart(const FU32String& str) noexcept
     {
-      if (m_dynamicPart.c_str() == str.c_str())
+      if (m_dynamicPart.compare(str) == 0)
         return false;
       m_dynamicPart = str;
       bakeDynamicPart();

@@ -6,6 +6,7 @@ export module Engine.Graphics.RHI.DX12.PipelineStats;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Constants;
 import Engine.Foundation.RenderTypes;
+import Engine.Graphics.RHI.DX12.CheckError;
 
 namespace dx12
 {
@@ -19,7 +20,7 @@ namespace dx12
       D3D12_QUERY_HEAP_DESC heapDesc = {};
       heapDesc.Count                 = 1;
       heapDesc.Type                  = D3D12_QUERY_HEAP_TYPE_PIPELINE_STATISTICS1;
-      d3d12Device->CreateQueryHeap(&heapDesc, IID_PPV_ARGS(&m_queryHeap));
+      d3d12Device->CreateQueryHeap(&heapDesc, IID_PPV_ARGS(&m_queryHeap)) >> Check;
 
       uint64 bufferSize = sizeof(D3D12_QUERY_DATA_PIPELINE_STATISTICS1) * core::c_numFlyFrames;
 
@@ -42,7 +43,7 @@ namespace dx12
           D3D12_RESOURCE_STATE_COPY_DEST, 
           nullptr,
           IID_PPV_ARGS(&m_resultBuffer)
-      );
+      ) >> Check;
       
       D3D12_HEAP_PROPERTIES readbackHeapProps = {};
       readbackHeapProps.Type                  = D3D12_HEAP_TYPE_READBACK;
@@ -54,7 +55,7 @@ namespace dx12
           D3D12_RESOURCE_STATE_COPY_DEST,
           nullptr,
           IID_PPV_ARGS(&m_readbackBuffer)
-      );
+      ) >> Check;
     }
 
     void begin(nvrhi::ICommandList* cmdList, size_t frameIndex)

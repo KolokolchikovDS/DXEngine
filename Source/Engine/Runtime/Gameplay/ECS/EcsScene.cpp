@@ -1,6 +1,7 @@
 module;
 #include <tbb/tbb.h>
 #include <Shared/SharedRenderTypes.h>
+#include <Core/CheckMacros.h>
 #include <cmath>
 #include <algorithm>
 module Engine.Runtime.Gameplay.Ecs.Scene;
@@ -310,22 +311,18 @@ void ecs::CScene::updateFrameConstants()
 
   // TODO: Optimize this. Need create once and simple move each frame.
   auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
-  if (!oCameraView.has_value())
-    logError("ecs::CEcsScene::frameConstants - tryGetView failed");
+  CHECK_MSG(oCameraView.has_value(), "updateFrameConstants - camera view is missing");
 
   auto& cameraView = oCameraView.value();
 
   auto pPosition = cameraView.getPtr<PositionComp>();
-  if (!pPosition)
-    logError("ecs::CEcsScene::frameConstants - getPtr<PositionComp> failed");
+  CHECK_MSG(pPosition, "updateFrameConstants - PositionComp is missing");
 
   auto pRotation = cameraView.getPtr<RotationComp>();
-  if (!pRotation)
-    logError("ecs::CEcsScene::frameConstants - getPtr<RotationComp> failed");
+  CHECK_MSG(pRotation, "updateFrameConstants - RotationComp is missing");
 
   auto pCamera = cameraView.getPtr<PerspectiveCameraComp>();
-  if (!pCamera)
-    logError("ecs::CEcsScene::frameConstants - getPtr<PerspectiveCameraComp> failed");
+  CHECK_MSG(pCamera, "updateFrameConstants - PerspectiveCameraComp is missing");
 
   const float farClip    = pCamera->zFar;
   const auto aspectRatio = static_cast<float>(m_window.width) / static_cast<float>(m_window.height);

@@ -31,13 +31,6 @@ namespace math
   }
 
   template <typename T>
-    requires(std::is_floating_point_v<T>)
-  constexpr T sqrt(T val) noexcept
-  {
-    return val * val;
-  }
-
-  template <typename T>
     requires std::is_floating_point_v<T>
   T normalizeAngle360(T angle) noexcept
   {

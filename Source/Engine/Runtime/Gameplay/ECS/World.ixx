@@ -114,7 +114,7 @@ export namespace ecs
     {
       static_assert(AllAreComponents<T1, TRest...>, "World::forEach<Ts...>: One or more template arguments are not valid Components.");
 
-      forEachImpl<T1, TRest...>(func);
+      forEachImpl<T1, TRest...>(func, policy);
     }
 
     template <typename Func>

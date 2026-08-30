@@ -15,7 +15,7 @@ namespace eventSystem
 
     // Reallocate Buffers Event
     CEvent<nvrhi::BufferHandle> OnVertexBufferReallocated{"OnVertexBufferReallocated"};
-    CEvent<nvrhi::BufferHandle> OnIndexBufferReallocated{"OnVertexBufferReallocated"};
+    CEvent<nvrhi::BufferHandle> OnIndexBufferReallocated{"OnIndexBufferReallocated"};
     
     // test events
     CEvent<int32, int32> testEventInts{"testEventInts"};

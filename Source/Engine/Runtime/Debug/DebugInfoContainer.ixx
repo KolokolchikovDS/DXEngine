@@ -22,7 +22,7 @@ namespace debug
 
     bool operator==(const CDebugRawString& rhs) const noexcept
     {
-      return staticPart.c_str() == rhs.staticPart.c_str();
+      return staticPart.compare(rhs.staticPart) == 0;
     }
   };
 
