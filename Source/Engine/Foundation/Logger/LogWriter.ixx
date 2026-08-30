@@ -6,20 +6,20 @@ export module Engine.Foundation.LogWriter;
 
 namespace logger
 {
-  inline constexpr bool g_isLogWritingToOutput  = true;
-  inline constexpr bool g_isLogWritingToConsole = true;
-  inline constexpr bool g_isLogWritingToFile    = false;
+  inline constexpr bool c_isLogWritingToOutput  = true;
+  inline constexpr bool c_isLogWritingToConsole = true;
+  inline constexpr bool c_isLogWritingToFile    = false;
 
   export class CLogWriter
   {
   public:
     static void writeLog(const char* str)
     {
-      if constexpr (g_isLogWritingToOutput)
+      if constexpr (c_isLogWritingToOutput)
         writeOnOutput(str);
-      if constexpr (g_isLogWritingToConsole)
+      if constexpr (c_isLogWritingToConsole)
         writeOnConsole(str);
-      if constexpr (g_isLogWritingToFile)
+      if constexpr (c_isLogWritingToFile)
         writeOnFile(str);
     }
 

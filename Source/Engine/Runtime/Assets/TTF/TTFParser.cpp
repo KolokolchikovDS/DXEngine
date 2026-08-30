@@ -24,11 +24,11 @@ namespace asset
 
     using TTF_FONT_MEM_CPY = void(*)(void*, const char*);
 
-    thread_local TTF_FONT_MEM_CPY get2b;
-    thread_local TTF_FONT_MEM_CPY get4b;
-    thread_local TTF_FONT_MEM_CPY get8b;
-    thread_local uint32 little_endian_test = 0x01234567;
-    thread_local bool endian_tested        = false;
+    thread_local TTF_FONT_MEM_CPY g_get2b;
+    thread_local TTF_FONT_MEM_CPY g_get4b;
+    thread_local TTF_FONT_MEM_CPY g_get8b;
+    thread_local uint32 g_littleEndianTest = 0x01234567;
+    thread_local bool g_endianTested        = false;
 
     struct Flags
     {
@@ -231,9 +231,9 @@ namespace asset
 
     uint32 TTFHeader::parse(const char* data, uint32 offset)
     {
-      get4b(&version, data + offset);
+      g_get4b(&version, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get2b(&numTables, data + offset);
+      g_get2b(&numTables, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
       offset += static_cast<uint32>(sizeof(uint16)) * 3;
       return offset;
@@ -241,106 +241,106 @@ namespace asset
 
     uint32 TableEntry::parse(const char* data, uint32 offset)
     {
-      get4b(&tag, data + offset);
+      g_get4b(&tag, data + offset);
       std::memcpy(tagstr, data + offset, sizeof(uint32));
       tagstr[4] = '\0';
       offset += static_cast<uint32>(sizeof(uint32));
-      get4b(&checkSum, data + offset);
+      g_get4b(&checkSum, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get4b(&offsetPos, data + offset);
+      g_get4b(&offsetPos, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get4b(&length, data + offset);
+      g_get4b(&length, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
       return offset;
     }
 
     uint32 HeadTable::parse(const char* data, uint32 offset)
     {
-      get4b(&tableVersion, data + offset);
+      g_get4b(&tableVersion, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get4b(&fontRevision, data + offset);
+      g_get4b(&fontRevision, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get4b(&checkSumAdjustment, data + offset);
+      g_get4b(&checkSumAdjustment, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get4b(&magicNumber, data + offset);
+      g_get4b(&magicNumber, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get2b(&flags, data + offset);
+      g_get2b(&flags, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&unitsPerEm, data + offset);
+      g_get2b(&unitsPerEm, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get8b(&createdDate, data + offset);
+      g_get8b(&createdDate, data + offset);
       offset += static_cast<uint32>(sizeof(int64));
-      get8b(&modifiedData, data + offset);
+      g_get8b(&modifiedData, data + offset);
       offset += static_cast<uint32>(sizeof(int64));
-      get2b(&xMin, data + offset);
+      g_get2b(&xMin, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&yMin, data + offset);
+      g_get2b(&yMin, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&xMax, data + offset);
+      g_get2b(&xMax, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&yMax, data + offset);
+      g_get2b(&yMax, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&macStyle, data + offset);
+      g_get2b(&macStyle, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&lowestRecPPEM, data + offset);
+      g_get2b(&lowestRecPPEM, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&fontDirectionHintl, data + offset);
+      g_get2b(&fontDirectionHintl, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&indexToLocFormat, data + offset);
+      g_get2b(&indexToLocFormat, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&glyphDataFormat, data + offset);
+      g_get2b(&glyphDataFormat, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
       return offset;
     }
 
     uint32 MaximumProfile::parse(const char* data, uint32 offset)
     {
-      get4b(&version, data + offset);
+      g_get4b(&version, data + offset);
       offset += static_cast<uint32>(sizeof(uint32));
-      get2b(&numGlyphs, data + offset);
+      g_get2b(&numGlyphs, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxPoints, data + offset);
+      g_get2b(&maxPoints, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxContours, data + offset);
+      g_get2b(&maxContours, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxCompositePoints, data + offset);
+      g_get2b(&maxCompositePoints, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxCompositeContours, data + offset);
+      g_get2b(&maxCompositeContours, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxZones, data + offset);
+      g_get2b(&maxZones, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxTwilightPoints, data + offset);
+      g_get2b(&maxTwilightPoints, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxStorage, data + offset);
+      g_get2b(&maxStorage, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxFunctionDefs, data + offset);
+      g_get2b(&maxFunctionDefs, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxInstructionDefs, data + offset);
+      g_get2b(&maxInstructionDefs, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxStackElements, data + offset);
+      g_get2b(&maxStackElements, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxSizeOfInstructions, data + offset);
+      g_get2b(&maxSizeOfInstructions, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxComponentElements, data + offset);
+      g_get2b(&maxComponentElements, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&maxComponentDepth, data + offset);
+      g_get2b(&maxComponentDepth, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
       return offset;
     }
 
     uint32 NameValue::parse(const char* data, uint32 offset)
     {
-      get2b(&platformID, data + offset);
+      g_get2b(&platformID, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&encodingID, data + offset);
+      g_get2b(&encodingID, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&languageID, data + offset);
+      g_get2b(&languageID, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&nameID, data + offset);
+      g_get2b(&nameID, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&length, data + offset);
+      g_get2b(&length, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&offset_value, data + offset);
+      g_get2b(&offset_value, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
       return offset;
     }
@@ -353,11 +353,11 @@ namespace asset
     {
       const uint32 offset_start = offset;
 
-      get2b(&format, data + offset);
+      g_get2b(&format, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&count, data + offset);
+      g_get2b(&count, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&stringOffset, data + offset);
+      g_get2b(&stringOffset, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
 
       nameRecord.resize(count);
@@ -415,34 +415,34 @@ namespace asset
 
     uint32 HHEATable::parse(const char* data, uint32 offset)
     {
-      get2b(&majorVersion, data + offset);
+      g_get2b(&majorVersion, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&minorVersion, data + offset);
+      g_get2b(&minorVersion, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&Ascender, data + offset);
+      g_get2b(&Ascender, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&Descender, data + offset);
+      g_get2b(&Descender, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&LineGap, data + offset);
+      g_get2b(&LineGap, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&advanceWidthMax, data + offset);
+      g_get2b(&advanceWidthMax, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
-      get2b(&minLeftSideBearing, data + offset);
+      g_get2b(&minLeftSideBearing, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&minRightSideBearing, data + offset);
+      g_get2b(&minRightSideBearing, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&xMaxExtent, data + offset);
+      g_get2b(&xMaxExtent, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&caretSlopeRise, data + offset);
+      g_get2b(&caretSlopeRise, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&caretSlopeRun, data + offset);
+      g_get2b(&caretSlopeRun, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&caretOffset, data + offset);
+      g_get2b(&caretOffset, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
       offset += static_cast<uint32>(sizeof(int16)) * 4;
-      get2b(&metricDataFormat, data + offset);
+      g_get2b(&metricDataFormat, data + offset);
       offset += static_cast<uint32>(sizeof(int16));
-      get2b(&numberOfHMetrics, data + offset);
+      g_get2b(&numberOfHMetrics, data + offset);
       offset += static_cast<uint32>(sizeof(uint16));
       return offset;
     }
@@ -490,21 +490,21 @@ namespace asset
 
     int8 parse_data(const char* data, TTFFontData* font_data)
     {
-      if (!endian_tested)
+      if (!g_endianTested)
       {
-        if (*reinterpret_cast<const uint8*>(&little_endian_test) == 0x67)
+        if (*reinterpret_cast<const uint8*>(&g_littleEndianTest) == 0x67)
         {
-          get2b = get2b_le;
-          get4b = get4b_le;
-          get8b = get8b_le;
+          g_get2b = get2b_le;
+          g_get4b = get4b_le;
+          g_get8b = get8b_le;
         }
         else
         {
-          get2b = get2b_be;
-          get4b = get4b_be;
-          get8b = get8b_be;
+          g_get2b = get2b_be;
+          g_get4b = get4b_be;
+          g_get8b = get8b_be;
         }
-        endian_tested = true;
+        g_endianTested = true;
       }
 
       uint32 ptr = 0;
@@ -558,10 +558,10 @@ namespace asset
         uint32 byte_offset = loca_table_entry->second.offsetPos;
         for (uint16 i = 0; i < max_profile.numGlyphs; ++i, byte_offset += static_cast<uint32>(sizeof(uint16)))
         {
-          get2b(&glyph_index[i], data + byte_offset);
+          g_get2b(&glyph_index[i], data + byte_offset);
           glyph_index[i] = glyph_index[i] << 1;
         }
-        get2b(&end_of_glyf, data + byte_offset);
+        g_get2b(&end_of_glyf, data + byte_offset);
         end_of_glyf = end_of_glyf << 1;
       }
       else
@@ -569,9 +569,9 @@ namespace asset
         uint32 byte_offset = loca_table_entry->second.offsetPos;
         for (uint16 i = 0; i < max_profile.numGlyphs; ++i, byte_offset += static_cast<uint32>(sizeof(uint32)))
         {
-          get4b(&glyph_index[i], data + byte_offset);
+          g_get4b(&glyph_index[i], data + byte_offset);
         }
-        get4b(&end_of_glyf, data + byte_offset);
+        g_get4b(&end_of_glyf, data + byte_offset);
       }
 
       auto cmap_table_entry = table_map.find("cmap");
@@ -580,7 +580,7 @@ namespace asset
 
       uint32 cmap_offset = cmap_table_entry->second.offsetPos + static_cast<uint32>(sizeof(uint16));
       uint16 cmap_num_tables = 0;
-      get2b(&cmap_num_tables, data + cmap_offset);
+      g_get2b(&cmap_num_tables, data + cmap_offset);
       cmap_offset += static_cast<uint32>(sizeof(uint16));
 
       std::map<uint32, uint16> glyph_map;
@@ -591,11 +591,11 @@ namespace asset
       {
         uint16 platformID = 0, encodingID = 0;
         uint32 cmap_subtable_offset = 0;
-        get2b(&platformID, data + cmap_offset);
+        g_get2b(&platformID, data + cmap_offset);
         cmap_offset += static_cast<uint32>(sizeof(uint16));
-        get2b(&encodingID, data + cmap_offset);
+        g_get2b(&encodingID, data + cmap_offset);
         cmap_offset += static_cast<uint32>(sizeof(uint16));
-        get4b(&cmap_subtable_offset, data + cmap_offset);
+        g_get4b(&cmap_subtable_offset, data + cmap_offset);
         cmap_offset += static_cast<uint32>(sizeof(uint32));
 
         if (!((platformID == 0 && encodingID == 3) || (platformID == 3 && encodingID == 1)))
@@ -603,18 +603,18 @@ namespace asset
 
         cmap_subtable_offset += cmap_table_entry->second.offsetPos;
         uint16 format = 0, length = 0;
-        get2b(&format, data + cmap_subtable_offset);
+        g_get2b(&format, data + cmap_subtable_offset);
         cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
-        get2b(&length, data + cmap_subtable_offset);
+        g_get2b(&length, data + cmap_subtable_offset);
         cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
 
         if (format != 4)
           continue;
 
         uint16 language = 0, segCountX2 = 0;
-        get2b(&language, data + cmap_subtable_offset);
+        g_get2b(&language, data + cmap_subtable_offset);
         cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
-        get2b(&segCountX2, data + cmap_subtable_offset);
+        g_get2b(&segCountX2, data + cmap_subtable_offset);
         cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
         cmap_subtable_offset += static_cast<uint32>(sizeof(uint16)) * 3;
 
@@ -626,16 +626,16 @@ namespace asset
 
         for (uint16 j = 0; j < segCount; ++j)
         {
-          get2b(&endCount[j], data + cmap_subtable_offset);
+          g_get2b(&endCount[j], data + cmap_subtable_offset);
           cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
         }
         cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
 
         for (uint16 j = 0; j < segCount; ++j)
         {
-          get2b(&startCount[j], data + cmap_subtable_offset);
-          get2b(&idDelta[j], data + cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount);
-          get2b(&idRangeOffset[j], data + cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount * 2);
+          g_get2b(&startCount[j], data + cmap_subtable_offset);
+          g_get2b(&idDelta[j], data + cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount);
+          g_get2b(&idRangeOffset[j], data + cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount * 2);
 
           if (idRangeOffset[j] == 0)
           {
@@ -657,7 +657,7 @@ namespace asset
                   idRangeOffset[j] + 2 * (k - startCount[j]) + glyph_address_offset;
 
               uint16& glyph_map_value = glyph_map[k];
-              get2b(&glyph_map_value, data + glyph_address_index_offset);
+              g_get2b(&glyph_map_value, data + glyph_address_index_offset);
               glyph_map_value = static_cast<uint16>(static_cast<int32>(glyph_map_value) + idDelta[j]);
               glyph_reverse_map[glyph_map_value] = k;
             }
@@ -717,10 +717,10 @@ namespace asset
 
         if (i < hhea_table.numberOfHMetrics)
         {
-          get2b(&current_glyph.advance_width,
+          g_get2b(&current_glyph.advance_width,
                 data + hmtx_offset + static_cast<uint32>(i) * static_cast<uint32>(sizeof(uint32)));
           last_glyph_advance_width = current_glyph.advance_width;
-          get2b(&current_glyph.left_side_bearing,
+          g_get2b(&current_glyph.left_side_bearing,
                 data + hmtx_offset + static_cast<uint32>(i) * static_cast<uint32>(sizeof(uint32))
                      + static_cast<uint32>(sizeof(uint16)));
         }
@@ -741,15 +741,15 @@ namespace asset
 
         uint32 current_offset = glyf_offset + glyph_index[i];
 
-        get2b(&current_glyph.num_contours, data + current_offset);
+        g_get2b(&current_glyph.num_contours, data + current_offset);
         current_offset += static_cast<uint32>(sizeof(int16));
-        get2b(&current_glyph.bounding_box[0], data + current_offset);
+        g_get2b(&current_glyph.bounding_box[0], data + current_offset);
         current_offset += static_cast<uint32>(sizeof(int16));
-        get2b(&current_glyph.bounding_box[1], data + current_offset);
+        g_get2b(&current_glyph.bounding_box[1], data + current_offset);
         current_offset += static_cast<uint32>(sizeof(int16));
-        get2b(&current_glyph.bounding_box[2], data + current_offset);
+        g_get2b(&current_glyph.bounding_box[2], data + current_offset);
         current_offset += static_cast<uint32>(sizeof(int16));
-        get2b(&current_glyph.bounding_box[3], data + current_offset);
+        g_get2b(&current_glyph.bounding_box[3], data + current_offset);
         current_offset += static_cast<uint32>(sizeof(int16));
 
         current_glyph.glyph_center.x() =
@@ -766,7 +766,7 @@ namespace asset
 
           for (uint16 j = 0; j < nc; ++j)
           {
-            get2b(&contour_end[j], data + current_offset);
+            g_get2b(&contour_end[j], data + current_offset);
             current_offset += static_cast<uint32>(sizeof(uint16));
           }
 
@@ -783,7 +783,7 @@ namespace asset
 
           // Skip instructions
           uint16 num_instructions = 0;
-          get2b(&num_instructions, data + current_offset);
+          g_get2b(&num_instructions, data + current_offset);
           current_offset += static_cast<uint32>(sizeof(uint16));
           current_offset += static_cast<uint32>(sizeof(uint8)) * num_instructions;
 
@@ -847,7 +847,7 @@ namespace asset
               }
               else
               {
-                get2b(&points[j].x, data + current_offset);
+                g_get2b(&points[j].x, data + current_offset);
                 current_offset += 2;
               }
               if (flagsEnum[j].xShort && !flagsEnum[j].xDual)
@@ -873,7 +873,7 @@ namespace asset
               }
               else
               {
-                get2b(&points[j].y, data + current_offset);
+                g_get2b(&points[j].y, data + current_offset);
                 current_offset += 2;
               }
               if (flagsEnum[j].yShort && !flagsEnum[j].yDual)
@@ -986,9 +986,9 @@ namespace asset
             uint16 glyf_flags = 0, glyphIndex = 0;
             do
             {
-              get2b(&glyf_flags, data + current_offset);
+              g_get2b(&glyf_flags, data + current_offset);
               current_offset += static_cast<uint32>(sizeof(uint16));
-              get2b(&glyphIndex, data + current_offset);
+              g_get2b(&glyphIndex, data + current_offset);
               current_offset += static_cast<uint32>(sizeof(uint16));
 
               int16 glyf_args1 = 0, glyf_args2 = 0;
@@ -997,9 +997,9 @@ namespace asset
 
               if (glyf_flags & ARG_1_AND_2_ARE_WORDS)
               {
-                get2b(&glyf_args1, data + current_offset);
+                g_get2b(&glyf_args1, data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
-                get2b(&glyf_args2, data + current_offset);
+                g_get2b(&glyf_args2, data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
                 is_word = true;
               }
@@ -1017,7 +1017,7 @@ namespace asset
               if (glyf_flags & WE_HAVE_A_SCALE)
               {
                 int16 xy_value = 0;
-                get2b(&xy_value, data + current_offset);
+                g_get2b(&xy_value, data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
                 xform[0] = to_2_14_float(xy_value);
                 xform[3] = xform[0];
@@ -1025,9 +1025,9 @@ namespace asset
               else if (glyf_flags & WE_HAVE_AN_X_AND_Y_SCALE)
               {
                 int16 xy_values[2]{};
-                get2b(&xy_values[0], data + current_offset);
+                g_get2b(&xy_values[0], data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
-                get2b(&xy_values[1], data + current_offset);
+                g_get2b(&xy_values[1], data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
                 xform[0] = to_2_14_float(xy_values[0]);
                 xform[3] = to_2_14_float(xy_values[1]);
@@ -1035,13 +1035,13 @@ namespace asset
               else if (glyf_flags & WE_HAVE_A_TWO_BY_TWO)
               {
                 int16 xy_values[4]{};
-                get2b(&xy_values[0], data + current_offset);
+                g_get2b(&xy_values[0], data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
-                get2b(&xy_values[1], data + current_offset);
+                g_get2b(&xy_values[1], data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
-                get2b(&xy_values[2], data + current_offset);
+                g_get2b(&xy_values[2], data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
-                get2b(&xy_values[3], data + current_offset);
+                g_get2b(&xy_values[3], data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(int16));
                 xform[0] = to_2_14_float(xy_values[0]);
                 xform[1] = to_2_14_float(xy_values[1]);
@@ -1069,7 +1069,7 @@ namespace asset
               if (glyf_flags & WE_HAVE_INSTRUCTIONS)
               {
                 uint16 num_instr = 0;
-                get2b(&num_instr, data + current_offset);
+                g_get2b(&num_instr, data + current_offset);
                 current_offset += static_cast<uint32>(sizeof(uint16));
                 current_offset += static_cast<uint32>(sizeof(uint8)) * num_instr;
               }
@@ -1149,9 +1149,9 @@ namespace asset
       {
         uint32 current_offset = kern_offset;
         uint16 kern_table_version = 0, num_kern_subtables = 0;
-        get2b(&kern_table_version, data + current_offset);
+        g_get2b(&kern_table_version, data + current_offset);
         current_offset += static_cast<uint32>(sizeof(uint16));
-        get2b(&num_kern_subtables, data + current_offset);
+        g_get2b(&num_kern_subtables, data + current_offset);
         current_offset += static_cast<uint32>(sizeof(uint16));
 
         uint16 kern_length       = 0;
@@ -1163,9 +1163,9 @@ namespace asset
           current_offset    = kern_start_offset + static_cast<uint32>(kern_length);
           kern_start_offset = current_offset;
 
-          get2b(&kern_version, data + current_offset);
+          g_get2b(&kern_version, data + current_offset);
           current_offset += static_cast<uint32>(sizeof(uint16));
-          get2b(&kern_length, data + current_offset);
+          g_get2b(&kern_length, data + current_offset);
           current_offset += static_cast<uint32>(sizeof(uint16));
 
           if (kern_version != 0)
@@ -1174,11 +1174,11 @@ namespace asset
             continue;
           }
 
-          get2b(&kern_coverage, data + current_offset);
+          g_get2b(&kern_coverage, data + current_offset);
           current_offset += static_cast<uint32>(sizeof(uint16));
 
           uint16 num_kern_pairs = 0;
-          get2b(&num_kern_pairs, data + current_offset);
+          g_get2b(&num_kern_pairs, data + current_offset);
           current_offset += static_cast<uint32>(sizeof(uint16));
           current_offset += static_cast<uint32>(sizeof(uint16)) * 3;
 
@@ -1187,11 +1187,11 @@ namespace asset
             uint16 kern_left = 0, kern_right = 0;
             int16 kern_value = 0;
 
-            get2b(&kern_left, data + current_offset);
+            g_get2b(&kern_left, data + current_offset);
             current_offset += static_cast<uint32>(sizeof(uint16));
-            get2b(&kern_right, data + current_offset);
+            g_get2b(&kern_right, data + current_offset);
             current_offset += static_cast<uint32>(sizeof(uint16));
-            get2b(&kern_value, data + current_offset);
+            g_get2b(&kern_value, data + current_offset);
             current_offset += static_cast<uint32>(sizeof(int16));
 
             const uint32 kern_left_char  = glyph_reverse_map[kern_left];

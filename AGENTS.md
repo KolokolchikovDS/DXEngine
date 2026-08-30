@@ -76,11 +76,11 @@ Naming conventions used throughout the codebase:
 - Enums: `E` prefix (`ERenderPassType`, `EBufferInstance`, `ERenderPassInstance`)
 - Plain data structs (POD): PascalCase names without a prefix (no `S` prefix), camelCase members
 - Class member variables: `m_` prefix (`m_data`)
-- Global variables: `g_` prefix
+- Global variables: `g_` prefix (`g_eventStorage`)
+- Global `constexpr`/compile-time constants: `c_` prefix (`c_numFlyFrames`)
 - Namespaces: lowercase (`gfx`, `math`, `utils`)
 - Free functions, methods, and local variables: camelCase
-- Macros and macro-defined constants: UPPER_SNAKE_CASE; C++ `constexpr`/compile-time
-  constants use the `c_` prefix (`c_numFlyFrames`)
+- Macros and macro-defined constants: UPPER_SNAKE_CASE
 
 Comments:
 
