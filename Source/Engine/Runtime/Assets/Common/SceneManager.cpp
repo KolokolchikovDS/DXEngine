@@ -110,23 +110,23 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
     loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
   }
 
-  for (int32 index = 0; index < static_cast<int32>(raw.nodes.size()); ++index)
+  for (int32 idx = 0; idx < static_cast<int32>(raw.nodes.size()); ++idx)
   {
-    const auto& rawNode = raw.nodes[static_cast<size_t>(index)];
+    const auto& rawNode = raw.nodes[static_cast<size_t>(idx)];
     if (rawNode.cameraIndex >= 0 && rawNode.cameraIndex < static_cast<int32>(raw.cameras.size()))
-      raw.cameras[static_cast<size_t>(rawNode.cameraIndex)].nodeIndex = index;
+      raw.cameras[static_cast<size_t>(rawNode.cameraIndex)].nodeIndex = idx;
     if (rawNode.lightIndex >= 0 && rawNode.lightIndex < static_cast<int32>(raw.lights.size()))
-      raw.lights[static_cast<size_t>(rawNode.lightIndex)].nodeIndex = index;
+      raw.lights[static_cast<size_t>(rawNode.lightIndex)].nodeIndex = idx;
   }
 
   loadedScene->nodes.reserve(raw.nodes.size());
-  for (int32 index = 0; index < static_cast<int32>(raw.nodes.size()); ++index)
+  for (int32 idx = 0; idx < static_cast<int32>(raw.nodes.size()); ++idx)
   {
-    const auto& rawNode = raw.nodes[static_cast<size_t>(index)];
+    const auto& rawNode = raw.nodes[static_cast<size_t>(idx)];
 
     core::SceneNode node;
     node.debugName      = rawNode.debugName;
-    node.worldTransform = computeWorldTransform(raw, index);
+    node.worldTransform = computeWorldTransform(raw, idx);
     node.meshIndex      = rawNode.meshIndex;
     node.cameraIndex    = rawNode.cameraIndex;
     node.lightIndex     = rawNode.lightIndex;

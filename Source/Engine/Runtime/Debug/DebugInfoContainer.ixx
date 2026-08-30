@@ -37,12 +37,12 @@ namespace debug
       m_debugStrings.reserve(strs.size());
       uint16 glyphsSize = 0;
       const auto strCount = static_cast<int32>(strs.size());
-      for (int32 index = 0; index < strCount; ++index)
+      for (int32 idx = 0; idx < strCount; ++idx)
       {
         auto rowOpt = opts;
-        rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * static_cast<float>(index)};
+        rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * static_cast<float>(idx)};
 
-        const auto& str = strs[static_cast<uint32>(index)];
+        const auto& str = strs[static_cast<uint32>(idx)];
         if (!m_stringIndexes.emplace(str.staticPart, static_cast<uint32>(m_debugStrings.size())).second)
           logWarning("Duplicate debug row static part: row will not be updated separately");
         m_debugStrings.emplace_back(str.staticPart, str.dynamicPart, rowOpt, font);
@@ -70,10 +70,10 @@ namespace debug
     {
       if (auto it = m_stringIndexes.find(staticPart); it != m_stringIndexes.end())
       {
-        const auto& [_, index] = *it;
-        if (index >= m_debugStrings.size())
+        const auto& [_, idx] = *it;
+        if (idx >= m_debugStrings.size())
           return;
-        m_debugStrings[index].setDynamicPart(newDynamicPart);
+        m_debugStrings[idx].setDynamicPart(newDynamicPart);
       }
     }
 

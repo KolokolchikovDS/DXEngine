@@ -50,7 +50,7 @@ export namespace gfx
       createHandles(numTextures);
     }
 
-    nvrhi::TextureHandle handle(size_t index = 0) const noexcept { return m_handles.at(index); }
+    nvrhi::TextureHandle handle(size_t idx = 0) const noexcept { return m_handles.at(idx); }
     size_t handleCount() const noexcept { return m_handles.size(); }
 
     void resize(uint32 width, uint32 height)
@@ -71,7 +71,7 @@ export namespace gfx
   private:
     void createHandles(size_t numTextures)
     {
-      for (size_t index = 0; index < numTextures; ++index)
+      for (size_t idx = 0; idx < numTextures; ++idx)
       {
         auto handle = createTexture(m_device, m_desc);
         CHECK_MSG(handle, "Failed to create texture: " + m_desc.debugName)

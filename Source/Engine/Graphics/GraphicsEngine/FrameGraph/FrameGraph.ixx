@@ -52,22 +52,22 @@ namespace gfx
         if (m_hasPreviousSample)
         {
           m_passTimesValid = true;
-          for (size_t index = 0; index < m_passTimers.size(); ++index)
-            if (m_device->pollTimerQuery(m_passTimers[index]))
-              m_passTimesMs[index] = m_device->getTimerQueryTime(m_passTimers[index]) * 1000.0f;
+          for (size_t idx = 0; idx < m_passTimers.size(); ++idx)
+            if (m_device->pollTimerQuery(m_passTimers[idx]))
+              m_passTimesMs[idx] = m_device->getTimerQueryTime(m_passTimers[idx]) * 1000.0f;
         }
         m_hasPreviousSample = true;
       }
 
-      for (size_t index = 0; index < m_renderPasses.size(); ++index)
+      for (size_t idx = 0; idx < m_renderPasses.size(); ++idx)
       {
-        if (sampleFrame && index < m_passTimers.size() && m_passTimers[index])
-          cmd->beginTimerQuery(m_passTimers[index]);
+        if (sampleFrame && idx < m_passTimers.size() && m_passTimers[idx])
+          cmd->beginTimerQuery(m_passTimers[idx]);
 
-        m_renderPasses[index].execute(cmd, context);
+        m_renderPasses[idx].execute(cmd, context);
 
-        if (sampleFrame && index < m_passTimers.size() && m_passTimers[index])
-          cmd->endTimerQuery(m_passTimers[index]);
+        if (sampleFrame && idx < m_passTimers.size() && m_passTimers[idx])
+          cmd->endTimerQuery(m_passTimers[idx]);
       }
 
       if (sampleFrame)

@@ -30,10 +30,10 @@ namespace
     constexpr float step = 2.0f * std::numbers::pi_v<float> / static_cast<float>(c_sphereSegments);
 
     // XY ring (Z = 0)
-    for (int32 index = 0; index < c_sphereSegments; ++index)
+    for (int32 idx = 0; idx < c_sphereSegments; ++idx)
     {
-      const float a0 = step * static_cast<float>(index);
-      const float a1 = step * static_cast<float>(index + 1);
+      const float a0 = step * static_cast<float>(idx);
+      const float a1 = step * static_cast<float>(idx + 1);
 
       Vec3 p0 = center + Vec3{std::cos(a0) * radius, std::sin(a0) * radius, 0.0f};
       Vec3 p1 = center + Vec3{std::cos(a1) * radius, std::sin(a1) * radius, 0.0f};
@@ -41,10 +41,10 @@ namespace
     }
 
     // XZ ring (Y = 0)
-    for (int32 index = 0; index < c_sphereSegments; ++index)
+    for (int32 idx = 0; idx < c_sphereSegments; ++idx)
     {
-      const float a0 = step * static_cast<float>(index);
-      const float a1 = step * static_cast<float>(index + 1);
+      const float a0 = step * static_cast<float>(idx);
+      const float a1 = step * static_cast<float>(idx + 1);
 
       Vec3 p0 = center + Vec3{std::cos(a0) * radius, 0.0f, std::sin(a0) * radius};
       Vec3 p1 = center + Vec3{std::cos(a1) * radius, 0.0f, std::sin(a1) * radius};
@@ -52,10 +52,10 @@ namespace
     }
 
     // YZ ring (X = 0)
-    for (int32 index = 0; index < c_sphereSegments; ++index)
+    for (int32 idx = 0; idx < c_sphereSegments; ++idx)
     {
-      const float a0 = step * static_cast<float>(index);
-      const float a1 = step * static_cast<float>(index + 1);
+      const float a0 = step * static_cast<float>(idx);
+      const float a1 = step * static_cast<float>(idx + 1);
 
       Vec3 p0 = center + Vec3{0.0f, std::cos(a0) * radius, std::sin(a0) * radius};
       Vec3 p1 = center + Vec3{0.0f, std::cos(a1) * radius, std::sin(a1) * radius};

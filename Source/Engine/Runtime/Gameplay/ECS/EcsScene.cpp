@@ -37,11 +37,11 @@ namespace
         &c_csFarTL, &c_csFarBL, &c_csFarBR, &c_csFarTR
     };
 
-    for (int index = 0; index < 8; ++index)
+    for (int idx = 0; idx < 8; ++idx)
     {
-      auto point4 = (*clipSpaceCorners[index]) * invVP;
+      auto point4 = (*clipSpaceCorners[idx]) * invVP;
       float invW  = 1.0f / point4.w();
-      corners[index]  = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
+      corners[idx]  = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
     }
 
     const auto& nTL = corners[0];
@@ -97,10 +97,10 @@ namespace
         maxDistSq = d2;
     }
 
-    for (int index = 0; index < 8; ++index)
+    for (int idx = 0; idx < 8; ++idx)
     {
-      const auto& corner = corners[index];
-      res.corners[index]     = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
+      const auto& corner = corners[idx];
+      res.corners[idx]     = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
     }
 
     res.sphere = Vec4(totalCenter.x(), totalCenter.y(), totalCenter.z(), std::sqrt(maxDistSq));
@@ -118,12 +118,12 @@ namespace
       const Vec3& sphereCenter,
       float sphereRadius)
   {
-    for (int index = 0; index < 6; ++index)
+    for (int idx = 0; idx < 6; ++idx)
     {
       float dist = signedDistanceToPlane(
           sphereCenter,
-          frustum.planes[index].normal,
-          frustum.planes[index].position);
+          frustum.planes[idx].normal,
+          frustum.planes[idx].position);
 
       if (dist < -sphereRadius)
         return false;

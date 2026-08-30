@@ -56,10 +56,10 @@ namespace debug
   {
     FU32String out;
     out.reserve(name.size() + 4);
-    for (size_t index = 0; index < name.size(); ++index)
+    for (size_t idx = 0; idx < name.size(); ++idx)
     {
-      const char character = name[index];
-      if (index > 0 && character >= 'A' && character <= 'Z' && !(name[index - 1] >= 'A' && name[index - 1] <= 'Z'))
+      const char character = name[idx];
+      if (idx > 0 && character >= 'A' && character <= 'Z' && !(name[idx - 1] >= 'A' && name[idx - 1] <= 'Z'))
         out += U' ';
       out += static_cast<char32_t>(static_cast<unsigned char>(character));
     }
@@ -175,8 +175,8 @@ namespace debug
       if (info.passTimesValid)
       {
         const auto count = std::min(info.passTimesMs.size(), m_passRowLabels.size());
-        for (size_t index = 0; index < count; ++index)
-          m_textContainer.setRowDynamicPart(m_passRowLabels[index], formatMs(info.passTimesMs[index]));
+        for (size_t idx = 0; idx < count; ++idx)
+          m_textContainer.setRowDynamicPart(m_passRowLabels[idx], formatMs(info.passTimesMs[idx]));
       }
 
       FU32String modeLine;

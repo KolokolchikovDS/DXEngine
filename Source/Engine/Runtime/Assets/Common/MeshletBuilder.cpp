@@ -253,9 +253,9 @@ namespace
 
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());
 
-      for (uint32 index = 0; index < meshlet.triangle_count; ++index)
+      for (uint32 idx = 0; idx < meshlet.triangle_count; ++idx)
       {
-        uint32 base = meshlet.triangle_offset + 3 * index;
+        uint32 base = meshlet.triangle_offset + 3 * idx;
         uint8 vIdx0 = localMeshletTriangles[base + 0];
         uint8 vIdx1 = localMeshletTriangles[base + 1];
         uint8 vIdx2 = localMeshletTriangles[base + 2];
@@ -268,9 +268,9 @@ namespace
 
       uint32 globalVertexOffset = static_cast<uint32>(result.vertexPos.size());
 
-      for (uint32 index = 0; index < meshlet.vertex_count; ++index)
+      for (uint32 idx = 0; idx < meshlet.vertex_count; ++idx)
       {
-        uint32 sourceVertexIndex = localMeshletVertices[meshlet.vertex_offset + index];
+        uint32 sourceVertexIndex = localMeshletVertices[meshlet.vertex_offset + idx];
         const auto& sourceVertex = sourceVertices[sourceVertexIndex];
 
         VertexPosition vertexPos;
@@ -333,10 +333,10 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
   // Dequantize positions 
   FVector<Vec3> positions(mesh.vertices.size());
-  for (size_t index = 0; index < mesh.vertices.size(); ++index)
+  for (size_t idx = 0; idx < mesh.vertices.size(); ++idx)
   {
-    const auto& vertex = mesh.vertices[index];
-    positions[index]  = Vec3(
+    const auto& vertex = mesh.vertices[idx];
+    positions[idx]  = Vec3(
         meshopt_dequantizeHalf(vertex.x),
         meshopt_dequantizeHalf(vertex.y),
         meshopt_dequantizeHalf(vertex.z));
@@ -344,10 +344,10 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
   // Dequantize normals
   FVector<Vec3> normals(mesh.vertices.size());
-  for (size_t index = 0; index < mesh.vertices.size(); ++index)
+  for (size_t idx = 0; idx < mesh.vertices.size(); ++idx)
   {
-    const auto& vertex = mesh.vertices[index];
-    normals[index]    = Vec3(
+    const auto& vertex = mesh.vertices[idx];
+    normals[idx]    = Vec3(
         static_cast<float>(vertex.normal & 1023) / 511.f - 1.f,
         static_cast<float>((vertex.normal >> 10) & 1023) / 511.f - 1.f,
         static_cast<float>((vertex.normal >> 20) & 1023) / 511.f - 1.f);
@@ -465,9 +465,9 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
     currentError += simplified->error;
   }
 
-  for (size_t index = 1; index < result.lods.size(); ++index)
-    if (result.lods[index].error < result.lods[index - 1].error)
-      result.lods[index].error = result.lods[index - 1].error;
+  for (size_t idx = 1; idx < result.lods.size(); ++idx)
+    if (result.lods[idx].error < result.lods[idx - 1].error)
+      result.lods[idx].error = result.lods[idx - 1].error;
 
   result.materialIdx = mesh.materialIdx;
   

@@ -166,11 +166,11 @@ void CD3D12FrameManager::createRenderTargets()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
-  for (size_t index = 0; index < m_backBufferParams.swapChainBufferCount; index++)
+  for (size_t idx = 0; idx < m_backBufferParams.swapChainBufferCount; idx++)
   {
-    m_swapChain->GetBuffer(static_cast<uint32>(index), IID_PPV_ARGS(&m_frameContexts[index].swapChainBackbuffer)) >> Check;
+    m_swapChain->GetBuffer(static_cast<uint32>(idx), IID_PPV_ARGS(&m_frameContexts[idx].swapChainBackbuffer)) >> Check;
 
-    assert(m_frameContexts[index].swapChainBackbuffer != nullptr);
+    assert(m_frameContexts[idx].swapChainBackbuffer != nullptr);
 
     nvrhi::TextureDesc textureDesc;
     textureDesc.width            = static_cast<uint32>(m_backBufferParams.backBufferWidth);
@@ -185,13 +185,13 @@ void CD3D12FrameManager::createRenderTargets()
     textureDesc.initialState     = nvrhi::ResourceStates::Present;
     textureDesc.keepInitialState = true;
 
-    m_frameContexts[index].backbufferTexture =
+    m_frameContexts[idx].backbufferTexture =
         m_nvrhiDevice->createHandleForNativeTexture(
             nvrhi::ObjectTypes::D3D12_Resource,
-            nvrhi::Object(m_frameContexts[index].swapChainBackbuffer),
+            nvrhi::Object(m_frameContexts[idx].swapChainBackbuffer),
             textureDesc);
 
-    assert(m_frameContexts[index].backbufferTexture != nullptr);
+    assert(m_frameContexts[idx].backbufferTexture != nullptr);
 
     nvrhi::TextureDesc depthDesc;
     depthDesc.width            = static_cast<uint32>(m_backBufferParams.backBufferWidth);
@@ -205,9 +205,9 @@ void CD3D12FrameManager::createRenderTargets()
     depthDesc.initialState     = nvrhi::ResourceStates::DepthWrite;
     depthDesc.keepInitialState = true;
 
-    m_frameContexts[index].depthTexture = m_nvrhiDevice->createTexture(depthDesc);
+    m_frameContexts[idx].depthTexture = m_nvrhiDevice->createTexture(depthDesc);
 
-    assert(m_frameContexts[index].depthTexture != nullptr);
+    assert(m_frameContexts[idx].depthTexture != nullptr);
   }
 
   logInfo("Created Render Targets");
@@ -217,13 +217,13 @@ void CD3D12FrameManager::createFrameBuffers()
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
-  for (uint32 index = 0; index < m_swapChainDesc.BufferCount; index++)
+  for (uint32 idx = 0; idx < m_swapChainDesc.BufferCount; idx++)
   {
-    auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[index].backbufferTexture)
-                                                   .setDepthAttachment(m_frameContexts[index].depthTexture);
+    auto framebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[idx].backbufferTexture)
+                                                   .setDepthAttachment(m_frameContexts[idx].depthTexture);
 
-    m_frameContexts[index].framebuffer = m_nvrhiDevice->createFramebuffer(framebufferDesc);
-    assert(m_frameContexts[index].framebuffer != nullptr);
+    m_frameContexts[idx].framebuffer = m_nvrhiDevice->createFramebuffer(framebufferDesc);
+    assert(m_frameContexts[idx].framebuffer != nullptr);
   }
   logInfo("Created FrameBuffers");
 }
@@ -302,9 +302,9 @@ void CD3D12FrameManager::resizeSwapChain()
   logInfo("Resize Swap Chain Completed");
 }
 
-nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(size_t index) const
+nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(size_t idx) const
 {
-  return *m_frameContexts[index].framebuffer.Get();
+  return *m_frameContexts[idx].framebuffer.Get();
 }
 
 FrameContext& CD3D12FrameManager::currentFrameContext()
@@ -312,7 +312,7 @@ FrameContext& CD3D12FrameManager::currentFrameContext()
   return m_frameContexts[m_currentBufferIndex];
 }
 
-FrameContext& CD3D12FrameManager::frameContext(size_t index)
+FrameContext& CD3D12FrameManager::frameContext(size_t idx)
 {
-  return m_frameContexts[index];
+  return m_frameContexts[idx];
 }

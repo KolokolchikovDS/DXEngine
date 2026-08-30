@@ -31,10 +31,10 @@ namespace
       if (poly.size() < 2)
         continue;
 
-      for (size_t index = 0; index < poly.size(); ++index)
+      for (size_t idx = 0; idx < poly.size(); ++idx)
       {
-        const Vec2& v1 = poly[index];
-        const Vec2& v2 = poly[(index + 1) % poly.size()];
+        const Vec2& v1 = poly[idx];
+        const Vec2& v2 = poly[(idx + 1) % poly.size()];
 
         if (v1.y() <= point.y())
         {

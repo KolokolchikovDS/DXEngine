@@ -27,8 +27,8 @@ export namespace ecs
   template <typename... TComponents>
   class CArchetype
   {
-    using Index = size_t;
-    FHashMap<core::EntityId, Index> m_entities;
+    using idx = size_t;
+    FHashMap<core::EntityId, idx> m_entities;
     FVector<core::EntityId> m_entityIDs;
     std::tuple<CComponentStorage<TComponents>...> m_storage;
 
@@ -41,9 +41,9 @@ export namespace ecs
 
     core::EntityId add(core::EntityId id, TComponents&&... args)
     {
-      const auto index = m_entityIDs.size();
+      const auto idx = m_entityIDs.size();
 
-      m_entities.emplace(id, index);
+      m_entities.emplace(id, idx);
       m_entityIDs.push_back(id);
 
       std::apply([&](auto&... storage) { (storage.push_back(std::move(args)), ...); }, m_storage);
@@ -78,8 +78,8 @@ export namespace ecs
     {
       if (auto it = m_entities.find(id); it != m_entities.end())
       {
-        const auto index = it->second;
-        return std::apply([&](auto&... storage) { return CEntityView<TComponents...>{id, storage[index]...}; }, m_storage);
+        const auto idx = it->second;
+        return std::apply([&](auto&... storage) { return CEntityView<TComponents...>{id, storage[idx]...}; }, m_storage);
       }
       return std::nullopt;
     }
@@ -113,8 +113,8 @@ export namespace ecs
       else
       {
         const size_t count = m_entityIDs.size();
-        for (size_t index = 0; index < count; ++index)
-          func(m_entityIDs[index], std::get<FVector<TComponents>&>(storages)[index]...);
+        for (size_t idx = 0; idx < count; ++idx)
+          func(m_entityIDs[idx], std::get<FVector<TComponents>&>(storages)[idx]...);
       }
     }
 
@@ -148,8 +148,8 @@ export namespace ecs
           "CArchetype::component<T>: Type T is not part of this CArchetype definition.");
       if (auto it = self.m_entities.find(id); it != self.m_entities.end())
       {
-        const auto index = it->second;
-        return &(self.template getStorage<TComponent>()[index]);
+        const auto idx = it->second;
+        return &(self.template getStorage<TComponent>()[idx]);
       }
       return static_cast<decltype(&(self.template getStorage<TComponent>()[0]))>(nullptr);
     }

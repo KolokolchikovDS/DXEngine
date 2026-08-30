@@ -24,7 +24,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     readbackDesc.debugName = "FrameCountersReadback";
     readbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
     readbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    for (size_t index = 0; index < core::c_numFlyFrames; ++index)
+    for (size_t idx = 0; idx < core::c_numFlyFrames; ++idx)
       m_countersReadback.push_back(m_device->createBuffer(readbackDesc));
 
     nvrhi::BufferDesc lightingReadbackDesc;
@@ -32,7 +32,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     lightingReadbackDesc.debugName = "LightingDebugReadback";
     lightingReadbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
     lightingReadbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    for (size_t index = 0; index < core::c_numFlyFrames; ++index)
+    for (size_t idx = 0; idx < core::c_numFlyFrames; ++idx)
       m_lightingDebugReadback.push_back(m_device->createBuffer(lightingReadbackDesc));
   }
 
@@ -125,8 +125,8 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode     = renderInfo.renderMode;
     frameData.sun            = renderInfo.sun;
-    for (uint32 index = 0; index < frameData.lightCount; ++index)
-      frameData.lights[index] = renderInfo.lights[index];
+    for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
+      frameData.lights[idx] = renderInfo.lights[idx];
 
     frameDataBuff.updateData(cmdList, m_frameIndex, &frameData, 1);
 
@@ -226,8 +226,8 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
 
   auto id = core::CGpuTextureId{};
   m_textures.emplace(id, handle);
-  const auto index = m_bindlessTextures.allocate(handle);
-  m_textureIndices.emplace(id, index);
+  const auto idx = m_bindlessTextures.allocate(handle);
+  m_textureIndices.emplace(id, idx);
   return id;
 }
 

@@ -80,8 +80,8 @@ namespace math
     //================= STANDART MEMBERS =================
     constexpr CVector<T, size>(const CVector<T, size>& rhs) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index]   = rhs.m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx]   = rhs.m_data[idx];
     }
 
     constexpr CVector<T, size>& operator=(const CVector<T, size>& rhs) noexcept
@@ -89,15 +89,15 @@ namespace math
       if (this == &rhs)
         return *this;
 
-      for (size_t index = 0; index < size; ++index)
-        m_data[index]   = rhs.m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx]   = rhs.m_data[idx];
       return *this;
     }
 
     constexpr CVector<T, size>(CVector<T, size>&& rhs) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index]   = std::exchange(rhs.m_data[index], {});
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx]   = std::exchange(rhs.m_data[idx], {});
     }
 
     constexpr CVector<T, size>& operator=(CVector<T, size>&& rhs) noexcept
@@ -105,8 +105,8 @@ namespace math
       if (this == &rhs)
         return *this;
 
-      for (size_t index = 0; index < size; ++index)
-        m_data[index]   = std::exchange(rhs.m_data[index], {});
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx]   = std::exchange(rhs.m_data[idx], {});
 
       return *this;
     }
@@ -114,8 +114,8 @@ namespace math
     //================= COMPARE =================
     bool operator==(const CVector<T, size>& rhs) const noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        if (m_data[index] != rhs.m_data[index])
+      for (size_t idx = 0; idx < size; ++idx)
+        if (m_data[idx] != rhs.m_data[idx])
           return false;
       return true;
     }
@@ -124,8 +124,8 @@ namespace math
 
     bool isNearEqual(const CVector<T, size>& rhs, double epsilon = 1e-6) const noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        if (std::abs(m_data[index] - rhs.m_data[index]) > epsilon)
+      for (size_t idx = 0; idx < size; ++idx)
+        if (std::abs(m_data[idx] - rhs.m_data[idx]) > epsilon)
           return false;
       return true;
     }
@@ -134,45 +134,45 @@ namespace math
     constexpr CVector<T, size> operator+(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res;
-      for (size_t index   = 0; index < size; ++index)
-        res.m_data[index] = m_data[index] + rhs.m_data[index];
+      for (size_t idx   = 0; idx < size; ++idx)
+        res.m_data[idx] = m_data[idx] + rhs.m_data[idx];
       return res;
     }
 
     constexpr CVector<T, size>& operator+=(const CVector<T, size>& rhs) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index] += rhs.m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx] += rhs.m_data[idx];
       return *this;
     }
 
     constexpr CVector<T, size> operator-(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res;
-      for (size_t index   = 0; index < size; ++index)
-        res.m_data[index] = m_data[index] - rhs.m_data[index];
+      for (size_t idx   = 0; idx < size; ++idx)
+        res.m_data[idx] = m_data[idx] - rhs.m_data[idx];
       return res;
     }
 
     constexpr CVector<T, size>& operator-=(const CVector<T, size>& rhs) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index] -= rhs.m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx] -= rhs.m_data[idx];
       return *this;
     }
 
     constexpr CVector<T, size> operator*(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res;
-      for (size_t index   = 0; index < size; ++index)
-        res.m_data[index] = m_data[index] * rhs.m_data[index];
+      for (size_t idx   = 0; idx < size; ++idx)
+        res.m_data[idx] = m_data[idx] * rhs.m_data[idx];
       return res;
     }
 
     constexpr CVector<T, size>& operator*=(const CVector<T, size>& rhs) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index] *= rhs.m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx] *= rhs.m_data[idx];
       return *this;
     }
 
@@ -190,22 +190,22 @@ namespace math
     constexpr CVector<T, size> operator/(const CVector<T, size>& rhs) const noexcept
     {
       CVector<T, size> res{};
-      for (size_t index = 0; index < size; ++index)
+      for (size_t idx = 0; idx < size; ++idx)
       {
-        if (rhs.m_data[index] == 0)
+        if (rhs.m_data[idx] == 0)
           return res;
-        res.m_data[index] = m_data[index] / rhs.m_data[index];
+        res.m_data[idx] = m_data[idx] / rhs.m_data[idx];
       }
       return res;
     }
 
     constexpr CVector<T, size>& operator/=(const CVector<T, size>& rhs) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
+      for (size_t idx = 0; idx < size; ++idx)
       {
-        if (rhs.m_data[index] == 0)
+        if (rhs.m_data[idx] == 0)
           return *this;
-        m_data[index] /= rhs.m_data[index];
+        m_data[idx] /= rhs.m_data[idx];
       }
       return *this;
     }
@@ -214,16 +214,16 @@ namespace math
     constexpr CVector<T, size> operator*(T scale) const noexcept
     {
       CVector result{};
-      for (size_t index = 0; index < size; ++index)
-        result.m_data[index] = m_data[index] * scale;
+      for (size_t idx = 0; idx < size; ++idx)
+        result.m_data[idx] = m_data[idx] * scale;
       return result;
     }
 
     REQUIRES_IS_FLOATING_POINT
     constexpr CVector<T, size> operator*=(T scale) noexcept
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index] *= scale;
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx] *= scale;
       return *this;
     }
 
@@ -234,8 +234,8 @@ namespace math
         return CVector<T, size>{};
 
       CVector result{};
-      for (size_t index = 0; index < size; ++index)
-        result.m_data[index] = m_data[index] / scale;
+      for (size_t idx = 0; idx < size; ++idx)
+        result.m_data[idx] = m_data[idx] / scale;
       return result;
     }
 
@@ -245,8 +245,8 @@ namespace math
       if (scale == static_cast<T>(0))
         return *this;
 
-      for (size_t index = 0; index < size; ++index)
-        m_data[index] /= scale;
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx] /= scale;
       return *this;
     }
 
@@ -254,8 +254,8 @@ namespace math
     constexpr CVector<float, size> operator*(T scale) const noexcept
     {
       CVector<float, size> res{};
-      for (size_t index   = 0; index < size; ++index)
-        res.m_data[index] = static_cast<float>(m_data[index]) * static_cast<float>(scale);
+      for (size_t idx   = 0; idx < size; ++idx)
+        res.m_data[idx] = static_cast<float>(m_data[idx]) * static_cast<float>(scale);
       return res;
     }
 
@@ -266,8 +266,8 @@ namespace math
         return CVector<float, size>{};
 
       CVector<float, size> res{};
-      for (size_t index   = 0; index < size; ++index)
-        res.m_data[index] = static_cast<float>(m_data[index]) / static_cast<float>(scale);
+      for (size_t idx   = 0; idx < size; ++idx)
+        res.m_data[idx] = static_cast<float>(m_data[idx]) / static_cast<float>(scale);
       return res;
     }
 
@@ -295,8 +295,8 @@ namespace math
     {
       using result = decltype(m_data[0] * rhs.m_data[0]);
       result acc   = result{};
-      for (size_t index = 0; index < size; ++index)
-        acc += m_data[index] * rhs.m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        acc += m_data[idx] * rhs.m_data[idx];
       return acc;
     }
 
@@ -318,8 +318,8 @@ namespace math
     {
       using result = decltype(m_data[0] * m_data[0]);
       result acc   = result{};
-      for (size_t index = 0; index < size; ++index)
-        acc += m_data[index] * m_data[index];
+      for (size_t idx = 0; idx < size; ++idx)
+        acc += m_data[idx] * m_data[idx];
       return acc;
     }
 
@@ -592,14 +592,14 @@ namespace math
 
     void resetToZero()
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index]   = static_cast<T>(0);
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx]   = static_cast<T>(0);
     }
 
     void resetToIdentity()
     {
-      for (size_t index = 0; index < size; ++index)
-        m_data[index]   = static_cast<T>(1);
+      for (size_t idx = 0; idx < size; ++idx)
+        m_data[idx]   = static_cast<T>(1);
     }
 
 

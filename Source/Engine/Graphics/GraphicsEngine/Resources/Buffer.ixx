@@ -31,7 +31,7 @@ namespace gfx
       size_t typeSize,
       const FString& name)
   {
-    for (size_t index = 0; index < numBuffs; ++index)
+    for (size_t idx = 0; idx < numBuffs; ++idx)
     {
       switch (bufferType)
       {
@@ -74,7 +74,7 @@ namespace gfx
 
     bool operator==(const CBuffer& other) const = default;
 
-    nvrhi::BufferHandle handle(size_t index = 0) const noexcept { return m_gpuBuffers[index]; }
+    nvrhi::BufferHandle handle(size_t idx = 0) const noexcept { return m_gpuBuffers[idx]; }
     size_t appendData(nvrhi::CommandListHandle commandList, const void* data, size_t count);
     void updateData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t count);
 
@@ -133,8 +133,8 @@ namespace gfx
     if (newCount > m_capacity)
       resize(commandList, newCount);
 
-    for (size_t index = 0; index < m_gpuBuffers.size(); ++index)
-      writeToGpuBuffer(commandList, m_gpuBuffers[index], data, countToAdd, m_typeSize, m_currentCount);
+    for (size_t idx = 0; idx < m_gpuBuffers.size(); ++idx)
+      writeToGpuBuffer(commandList, m_gpuBuffers[idx], data, countToAdd, m_typeSize, m_currentCount);
 
     auto retOffset = m_currentCount;
     m_currentCount = newCount;
@@ -168,8 +168,8 @@ namespace gfx
     createBuffers(newBuffers, m_bufferType, buffersCount, m_device, newCapacity, m_typeSize, m_debugName);
 
     if (m_currentCount > 0)
-      for (size_t index = 0; index < buffersCount; ++index)
-        copyGpuBuffer(commandList, newBuffers[index], m_gpuBuffers[index], m_currentCount, m_typeSize);
+      for (size_t idx = 0; idx < buffersCount; ++idx)
+        copyGpuBuffer(commandList, newBuffers[idx], m_gpuBuffers[idx], m_currentCount, m_typeSize);
 
     m_gpuBuffers = newBuffers;
     m_capacity   = newCapacity;
