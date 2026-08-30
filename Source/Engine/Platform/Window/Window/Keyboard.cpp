@@ -5,7 +5,7 @@ import Engine.Foundation.CoreTypes;
 
 bool wnd::CKeyboard::isKeyPressed(unsigned char keycode) const noexcept
 {
-  if (keycode >= m_numKeys)
+  if (keycode >= c_numKeys)
     return false;
   return m_keyStates[keycode];
 }
@@ -36,7 +36,7 @@ size_t wnd::CKeyboard::curKeyBufferSize() const
 
 size_t wnd::CKeyboard::maxBufferSize() const
 {
-  return m_bufferSize;
+  return c_bufferSize;
 }
 
 std::optional<char> wnd::CKeyboard::readChar()

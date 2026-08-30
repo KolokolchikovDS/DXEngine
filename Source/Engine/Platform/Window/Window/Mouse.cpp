@@ -75,7 +75,7 @@ size_t wnd::CMouse::curBufferSize() const noexcept
 
 size_t wnd::CMouse::maxBufferSize() const noexcept
 {
-  return m_bufferSize;
+  return c_bufferSize;
 }
 
 void wnd::CMouse::onMouseMove(int32 x_in, int32 y_in)
@@ -164,20 +164,20 @@ void wnd::CMouse::onMouseEnter()
 void wnd::CMouse::onWheelDelta(int32 delta)
 {
   m_wheelDeltaCarry += delta;
-  while (m_wheelDeltaCarry >= m_wheelDelta)
+  while (m_wheelDeltaCarry >= c_wheelDelta)
   {
-    m_wheelDeltaCarry -= m_wheelDelta;
+    m_wheelDeltaCarry -= c_wheelDelta;
     onWheelUp();
   }
-  while (m_wheelDeltaCarry <= -m_wheelDelta)
+  while (m_wheelDeltaCarry <= -c_wheelDelta)
   {
-    m_wheelDeltaCarry += m_wheelDelta;
+    m_wheelDeltaCarry += c_wheelDelta;
     onWheelDown();
   }
 }
 
 void wnd::CMouse::trimBuffer()
 {
-  while (m_buffer.size() > m_bufferSize)
+  while (m_buffer.size() > c_bufferSize)
     m_buffer.pop();
 }

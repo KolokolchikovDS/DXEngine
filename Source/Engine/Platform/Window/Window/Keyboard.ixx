@@ -67,14 +67,14 @@ namespace wnd
     template <typename T>
     static void trimBuffer(FQueue<T>& buffer)
     {
-      while (buffer.size() > m_bufferSize)
+      while (buffer.size() > c_bufferSize)
         buffer.pop();
     }
 
   private:
-    static constexpr size_t m_numKeys    = 256;
-    static constexpr size_t m_bufferSize = 16;
-    FBitset<m_numKeys> m_keyStates;
+    static constexpr size_t c_numKeys    = 256;
+    static constexpr size_t c_bufferSize = 16;
+    FBitset<c_numKeys> m_keyStates;
     FQueue<CKeyboardEvent> m_keyBuffer;
     FQueue<char> m_charBuffer;
     bool m_isAutorepeatEnabled = false;

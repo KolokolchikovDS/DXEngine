@@ -77,7 +77,9 @@ Naming conventions used throughout the codebase:
 - Plain data structs (POD): PascalCase names without a prefix (no `S` prefix), camelCase members
 - Class member variables: `m_` prefix (`m_data`)
 - Global variables: `g_` prefix (`g_eventStorage`)
-- Global `constexpr`/compile-time constants: `c_` prefix (`c_numFlyFrames`)
+- Global `constexpr`/compile-time constants and class constant members: `c_` prefix
+  (`c_numFlyFrames`); function-local constants do not get a prefix. Compile-time
+  metaprogramming traits follow the std convention (`_v` suffix, `::value`) and are exempt
 - Namespaces: lowercase (`gfx`, `math`, `utils`)
 - Free functions, methods, and local variables: camelCase
 - Macros and macro-defined constants: UPPER_SNAKE_CASE

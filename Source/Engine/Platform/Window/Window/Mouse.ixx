@@ -88,9 +88,9 @@ namespace wnd
 
   private:
     FQueue<CMouseEvent> m_buffer{};
-    static constexpr size_t m_bufferSize = 16;
+    static constexpr size_t c_bufferSize = 16;
     Vec2 m_pos{};
-    static constexpr int32 m_wheelDelta = 120;
+    static constexpr int32 c_wheelDelta = 120;
     int32 m_wheelDeltaCarry             = 0;
     bool m_isLeftPressed                = false;
     bool m_isRightPressed               = false;

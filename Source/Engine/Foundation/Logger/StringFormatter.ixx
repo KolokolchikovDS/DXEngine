@@ -96,9 +96,9 @@ namespace logger
       }
       int need = ::WideCharToMultiByte(CP_UTF8, 0, ws, -1, nullptr, 0, nullptr, nullptr);
       if (need <= 1) { return; }
-      if (need <= static_cast<int>(m_smallWideBuf))
+      if (need <= static_cast<int>(c_smallWideBuf))
       {
-        char buf[m_smallWideBuf];
+        char buf[c_smallWideBuf];
         int written = ::WideCharToMultiByte(CP_UTF8, 0, ws, -1, buf, need, nullptr, nullptr);
         if (written > 1)
           m_string.append(buf, static_cast<size_t>(written - 1));
@@ -183,7 +183,7 @@ namespace logger
     }
 
   private:
-    static constexpr size_t m_smallWideBuf = 256;
+    static constexpr size_t c_smallWideBuf = 256;
     static thread_local inline FArray<std::byte, 10'240> m_rawBuffer{};
     static thread_local inline std::pmr::monotonic_buffer_resource m_bufferResource{m_rawBuffer.data(), m_rawBuffer.size(), std::pmr::get_default_resource()};
     static thread_local inline std::pmr::string m_string{&m_bufferResource};
