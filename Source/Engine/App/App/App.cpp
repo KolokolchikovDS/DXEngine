@@ -186,7 +186,7 @@ void app::CApp::createTestScene()
 
   auto cameraId = m_ecsScene.world().add<CameraArchetype>(
       PositionComp{Vec3{CAMERA_START_POS_X, CAMERA_START_POS_Y, CAMERA_START_POS_Z}},
-      RotationComp{},
+      RotationComp{.rotation = Quat{CRotator{0.0f, CAMERA_START_YAW_DEGREES, 0.0f}}},
       VelocityComp{},
       AngularVelocityComp{},
       PerspectiveCameraComp{.zNear = CAMERA_Z_NEAR, .zFar = CAMERA_Z_FAR, .verticalFov = CAMERA_FOV_DEGREES});
