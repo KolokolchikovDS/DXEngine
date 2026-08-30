@@ -2,7 +2,7 @@
 #include "GraphicConfig.h"
 #include <Include/Utils.hlsli>
 
-cbuffer ConstanBuffer : register(b0)
+cbuffer ConstantBuffer : register(b0)
 {
   FrameData g_frameData;
 }

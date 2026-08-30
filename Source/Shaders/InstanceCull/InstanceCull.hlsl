@@ -7,7 +7,7 @@ cbuffer PushConstants : register(b0)
   uint g_instanceCount;
 };
 
-cbuffer ConstanBuffer : register(b1)
+cbuffer ConstantBuffer : register(b1)
 {
   FrameData g_frameData;
 }

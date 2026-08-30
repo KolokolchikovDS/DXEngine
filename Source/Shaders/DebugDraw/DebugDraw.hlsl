@@ -7,7 +7,7 @@ cbuffer PushConstants : register(b0)
   DebugLinesCount g_count;
 };
 
-cbuffer ConstanBuffer : register(b1)
+cbuffer ConstantBuffer : register(b1)
 {
   FrameData g_frameData;
 }
