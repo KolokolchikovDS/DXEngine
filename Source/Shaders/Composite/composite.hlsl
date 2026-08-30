@@ -1,3 +1,5 @@
+#include "SharedRenderTypes.h"
+
 Texture2D<float4> g_textTexture : register(t0);
 SamplerState g_linearSampler : register(s0);
 
