@@ -2,6 +2,7 @@ module;
 #define UNICODE
 #define _UNICODE
 #include "resource.h"
+#include <Shared/EngineSettings.h>
 #include <Windows.h>
 #include <cassert>
 #include <comdef.h>
@@ -200,8 +201,8 @@ CWindow::CWindow(const WindowParams& params)
     else
       style = WS_OVERLAPPEDWINDOW;
 
-    LONG desiredClientW = m_windowParams.windowWidth > 0 ? m_windowParams.windowWidth : 1280;
-    LONG desiredClientH = m_windowParams.windowHeight > 0 ? m_windowParams.windowHeight : 720;
+    LONG desiredClientW = m_windowParams.windowWidth > 0 ? m_windowParams.windowWidth : WINDOW_FALLBACK_WIDTH;
+    LONG desiredClientH = m_windowParams.windowHeight > 0 ? m_windowParams.windowHeight : WINDOW_FALLBACK_HEIGHT;
 
     RECT outer = {0, 0, desiredClientW, desiredClientH};
 
@@ -250,7 +251,11 @@ CWindow::CWindow(const WindowParams& params)
     return;
   }
 
-  ::setCaptionColors(m_wndHandle, RGB(45, 45, 45), RGB(200, 200, 220), RGB(92, 92, 132));
+  ::setCaptionColors(
+      m_wndHandle,
+      RGB(WINDOW_CAPTION_COLOR_R, WINDOW_CAPTION_COLOR_G, WINDOW_CAPTION_COLOR_B),
+      RGB(WINDOW_TEXT_COLOR_R, WINDOW_TEXT_COLOR_G, WINDOW_TEXT_COLOR_B),
+      RGB(WINDOW_BORDER_COLOR_R, WINDOW_BORDER_COLOR_G, WINDOW_BORDER_COLOR_B));
 
   ShowWindow(m_wndHandle, showCmd);
   UpdateWindow(m_wndHandle);

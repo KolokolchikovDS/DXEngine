@@ -19,8 +19,7 @@ float4 PS(PixelIn input) : SV_Target
 {
   float4 color = g_textTexture.Sample(g_linearSampler, input.uv);
 
-  float fontGamma = 1.8f;
-  color.a = pow(color.a, 1.0 / fontGamma);
+  color.a = pow(color.a, 1.0 / DEBUG_TEXT_GAMMA);
 
   return color;
 }
