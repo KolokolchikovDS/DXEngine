@@ -6,17 +6,17 @@ cbuffer PushConstants : register(b0)
   float4 g_panelRect; // xy = top-left corner, zw = size (pixels)
 };
 
-struct VS_OUT
+struct VertOut
 {
   float4 position : SV_POSITION;
 };
 
-[NumThreads(4, 1, 1)]
-[OutputTopology("triangle")]
+[numthreads(4, 1, 1)]
+[outputtopology("triangle")]
 void MS(
     uint gtid : SV_GroupThreadID,
     out indices uint3 outputTriangles[2],
-    out vertices VS_OUT outputVertices[4])
+    out vertices VertOut outputVertices[4])
 {
   SetMeshOutputCounts(4, 2);
 
@@ -34,7 +34,7 @@ void MS(
   outputVertices[gtid].position = mul(float4(corners[gtid], 0.0f, 1.0f), g_projMatrix);
 }
 
-float4 PS(VS_OUT input) : SV_TARGET
+float4 PS(VertOut input) : SV_TARGET
 {
   return float4(DEBUG_BACKGROUND_COLOR_R, DEBUG_BACKGROUND_COLOR_G, DEBUG_BACKGROUND_COLOR_B, DEBUG_BACKGROUND_ALPHA);
 }
