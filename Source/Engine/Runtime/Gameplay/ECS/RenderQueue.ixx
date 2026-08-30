@@ -1,6 +1,9 @@
 module;
 #include <Shared/SharedRenderTypes.h>
+#include <Core/CheckMacros.h>
+#include <DirectXPackedVector.h>
 #include <algorithm>
+#include <cmath>
 #include <compare>
 #include <tbb/parallel_sort.h>
 export module Engine.Runtime.Gameplay.Ecs.RenderQueue;
@@ -15,6 +18,8 @@ import Engine.Foundation.EntityId;
 
 namespace ecs
 {
+  constexpr uint16 c_maxBatchCount = 65535;
+
   struct RenderCommand
   {
     core::EntityId entity;
@@ -67,17 +72,34 @@ namespace ecs
       {
         auto szIndex = static_cast<size_t>(idx);
         const auto& cmd = m_commands.at(szIndex);
-        m_instanceTransforms.push_back(
-            {cmd.position,
-             static_cast<uint32>(m_batches.size()),
-             Vec4{cmd.rotation.x(), cmd.rotation.y(), cmd.rotation.z(), cmd.rotation.w()},
-             Vec4{cmd.scale, cmd.scale, cmd.scale, 0.0f}});
+
+        auto rotation = cmd.rotation;
+        if (rotation.w() < 0.0f)
+        {
+          rotation.x() = -rotation.x();
+          rotation.y() = -rotation.y();
+          rotation.z() = -rotation.z();
+          rotation.w() = -rotation.w();
+        }
+
+        InstanceTransform transform;
+        transform.position    = cmd.position;
+        transform.batchIndex  = static_cast<uint16>(m_batches.size());
+        transform.scaleX      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale));
+        transform.scaleY      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale));
+        transform.scaleZ      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale));
+        transform.rotX        = math::quantizeQuatComponent(rotation.x());
+        transform.rotY        = math::quantizeQuatComponent(rotation.y());
+        transform.rotZ        = math::quantizeQuatComponent(rotation.z());
+        m_instanceTransforms.push_back(transform);
 
         bool isLast     = (idx == size - 1);
         bool keyChanged = (idx < size - 1) && (m_commands[szIndex + 1].meshId != currentMeshId);
 
         if (keyChanged || isLast)
         {
+          CHECK_MSG(m_batches.size() < c_maxBatchCount, "Instanced batch count exceeds uint16 range")
+
           auto instanceCount = (idx - currentFirstInstance) + 1;
 
           m_batches.push_back(

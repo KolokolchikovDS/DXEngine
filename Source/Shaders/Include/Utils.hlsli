@@ -5,6 +5,18 @@
 #include "Hash.hlsli"
 
 
+float4 decodeRotation(int16_t rotX, int16_t rotY, int16_t rotZ)
+{
+  float3 axis = float3(rotX, rotY, rotZ) * (1.0f / QUATERNION_COMPONENT_SCALE);
+  float w     = sqrt(max(0.0f, 1.0f - dot(axis, axis)));
+  return float4(axis, w);
+}
+
+float3 decodeScale(uint16_t scaleX, uint16_t scaleY, uint16_t scaleZ)
+{
+  return float3(f16tof32(scaleX), f16tof32(scaleY), f16tof32(scaleZ));
+}
+
 float4x4 buildWorldMatrix(float3 position, float4 rotation, float3 scale)
 {
   float x = rotation.x;

@@ -42,14 +42,15 @@ void CS(uint dtid : SV_DispatchThreadID)
     FrustumData frustum                    = g_frameData.camera.frustum;
     uint2 resolution                       = g_frameData.resolution;
     CameraData camera                      = g_frameData.camera;
-    float3 position                        = instanceTransform.position.xyz;
-    float3 scale                           = instanceTransform.scale.xyz;
+    float3 position                        = instanceTransform.position;
+    float4 rotation                        = decodeRotation(instanceTransform.rotX, instanceTransform.rotY, instanceTransform.rotZ);
+    float3 scale                           = decodeScale(instanceTransform.scaleX, instanceTransform.scaleY, instanceTransform.scaleZ);
     uint batchIndex                        = instanceTransform.batchIndex;
     InstancedBatch instancedBatch          = g_instancedBatchPayload[batchIndex];
     instanceMaterial                       = instancedBatch.materialIndex;
     float maxScale                         = max(abs(scale.x), max(abs(scale.y), abs(scale.z)));
 
-    world = buildWorldMatrix(position, instanceTransform.rotation, scale);
+    world = buildWorldMatrix(position, rotation, scale);
     mvp   = mul(world, camera.viewProj);
 
     float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);

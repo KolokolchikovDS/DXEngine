@@ -13,6 +13,7 @@
 #define FLOAT4X4 math::CMatrix
 #define UINT32 std::uint32_t
 #define UINT16 std::uint16_t
+#define INT16 std::int16_t
 #define FLOAT16 std::uint16_t
 #define ALIGNAS16 alignas(16)
 #define ALIGNAS256 alignas(256)
@@ -23,6 +24,7 @@
 #define FLOAT4X4 float4x4
 #define UINT32 uint
 #define UINT16 uint16_t
+#define INT16 int16_t
 #define FLOAT16 float16_t
 #define ALIGNAS16
 #define ALIGNAS256
@@ -142,10 +144,15 @@ struct PerInstanceData
 
 struct InstanceTransform
 {
-  FLOAT3 position; // xyz = world position
-  UINT32 batchIndex;
-  FLOAT4 rotation; // xyzw = unit quaternion
-  FLOAT4 scale;    // xyz = scale
+  FLOAT3 position;
+  UINT16 batchIndex;
+  UINT16 scaleX;
+  UINT16 scaleY;
+  UINT16 scaleZ;
+  INT16 rotX;
+  INT16 rotY;
+  INT16 rotZ;
+  INT16 padding;
 };
 
 struct InstanceMatrices
