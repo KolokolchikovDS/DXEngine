@@ -38,6 +38,7 @@ target_link_libraries(${TARGET_NAME}
     PRIVATE
         Engine.Foundation
         Engine.Graphics.Renderer
+        Engine.Graphics.RHI
         Engine.Platform.Window
         TBB::tbb
         TBB::tbbmalloc

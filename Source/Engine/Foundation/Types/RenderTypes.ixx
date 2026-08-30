@@ -201,4 +201,31 @@ export namespace core
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     SunData sun{};
   };
+
+  struct DebugInfoData
+  {
+    uint32 entityCount = 0;
+
+    uint64 gpuLocalUsageBytes  = 0;
+    uint64 gpuLocalBudgetBytes = 0;
+
+    uint64 bufferMemoryBytes          = 0;
+    uint64 transientBufferMemoryBytes = 0;
+    uint64 renderTargetMemoryBytes    = 0;
+    uint64 textureMemoryBytes         = 0;
+
+    uint32 meshCount     = 0;
+    uint32 materialCount = 0;
+    uint32 textureCount  = 0;
+
+    bool gpuCountersValid = false;
+    uint32 visibleInstances  = 0;
+    uint32 visibleMeshlets   = 0;
+    uint32 triangles         = 0;
+    uint32 meshletCandidates = 0;
+
+    bool passTimesValid = false;
+    FVector<float> passTimesMs;
+    FVector<FString> passNames;
+  };
 }

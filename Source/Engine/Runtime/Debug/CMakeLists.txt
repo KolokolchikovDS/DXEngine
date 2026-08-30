@@ -16,10 +16,8 @@ engine_target_sources(${TARGET_NAME} "${BASE_DIR}")
 
 target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
-    Engine.Graphics.Renderer
     Engine.Runtime.Text
     Engine.Runtime.Assets
-    Engine.Runtime.Gameplay
     TBB::tbb
 ) 
 

@@ -24,6 +24,9 @@ import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CpuProfiler;
 
+import Engine.Graphics.RenderResourceManager;
+import Engine.Graphics.RHI.DX12.MemoryInfo;
+
 import <optional>;
 import <memory>;
 import <cassert>;
@@ -134,7 +137,7 @@ app::CApp::CApp()
                m_window.isFullScreen()},
     m_assetManager{m_renderer.gpuBuffersManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
-    m_debugInfo{m_assetManager.fontManager(), m_ecsScene, m_renderer}
+    m_debugInfo{m_assetManager.fontManager(), core::DebugInfoData{.passNames = m_renderer.passNames()}}
 {
   m_renderer.init();
   m_ecsScene.init();
@@ -179,7 +182,7 @@ void app::CApp::gameLoop()
   m_debugTogglePrev = debugToggleHeld;
 
   const auto oTimerResult = m_timer.timerResult();
-  const auto debugText    = m_showDebugInfo ? m_debugInfo.debugText(oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
+  const auto debugText    = m_showDebugInfo ? m_debugInfo.debugText(debugInfoData(), oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
 
   const auto& renderQueue = m_ecsScene.renderQueue();
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
@@ -195,6 +198,39 @@ void app::CApp::gameLoop()
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
+}
+
+core::DebugInfoData app::CApp::debugInfoData() const
+{
+  core::DebugInfoData info{};
+  info.entityCount = static_cast<uint32>(m_ecsScene.entityCount());
+
+  const auto& resources = m_renderer.gpuBuffersManager();
+  const auto gpu        = resources.gpuMemoryInfo();
+  info.gpuLocalUsageBytes  = gpu.localUsageBytes;
+  info.gpuLocalBudgetBytes = gpu.localBudgetBytes;
+
+  info.bufferMemoryBytes          = resources.bufferMemoryBytes();
+  info.transientBufferMemoryBytes = resources.transientBufferMemoryBytes();
+  info.renderTargetMemoryBytes    = resources.renderTargetMemoryBytes();
+  info.textureMemoryBytes         = resources.textureMemoryBytes();
+  info.meshCount                  = static_cast<uint32>(resources.meshCount());
+  info.materialCount              = static_cast<uint32>(resources.materialCount());
+  info.textureCount               = static_cast<uint32>(resources.textureCount());
+
+  info.gpuCountersValid = resources.gpuCountersValid();
+  if (info.gpuCountersValid)
+  {
+    const auto& counters = resources.gpuCounters();
+    info.visibleInstances  = counters.visibleInstances;
+    info.visibleMeshlets   = counters.visibleMeshlets;
+    info.triangles         = counters.triangles;
+    info.meshletCandidates = counters.meshletCandidates;
+  }
+
+  info.passTimesValid = m_renderer.passTimesValid();
+  info.passTimesMs    = m_renderer.passTimesMs();
+  return info;
 }
 
 void app::CApp::createTestScene()

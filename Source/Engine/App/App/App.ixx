@@ -6,6 +6,7 @@ import :Timer;
 import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
 
 import Engine.Graphics.Renderer;
 import Engine.Graphics.Core.Types;
@@ -31,6 +32,7 @@ namespace app
     void gameLoop();
     void createTestScene();
     void defaultInputRegistration();
+    core::DebugInfoData debugInfoData() const;
 
     uint32 m_renderMode = RENDER_MODE_LIT;
     bool m_showDebugInfo = true;
