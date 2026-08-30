@@ -1,7 +1,7 @@
 module;
 #include "Vector.h"
 #include "Quat.h"
-#include <Shared/GraphicConfig.h>
+#include <Shared/SharedConstants.h>
 #include <algorithm>
 #include <cmath>
 

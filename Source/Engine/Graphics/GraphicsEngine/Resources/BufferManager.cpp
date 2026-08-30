@@ -1,6 +1,6 @@
 module;
 #include "Shared/SharedRenderTypes.h"
-#include "Shared/GraphicConfig.h"
+#include "Shared/SharedConstants.h"
 #include <Core/CheckMacros.h>
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.BufferManager;

@@ -1,5 +1,5 @@
 #include "SharedRenderTypes.h"
-#include "GraphicConfig.h"
+#include "SharedConstants.h"
 
 ByteAddressBuffer g_frameCounters : register(t0);
 RWStructuredBuffer<DispatchIndirectArgs> g_indirectArgs : register(u0);

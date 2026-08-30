@@ -1,7 +1,7 @@
 module;
 #include <meshoptimizer.h>
 #include <Shared/SharedRenderTypes.h>
-#include <Shared/GraphicConfig.h>
+#include <Shared/SharedConstants.h>
 #include <algorithm>
 #include <optional>
 #include <cmath>

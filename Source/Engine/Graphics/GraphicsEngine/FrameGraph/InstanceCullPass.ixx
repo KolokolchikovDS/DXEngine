@@ -1,6 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include  <Shared/GraphicConfig.h>
+#include  <Shared/SharedConstants.h>
 export module Engine.Graphics.InstanceCullPassRegistry;
 
 import Engine.Graphics.FrameGraph;

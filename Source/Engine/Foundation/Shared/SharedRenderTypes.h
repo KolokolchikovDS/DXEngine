@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GraphicConfig.h"
+#include "SharedConstants.h"
 #include "EngineSettings.h"
 
 #ifdef __cplusplus

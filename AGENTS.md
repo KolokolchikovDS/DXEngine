@@ -32,7 +32,7 @@ Boost, googletest, WinPixEventRuntime.
 - Binaries land in `build/out/<Config>/bin`
 - Warnings are errors (`/WX`) - new code must compile clean at `/W4`
 - Shaders recompile via ShaderMake; editing shared headers (`SharedRenderTypes.h`,
-  `GraphicConfig.h`, `Include/Utils.hlsli`) triggers shader rebuilds - make sure shaders
+  `SharedConstants.h`, `Include/Utils.hlsli`) triggers shader rebuilds - make sure shaders
   stay compatible with CPU-side struct layouts.
 
 ## Architecture & Dependency Rules
