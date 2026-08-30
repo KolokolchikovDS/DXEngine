@@ -39,8 +39,8 @@ namespace
 {
   void createStaticScene(const asset::CAssetManager& assets, ecs::CScene& scene)
   {
-    float step = 50.0f;
-    int num    = 200;
+    float step = TEST_SCENE_STEP;
+    int num    = TEST_SCENE_GRID_COUNT;
     if (const auto pDuckMesh = assets.mesh(asset::c_duckMeshName))
       for (int column = 0; column < num; ++column)
         for (int row = 0; row < num; ++row)
@@ -49,27 +49,27 @@ namespace
               RotationComp{},
               VelocityComp{},
               AngularVelocityComp{},
-              RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = 0.1f});
+              RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = TEST_SCENE_DUCK_SCALE});
 
     if (const auto pHelmetMesh = assets.mesh(asset::c_helmetMeshName))
       for (int column = 0; column < num; ++column)
         for (int row = 0; row < num; ++row)
           scene.world().add<BaseArchetype>(
-              PositionComp{Vec3{step * static_cast<float>(column), 100.0f, step * static_cast<float>(row)}},
+              PositionComp{Vec3{step * static_cast<float>(column), TEST_SCENE_HELMET_OFFSET_Y, step * static_cast<float>(row)}},
               RotationComp{},
               VelocityComp{},
               AngularVelocityComp{},
-              RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = 10.f});
+              RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = TEST_SCENE_HELMET_SCALE});
 
     if (const auto pSuzanneMesh = assets.mesh(asset::c_suzanneMeshName))
       for (int column = 0; column < num; ++column)
         for (int row = 0; row < num; ++row)
           scene.world().add<BaseArchetype>(
-              PositionComp{Vec3{step * static_cast<float>(column), 200.0f, step * static_cast<float>(row)}},
+              PositionComp{Vec3{step * static_cast<float>(column), TEST_SCENE_SUZANNE_OFFSET_Y, step * static_cast<float>(row)}},
               RotationComp{},
               VelocityComp{},
               AngularVelocityComp{},
-              RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = 10.f});
+              RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = TEST_SCENE_SUZANNE_SCALE});
   }
 }
 

@@ -1,5 +1,6 @@
 module;
 #include <optional>
+#include <Shared/EngineSettings.h>
 module Engine.Runtime.Text.Layout;
 
 import Engine.Foundation.Math;
@@ -46,7 +47,7 @@ core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData&
       if (prevGlyphInRow.has_value())
       {
         float offset = kerningOffset(font.kerningTable, *prevGlyphInRow, unicode);
-        if (offset > 0.1f)
+        if (offset > TEXT_KERNING_THRESHOLD)
         {
           currentPos.x() += -offset * opt.fontSize;
           glyphResult.pos = currentPos;

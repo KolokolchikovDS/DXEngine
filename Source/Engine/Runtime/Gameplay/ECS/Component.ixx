@@ -1,5 +1,6 @@
 module;
 #include <string_view>
+#include <Shared/EngineSettings.h>
 export module Engine.Runtime.Gameplay.Ecs.Component;
 
 import Engine.Foundation.CoreTypes;
@@ -56,12 +57,11 @@ export namespace ecs
     float hp{};
   };
 
-  // TODO: need use setting by default
   struct alignas(16) PerspectiveCameraComp
   {
-    float zNear          = 1.0f;
-    float zFar           = 10000.0f;
-    float verticalFov    = 60.0f;
+    float zNear          = CAMERA_Z_NEAR;
+    float zFar           = CAMERA_Z_FAR;
+    float verticalFov    = CAMERA_FOV_DEGREES;
     float viewportAspect = 3.0f / 4.0f;
   };
   
