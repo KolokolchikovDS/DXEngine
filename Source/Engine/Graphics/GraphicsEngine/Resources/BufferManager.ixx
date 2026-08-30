@@ -43,8 +43,6 @@ namespace gfx
     VisibleMeshlets,
     MeshletCullArgs,
     MeshletDrawArgs,
-
-    LightingDebug,
   };
 
   export class CBufferManager

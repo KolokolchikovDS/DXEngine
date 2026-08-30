@@ -32,13 +32,10 @@ namespace gfx
             .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleInstanceMatrices))
             .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
             .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
-            .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
-            .addResource(rawBufferUavDesc(EBufferInstance::LightingDebug));
+            .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      cmdList->clearBufferUInt(pass.resourceManager().bufferHandle(EBufferInstance::LightingDebug), 0);
-
       nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
 

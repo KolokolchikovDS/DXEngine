@@ -65,10 +65,6 @@ namespace gfx
       auto frameCounts = m_resourceManager.bufferHandle(EBufferInstance::FrameCounts);
       auto readback    = m_resourceManager.countersReadbackBuffer(m_frameIndex);
       cmd->copyBuffer(readback, 0, frameCounts, 0, FRAME_COUNTERS_BUFFER_SIZE);
-
-      auto lightingDebug = m_resourceManager.bufferHandle(EBufferInstance::LightingDebug);
-      auto lightingRb    = m_resourceManager.lightingDebugReadbackBuffer(m_frameIndex);
-      cmd->copyBuffer(lightingRb, 0, lightingDebug, 0, LIGHTING_DEBUG_BUFFER_SIZE);
     }
   }
 

@@ -29,14 +29,6 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     readbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
     for (size_t idx = 0; idx < core::c_numFlyFrames; ++idx)
       m_countersReadback.push_back(m_device->createBuffer(readbackDesc));
-
-    nvrhi::BufferDesc lightingReadbackDesc;
-    lightingReadbackDesc.byteSize  = LIGHTING_DEBUG_BUFFER_SIZE;
-    lightingReadbackDesc.debugName = "LightingDebugReadback";
-    lightingReadbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
-    lightingReadbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    for (size_t idx = 0; idx < core::c_numFlyFrames; ++idx)
-      m_lightingDebugReadback.push_back(m_device->createBuffer(lightingReadbackDesc));
   }
 
   auto cmdList = m_device->createCommandList();
@@ -86,20 +78,12 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
       m_frameCount % GPU_STATS_SAMPLE_INTERVAL == 0)
   {
     const auto readIdx = m_frameCount % core::c_numFlyFrames;
-    auto* pData        = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessMode::Read);
+auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessMode::Read);
     if (pData)
     {
       std::memcpy(&m_gpuCounters, pData, sizeof(GpuCounters));
       m_device->unmapBuffer(m_countersReadback[readIdx]);
       m_gpuCountersValid = true;
-    }
-
-    auto* pLighting = m_device->mapBuffer(m_lightingDebugReadback[readIdx], nvrhi::CpuAccessMode::Read);
-    if (pLighting)
-    {
-      std::memcpy(&m_lightingDebug, pLighting, sizeof(LightingDebugData));
-      m_device->unmapBuffer(m_lightingDebugReadback[readIdx]);
-      m_lightingDebugValid = true;
     }
   }
 

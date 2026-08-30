@@ -43,7 +43,6 @@ namespace
       case gfx::EBufferInstance::VisibleMeshlets:
       case gfx::EBufferInstance::MeshletCullArgs:
       case gfx::EBufferInstance::MeshletDrawArgs:
-      case gfx::EBufferInstance::LightingDebug:
       case gfx::EBufferInstance::InstanceTransforms:
       case gfx::EBufferInstance::InstancesBatches:
       case gfx::EBufferInstance::FrameData:
@@ -170,10 +169,6 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       EBufferInstance::MeshletDrawArgs,
       CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", c_indirectArgsCapacity, sizeof(DispatchIndirectArgs),
               1});
-
-  bufferInserter(
-      EBufferInstance::LightingDebug,
-      CBuffer{m_device, EBufferType::RawUav, "Lighting Debug ", 1, LIGHTING_DEBUG_BUFFER_SIZE, 1});
 }
 
 size_t gfx::CBufferManager::totalMemoryBytes() const

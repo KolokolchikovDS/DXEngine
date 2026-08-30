@@ -16,8 +16,6 @@ StructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
 StructuredBuffer<GpuMaterialData> g_materials : register(t6);
 
-RWByteAddressBuffer g_lightingDebug : register(u0);
-
 SamplerState g_linearSampler : register(s0);
 
 Texture2D g_textures[] : register(t0, space1);
@@ -73,40 +71,21 @@ float3 loadVertexNormal(uint vertexIndex)
   return normal;
 }
 
-float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, GpuMaterialData material, uint2 pixelPos)
+float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, GpuMaterialData material)
 {
   SunData sun = g_frameData.sun;
 
-  float3 lightDir      = -normalize(sun.directionAndIntensity.xyz);
-  float  NdotL  = saturate(dot(normal, lightDir));
-  float3 diffuse = albedo * NdotL;
+  float3 lightDir = -normalize(sun.directionAndIntensity.xyz);
+  float  NdotL    = saturate(dot(normal, lightDir));
+  float3 diffuse  = albedo * NdotL;
 
-  float3 halfDir     = normalize(lightDir + viewDir);
-  float  NdotH = saturate(dot(normal, halfDir));
+  float3 halfDir    = normalize(lightDir + viewDir);
+  float  NdotH      = saturate(dot(normal, halfDir));
 
-  float roughness  = saturate(material.metallicRoughnessFactor.y);
-  float specPower  = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
+  float roughness    = saturate(material.metallicRoughnessFactor.y);
+  float specPower    = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
   float specStrength = 1.0f - roughness;
-  float spec       = specStrength * pow(NdotH, specPower);
-
-  uint pixelHash = pixelPos.x * 73856093u ^ pixelPos.y * 19349663u;
-  if ((pixelHash & 4095u) == 0u)
-  {
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTL_OFFSET, (uint)(NdotL * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTH_OFFSET, (uint)(NdotH * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_SPEC_OFFSET, (uint)(spec * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTY_OFFSET, (uint)((normal.y * 0.5f + 0.5f) * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTX_OFFSET, (uint)((normal.x * 0.5f + 0.5f) * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTZ_OFFSET, (uint)((normal.z * 0.5f + 0.5f) * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_COUNT_OFFSET, 1);
-
-    uint bucket = (uint)(NdotL * 4.0f);
-    bucket = min(bucket, 3u);
-    if (bucket == 0u) g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_HIST0_OFFSET, 1);
-    else if (bucket == 1u) g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_HIST1_OFFSET, 1);
-    else if (bucket == 2u) g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_HIST2_OFFSET, 1);
-    else g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_HIST3_OFFSET, 1);
-  }
+  float spec         = specStrength * pow(NdotH, specPower);
 
   return (diffuse + spec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
 }
@@ -287,7 +266,7 @@ float4 PS(MeshOutput input) : SV_TARGET
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
   float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y));
-  float3 lit     = calcSunLighting(albedo, normal, viewDir, material, (uint2)input.posH.xy) +
+  float3 lit     = calcSunLighting(albedo, normal, viewDir, material) +
                    calcLocalLighting(albedo, normal, viewDir, input.posW, material);
 
   return float4(ambient + lit, 1);
