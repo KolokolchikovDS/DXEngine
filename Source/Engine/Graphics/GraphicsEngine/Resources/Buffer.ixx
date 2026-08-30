@@ -34,6 +34,7 @@ namespace gfx
     nvrhi::BufferHandle handle(size_t idx = 0) const noexcept { return m_gpuBuffers[idx]; }
     size_t appendData(nvrhi::CommandListHandle commandList, const void* data, size_t count);
     void updateData(nvrhi::CommandListHandle commandList, size_t bufferIndex, const void* data, size_t count);
+    void reserve(nvrhi::CommandListHandle commandList, size_t count);
 
     size_t handleCount() const noexcept { return m_gpuBuffers.size(); }
     size_t count() const noexcept { return m_currentCount; }

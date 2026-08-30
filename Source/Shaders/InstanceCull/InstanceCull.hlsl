@@ -101,7 +101,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   {
     uint visibleInstanceIdx = baseVisibleSlot + waveVisiblePrefix;
 
-    if (visibleInstanceIdx < MAX_VISIBLE_INSTANCES)
+    if (visibleInstanceIdx < g_instanceCount)
     {
       InstanceMatrices instanceMatrices;
       instanceMatrices.world = world;
@@ -113,7 +113,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       {
         uint writeIndex = startSlot + i;
 
-        if (writeIndex < MAX_VISIBLE_MESHLETS)
+        if (writeIndex < g_frameData.maxVisibleMeshlets)
         {
           MeshletCandidate candidate;
           candidate.instanceIdx      = visibleInstanceIdx;

@@ -128,6 +128,7 @@ namespace gfx
     CSamplerCache m_samplers;
 
     FVector<InstancedBatch> m_instancedBatchesLocal;
+    uint32 m_maxVisibleMeshlets = 0;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
     FHashFlatMap<core::CGpuTextureId, nvrhi::TextureHandle> m_textures;
     FHashFlatMap<core::CGpuTextureId, uint32> m_textureIndices;

@@ -64,7 +64,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   {
     uint writeIndex = baseSlot + waveVisibleMeshletIdx;
 
-    if (writeIndex < MAX_VISIBLE_MESHLETS)
+    if (writeIndex < g_frameData.maxVisibleMeshlets)
     {
       MeshletRenderItem outItem;
       outItem.instanceIdx    = candidate.instanceIdx;

@@ -130,8 +130,8 @@ struct FrameData
   FLOAT4 cameraPosition;
   UINT32 lightCount;
   UINT32 renderMode;
+  UINT32 maxVisibleMeshlets;
   float padding2;
-  float padding3;
   SunData sun;
   LightData lights[MAX_LIGHTS];
 };

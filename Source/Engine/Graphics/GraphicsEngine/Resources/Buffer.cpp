@@ -98,14 +98,24 @@ namespace gfx
     return retOffset;
   }
 
-  void CBuffer::updateData(
+void CBuffer::updateData(
       nvrhi::CommandListHandle commandList,
       size_t bufferIndex,
       const void* data,
       size_t count)
   {
-    if (bufferIndex < m_gpuBuffers.size() && count <= m_capacity)
+    if (bufferIndex < m_gpuBuffers.size())
+    {
+      if (count > m_capacity)
+        resize(commandList, count);
       writeToGpuBuffer(commandList, m_gpuBuffers[bufferIndex], data, count, m_typeSize, 0);
+    }
+  }
+
+  void CBuffer::reserve(nvrhi::CommandListHandle commandList, size_t count)
+  {
+    if (count > m_capacity)
+      resize(commandList, count);
   }
 
   void CBuffer::resize(nvrhi::CommandListHandle commandList, size_t neededCapacity)

@@ -18,8 +18,12 @@ constexpr size_t c_meshletTrianglesCapacity = 48 * 1024;
 constexpr size_t c_lodsCapacity             = 1024;
 
 constexpr size_t c_initialDebugLinesCapacity = 1024;
-constexpr size_t c_initialInstanceCapacity   = 1000 * 1024;
-constexpr size_t c_materialsCapacity         = 1024;
+constexpr size_t c_initialTransformCapacity   = 4096;
+constexpr size_t c_initialBatchesCapacity     = 64;
+constexpr size_t c_initialMeshletCapacity     = 64 * 1024;
+constexpr size_t c_initialMatrixCapacity      = 4096;
+constexpr size_t c_indirectArgsCapacity       = 16;
+constexpr size_t c_materialsCapacity          = 1024;
 
 namespace
 {
@@ -119,53 +123,52 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
 
   bufferInserter(
       EBufferInstance::InstanceTransforms,
-      CBuffer{m_device, EBufferType::StructuredSrv, "Instance Transforms ", c_initialInstanceCapacity, sizeof(InstanceTransform),
+      CBuffer{m_device, EBufferType::StructuredSrv, "Instance Transforms ", c_initialTransformCapacity, sizeof(InstanceTransform),
               core::c_numFlyFrames});
 
   bufferInserter(
       EBufferInstance::InstancesBatches,
-      CBuffer{m_device, EBufferType::StructuredSrv, "Instanced Batches ", c_initialInstanceCapacity, sizeof(InstancedBatch),
+      CBuffer{m_device, EBufferType::StructuredSrv, "Instanced Batches ", c_initialBatchesCapacity, sizeof(InstancedBatch),
               core::c_numFlyFrames});
 
   bufferInserter(
       EBufferInstance::FrameData,
-      CBuffer{m_device, EBufferType::Constant, "Frame Data ", c_initialInstanceCapacity, sizeof(FrameData),
+      CBuffer{m_device, EBufferType::Constant, "Frame Data ", 1, sizeof(FrameData),
               core::c_numFlyFrames});
 
-  // Transient Buffers
+  // Transient Buffers (frame-local: written and consumed within one command list, single-buffered)
   bufferInserter(
       EBufferInstance::FrameCounts,
-      CBuffer{m_device, EBufferType::RawUav, "Frame Counts ", 1, FRAME_COUNTERS_BUFFER_SIZE,
-              core::c_numFlyFrames});
+      CBuffer{m_device, EBufferType::RawUav, "Frame Counts ", 1, FRAME_COUNTERS_BUFFER_SIZE, 1});
 
   bufferInserter(
       EBufferInstance::MeshletCandidates,
-      CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Candidates ", MAX_VISIBLE_MESHLETS, sizeof(MeshletCandidate),
-              core::c_numFlyFrames});
+      CBuffer{m_device, EBufferType::StructuredUav, "Meshlet Candidates ", c_initialMeshletCapacity, sizeof(MeshletCandidate),
+              1});
 
   bufferInserter(
       EBufferInstance::VisibleInstanceMatrices,
-      CBuffer{m_device, EBufferType::StructuredUav, "Visible Instance Matrices ", MAX_VISIBLE_INSTANCES, sizeof(InstanceMatrices),
-              core::c_numFlyFrames});
+      CBuffer{m_device, EBufferType::StructuredUav, "Visible Instance Matrices ", c_initialMatrixCapacity, sizeof(InstanceMatrices),
+              1});
 
   bufferInserter(
       EBufferInstance::VisibleMeshlets,
-      CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", MAX_VISIBLE_MESHLETS, sizeof(MeshletRenderItem),
-              core::c_numFlyFrames});
+      CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", c_initialMeshletCapacity, sizeof(MeshletRenderItem),
+              1});
 
   bufferInserter(
-    EBufferInstance::MeshletCullArgs,
-    CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletCullArgs ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
-            core::c_numFlyFrames});
+      EBufferInstance::MeshletCullArgs,
+      CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletCullArgs ", c_indirectArgsCapacity, sizeof(DispatchIndirectArgs),
+              1});
 
   bufferInserter(
-   EBufferInstance::MeshletDrawArgs,
-   CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", MAX_VISIBLE_MESHLETS, sizeof(DispatchIndirectArgs),
-           core::c_numFlyFrames});
+      EBufferInstance::MeshletDrawArgs,
+      CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", c_indirectArgsCapacity, sizeof(DispatchIndirectArgs),
+              1});
 
   bufferInserter(
       EBufferInstance::LightingDebug,
-      CBuffer{m_device, EBufferType::RawUav, "Lighting Debug ", 1, LIGHTING_DEBUG_BUFFER_SIZE, core::c_numFlyFrames});
+      CBuffer{m_device, EBufferType::RawUav, "Lighting Debug ", 1, LIGHTING_DEBUG_BUFFER_SIZE, 1});
 }
 
 size_t gfx::CBufferManager::totalMemoryBytes() const

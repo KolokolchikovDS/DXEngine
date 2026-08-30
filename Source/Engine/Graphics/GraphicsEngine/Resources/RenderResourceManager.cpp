@@ -108,33 +108,41 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
   auto& debugLines       = m_bufferManager.buffer(EBufferInstance::DebugLinesRenderQueue);
   auto& frameDataBuff    = m_bufferManager.buffer(EBufferInstance::FrameData);
   auto& instancedBatches = m_bufferManager.buffer(EBufferInstance::InstancesBatches);
+  auto& meshletCandidates = m_bufferManager.buffer(EBufferInstance::MeshletCandidates);
+  auto& visibleMeshlets   = m_bufferManager.buffer(EBufferInstance::VisibleMeshlets);
+  auto& visibleInstanceMatrices = m_bufferManager.buffer(EBufferInstance::VisibleInstanceMatrices);
 
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
+    updateLocalInstancedBatches(renderInfo);
+
     instanceTransforms.updateData(cmdList, m_frameIndex, renderInfo.instanceTransforms.data(), renderInfo.instanceTransforms.size());
     textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
     debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
+    instancedBatches.updateData(cmdList, m_frameIndex, m_instancedBatchesLocal.data(), m_instancedBatchesLocal.size());
+
+    meshletCandidates.reserve(cmdList, m_maxVisibleMeshlets);
+    visibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
+    visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size());
 
     const auto invView = renderInfo.camera.view.inverse();
     const auto camPos = math::extractTranslation(invView);
 
     FrameData frameData{};
-    frameData.camera         = renderInfo.camera;
-    frameData.resolution     = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
-    frameData.cameraPosition = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
-    frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
-    frameData.renderMode     = renderInfo.renderMode;
-    frameData.sun            = renderInfo.sun;
+    frameData.camera            = renderInfo.camera;
+    frameData.resolution        = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
+    frameData.cameraPosition    = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
+    frameData.lightCount        = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
+    frameData.renderMode        = renderInfo.renderMode;
+    frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;
+    frameData.sun               = renderInfo.sun;
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];
 
     frameDataBuff.updateData(cmdList, m_frameIndex, &frameData, 1);
-
-    updateLocalInstancedBatches(renderInfo);
-    instancedBatches.updateData(cmdList, m_frameIndex, m_instancedBatchesLocal.data(), m_instancedBatchesLocal.size());
   }
 
   cmdList->close();
@@ -358,12 +366,15 @@ void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneR
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
   m_instancedBatchesLocal.clear();
+  m_maxVisibleMeshlets = 0;
 
   for (const auto& batch : renderInfo.batches)
   {
     const auto& renderItem = meshletRenderItem(batch.meshId);
     if (renderItem.lod0MeshletsCount == 0)
       continue;
+
+    m_maxVisibleMeshlets += batch.instanceCount * renderItem.lod0MeshletsCount;
 
     InstancedBatch payload;
     payload.lodsOffset      = renderItem.lodBufferOffset;
