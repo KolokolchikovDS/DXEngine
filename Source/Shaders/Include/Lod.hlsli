@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SharedRenderTypes.h"
+
 
 float getMaxScale(float4x4 worldMatrix)
 {

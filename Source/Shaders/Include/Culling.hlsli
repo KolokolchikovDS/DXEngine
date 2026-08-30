@@ -1,5 +1,7 @@
 #pragma once
 
+#include "SharedRenderTypes.h"
+
 
 float signedPointPlaneDistance(float3 position, float3 planeN, float3 planeP)
 {
