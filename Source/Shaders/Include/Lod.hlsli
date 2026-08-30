@@ -23,8 +23,6 @@ uint selectLOD(
   if (lodsCount <= 1)
     return 0;
 
-  const float thresholdPixels = 1.0f; // TODO: move to settings.
-
   float errorToPixels = (proj[1][1] * resolution.y * 0.5f) / max(dist, 1e-5f);
 
   uint selectedLod = 0;
@@ -34,7 +32,7 @@ uint selectLOD(
     float spatialError = meshLods[lodsOffset + i].error * maxScale;
     float pixelError   = spatialError * errorToPixels;
 
-    if (pixelError <= thresholdPixels)
+    if (pixelError <= LOD_PIXEL_THRESHOLD)
       selectedLod = i;
     else
       break;

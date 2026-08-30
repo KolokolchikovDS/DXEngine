@@ -80,7 +80,7 @@ bool visibleCone(float4 sphereW, float4 coneAxisCutoff, float4x4 worldInstance, 
   float3 coneAxisWorld   = normalize(mul(coneAxisCutoff.xyz, (float3x3)worldInstance));
   float3 cameraToMeshlet = sphereW.xyz - cameraWorld;
 
-  float factor = saturate((pixelRadius - 6.0f) / 30.0f);
+  float factor = saturate((pixelRadius - CONE_CULL_MIN_PIXEL_RADIUS) / CONE_CULL_PIXEL_FALLOFF_RANGE);
 
   bool culled  = dot(cameraToMeshlet, coneAxisWorld) >= coneAxisCutoff.w * length(cameraToMeshlet) * factor + sphereW.w * factor;
   return !culled;

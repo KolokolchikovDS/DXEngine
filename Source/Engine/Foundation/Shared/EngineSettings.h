@@ -47,3 +47,8 @@
 
 // ---------- Performance ----------
 #define GPU_STATS_SAMPLE_INTERVAL 60
+
+// ---------- Culling & LOD ----------
+#define LOD_PIXEL_THRESHOLD 1.0f
+#define CONE_CULL_MIN_PIXEL_RADIUS 6.0f
+#define CONE_CULL_PIXEL_FALLOFF_RANGE 30.0f
