@@ -5,13 +5,13 @@ module;
 #define USE_PIX
 #include <pix3.h>
 
-export module Engine.Graphics.Core.GpuProfiler;
+export module Engine.Graphics.RHI.DX12.GpuProfiler;
 import Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Color;
 
-namespace gfx
+namespace dx12
 {
-  export constexpr auto c_gpuColor = core::CColor::orange();;
+  export constexpr auto c_gpuColor = core::CColor::orange();
 
   export struct ProfileGpuCmdList
   {

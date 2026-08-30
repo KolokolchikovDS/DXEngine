@@ -11,8 +11,9 @@ export import Engine.Graphics.Sampler;
 import Engine.Graphics.BindlessTextureArray;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
-import Engine.Graphics.Core.GpuProfiler;
+import Engine.Graphics.RHI.DX12.GpuProfiler;
 import Engine.Graphics.RHI.DX12.FrameManager;
+import Engine.Graphics.RHI.DX12.FormatUtils;
 
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Constants;

@@ -1,6 +1,5 @@
 module;
 #include <nvrhi/nvrhi.h>
-#include <d3d12.h>
 #include <Shared/SharedRenderTypes.h>
 #include <Core/CheckMacros.h>
 #include <algorithm>
@@ -40,7 +39,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
     auto whiteFallbackDesc = nvrhi::TextureDesc{}
                                    .setDimension(nvrhi::TextureDimension::Texture2D)
@@ -110,7 +109,7 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
     instanceData.updateData(cmdList, m_frameIndex, renderInfo.instanceData.data(), renderInfo.instanceData.size());
     textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
@@ -152,7 +151,7 @@ void gfx::CRenderResourceManager::allocateFont(core::GpuFontData font)
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
     glyphVertexBuffer.appendData(cmdList, font.vertices.data(), font.vertices.size());
     glyphTriangleBuffer.appendData(cmdList, font.triangles.data(), font.triangles.size());
@@ -178,7 +177,7 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
     return core::CGpuTextureId::invalid();
   }
 
-  const auto format = dxgiFormatToNvrhiFormat(texture.dxgiFormat);
+  const auto format = dx12::dxgiFormatToNvrhiFormat(texture.dxgiFormat);
   if (format == nvrhi::Format::UNKNOWN)
   {
     logError("Failed to allocate texture, unsupported format: ", texture.debugName);
@@ -202,7 +201,7 @@ core::CGpuTextureId gfx::CRenderResourceManager::allocateTexture(const core::Dec
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
     const auto& fmtInfo = nvrhi::getFormatInfo(desc.format);
     size_t offset       = 0;
@@ -239,7 +238,7 @@ int32 gfx::CRenderResourceManager::allocateMaterial(const GpuMaterialData& mater
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
     materials.appendData(cmdList, &material, 1);
   }
   cmdList->close();
@@ -275,7 +274,7 @@ core::CGpuMeshId gfx::CRenderResourceManager::allocateMesh(core::MeshletGeometry
   cmdList->open();
 
   {
-    ProfileGpuCmdList pf{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
     vertexPositions.appendData(cmdList, meshletGeo.vertexPos.data(), meshletGeo.vertexPos.size());
     vertexAttributes.appendData(cmdList, meshletGeo.vertexAttrs.data(), meshletGeo.vertexAttrs.size());
@@ -341,8 +340,7 @@ nvrhi::SamplerHandle gfx::CRenderResourceManager::samplerHandle(ESamplerInstance
 
 dx12::GpuMemoryInfo gfx::CRenderResourceManager::gpuMemoryInfo() const
 {
-  auto* nativeDevice = static_cast<ID3D12Device*>(m_device->getNativeObject(nvrhi::ObjectTypes::D3D12_Device));
-  return dx12::queryGpuMemoryInfo(nativeDevice);
+  return dx12::queryGpuMemoryInfo(m_device);
 }
 
 const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::CGpuMeshId id) const

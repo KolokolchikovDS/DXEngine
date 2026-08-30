@@ -20,9 +20,5 @@ target_link_libraries(${TARGET_NAME} PUBLIC
     boost_unordered
     hlslpp
     )
-    
-target_link_libraries(${TARGET_NAME} PRIVATE  
-     nvrhi
-)
 
 target_include_directories(${TARGET_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

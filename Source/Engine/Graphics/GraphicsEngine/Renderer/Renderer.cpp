@@ -5,7 +5,7 @@ module Engine.Graphics.Renderer;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.NativeQueue;
-import Engine.Graphics.Core.GpuProfiler;
+import Engine.Graphics.RHI.DX12.GpuProfiler;
 import Engine.Graphics.Core.Types;
 
 import Engine.Graphics.RenderPassBuilder;
@@ -83,7 +83,7 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   cmdList->open();
 
   {
-    ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, c_gpuColor};
+    dx12::ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, dx12::c_gpuColor};
     m_frameGraph.render(cmdList, context);
   }
 

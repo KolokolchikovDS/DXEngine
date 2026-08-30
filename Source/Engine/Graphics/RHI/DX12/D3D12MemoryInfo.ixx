@@ -59,4 +59,13 @@ namespace dx12
 
     return res;
   }
+
+  export GpuMemoryInfo queryGpuMemoryInfo(nvrhi::IDevice* device)
+  {
+    if (!device)
+      return {};
+
+    auto* nativeDevice = static_cast<ID3D12Device*>(device->getNativeObject(nvrhi::ObjectTypes::D3D12_Device));
+    return queryGpuMemoryInfo(nativeDevice);
+  }
 }
