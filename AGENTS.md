@@ -74,10 +74,13 @@ Naming conventions used throughout the codebase:
 
 - Classes: `C` prefix (`CVector`, `CRenderPassBuilder`, `CEngineException`)
 - Enums: `E` prefix (`ERenderPassType`, `EBufferInstance`, `ERenderPassInstance`)
-- Member variables: `m_` prefix (`m_data`)
+- Class member variables: `m_` prefix (`m_data`); plain data structs (POD) use camelCase
+  members without a prefix
+- Global variables: `g_` prefix
 - Namespaces: lowercase (`gfx`, `math`, `utils`)
 - Free functions, methods, and local variables: camelCase
-- Macros and compile-time constants: UPPER_SNAKE_CASE
+- Macros and macro-defined constants: UPPER_SNAKE_CASE; C++ `constexpr`/compile-time
+  constants use the `c_` prefix (`c_numFlyFrames`)
 
 Comments:
 
@@ -88,7 +91,9 @@ Comments:
 Naming quality:
 
 - Function and variable names (including locals) must be descriptive and readable
-- Single-character names are strictly forbidden, including loop counters
+- Single-character names are strictly forbidden, including loop counters; in HLSL
+  shaders single-character loop counters are tolerated, all other shader names must be
+  descriptive (`normal`, `viewDir`, `lightDir`, `barycentric`)
 
 ## Code Structure & Maintainability
 
