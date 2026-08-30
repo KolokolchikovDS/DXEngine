@@ -269,6 +269,8 @@ void ecs::CScene::updateRenderQueue()
   m_renderQueue.clear();
 
   const auto& frustum = m_cameraData.frustum;
+
+  tbb::combinable<FVector<std::tuple<core::EntityId, Matrix, Matrix, core::CGpuMeshId>>> collectedCommands;
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
@@ -276,8 +278,16 @@ void ecs::CScene::updateRenderQueue()
         {
           auto world = math::createWorldMatrixTRS(pos.position, rot.rotation, Vec3{rend.scale, rend.scale, rend.scale}).transpose();
           auto mvp   = m_cameraData.viewProj * world;
-          m_renderQueue.push(id, std::move(world), std::move(mvp), rend.meshId);
+          collectedCommands.local().emplace_back(id, std::move(world), std::move(mvp), rend.meshId);
         }
+      },
+      EExecutePolicy::Parallel);
+
+  collectedCommands.combine_each(
+      [&](FVector<std::tuple<core::EntityId, Matrix, Matrix, core::CGpuMeshId>>& commands)
+      {
+        for (auto& [id, world, mvp, meshId] : commands)
+          m_renderQueue.push(id, world, mvp, meshId);
       });
 
   m_renderQueue.build();
@@ -289,6 +299,7 @@ void ecs::CScene::updateLights()
 
   m_lights.clear();
 
+  tbb::combinable<FVector<LightData>> collectedLights;
   m_ecsWorld.forEach(
       [&](core::EntityId, const PositionComp& pos, const RotationComp& rot, const LightComp& light)
       {
@@ -301,8 +312,11 @@ void ecs::CScene::updateLights()
         data.innerConeAngle  = light.innerConeAngle;
         data.outerConeAngle  = light.outerConeAngle;
         data.type            = static_cast<uint32>(light.type);
-        m_lights.push_back(data);
-      });
+        collectedLights.local().push_back(std::move(data));
+      },
+      EExecutePolicy::Parallel);
+
+  collectedLights.combine_each([&](FVector<LightData>& lights) { m_lights.append_range(std::move(lights)); });
 }
 
 void ecs::CScene::updateFrameConstants()

@@ -86,7 +86,8 @@ export namespace utils
 
   template <typename T>
     requires std::is_arithmetic_v<T>
-  FU32String toU32String(
+  void appendU32String(
+      FU32String& out,
       T value,
       std::chars_format fmt = std::chars_format::general,
       int precision         = 6)
@@ -99,7 +100,7 @@ export namespace utils
       res = std::to_chars(buf, buf + sizeof(buf), value);
 
       if (res.ec != std::errc{})
-        return FU32String{};
+        return;
 
       const size_t fullLength = static_cast<size_t>(res.ptr - buf);
 
@@ -107,13 +108,12 @@ export namespace utils
       const size_t digitStart = isNegative ? 1 : 0;
       const size_t digitCount = fullLength - digitStart;
 
-
       if (digitCount > 4)
       {
         const size_t separators = (digitCount - 1) / 3;
         const size_t newLength  = fullLength + separators;
 
-        FU32String out(newLength, U'\0');
+        out.append(newLength, U'\0');
 
         size_t readIdx   = fullLength;
         size_t writeIdx  = newLength;
@@ -138,22 +138,31 @@ export namespace utils
         if (isNegative)
           out[0] = U'-';
 
-        return out;
+        return;
       }
     }
     else
       res = std::to_chars(buf, buf + sizeof(buf), value, fmt, precision);
 
-
     if (res.ec != std::errc{})
-      return FU32String{};
+      return;
 
     const size_t length = static_cast<size_t>(res.ptr - buf);
-    FU32String out(length, U'\0');
+    out.append(length, U'\0');
 
     for (size_t idx = 0; idx < length; ++idx)
-      out[idx]      = static_cast<char32_t>(buf[idx]);
+      out[idx] = static_cast<char32_t>(buf[idx]);
+  }
 
+  template <typename T>
+    requires std::is_arithmetic_v<T>
+  FU32String toU32String(
+      T value,
+      std::chars_format fmt = std::chars_format::general,
+      int precision         = 6)
+  {
+    FU32String out;
+    appendU32String(out, value, fmt, precision);
     return out;
   }
 

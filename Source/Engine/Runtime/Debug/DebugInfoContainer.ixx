@@ -2,6 +2,8 @@ module;
 #include <tbb/scalable_allocator.h>
 #include <utility>
 #include <vector>
+#include <string_view>
+#include <Core/CheckMacros.h>
 #include <Shared/EngineSettings.h>
 export module Engine.Runtime.Debug.Container;
 import Engine.Runtime.Debug.DebugLine;
@@ -66,15 +68,18 @@ namespace debug
       return res;
     }
 
-    void setRowDynamicPart(const FU32String& staticPart, const FU32String& newDynamicPart)
+void setRowDynamicPart(size_t rowIndex, std::basic_string_view<char32_t> newDynamicPart)
+    {
+      if (rowIndex >= m_debugStrings.size())
+        return;
+      m_debugStrings[rowIndex].setDynamicPart(newDynamicPart);
+    }
+
+    size_t rowIndex(const FU32String& staticPart) const
     {
       if (auto it = m_stringIndexes.find(staticPart); it != m_stringIndexes.end())
-      {
-        const auto& [_, idx] = *it;
-        if (idx >= m_debugStrings.size())
-          return;
-        m_debugStrings[idx].setDynamicPart(newDynamicPart);
-      }
+        return it->second;
+      BROKEN_INVARIANT("Debug row not found");
     }
 
     Vec4 panelRect() const noexcept { return m_panelRect; }

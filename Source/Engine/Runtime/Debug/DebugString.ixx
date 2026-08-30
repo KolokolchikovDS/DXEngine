@@ -1,5 +1,6 @@
 module;
 #include <utility>
+#include <string_view>
 export module Engine.Runtime.Debug.DebugLine;
 
 import Engine.Foundation.TextTypes;
@@ -46,7 +47,7 @@ namespace debug
       return true;
     }
 
-    bool setDynamicPart(const FU32String& str) noexcept
+    bool setDynamicPart(std::basic_string_view<char32_t> str) noexcept
     {
       if (m_dynamicPart.compare(str) == 0)
         return false;

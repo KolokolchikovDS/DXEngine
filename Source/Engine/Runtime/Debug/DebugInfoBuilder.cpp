@@ -1,6 +1,5 @@
 module;
 #include <optional>
-#include <charconv>
 #include <algorithm>
 #include <Shared/SharedRenderTypes.h>
 module Engine.Runtime.Debug.InfoBuilder;
@@ -23,37 +22,6 @@ namespace debug
 {
   namespace
   {
-    FU32String formatBytes(uint64 bytes)
-    {
-      const double mb = static_cast<double>(bytes) / (1024.0 * 1024.0);
-      if (mb >= 1024.0)
-      {
-        auto result = utils::toU32String(mb / 1024.0, std::chars_format::fixed, 2);
-        result += U" GB";
-        return result;
-      }
-      auto result = utils::toU32String(mb, std::chars_format::fixed, 0);
-      result += U" MB";
-      return result;
-    }
-
-    FU32String formatBudget(uint64 usage, uint64 budget)
-    {
-      auto result = formatBytes(usage);
-      result += U" / ";
-      result += formatBytes(budget);
-      return result;
-    }
-
-    FU32String asciiToU32(FStringView str)
-    {
-      FU32String out;
-      out.reserve(str.size());
-      for (const char character : str)
-        out += static_cast<char32_t>(static_cast<unsigned char>(character));
-      return out;
-    }
-
     FU32String splitCamelCase(FStringView name)
     {
       FU32String out;
@@ -67,13 +35,39 @@ namespace debug
       }
       return out;
     }
+  }
 
-    FU32String formatMs(double ms)
+  void CDebugInfoBuilder::setRowU32(size_t rowIndex, size_t value)
+  {
+    m_rowText.clear();
+    utils::appendU32String(m_rowText, value);
+    m_textContainer.setRowDynamicPart(rowIndex, m_rowText);
+  }
+
+  void CDebugInfoBuilder::setRowMs(size_t rowIndex, double ms)
+  {
+    m_rowText.clear();
+    utils::appendU32String(m_rowText, ms, std::chars_format::fixed, 2);
+    m_rowText += U" ms";
+    m_textContainer.setRowDynamicPart(rowIndex, m_rowText);
+  }
+
+  void CDebugInfoBuilder::setRowBytes(size_t rowIndex, uint64 bytes)
+  {
+    const double mb = static_cast<double>(bytes) / (1024.0 * 1024.0);
+
+    m_rowText.clear();
+    if (mb >= 1024.0)
     {
-      auto result = utils::toU32String(ms, std::chars_format::fixed, 2);
-      result += U" ms";
-      return result;
+      utils::appendU32String(m_rowText, mb / 1024.0, std::chars_format::fixed, 2);
+      m_rowText += U" GB";
     }
+    else
+    {
+      utils::appendU32String(m_rowText, mb, std::chars_format::fixed, 0);
+      m_rowText += U" MB";
+    }
+    m_textContainer.setRowDynamicPart(rowIndex, m_rowText);
   }
 
   CDebugInfoBuilder::CDebugInfoBuilder(
@@ -130,6 +124,31 @@ namespace debug
     opt.staticPartWidth = DEBUG_TEXT_STATIC_PART_WIDTH;
     opt.spaceOffset     = DEBUG_TEXT_SPACE_OFFSET;
     m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_defaultFont));
+
+    m_rowIndices.fps             = m_textContainer.rowIndex(g_fps.staticPart);
+    m_rowIndices.frameTime       = m_textContainer.rowIndex(g_frameTime.staticPart);
+    m_rowIndices.cpuTime         = m_textContainer.rowIndex(g_cpuTime.staticPart);
+    m_rowIndices.gpuTime         = m_textContainer.rowIndex(g_gpuTime.staticPart);
+    m_rowIndices.sceneObjects    = m_textContainer.rowIndex(g_sceneObjects.staticPart);
+    m_rowIndices.cpuRam          = m_textContainer.rowIndex(g_cpuRam.staticPart);
+    m_rowIndices.gpuVram         = m_textContainer.rowIndex(g_gpuVram.staticPart);
+    m_rowIndices.engineVram      = m_textContainer.rowIndex(g_engineVram.staticPart);
+    m_rowIndices.engineVramBuffers = m_textContainer.rowIndex(g_engineVramBuffers.staticPart);
+    m_rowIndices.engineVramTransient = m_textContainer.rowIndex(g_engineVramTransient.staticPart);
+    m_rowIndices.engineVramRt    = m_textContainer.rowIndex(g_engineVramRt.staticPart);
+    m_rowIndices.engineVramTex   = m_textContainer.rowIndex(g_engineVramTex.staticPart);
+    m_rowIndices.meshCount       = m_textContainer.rowIndex(g_meshCount.staticPart);
+    m_rowIndices.materialCount   = m_textContainer.rowIndex(g_materialCount.staticPart);
+    m_rowIndices.textureCount    = m_textContainer.rowIndex(g_textureCount.staticPart);
+    m_rowIndices.visibleInstances = m_textContainer.rowIndex(g_visibleInstances.staticPart);
+    m_rowIndices.visibleMeshlets = m_textContainer.rowIndex(g_visibleMeshlets.staticPart);
+    m_rowIndices.triangles       = m_textContainer.rowIndex(g_triangles.staticPart);
+    m_rowIndices.candidates      = m_textContainer.rowIndex(g_candidates.staticPart);
+    m_rowIndices.renderMode      = m_textContainer.rowIndex(g_renderMode.staticPart);
+
+    m_passRowIndices.reserve(m_passRowLabels.size());
+    for (const auto& label : m_passRowLabels)
+      m_passRowIndices.push_back(m_textContainer.rowIndex(label));
   }
 
   FVector<core::CharacterRenderPayload> CDebugInfoBuilder::debugText(const core::DebugInfoData& info, std::optional<TimerResult> oTimer, uint32 renderMode)
@@ -137,63 +156,68 @@ namespace debug
     if (oTimer.has_value())
     {
       const auto timer = oTimer.value();
-      m_textContainer.setRowDynamicPart(g_fps.staticPart, utils::toU32String(timer.fps));
-      m_textContainer.setRowDynamicPart(g_frameTime.staticPart, formatMs(timer.mspf));
-      m_textContainer.setRowDynamicPart(g_cpuTime.staticPart, formatMs(timer.cpuTime));
-      m_textContainer.setRowDynamicPart(g_gpuTime.staticPart, formatMs(timer.gpuTime));
+      setRowU32(m_rowIndices.fps, timer.fps);
+      setRowMs(m_rowIndices.frameTime, timer.mspf);
+      setRowMs(m_rowIndices.cpuTime, timer.cpuTime);
+      setRowMs(m_rowIndices.gpuTime, timer.gpuTime);
     }
-    m_textContainer.setRowDynamicPart(g_sceneObjects.staticPart, utils::toU32String(info.entityCount));
+    setRowU32(m_rowIndices.sceneObjects, info.entityCount);
 
     const auto cpu = core::getProcessMemoryInfo();
-    m_textContainer.setRowDynamicPart(g_cpuRam.staticPart, formatBytes(cpu.privateBytes));
+    setRowBytes(m_rowIndices.cpuRam, cpu.privateBytes);
 
-    m_textContainer.setRowDynamicPart(g_gpuVram.staticPart, formatBudget(info.gpuLocalUsageBytes, info.gpuLocalBudgetBytes));
+    m_rowText.clear();
+    utils::appendU32String(m_rowText, static_cast<double>(info.gpuLocalUsageBytes) / (1024.0 * 1024.0), std::chars_format::fixed, 0);
+    m_rowText += U" MB / ";
+    utils::appendU32String(m_rowText, static_cast<double>(info.gpuLocalBudgetBytes) / (1024.0 * 1024.0), std::chars_format::fixed, 0);
+    m_rowText += U" MB";
+    m_textContainer.setRowDynamicPart(m_rowIndices.gpuVram, m_rowText);
 
-    m_textContainer.setRowDynamicPart(g_engineVram.staticPart, formatBytes(info.bufferMemoryBytes + info.renderTargetMemoryBytes + info.textureMemoryBytes));
-    m_textContainer.setRowDynamicPart(g_engineVramBuffers.staticPart, formatBytes(info.bufferMemoryBytes));
-    m_textContainer.setRowDynamicPart(g_engineVramTransient.staticPart, formatBytes(info.transientBufferMemoryBytes));
-    m_textContainer.setRowDynamicPart(g_engineVramRt.staticPart, formatBytes(info.renderTargetMemoryBytes));
-    m_textContainer.setRowDynamicPart(g_engineVramTex.staticPart, formatBytes(info.textureMemoryBytes));
+    setRowBytes(m_rowIndices.engineVram, info.bufferMemoryBytes + info.renderTargetMemoryBytes + info.textureMemoryBytes);
+    setRowBytes(m_rowIndices.engineVramBuffers, info.bufferMemoryBytes);
+    setRowBytes(m_rowIndices.engineVramTransient, info.transientBufferMemoryBytes);
+    setRowBytes(m_rowIndices.engineVramRt, info.renderTargetMemoryBytes);
+    setRowBytes(m_rowIndices.engineVramTex, info.textureMemoryBytes);
 
-    m_textContainer.setRowDynamicPart(g_meshCount.staticPart, utils::toU32String(info.meshCount));
-    m_textContainer.setRowDynamicPart(g_materialCount.staticPart, utils::toU32String(info.materialCount));
-    m_textContainer.setRowDynamicPart(g_textureCount.staticPart, utils::toU32String(info.textureCount));
+    setRowU32(m_rowIndices.meshCount, info.meshCount);
+    setRowU32(m_rowIndices.materialCount, info.materialCount);
+    setRowU32(m_rowIndices.textureCount, info.textureCount);
 
     if (info.gpuCountersValid)
     {
-      m_textContainer.setRowDynamicPart(g_visibleInstances.staticPart, utils::toU32String(info.visibleInstances));
-      m_textContainer.setRowDynamicPart(g_visibleMeshlets.staticPart, utils::toU32String(info.visibleMeshlets));
-      m_textContainer.setRowDynamicPart(g_triangles.staticPart, utils::toU32String(info.triangles));
-      m_textContainer.setRowDynamicPart(g_candidates.staticPart, utils::toU32String(info.meshletCandidates));
+      setRowU32(m_rowIndices.visibleInstances, info.visibleInstances);
+      setRowU32(m_rowIndices.visibleMeshlets, info.visibleMeshlets);
+      setRowU32(m_rowIndices.triangles, info.triangles);
+      setRowU32(m_rowIndices.candidates, info.meshletCandidates);
     }
 
     if (info.passTimesValid)
     {
-      const auto count = std::min(info.passTimesMs.size(), m_passRowLabels.size());
+      const auto count = std::min(info.passTimesMs.size(), m_passRowIndices.size());
       for (size_t idx = 0; idx < count; ++idx)
-        m_textContainer.setRowDynamicPart(m_passRowLabels[idx], formatMs(info.passTimesMs[idx]));
+        setRowMs(m_passRowIndices[idx], info.passTimesMs[idx]);
     }
 
-    FU32String modeLine;
+    m_rowText.clear();
     switch (renderMode)
     {
       case RENDER_MODE_LIT:
-        modeLine = U"1 - Lit";
+        m_rowText = U"1 - Lit";
         break;
       case RENDER_MODE_MESHLET_COLOR:
-        modeLine = U"2 - Meshlet Colors";
+        m_rowText = U"2 - Meshlet Colors";
         break;
       case RENDER_MODE_WIREFRAME:
-        modeLine = U"3 - Wireframe";
+        m_rowText = U"3 - Wireframe";
         break;
       case RENDER_MODE_NORMALS:
-        modeLine = U"4 - Normals";
+        m_rowText = U"4 - Normals";
         break;
       default:
-        modeLine = U"?";
+        m_rowText = U"?";
         break;
     }
-    m_textContainer.setRowDynamicPart(g_renderMode.staticPart, modeLine);
+    m_textContainer.setRowDynamicPart(m_rowIndices.renderMode, m_rowText);
 
     return m_textContainer.debugText();
   }

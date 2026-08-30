@@ -2,6 +2,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <algorithm>
 #include <compare>
+#include <tbb/parallel_sort.h>
 export module Engine.Foundation.Render.Queue;
 
 import Engine.Foundation.Math;
@@ -50,12 +51,12 @@ namespace core
       if (m_commands.empty())
         return;
 
-      std::sort(
+tbb::parallel_sort(
           m_commands.begin(),
           m_commands.end(),
-          [](const RenderCommand& a, const RenderCommand& b)
+          [](const RenderCommand& lhs, const RenderCommand& rhs)
           {
-            return a.meshId < b.meshId;
+            return lhs.meshId < rhs.meshId;
           });
 
       auto currentFirstInstance = 0;

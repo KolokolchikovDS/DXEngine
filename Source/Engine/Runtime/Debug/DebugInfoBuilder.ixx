@@ -32,8 +32,39 @@ namespace debug
     Vec4 debugPanelRect() const noexcept { return m_textContainer.panelRect(); }
 
   private:
+    void setRowU32(size_t rowIndex, size_t value);
+    void setRowMs(size_t rowIndex, double ms);
+    void setRowBytes(size_t rowIndex, uint64 bytes);
+
+    struct RowIndices
+    {
+      size_t fps = 0;
+      size_t frameTime = 0;
+      size_t cpuTime = 0;
+      size_t gpuTime = 0;
+      size_t sceneObjects = 0;
+      size_t cpuRam = 0;
+      size_t gpuVram = 0;
+      size_t engineVram = 0;
+      size_t engineVramBuffers = 0;
+      size_t engineVramTransient = 0;
+      size_t engineVramRt = 0;
+      size_t engineVramTex = 0;
+      size_t meshCount = 0;
+      size_t materialCount = 0;
+      size_t textureCount = 0;
+      size_t visibleInstances = 0;
+      size_t visibleMeshlets = 0;
+      size_t triangles = 0;
+      size_t candidates = 0;
+      size_t renderMode = 0;
+    };
+
     CDebugInfoContainer m_textContainer;
     const asset::CFontManager& m_fontManager;
     FVector<FU32String> m_passRowLabels;
+    FVector<size_t> m_passRowIndices;
+    RowIndices m_rowIndices{};
+    FU32String m_rowText;
   };
 }

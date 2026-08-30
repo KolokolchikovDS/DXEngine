@@ -8,7 +8,11 @@ import Engine.Foundation.LogManager;
 
 namespace logger
 {
+#if defined(ENGINE_CONFIG_DEBUG) || defined(ENGINE_CONFIG_RELWITHDEBINFO)
   inline constexpr bool c_isLoggingEnabled = true;
+#else
+  inline constexpr bool c_isLoggingEnabled = false;
+#endif
   CLogManager g_logManager;
 }
 
