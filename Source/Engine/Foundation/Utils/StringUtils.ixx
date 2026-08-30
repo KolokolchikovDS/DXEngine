@@ -113,6 +113,7 @@ export namespace utils
         const size_t separators = (digitCount - 1) / 3;
         const size_t newLength  = fullLength + separators;
 
+        const size_t baseIndex = out.size();
         out.append(newLength, U'\0');
 
         size_t readIdx   = fullLength;
@@ -126,17 +127,17 @@ export namespace utils
 
           if (groupCounter == 3)
           {
-            out[writeIdx] = U'\'';
+            out[baseIndex + writeIdx] = U'\'';
             --writeIdx;
             groupCounter = 0;
           }
 
-          out[writeIdx] = static_cast<char32_t>(buf[readIdx]);
+          out[baseIndex + writeIdx] = static_cast<char32_t>(buf[readIdx]);
           ++groupCounter;
         }
 
         if (isNegative)
-          out[0] = U'-';
+          out[baseIndex] = U'-';
 
         return;
       }
@@ -147,11 +148,12 @@ export namespace utils
     if (res.ec != std::errc{})
       return;
 
-    const size_t length = static_cast<size_t>(res.ptr - buf);
+    const size_t length    = static_cast<size_t>(res.ptr - buf);
+    const size_t baseIndex = out.size();
     out.append(length, U'\0');
 
     for (size_t idx = 0; idx < length; ++idx)
-      out[idx] = static_cast<char32_t>(buf[idx]);
+      out[baseIndex + idx] = static_cast<char32_t>(buf[idx]);
   }
 
   template <typename T>
