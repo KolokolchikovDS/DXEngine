@@ -22,12 +22,12 @@ import Engine.Foundation.CpuProfiler;
 namespace ecs
 {
   // TODO: need generate
-  export using BaseArchetype   = Archetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, RenderComp>;
-  export using CameraArchetype = Archetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, PerspectiveCameraComp>;
-  export using LightArchetype  = Archetype<PositionComp, RotationComp, LightComp>;
+  export using BaseArchetype   = CArchetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, RenderComp>;
+  export using CameraArchetype = CArchetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, PerspectiveCameraComp>;
+  export using LightArchetype  = CArchetype<PositionComp, RotationComp, LightComp>;
 
   // TODO: need generate
-  using EcsWorldType = World<BaseArchetype, CameraArchetype, LightArchetype>;
+  using EcsWorldType = CWorld<BaseArchetype, CameraArchetype, LightArchetype>;
 
   using namespace std::literals;
   constexpr auto c_archName1  = "BaseArchetype"sv;

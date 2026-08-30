@@ -66,23 +66,23 @@ float3 loadVertexNormal(uint vertexIndex)
 
   uint packed = g_vertexAttrs.Load(byteOffset);
 
-  float3 n;
-  n.x = (float)((int)(packed & 0x3FF) - 511) / 511.0f;
-  n.y = (float)((int)((packed >> 10) & 0x3FF) - 511) / 511.0f;
-  n.z = (float)((int)((packed >> 20) & 0x3FF) - 511) / 511.0f;
-  return n;
+  float3 normal;
+  normal.x = (float)((int)(packed & 0x3FF) - 511) / 511.0f;
+  normal.y = (float)((int)((packed >> 10) & 0x3FF) - 511) / 511.0f;
+  normal.z = (float)((int)((packed >> 20) & 0x3FF) - 511) / 511.0f;
+  return normal;
 }
 
-float3 calcSunLighting(float3 albedo, float3 N, float3 V, GpuMaterialData material, uint2 pixelPos)
+float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, GpuMaterialData material, uint2 pixelPos)
 {
   SunData sun = g_frameData.sun;
 
-  float3 L      = -normalize(sun.directionAndIntensity.xyz);
-  float  NdotL  = saturate(dot(N, L));
+  float3 lightDir      = -normalize(sun.directionAndIntensity.xyz);
+  float  NdotL  = saturate(dot(normal, lightDir));
   float3 diffuse = albedo * NdotL;
 
-  float3 H     = normalize(L + V);
-  float  NdotH = saturate(dot(N, H));
+  float3 halfDir     = normalize(lightDir + viewDir);
+  float  NdotH = saturate(dot(normal, halfDir));
 
   float roughness  = saturate(material.metallicRoughnessFactor.y);
   float specPower  = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
@@ -95,9 +95,9 @@ float3 calcSunLighting(float3 albedo, float3 N, float3 V, GpuMaterialData materi
     g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTL_OFFSET, (uint)(NdotL * 1024.0f));
     g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTH_OFFSET, (uint)(NdotH * 1024.0f));
     g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_SPEC_OFFSET, (uint)(spec * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTY_OFFSET, (uint)((N.y * 0.5f + 0.5f) * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTX_OFFSET, (uint)((N.x * 0.5f + 0.5f) * 1024.0f));
-    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTZ_OFFSET, (uint)((N.z * 0.5f + 0.5f) * 1024.0f));
+    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTY_OFFSET, (uint)((normal.y * 0.5f + 0.5f) * 1024.0f));
+    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTX_OFFSET, (uint)((normal.x * 0.5f + 0.5f) * 1024.0f));
+    g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_NDOTZ_OFFSET, (uint)((normal.z * 0.5f + 0.5f) * 1024.0f));
     g_lightingDebug.InterlockedAdd(LIGHTING_DEBUG_COUNT_OFFSET, 1);
 
     uint bucket = (uint)(NdotL * 4.0f);
@@ -111,7 +111,7 @@ float3 calcSunLighting(float3 albedo, float3 N, float3 V, GpuMaterialData materi
   return (diffuse + spec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
 }
 
-float3 calcLocalLighting(float3 albedo, float3 N, float3 V, float3 posW, GpuMaterialData material)
+float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 posW, GpuMaterialData material)
 {
   float3 color = 0.0f;
 
@@ -119,27 +119,27 @@ float3 calcLocalLighting(float3 albedo, float3 N, float3 V, float3 posW, GpuMate
   {
     LightData light = g_frameData.lights[i];
 
-    float3 L;
+    float3 lightDir;
     float atten = 1.0f;
 
     float3 toLight = light.position - posW;
     float dist     = length(toLight);
-    L              = toLight / max(dist, 1e-4f);
+    lightDir              = toLight / max(dist, 1e-4f);
     atten          = 1.0f / (1.0f + dist * dist);
 
     if (light.type == LIGHT_TYPE_SPOT)
     {
-      float cosAng = dot(-L, normalize(light.direction));
+      float cosAng = dot(-lightDir, normalize(light.direction));
       float inner  = cos(light.innerConeAngle);
       float outer  = cos(light.outerConeAngle);
       atten *= saturate((cosAng - outer) / max(inner - outer, 1e-4f));
     }
 
-    float NdotL   = saturate(dot(N, L));
+    float NdotL   = saturate(dot(normal, lightDir));
     float3 diffuse = albedo * NdotL;
 
-    float3 H      = normalize(L + V);
-    float NdotH   = saturate(dot(N, H));
+    float3 halfDir      = normalize(lightDir + viewDir);
+    float NdotH   = saturate(dot(normal, halfDir));
     float roughness = saturate(material.metallicRoughnessFactor.y);
     float specPower = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
     float specStrength = 1.0f - roughness;
@@ -166,31 +166,31 @@ void processVertexToClip(float4 vPosH, uint gtid)
 
 uint3 unpackTriangle(uint packedTri)
 {
-  uint a = (packedTri >> 0) & 0xFF;
-  uint b = (packedTri >> 8) & 0xFF;
-  uint c = (packedTri >> 16) & 0xFF;
-  return uint3(a, b, c);
+  uint indexA = (packedTri >> 0) & 0xFF;
+  uint indexB = (packedTri >> 8) & 0xFF;
+  uint indexC = (packedTri >> 16) & 0xFF;
+  return uint3(indexA, indexB, indexC);
 }
 
 bool cullPrimitive(uint3 unpackedTri)
 {
-  uint a = unpackedTri.x;
-  uint b = unpackedTri.y;
-  uint c = unpackedTri.z;
+  uint indexA = unpackedTri.x;
+  uint indexB = unpackedTri.y;
+  uint indexC = unpackedTri.z;
 
   bool culled = false;
 
-  float2 pa = gs_vertexClip[a].xy;
-  float2 pb = gs_vertexClip[b].xy;
-  float2 pc = gs_vertexClip[c].xy;
+  float2 clipA = gs_vertexClip[indexA].xy;
+  float2 clipB = gs_vertexClip[indexB].xy;
+  float2 clipC = gs_vertexClip[indexC].xy;
 
-  float2 eb = pb - pa;
-  float2 ec = pc - pa;
+  float2 edgeB = clipB - clipA;
+  float2 edgeC = clipC - clipA;
 
-  culled = culled || (eb.x * ec.y > eb.y * ec.x);
+  culled = culled || (edgeB.x * edgeC.y > edgeB.y * edgeC.x);
 
-  float2 bmin  = min(pa, min(pb, pc));
-  float2 bmax  = max(pa, max(pb, pc));
+  float2 bmin  = min(clipA, min(clipB, clipC));
+  float2 bmax  = max(clipA, max(clipB, clipC));
   float sbprec = 1.0 / 256.0;
 
   culled = culled || (
@@ -198,9 +198,9 @@ bool cullPrimitive(uint3 unpackedTri)
              round(bmin.y) == round(bmax.y + sbprec));
 
   culled = culled && (
-             gs_vertexClip[a].z > 0 &&
-             gs_vertexClip[b].z > 0 &&
-             gs_vertexClip[c].z > 0);
+             gs_vertexClip[indexA].z > 0 &&
+             gs_vertexClip[indexB].z > 0 &&
+             gs_vertexClip[indexC].z > 0);
   return culled;
 }
 
@@ -275,20 +275,20 @@ float4 PS(MeshOutput input) : SV_TARGET
   if (g_frameData.renderMode == RENDER_MODE_WIREFRAME)
     return float4(0.0f, 0.0f, 0.0f, 1);
 
-  float3 N = normalize(input.normalW);
+  float3 normal = normalize(input.normalW);
 
   if (g_frameData.renderMode == RENDER_MODE_NORMALS)
-    return float4(N * 0.5f + 0.5f, 1);
+    return float4(normal * 0.5f + 0.5f, 1);
 
   GpuMaterialData material = g_materials[input.materialIndex];
 
   float3 albedo = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.baseColorFactor.rgb;
 
-  float3 V = normalize(g_frameData.cameraPosition.xyz - input.posW);
+  float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
-  float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(N.y));
-  float3 lit     = calcSunLighting(albedo, N, V, material, (uint2)input.posH.xy) +
-                   calcLocalLighting(albedo, N, V, input.posW, material);
+  float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y));
+  float3 lit     = calcSunLighting(albedo, normal, viewDir, material, (uint2)input.posH.xy) +
+                   calcLocalLighting(albedo, normal, viewDir, input.posW, material);
 
   return float4(ambient + lit, 1);
 }

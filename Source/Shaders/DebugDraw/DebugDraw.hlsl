@@ -63,11 +63,11 @@ void MS(
     float3 p3 = lineItem.end - sideLineVec * lineItem.thickness;
     
     uint packedColor  = lineItem.color;
-    float r           = float((packedColor >> 24) & 0xFF) / 255.0f;
-    float g           = float((packedColor >> 16) & 0xFF) / 255.0f;
-    float b           = float((packedColor >> 8) & 0xFF) / 255.0f;
-    float a           = float((packedColor >> 0) & 0xFF) / 255.0f;
-    float4 finalColor = float4(r, g, b, a);
+    float red         = float((packedColor >> 24) & 0xFF) / 255.0f;
+    float green       = float((packedColor >> 16) & 0xFF) / 255.0f;
+    float blue        = float((packedColor >> 8) & 0xFF) / 255.0f;
+    float alpha       = float((packedColor >> 0) & 0xFF) / 255.0f;
+    float4 finalColor = float4(red, green, blue, alpha);
     
     uint vBase = gtid * 4;
 
@@ -89,7 +89,7 @@ void MS(
   }
 }
 
-float4 PS(PixelIn p) : SV_TARGET
+float4 PS(PixelIn input) : SV_TARGET
 {
-  return p.color;
+  return input.color;
 }

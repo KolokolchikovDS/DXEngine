@@ -45,9 +45,9 @@ namespace core
     int32 m_id = -1;
   };
   
-  export std::size_t hash_value(const CInstanceId& k)
+  export std::size_t hash_value(const CInstanceId& key)
   {
     boost::hash<size_t> hasher;
-    return hasher(static_cast<size_t>(k));
+    return hasher(static_cast<size_t>(key));
   }
 }

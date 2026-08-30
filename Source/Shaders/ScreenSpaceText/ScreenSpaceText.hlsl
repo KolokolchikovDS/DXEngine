@@ -77,9 +77,9 @@ void MS(
 
 float2 computeUV(const float3 bary)
 {
-    const float u = bary.x * 0 + bary.y * 0.5f + bary.z * 1;
-    const float v = bary.x * 0 + bary.y * 0.0f + bary.z * 1;
-    return float2(u, v);
+    const float uCoord = bary.x * 0 + bary.y * 0.5f + bary.z * 1;
+    const float vCoord = bary.x * 0 + bary.y * 0.0f + bary.z * 1;
+    return float2(uCoord, vCoord);
 }
 
 float computeQuadraticBezierFunction(const float2 uv)
@@ -87,13 +87,13 @@ float computeQuadraticBezierFunction(const float2 uv)
     return uv.x * uv.x - uv.y;
 }
 
-float4 PS(PixelIn p) : SV_TARGET
+float4 PS(PixelIn input) : SV_TARGET
 {
-  const uint   t  = p.triangleType;
-  const float2 uv = computeUV(p.bary);
-  const float  y  = computeQuadraticBezierFunction(uv);
+  const uint   triangleType = input.triangleType;
+  const float2 uv = computeUV(input.bary);
+  const float  bezierValue = computeQuadraticBezierFunction(uv);
 
-  if (((t == CONVEX) && (y > 0.0f)) || ((t == CONCAVE) && (y < 0.0f)))
+  if (((triangleType == CONVEX) && (bezierValue > 0.0f)) || ((triangleType == CONCAVE) && (bezierValue < 0.0f)))
   {
     discard;
   }

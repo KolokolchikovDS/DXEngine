@@ -18,12 +18,12 @@ import Engine.Foundation.Math;
 
 namespace
 {
-  float isLeft(const Vec2& a, const Vec2& b, const Vec2& c)
+  float isLeft(const Vec2& vertexA, const Vec2& vertexB, const Vec2& vertexC)
   {
-    return (b.x() - a.x()) * (c.y() - a.y()) - (b.y() - a.y()) * (c.x() - a.x());
+    return (vertexB.x() - vertexA.x()) * (vertexC.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (vertexC.x() - vertexA.x());
   }
 
-  int getWindingNumber(const Vec2& p, const std::vector<std::vector<Vec2>>& contours)
+  int getWindingNumber(const Vec2& point, const std::vector<std::vector<Vec2>>& contours)
   {
     int wn = 0;
     for (const auto& poly : contours)
@@ -31,21 +31,21 @@ namespace
       if (poly.size() < 2)
         continue;
 
-      for (size_t i = 0; i < poly.size(); ++i)
+      for (size_t index = 0; index < poly.size(); ++index)
       {
-        const Vec2& v1 = poly[i];
-        const Vec2& v2 = poly[(i + 1) % poly.size()];
+        const Vec2& v1 = poly[index];
+        const Vec2& v2 = poly[(index + 1) % poly.size()];
 
-        if (v1.y() <= p.y())
+        if (v1.y() <= point.y())
         {
-          if (v2.y() > p.y())
-            if (isLeft(v1, v2, p) > 0)
+          if (v2.y() > point.y())
+            if (isLeft(v1, v2, point) > 0)
               ++wn;
         }
         else
         {
-          if (v2.y() <= p.y())
-            if (isLeft(v1, v2, p) < 0)
+          if (v2.y() <= point.y())
+            if (isLeft(v1, v2, point) < 0)
               --wn;
         }
       }
@@ -120,10 +120,10 @@ namespace
         return std::nullopt;
       };
 
-      auto insertPointAndGetIndex = [&](const CDT::V2d<float>& p) -> std::optional<uint32>
+      auto insertPointAndGetIndex = [&](const CDT::V2d<float>& point) -> std::optional<uint32>
       {
         uint32 controlIdx = static_cast<uint32>(cdtPoints.size());
-        cdtPoints.push_back({p.x, p.y});
+        cdtPoints.push_back({point.x, point.y});
         return controlIdx;
       };
 

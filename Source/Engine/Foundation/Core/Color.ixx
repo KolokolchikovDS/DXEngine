@@ -20,11 +20,11 @@ namespace core
     {
     }
 
-    constexpr CColor(uint8 r, uint8 g, uint8 b, uint8 a = 255)
-      : m_red{r},
-        m_green(g),
-        m_blue{b},
-        m_alpha(a)
+    constexpr CColor(uint8 red, uint8 green, uint8 blue, uint8 alpha = 255)
+      : m_red{red},
+        m_green(green),
+        m_blue{blue},
+        m_alpha(alpha)
     {
     }
 

@@ -30,10 +30,10 @@ namespace
     constexpr float step = 2.0f * std::numbers::pi_v<float> / static_cast<float>(c_sphereSegments);
 
     // XY ring (Z = 0)
-    for (int32 i = 0; i < c_sphereSegments; ++i)
+    for (int32 index = 0; index < c_sphereSegments; ++index)
     {
-      const float a0 = step * static_cast<float>(i);
-      const float a1 = step * static_cast<float>(i + 1);
+      const float a0 = step * static_cast<float>(index);
+      const float a1 = step * static_cast<float>(index + 1);
 
       Vec3 p0 = center + Vec3{std::cos(a0) * radius, std::sin(a0) * radius, 0.0f};
       Vec3 p1 = center + Vec3{std::cos(a1) * radius, std::sin(a1) * radius, 0.0f};
@@ -41,10 +41,10 @@ namespace
     }
 
     // XZ ring (Y = 0)
-    for (int32 i = 0; i < c_sphereSegments; ++i)
+    for (int32 index = 0; index < c_sphereSegments; ++index)
     {
-      const float a0 = step * static_cast<float>(i);
-      const float a1 = step * static_cast<float>(i + 1);
+      const float a0 = step * static_cast<float>(index);
+      const float a1 = step * static_cast<float>(index + 1);
 
       Vec3 p0 = center + Vec3{std::cos(a0) * radius, 0.0f, std::sin(a0) * radius};
       Vec3 p1 = center + Vec3{std::cos(a1) * radius, 0.0f, std::sin(a1) * radius};
@@ -52,10 +52,10 @@ namespace
     }
 
     // YZ ring (X = 0)
-    for (int32 i = 0; i < c_sphereSegments; ++i)
+    for (int32 index = 0; index < c_sphereSegments; ++index)
     {
-      const float a0 = step * static_cast<float>(i);
-      const float a1 = step * static_cast<float>(i + 1);
+      const float a0 = step * static_cast<float>(index);
+      const float a1 = step * static_cast<float>(index + 1);
 
       Vec3 p0 = center + Vec3{0.0f, std::cos(a0) * radius, std::sin(a0) * radius};
       Vec3 p1 = center + Vec3{0.0f, std::cos(a1) * radius, std::sin(a1) * radius};
@@ -74,7 +74,7 @@ namespace
     const Vec3 max = center + extent;
 
     // 8 vertices
-    const Vec3 v[8] = {
+    const Vec3 corners[8] = {
         Vec3{min.x(), min.y(), min.z()}, // 0: ---
         Vec3{max.x(), min.y(), min.z()}, // 1: +--
         Vec3{max.x(), max.y(), min.z()}, // 2: ++-
@@ -92,8 +92,8 @@ namespace
         {0, 4}, {1, 5}, {2, 6}, {3, 7}, // connecting edges
     };
 
-    for (const auto& e : edges)
-      out.push_back(makeLine(v[e[0]], v[e[1]], color, thickness));
+    for (const auto& edge : edges)
+      out.push_back(makeLine(corners[edge[0]], corners[edge[1]], color, thickness));
   }
 
   // Intersect three planes to find a point. Returns false if no valid intersection.
@@ -136,10 +136,10 @@ namespace
       {0, 4}, {1, 5}, {2, 6}, {3, 7},
   };
 
-    for (const auto& e : edges)
+    for (const auto& edge : edges)
     {
-      const auto& c0 = corners[e[0]];
-      const auto& c1 = corners[e[1]];
+      const auto& c0 = corners[edge[0]];
+      const auto& c1 = corners[edge[1]];
       out.push_back(makeLine(Vec3{c0.x(), c0.y(), c0.z()}, Vec3{c1.x(), c1.y(), c1.z()}, color, thickness));
     }
   }

@@ -16,7 +16,7 @@ import Engine.Foundation.CoreTypes;
 export namespace ecs
 {
   template <typename... Archetypes>
-  class World
+  class CWorld
   {
     std::tuple<Archetypes...> m_archetypes;
 
@@ -26,7 +26,7 @@ export namespace ecs
   public:
     template <typename... TNames>
       requires(sizeof...(TNames) == sizeof...(Archetypes)) && (std::is_convertible_v<TNames, std::string_view> && ...)
-    constexpr explicit World(TNames&&... names)
+    constexpr explicit CWorld(TNames&&... names)
     {
       setNames(std::forward<TNames>(names)...);
     }
@@ -37,7 +37,7 @@ export namespace ecs
     {
       static_assert(
           ExactComponentOrder<TArch, TComponents...>,
-          "ECS Error: Arguments passed to add() do not match Archetype components strict order or types.");
+          "ECS Error: Arguments passed to add() do not match CArchetype components strict order or types.");
 
       auto id            = core::nextEntityId();
       constexpr size_t idx = utils::index_of_v<TArch, Archetypes...>;

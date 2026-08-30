@@ -176,11 +176,11 @@ CWindow::CWindow(const WindowParams& params)
       style   = WS_POPUP;
       exStyle = WS_EX_APPWINDOW;
 
-      const RECT& r = mon.rcMonitor;
-      winX          = r.left;
-      winY          = r.top;
-      winW          = r.right - r.left;
-      winH          = r.bottom - r.top;
+      const RECT& monitorRect = mon.rcMonitor;
+      winX          = monitorRect.left;
+      winY          = monitorRect.top;
+      winW          = monitorRect.right - monitorRect.left;
+      winH          = monitorRect.bottom - monitorRect.top;
     }
     else
     {
@@ -255,10 +255,10 @@ CWindow::CWindow(const WindowParams& params)
   ShowWindow(m_wndHandle, showCmd);
   UpdateWindow(m_wndHandle);
 
-  RECT cr{};
-  GetClientRect(m_wndHandle, &cr);
-  m_windowParams.windowWidth  = cr.right - cr.left;
-  m_windowParams.windowHeight = cr.bottom - cr.top;
+  RECT clientRect{};
+  GetClientRect(m_wndHandle, &clientRect);
+  m_windowParams.windowWidth  = clientRect.right - clientRect.left;
+  m_windowParams.windowHeight = clientRect.bottom - clientRect.top;
 
   logInfo(
       "Window created. Client Size: ",

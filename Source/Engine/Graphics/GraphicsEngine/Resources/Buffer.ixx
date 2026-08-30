@@ -31,7 +31,7 @@ namespace gfx
       size_t typeSize,
       const FString& name)
   {
-    for (size_t i = 0; i < numBuffs; ++i)
+    for (size_t index = 0; index < numBuffs; ++index)
     {
       switch (bufferType)
       {
@@ -133,8 +133,8 @@ namespace gfx
     if (newCount > m_capacity)
       resize(commandList, newCount);
 
-    for (size_t i = 0; i < m_gpuBuffers.size(); ++i)
-      writeToGpuBuffer(commandList, m_gpuBuffers[i], data, countToAdd, m_typeSize, m_currentCount);
+    for (size_t index = 0; index < m_gpuBuffers.size(); ++index)
+      writeToGpuBuffer(commandList, m_gpuBuffers[index], data, countToAdd, m_typeSize, m_currentCount);
 
     auto retOffset = m_currentCount;
     m_currentCount = newCount;
@@ -168,8 +168,8 @@ namespace gfx
     createBuffers(newBuffers, m_bufferType, buffersCount, m_device, newCapacity, m_typeSize, m_debugName);
 
     if (m_currentCount > 0)
-      for (size_t i = 0; i < buffersCount; ++i)
-        copyGpuBuffer(commandList, newBuffers[i], m_gpuBuffers[i], m_currentCount, m_typeSize);
+      for (size_t index = 0; index < buffersCount; ++index)
+        copyGpuBuffer(commandList, newBuffers[index], m_gpuBuffers[index], m_currentCount, m_typeSize);
 
     m_gpuBuffers = newBuffers;
     m_capacity   = newCapacity;

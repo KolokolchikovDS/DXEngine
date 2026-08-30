@@ -39,14 +39,14 @@ namespace math
 
     CQuaternion(T pitch, T yaw, T roll) noexcept
     {
-      auto v = DirectX::XMQuaternionRotationRollPitchYaw(
+      auto simdRotation = DirectX::XMQuaternionRotationRollPitchYaw(
           degToRad(pitch),
           degToRad(yaw),
           degToRad(roll));
-      m_x = DirectX::XMVectorGetX(v);
-      m_y = DirectX::XMVectorGetY(v);
-      m_z = DirectX::XMVectorGetZ(v);
-      m_w = DirectX::XMVectorGetW(v);
+      m_x = DirectX::XMVectorGetX(simdRotation);
+      m_y = DirectX::XMVectorGetY(simdRotation);
+      m_z = DirectX::XMVectorGetZ(simdRotation);
+      m_w = DirectX::XMVectorGetW(simdRotation);
     }
 
     constexpr CQuaternion(const CRotator<T>& rot) noexcept

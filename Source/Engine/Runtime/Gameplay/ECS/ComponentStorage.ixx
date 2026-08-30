@@ -7,13 +7,13 @@ import Engine.Foundation.CoreTypes;
 export namespace ecs
 {
   template <typename TComponent>
-  class ComponentStorage
+  class CComponentStorage
   {
   public:
     using component_type = TComponent;
 
-    constexpr ComponentStorage() = default;
-    constexpr ComponentStorage(size_t capacity) { m_components.reserve(capacity); }
+    constexpr CComponentStorage() = default;
+    constexpr CComponentStorage(size_t capacity) { m_components.reserve(capacity); }
 
      const TComponent* data() const noexcept { return m_components.data(); }
      TComponent* data() noexcept { return m_components.data(); }

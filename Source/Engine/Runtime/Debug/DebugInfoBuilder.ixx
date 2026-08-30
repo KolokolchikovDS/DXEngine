@@ -26,29 +26,29 @@ namespace debug
     const double mb = static_cast<double>(bytes) / (1024.0 * 1024.0);
     if (mb >= 1024.0)
     {
-      auto s = utils::toU32String(mb / 1024.0, std::chars_format::fixed, 2);
-      s += U" GB";
-      return s;
+      auto result = utils::toU32String(mb / 1024.0, std::chars_format::fixed, 2);
+      result += U" GB";
+      return result;
     }
-    auto s = utils::toU32String(mb, std::chars_format::fixed, 0);
-    s += U" MB";
-    return s;
+    auto result = utils::toU32String(mb, std::chars_format::fixed, 0);
+    result += U" MB";
+    return result;
   }
 
   FU32String formatBudget(uint64 usage, uint64 budget)
   {
-    auto s = formatBytes(usage);
-    s += U" / ";
-    s += formatBytes(budget);
-    return s;
+    auto result = formatBytes(usage);
+    result += U" / ";
+    result += formatBytes(budget);
+    return result;
   }
 
   FU32String asciiToU32(FStringView str)
   {
     FU32String out;
     out.reserve(str.size());
-    for (const char c : str)
-      out += static_cast<char32_t>(static_cast<unsigned char>(c));
+    for (const char character : str)
+      out += static_cast<char32_t>(static_cast<unsigned char>(character));
     return out;
   }
 
@@ -56,21 +56,21 @@ namespace debug
   {
     FU32String out;
     out.reserve(name.size() + 4);
-    for (size_t i = 0; i < name.size(); ++i)
+    for (size_t index = 0; index < name.size(); ++index)
     {
-      const char c = name[i];
-      if (i > 0 && c >= 'A' && c <= 'Z' && !(name[i - 1] >= 'A' && name[i - 1] <= 'Z'))
+      const char character = name[index];
+      if (index > 0 && character >= 'A' && character <= 'Z' && !(name[index - 1] >= 'A' && name[index - 1] <= 'Z'))
         out += U' ';
-      out += static_cast<char32_t>(static_cast<unsigned char>(c));
+      out += static_cast<char32_t>(static_cast<unsigned char>(character));
     }
     return out;
   }
 
   FU32String formatMs(double ms)
   {
-    auto s = utils::toU32String(ms, std::chars_format::fixed, 2);
-    s += U" ms";
-    return s;
+    auto result = utils::toU32String(ms, std::chars_format::fixed, 2);
+    result += U" ms";
+    return result;
   }
 
 
@@ -175,8 +175,8 @@ namespace debug
       if (info.passTimesValid)
       {
         const auto count = std::min(info.passTimesMs.size(), m_passRowLabels.size());
-        for (size_t i = 0; i < count; ++i)
-          m_textContainer.setRowDynamicPart(m_passRowLabels[i], formatMs(info.passTimesMs[i]));
+        for (size_t index = 0; index < count; ++index)
+          m_textContainer.setRowDynamicPart(m_passRowLabels[index], formatMs(info.passTimesMs[index]));
       }
 
       FU32String modeLine;

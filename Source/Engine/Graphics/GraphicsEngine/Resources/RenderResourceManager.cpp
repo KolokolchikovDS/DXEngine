@@ -24,7 +24,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     readbackDesc.debugName = "FrameCountersReadback";
     readbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
     readbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    for (size_t i = 0; i < core::c_numFlyFrames; ++i)
+    for (size_t index = 0; index < core::c_numFlyFrames; ++index)
       m_countersReadback.push_back(m_device->createBuffer(readbackDesc));
 
     nvrhi::BufferDesc lightingReadbackDesc;
@@ -32,7 +32,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
     lightingReadbackDesc.debugName = "LightingDebugReadback";
     lightingReadbackDesc.cpuAccess = nvrhi::CpuAccessMode::Read;
     lightingReadbackDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::CopyDest);
-    for (size_t i = 0; i < core::c_numFlyFrames; ++i)
+    for (size_t index = 0; index < core::c_numFlyFrames; ++index)
       m_lightingDebugReadback.push_back(m_device->createBuffer(lightingReadbackDesc));
   }
 
@@ -125,8 +125,8 @@ void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& r
     frameData.lightCount     = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode     = renderInfo.renderMode;
     frameData.sun            = renderInfo.sun;
-    for (uint32 i = 0; i < frameData.lightCount; ++i)
-      frameData.lights[i] = renderInfo.lights[i];
+    for (uint32 index = 0; index < frameData.lightCount; ++index)
+      frameData.lights[index] = renderInfo.lights[index];
 
     frameDataBuff.updateData(cmdList, m_frameIndex, &frameData, 1);
 

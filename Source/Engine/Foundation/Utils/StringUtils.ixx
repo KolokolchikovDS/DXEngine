@@ -46,8 +46,8 @@ export namespace utils
   {
     FWString ws;
     ws.reserve(len);
-    for (size_t i = 0; i < len; ++i)
-      ws.push_back(static_cast<wchar_t>(static_cast<unsigned char>(data[i])));
+    for (size_t index = 0; index < len; ++index)
+      ws.push_back(static_cast<wchar_t>(static_cast<unsigned char>(data[index])));
     return ws;
   }
 
@@ -151,8 +151,8 @@ export namespace utils
     const size_t length = static_cast<size_t>(res.ptr - buf);
     FU32String out(length, U'\0');
 
-    for (size_t i = 0; i < length; ++i)
-      out[i]      = static_cast<char32_t>(buf[i]);
+    for (size_t index = 0; index < length; ++index)
+      out[index]      = static_cast<char32_t>(buf[index]);
 
     return out;
   }

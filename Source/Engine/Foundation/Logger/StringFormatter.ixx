@@ -42,9 +42,9 @@ namespace logger
 
     void logs() { m_string += ' '; }
 
-    void logs(bool v)
+    void logs(bool value)
     {
-      m_string += v ? "true" : "false";
+      m_string += value ? "true" : "false";
     }
 
     void logs(const char* arg)
@@ -151,17 +151,17 @@ namespace logger
                 !std::is_same_v<std::remove_reference_t<T>, char*> &&
                 !std::is_same_v<std::remove_reference_t<T>, const wchar_t*> &&
                 !std::is_same_v<std::remove_reference_t<T>, wchar_t*>)
-    void logs(T p)
+    void logs(T pointer)
     {
-      if (!p)
+      if (!pointer)
       {
         m_string += "null";
         return;
       }
       FArray<char, 2 + 16> buf{};
       m_string += "0x";
-      auto v         = static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(p));
-      auto [end, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), v, 16);
+      auto address    = static_cast<std::uintptr_t>(reinterpret_cast<std::uintptr_t>(pointer));
+      auto [end, ec] = std::to_chars(buf.data(), buf.data() + buf.size(), address, 16);
       if (ec == std::errc{})
         m_string.append(buf.data(), static_cast<size_t>(end - buf.data()));
       else

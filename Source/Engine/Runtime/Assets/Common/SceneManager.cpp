@@ -110,23 +110,23 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
     loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
   }
 
-  for (int32 i = 0; i < static_cast<int32>(raw.nodes.size()); ++i)
+  for (int32 index = 0; index < static_cast<int32>(raw.nodes.size()); ++index)
   {
-    const auto& rawNode = raw.nodes[static_cast<size_t>(i)];
+    const auto& rawNode = raw.nodes[static_cast<size_t>(index)];
     if (rawNode.cameraIndex >= 0 && rawNode.cameraIndex < static_cast<int32>(raw.cameras.size()))
-      raw.cameras[static_cast<size_t>(rawNode.cameraIndex)].nodeIndex = i;
+      raw.cameras[static_cast<size_t>(rawNode.cameraIndex)].nodeIndex = index;
     if (rawNode.lightIndex >= 0 && rawNode.lightIndex < static_cast<int32>(raw.lights.size()))
-      raw.lights[static_cast<size_t>(rawNode.lightIndex)].nodeIndex = i;
+      raw.lights[static_cast<size_t>(rawNode.lightIndex)].nodeIndex = index;
   }
 
   loadedScene->nodes.reserve(raw.nodes.size());
-  for (int32 i = 0; i < static_cast<int32>(raw.nodes.size()); ++i)
+  for (int32 index = 0; index < static_cast<int32>(raw.nodes.size()); ++index)
   {
-    const auto& rawNode = raw.nodes[static_cast<size_t>(i)];
+    const auto& rawNode = raw.nodes[static_cast<size_t>(index)];
 
     core::SceneNode node;
     node.debugName      = rawNode.debugName;
-    node.worldTransform = computeWorldTransform(raw, i);
+    node.worldTransform = computeWorldTransform(raw, index);
     node.meshIndex      = rawNode.meshIndex;
     node.cameraIndex    = rawNode.cameraIndex;
     node.lightIndex     = rawNode.lightIndex;
@@ -215,7 +215,7 @@ core::CMaterialId asset::CSceneManager::createMaterial(
 Matrix asset::CSceneManager::computeWorldTransform(const core::RawSceneData& raw, int32 nodeIndex) const
 {
   Matrix world{};
-  for (int32 n = nodeIndex; n >= 0; n = raw.nodes[static_cast<size_t>(n)].parentIndex)
-    world = world * raw.nodes[static_cast<size_t>(n)].localTransform;
+  for (int32 currentNodeIndex = nodeIndex; currentNodeIndex >= 0; currentNodeIndex = raw.nodes[static_cast<size_t>(currentNodeIndex)].parentIndex)
+    world = world * raw.nodes[static_cast<size_t>(currentNodeIndex)].localTransform;
   return world;
 }

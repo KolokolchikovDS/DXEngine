@@ -10,10 +10,10 @@ import Engine.Foundation.EntityId;
 export namespace ecs
 {
   template <typename... Components>
-  class EntityView
+  class CEntityView
   {
   public:
-    constexpr EntityView(core::EntityId id, Components&... components)
+    constexpr CEntityView(core::EntityId id, Components&... components)
       : m_id{id},
         m_comps{&components...}
     {
@@ -26,7 +26,7 @@ export namespace ecs
     auto& get() noexcept
     {
       TComponent* ptr = std::get<TComponent*>(m_comps);
-      assert(ptr != nullptr && "Attempting to access component on an invalid/empty EntityView!");
+      assert(ptr != nullptr && "Attempting to access component on an invalid/empty CEntityView!");
       return *ptr;
     }
 
@@ -35,7 +35,7 @@ export namespace ecs
     const auto& get() const noexcept
     {
       const TComponent* ptr = std::get<TComponent*>(m_comps);
-      assert(ptr != nullptr && "Attempting to access component on an invalid/empty EntityView!");
+      assert(ptr != nullptr && "Attempting to access component on an invalid/empty CEntityView!");
       return *ptr;
     }
 

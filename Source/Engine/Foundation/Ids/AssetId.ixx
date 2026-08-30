@@ -30,10 +30,10 @@ namespace core
     IdType m_id;
   };
 
-  export std::size_t hash_value(const CAssetId& k)
+  export std::size_t hash_value(const CAssetId& key)
   {
     boost::hash<IdType> hasher;
-    return hasher(static_cast<IdType>(k));
+    return hasher(static_cast<IdType>(key));
   }
 }
 

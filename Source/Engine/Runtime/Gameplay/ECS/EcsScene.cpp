@@ -37,11 +37,11 @@ namespace
         &c_csFarTL, &c_csFarBL, &c_csFarBR, &c_csFarTR
     };
 
-    for (int i = 0; i < 8; ++i)
+    for (int index = 0; index < 8; ++index)
     {
-      auto point4 = (*clipSpaceCorners[i]) * invVP;
+      auto point4 = (*clipSpaceCorners[index]) * invVP;
       float invW  = 1.0f / point4.w();
-      corners[i]  = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
+      corners[index]  = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
     }
 
     const auto& nTL = corners[0];
@@ -55,11 +55,11 @@ namespace
 
     auto computePlane = [&](int planeIndex, const Vec3& p1, const Vec3& p2, const Vec3& p3)
     {
-      auto u = (p2 - p1).normalize();
-      auto v = (p3 - p1).normalize();
-      auto w = u.crossSIMD(v).normalize();
+      auto edge1 = (p2 - p1).normalize();
+      auto edge2 = (p3 - p1).normalize();
+      auto planeNormal = edge1.crossSIMD(edge2).normalize();
 
-      res.planes[planeIndex].normal   = w;
+      res.planes[planeIndex].normal   = planeNormal;
       auto mid                        = (p1 + p2 + p3) / 3.0f;
       res.planes[planeIndex].position = mid;
 
@@ -90,17 +90,17 @@ namespace
     auto totalCenter = (nearCenter + farCenter) / 2.0f;
 
     float maxDistSq = 0.0f;
-    for (const auto& p : corners)
+    for (const auto& corner : corners)
     {
-      float d2 = totalCenter.distanceSq(p);
+      float d2 = totalCenter.distanceSq(corner);
       if (d2 > maxDistSq)
         maxDistSq = d2;
     }
 
-    for (int i = 0; i < 8; ++i)
+    for (int index = 0; index < 8; ++index)
     {
-      const auto& corner = corners[i];
-      res.corners[i]     = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
+      const auto& corner = corners[index];
+      res.corners[index]     = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
     }
 
     res.sphere = Vec4(totalCenter.x(), totalCenter.y(), totalCenter.z(), std::sqrt(maxDistSq));
@@ -118,12 +118,12 @@ namespace
       const Vec3& sphereCenter,
       float sphereRadius)
   {
-    for (int i = 0; i < 6; ++i)
+    for (int index = 0; index < 6; ++index)
     {
       float dist = signedDistanceToPlane(
           sphereCenter,
-          frustum.planes[i].normal,
-          frustum.planes[i].position);
+          frustum.planes[index].normal,
+          frustum.planes[index].position);
 
       if (dist < -sphereRadius)
         return false;

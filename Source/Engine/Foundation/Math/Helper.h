@@ -51,21 +51,21 @@ namespace math
   }
 
   template <typename T>
-  constexpr T max(T a, T b)
+  constexpr T max(T lhs, T rhs)
   {
-    return (b < a) ? a : b;
+    return (rhs < lhs) ? lhs : rhs;
   }
 
   template <typename T>
-  constexpr T min(T a, T b)
+  constexpr T min(T lhs, T rhs)
   {
-    return (a < b) ? a : b;
+    return (lhs < rhs) ? lhs : rhs;
   }
 
   template <class T>
-  constexpr T clamp(const T x, const T minValue, const T maxValue)
+  constexpr T clamp(const T value, const T minValue, const T maxValue)
   {
-    return max(min(x, maxValue), minValue);
+    return max(min(value, maxValue), minValue);
   }
   
 }

@@ -57,9 +57,9 @@ export namespace gfx
     {
       m_desc.width  = width;
       m_desc.height = height;
-      const auto n  = m_handles.size();
+      const auto textureCount  = m_handles.size();
       m_handles.clear();
-      createHandles(n);
+      createHandles(textureCount);
     }
     
     const nvrhi::TextureDesc& params() const noexcept { return m_desc; }
@@ -71,7 +71,7 @@ export namespace gfx
   private:
     void createHandles(size_t numTextures)
     {
-      for (size_t i = 0; i < numTextures; ++i)
+      for (size_t index = 0; index < numTextures; ++index)
       {
         auto handle = createTexture(m_device, m_desc);
         CHECK_MSG(handle, "Failed to create texture: " + m_desc.debugName)

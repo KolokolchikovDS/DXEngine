@@ -1,10 +1,10 @@
 #pragma once
 
 
-float signedPointPlaneDistance(float3 P, float3 planeN, float3 planeP)
+float signedPointPlaneDistance(float3 position, float3 planeN, float3 planeP)
 {
-  return dot(planeN, P - planeP);
-};
+  return dot(planeN, position - planeP);
+}
 
 bool visibleFrustumPlanes(float4 sphere, FrustumData frustum)
 {
@@ -21,13 +21,13 @@ bool visibleFrustumPlanes(float4 sphere, FrustumData frustum)
   if (signedPointPlaneDistance(sphere.xyz, frustum.planes[5].normal, frustum.planes[5].position) < -sphere.w)
     return false;
   return true;
-};
+}
 
-float getMaxScale(float4x4 m)
+float getMaxScale(float4x4 worldMatrix)
 {
-  float sx = length(float3(m[0][0], m[0][1], m[0][2]));
-  float sy = length(float3(m[1][0], m[1][1], m[1][2]));
-  float sz = length(float3(m[2][0], m[2][1], m[2][2]));
+  float sx = length(float3(worldMatrix[0][0], worldMatrix[0][1], worldMatrix[0][2]));
+  float sy = length(float3(worldMatrix[1][0], worldMatrix[1][1], worldMatrix[1][2]));
+  float sz = length(float3(worldMatrix[2][0], worldMatrix[2][1], worldMatrix[2][2]));
   return max(sx, max(sy, sz));
 }
 
@@ -36,7 +36,7 @@ bool visibleFrustumSphere(float4 sphere, float4 frustumSphere)
   // Intersection or inside with frustum sphere
   bool inside = (distance(sphere.xyz, frustumSphere.xyz) < (sphere.w + frustumSphere.w));
   return inside;
-};
+}
 
 bool visibleFrustumCone(float4 sphere, FrustumCone cone)
 {
@@ -47,15 +47,15 @@ bool visibleFrustumCone(float4 sphere, FrustumCone cone)
 
   float cs = cos(cone.angle * 0.5);
   float sn = sin(cone.angle * 0.5);
-  float a  = dot(v0, cone.direction);
-  float b  = a * sn / cs;
-  float c  = sqrt(dot(v0, v0) - (a * a));
-  float d  = c - b;
-  float e  = d * cs;
-  bool i1  = (e < sphere.w);
+  float axialDist    = dot(v0, cone.direction);
+  float coneRadiusAt = axialDist * sn / cs;
+  float radialDist   = sqrt(dot(v0, v0) - (axialDist * axialDist));
+  float radialDiff   = radialDist - coneRadiusAt;
+  float sideDist     = radialDiff * cs;
+  bool i1  = (sideDist < sphere.w);
 
   return i0 && i1;
-};
+}
 
 bool visibleFrustumConeAndNearPlane(float4 sphere, FrustumData frustum)
 {
@@ -67,7 +67,7 @@ bool visibleFrustumConeAndNearPlane(float4 sphere, FrustumData frustum)
   bool i2             = (d0 > 0); // On positive half space of near plane
 
   return i0 && (i1 || i2);
-};
+}
 
 uint selectLOD(
     uint lodsOffset,
@@ -127,22 +127,22 @@ bool visibleCone(float4 sphereW, float4 coneAxisCutoff, float4x4 worldInstance, 
   return !culled;
 }
 
-uint hash(uint x)
+uint hash(uint value)
 {
-  x ^= x >> 16;
-  x *= 0x7feb352d;
-  x ^= x >> 15;
-  x *= 0x846ca68b;
-  x ^= x >> 16;
-  return x;
+  value ^= value >> 16;
+  value *= 0x7feb352d;
+  value ^= value >> 15;
+  value *= 0x846ca68b;
+  value ^= value >> 16;
+  return value;
 }
 
 float3 debugColor(uint id)
 {
-  uint h = hash(id);
+  uint hashedId = hash(id);
 
   return float3(
-      float((h >> 0) & 255) / 255.0,
-      float((h >> 8) & 255) / 255.0,
-      float((h >> 16) & 255) / 255.0);
+      float((hashedId >> 0) & 255) / 255.0,
+      float((hashedId >> 8) & 255) / 255.0,
+      float((hashedId >> 16) & 255) / 255.0);
 }

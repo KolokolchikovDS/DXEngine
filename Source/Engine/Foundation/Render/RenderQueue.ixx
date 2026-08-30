@@ -62,18 +62,18 @@ namespace core
       auto currentMeshId          = m_commands[0].meshId;
       auto size = static_cast<int>(m_commands.size());
       
-      for (int i = 0; i < size; ++i)
+      for (int index = 0; index < size; ++index)
       {
-        auto szIndex = static_cast<size_t>(i);
+        auto szIndex = static_cast<size_t>(index);
         const auto& cmd = m_commands.at(szIndex);
         m_instanceData.push_back({cmd.world, cmd.mvp, static_cast<uint32>(m_batches.size())});
 
-        bool isLast     = (i == size - 1);
-        bool keyChanged = (i < size - 1) && (m_commands[szIndex + 1].meshId != currentMeshId);
+        bool isLast     = (index == size - 1);
+        bool keyChanged = (index < size - 1) && (m_commands[szIndex + 1].meshId != currentMeshId);
 
         if (keyChanged || isLast)
         {
-          auto instanceCount = (i - currentFirstInstance) + 1;
+          auto instanceCount = (index - currentFirstInstance) + 1;
 
           m_batches.push_back(
               RenderBatch{
@@ -84,7 +84,7 @@ namespace core
 
           if (!isLast)
           {
-            currentFirstInstance = i + 1;
+            currentFirstInstance = index + 1;
             currentMeshId        = m_commands[szIndex + 1].meshId;
           }
         }

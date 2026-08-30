@@ -34,9 +34,9 @@ core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData&
   Vec2 currentPos = opt.startPosition;
   std::optional<core::Unicode> prevGlyphInRow;
 
-  for (const auto c : line)
+  for (const auto character : line)
   {
-    if (const auto glyphIt = glyphsData.find(static_cast<core::Unicode>(c)); glyphIt != glyphsData.end())
+    if (const auto glyphIt = glyphsData.find(static_cast<core::Unicode>(character)); glyphIt != glyphsData.end())
     {
       const auto& [unicode, glyphData] = *glyphIt;
       core::CharacterRenderPayload glyphResult;
@@ -67,7 +67,7 @@ core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData&
 
       result.glyphs.push_back(std::move(glyphResult));
     }
-    else if (c == ' ')
+    else if (character == ' ')
     {
       if (prevGlyphInRow.has_value())
         currentPos.x() += glyphsData.at(*prevGlyphInRow).layout.advanceWidth * opt.fontSize + spaceOffset;

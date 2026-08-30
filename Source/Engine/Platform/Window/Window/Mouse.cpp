@@ -50,9 +50,9 @@ wnd::CMouse::CMouseEvent wnd::CMouse::read()
 {
   if (m_buffer.size() > 0)
   {
-    CMouse::CMouseEvent e = m_buffer.front();
+    CMouse::CMouseEvent mouseEvent = m_buffer.front();
     m_buffer.pop();
-    return e;
+    return mouseEvent;
   }
   else
     return CMouse::CMouseEvent();

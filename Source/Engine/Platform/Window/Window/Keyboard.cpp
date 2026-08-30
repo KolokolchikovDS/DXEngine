@@ -14,9 +14,9 @@ std::optional<wnd::CKeyboard::CKeyboardEvent> wnd::CKeyboard::readKey()
 {
   if (m_keyBuffer.empty())
     return std::nullopt;
-  auto e = std::move(m_keyBuffer.front());
+  auto keyEvent = std::move(m_keyBuffer.front());
   m_keyBuffer.pop();
-  return e;
+  return keyEvent;
 }
 
 bool wnd::CKeyboard::isKeyEmpty() const
@@ -43,9 +43,9 @@ std::optional<char> wnd::CKeyboard::readChar()
 {
   if (m_charBuffer.empty())
     return std::nullopt;
-  char c = m_charBuffer.front();
+  char character = m_charBuffer.front();
   m_charBuffer.pop();
-  return c;
+  return character;
 }
 
 bool wnd::CKeyboard::isCharEmpty() const

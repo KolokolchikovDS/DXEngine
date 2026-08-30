@@ -13,12 +13,12 @@ namespace
 {
   FString makeOutputStem(const char* fileName, const char* entryName)
   {
-    const char* e = entryName ? entryName : "main";
-    if (std::strcmp(e, "main") == 0)
+    const char* entry = entryName ? entryName : "main";
+    if (std::strcmp(entry, "main") == 0)
       return FString(fileName);
     FString out(fileName);
     out += "_";
-    out += e;
+    out += entry;
     return out;
   }
 
@@ -30,12 +30,12 @@ namespace
       return;
     
     out.reserve(pDefines->size());
-    for (const auto& d : *pDefines)
-      out.push_back(ShaderMake::ShaderConstant{d.name.c_str(), d.definition.c_str()});
+    for (const auto& define : *pDefines)
+      out.push_back(ShaderMake::ShaderConstant{define.name.c_str(), define.definition.c_str()});
     std::sort(
         out.begin(),
         out.end(),
-        [](const auto& a, const auto& b) { return std::strcmp(a.name, b.name) < 0; });
+        [](const auto& lhs, const auto& rhs) { return std::strcmp(lhs.name, rhs.name) < 0; });
   }
 }
 

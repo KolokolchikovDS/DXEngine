@@ -37,12 +37,12 @@ namespace debug
       m_debugStrings.reserve(strs.size());
       uint16 glyphsSize = 0;
       const auto strCount = static_cast<int32>(strs.size());
-      for (int32 i = 0; i < strCount; ++i)
+      for (int32 index = 0; index < strCount; ++index)
       {
         auto rowOpt = opts;
-        rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * static_cast<float>(i)};
+        rowOpt.startPosition += Vec2{0.0f, m_perRowOffset * static_cast<float>(index)};
 
-        const auto& str = strs[static_cast<uint32>(i)];
+        const auto& str = strs[static_cast<uint32>(index)];
         if (!m_stringIndexes.emplace(str.staticPart, static_cast<uint32>(m_debugStrings.size())).second)
           logWarning("Duplicate debug row static part: row will not be updated separately");
         m_debugStrings.emplace_back(str.staticPart, str.dynamicPart, rowOpt, font);

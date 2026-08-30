@@ -25,19 +25,19 @@ export namespace ecs
 
   
   template <typename... TComponents>
-  class Archetype
+  class CArchetype
   {
     using Index = size_t;
     FHashMap<core::EntityId, Index> m_entities;
     FVector<core::EntityId> m_entityIDs;
-    std::tuple<ComponentStorage<TComponents>...> m_storage;
+    std::tuple<CComponentStorage<TComponents>...> m_storage;
 
     FString m_name;
 
   public:
-    using ViewType = EntityView<TComponents...>;
+    using ViewType = CEntityView<TComponents...>;
 
-    constexpr Archetype() = default;
+    constexpr CArchetype() = default;
 
     core::EntityId add(core::EntityId id, TComponents&&... args)
     {
@@ -79,7 +79,7 @@ export namespace ecs
       if (auto it = m_entities.find(id); it != m_entities.end())
       {
         const auto index = it->second;
-        return std::apply([&](auto&... storage) { return EntityView<TComponents...>{id, storage[index]...}; }, m_storage);
+        return std::apply([&](auto&... storage) { return CEntityView<TComponents...>{id, storage[index]...}; }, m_storage);
       }
       return std::nullopt;
     }
@@ -101,7 +101,7 @@ export namespace ecs
     {
       static_assert(
           (loc_contains_v<TComponents, TComponents...> && ...),
-          "Archetype::forEach<Ts...>: One or more requested components are missing in this Archetype.");
+          "CArchetype::forEach<Ts...>: One or more requested components are missing in this CArchetype.");
 
       if (m_entityIDs.size() == 0)
         return;
@@ -113,8 +113,8 @@ export namespace ecs
       else
       {
         const size_t count = m_entityIDs.size();
-        for (size_t i = 0; i < count; ++i)
-          func(m_entityIDs[i], std::get<FVector<TComponents>&>(storages)[i]...);
+        for (size_t index = 0; index < count; ++index)
+          func(m_entityIDs[index], std::get<FVector<TComponents>&>(storages)[index]...);
       }
     }
 
@@ -131,13 +131,13 @@ export namespace ecs
     template <typename Component>
     auto& getStorage() noexcept
     {
-      return std::get<ComponentStorage<Component>>(m_storage);
+      return std::get<CComponentStorage<Component>>(m_storage);
     }
 
     template <typename Component>
     const auto& getStorage() const noexcept
     {
-      return std::get<ComponentStorage<Component>>(m_storage);
+      return std::get<CComponentStorage<Component>>(m_storage);
     }
 
     template <typename TComponent, typename TSelf>
@@ -145,7 +145,7 @@ export namespace ecs
     {
       static_assert(
           loc_contains_v<TComponent, TComponents...>,
-          "Archetype::component<T>: Type T is not part of this Archetype definition.");
+          "CArchetype::component<T>: Type T is not part of this CArchetype definition.");
       if (auto it = self.m_entities.find(id); it != self.m_entities.end())
       {
         const auto index = it->second;
