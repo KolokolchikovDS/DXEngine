@@ -205,34 +205,32 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 
   float factor = 1.0f;
   if (pAcceleration->state() == input::EActionState::Triggered)
-    factor = 10.0f;
+    factor = CAMERA_ACCELERATION_MULTIPLIER;
 
   Vec3 velocity{};
   if (pRight->state() == input::EActionState::Triggered)
-    velocity += math::rotatedRightVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedRightVec(pRotation->rotation) * CAMERA_MOVE_SPEED * factor;
   if (pLeft->state() == input::EActionState::Triggered)
-    velocity += math::rotatedLeftVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedLeftVec(pRotation->rotation) * CAMERA_MOVE_SPEED * factor;
 
   if (pForward->state() == input::EActionState::Triggered)
-    velocity += math::rotatedForwardVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedForwardVec(pRotation->rotation) * CAMERA_MOVE_SPEED * factor;
   if (pBackward->state() == input::EActionState::Triggered)
-    velocity += math::rotatedBackwardVec(pRotation->rotation) * 100 * factor;
+    velocity += math::rotatedBackwardVec(pRotation->rotation) * CAMERA_MOVE_SPEED * factor;
 
   if (pUp->state() == input::EActionState::Triggered)
-    velocity += Vec3{0.0f, 1.0f, 0.0f} * 100 * factor;
+    velocity += Vec3{0.0f, 1.0f, 0.0f} * CAMERA_MOVE_SPEED * factor;
   if (pDown->state() == input::EActionState::Triggered)
-    velocity += Vec3{0.0f, -1.0f, 0.0f} * 100 * factor;
+    velocity += Vec3{0.0f, -1.0f, 0.0f} * CAMERA_MOVE_SPEED * factor;
 
   pVelocity->velocity = velocity;
-
-  const auto sens = 12.0f;
 
   auto pRotate = m_input.mouseAction("rotateCamera");
   if (pRotate->state() == input::EActionState::Triggered)
   {
     const auto mouseDeltaVec = pRotate->mouseDelta();
-    const auto pitchQuat = math::createQuatFromAxisAngleDegrees(math::rotatedRightVec(pRotation->rotation), mouseDeltaVec.y() * sens * dt);
-    const auto yawQuat = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * sens * dt);
+    const auto pitchQuat = math::createQuatFromAxisAngleDegrees(math::rotatedRightVec(pRotation->rotation), mouseDeltaVec.y() * CAMERA_MOUSE_SENSITIVITY * dt);
+    const auto yawQuat = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * CAMERA_MOUSE_SENSITIVITY * dt);
     const auto rotationQuat = pitchQuat * yawQuat;
     pRotation->rotation = pRotation->rotation * rotationQuat;
   }

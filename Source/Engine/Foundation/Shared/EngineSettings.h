@@ -14,6 +14,9 @@
 #define CAMERA_FOV_DEGREES 60.0f
 #define CAMERA_Z_NEAR 1.0f
 #define CAMERA_Z_FAR 10000.0f
+#define CAMERA_MOVE_SPEED 100.0f
+#define CAMERA_ACCELERATION_MULTIPLIER 10.0f
+#define CAMERA_MOUSE_SENSITIVITY 12.0f
 
 // ---------- Lighting ----------
 #define SUN_DIRECTION_X 0.3f
