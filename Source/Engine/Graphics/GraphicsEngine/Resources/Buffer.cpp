@@ -11,6 +11,8 @@ namespace gfx
 {
   namespace
   {
+    constexpr size_t c_minBufferCapacity = 128;
+
     void createBuffers(
         FVector<nvrhi::BufferHandle>& result,
         EBufferType bufferType,
@@ -113,8 +115,8 @@ namespace gfx
     auto maxCapacity        = std::max(candidateCapacity1, candidateCapacity2);
     auto newCapacity        = static_cast<size_t>(maxCapacity);
 
-    if (newCapacity < 128)
-      newCapacity = 128;
+    if (newCapacity < c_minBufferCapacity)
+      newCapacity = c_minBufferCapacity;
 
     const auto buffersCount = m_gpuBuffers.size();
 

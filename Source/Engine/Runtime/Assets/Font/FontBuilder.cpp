@@ -18,6 +18,8 @@ import Engine.Foundation.Math;
 
 namespace
 {
+  constexpr size_t c_glyphMeshSizeLimit = 128;
+
   float isLeft(const Vec2& vertexA, const Vec2& vertexB, const Vec2& vertexC)
   {
     return (vertexB.x() - vertexA.x()) * (vertexC.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (vertexC.x() - vertexA.x());
@@ -238,11 +240,11 @@ namespace
 
   void checkGlyphPrimitivesAndVerticesSize(const core::GlyphMeshData& mesh, uint32 unicode )
   {
-    if (mesh.vertices.size() > 128)
+    if (mesh.vertices.size() > c_glyphMeshSizeLimit)
       logWarning("Number of glyph ", unicode, " vertices - ", mesh.vertices.size());
-    if (mesh.triangles.size() > 128)
+    if (mesh.triangles.size() > c_glyphMeshSizeLimit)
       logWarning("Number of glyph ", unicode, " triangles - ", mesh.triangles.size());
-    if (mesh.primitiveTypes.size() > 128)
+    if (mesh.primitiveTypes.size() > c_glyphMeshSizeLimit)
       logWarning("Number of glyph ", unicode, " primitiveTypes - ", mesh.primitiveTypes.size());
   }
 }

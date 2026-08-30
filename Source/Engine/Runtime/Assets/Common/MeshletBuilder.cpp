@@ -22,6 +22,13 @@ namespace
   constexpr float c_baseTargetError                = 0.2f;
   constexpr float c_errorGrowthFactor              = 2.0f;
   constexpr float c_insufficientReductionThreshold = 0.75f;
+  constexpr float c_permissiveErrorMultiplier      = 3.0f;
+  constexpr float c_increasedErrorMultiplier       = 5.0f;
+  constexpr float c_aggressiveErrorMultiplier      = 10.0f;
+  constexpr float c_adaptiveRatioMid               = 0.35f;
+  constexpr float c_adaptiveRatioMin               = 0.25f;
+  constexpr float c_aggressiveRetryErrorMultiplier = 20.0f;
+  constexpr float c_insufficientRetryThreshold     = 0.95f;
 
 
   struct SimplifyResult
@@ -132,7 +139,7 @@ namespace
           positions.size(),
           sizeof(Vec3),
           targetIndexCount,
-          targetError * 3.0f,
+          targetError * c_permissiveErrorMultiplier,
           meshopt_SimplifyRegularize,
           &simplificationError);
     }
@@ -148,7 +155,7 @@ namespace
           positions.size(),
           sizeof(Vec3),
           targetIndexCount,
-          targetError * 5.0f,
+          targetError * c_increasedErrorMultiplier,
           meshopt_SimplifyPermissive,
           &simplificationError);
     }
@@ -164,7 +171,7 @@ namespace
           positions.size(),
           sizeof(Vec3),
           targetIndexCount,
-          targetError * 10.0f,
+          targetError * c_aggressiveErrorMultiplier,
           meshopt_SimplifyPermissive,
           &simplificationError);
     }
@@ -405,9 +412,9 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
     float adaptiveRatio = c_simplifyRatio;
     if (lodIndex >= 3)
-      adaptiveRatio = 0.35f;
+      adaptiveRatio = c_adaptiveRatioMid;
     if (lodIndex >= 6)
-      adaptiveRatio = 0.25f;
+      adaptiveRatio = c_adaptiveRatioMin;
 
     size_t nextTriTarget = static_cast<size_t>(
       static_cast<double>(currentTriCount) * adaptiveRatio);
@@ -430,17 +437,17 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
     if (!simplified.has_value())
       break;
 
-    if (static_cast<float>(simplified->indices.size()) >= static_cast<float>(currentIndices.size()) * 0.95f)
+    if (static_cast<float>(simplified->indices.size()) >= static_cast<float>(currentIndices.size()) * c_insufficientRetryThreshold)
     {
       auto aggressive = simplifyLod(
           currentIndices,
           positions,
           normals,
           nextIndicesTarget / 2,
-          lodTargetError * 20.0f);
+          lodTargetError * c_aggressiveRetryErrorMultiplier);
 
       if (!aggressive.has_value() ||
-          static_cast<float>(aggressive->indices.size()) >= static_cast<float>(currentIndices.size()) * 0.95f)
+          static_cast<float>(aggressive->indices.size()) >= static_cast<float>(currentIndices.size()) * c_insufficientRetryThreshold)
         break;
 
       simplified = std::move(aggressive);

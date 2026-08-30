@@ -8,15 +8,18 @@ module Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.Logger;
 
+constexpr size_t c_bindlessTextureCapacity = 256;
+constexpr size_t c_instancedBatchReserve   = 512;
+
 
 gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice, const dx12::CD3D12FrameManager& fm)
   : m_device{pDevice},
     m_bufferManager{m_device},
     m_textureManager{m_device, fm},
     m_samplers{m_device},
-    m_bindlessTextures{m_device, 256, "AssetTextures"}
+    m_bindlessTextures{m_device, c_bindlessTextureCapacity, "AssetTextures"}
 {
-  m_instancedBatchesLocal.reserve(512);
+  m_instancedBatchesLocal.reserve(c_instancedBatchReserve);
 
   {
     nvrhi::BufferDesc readbackDesc;

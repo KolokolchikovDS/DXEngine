@@ -19,6 +19,7 @@ constexpr size_t c_lodsCapacity             = 1024;
 
 constexpr size_t c_initialDebugLinesCapacity = 1024;
 constexpr size_t c_initialInstanceCapacity   = 1000 * 1024;
+constexpr size_t c_materialsCapacity         = 1024;
 
 namespace
 {
@@ -103,7 +104,7 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
 
   bufferInserter(
       EBufferInstance::Materials,
-      CBuffer{m_device, EBufferType::StructuredSrv, "Materials", 1024, sizeof(GpuMaterialData), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Materials", c_materialsCapacity, sizeof(GpuMaterialData), 1});
 
   bufferInserter(
       EBufferInstance::TextRenderQueue,
