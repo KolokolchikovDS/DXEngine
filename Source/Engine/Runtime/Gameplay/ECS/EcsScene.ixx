@@ -12,7 +12,7 @@ import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Input.System;
 
 import Engine.Foundation.EntityId;
-import Engine.Foundation.Render.Queue;
+import Engine.Runtime.Gameplay.Ecs.RenderQueue;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.CpuProfiler;
@@ -74,7 +74,7 @@ namespace ecs
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
-    const core::CRenderQueue& renderQueue() const noexcept
+    const ecs::CRenderQueue& renderQueue() const noexcept
     {
       return m_renderQueue;
     }
@@ -105,7 +105,7 @@ namespace ecs
     core::EntityId m_mainCamera{};
     const input::CInputSystem& m_input;
 
-    core::CRenderQueue m_renderQueue;
+    ecs::CRenderQueue m_renderQueue;
     CameraData m_cameraData{};
     FVector<LightData> m_lights;
   };

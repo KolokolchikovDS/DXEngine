@@ -3,7 +3,7 @@ module;
 #include <algorithm>
 #include <compare>
 #include <tbb/parallel_sort.h>
-export module Engine.Foundation.Render.Queue;
+export module Engine.Runtime.Gameplay.Ecs.RenderQueue;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
@@ -13,15 +13,14 @@ import Engine.Foundation.GpuMeshId;
 import Engine.Foundation.EntityId;
 
 
-
-namespace core
+namespace ecs
 {
   struct RenderCommand
   {
-    EntityId entity;
+    core::EntityId entity;
     Matrix world;
     Matrix mvp;
-    CGpuMeshId meshId;
+    core::CGpuMeshId meshId;
   };
 
   export class CRenderQueue
@@ -34,7 +33,7 @@ namespace core
       m_batches.reserve(32);
     }
 
-    void push(EntityId id, const Matrix& world, const Matrix& mvp, const CGpuMeshId& meshId)
+    void push(core::EntityId id, const Matrix& world, const Matrix& mvp, const core::CGpuMeshId& meshId)
     {
       m_commands.push_back({id, world, mvp, meshId});
     }
@@ -51,7 +50,7 @@ namespace core
       if (m_commands.empty())
         return;
 
-std::sort(
+      std::sort(
           m_commands.begin(),
           m_commands.end(),
           [](const RenderCommand& lhs, const RenderCommand& rhs)
@@ -60,9 +59,9 @@ std::sort(
           });
 
       auto currentFirstInstance = 0;
-      auto currentMeshId          = m_commands[0].meshId;
-      auto size = static_cast<int>(m_commands.size());
-      
+      auto currentMeshId        = m_commands[0].meshId;
+      auto size                 = static_cast<int>(m_commands.size());
+
       for (int idx = 0; idx < size; ++idx)
       {
         auto szIndex = static_cast<size_t>(idx);
@@ -77,7 +76,7 @@ std::sort(
           auto instanceCount = (idx - currentFirstInstance) + 1;
 
           m_batches.push_back(
-              RenderBatch{
+              core::RenderBatch{
                   cmd.meshId,
                   static_cast<uint32>(currentFirstInstance),
                   static_cast<uint32>(instanceCount)
@@ -94,11 +93,11 @@ std::sort(
 
 
     const FVector<InstanceData>& instanceData() const noexcept { return m_instanceData; }
-    const FVector<RenderBatch>& batches() const noexcept { return m_batches; }
+    const FVector<core::RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:
     FVector<RenderCommand> m_commands;
     FVector<InstanceData> m_instanceData;
-    FVector<RenderBatch> m_batches;
+    FVector<core::RenderBatch> m_batches;
   };
 }
