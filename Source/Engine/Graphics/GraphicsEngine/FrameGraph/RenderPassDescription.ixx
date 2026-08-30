@@ -59,36 +59,15 @@ export namespace gfx
   class CRenderPassDesc
   {
   public:
-    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FString shaderName)
-      : m_shaderName(std::move(shaderName)),
-        m_type(type),
-        m_passInstance{pass}
-    {
-    }
-    
-    CRenderPassDesc& addResource(ResourceDesc resourceDesc)
-    {
-      m_resources.push_back(std::move(resourceDesc));
-      return *this;
-    }
+    CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FString shaderName);
 
-    CRenderPassDesc& setUseBindlessTextures(bool value) noexcept
-    {
-      m_useBindlessTextures = value;
-      return *this;
-    }
+    CRenderPassDesc& addResource(ResourceDesc resourceDesc);
 
-    CRenderPassDesc& setWireframeVariant(bool value) noexcept
-    {
-      m_wireframeVariant = value;
-      return *this;
-    }
+    CRenderPassDesc& setUseBindlessTextures(bool value) noexcept;
 
-    CRenderPassDesc& setExtraMeshletPipeline(FString shaderName)
-    {
-      m_extraMeshletPipelineShaderName = std::move(shaderName);
-      return *this;
-    }
+    CRenderPassDesc& setWireframeVariant(bool value) noexcept;
+
+    CRenderPassDesc& setExtraMeshletPipeline(FString shaderName);
 
     const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
 

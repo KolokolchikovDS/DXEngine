@@ -27,71 +27,15 @@ namespace gfx
     {
     }
 
-    void updateRenderPassBindingSets()
-    {
-      for (auto& pass : m_renderPasses)
-        pass.updateBindingSet(createBindingSet(m_device, m_resourceManager, pass.bindingLayout(), pass.passDesc()));
-    }
+    void updateRenderPassBindingSets();
 
-    void render(nvrhi::CommandListHandle cmd, const RenderFrameContext& context)
-    {
-      ++m_frameIndex;
-
-      const bool sampleFrame = context.gpuStatsEnabled && (m_frameIndex % GPU_STATS_SAMPLE_INTERVAL == 0);
-
-      if (sampleFrame)
-      {
-        if (m_passTimers.size() != m_renderPasses.size())
-        {
-          m_passTimers.assign(m_renderPasses.size(), nullptr);
-          m_passTimesMs.assign(m_renderPasses.size(), 0.0f);
-          for (auto& timer : m_passTimers)
-            timer = m_device->createTimerQuery();
-        }
-
-        if (m_hasPreviousSample)
-        {
-          m_passTimesValid = true;
-          for (size_t idx = 0; idx < m_passTimers.size(); ++idx)
-            if (m_device->pollTimerQuery(m_passTimers[idx]))
-              m_passTimesMs[idx] = m_device->getTimerQueryTime(m_passTimers[idx]) * 1000.0f;
-        }
-        m_hasPreviousSample = true;
-      }
-
-      for (size_t idx = 0; idx < m_renderPasses.size(); ++idx)
-      {
-        if (sampleFrame && idx < m_passTimers.size() && m_passTimers[idx])
-          cmd->beginTimerQuery(m_passTimers[idx]);
-
-        m_renderPasses[idx].execute(cmd, context);
-
-        if (sampleFrame && idx < m_passTimers.size() && m_passTimers[idx])
-          cmd->endTimerQuery(m_passTimers[idx]);
-      }
-
-      if (sampleFrame)
-      {
-        auto frameCounts = m_resourceManager.bufferHandle(EBufferInstance::FrameCounts);
-        auto readback    = m_resourceManager.countersReadbackBuffer(m_frameIndex);
-        cmd->copyBuffer(readback, 0, frameCounts, 0, FRAME_COUNTERS_BUFFER_SIZE);
-
-        auto lightingDebug = m_resourceManager.bufferHandle(EBufferInstance::LightingDebug);
-        auto lightingRb    = m_resourceManager.lightingDebugReadbackBuffer(m_frameIndex);
-        cmd->copyBuffer(lightingRb, 0, lightingDebug, 0, 64);
-      }
-    }
-
+    void render(nvrhi::CommandListHandle cmd, const RenderFrameContext& context);
 
     void resize()
     {
     }
 
-    void addPass(ERenderPassInstance, CRenderPass pass)
-    {
-      m_passNames.push_back(pass.passDesc().shaderName());
-      m_renderPasses.push_back(std::move(pass));
-    }
+    void addPass(ERenderPassInstance, CRenderPass pass);
 
     const FVector<float>& passTimesMs() const { return m_passTimesMs; }
     const FVector<FString>& passNames() const { return m_passNames; }

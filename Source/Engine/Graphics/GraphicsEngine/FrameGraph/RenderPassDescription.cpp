@@ -1,0 +1,44 @@
+module;
+#include "Core/CheckMacros.h"
+#include <nvrhi/nvrhi.h>
+#include <utility>
+module Engine.Graphics.RenderPassDescription;
+
+import Engine.Graphics.RenderResourceManager;
+import Engine.Graphics.RenderPassInstance;
+
+import Engine.Foundation.CoreTypes;
+
+namespace gfx
+{
+  CRenderPassDesc::CRenderPassDesc(ERenderPassInstance pass, ERenderPassType type, FString shaderName)
+    : m_shaderName(std::move(shaderName)),
+      m_type(type),
+      m_passInstance{pass}
+  {
+  }
+
+  CRenderPassDesc& CRenderPassDesc::addResource(ResourceDesc resourceDesc)
+  {
+    m_resources.push_back(std::move(resourceDesc));
+    return *this;
+  }
+
+  CRenderPassDesc& CRenderPassDesc::setUseBindlessTextures(bool value) noexcept
+  {
+    m_useBindlessTextures = value;
+    return *this;
+  }
+
+  CRenderPassDesc& CRenderPassDesc::setWireframeVariant(bool value) noexcept
+  {
+    m_wireframeVariant = value;
+    return *this;
+  }
+
+  CRenderPassDesc& CRenderPassDesc::setExtraMeshletPipeline(FString shaderName)
+  {
+    m_extraMeshletPipelineShaderName = std::move(shaderName);
+    return *this;
+  }
+}
