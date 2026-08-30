@@ -57,6 +57,7 @@ namespace gfx
 
     size_t totalMemoryBytes() const;
     size_t transientMemoryBytes() const;
+    size_t geometryMemoryBytes() const;
 
     nvrhi::BufferHandle handle(EBufferInstance buffer, size_t frameIndex) const
     {

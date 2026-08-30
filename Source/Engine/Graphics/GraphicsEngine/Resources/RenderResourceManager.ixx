@@ -83,6 +83,7 @@ namespace gfx
 
     size_t bufferMemoryBytes() const { return m_bufferManager.totalMemoryBytes(); }
     size_t transientBufferMemoryBytes() const { return m_bufferManager.transientMemoryBytes(); }
+    size_t geometryBufferMemoryBytes() const { return m_bufferManager.geometryMemoryBytes(); }
     size_t renderTargetMemoryBytes() const { return m_textureManager.totalMemoryBytes(); }
 
     size_t textureMemoryBytes() const

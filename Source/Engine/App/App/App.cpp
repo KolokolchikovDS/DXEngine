@@ -159,6 +159,7 @@ core::DebugInfoData app::CApp::debugInfoData() const
 
   info.bufferMemoryBytes          = resources.bufferMemoryBytes();
   info.transientBufferMemoryBytes = resources.transientBufferMemoryBytes();
+  info.geometryBufferMemoryBytes  = resources.geometryBufferMemoryBytes();
   info.renderTargetMemoryBytes    = resources.renderTargetMemoryBytes();
   info.textureMemoryBytes         = resources.textureMemoryBytes();
   info.meshCount                  = static_cast<uint32>(resources.meshCount());

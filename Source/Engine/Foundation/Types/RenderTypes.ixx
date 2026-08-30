@@ -211,6 +211,7 @@ export namespace core
 
     uint64 bufferMemoryBytes          = 0;
     uint64 transientBufferMemoryBytes = 0;
+    uint64 geometryBufferMemoryBytes  = 0;
     uint64 renderTargetMemoryBytes    = 0;
     uint64 textureMemoryBytes         = 0;
 

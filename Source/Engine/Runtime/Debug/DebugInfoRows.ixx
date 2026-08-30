@@ -29,8 +29,8 @@ export namespace debug
   export CDebugRawString g_cpuRam{U"CPU RAM: ", U""};
   export CDebugRawString g_gpuVram{U"VRAM (used / budget): ", U""};
   export CDebugRawString g_engineVram{U"Engine VRAM: ", U""};
-  export CDebugRawString g_engineVramBuffers{U"  Buffers: ", U""};
-  export CDebugRawString g_engineVramTransient{U"  Transient: ", U""};
+  export CDebugRawString g_engineVramBuffers{U"  Geometry Buffers: ", U""};
+  export CDebugRawString g_engineVramTransient{U"  Transient Buffers: ", U""};
   export CDebugRawString g_engineVramRt{U"  Render Targets: ", U""};
   export CDebugRawString g_engineVramTex{U"  Textures: ", U""};
   export CDebugRawString g_space2{U"", U""};

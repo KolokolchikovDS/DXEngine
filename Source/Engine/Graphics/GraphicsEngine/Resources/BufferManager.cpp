@@ -44,6 +44,11 @@ namespace
       case gfx::EBufferInstance::MeshletCullArgs:
       case gfx::EBufferInstance::MeshletDrawArgs:
       case gfx::EBufferInstance::LightingDebug:
+      case gfx::EBufferInstance::InstanceTransforms:
+      case gfx::EBufferInstance::InstancesBatches:
+      case gfx::EBufferInstance::FrameData:
+      case gfx::EBufferInstance::TextRenderQueue:
+      case gfx::EBufferInstance::DebugLinesRenderQueue:
         return true;
       default:
         return false;
@@ -186,4 +191,9 @@ size_t gfx::CBufferManager::transientMemoryBytes() const
     if (isTransient(instance))
       total += bufferMemoryBytes(buffer);
   return total;
+}
+
+size_t gfx::CBufferManager::geometryMemoryBytes() const
+{
+  return totalMemoryBytes() - transientMemoryBytes();
 }

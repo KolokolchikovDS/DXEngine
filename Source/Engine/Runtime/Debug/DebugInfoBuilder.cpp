@@ -174,7 +174,7 @@ namespace debug
     m_textContainer.setRowDynamicPart(m_rowIndices.gpuVram, m_rowText);
 
     setRowBytes(m_rowIndices.engineVram, info.bufferMemoryBytes + info.renderTargetMemoryBytes + info.textureMemoryBytes);
-    setRowBytes(m_rowIndices.engineVramBuffers, info.bufferMemoryBytes);
+    setRowBytes(m_rowIndices.engineVramBuffers, info.geometryBufferMemoryBytes);
     setRowBytes(m_rowIndices.engineVramTransient, info.transientBufferMemoryBytes);
     setRowBytes(m_rowIndices.engineVramRt, info.renderTargetMemoryBytes);
     setRowBytes(m_rowIndices.engineVramTex, info.textureMemoryBytes);
