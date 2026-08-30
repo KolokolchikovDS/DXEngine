@@ -51,7 +51,7 @@ namespace core
       if (m_commands.empty())
         return;
 
-tbb::parallel_sort(
+std::sort(
           m_commands.begin(),
           m_commands.end(),
           [](const RenderCommand& lhs, const RenderCommand& rhs)
