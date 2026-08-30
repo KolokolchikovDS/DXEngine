@@ -153,6 +153,13 @@ This is a real-time renderer - CPU and GPU budgets matter:
   `engine_collect_targets_recursive` in the root `CMakeLists.txt`
 - Add tests next to the code they cover, following the existing CMake module structure
 
+## Workflow
+
+- Before making changes, present a plan of the proposed changes and wait for the user's
+  approval; only start working after the plan is agreed
+- One task = one commit. Do not bundle multiple independent tasks into a single commit;
+  commit each task separately with a message describing exactly that task
+
 ## Git / Commits
 
 - Commit messages: concise imperative summary on a single line, matching repo history
