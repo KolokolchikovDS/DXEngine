@@ -21,7 +21,7 @@ import Engine.Foundation.Math;
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
   : m_frameManager{[&]
                    {
-                     dx12::SBackBufferParams backBufferParams;
+                     dx12::BackBufferParams backBufferParams;
                      backBufferParams.windowHandle     = windowHandle;
                      backBufferParams.backBufferWidth  = width;
                      backBufferParams.backBufferHeight = height;

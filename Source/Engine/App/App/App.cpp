@@ -127,7 +127,7 @@ namespace
 }
 
 app::CApp::CApp()
-  : m_window{wnd::SWindowParams{.isFullScreen = WINDOW_FULLSCREEN,
+  : m_window{wnd::WindowParams{.isFullScreen = WINDOW_FULLSCREEN,
                                 .windowWidth = WINDOW_WIDTH,
                                 .windowHeight = WINDOW_HEIGHT}},
     m_input{m_window.mouse(), m_window.keyboard()},

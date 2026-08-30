@@ -7,7 +7,7 @@ import Engine.Foundation.Constants;
 
 namespace dx12
 {
-  export struct SDeviceCreationParams
+  export struct DeviceCreationParams
   {
     HWND windowHandle;
 
@@ -33,7 +33,7 @@ namespace dx12
   };
 
 
-  export struct SBackBufferParams
+  export struct BackBufferParams
   {
     HWND windowHandle;
     int32 backBufferWidth  = 1280;

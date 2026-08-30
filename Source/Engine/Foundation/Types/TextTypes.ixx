@@ -35,7 +35,7 @@ export namespace core
     uint32 glyphIndex;
   };
 
-  struct SGlyphMeshData
+  struct GlyphMeshData
   {
     FVector<Vec2> vertices;
     FVector<Vec3UI> triangles;
@@ -71,7 +71,7 @@ export namespace core
 
   struct GlyphRawData
   {
-    SGlyphMeshData mesh;
+    GlyphMeshData mesh;
     GlyphLayoutData layout;
   };
 

@@ -7,7 +7,7 @@ import :EventStorage;
 
 
 
-export eventSystem::SEventStorage& getEventStorage() noexcept
+export eventSystem::EventStorage& getEventStorage() noexcept
 {
   return eventSystem::g_eventStorage;
 }

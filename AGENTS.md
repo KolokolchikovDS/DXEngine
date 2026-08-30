@@ -74,8 +74,8 @@ Naming conventions used throughout the codebase:
 
 - Classes: `C` prefix (`CVector`, `CRenderPassBuilder`, `CEngineException`)
 - Enums: `E` prefix (`ERenderPassType`, `EBufferInstance`, `ERenderPassInstance`)
-- Class member variables: `m_` prefix (`m_data`); plain data structs (POD) use camelCase
-  members without a prefix
+- Plain data structs (POD): PascalCase names without a prefix (no `S` prefix), camelCase members
+- Class member variables: `m_` prefix (`m_data`)
 - Global variables: `g_` prefix
 - Namespaces: lowercase (`gfx`, `math`, `utils`)
 - Free functions, methods, and local variables: camelCase

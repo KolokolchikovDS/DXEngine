@@ -15,7 +15,7 @@ import Engine.Foundation.EntityId;
 
 namespace core
 {
-  struct SRenderCommand
+  struct RenderCommand
   {
     EntityId entity;
     Matrix world;
@@ -55,7 +55,7 @@ namespace core
       std::sort(
           m_commands.begin(),
           m_commands.end(),
-          [](const SRenderCommand& a, const SRenderCommand& b)
+          [](const RenderCommand& a, const RenderCommand& b)
           {
             return a.meshId < b.meshId;
           });
@@ -99,7 +99,7 @@ namespace core
     const FVector<RenderBatch>& batches() const noexcept { return m_batches; }
 
   private:
-    FVector<SRenderCommand> m_commands;
+    FVector<RenderCommand> m_commands;
     FVector<InstanceData> m_instanceData;
     FVector<EntityId> m_entities;
     FVector<RenderBatch> m_batches;

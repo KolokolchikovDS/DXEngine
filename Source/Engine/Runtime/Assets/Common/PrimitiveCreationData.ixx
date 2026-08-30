@@ -3,7 +3,7 @@ import Engine.Foundation.CoreTypes;
 
 namespace asset
 {
-  export struct SBoxCreatingData
+  export struct BoxCreatingData
   {
     float width           = 1.0f;
     float height          = 1.0f;
@@ -11,20 +11,20 @@ namespace asset
     int32 numSubdivisions = 0;
   };
 
-  export struct SSphereCreatingData
+  export struct SphereCreatingData
   {
     float radius     = 1.0f;
     int32 sliceCount = 10;
     int32 stackCount = 10;
   };
 
-  export struct SGeosphereCreatingData
+  export struct GeosphereCreatingData
   {
     float radius          = 1.0f;
     int32 numSubdivisions = 2;
   };
 
-  export struct SCylinderCreatingData
+  export struct CylinderCreatingData
   {
     float bottomRadius = 1.0f;
     float topRadius    = 1.0f;
@@ -33,7 +33,7 @@ namespace asset
     int32 stackCount   = 20;
   };
 
-  export struct SGridCreatingData
+  export struct GridCreatingData
   {
     float width                = 10.0f;
     float depth                = 10.0f;

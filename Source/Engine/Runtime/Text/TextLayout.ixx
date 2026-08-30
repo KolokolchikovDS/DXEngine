@@ -7,7 +7,7 @@ import Engine.Foundation.Math;
 
 namespace text
 {
-  export struct STextLayoutOptions
+  export struct TextLayoutOptions
   {
     Vec2 startPosition = {0.0f, 0.0f};
     float fontSize     = 32.0f;
@@ -15,5 +15,5 @@ namespace text
     float staticPartWidth = 150.0f;
   };
 
-  export core::BakedTextLine bakeLine(const FU32String&, const core::FontData&, STextLayoutOptions);
+  export core::BakedTextLine bakeLine(const FU32String&, const core::FontData&, TextLayoutOptions);
 }

@@ -129,7 +129,7 @@ namespace debug
         strings.push_back(CDebugRawString{label, U""});
       }
 
-      text::STextLayoutOptions opt;
+      text::TextLayoutOptions opt;
       opt.fontSize        = DEBUG_TEXT_FONT_SIZE;
       opt.startPosition   = {DEBUG_TEXT_START_X, DEBUG_TEXT_START_Y};
       opt.staticPartWidth = DEBUG_TEXT_STATIC_PART_WIDTH;

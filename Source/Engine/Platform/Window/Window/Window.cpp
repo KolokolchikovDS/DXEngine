@@ -130,7 +130,7 @@ void CWindow::releaseWindowClass(HINSTANCE hInstance, const wchar_t* className) 
   }
 }
 
-CWindow::CWindow(const SWindowParams& params)
+CWindow::CWindow(const WindowParams& params)
   : m_windowParams(params)
 {
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -347,7 +347,7 @@ const CMouse& CWindow::mouse() const noexcept
   return m_mouse;
 }
 
-const SWindowParams& wnd::CWindow::windowParams() const noexcept
+const WindowParams& wnd::CWindow::windowParams() const noexcept
 {
   return m_windowParams;
 }

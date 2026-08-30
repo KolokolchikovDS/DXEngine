@@ -19,7 +19,7 @@ import Engine.Foundation.Logger;
 
 namespace dx12
 {
-  struct SFrameContext
+  struct FrameContext
   {
     HANDLE fenceEvent = nullptr;
     uint64 fenceValue = 0;
@@ -34,7 +34,7 @@ namespace dx12
   {
 
   public:
-    CD3D12FrameManager(const SBackBufferParams&, nvrhi::DeviceHandle, CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
+    CD3D12FrameManager(const BackBufferParams&, nvrhi::DeviceHandle, CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
     ~CD3D12FrameManager();
 
     void resize(int32 width, int32 height);
@@ -67,15 +67,15 @@ namespace dx12
     void resizeSwapChain();
 
     nvrhi::IFramebuffer& framebuffer(size_t index) const;
-    SFrameContext& currentFrameContext();
-    SFrameContext& frameContext(size_t index);
+    FrameContext& currentFrameContext();
+    FrameContext& frameContext(size_t index);
 
 
-    SBackBufferParams m_backBufferParams;
+    BackBufferParams m_backBufferParams;
     nvrhi::DeviceHandle m_nvrhiDevice;
     nvrhi::RefCountPtr<IDXGISwapChain3> m_swapChain;
     DXGI_SWAP_CHAIN_DESC1 m_swapChainDesc;
-    FArray<SFrameContext, core::c_numFlyFrames> m_frameContexts;
+    FArray<FrameContext, core::c_numFlyFrames> m_frameContexts;
     
     uint64 m_frameCount       = 1;
     size_t m_currentBufferIndex = 0;

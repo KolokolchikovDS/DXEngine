@@ -18,7 +18,7 @@ using namespace dx12;
 
 namespace
 {
-  void waitForFrame(const SFrameContext& fc, nvrhi::RefCountPtr<ID3D12Fence> fence)
+  void waitForFrame(const FrameContext& fc, nvrhi::RefCountPtr<ID3D12Fence> fence)
   {
     if (fc.fenceValue != 0)
       if (fence->GetCompletedValue() < fc.fenceValue)
@@ -30,7 +30,7 @@ namespace
 }
 
 CD3D12FrameManager::CD3D12FrameManager(
-    const SBackBufferParams& creationParams,
+    const BackBufferParams& creationParams,
     nvrhi::DeviceHandle rhiDevice,
     CD3D12NativeFactory& factory,
     CD3D12NativeDevice& device,
@@ -307,12 +307,12 @@ nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(size_t index) const
   return *m_frameContexts[index].framebuffer.Get();
 }
 
-SFrameContext& CD3D12FrameManager::currentFrameContext()
+FrameContext& CD3D12FrameManager::currentFrameContext()
 {
   return m_frameContexts[m_currentBufferIndex];
 }
 
-SFrameContext& CD3D12FrameManager::frameContext(size_t index)
+FrameContext& CD3D12FrameManager::frameContext(size_t index)
 {
   return m_frameContexts[index];
 }

@@ -11,15 +11,15 @@ import Engine.Foundation.Logger;
 
 namespace dx12
 {
-  struct SCheckerToken
+  struct CheckerToken
   {
   };
 
-  export inline constexpr SCheckerToken Check;
+  export inline constexpr CheckerToken Check;
 
-  struct SHrGrabber
+  struct HrGrabber
   {
-    SHrGrabber(HRESULT hr, const std::source_location& loc = std::source_location::current()) noexcept
+    HrGrabber(HRESULT hr, const std::source_location& loc = std::source_location::current()) noexcept
       : m_hr(hr),
         m_location(loc)
     {
@@ -29,7 +29,7 @@ namespace dx12
     std::source_location m_location;
   };
 
-  export void operator>>(SHrGrabber grabber, SCheckerToken)
+  export void operator>>(HrGrabber grabber, CheckerToken)
   {
     if (FAILED(grabber.m_hr))
     {

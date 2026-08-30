@@ -8,19 +8,19 @@ import Engine.Foundation.Blob;
 
 export namespace gfx
 {
-  struct SShaderMacro
+  struct ShaderMacro
   {
     FString name;
     FString definition;
 
-    SShaderMacro(const FString& _name, const FString& _definition)
+    ShaderMacro(const FString& _name, const FString& _definition)
       : name(_name),
         definition(_definition)
     {
     }
   };
 
-  struct SStaticShader
+  struct StaticShader
   {
     void const* pBytecode = nullptr;
     size_t size           = 0;
@@ -38,16 +38,16 @@ export namespace gfx
     nvrhi::ShaderHandle createShader(
         const char* fileName,
         const char* entryName,
-        const FVector<SShaderMacro>* pDefines,
+        const FVector<ShaderMacro>* pDefines,
         nvrhi::ShaderType shaderType);
 
     nvrhi::ShaderHandle createShader(
         const char* fileName,
         const char* entryName,
-        const FVector<SShaderMacro>* pDefines,
+        const FVector<ShaderMacro>* pDefines,
         const nvrhi::ShaderDesc& desc);
 
-    nvrhi::ShaderHandle createStaticShader(SStaticShader shader, const FVector<SShaderMacro>* pDefines, const nvrhi::ShaderDesc& desc);
+    nvrhi::ShaderHandle createStaticShader(StaticShader shader, const FVector<ShaderMacro>* pDefines, const nvrhi::ShaderDesc& desc);
 
   private:
     nvrhi::DeviceHandle m_device;

@@ -65,7 +65,7 @@ namespace
     return false;
   }
 
-  struct SCurvedTriangle
+  struct CurvedTriangle
   {
     Vec2 start;
     Vec2 control;
@@ -81,10 +81,10 @@ namespace
     return perpToEnd.dot(dirToControl) > 0.0f;
   }
 
-  core::SGlyphMeshData buildGlyphMesh(const asset::ttf::Glyph& glyph)
+  core::GlyphMeshData buildGlyphMesh(const asset::ttf::Glyph& glyph)
   {
-    core::SGlyphMeshData result;
-    std::vector<SCurvedTriangle> curvedTriangles;
+    core::GlyphMeshData result;
+    std::vector<CurvedTriangle> curvedTriangles;
 
     std::vector<CDT::V2d<float>> cdtPoints;
     std::vector<CDT::Edge> cdtEdges;
@@ -134,7 +134,7 @@ namespace
         {
           isConcave = isConcaveCurve(curve);
           curvedTriangles.push_back(
-              SCurvedTriangle{
+              CurvedTriangle{
                   .start = curve.start,
                   .control = curve.control,
                   .end = curve.end,
@@ -236,7 +236,7 @@ namespace
     return result;
   }
 
-  void checkGlyphPrimitivesAndVerticesSize(const core::SGlyphMeshData& mesh, uint32 unicode )
+  void checkGlyphPrimitivesAndVerticesSize(const core::GlyphMeshData& mesh, uint32 unicode )
   {
     if (mesh.vertices.size() > 128)
       logWarning("Number of glyph ", unicode, " vertices - ", mesh.vertices.size());

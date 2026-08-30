@@ -5,7 +5,7 @@ import :Event;
 
 namespace eventSystem
 {
-  struct SEventStorage
+  struct EventStorage
   {
     // Main WindowEvent
     CEvent<> OnPauseApp{"OnPauseApp"};
@@ -18,5 +18,5 @@ namespace eventSystem
     CEvent<float, float, float> testEventFloats{"testEventFloats"};
   };
 
-  export SEventStorage g_eventStorage;
+  export EventStorage g_eventStorage;
 }

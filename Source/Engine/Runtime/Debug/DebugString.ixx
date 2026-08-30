@@ -18,7 +18,7 @@ namespace debug
     explicit CDebugLine(
         const FU32String& staticPart,
         const FU32String& dynamicPart,
-        const text::STextLayoutOptions& opts,
+        const text::TextLayoutOptions& opts,
         const core::FontData& font)
       : m_options{opts},
         m_font{font}
@@ -87,7 +87,7 @@ namespace debug
 
     FU32String m_staticPart;
     FU32String m_dynamicPart;
-    text::STextLayoutOptions m_options;
+    text::TextLayoutOptions m_options;
     FVector<core::CharacterRenderPayload> m_staticGlyphs;
     FVector<core::CharacterRenderPayload> m_dynamicGlyphs;
     const core::FontData& m_font;

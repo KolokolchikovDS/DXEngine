@@ -14,7 +14,7 @@ import Engine.Foundation.EventSystem;
 
 namespace wnd
 {
-  export struct SWindowParams
+  export struct WindowParams
   {
     bool isFullScreen        = true;
     bool isBorderless        = false;
@@ -28,7 +28,7 @@ namespace wnd
   export class CWindow
   {
   public:
-    CWindow(const SWindowParams& params);
+    CWindow(const WindowParams& params);
     ~CWindow();
     CWindow(const CWindow&)            = delete;
     CWindow& operator=(const CWindow&) = delete;
@@ -47,7 +47,7 @@ namespace wnd
     const CKeyboard& keyboard() const noexcept;
     const CMouse& mouse() const noexcept;
 
-    const SWindowParams& windowParams() const noexcept;
+    const WindowParams& windowParams() const noexcept;
 
     bool isFullScreen() const noexcept;
 
@@ -59,7 +59,7 @@ namespace wnd
     static LRESULT CALLBACK handleMsgThunk(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept;
     LRESULT handleMsg(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam) noexcept;
 
-    SWindowParams m_windowParams;
+    WindowParams m_windowParams;
     CKeyboard m_keyboard{};
     CMouse m_mouse{};
     HWND m_wndHandle                   = nullptr;

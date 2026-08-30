@@ -23,7 +23,7 @@ namespace
   }
 
   void buildSortedConstants(
-      const FVector<gfx::SShaderMacro>* pDefines,
+      const FVector<gfx::ShaderMacro>* pDefines,
       FVector<ShaderMake::ShaderConstant>& out)
   {
     if (!pDefines || pDefines->empty())
@@ -72,7 +72,7 @@ core::CBlob* gfx::CShaderFactory::getBytecode(const char* fileName, const char* 
 nvrhi::ShaderHandle gfx::CShaderFactory::createShader(
     const char* fileName,
     const char* entryName,
-    const FVector<SShaderMacro>* pDefines,
+    const FVector<ShaderMacro>* pDefines,
     nvrhi::ShaderType shaderType)
 {
   return createShader(fileName, entryName, pDefines, nvrhi::ShaderDesc().setShaderType(shaderType));
@@ -81,7 +81,7 @@ nvrhi::ShaderHandle gfx::CShaderFactory::createShader(
 nvrhi::ShaderHandle gfx::CShaderFactory::createShader(
     const char* fileName,
     const char* entryName,
-    const FVector<SShaderMacro>* pDefines,
+    const FVector<ShaderMacro>* pDefines,
     const nvrhi::ShaderDesc& desc)
 {
   auto pByteCode = getBytecode(fileName, entryName);
@@ -93,12 +93,12 @@ nvrhi::ShaderHandle gfx::CShaderFactory::createShader(
   if (descCopy.debugName.empty())
     descCopy.debugName = fileName;
 
-  return createStaticShader(SStaticShader{pByteCode->data(), pByteCode->size()}, pDefines, descCopy);
+  return createStaticShader(StaticShader{pByteCode->data(), pByteCode->size()}, pDefines, descCopy);
 }
 
 nvrhi::ShaderHandle gfx::CShaderFactory::createStaticShader(
-    SStaticShader shader,
-    const FVector<SShaderMacro>* pDefines,
+    StaticShader shader,
+    const FVector<ShaderMacro>* pDefines,
     const nvrhi::ShaderDesc& desc)
 {
   if (!shader.pBytecode || shader.size == 0)

@@ -22,7 +22,7 @@ namespace
   }
 }
 
-core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData& font, STextLayoutOptions opt)
+core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData& font, TextLayoutOptions opt)
 {
   core::BakedTextLine result;
   result.glyphs.reserve(line.size());

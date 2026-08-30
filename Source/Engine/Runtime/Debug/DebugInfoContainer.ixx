@@ -31,7 +31,7 @@ namespace debug
   public:
     CDebugInfoContainer() = default;
 
-    void initDebugInfo(const FVector<CDebugRawString>& strs, const text::STextLayoutOptions& opts, const core::FontData& font)
+    void initDebugInfo(const FVector<CDebugRawString>& strs, const text::TextLayoutOptions& opts, const core::FontData& font)
     {
       m_perRowOffset = (font.metaData.ascender + font.metaData.descender) * opts.fontSize;
       m_debugStrings.reserve(strs.size());
