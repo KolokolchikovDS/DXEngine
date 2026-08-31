@@ -152,6 +152,15 @@ namespace
     return result;
   }
 
+  int32 resolveTextureImageIndex(const fastgltf::Texture& texture)
+  {
+    if (texture.ddsImageIndex.has_value())
+      return static_cast<int32>(texture.ddsImageIndex.value());
+    if (texture.imageIndex.has_value())
+      return static_cast<int32>(texture.imageIndex.value());
+    return -1;
+  }
+
   core::TextureSlot makeTextureSlot(
       const fastgltf::Optional<fastgltf::TextureInfo>& info,
       const fastgltf::Asset& asset)
@@ -161,9 +170,8 @@ namespace
       return slot;
 
     const auto& texture = asset.textures[info->textureIndex];
-    if (texture.imageIndex.has_value())
-      slot.imageIndex = static_cast<int32>(texture.imageIndex.value());
-    slot.uvChannel = static_cast<uint32>(info->texCoordIndex);
+    slot.imageIndex     = resolveTextureImageIndex(texture);
+    slot.uvChannel      = static_cast<uint32>(info->texCoordIndex);
     return slot;
   }
 
@@ -180,18 +188,26 @@ namespace
     result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
                                 pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
 
+    if (mat.specularGlossiness && result.baseColor.imageIndex < 0)
+    {
+      const auto& specGloss    = *mat.specularGlossiness;
+      result.baseColor         = makeTextureSlot(specGloss.diffuseTexture, asset);
+      result.baseColorFactor   = {specGloss.diffuseFactor[0], specGloss.diffuseFactor[1],
+                                  specGloss.diffuseFactor[2], specGloss.diffuseFactor[3]};
+      result.metallicFactor    = 0.0f;
+      result.roughnessFactor   = 1.0f - specGloss.glossinessFactor;
+    }
+
     if (mat.normalTexture.has_value())
     {
       const auto& tex = asset.textures[mat.normalTexture->textureIndex];
-      if (tex.imageIndex.has_value())
-        result.normal.imageIndex = static_cast<int32>(tex.imageIndex.value());
-      result.normal.uvChannel = static_cast<uint32>(mat.normalTexture->texCoordIndex);
+      result.normal.imageIndex = resolveTextureImageIndex(tex);
+      result.normal.uvChannel  = static_cast<uint32>(mat.normalTexture->texCoordIndex);
     }
     if (mat.occlusionTexture.has_value())
     {
       const auto& tex = asset.textures[mat.occlusionTexture->textureIndex];
-      if (tex.imageIndex.has_value())
-        result.occlusion.imageIndex = static_cast<int32>(tex.imageIndex.value());
+      result.occlusion.imageIndex = resolveTextureImageIndex(tex);
     }
 
     result.emissive       = makeTextureSlot(mat.emissiveTexture, asset);
@@ -503,26 +519,40 @@ namespace
       return {};
     }
 
-    std::filesystem::path glbCandidate;
-    std::filesystem::path gltfCandidate;
+    std::filesystem::path preferredGlb;
+    std::filesystem::path preferredGltf;
+    std::filesystem::path fallbackGlb;
+    std::filesystem::path fallbackGltf;
     for (const auto& entry : std::filesystem::directory_iterator(meshFolder))
     {
       if (!core::fileExists(entry.path()))
         continue;
       const auto ext = entry.path().extension().string();
+      const bool isPreferred = entry.path().stem().string() == std::string{name};
       if (ext == ".glb")
       {
-        glbCandidate = entry.path();
-        break;
+        if (isPreferred)
+          preferredGlb = entry.path();
+        else if (fallbackGlb.empty())
+          fallbackGlb = entry.path();
       }
-      if (ext == ".gltf" && gltfCandidate.empty())
-        gltfCandidate = entry.path();
+      else if (ext == ".gltf")
+      {
+        if (isPreferred)
+          preferredGltf = entry.path();
+        else if (fallbackGltf.empty())
+          fallbackGltf = entry.path();
+      }
     }
 
-    if (!glbCandidate.empty())
-      return glbCandidate;
-    if (!gltfCandidate.empty())
-      return gltfCandidate;
+    if (!preferredGlb.empty())
+      return preferredGlb;
+    if (!fallbackGlb.empty())
+      return fallbackGlb;
+    if (!preferredGltf.empty())
+      return preferredGltf;
+    if (!fallbackGltf.empty())
+      return fallbackGltf;
 
     logError("No .gltf or .glb file found in: ", meshFolder.string());
     return {};
@@ -537,7 +567,7 @@ core::RawSceneData asset::loadGltfScene(FStringView name)
 
   logInfo("Loading gltf from: ", path.string());
 
-  fastgltf::Parser parser{};
+  fastgltf::Parser parser{static_cast<fastgltf::Extensions>(~0U)};
   auto data = fastgltf::GltfDataBuffer::FromPath(path);
   if (data.error() != fastgltf::Error::None)
   {

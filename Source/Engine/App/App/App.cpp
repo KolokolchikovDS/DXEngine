@@ -70,17 +70,17 @@ namespace
               Vec3{TEST_SCENE_SUZANNE_SCALE, TEST_SCENE_SUZANNE_SCALE, TEST_SCENE_SUZANNE_SCALE});
   }
 
-  void createDemoScene(asset::CAssetManager& assets, ecs::CScene& scene)
+  void createLoadedScene(asset::CAssetManager& assets, ecs::CScene& scene, FStringView sceneName)
   {
-    const auto* pLoadedScene = assets.loadScene("DemoScene");
+    const auto* pLoadedScene = assets.loadScene(sceneName);
     if (!pLoadedScene)
     {
-      logWarning("DemoScene not found, skipping scene instantiation");
+      logWarning("Scene not found: ", sceneName);
       return;
     }
 
     const auto createdIds = scene.instantiateScene(*pLoadedScene);
-    logInfo("Instantiated ", createdIds.size(), " entities from DemoScene");
+    logInfo("Instantiated ", createdIds.size(), " entities from scene ", sceneName);
   }
 }
 
@@ -208,8 +208,7 @@ m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the s
   m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};
   m_sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
 
-createStaticScene(m_assetManager, m_ecsScene);
-createDemoScene(m_assetManager, m_ecsScene);
+createLoadedScene(m_assetManager, m_ecsScene, "bistro");
 }
 
 void app::CApp::defaultInputRegistration()
