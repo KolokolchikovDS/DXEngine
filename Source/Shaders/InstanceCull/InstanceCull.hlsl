@@ -63,6 +63,9 @@ void CS(uint dtid : SV_DispatchThreadID)
     visible = visible && visibleFrustumPlanes(meshSphere, frustum);
     visible = visible && visibleSubPixel(pixelRadiusClip, VISIBLE_INSTANCE_PIXEL_THRESHOLD);
 
+    if ((g_frameData.cullingFlags & CULL_FLAG_GPU_INSTANCE) == 0)
+      visible = true;
+
     [flatten] if (visible)
     {
       float dist  = distance(frustum.cone.tip, meshCenterWorld);

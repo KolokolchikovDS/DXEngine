@@ -36,8 +36,10 @@ namespace app
     core::DebugInfoData debugInfoData() const;
 
     uint32 m_renderMode = RENDER_MODE_LIT;
+    uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
     bool m_showDebugInfo = false;
     bool m_debugTogglePrev = false;
+    bool m_cullingTogglePrev = false;
     SunData m_sun{};
 
     CAppTimer m_timer;

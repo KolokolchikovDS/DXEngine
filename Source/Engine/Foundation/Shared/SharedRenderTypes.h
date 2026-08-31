@@ -121,6 +121,13 @@ struct SunData
   FLOAT4 colorAndPadding;       // xyz = color
 };
 
+enum
+{
+  CULL_FLAG_CPU = 1 << 0,
+  CULL_FLAG_GPU_INSTANCE = 1 << 1,
+  CULL_FLAG_GPU_MESHLET = 1 << 2,
+};
+
 struct FrameData
 {
   CameraData camera;
@@ -131,7 +138,7 @@ struct FrameData
   UINT32 lightCount;
   UINT32 renderMode;
   UINT32 maxVisibleMeshlets;
-  float padding2;
+  UINT32 cullingFlags;
   SunData sun;
   LightData lights[MAX_LIGHTS];
 };

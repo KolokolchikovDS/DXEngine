@@ -76,6 +76,9 @@ namespace ecs
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
+    void setCpuCullingEnabled(bool enabled) noexcept { m_cpuCullingEnabled = enabled; }
+    bool cpuCullingEnabled() const noexcept { return m_cpuCullingEnabled; }
+
     core::EntityId createMeshObject(
         const asset::CMeshAsset& mesh,
         const Vec3& position,
@@ -113,6 +116,7 @@ namespace ecs
     EventHandler<int32, int32> m_windowsResizedEvent;
     EcsWorldType m_ecsWorld{c_archName1, c_cameraName, c_lightName};
     core::EntityId m_mainCamera{};
+    bool m_cpuCullingEnabled = true;
     const input::CInputSystem& m_input;
 
     ecs::CRenderQueue m_renderQueue;

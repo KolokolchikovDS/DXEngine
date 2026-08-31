@@ -122,6 +122,7 @@ auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessM
     frameData.lightCount        = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode        = renderInfo.renderMode;
     frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;
+    frameData.cullingFlags       = renderInfo.cullingFlags;
     frameData.sun               = renderInfo.sun;
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];

@@ -273,8 +273,9 @@ void ecs::CScene::updateRenderQueue()
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
-        if (isVisible(frustum, pos.position, rend.scale, rend.sphere))
-          m_renderQueue.push(id, pos.position, rot.rotation, rend.scale, rend.meshId);
+        if (m_cpuCullingEnabled && !isVisible(frustum, pos.position, rend.scale, rend.sphere))
+          return;
+        m_renderQueue.push(id, pos.position, rot.rotation, rend.scale, rend.meshId);
       });
 
   m_renderQueue.build();

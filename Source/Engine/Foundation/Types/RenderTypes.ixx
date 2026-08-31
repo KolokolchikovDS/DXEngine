@@ -216,6 +216,7 @@ export namespace core
     const FVector<DebugLineRenderItem>& debugLines;
     const FVector<LightData>& lights;
     uint32 renderMode = RENDER_MODE_LIT;
+    uint32 cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
     bool gpuStatsEnabled = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     SunData sun{};

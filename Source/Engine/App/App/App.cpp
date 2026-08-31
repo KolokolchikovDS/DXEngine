@@ -139,6 +139,15 @@ void app::CApp::gameLoop()
     m_showDebugInfo = !m_showDebugInfo;
   m_debugTogglePrev = debugToggleHeld;
 
+  const auto cullingToggleHeld = m_input.keyboardAction("ToggleCulling")->state() == input::EActionState::Triggered;
+  if (cullingToggleHeld && !m_cullingTogglePrev)
+  {
+    constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
+    m_cullingFlags = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
+    m_ecsScene.setCpuCullingEnabled((m_cullingFlags & CULL_FLAG_CPU) != 0);
+  }
+  m_cullingTogglePrev = cullingToggleHeld;
+
   const auto oTimerResult = m_timer.timerResult();
   const auto debugText    = m_showDebugInfo ? m_debugInfo.debugText(debugInfoData(), oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
 
@@ -150,6 +159,7 @@ void app::CApp::gameLoop()
                                    .debugLines = m_debugDraw.debugRenderQueue(),
                                    .lights = m_ecsScene.lights(),
                                    .renderMode = m_renderMode,
+                                   .cullingFlags = m_cullingFlags,
                                    .gpuStatsEnabled = m_showDebugInfo,
                                    .debugPanelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{},
                                    .sun = m_sun};
@@ -248,6 +258,9 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction toggleDebug{"ToggleDebug", input::EKeyboardInputType::ButtonDown, VK_OEM_3};
   m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));
+
+  input::CKeyboardAction toggleCulling{"ToggleCulling", input::EKeyboardInputType::ButtonDown, VK_TAB};
+  m_input.attachKeyboardAction("ToggleCulling", std::move(toggleCulling));
 
   input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));
