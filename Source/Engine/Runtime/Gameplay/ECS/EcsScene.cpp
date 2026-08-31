@@ -15,16 +15,6 @@ import Engine.Runtime.Assets.MeshAsset;
 
 namespace
 {
-  constexpr auto c_csNearTL = Vec4(-1, 1, 0, 1);
-  constexpr auto c_csNearBL = Vec4(-1, -1, 0, 1);
-  constexpr auto c_csNearBR = Vec4(1, -1, 0, 1);
-  constexpr auto c_csNearTR = Vec4(1, 1, 0, 1);
-  constexpr auto c_csFarTL  = Vec4(-1, 1, 1, 1);
-  constexpr auto c_csFarBL  = Vec4(-1, -1, 1, 1);
-  constexpr auto c_csFarBR  = Vec4(1, -1, 1, 1);
-  constexpr auto c_csFarTR  = Vec4(1, 1, 1, 1);
-
-
   FrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
@@ -33,17 +23,22 @@ namespace
 
     const auto invVP = camViewProj.inverse();
 
+    const float m22 = camViewProj.row2().m128_f32[2];
+    const float m32 = camViewProj.row3().m128_f32[2];
+    const float zn  = -m32 / m22;
+    const float zf  = m22 * zn / (m22 - 1.0f);
+
     Vec3 corners[8];
-    const Vec4* clipSpaceCorners[8] = {
-        &c_csNearTL, &c_csNearBL, &c_csNearBR, &c_csNearTR,
-        &c_csFarTL, &c_csFarBL, &c_csFarBR, &c_csFarTR
+    const Vec4 clipSpaceCorners[8] = {
+        Vec4{-zn,  zn, 0.0f, zn}, Vec4{-zn, -zn, 0.0f, zn}, Vec4{zn, -zn, 0.0f, zn}, Vec4{zn,  zn, 0.0f, zn},
+        Vec4{-zf,  zf, zf, zf}, Vec4{-zf, -zf, zf, zf}, Vec4{zf, -zf, zf, zf}, Vec4{zf,  zf, zf, zf},
     };
 
     for (int idx = 0; idx < 8; ++idx)
     {
-      auto point4 = (*clipSpaceCorners[idx]) * invVP;
-      float invW  = 1.0f / point4.w();
-      corners[idx]  = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
+      auto point4  = clipSpaceCorners[idx] * invVP;
+      float invW   = 1.0f / point4.w();
+      corners[idx] = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
     }
 
     const auto& nTL = corners[0];
@@ -57,8 +52,8 @@ namespace
 
     auto computePlane = [&](int planeIndex, const Vec3& p1, const Vec3& p2, const Vec3& p3)
     {
-      auto edge1 = (p2 - p1).normalize();
-      auto edge2 = (p3 - p1).normalize();
+      auto edge1       = (p2 - p1).normalize();
+      auto edge2       = (p3 - p1).normalize();
       auto planeNormal = edge1.crossSIMD(edge2).normalize();
 
       res.planes[planeIndex].normal   = planeNormal;
@@ -102,7 +97,7 @@ namespace
     for (int idx = 0; idx < 8; ++idx)
     {
       const auto& corner = corners[idx];
-      res.corners[idx]     = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
+      res.corners[idx]   = Vec4{corner.x(), corner.y(), corner.z(), 0.0f};
     }
 
     res.sphere = Vec4(totalCenter.x(), totalCenter.y(), totalCenter.z(), std::sqrt(maxDistSq));
@@ -136,22 +131,23 @@ namespace
   bool isVisible(
       const FrustumData& frustum,
       const Vec3& objectPos,
+      const Quat& objectRotation,
       const Vec3& objectScale,
       const Vec4& objectSphere)
   {
-    float maxScale = std::max(objectScale.x(), std::max(objectScale.y(), objectScale.z()));
-    float worldCenterX = objectPos.x() + objectSphere.x() * maxScale;
-    float worldCenterY = objectPos.y() + objectSphere.y() * maxScale;
-    float worldCenterZ = objectPos.z() + objectSphere.z() * maxScale;
-    Vec3 worldCenter{worldCenterX, worldCenterY, worldCenterZ};
+    const auto worldMatrix = math::createWorldMatrixTRS(objectPos, objectRotation, objectScale);
+    const auto centerWorld = Vec4{objectSphere.x(), objectSphere.y(), objectSphere.z(), 1.0f} * worldMatrix;
+
+    float maxScale     = std::max(objectScale.x(), std::max(objectScale.y(), objectScale.z()));
+    Vec3 worldCenter{centerWorld.x(), centerWorld.y(), centerWorld.z()};
 
     float worldRadius = objectSphere.w() * maxScale;
 
     {
       float sumRadii = frustum.sphere.w() + worldRadius;
-      float dx       = frustum.sphere.x() - worldCenterX;
-      float dy       = frustum.sphere.y() - worldCenterY;
-      float dz       = frustum.sphere.z() - worldCenterZ;
+      float dx       = frustum.sphere.x() - worldCenter.x();
+      float dy       = frustum.sphere.y() - worldCenter.y();
+      float dz       = frustum.sphere.z() - worldCenter.z();
       float distSq   = dx * dx + dy * dy + dz * dz;
       if (distSq > sumRadii * sumRadii)
         return false;
@@ -232,10 +228,12 @@ void ecs::CScene::updateMainCameraMovement(float dt)
   if (pRotate->state() == input::EActionState::Triggered)
   {
     const auto mouseDeltaVec = pRotate->mouseDelta();
-    const auto pitchQuat = math::createQuatFromAxisAngleDegrees(math::rotatedRightVec(pRotation->rotation), mouseDeltaVec.y() * CAMERA_MOUSE_SENSITIVITY * dt);
-    const auto yawQuat = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * CAMERA_MOUSE_SENSITIVITY * dt);
+    const auto pitchQuat     = math::createQuatFromAxisAngleDegrees(
+        math::rotatedRightVec(pRotation->rotation),
+        mouseDeltaVec.y() * CAMERA_MOUSE_SENSITIVITY * dt);
+    const auto yawQuat      = math::createQuatFromAxisAngleDegrees(Vec3::up(), mouseDeltaVec.x() * CAMERA_MOUSE_SENSITIVITY * dt);
     const auto rotationQuat = pitchQuat * yawQuat;
-    pRotation->rotation = pRotation->rotation * rotationQuat;
+    pRotation->rotation     = pRotation->rotation * rotationQuat;
   }
 }
 
@@ -273,7 +271,7 @@ void ecs::CScene::updateRenderQueue()
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
-        if (m_cpuCullingEnabled && !isVisible(frustum, pos.position, rend.scale, rend.sphere))
+        if (m_cpuCullingEnabled && !isVisible(frustum, pos.position, rot.rotation, rend.scale, rend.sphere))
           return;
         m_renderQueue.push(id, pos.position, rot.rotation, rend.scale, rend.meshId);
       });
@@ -347,9 +345,9 @@ FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& s
           VelocityComp{},
           AngularVelocityComp{},
           PerspectiveCameraComp{.zNear = camera.znear,
-                                 .zFar = camera.zfar,
-                                 .verticalFov = camera.yfov * 180.0f / 3.14159265358979323846f,
-                                 .viewportAspect = camera.aspect > 0.0f ? camera.aspect : 0.75f});
+                                .zFar = camera.zfar,
+                                .verticalFov = camera.yfov * 180.0f / 3.14159265358979323846f,
+                                .viewportAspect = camera.aspect > 0.0f ? camera.aspect : 0.75f});
       createdIds.push_back(id);
     }
 
@@ -382,14 +380,14 @@ void ecs::CScene::updateLights()
       [&](core::EntityId, const PositionComp& pos, const RotationComp& rot, const LightComp& light)
       {
         LightData data{};
-        data.position        = pos.position;
-        data.direction       = math::rotatedForwardVec(rot.rotation);
-        data.color           = light.color;
-        data.intensity       = light.intensity;
-        data.range           = light.range;
-        data.innerConeAngle  = light.innerConeAngle;
-        data.outerConeAngle  = light.outerConeAngle;
-        data.type            = static_cast<uint32>(light.type);
+        data.position       = pos.position;
+        data.direction      = math::rotatedForwardVec(rot.rotation);
+        data.color          = light.color;
+        data.intensity      = light.intensity;
+        data.range          = light.range;
+        data.innerConeAngle = light.innerConeAngle;
+        data.outerConeAngle = light.outerConeAngle;
+        data.type           = static_cast<uint32>(light.type);
         m_lights.push_back(data);
       });
 }
