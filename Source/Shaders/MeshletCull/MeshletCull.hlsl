@@ -57,6 +57,15 @@ void CS(uint dtid : SV_DispatchThreadID)
 
   baseSlot = WaveReadLaneFirst(baseSlot);
 
+  uint meshletOverflow = 0;
+  if (waveVisibleMeshletsCount > 0)
+  {
+    const uint waveEnd = baseSlot + waveVisibleMeshletsCount;
+    meshletOverflow    = (waveEnd > g_frameData.maxVisibleMeshlets) ? (waveEnd - g_frameData.maxVisibleMeshlets) : 0;
+  }
+  if (WaveIsFirstLane() && meshletOverflow > 0)
+    g_frameCounters.InterlockedAdd(VISIBLE_MESHLETS_COUNTER_OFFSET, -int(meshletOverflow));
+
   uint triangleCount = (isValidThread && visible) ? (candidate.packedCounts >> 8) : 0;
   uint waveTriangles = WaveActiveSum(triangleCount);
   if (WaveIsFirstLane() && waveTriangles > 0)

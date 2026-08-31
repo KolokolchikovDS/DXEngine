@@ -19,13 +19,13 @@
 
 // ---------- Camera ----------
 #define CAMERA_START_POS_X 0.0f
-#define CAMERA_START_POS_Y 50.0f
-#define CAMERA_START_POS_Z -150.0f
-#define CAMERA_START_YAW_DEGREES 45.0f
+#define CAMERA_START_POS_Y 0.35f
+#define CAMERA_START_POS_Z -0.9f
+#define CAMERA_START_YAW_DEGREES 0.0f
 #define CAMERA_FOV_DEGREES 60.0f
-#define CAMERA_Z_NEAR 1.0f
+#define CAMERA_Z_NEAR 0.01f
 #define CAMERA_Z_FAR 10000.0f
-#define CAMERA_MOVE_SPEED 100.0f
+#define CAMERA_MOVE_SPEED 10.0f
 #define CAMERA_ACCELERATION_MULTIPLIER 10.0f
 #define CAMERA_MOUSE_SENSITIVITY 12.0f
 
@@ -77,4 +77,4 @@
 
 // Share of the theoretical worst-case meshlet count the transient culling buffers are sized to.
 // Excess candidates are dropped; raise if visible artifacts appear.
-#define MESHLET_CANDIDATE_BUDGET_FACTOR 0.5f
+#define MESHLET_CANDIDATE_BUDGET_FACTOR 1.05f
