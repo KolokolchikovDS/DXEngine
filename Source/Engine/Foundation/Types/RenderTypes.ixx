@@ -39,6 +39,7 @@ export namespace core
     FVector<RawVertex> vertices;
     FVector<IndexType> indices;
     int32 materialIdx{-1};
+    int32 meshIndex{-1};
   };
 
   struct MeshletGeometry
@@ -157,6 +158,7 @@ export namespace core
     FVector<RawMaterialData> materials;
     FVector<RawMeshData> meshes;
     FVector<RawNode> nodes;
+    FVector<int32> rootNodes;
     FVector<RawCamera> cameras;
     FVector<RawLight> lights;
     bool valid = false;
@@ -180,9 +182,17 @@ export namespace core
     FVector<DecodedTextureData> textures;
   };
   
+  struct MeshRange
+  {
+    uint32 firstMesh;
+    uint32 meshCount;
+  };
+
   struct LoadedScene
   {
     FVector<CGpuMeshId> meshes;
+    FVector<Vec4> meshBounds;
+    FVector<MeshRange> meshRanges;
     FVector<CMaterialId> materials;
     FVector<SceneNode> nodes;
     FVector<RawCamera> cameras;

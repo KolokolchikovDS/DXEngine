@@ -23,6 +23,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CpuProfiler;
+import Engine.Foundation.Logger;
 
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
@@ -44,32 +45,42 @@ namespace
     if (const auto pDuckMesh = assets.mesh(asset::c_duckMeshName))
       for (int column = 0; column < num; ++column)
         for (int row = 0; row < num; ++row)
-          scene.world().add<BaseArchetype>(
-              PositionComp{Vec3{step * static_cast<float>(column), 0.0f, step * static_cast<float>(row)}},
-              RotationComp{},
-              VelocityComp{},
-              AngularVelocityComp{},
-              RenderComp{.sphere = pDuckMesh->bounds(), .meshId = pDuckMesh->gpuId(), .materialId = {}, .scale = TEST_SCENE_DUCK_SCALE});
+          scene.createMeshObject(
+              *pDuckMesh,
+              Vec3{step * static_cast<float>(column), 0.0f, step * static_cast<float>(row)},
+              Quat{},
+              Vec3{TEST_SCENE_DUCK_SCALE, TEST_SCENE_DUCK_SCALE, TEST_SCENE_DUCK_SCALE});
 
     if (const auto pHelmetMesh = assets.mesh(asset::c_helmetMeshName))
       for (int column = 0; column < num; ++column)
         for (int row = 0; row < num; ++row)
-          scene.world().add<BaseArchetype>(
-              PositionComp{Vec3{step * static_cast<float>(column), TEST_SCENE_HELMET_OFFSET_Y, step * static_cast<float>(row)}},
-              RotationComp{},
-              VelocityComp{},
-              AngularVelocityComp{},
-              RenderComp{.sphere = pHelmetMesh->bounds(), .meshId = pHelmetMesh->gpuId(), .materialId = {}, .scale = TEST_SCENE_HELMET_SCALE});
+          scene.createMeshObject(
+              *pHelmetMesh,
+              Vec3{step * static_cast<float>(column), TEST_SCENE_HELMET_OFFSET_Y, step * static_cast<float>(row)},
+              Quat{},
+              Vec3{TEST_SCENE_HELMET_SCALE, TEST_SCENE_HELMET_SCALE, TEST_SCENE_HELMET_SCALE});
 
     if (const auto pSuzanneMesh = assets.mesh(asset::c_suzanneMeshName))
       for (int column = 0; column < num; ++column)
         for (int row = 0; row < num; ++row)
-          scene.world().add<BaseArchetype>(
-              PositionComp{Vec3{step * static_cast<float>(column), TEST_SCENE_SUZANNE_OFFSET_Y, step * static_cast<float>(row)}},
-              RotationComp{},
-              VelocityComp{},
-              AngularVelocityComp{},
-              RenderComp{.sphere = pSuzanneMesh->bounds(), .meshId = pSuzanneMesh->gpuId(), .materialId = {}, .scale = TEST_SCENE_SUZANNE_SCALE});
+          scene.createMeshObject(
+              *pSuzanneMesh,
+              Vec3{step * static_cast<float>(column), TEST_SCENE_SUZANNE_OFFSET_Y, step * static_cast<float>(row)},
+              Quat{},
+              Vec3{TEST_SCENE_SUZANNE_SCALE, TEST_SCENE_SUZANNE_SCALE, TEST_SCENE_SUZANNE_SCALE});
+  }
+
+  void createDemoScene(asset::CAssetManager& assets, ecs::CScene& scene)
+  {
+    const auto* pLoadedScene = assets.loadScene("DemoScene");
+    if (!pLoadedScene)
+    {
+      logWarning("DemoScene not found, skipping scene instantiation");
+      return;
+    }
+
+    const auto createdIds = scene.instantiateScene(*pLoadedScene);
+    logInfo("Instantiated ", createdIds.size(), " entities from DemoScene");
   }
 }
 
@@ -198,6 +209,7 @@ m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the s
   m_sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
 
 createStaticScene(m_assetManager, m_ecsScene);
+createDemoScene(m_assetManager, m_ecsScene);
 }
 
 void app::CApp::defaultInputRegistration()

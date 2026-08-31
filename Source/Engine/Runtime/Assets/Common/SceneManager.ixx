@@ -6,7 +6,6 @@ import Engine.Runtime.Assets.TextureDecoder;
 import Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.AssetId;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.GpuTextureId;
 import Engine.Foundation.MaterialId;
@@ -41,13 +40,11 @@ namespace asset
     core::CGpuTextureId resolveTexture(
         const core::RawSceneData& raw,
         int32 imageIndex,
-        core::ETextureSemantic semantic,
-        FHashFlatMap<uint64, core::CGpuTextureId>& cache);
+        core::ETextureSemantic semantic);
 
     core::CMaterialId createMaterial(
         const core::RawSceneData& raw,
-        const core::RawMaterialData& material,
-        FHashFlatMap<uint64, core::CGpuTextureId>& cache);
+        const core::RawMaterialData& material);
 
     Matrix computeWorldTransform(const core::RawSceneData& raw, int32 nodeIndex) const;
 
@@ -56,6 +53,7 @@ namespace asset
 
     CTextureDecoder m_textureDecoder;
 
+    FHashFlatMap<uint64, core::CGpuTextureId> m_textureCache;
     FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
     FHashFlatMap<FString, FUniquePtr<core::LoadedScene>> m_scenes;
     FHashFlatMap<core::CMaterialId, MaterialData> m_materials;

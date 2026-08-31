@@ -25,7 +25,7 @@ namespace ecs
     core::EntityId entity;
     Vec3 position;
     Quat rotation;
-    float scale;
+    Vec3 scale;
     core::CGpuMeshId meshId;
   };
 
@@ -39,7 +39,7 @@ namespace ecs
       m_batches.reserve(32);
     }
 
-    void push(core::EntityId id, const Vec3& position, const Quat& rotation, float scale, const core::CGpuMeshId& meshId)
+    void push(core::EntityId id, const Vec3& position, const Quat& rotation, const Vec3& scale, const core::CGpuMeshId& meshId)
     {
       m_commands.push_back({id, position, rotation, scale, meshId});
     }
@@ -85,9 +85,9 @@ namespace ecs
         InstanceTransform transform;
         transform.position    = cmd.position;
         transform.batchIndex  = static_cast<uint16>(m_batches.size());
-        transform.scaleX      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale));
-        transform.scaleY      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale));
-        transform.scaleZ      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale));
+        transform.scaleX      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale.x()));
+        transform.scaleY      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale.y()));
+        transform.scaleZ      = static_cast<uint16>(DirectX::PackedVector::XMConvertFloatToHalf(cmd.scale.z()));
         transform.rotX        = math::quantizeQuatComponent(rotation.x());
         transform.rotY        = math::quantizeQuatComponent(rotation.y());
         transform.rotZ        = math::quantizeQuatComponent(rotation.z());

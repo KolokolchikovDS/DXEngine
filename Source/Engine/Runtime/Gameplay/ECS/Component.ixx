@@ -39,7 +39,7 @@ export namespace ecs
     Vec4 sphere{};
     core::CGpuMeshId meshId{};
     int32 materialId{};
-    float scale = 1.0f;
+    Vec3 scale{1.0f, 1.0f, 1.0f};
   };
 
   struct alignas(16) LightComp

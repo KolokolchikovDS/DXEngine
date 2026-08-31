@@ -6,6 +6,7 @@ export module Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Foundation.RenderTypes;
 
+import Engine.Runtime.Assets.MeshAsset;
 import Engine.Runtime.Gameplay.Ecs.Archetype;
 import Engine.Runtime.Gameplay.Ecs.Component;
 import Engine.Runtime.Gameplay.Ecs.World;
@@ -16,6 +17,7 @@ import Engine.Runtime.Gameplay.Ecs.RenderQueue;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.CpuProfiler;
+import Engine.Foundation.Math;
 
 
 
@@ -73,6 +75,14 @@ namespace ecs
     const CameraData& cameraData() const noexcept { return m_cameraData; }
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
+
+    core::EntityId createMeshObject(
+        const asset::CMeshAsset& mesh,
+        const Vec3& position,
+        const Quat& rotation,
+        const Vec3& scale = Vec3{1.0f, 1.0f, 1.0f});
+
+    FVector<core::EntityId> instantiateScene(const core::LoadedScene& scene);
 
     const ecs::CRenderQueue& renderQueue() const noexcept
     {

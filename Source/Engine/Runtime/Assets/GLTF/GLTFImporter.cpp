@@ -200,9 +200,13 @@ namespace
     return result;
   }
 
-  core::RawMeshData processPrimitive(const fastgltf::Asset& asset, const fastgltf::Primitive& primitive)
+  core::RawMeshData processPrimitive(
+      const fastgltf::Asset& asset,
+      const fastgltf::Primitive& primitive,
+      int32 meshIndex)
   {
     core::RawMeshData result;
+    result.meshIndex = meshIndex;
 
     if (primitive.indicesAccessor.has_value())
     {
@@ -311,7 +315,7 @@ namespace
             [&](const fastgltf::TRS& trs)
             {
               const Vec3 translation{trs.translation[0], trs.translation[1], trs.translation[2]};
-              const Quat rotation{trs.rotation[3], trs.rotation[0], trs.rotation[1], trs.rotation[2]};
+              const Quat rotation{trs.rotation[0], trs.rotation[1], trs.rotation[2], trs.rotation[3]};
               const Vec3 scale{trs.scale[0], trs.scale[1], trs.scale[2]};
               res = createWorldMatrixTRS(translation, rotation, scale);
             },
@@ -324,7 +328,7 @@ namespace
               fastgltf::math::decomposeTransformMatrix(matrix, scale, rotation, translation);
 
               const Vec3 t{translation[0], translation[1], translation[2]};
-              const Quat r{rotation[3], rotation[0], rotation[1], rotation[2]};
+              const Quat r{rotation[0], rotation[1], rotation[2], rotation[3]};
               const Vec3 s{scale[0], scale[1], scale[2]};
               res = createWorldMatrixTRS(t, r, s);
             }},
@@ -407,6 +411,63 @@ namespace
     }
   }
 
+  FVector<int32> sceneRootNodes(const fastgltf::Asset& asset)
+  {
+    FVector<int32> roots;
+    if (asset.defaultScene.has_value() && asset.defaultScene.value() < asset.scenes.size())
+    {
+      const auto& scene = asset.scenes[asset.defaultScene.value()];
+      roots.reserve(scene.nodeIndices.size());
+      for (const auto nodeIndex : scene.nodeIndices)
+        roots.push_back(static_cast<int32>(nodeIndex));
+      return roots;
+    }
+
+    FVector<uint8> hasParent(asset.nodes.size(), 0);
+    for (const auto& node : asset.nodes)
+      for (const auto child : node.children)
+        hasParent[child] = 1;
+    for (size_t idx = 0; idx < asset.nodes.size(); ++idx)
+      if (!hasParent[idx])
+        roots.push_back(static_cast<int32>(idx));
+    return roots;
+  }
+
+  void markReachable(const fastgltf::Asset& asset, FVector<uint8>& reachable, int32 nodeIndex)
+  {
+    reachable[static_cast<size_t>(nodeIndex)] = 1;
+    for (const auto child : asset.nodes[static_cast<size_t>(nodeIndex)].children)
+      markReachable(asset, reachable, static_cast<int32>(child));
+  }
+
+  void filterNodesToScene(const fastgltf::Asset& asset, core::RawSceneData& scene, const FVector<int32>& roots)
+  {
+    FVector<uint8> reachable(asset.nodes.size(), 0);
+    for (const auto root : roots)
+      markReachable(asset, reachable, root);
+
+    FVector<int32> remap(asset.nodes.size(), -1);
+    FVector<core::RawNode> filtered;
+    filtered.reserve(scene.nodes.size());
+    for (size_t idx = 0; idx < scene.nodes.size(); ++idx)
+    {
+      if (!reachable[idx])
+        continue;
+      remap[idx] = static_cast<int32>(filtered.size());
+      filtered.push_back(std::move(scene.nodes[idx]));
+    }
+
+    for (auto& node : filtered)
+      if (node.parentIndex >= 0)
+        node.parentIndex = remap[static_cast<size_t>(node.parentIndex)];
+
+    scene.nodes = std::move(filtered);
+    scene.rootNodes.reserve(roots.size());
+    for (const auto root : roots)
+      if (reachable[static_cast<size_t>(root)])
+        scene.rootNodes.push_back(remap[static_cast<size_t>(root)]);
+  }
+
   core::RawSceneData processAsset(const fastgltf::Asset& asset, const std::filesystem::path& baseDir)
   {
     core::RawSceneData scene;
@@ -419,11 +480,13 @@ namespace
     for (const auto& mat : asset.materials)
       scene.materials.push_back(extractMaterial(asset, mat));
 
-    for (const auto& mesh : asset.meshes)
-      for (const auto& primitive : mesh.primitives)
-        scene.meshes.push_back(processPrimitive(asset, primitive));
+    for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
+      for (const auto& primitive : asset.meshes[meshIdx].primitives)
+        scene.meshes.push_back(processPrimitive(asset, primitive, static_cast<int32>(meshIdx)));
 
     processNodes(asset, scene);
+    filterNodesToScene(asset, scene, sceneRootNodes(asset));
+
     processCameras(asset, scene);
     processLights(asset, scene);
 

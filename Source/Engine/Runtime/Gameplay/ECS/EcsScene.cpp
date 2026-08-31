@@ -10,6 +10,8 @@ import Engine.Runtime.Input.Export;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
+import Engine.Foundation.RenderTypes;
+import Engine.Runtime.Assets.MeshAsset;
 
 namespace
 {
@@ -134,15 +136,16 @@ namespace
   bool isVisible(
       const FrustumData& frustum,
       const Vec3& objectPos,
-      float objectScale,
+      const Vec3& objectScale,
       const Vec4& objectSphere)
   {
-    float worldCenterX = objectPos.x() + objectSphere.x() * objectScale;
-    float worldCenterY = objectPos.y() + objectSphere.y() * objectScale;
-    float worldCenterZ = objectPos.z() + objectSphere.z() * objectScale;
+    float maxScale = std::max(objectScale.x(), std::max(objectScale.y(), objectScale.z()));
+    float worldCenterX = objectPos.x() + objectSphere.x() * maxScale;
+    float worldCenterY = objectPos.y() + objectSphere.y() * maxScale;
+    float worldCenterZ = objectPos.z() + objectSphere.z() * maxScale;
     Vec3 worldCenter{worldCenterX, worldCenterY, worldCenterZ};
 
-    float worldRadius = objectSphere.w() * objectScale;
+    float worldRadius = objectSphere.w() * maxScale;
 
     {
       float sumRadii = frustum.sphere.w() + worldRadius;
@@ -275,6 +278,97 @@ void ecs::CScene::updateRenderQueue()
       });
 
   m_renderQueue.build();
+}
+
+core::EntityId ecs::CScene::createMeshObject(
+    const asset::CMeshAsset& mesh,
+    const Vec3& position,
+    const Quat& rotation,
+    const Vec3& scale)
+{
+  core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
+
+  core::EntityId firstId = 0;
+  for (const auto& part : mesh.parts())
+  {
+    const auto id = m_ecsWorld.add<BaseArchetype>(
+        PositionComp{.position = position},
+        RotationComp{.rotation = rotation},
+        VelocityComp{},
+        AngularVelocityComp{},
+        RenderComp{.sphere = part.bounds,
+                   .meshId = part.gpuMeshId,
+                   .materialId = static_cast<int32>(part.materialId),
+                   .scale = scale});
+    if (firstId == 0)
+      firstId = id;
+  }
+  return firstId;
+}
+
+FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& scene)
+{
+  core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
+
+  FVector<core::EntityId> createdIds;
+
+  for (const auto& node : scene.nodes)
+  {
+    const auto decomposition = math::decomposeWorldMatrix(node.worldTransform);
+
+    if (node.meshIndex >= 0 && node.meshIndex < static_cast<int32>(scene.meshRanges.size()))
+    {
+      const auto& range = scene.meshRanges[static_cast<size_t>(node.meshIndex)];
+      for (uint32 partIdx = range.firstMesh; partIdx < range.firstMesh + range.meshCount; ++partIdx)
+      {
+        if (partIdx >= static_cast<uint32>(scene.meshes.size()))
+          break;
+
+        const auto id = m_ecsWorld.add<BaseArchetype>(
+            PositionComp{.position = decomposition.position},
+            RotationComp{.rotation = decomposition.rotation},
+            VelocityComp{},
+            AngularVelocityComp{},
+            RenderComp{.sphere = scene.meshBounds[partIdx],
+                       .meshId = scene.meshes[partIdx],
+                       .materialId = {},
+                       .scale = decomposition.scale});
+        createdIds.push_back(id);
+      }
+    }
+
+    if (node.cameraIndex >= 0 && node.cameraIndex < static_cast<int32>(scene.cameras.size()))
+    {
+      const auto& camera = scene.cameras[static_cast<size_t>(node.cameraIndex)];
+      const auto id      = m_ecsWorld.add<CameraArchetype>(
+          PositionComp{.position = decomposition.position},
+          RotationComp{.rotation = decomposition.rotation},
+          VelocityComp{},
+          AngularVelocityComp{},
+          PerspectiveCameraComp{.zNear = camera.znear,
+                                 .zFar = camera.zfar,
+                                 .verticalFov = camera.yfov * 180.0f / 3.14159265358979323846f,
+                                 .viewportAspect = camera.aspect > 0.0f ? camera.aspect : 0.75f});
+      createdIds.push_back(id);
+    }
+
+    if (node.lightIndex >= 0 && node.lightIndex < static_cast<int32>(scene.lights.size()))
+    {
+      const auto& light = scene.lights[static_cast<size_t>(node.lightIndex)];
+      const auto id     = m_ecsWorld.add<LightArchetype>(
+          PositionComp{.position = decomposition.position},
+          RotationComp{.rotation = decomposition.rotation},
+          LightComp{.type = static_cast<int32>(light.type),
+                    .color = light.color,
+                    .intensity = light.intensity,
+                    .range = light.range,
+                    .innerConeAngle = light.innerConeAngle,
+                    .outerConeAngle = light.outerConeAngle});
+      createdIds.push_back(id);
+    }
+  }
+
+  return createdIds;
 }
 
 void ecs::CScene::updateLights()

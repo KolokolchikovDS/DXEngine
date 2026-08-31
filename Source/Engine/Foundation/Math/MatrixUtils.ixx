@@ -9,6 +9,26 @@ export module Engine.Foundation.MatrixUtils;
 
 export namespace math
 {
+  struct WorldTransformDecomposition
+  {
+    CVector<float, 3> position;
+    CQuaternion<float> rotation;
+    CVector<float, 3> scale;
+  };
+
+  [[nodiscard]] WorldTransformDecomposition decomposeWorldMatrix(const CMatrix& m) noexcept
+  {
+    using namespace DirectX;
+    XMVECTOR scale;
+    XMVECTOR rotation;
+    XMVECTOR translation;
+    XMMatrixDecompose(&scale, &rotation, &translation, m.toSIMD());
+    return WorldTransformDecomposition{
+        CVector<float, 3>{XMVectorGetX(translation), XMVectorGetY(translation), XMVectorGetZ(translation)},
+        CQuaternion<float>::fromSIMD(rotation),
+        CVector<float, 3>{XMVectorGetX(scale), XMVectorGetY(scale), XMVectorGetZ(scale)}};
+  }
+
   [[nodiscard]] CVector<float, 3> extractTranslation(const CMatrix& m) noexcept
   {
     return CVector<float, 3>{

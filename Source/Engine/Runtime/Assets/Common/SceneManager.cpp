@@ -2,6 +2,8 @@ module;
 #include <Core/CheckMacros.h>
 #include <Shared/SharedRenderTypes.h>
 #include <memory>
+#include <algorithm>
+#include <limits>
 
 module Engine.Runtime.Assets.SceneManager;
 import Engine.Runtime.Assets.MeshAsset;
@@ -11,6 +13,41 @@ import Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
+
+
+namespace
+{
+  uint64 textureHash(const core::RawTextureData& image)
+  {
+    uint64 hash = 1469598103934665603ull;
+    for (const auto byte : image.encodedBytes)
+    {
+      hash ^= static_cast<uint64>(byte);
+      hash *= 1099511628211ull;
+    }
+    return hash;
+  }
+
+  Vec4 unionBounds(const FVector<Vec4>& spheres, uint32 firstMesh, uint32 meshCount)
+  {
+    Vec3 minCorner{std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
+    Vec3 maxCorner{-std::numeric_limits<float>::max(), -std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()};
+    for (uint32 idx = firstMesh; idx < firstMesh + meshCount; ++idx)
+    {
+      const auto& sphere = spheres[idx];
+      const auto center  = Vec3{sphere.x(), sphere.y(), sphere.z()};
+      const auto radius  = Vec3{sphere.w(), sphere.w(), sphere.w()};
+      minCorner = Vec3{std::min(minCorner.x(), center.x() - radius.x()),
+                       std::min(minCorner.y(), center.y() - radius.y()),
+                       std::min(minCorner.z(), center.z() - radius.z())};
+      maxCorner = Vec3{std::max(maxCorner.x(), center.x() + radius.x()),
+                       std::max(maxCorner.y(), center.y() + radius.y()),
+                       std::max(maxCorner.z(), center.z() + radius.z())};
+    }
+    const auto center = (minCorner + maxCorner) * 0.5f;
+    return Vec4{center.x(), center.y(), center.z(), maxCorner.distance(center)};
+  }
+}
 
 
 asset::CSceneManager::CSceneManager(gfx::CRenderResourceManager& manager)
@@ -40,28 +77,36 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
     return nullptr;
   }
 
-  auto geometries = buildMeshlets(raw.meshes);
+  FVector<core::RawMeshData> meshPrimitives;
+  meshPrimitives.reserve(raw.meshes.size());
+  for (auto& primitive : raw.meshes)
+    if (primitive.meshIndex == 0)
+      meshPrimitives.push_back(std::move(primitive));
+
+  auto geometries = buildMeshlets(meshPrimitives);
   if (geometries.empty())
   {
     logError("Mesh has no primitives: ", name);
     return nullptr;
   }
 
-  auto& geometry      = geometries[0];
-  const auto bounds   = geometry.meshBounds;
-  const auto materialIdx = geometry.materialIdx;
-
-  core::CMaterialId materialId = core::CMaterialId::invalid();
-  if (materialIdx >= 0 && materialIdx < static_cast<int32>(raw.materials.size()))
+  FVector<CMeshPart> parts;
+  parts.reserve(geometries.size());
+  for (auto& geometry : geometries)
   {
-    FHashFlatMap<uint64, core::CGpuTextureId> textureCache;
-    materialId = createMaterial(raw, raw.materials[static_cast<size_t>(materialIdx)], textureCache);
-    geometry.materialIdx = m_materials.at(materialId).globalIndex;
+    CMeshPart part;
+    part.bounds = geometry.meshBounds;
+    if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(raw.materials.size()))
+    {
+      const auto materialId = createMaterial(raw, raw.materials[static_cast<size_t>(geometry.materialIdx)]);
+      part.materialId       = materialId;
+      geometry.materialIdx  = m_materials.at(materialId).globalIndex;
+    }
+    part.gpuMeshId = m_gfxResourceManager.allocateMesh(std::move(geometry));
+    parts.push_back(std::move(part));
   }
 
-  auto gpuMeshId = m_gfxResourceManager.allocateMesh(std::move(geometry));
-
-  auto meshAsset = std::make_unique<CMeshAsset>(FString{name}, bounds, core::CAssetId{}, gpuMeshId, materialId);
+  auto meshAsset = std::make_unique<CMeshAsset>(FString{name}, std::move(parts));
   auto [it, ok]  = m_meshes.emplace(FString{name}, std::move(meshAsset));
   return it->second.get();
 }
@@ -87,27 +132,48 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 
   auto geometries = buildMeshlets(raw.meshes);
 
-  FHashFlatMap<uint64, core::CGpuTextureId> textureCache;
-
   auto loadedScene = std::make_unique<core::LoadedScene>();
 
+  loadedScene->materials.reserve(raw.materials.size());
   FVector<int32> globalMaterialIndices;
   globalMaterialIndices.reserve(raw.materials.size());
-
-  loadedScene->materials.reserve(raw.materials.size());
   for (const auto& material : raw.materials)
   {
-    auto id = createMaterial(raw, material, textureCache);
+    const auto id = createMaterial(raw, material);
     loadedScene->materials.push_back(id);
     globalMaterialIndices.push_back(m_materials.at(id).globalIndex);
   }
 
   loadedScene->meshes.reserve(geometries.size());
+  loadedScene->meshBounds.reserve(geometries.size());
+  FVector<int32> globalMaterialIndicesPerGeometry;
+  globalMaterialIndicesPerGeometry.reserve(geometries.size());
   for (auto& geometry : geometries)
   {
     if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
       geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
+    globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
+    loadedScene->meshBounds.push_back(geometry.meshBounds);
     loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
+  }
+
+  int32 maxMeshIndex = -1;
+  for (const auto& rawMesh : raw.meshes)
+    maxMeshIndex = std::max(maxMeshIndex, rawMesh.meshIndex);
+
+  if (maxMeshIndex >= 0)
+  {
+    loadedScene->meshRanges.resize(static_cast<size_t>(maxMeshIndex) + 1);
+    for (size_t idx = 0; idx < raw.meshes.size(); ++idx)
+    {
+      const auto meshIndex = raw.meshes[idx].meshIndex;
+      if (meshIndex < 0)
+        continue;
+      auto& range = loadedScene->meshRanges[static_cast<size_t>(meshIndex)];
+      if (range.meshCount == 0)
+        range.firstMesh = static_cast<uint32>(idx);
+      ++range.meshCount;
+    }
   }
 
   for (int32 idx = 0; idx < static_cast<int32>(raw.nodes.size()); ++idx)
@@ -131,10 +197,14 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
     node.cameraIndex    = rawNode.cameraIndex;
     node.lightIndex     = rawNode.lightIndex;
 
-    if (rawNode.meshIndex >= 0 && rawNode.meshIndex < static_cast<int32>(geometries.size()))
+    if (rawNode.meshIndex >= 0 && rawNode.meshIndex < static_cast<int32>(loadedScene->meshRanges.size()))
     {
-      node.materialIndex = geometries[static_cast<size_t>(rawNode.meshIndex)].materialIdx;
-      node.bounds        = geometries[static_cast<size_t>(rawNode.meshIndex)].meshBounds;
+      const auto range = loadedScene->meshRanges[static_cast<size_t>(rawNode.meshIndex)];
+      if (range.meshCount > 0)
+      {
+        node.materialIndex = globalMaterialIndicesPerGeometry[range.firstMesh];
+        node.bounds        = ::unionBounds(loadedScene->meshBounds, range.firstMesh, range.meshCount);
+      }
     }
 
     loadedScene->nodes.push_back(std::move(node));
@@ -151,39 +221,38 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 core::CGpuTextureId asset::CSceneManager::resolveTexture(
     const core::RawSceneData& raw,
     int32 imageIndex,
-    core::ETextureSemantic semantic,
-    FHashFlatMap<uint64, core::CGpuTextureId>& cache)
+    core::ETextureSemantic semantic)
 {
   if (imageIndex < 0 || imageIndex >= static_cast<int32>(raw.images.size()))
     return core::CGpuTextureId::invalid();
 
-  const uint64 key = (static_cast<uint64>(imageIndex) << 3) | static_cast<uint64>(semantic);
-  if (auto it = cache.find(key); it != cache.end())
+  const auto& image = raw.images[static_cast<size_t>(imageIndex)];
+  const uint64 key  = (textureHash(image) << 3) | static_cast<uint64>(semantic);
+  if (auto it = m_textureCache.find(key); it != m_textureCache.end())
     return it->second;
 
-  const auto decoded = m_textureDecoder.decode(raw.images[static_cast<size_t>(imageIndex)], semantic);
+  const auto decoded = m_textureDecoder.decode(image, semantic);
   if (!decoded.valid)
     return core::CGpuTextureId::invalid();
 
   const auto id = m_gfxResourceManager.allocateTexture(decoded);
-  cache.emplace(key, id);
+  m_textureCache.emplace(key, id);
   return id;
 }
 
 core::CMaterialId asset::CSceneManager::createMaterial(
     const core::RawSceneData& raw,
-    const core::RawMaterialData& material,
-    FHashFlatMap<uint64, core::CGpuTextureId>& cache)
+    const core::RawMaterialData& material)
 {
   auto id = core::CMaterialId{};
 
   MaterialData data;
   data.raw               = material;
-  data.baseColor         = resolveTexture(raw, material.baseColor.imageIndex, core::ETextureSemantic::BaseColor, cache);
-  data.metallicRoughness = resolveTexture(raw, material.metallicRoughness.imageIndex, core::ETextureSemantic::MetallicRoughness, cache);
-  data.normal            = resolveTexture(raw, material.normal.imageIndex, core::ETextureSemantic::Normal, cache);
-  data.occlusion         = resolveTexture(raw, material.occlusion.imageIndex, core::ETextureSemantic::Occlusion, cache);
-  data.emissive          = resolveTexture(raw, material.emissive.imageIndex, core::ETextureSemantic::Emissive, cache);
+  data.baseColor         = resolveTexture(raw, material.baseColor.imageIndex, core::ETextureSemantic::BaseColor);
+  data.metallicRoughness = resolveTexture(raw, material.metallicRoughness.imageIndex, core::ETextureSemantic::MetallicRoughness);
+  data.normal            = resolveTexture(raw, material.normal.imageIndex, core::ETextureSemantic::Normal);
+  data.occlusion         = resolveTexture(raw, material.occlusion.imageIndex, core::ETextureSemantic::Occlusion);
+  data.emissive          = resolveTexture(raw, material.emissive.imageIndex, core::ETextureSemantic::Emissive);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
