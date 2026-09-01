@@ -18,10 +18,10 @@
 #define WINDOW_BORDER_COLOR_B 132
 
 // ---------- Camera ----------
-#define CAMERA_START_POS_X 0.0f
-#define CAMERA_START_POS_Y 0.35f
-#define CAMERA_START_POS_Z -0.9f
-#define CAMERA_START_YAW_DEGREES 0.0f
+#define CAMERA_START_POS_X -30.0f
+#define CAMERA_START_POS_Y 5.0f
+#define CAMERA_START_POS_Z 5.0f
+#define CAMERA_START_YAW_DEGREES 70.0f
 #define CAMERA_FOV_DEGREES 60.0f
 #define CAMERA_Z_NEAR 0.01f
 #define CAMERA_Z_FAR 10000.0f
