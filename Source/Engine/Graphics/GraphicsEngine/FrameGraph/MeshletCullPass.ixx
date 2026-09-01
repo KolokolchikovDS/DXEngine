@@ -24,8 +24,10 @@ namespace gfx
             .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleInstanceMatrices))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletBounds))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletCandidates))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
             .addResource(rawBufferUavDesc(EBufferInstance::FrameCounts))
-            .addResource(structuredBufferUavDesc(EBufferInstance::VisibleMeshlets));
+            .addResource(structuredBufferUavDesc(EBufferInstance::VisibleMeshlets))
+            .addResource(structuredBufferUavDesc(EBufferInstance::TransparentVisibleMeshlets));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
     {

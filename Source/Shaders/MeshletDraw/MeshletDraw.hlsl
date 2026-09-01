@@ -2,7 +2,12 @@
 #include "SharedConstants.h"
 #include "Include/Utils.hlsli"
 
-cbuffer ConstantBuffer : register(b0)
+cbuffer PushConstants : register(b0)
+{
+  uint g_drawListIndex;
+};
+
+cbuffer ConstantBuffer : register(b1)
 {
   FrameData g_frameData;
 }
@@ -15,6 +20,7 @@ StructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(t3);
 StructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(t4);
 ByteAddressBuffer g_frameCounters : register(t5);
 StructuredBuffer<GpuMaterialData> g_materials : register(t6);
+StructuredBuffer<MeshletRenderItem> g_transparentMeshletRenderItems : register(t7);
 
 SamplerState g_linearSampler : register(s0);
 
@@ -204,10 +210,14 @@ void MS(
     out primitives PrimitiveOutput primitives[MAX_MESHLET_TRIANGLES])
 {
   uint linearMeshletIdx    = gid.y * MS_GROUP_X + gid.x;
-  uint visibleMeshletCount = g_frameCounters.Load(VISIBLE_MESHLETS_COUNTER_OFFSET);
+  uint visibleMeshletCount = g_frameCounters.Load((g_drawListIndex == 0) ? VISIBLE_MESHLETS_COUNTER_OFFSET : VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET);
   bool isValidMeshlet      = linearMeshletIdx < visibleMeshletCount;
 
-  MeshletRenderItem meshletRi = g_meshletRenderItems[linearMeshletIdx];
+  MeshletRenderItem meshletRi;
+  if (g_drawListIndex == 0)
+    meshletRi = g_meshletRenderItems[linearMeshletIdx];
+  else
+    meshletRi = g_transparentMeshletRenderItems[linearMeshletIdx];
 
   uint2 vertexTriangleCount = calcVertexTriangleCount(meshletRi.packedCounts, isValidMeshlet);
   uint vertexCount = vertexTriangleCount.x;
@@ -261,7 +271,11 @@ float4 PS(MeshOutput input) : SV_TARGET
 
   GpuMaterialData material = g_materials[input.materialIndex];
 
-  float3 albedo = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.baseColorFactor.rgb;
+  float4 baseColorSample = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv);
+  float3 albedo = baseColorSample.rgb * material.baseColorFactor.rgb;
+
+  if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
+    clip(baseColorSample.a - material.alphaCutoff);
 
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
@@ -269,5 +283,6 @@ float4 PS(MeshOutput input) : SV_TARGET
   float3 lit     = calcSunLighting(albedo, normal, viewDir, material) +
                    calcLocalLighting(albedo, normal, viewDir, input.posW, material);
 
-  return float4(ambient + lit, 1);
+  float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
+  return float4(ambient + lit, alpha);
 }

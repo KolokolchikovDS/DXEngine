@@ -41,6 +41,7 @@ namespace
       case gfx::EBufferInstance::MeshletCandidates:
       case gfx::EBufferInstance::VisibleInstanceMatrices:
       case gfx::EBufferInstance::VisibleMeshlets:
+      case gfx::EBufferInstance::TransparentVisibleMeshlets:
       case gfx::EBufferInstance::MeshletCullArgs:
       case gfx::EBufferInstance::MeshletDrawArgs:
       case gfx::EBufferInstance::InstanceTransforms:
@@ -158,6 +159,11 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
   bufferInserter(
       EBufferInstance::VisibleMeshlets,
       CBuffer{m_device, EBufferType::StructuredUav, "Visible Meshlets ", c_initialMeshletCapacity, sizeof(MeshletRenderItem),
+              1});
+
+  bufferInserter(
+      EBufferInstance::TransparentVisibleMeshlets,
+      CBuffer{m_device, EBufferType::StructuredUav, "Visible Transparent Meshlets ", c_initialMeshletCapacity, sizeof(MeshletRenderItem),
               1});
 
   bufferInserter(

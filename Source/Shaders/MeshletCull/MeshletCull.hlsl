@@ -10,9 +10,11 @@ cbuffer ConstantBuffer : register(b0)
 StructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(t0);
 StructuredBuffer<MeshletBounds> g_meshletBounds : register(t1);
 StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t2);
+StructuredBuffer<GpuMaterialData> g_materials : register(t3);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);
+RWStructuredBuffer<MeshletRenderItem> g_transparentMeshletRenderItems : register(u2);
 
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -23,6 +25,7 @@ void CS(uint dtid : SV_DispatchThreadID)
 
   bool isValidThread = dispatchMeshletIdx < meshletCandidateCount;
   bool visible       = false;
+  bool isTransparent = false;
 
   MeshletCandidate candidate;
   if (isValidThread)
@@ -47,24 +50,47 @@ void CS(uint dtid : SV_DispatchThreadID)
     if ((g_frameData.cullingFlags & CULL_FLAG_GPU_MESHLET) == 0)
       visible = true;
     //TODO: add HZB.
+
+    if (visible)
+      isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
   }
 
-  uint waveVisibleMeshletsCount = WaveActiveCountBits(visible);
-  uint waveVisibleMeshletIdx    = WavePrefixCountBits(visible);
-  uint baseSlot                 = 0;
-  if (WaveIsFirstLane() && waveVisibleMeshletsCount > 0)
-    g_frameCounters.InterlockedAdd(VISIBLE_MESHLETS_COUNTER_OFFSET, waveVisibleMeshletsCount, baseSlot);
+  bool opaqueVisible = visible && !isTransparent;
 
-  baseSlot = WaveReadLaneFirst(baseSlot);
-
-  uint meshletOverflow = 0;
-  if (waveVisibleMeshletsCount > 0)
+  uint waveOpaqueCount       = WaveActiveCountBits(opaqueVisible);
+  uint waveTransparentCount  = WaveActiveCountBits(isTransparent);
+  uint waveOpaqueIdx         = WavePrefixCountBits(opaqueVisible);
+  uint waveTransparentIdx    = WavePrefixCountBits(isTransparent);
+  uint baseOpaqueSlot        = 0;
+  uint baseTransparentSlot   = 0;
+  if (WaveIsFirstLane())
   {
-    const uint waveEnd = baseSlot + waveVisibleMeshletsCount;
-    meshletOverflow    = (waveEnd > g_frameData.maxVisibleMeshlets) ? (waveEnd - g_frameData.maxVisibleMeshlets) : 0;
+    if (waveOpaqueCount > 0)
+      g_frameCounters.InterlockedAdd(VISIBLE_MESHLETS_COUNTER_OFFSET, waveOpaqueCount, baseOpaqueSlot);
+    if (waveTransparentCount > 0)
+      g_frameCounters.InterlockedAdd(VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET, waveTransparentCount, baseTransparentSlot);
   }
-  if (WaveIsFirstLane() && meshletOverflow > 0)
-    g_frameCounters.InterlockedAdd(VISIBLE_MESHLETS_COUNTER_OFFSET, -int(meshletOverflow));
+
+  baseOpaqueSlot      = WaveReadLaneFirst(baseOpaqueSlot);
+  baseTransparentSlot = WaveReadLaneFirst(baseTransparentSlot);
+
+  uint opaqueOverflow = 0;
+  if (waveOpaqueCount > 0)
+  {
+    const uint waveEnd = baseOpaqueSlot + waveOpaqueCount;
+    opaqueOverflow     = (waveEnd > g_frameData.maxVisibleMeshlets) ? (waveEnd - g_frameData.maxVisibleMeshlets) : 0;
+  }
+  if (WaveIsFirstLane() && opaqueOverflow > 0)
+    g_frameCounters.InterlockedAdd(VISIBLE_MESHLETS_COUNTER_OFFSET, -int(opaqueOverflow));
+
+  uint transparentOverflow = 0;
+  if (waveTransparentCount > 0)
+  {
+    const uint waveEnd = baseTransparentSlot + waveTransparentCount;
+    transparentOverflow = (waveEnd > g_frameData.maxVisibleMeshlets) ? (waveEnd - g_frameData.maxVisibleMeshlets) : 0;
+  }
+  if (WaveIsFirstLane() && transparentOverflow > 0)
+    g_frameCounters.InterlockedAdd(VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET, -int(transparentOverflow));
 
   uint triangleCount = (isValidThread && visible) ? (candidate.packedCounts >> 8) : 0;
   uint waveTriangles = WaveActiveSum(triangleCount);
@@ -73,18 +99,24 @@ void CS(uint dtid : SV_DispatchThreadID)
 
   if (visible)
   {
-    uint writeIndex = baseSlot + waveVisibleMeshletIdx;
+    MeshletRenderItem outItem;
+    outItem.instanceIdx    = candidate.instanceIdx;
+    outItem.vertexOffset   = candidate.vertexOffset;
+    outItem.triangleOffset = candidate.triangleOffset;
+    outItem.packedCounts   = candidate.packedCounts;
+    outItem.materialIndex  = candidate.materialIndex;
 
-    if (writeIndex < g_frameData.maxVisibleMeshlets)
+    if (opaqueVisible)
     {
-      MeshletRenderItem outItem;
-      outItem.instanceIdx    = candidate.instanceIdx;
-      outItem.vertexOffset   = candidate.vertexOffset;
-      outItem.triangleOffset = candidate.triangleOffset;
-      outItem.packedCounts   = candidate.packedCounts;
-      outItem.materialIndex  = candidate.materialIndex;
-
-      g_meshletRenderItems[writeIndex] = outItem;
+      uint writeIndex = baseOpaqueSlot + waveOpaqueIdx;
+      if (writeIndex < g_frameData.maxVisibleMeshlets)
+        g_meshletRenderItems[writeIndex] = outItem;
+    }
+    else
+    {
+      uint writeIndex = baseTransparentSlot + waveTransparentIdx;
+      if (writeIndex < g_frameData.maxVisibleMeshlets)
+        g_transparentMeshletRenderItems[writeIndex] = outItem;
     }
   }
 }

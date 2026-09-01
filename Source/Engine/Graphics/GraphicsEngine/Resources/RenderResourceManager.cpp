@@ -94,6 +94,7 @@ auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessM
   auto& instancedBatches = m_bufferManager.buffer(EBufferInstance::InstancesBatches);
   auto& meshletCandidates = m_bufferManager.buffer(EBufferInstance::MeshletCandidates);
   auto& visibleMeshlets   = m_bufferManager.buffer(EBufferInstance::VisibleMeshlets);
+  auto& transparentVisibleMeshlets = m_bufferManager.buffer(EBufferInstance::TransparentVisibleMeshlets);
   auto& visibleInstanceMatrices = m_bufferManager.buffer(EBufferInstance::VisibleInstanceMatrices);
 
   auto cmdList = m_device->createCommandList();
@@ -110,6 +111,7 @@ auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessM
 
     meshletCandidates.reserve(cmdList, m_maxVisibleMeshlets);
     visibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
+    transparentVisibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
     visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size());
 
     const auto invView = renderInfo.camera.view.inverse();

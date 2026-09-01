@@ -271,9 +271,14 @@ core::CMaterialId asset::CSceneManager::createMaterial(
     gpu.flags |= MATERIAL_FLAG_HAS_OCCLUSION;
   if (material.emissive.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_EMISSIVE;
+  if (material.alphaMode == core::EAlphaMode::Mask)
+    gpu.flags |= MATERIAL_FLAG_ALPHA_MASK;
+  else if (material.alphaMode == core::EAlphaMode::Blend)
+    gpu.flags |= MATERIAL_FLAG_TRANSPARENT;
   gpu.baseColorFactor        = material.baseColorFactor;
   gpu.emissiveFactor         = material.emissiveFactor;
   gpu.metallicRoughnessFactor = Vec2{material.metallicFactor, material.roughnessFactor};
+  gpu.alphaCutoff            = material.alphaCutoff;
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 

@@ -69,6 +69,8 @@ export namespace gfx
 
     CRenderPassDesc& setExtraMeshletPipeline(FString shaderName);
 
+    CRenderPassDesc& setExtraMeshletPipeline(FString shaderName, nvrhi::RenderState renderState);
+
     const FVector<ResourceDesc>& resources() const noexcept { return m_resources; }
 
     const FString& shaderName() const noexcept { return m_shaderName; }
@@ -77,6 +79,8 @@ export namespace gfx
     bool useBindlessTextures() const noexcept { return m_useBindlessTextures; }
     bool wireframeVariant() const noexcept { return m_wireframeVariant; }
     const FString& extraMeshletPipelineShaderName() const noexcept { return m_extraMeshletPipelineShaderName; }
+    const nvrhi::RenderState& extraMeshletRenderState() const noexcept { return m_extraMeshletRenderState; }
+    bool hasExtraMeshletRenderState() const noexcept { return m_extraMeshletRenderStateValid; }
 
   private:
     FString m_shaderName{};
@@ -86,6 +90,8 @@ export namespace gfx
     bool m_useBindlessTextures = false;
     bool m_wireframeVariant    = false;
     FString m_extraMeshletPipelineShaderName{};
+    nvrhi::RenderState m_extraMeshletRenderState{};
+    bool m_extraMeshletRenderStateValid = false;
   };
 
 

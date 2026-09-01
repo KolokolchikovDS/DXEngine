@@ -41,4 +41,12 @@ namespace gfx
     m_extraMeshletPipelineShaderName = std::move(shaderName);
     return *this;
   }
+
+  CRenderPassDesc& CRenderPassDesc::setExtraMeshletPipeline(FString shaderName, nvrhi::RenderState renderState)
+  {
+    m_extraMeshletPipelineShaderName   = std::move(shaderName);
+    m_extraMeshletRenderState          = renderState;
+    m_extraMeshletRenderStateValid     = true;
+    return *this;
+  }
 }

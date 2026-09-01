@@ -213,6 +213,27 @@ namespace
     result.emissive       = makeTextureSlot(mat.emissiveTexture, asset);
     result.emissiveFactor = {mat.emissiveFactor[0], mat.emissiveFactor[1],
                              mat.emissiveFactor[2], 0.0f};
+
+    switch (mat.alphaMode)
+    {
+      case fastgltf::AlphaMode::Mask: result.alphaMode = core::EAlphaMode::Mask; break;
+      case fastgltf::AlphaMode::Blend: result.alphaMode = core::EAlphaMode::Blend; break;
+      default: break;
+    }
+    if (result.alphaMode == core::EAlphaMode::Opaque)
+    {
+      if (mat.transmission && mat.transmission->transmissionFactor > 0.0f)
+      {
+        result.alphaMode         = core::EAlphaMode::Blend;
+        result.baseColorFactor.w() = 1.0f - mat.transmission->transmissionFactor;
+      }
+      else if (result.baseColorFactor.w() < 1.0f)
+      {
+        result.alphaMode = core::EAlphaMode::Blend;
+      }
+    }
+    result.alphaCutoff = mat.alphaCutoff;
+
     return result;
   }
 

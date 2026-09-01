@@ -41,6 +41,7 @@ namespace gfx
     MeshletCandidates,
     VisibleInstanceMatrices,
     VisibleMeshlets,
+    TransparentVisibleMeshlets,
     MeshletCullArgs,
     MeshletDrawArgs,
   };

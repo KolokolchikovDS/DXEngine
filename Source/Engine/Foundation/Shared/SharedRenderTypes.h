@@ -265,6 +265,8 @@ enum
   MATERIAL_FLAG_HAS_NORMAL = 1 << 2,
   MATERIAL_FLAG_HAS_OCCLUSION = 1 << 3,
   MATERIAL_FLAG_HAS_EMISSIVE = 1 << 4,
+  MATERIAL_FLAG_ALPHA_MASK = 1 << 5,
+  MATERIAL_FLAG_TRANSPARENT = 1 << 6,
 };
 
 struct GpuMaterialData
@@ -278,5 +280,6 @@ struct GpuMaterialData
   FLOAT4 baseColorFactor;
   FLOAT4 emissiveFactor;
   FLOAT2 metallicRoughnessFactor;
-  float padding[2];
+  float alphaCutoff;
+  float padding;
 };

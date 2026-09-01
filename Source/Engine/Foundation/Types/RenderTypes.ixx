@@ -96,6 +96,13 @@ export namespace core
     uint32 uvChannel{0};
   };
 
+  enum class EAlphaMode : uint8
+  {
+    Opaque,
+    Mask,
+    Blend,
+  };
+
   struct RawMaterialData
   {
     TextureSlot baseColor;
@@ -108,6 +115,9 @@ export namespace core
     float metallicFactor{1.0f};
     float roughnessFactor{1.0f};
     Vec4 emissiveFactor{0.0f, 0.0f, 0.0f, 0.0f};
+
+    EAlphaMode alphaMode{EAlphaMode::Opaque};
+    float alphaCutoff{0.5f};
 
     FString debugName;
   };
