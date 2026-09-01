@@ -34,6 +34,7 @@ namespace debug
   private:
     void setRowU32(size_t rowIndex, size_t value);
     void setRowMs(size_t rowIndex, double ms);
+    void setRowVec3(size_t rowIndex, const Vec3& value);
     void setRowBytes(size_t rowIndex, uint64 bytes);
 
     struct RowIndices
@@ -44,6 +45,8 @@ namespace debug
       size_t gpuTime = 0;
       size_t waitTime = 0;
       size_t sceneObjects = 0;
+      size_t cameraPosition = 0;
+      size_t cameraRotation = 0;
       size_t cpuRam = 0;
       size_t gpuVram = 0;
       size_t engineVram = 0;

@@ -173,6 +173,8 @@ core::DebugInfoData app::CApp::debugInfoData() const
 {
   core::DebugInfoData info{};
   info.entityCount = static_cast<uint32>(m_ecsScene.entityCount());
+  info.cameraPosition       = m_ecsScene.cameraPosition();
+  info.cameraRotationDegrees = m_ecsScene.cameraRotationDegrees();
 
   const auto& resources = m_renderer.gpuBuffersManager();
   const auto gpu        = resources.gpuMemoryInfo();

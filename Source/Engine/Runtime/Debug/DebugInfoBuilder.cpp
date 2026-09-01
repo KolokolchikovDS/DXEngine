@@ -52,6 +52,17 @@ namespace debug
     m_textContainer.setRowDynamicPart(rowIndex, m_rowText);
   }
 
+  void CDebugInfoBuilder::setRowVec3(size_t rowIndex, const Vec3& value)
+  {
+    m_rowText.clear();
+    utils::appendU32String(m_rowText, static_cast<double>(value.x()), std::chars_format::fixed, 2);
+    m_rowText += U", ";
+    utils::appendU32String(m_rowText, static_cast<double>(value.y()), std::chars_format::fixed, 2);
+    m_rowText += U", ";
+    utils::appendU32String(m_rowText, static_cast<double>(value.z()), std::chars_format::fixed, 2);
+    m_textContainer.setRowDynamicPart(rowIndex, m_rowText);
+  }
+
   void CDebugInfoBuilder::setRowBytes(size_t rowIndex, uint64 bytes)
   {
     const double mb = static_cast<double>(bytes) / (1024.0 * 1024.0);
@@ -85,6 +96,8 @@ namespace debug
         g_space0,
         g_headerScene,
         g_sceneObjects,
+        g_cameraPosition,
+        g_cameraRotation,
         g_renderMode,
         g_space1,
         g_headerMemory,
@@ -132,6 +145,8 @@ namespace debug
     m_rowIndices.gpuTime         = m_textContainer.rowIndex(g_gpuTime.staticPart);
     m_rowIndices.waitTime        = m_textContainer.rowIndex(g_waitTime.staticPart);
     m_rowIndices.sceneObjects    = m_textContainer.rowIndex(g_sceneObjects.staticPart);
+    m_rowIndices.cameraPosition  = m_textContainer.rowIndex(g_cameraPosition.staticPart);
+    m_rowIndices.cameraRotation  = m_textContainer.rowIndex(g_cameraRotation.staticPart);
     m_rowIndices.cpuRam          = m_textContainer.rowIndex(g_cpuRam.staticPart);
     m_rowIndices.gpuVram         = m_textContainer.rowIndex(g_gpuVram.staticPart);
     m_rowIndices.engineVram      = m_textContainer.rowIndex(g_engineVram.staticPart);
@@ -165,6 +180,8 @@ namespace debug
       setRowMs(m_rowIndices.waitTime, timer.waitTime);
     }
     setRowU32(m_rowIndices.sceneObjects, info.entityCount);
+    setRowVec3(m_rowIndices.cameraPosition, info.cameraPosition);
+    setRowVec3(m_rowIndices.cameraRotation, info.cameraRotationDegrees);
 
     const auto cpu = core::getProcessMemoryInfo();
     setRowBytes(m_rowIndices.cpuRam, cpu.privateBytes);

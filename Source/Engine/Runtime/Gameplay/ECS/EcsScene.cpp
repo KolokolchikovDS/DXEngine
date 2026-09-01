@@ -422,6 +422,10 @@ void ecs::CScene::updateFrameConstants()
 
   const auto viewProjRow = viewRow * projRow;
 
+  m_cameraPosition       = pPosition->position;
+  const auto rotationDegrees = math::rotatedForwardVec(pRotation->rotation).toRotator();
+  m_cameraRotationDegrees    = Vec3{rotationDegrees.pitch(), rotationDegrees.yaw(), rotationDegrees.roll()};
+
   m_cameraData.frustum  = ::createFrustumData(viewProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), farClip);
   m_cameraData.view     = viewRow.transpose();
   m_cameraData.proj     = projRow.transpose();

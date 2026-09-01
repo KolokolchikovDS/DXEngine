@@ -226,6 +226,9 @@ export namespace core
   {
     uint32 entityCount = 0;
 
+    Vec3 cameraPosition{};
+    Vec3 cameraRotationDegrees{};
+
     uint64 gpuLocalUsageBytes  = 0;
     uint64 gpuLocalBudgetBytes = 0;
 

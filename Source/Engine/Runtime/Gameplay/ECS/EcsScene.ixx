@@ -74,6 +74,9 @@ namespace ecs
     CameraData& cameraData() noexcept { return m_cameraData; }
     const CameraData& cameraData() const noexcept { return m_cameraData; }
 
+    const Vec3& cameraPosition() const noexcept { return m_cameraPosition; }
+    const Vec3& cameraRotationDegrees() const noexcept { return m_cameraRotationDegrees; }
+
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
 
     void setCpuCullingEnabled(bool enabled) noexcept { m_cpuCullingEnabled = enabled; }
@@ -121,6 +124,8 @@ namespace ecs
 
     ecs::CRenderQueue m_renderQueue;
     CameraData m_cameraData{};
+    Vec3 m_cameraPosition{};
+    Vec3 m_cameraRotationDegrees{};
     FVector<LightData> m_lights;
   };
 }
