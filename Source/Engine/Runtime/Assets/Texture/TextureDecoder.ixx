@@ -124,6 +124,30 @@ namespace asset
       finalFormat = targetFormat;
     }
 
+    if (semantic == core::ETextureSemantic::BaseColor || semantic == core::ETextureSemantic::Emissive)
+    {
+      const auto sRGBFormat = DirectX::MakeSRGB(finalFormat);
+      if (sRGBFormat != finalFormat)
+      {
+        DirectX::ScratchImage converted;
+        const auto convertResult = DirectX::Convert(
+            scratch.GetImages(),
+            scratch.GetImageCount(),
+            scratch.GetMetadata(),
+            sRGBFormat,
+            DirectX::TEX_FILTER_DEFAULT,
+            0.5f,
+            converted);
+        if (SUCCEEDED(convertResult))
+        {
+          scratch     = std::move(converted);
+          finalFormat = sRGBFormat;
+        }
+        else
+          logWarning("Failed to convert texture to sRGB: ", raw.debugName);
+      }
+    }
+
     return createDecodedTexture(scratch, raw, finalFormat);
   }
 }
