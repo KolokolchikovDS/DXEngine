@@ -204,6 +204,7 @@ export namespace core
     FVector<Vec4> meshBounds;
     FVector<MeshRange> meshRanges;
     FVector<CMaterialId> materials;
+    FVector<Vec4> lightFixtures; // per geometry: xyz = color, w = intensity; zero intensity = not a light
     FVector<SceneNode> nodes;
     FVector<RawCamera> cameras;
     FVector<RawLight> lights;

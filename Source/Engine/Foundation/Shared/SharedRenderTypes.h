@@ -101,6 +101,8 @@ enum
   RENDER_MODE_WIREFRAME = 3,
   RENDER_MODE_NORMALS = 4,
   RENDER_MODE_NO_TONEMAP = 5,
+  RENDER_MODE_NO_SUN = 6,
+  RENDER_MODE_NO_LOCAL_LIGHTS = 7,
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic

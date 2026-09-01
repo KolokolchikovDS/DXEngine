@@ -9,7 +9,7 @@ module Engine.Graphics.RenderResourceManager;
 import Engine.Foundation.Logger;
 
 static_assert(sizeof(LightData) == 64, "LightData must stay 64 bytes to match the HLSL cbuffer array stride");
-static_assert(sizeof(FrameData) == 1152, "FrameData must stay 1152 bytes to match the HLSL cbuffer size");
+static_assert(sizeof(FrameData) == 4736, "FrameData must stay 4736 bytes to match the HLSL cbuffer size");
 
 constexpr size_t c_bindlessTextureCapacity = 256;
 constexpr size_t c_instancedBatchReserve   = 512;

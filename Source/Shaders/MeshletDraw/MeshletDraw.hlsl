@@ -109,6 +109,8 @@ float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 po
 
     float3 toLight = light.positionAndRange.xyz - posW;
     float dist     = length(toLight);
+    if (light.positionAndRange.w > 0.0f && dist > light.positionAndRange.w)
+      continue;
     lightDir       = toLight / max(dist, 1e-4f);
     atten          = 1.0f / (1.0f + dist * dist);
 
@@ -297,8 +299,10 @@ float4 PS(MeshOutput input) : SV_TARGET
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
   float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y));
-  float3 lit     = calcSunLighting(albedo, normal, viewDir, material) +
-                   calcLocalLighting(albedo, normal, viewDir, input.posW, material);
+  const bool noSun       = g_frameData.renderMode == RENDER_MODE_NO_SUN;
+  const bool noLocalLights = g_frameData.renderMode == RENDER_MODE_NO_LOCAL_LIGHTS;
+  float3 lit     = (noSun ? 0.0f : calcSunLighting(albedo, normal, viewDir, material)) +
+                   (noLocalLights ? 0.0f : calcLocalLighting(albedo, normal, viewDir, input.posW, material));
 
   float3 emissive = 0.0f;
   if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)

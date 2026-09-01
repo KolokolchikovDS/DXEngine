@@ -236,6 +236,12 @@ namespace debug
       case RENDER_MODE_NO_TONEMAP:
         m_rowText = U"5 - No Tonemap";
         break;
+      case RENDER_MODE_NO_SUN:
+        m_rowText = U"6 - No Sun";
+        break;
+      case RENDER_MODE_NO_LOCAL_LIGHTS:
+        m_rowText = U"7 - No Local Lights";
+        break;
       default:
         m_rowText = U"?";
         break;

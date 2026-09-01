@@ -15,6 +15,8 @@ import Engine.Runtime.Assets.MeshAsset;
 
 namespace
 {
+  constexpr float c_fixtureLightRange = 20.0f;
+
   FrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
@@ -333,6 +335,24 @@ FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& s
                        .materialId = {},
                        .scale = decomposition.scale});
         createdIds.push_back(id);
+
+        if (partIdx < static_cast<uint32>(scene.lightFixtures.size()))
+        {
+          const auto& fixture = scene.lightFixtures[partIdx];
+          if (fixture.w() > 0.0f)
+          {
+            const auto lightId = m_ecsWorld.add<LightArchetype>(
+                PositionComp{.position = decomposition.position},
+                RotationComp{.rotation = decomposition.rotation},
+                LightComp{.type = LIGHT_TYPE_POINT,
+                          .color = Vec3{fixture.x(), fixture.y(), fixture.z()},
+                          .intensity = fixture.w(),
+                          .range = c_fixtureLightRange,
+                          .innerConeAngle = 0.0f,
+                          .outerConeAngle = 0.0f});
+            createdIds.push_back(lightId);
+          }
+        }
       }
     }
 

@@ -4,6 +4,7 @@ module;
 #include <memory>
 #include <algorithm>
 #include <limits>
+#include <utility>
 
 module Engine.Runtime.Assets.SceneManager;
 import Engine.Runtime.Assets.MeshAsset;
@@ -17,6 +18,11 @@ import Engine.Foundation.Math;
 
 namespace
 {
+  constexpr float c_lightFixtureThreshold      = 2.5f;
+  constexpr float c_lightFixtureIntensityScale = 0.15f;
+  constexpr float c_minFixtureIntensity        = 2.0f;
+  constexpr float c_maxFixtureIntensity        = 15.0f;
+
   uint64 textureHash(const core::RawTextureData& image)
   {
     uint64 hash = 1469598103934665603ull;
@@ -133,6 +139,30 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   auto geometries = buildMeshlets(raw.meshes);
 
   auto loadedScene = std::make_unique<core::LoadedScene>();
+
+  loadedScene->lightFixtures.assign(geometries.size(), Vec4{0.0f, 0.0f, 0.0f, 0.0f});
+  FVector<std::pair<float, uint32>> fixtureCandidates;
+  for (uint32 idx = 0; idx < static_cast<uint32>(geometries.size()); ++idx)
+  {
+    const auto& geometry = geometries[idx];
+    if (geometry.materialIdx < 0 || geometry.materialIdx >= static_cast<int32>(raw.materials.size()))
+      continue;
+
+    const auto& factor = raw.materials[static_cast<size_t>(geometry.materialIdx)].emissiveFactor;
+    const float maxComponent = std::max(factor.x(), std::max(factor.y(), factor.z()));
+    if (maxComponent < c_lightFixtureThreshold)
+      continue;
+
+    const float intensity = std::clamp(maxComponent * c_lightFixtureIntensityScale, c_minFixtureIntensity, c_maxFixtureIntensity);
+    loadedScene->lightFixtures[idx] = Vec4{factor.x() / maxComponent, factor.y() / maxComponent, factor.z() / maxComponent, intensity};
+    fixtureCandidates.emplace_back(intensity, idx);
+  }
+  std::sort(
+      fixtureCandidates.begin(),
+      fixtureCandidates.end(),
+      [](const auto& lhs, const auto& rhs) { return lhs.first > rhs.first; });
+  for (size_t candidateIdx = MAX_LIGHTS; candidateIdx < fixtureCandidates.size(); ++candidateIdx)
+    loadedScene->lightFixtures[fixtureCandidates[candidateIdx].second] = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
 
   loadedScene->materials.reserve(raw.materials.size());
   FVector<int32> globalMaterialIndices;
