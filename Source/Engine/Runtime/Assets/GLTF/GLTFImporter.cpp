@@ -188,12 +188,17 @@ namespace
     result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
                                 pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
 
-    if (mat.specularGlossiness && result.baseColor.imageIndex < 0)
+    if (mat.specularGlossiness)
     {
-      const auto& specGloss    = *mat.specularGlossiness;
-      result.baseColor         = makeTextureSlot(specGloss.diffuseTexture, asset);
-      result.baseColorFactor   = {specGloss.diffuseFactor[0], specGloss.diffuseFactor[1],
+      const auto& specGloss = *mat.specularGlossiness;
+      result.hasSpecGloss = true;
+      if (result.baseColor.imageIndex < 0)
+      {
+        result.baseColor       = makeTextureSlot(specGloss.diffuseTexture, asset);
+        result.baseColorFactor = {specGloss.diffuseFactor[0], specGloss.diffuseFactor[1],
                                   specGloss.diffuseFactor[2], specGloss.diffuseFactor[3]};
+      }
+      result.metallicRoughness = makeTextureSlot(specGloss.specularGlossinessTexture, asset);
       result.metallicFactor    = 0.0f;
       result.roughnessFactor   = 1.0f - specGloss.glossinessFactor;
     }

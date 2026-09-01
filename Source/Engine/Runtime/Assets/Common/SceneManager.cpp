@@ -279,7 +279,10 @@ core::CMaterialId asset::CSceneManager::createMaterial(
   MaterialData data;
   data.raw               = material;
   data.baseColor         = resolveTexture(raw, material.baseColor.imageIndex, core::ETextureSemantic::BaseColor);
-  data.metallicRoughness = resolveTexture(raw, material.metallicRoughness.imageIndex, core::ETextureSemantic::MetallicRoughness);
+  data.metallicRoughness = resolveTexture(
+      raw,
+      material.metallicRoughness.imageIndex,
+      material.hasSpecGloss ? core::ETextureSemantic::SpecGloss : core::ETextureSemantic::MetallicRoughness);
   data.normal            = resolveTexture(raw, material.normal.imageIndex, core::ETextureSemantic::Normal);
   data.occlusion         = resolveTexture(raw, material.occlusion.imageIndex, core::ETextureSemantic::Occlusion);
   data.emissive          = resolveTexture(raw, material.emissive.imageIndex, core::ETextureSemantic::Emissive);
@@ -301,6 +304,8 @@ core::CMaterialId asset::CSceneManager::createMaterial(
     gpu.flags |= MATERIAL_FLAG_HAS_OCCLUSION;
   if (material.emissive.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_EMISSIVE;
+  if (material.hasSpecGloss)
+    gpu.flags |= MATERIAL_FLAG_SPEC_GLOSS;
   if (material.alphaMode == core::EAlphaMode::Mask)
     gpu.flags |= MATERIAL_FLAG_ALPHA_MASK;
   else if (material.alphaMode == core::EAlphaMode::Blend)

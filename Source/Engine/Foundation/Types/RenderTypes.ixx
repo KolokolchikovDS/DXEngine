@@ -76,6 +76,7 @@ export namespace core
     Emissive,
     Normal,
     MetallicRoughness,
+    SpecGloss,
     Occlusion
   };
 
@@ -118,6 +119,7 @@ export namespace core
 
     EAlphaMode alphaMode{EAlphaMode::Opaque};
     float alphaCutoff{0.5f};
+    bool hasSpecGloss{false};
 
     FString debugName;
   };

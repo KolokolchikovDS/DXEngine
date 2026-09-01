@@ -34,6 +34,8 @@ struct MeshOutput
   float3 posW : TEXCOORD2;
   uint materialIndex : TEXCOORD3;
   float3 debugColor : TEXCOORD4;
+  float3 tangentW : TEXCOORD5;
+  float tangentSign : TEXCOORD6;
 };
 
 struct PrimitiveOutput
@@ -77,7 +79,26 @@ float3 loadVertexNormal(uint vertexIndex)
   return normal;
 }
 
-float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, GpuMaterialData material)
+float tangentSign(uint vertexIndex)
+{
+  uint packed = g_vertexAttrs.Load(vertexIndex * 20);
+  return ((packed >> 30) & 1u) ? -1.0f : 1.0f;
+}
+
+float3 loadVertexTangent(uint vertexIndex)
+{
+  uint byteOffset = vertexIndex * 20 + 8;
+
+  uint packed = g_vertexAttrs.Load(byteOffset);
+  float2 oct = float2((packed & 0xFF) / 127.0f - 1.0f, ((packed >> 8) & 0xFF) / 127.0f - 1.0f);
+
+  float3 tangent = float3(oct, 1.0f - abs(oct.x) - abs(oct.y));
+  if (tangent.z < 0.0f)
+    tangent.xy = (1.0f - abs(tangent.yx)) * select(1.0f, -1.0f, tangent.xy < 0.0f);
+  return normalize(tangent);
+}
+
+float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, float roughness)
 {
   SunData sun = g_frameData.sun;
 
@@ -88,7 +109,6 @@ float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, GpuMaterial
   float3 halfDir    = normalize(lightDir + viewDir);
   float  NdotH      = saturate(dot(normal, halfDir));
 
-  float roughness    = saturate(material.metallicRoughnessFactor.y);
   float specPower    = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
   float specStrength = 1.0f - roughness;
   float spec         = specStrength * pow(NdotH, specPower);
@@ -96,7 +116,7 @@ float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, GpuMaterial
   return (diffuse + spec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
 }
 
-float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 posW, GpuMaterialData material)
+float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 posW, float roughness)
 {
   float3 color = 0.0f;
 
@@ -127,7 +147,6 @@ float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 po
 
     float3 halfDir      = normalize(lightDir + viewDir);
     float NdotH   = saturate(dot(normal, halfDir));
-    float roughness = saturate(material.metallicRoughnessFactor.y);
     float specPower = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
     float specStrength = 1.0f - roughness;
     float spec    = specStrength * pow(NdotH, specPower);
@@ -246,6 +265,8 @@ void MS(
     vertices[gtid].posW          = mul(float4(vPosL, 1.0f), world).xyz;
     vertices[gtid].materialIndex = materialIndex;
     vertices[gtid].debugColor    = debugColor(meshletRi.vertexOffset);
+    vertices[gtid].tangentW      = normalize(mul(loadVertexTangent(meshletRi.vertexOffset + gtid), (float3x3)world));
+    vertices[gtid].tangentSign   = tangentSign(meshletRi.vertexOffset + gtid);
   }
 
   [flatten] if (gtid < triangleCount)
@@ -296,13 +317,29 @@ float4 PS(MeshOutput input) : SV_TARGET
   if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
     clip(baseColorSample.a - material.alphaCutoff);
 
+  float roughness = material.metallicRoughnessFactor.y;
+  if (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS)
+  {
+    float4 mrSample = g_textures[material.metallicRoughnessTextureIndex].Sample(g_linearSampler, input.uv);
+    roughness = (material.flags & MATERIAL_FLAG_SPEC_GLOSS) ? 1.0f - mrSample.a : mrSample.g;
+  }
+  roughness = saturate(roughness);
+
+  if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
+  {
+    float3 tangent   = normalize(input.tangentW);
+    float3 bitangent = normalize(cross(normal, tangent)) * input.tangentSign;
+    float3 normalSample = g_textures[material.normalTextureIndex].Sample(g_linearSampler, input.uv).xyz * 2.0f - 1.0f;
+    normalSample.z      = sqrt(saturate(1.0f - dot(normalSample.xy, normalSample.xy)));
+    normal = normalize(mul(float3x3(tangent, bitangent, normal), normalSample));
+  }
+
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
   float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y));
-  const bool noSun       = g_frameData.renderMode == RENDER_MODE_NO_SUN;
-  const bool noLocalLights = g_frameData.renderMode == RENDER_MODE_NO_LOCAL_LIGHTS;
-  float3 lit     = (noSun ? 0.0f : calcSunLighting(albedo, normal, viewDir, material)) +
-                   (noLocalLights ? 0.0f : calcLocalLighting(albedo, normal, viewDir, input.posW, material));
+  const bool noSun = g_frameData.renderMode == RENDER_MODE_NO_SUN;
+  float3 lit = (noSun ? 0.0f : calcSunLighting(albedo, normal, viewDir, roughness)) +
+               calcLocalLighting(albedo, normal, viewDir, input.posW, roughness);
 
   float3 emissive = 0.0f;
   if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)

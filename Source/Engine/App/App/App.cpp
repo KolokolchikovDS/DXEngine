@@ -137,8 +137,6 @@ void app::CApp::gameLoop()
     m_renderMode = RENDER_MODE_NO_TONEMAP;
   if (m_input.keyboardAction("RenderMode6")->state() == input::EActionState::Triggered)
     m_renderMode = RENDER_MODE_NO_SUN;
-  if (m_input.keyboardAction("RenderMode7")->state() == input::EActionState::Triggered)
-    m_renderMode = RENDER_MODE_NO_LOCAL_LIGHTS;
 
   const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->state() == input::EActionState::Triggered;
   if (debugToggleHeld && !m_debugTogglePrev)
@@ -270,9 +268,6 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction renderMode6{"RenderMode6", input::EKeyboardInputType::ButtonDown, '6'};
   m_input.attachKeyboardAction("RenderMode6", std::move(renderMode6));
-
-  input::CKeyboardAction renderMode7{"RenderMode7", input::EKeyboardInputType::ButtonDown, '7'};
-  m_input.attachKeyboardAction("RenderMode7", std::move(renderMode7));
 
   input::CKeyboardAction toggleDebug{"ToggleDebug", input::EKeyboardInputType::ButtonDown, VK_OEM_3};
   m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));

@@ -102,7 +102,6 @@ enum
   RENDER_MODE_NORMALS = 4,
   RENDER_MODE_NO_TONEMAP = 5,
   RENDER_MODE_NO_SUN = 6,
-  RENDER_MODE_NO_LOCAL_LIGHTS = 7,
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic
@@ -266,6 +265,7 @@ enum
   MATERIAL_FLAG_HAS_EMISSIVE = 1 << 4,
   MATERIAL_FLAG_ALPHA_MASK = 1 << 5,
   MATERIAL_FLAG_TRANSPARENT = 1 << 6,
+  MATERIAL_FLAG_SPEC_GLOSS = 1 << 7,
 };
 
 struct GpuMaterialData
