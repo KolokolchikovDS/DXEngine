@@ -225,5 +225,6 @@ namespace core
     double cpuTime = 0.0;
     double gpuTime = 0.0;
     double mspf    = 0.0;
+    double waitTime = 0.0;
   };
 }

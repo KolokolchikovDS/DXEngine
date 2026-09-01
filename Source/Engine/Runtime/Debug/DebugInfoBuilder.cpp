@@ -81,6 +81,7 @@ namespace debug
         g_frameTime,
         g_cpuTime,
         g_gpuTime,
+        g_waitTime,
         g_space0,
         g_headerScene,
         g_sceneObjects,
@@ -129,6 +130,7 @@ namespace debug
     m_rowIndices.frameTime       = m_textContainer.rowIndex(g_frameTime.staticPart);
     m_rowIndices.cpuTime         = m_textContainer.rowIndex(g_cpuTime.staticPart);
     m_rowIndices.gpuTime         = m_textContainer.rowIndex(g_gpuTime.staticPart);
+    m_rowIndices.waitTime        = m_textContainer.rowIndex(g_waitTime.staticPart);
     m_rowIndices.sceneObjects    = m_textContainer.rowIndex(g_sceneObjects.staticPart);
     m_rowIndices.cpuRam          = m_textContainer.rowIndex(g_cpuRam.staticPart);
     m_rowIndices.gpuVram         = m_textContainer.rowIndex(g_gpuVram.staticPart);
@@ -160,6 +162,7 @@ namespace debug
       setRowMs(m_rowIndices.frameTime, timer.mspf);
       setRowMs(m_rowIndices.cpuTime, timer.cpuTime);
       setRowMs(m_rowIndices.gpuTime, timer.gpuTime);
+      setRowMs(m_rowIndices.waitTime, timer.waitTime);
     }
     setRowU32(m_rowIndices.sceneObjects, info.entityCount);
 

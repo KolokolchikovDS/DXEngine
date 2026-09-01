@@ -166,6 +166,7 @@ void app::CApp::gameLoop()
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
+  m_timer.waitFrameLimit();
 }
 
 core::DebugInfoData app::CApp::debugInfoData() const

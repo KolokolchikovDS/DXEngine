@@ -26,6 +26,13 @@ double timer::CTimer::getTotalTime() const noexcept
   return static_cast<double>((m_currTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
 }
 
+double timer::CTimer::now() const noexcept
+{
+  if (m_isStopped)
+    return static_cast<double>((m_stopTime - m_pausedTime) - m_baseTime) * m_secondsPerCount;
+  return static_cast<double>((qpcNow() - m_pausedTime) - m_baseTime) * m_secondsPerCount;
+}
+
 void timer::CTimer::reset() noexcept
 {
   const int64 now = qpcNow();

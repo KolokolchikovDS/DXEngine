@@ -10,6 +10,7 @@ namespace timer
     CTimer();
     double getDeltaTime() const noexcept { return m_deltaTime; }
     double getTotalTime() const noexcept;
+    double now() const noexcept;
     void reset() noexcept;
     void start() noexcept;
     void stop() noexcept;

@@ -18,6 +18,7 @@ export namespace debug
   export CDebugRawString g_frameTime{U"Frame Time: ", U""};
   export CDebugRawString g_cpuTime{U"CPU Time: ", U""};
   export CDebugRawString g_gpuTime{U"GPU Time: ", U""};
+  export CDebugRawString g_waitTime{U"Wait Time: ", U""};
   export CDebugRawString g_space0{U"", U""};
 
   // Scene

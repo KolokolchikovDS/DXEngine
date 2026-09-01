@@ -42,6 +42,7 @@ namespace debug
       size_t frameTime = 0;
       size_t cpuTime = 0;
       size_t gpuTime = 0;
+      size_t waitTime = 0;
       size_t sceneObjects = 0;
       size_t cpuRam = 0;
       size_t gpuVram = 0;

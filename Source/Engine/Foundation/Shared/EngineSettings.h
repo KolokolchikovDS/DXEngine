@@ -70,6 +70,11 @@
 // ---------- Performance ----------
 #define GPU_STATS_SAMPLE_INTERVAL 60
 
+// ---------- Frame limit ----------
+// Maximum frames per second; the frame loop spins until the frame budget is reached.
+// Set to 0 to disable the limit.
+#define FPS_LIMIT 300
+
 // ---------- Culling & LOD ----------
 #define LOD_PIXEL_THRESHOLD 1.0f
 #define CONE_CULL_MIN_PIXEL_RADIUS 6.0f
