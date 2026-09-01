@@ -107,16 +107,16 @@ float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 po
     float3 lightDir;
     float atten = 1.0f;
 
-    float3 toLight = light.position - posW;
+    float3 toLight = light.positionAndRange.xyz - posW;
     float dist     = length(toLight);
-    lightDir              = toLight / max(dist, 1e-4f);
+    lightDir       = toLight / max(dist, 1e-4f);
     atten          = 1.0f / (1.0f + dist * dist);
 
-    if (light.type == LIGHT_TYPE_SPOT)
+    if (asuint(light.typeAndAngles.y) == LIGHT_TYPE_SPOT)
     {
-      float cosAng = dot(-lightDir, normalize(light.direction));
-      float inner  = cos(light.innerConeAngle);
-      float outer  = cos(light.outerConeAngle);
+      float cosAng = dot(-lightDir, normalize(light.directionAndIntensity.xyz));
+      float inner  = cos(light.colorAndAngles.w);
+      float outer  = cos(light.typeAndAngles.x);
       atten *= saturate((cosAng - outer) / max(inner - outer, 1e-4f));
     }
 
@@ -130,7 +130,7 @@ float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 po
     float specStrength = 1.0f - roughness;
     float spec    = specStrength * pow(NdotH, specPower);
 
-    color += (diffuse + spec) * light.color * light.intensity * atten;
+    color += (diffuse + spec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten;
   }
 
   return color;

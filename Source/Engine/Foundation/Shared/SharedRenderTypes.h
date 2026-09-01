@@ -102,17 +102,13 @@ enum
   RENDER_MODE_NORMALS = 4,
 };
 
+// 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic
 struct LightData
 {
-  FLOAT3 position;
-  float range;
-  FLOAT3 direction;
-  float intensity;
-  FLOAT3 color;
-  float innerConeAngle;
-  float outerConeAngle;
-  UINT32 type;
-  float padding[2];
+  FLOAT4 positionAndRange;      // xyz = position, w = range
+  FLOAT4 directionAndIntensity; // xyz = direction, w = intensity
+  FLOAT4 colorAndAngles;        // rgb = color, w = innerConeAngle
+  FLOAT4 typeAndAngles;         // x = outerConeAngle, y = type
 };
 
 struct SunData

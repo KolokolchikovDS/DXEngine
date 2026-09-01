@@ -379,15 +379,12 @@ void ecs::CScene::updateLights()
   m_ecsWorld.forEach(
       [&](core::EntityId, const PositionComp& pos, const RotationComp& rot, const LightComp& light)
       {
+        const auto direction = math::rotatedForwardVec(rot.rotation);
         LightData data{};
-        data.position       = pos.position;
-        data.direction      = math::rotatedForwardVec(rot.rotation);
-        data.color          = light.color;
-        data.intensity      = light.intensity;
-        data.range          = light.range;
-        data.innerConeAngle = light.innerConeAngle;
-        data.outerConeAngle = light.outerConeAngle;
-        data.type           = static_cast<uint32>(light.type);
+        data.positionAndRange      = Vec4{pos.position.x(), pos.position.y(), pos.position.z(), light.range};
+        data.directionAndIntensity = Vec4{direction.x(), direction.y(), direction.z(), light.intensity};
+        data.colorAndAngles        = Vec4{light.color.x(), light.color.y(), light.color.z(), light.innerConeAngle};
+        data.typeAndAngles         = Vec4{light.outerConeAngle, static_cast<float>(light.type), 0.0f, 0.0f};
         m_lights.push_back(data);
       });
 }
