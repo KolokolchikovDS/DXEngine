@@ -256,6 +256,23 @@ void MS(
   }
 }
 
+float acesCurve(float x)
+{
+  const float a = 2.51f;
+  const float b = 0.03f;
+  const float c = 2.43f;
+  const float d = 0.59f;
+  const float e = 0.14f;
+  return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
+}
+
+float3 applyTonemap(float3 linearColor)
+{
+  const float luminance          = dot(linearColor, float3(0.2126f, 0.7152f, 0.0722f));
+  const float tonemappedLuminance = acesCurve(luminance);
+  return linearColor * (tonemappedLuminance / max(luminance, 1e-6f));
+}
+
 float4 PS(MeshOutput input) : SV_TARGET
 {
   if (g_frameData.renderMode == RENDER_MODE_MESHLET_COLOR)
@@ -288,5 +305,7 @@ float4 PS(MeshOutput input) : SV_TARGET
     emissive = g_textures[material.emissiveTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.emissiveFactor.rgb;
 
   float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
-  return float4(ambient + lit + emissive, alpha);
+  const float3 hdrColor    = (ambient + lit + emissive) * TONEMAP_EXPOSURE;
+  const float3 outputColor = (g_frameData.renderMode == RENDER_MODE_NO_TONEMAP) ? hdrColor : applyTonemap(hdrColor);
+  return float4(outputColor, alpha);
 }

@@ -33,12 +33,15 @@
 #define SUN_DIRECTION_X 0.3f
 #define SUN_DIRECTION_Y -0.8f
 #define SUN_DIRECTION_Z 0.75f
-#define SUN_INTENSITY 1.2f
+#define SUN_INTENSITY 1.0f
 #define SUN_COLOR_R 1.0f
 #define SUN_COLOR_G 0.95f
 #define SUN_COLOR_B 0.9f
-#define AMBIENT_LOW 0.04f
-#define AMBIENT_HIGH 0.08f
+#define AMBIENT_LOW 0.06f
+#define AMBIENT_HIGH 0.12f
+
+// ---------- Exposure ----------
+#define TONEMAP_EXPOSURE 1.0f
 
 // ---------- Debug overlay ----------
 #define DEBUG_TEXT_COLOR_R 0.0f

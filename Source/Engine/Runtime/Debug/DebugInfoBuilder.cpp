@@ -233,6 +233,9 @@ namespace debug
       case RENDER_MODE_NORMALS:
         m_rowText = U"4 - Normals";
         break;
+      case RENDER_MODE_NO_TONEMAP:
+        m_rowText = U"5 - No Tonemap";
+        break;
       default:
         m_rowText = U"?";
         break;
