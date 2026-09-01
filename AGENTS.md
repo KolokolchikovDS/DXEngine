@@ -29,6 +29,8 @@ Boost, googletest, WinPixEventRuntime.
 
 - Configure: `cmake --preset default` (outputs into `build/`)
 - Build: `cmake --build build --config Debug|Release|RelWithDebInfo`
+- Use `RelWithDebInfo` for test/verification builds - optimized speed plus debug
+  symbols for stack traces; fall back to `Debug` only when debugging specific issues
 - Binaries land in `build/out/<Config>/bin`
 - Warnings are errors (`/WX`) - new code must compile clean at `/W4`
 - Shaders recompile via ShaderMake; editing shared headers (`SharedRenderTypes.h`,
