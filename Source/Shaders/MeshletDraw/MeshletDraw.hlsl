@@ -337,16 +337,14 @@ float4 PS(MeshOutput input) : SV_TARGET
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
   float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y));
-  const bool noSun = g_frameData.renderMode == RENDER_MODE_NO_SUN;
-  float3 lit = (noSun ? 0.0f : calcSunLighting(albedo, normal, viewDir, roughness)) +
-               calcLocalLighting(albedo, normal, viewDir, input.posW, roughness);
+  float3 lit = (g_frameData.renderMode == RENDER_MODE_LIT)
+                   ? calcSunLighting(albedo, normal, viewDir, roughness)
+                   : calcLocalLighting(albedo, normal, viewDir, input.posW, roughness);
 
   float3 emissive = 0.0f;
   if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
     emissive = g_textures[material.emissiveTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.emissiveFactor.rgb;
 
   float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
-  const float3 hdrColor    = (ambient + lit + emissive) * TONEMAP_EXPOSURE;
-  const float3 outputColor = (g_frameData.renderMode == RENDER_MODE_NO_TONEMAP) ? hdrColor : applyTonemap(hdrColor);
-  return float4(outputColor, alpha);
+  return float4(applyTonemap((ambient + lit + emissive) * TONEMAP_EXPOSURE), alpha);
 }

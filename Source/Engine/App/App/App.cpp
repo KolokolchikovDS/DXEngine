@@ -128,15 +128,13 @@ void app::CApp::gameLoop()
   if (m_input.keyboardAction("RenderMode1")->state() == input::EActionState::Triggered)
     m_renderMode = RENDER_MODE_LIT;
   if (m_input.keyboardAction("RenderMode2")->state() == input::EActionState::Triggered)
-    m_renderMode = RENDER_MODE_MESHLET_COLOR;
+    m_renderMode = RENDER_MODE_NIGHT;
   if (m_input.keyboardAction("RenderMode3")->state() == input::EActionState::Triggered)
-    m_renderMode = RENDER_MODE_WIREFRAME;
+    m_renderMode = RENDER_MODE_MESHLET_COLOR;
   if (m_input.keyboardAction("RenderMode4")->state() == input::EActionState::Triggered)
-    m_renderMode = RENDER_MODE_NORMALS;
+    m_renderMode = RENDER_MODE_WIREFRAME;
   if (m_input.keyboardAction("RenderMode5")->state() == input::EActionState::Triggered)
-    m_renderMode = RENDER_MODE_NO_TONEMAP;
-  if (m_input.keyboardAction("RenderMode6")->state() == input::EActionState::Triggered)
-    m_renderMode = RENDER_MODE_NO_SUN;
+    m_renderMode = RENDER_MODE_NORMALS;
 
   const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->state() == input::EActionState::Triggered;
   if (debugToggleHeld && !m_debugTogglePrev)
@@ -265,9 +263,6 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction renderMode5{"RenderMode5", input::EKeyboardInputType::ButtonDown, '5'};
   m_input.attachKeyboardAction("RenderMode5", std::move(renderMode5));
-
-  input::CKeyboardAction renderMode6{"RenderMode6", input::EKeyboardInputType::ButtonDown, '6'};
-  m_input.attachKeyboardAction("RenderMode6", std::move(renderMode6));
 
   input::CKeyboardAction toggleDebug{"ToggleDebug", input::EKeyboardInputType::ButtonDown, VK_OEM_3};
   m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));

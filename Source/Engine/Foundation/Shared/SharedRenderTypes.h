@@ -96,12 +96,11 @@ enum
 
 enum
 {
-  RENDER_MODE_LIT = 1,
-  RENDER_MODE_MESHLET_COLOR = 2,
-  RENDER_MODE_WIREFRAME = 3,
-  RENDER_MODE_NORMALS = 4,
-  RENDER_MODE_NO_TONEMAP = 5,
-  RENDER_MODE_NO_SUN = 6,
+  RENDER_MODE_LIT = 1, // day: sun only, local lights off
+  RENDER_MODE_NIGHT = 2, // night: local lights only, sun off
+  RENDER_MODE_MESHLET_COLOR = 3,
+  RENDER_MODE_WIREFRAME = 4,
+  RENDER_MODE_NORMALS = 5,
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic

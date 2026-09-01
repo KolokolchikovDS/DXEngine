@@ -222,22 +222,19 @@ namespace debug
     switch (renderMode)
     {
       case RENDER_MODE_LIT:
-        m_rowText = U"1 - Lit";
+        m_rowText = U"1 - Day";
+        break;
+      case RENDER_MODE_NIGHT:
+        m_rowText = U"2 - Night";
         break;
       case RENDER_MODE_MESHLET_COLOR:
-        m_rowText = U"2 - Meshlet Colors";
+        m_rowText = U"3 - Meshlet Colors";
         break;
       case RENDER_MODE_WIREFRAME:
-        m_rowText = U"3 - Wireframe";
+        m_rowText = U"4 - Wireframe";
         break;
       case RENDER_MODE_NORMALS:
-        m_rowText = U"4 - Normals";
-        break;
-      case RENDER_MODE_NO_TONEMAP:
-        m_rowText = U"5 - No Tonemap";
-        break;
-      case RENDER_MODE_NO_SUN:
-        m_rowText = U"6 - No Sun";
+        m_rowText = U"5 - Normals";
         break;
       default:
         m_rowText = U"?";
