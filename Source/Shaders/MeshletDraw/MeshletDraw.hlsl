@@ -283,6 +283,10 @@ float4 PS(MeshOutput input) : SV_TARGET
   float3 lit     = calcSunLighting(albedo, normal, viewDir, material) +
                    calcLocalLighting(albedo, normal, viewDir, input.posW, material);
 
+  float3 emissive = 0.0f;
+  if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
+    emissive = g_textures[material.emissiveTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.emissiveFactor.rgb;
+
   float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
-  return float4(ambient + lit, alpha);
+  return float4(ambient + lit + emissive, alpha);
 }
