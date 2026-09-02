@@ -372,7 +372,7 @@ float4 PS(MeshOutput input) : SV_TARGET
     float3 bitangent = normalize(cross(normal, tangent)) * input.tangentSign;
     float3 normalSample = g_textures[material.normalTextureIndex].Sample(g_linearSampler, input.uv).xyz * 2.0f - 1.0f;
     normalSample.z      = sqrt(saturate(1.0f - dot(normalSample.xy, normalSample.xy)));
-    normal = normalize(mul(float3x3(tangent, bitangent, normal), normalSample));
+    normal = normalize(mul(normalSample, float3x3(tangent, bitangent, normal)));
   }
 
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
