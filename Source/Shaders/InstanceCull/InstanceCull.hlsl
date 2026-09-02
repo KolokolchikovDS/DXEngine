@@ -68,18 +68,21 @@ void CS(uint dtid : SV_DispatchThreadID)
 
     [flatten] if (visible)
     {
-      float dist  = distance(frustum.cone.tip, meshCenterWorld);
-      uint lodIdx = selectLOD(
-          instancedBatch.lodsOffset,
-          instancedBatch.lodsCount,
-          dist,
-          maxScale,
-          camera.proj,
-          resolution,
-          g_meshLods);
+      if (instancedBatch.lodsCount > 0)
+      {
+        float dist = distance(frustum.cone.tip, meshCenterWorld);
+        uint lodIdx = selectLOD(
+            instancedBatch.lodsOffset,
+            instancedBatch.lodsCount,
+            dist,
+            maxScale,
+            camera.proj,
+            resolution,
+            g_meshLods);
 
-      activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
-      localMeshletCount = activeLOD.meshletCount;
+        activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
+        localMeshletCount = activeLOD.meshletCount;
+      }
     }
   }
 
