@@ -428,9 +428,10 @@ void ecs::CScene::updateFrameConstants()
   auto pCamera = cameraView.getPtr<PerspectiveCameraComp>();
   CHECK_MSG(pCamera, "updateFrameConstants - PerspectiveCameraComp is missing");
 
+  const float nearClip   = pCamera->zNear;
   const float farClip    = pCamera->zFar;
   const auto aspectRatio = static_cast<float>(m_window.width) / static_cast<float>(m_window.height);
-  const auto projRow     = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, 1.0f, farClip);
+  const auto projRow     = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, nearClip, farClip);
 
   const auto viewRow = math::createLookAtMatrix(
       pPosition->position,
