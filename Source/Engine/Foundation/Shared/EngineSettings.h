@@ -33,7 +33,7 @@
 #define SUN_DIRECTION_X 0.3f
 #define SUN_DIRECTION_Y -0.8f
 #define SUN_DIRECTION_Z 0.75f
-#define SUN_INTENSITY 1.0f
+#define SUN_INTENSITY 3.0f
 #define SUN_COLOR_R 1.0f
 #define SUN_COLOR_G 0.95f
 #define SUN_COLOR_B 0.9f

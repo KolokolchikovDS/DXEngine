@@ -19,7 +19,7 @@ import Engine.Foundation.Math;
 namespace
 {
   constexpr float c_lightFixtureThreshold      = 2.5f;
-  constexpr float c_lightFixtureIntensityScale = 0.15f;
+  constexpr float c_lightFixtureIntensityScale = 0.5f;
   constexpr float c_minFixtureIntensity        = 2.0f;
   constexpr float c_maxFixtureIntensity        = 15.0f;
 

@@ -2,6 +2,9 @@
 #include "SharedConstants.h"
 #include "Include/Utils.hlsli"
 
+#define ML_NAMESPACE
+#include "Include/ml.hlsli"
+
 cbuffer PushConstants : register(b0)
 {
   uint g_drawListIndex;
@@ -98,25 +101,20 @@ float3 loadVertexTangent(uint vertexIndex)
   return normalize(tangent);
 }
 
-float3 calcSunLighting(float3 albedo, float3 normal, float3 viewDir, float roughness)
+float3 calcSunLighting(float3 albedo, float3 rf0, float3 normal, float3 viewDir, float linearRoughness)
 {
   SunData sun = g_frameData.sun;
 
   float3 lightDir = -normalize(sun.directionAndIntensity.xyz);
-  float  NdotL    = saturate(dot(normal, lightDir));
-  float3 diffuse  = albedo * NdotL;
 
-  float3 halfDir    = normalize(lightDir + viewDir);
-  float  NdotH      = saturate(dot(normal, halfDir));
+  float3 cDiff;
+  float3 cSpec;
+  ml::BRDF::DirectLighting(normal, lightDir, viewDir, rf0, linearRoughness, cDiff, cSpec);
 
-  float specPower    = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
-  float specStrength = 1.0f - roughness;
-  float spec         = specStrength * pow(NdotH, specPower);
-
-  return (diffuse + spec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
+  return (cDiff * albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
 }
 
-float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 posW, float roughness)
+float3 calcLocalLighting(float3 albedo, float3 rf0, float3 normal, float3 viewDir, float3 posW, float linearRoughness)
 {
   float3 color = 0.0f;
 
@@ -142,16 +140,11 @@ float3 calcLocalLighting(float3 albedo, float3 normal, float3 viewDir, float3 po
       atten *= saturate((cosAng - outer) / max(inner - outer, 1e-4f));
     }
 
-    float NdotL   = saturate(dot(normal, lightDir));
-    float3 diffuse = albedo * NdotL;
+    float3 cDiff;
+    float3 cSpec;
+    ml::BRDF::DirectLighting(normal, lightDir, viewDir, rf0, linearRoughness, cDiff, cSpec);
 
-    float3 halfDir      = normalize(lightDir + viewDir);
-    float NdotH   = saturate(dot(normal, halfDir));
-    float specPower = max(2.0f / (roughness * roughness + 1e-4f) - 2.0f, 2.0f);
-    float specStrength = 1.0f - roughness;
-    float spec    = specStrength * pow(NdotH, specPower);
-
-    color += (diffuse + spec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten;
+    color += (cDiff * albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten;
   }
 
   return color;
@@ -297,6 +290,44 @@ float3 applyTonemap(float3 linearColor)
   return linearColor * (tonemappedLuminance / max(luminance, 1e-6f));
 }
 
+struct MaterialParams
+{
+  float3 albedo;
+  float3 rf0;
+  float linearRoughness;
+};
+
+MaterialParams resolveMaterialParams(GpuMaterialData material, float3 baseColor, float4 mrSample)
+{
+  const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
+
+  float roughness = material.metallicRoughnessFactor.y;
+  float metalness = material.metallicRoughnessFactor.x;
+  float3 dielectricRf0 = float3(0.04f, 0.04f, 0.04f);
+
+  if (hasMR)
+  {
+    if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
+    {
+      float3 specColor = mrSample.rgb;
+      dielectricRf0 = specColor;
+      roughness     = 1.0f - mrSample.a;
+      metalness     = max(max(specColor.r, specColor.g), specColor.b);
+    }
+    else
+    {
+      roughness = mrSample.g * material.metallicRoughnessFactor.y;
+      metalness = mrSample.b * material.metallicRoughnessFactor.x;
+    }
+  }
+
+  MaterialParams params;
+  params.albedo          = baseColor * saturate(1.0f - metalness);
+  params.rf0             = lerp(dielectricRf0, baseColor, metalness);
+  params.linearRoughness = sqrt(saturate(roughness));
+  return params;
+}
+
 float4 PS(MeshOutput input) : SV_TARGET
 {
   if (g_frameData.renderMode == RENDER_MODE_MESHLET_COLOR)
@@ -313,18 +344,15 @@ float4 PS(MeshOutput input) : SV_TARGET
   GpuMaterialData material = g_materials[input.materialIndex];
 
   float4 baseColorSample = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv);
-  float3 albedo = baseColorSample.rgb * material.baseColorFactor.rgb;
 
   if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
     clip(baseColorSample.a - material.alphaCutoff);
 
-  float roughness = material.metallicRoughnessFactor.y;
-  if (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS)
-  {
-    float4 mrSample = g_textures[material.metallicRoughnessTextureIndex].Sample(g_linearSampler, input.uv);
-    roughness = (material.flags & MATERIAL_FLAG_SPEC_GLOSS) ? 1.0f - mrSample.a : mrSample.g;
-  }
-  roughness = saturate(roughness);
+  float4 mrSample = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS)
+                        ? g_textures[material.metallicRoughnessTextureIndex].Sample(g_linearSampler, input.uv)
+                        : float4(0.0f, 0.0f, 0.0f, 0.0f);
+
+  const MaterialParams params = resolveMaterialParams(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {
@@ -337,10 +365,14 @@ float4 PS(MeshOutput input) : SV_TARGET
 
   float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
 
-  float3 ambient = albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y));
+  float ao = 1.0f;
+  if (material.flags & MATERIAL_FLAG_HAS_OCCLUSION)
+    ao = g_textures[material.occlusionTextureIndex].Sample(g_linearSampler, input.uv).r;
+
+  float3 ambient = params.albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y)) * ao;
   float3 lit = (g_frameData.renderMode == RENDER_MODE_LIT)
-                   ? calcSunLighting(albedo, normal, viewDir, roughness)
-                   : calcLocalLighting(albedo, normal, viewDir, input.posW, roughness);
+                   ? calcSunLighting(params.albedo, params.rf0, normal, viewDir, params.linearRoughness)
+                   : calcLocalLighting(params.albedo, params.rf0, normal, viewDir, input.posW, params.linearRoughness);
 
   float3 emissive = 0.0f;
   if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
