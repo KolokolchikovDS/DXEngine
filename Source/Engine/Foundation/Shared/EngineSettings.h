@@ -33,12 +33,17 @@
 #define SUN_DIRECTION_X 0.3f
 #define SUN_DIRECTION_Y -0.8f
 #define SUN_DIRECTION_Z 0.75f
-#define SUN_INTENSITY 3.0f
+#define SUN_INTENSITY 4.5f
 #define SUN_COLOR_R 1.0f
 #define SUN_COLOR_G 0.95f
 #define SUN_COLOR_B 0.9f
-#define AMBIENT_LOW 0.06f
-#define AMBIENT_HIGH 0.12f
+#define SKY_AMBIENT_GROUND_R 0.25f
+#define SKY_AMBIENT_GROUND_G 0.25f
+#define SKY_AMBIENT_GROUND_B 0.26f
+#define SKY_AMBIENT_SKY_R 0.25f
+#define SKY_AMBIENT_SKY_G 0.28f
+#define SKY_AMBIENT_SKY_B 0.36f
+#define SUN_AMBIENT_SCALE 0.15f
 
 // ---------- Exposure ----------
 #define TONEMAP_EXPOSURE 1.0f

@@ -309,10 +309,8 @@ MaterialParams resolveMaterialParams(GpuMaterialData material, float3 baseColor,
   {
     if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
     {
-      float3 specColor = mrSample.rgb;
-      dielectricRf0 = specColor;
+      dielectricRf0 = mrSample.rgb;
       roughness     = 1.0f - mrSample.a;
-      metalness     = max(max(specColor.r, specColor.g), specColor.b);
     }
     else
     {
@@ -326,6 +324,20 @@ MaterialParams resolveMaterialParams(GpuMaterialData material, float3 baseColor,
   params.rf0             = lerp(dielectricRf0, baseColor, metalness);
   params.linearRoughness = sqrt(saturate(roughness));
   return params;
+}
+
+float3 calcAmbient(float3 albedo, float3 normal, float ao)
+{
+  SunData sun = g_frameData.sun;
+
+  const float3 groundColor = float3(SKY_AMBIENT_GROUND_R, SKY_AMBIENT_GROUND_G, SKY_AMBIENT_GROUND_B);
+  const float3 skyColor    = float3(SKY_AMBIENT_SKY_R, SKY_AMBIENT_SKY_G, SKY_AMBIENT_SKY_B);
+
+  float3 sunDir  = -normalize(sun.directionAndIntensity.xyz);
+  float3 skyAmb  = lerp(groundColor, skyColor, saturate(normal.y));
+  float  sunSide = SUN_AMBIENT_SCALE * saturate(dot(normal, sunDir));
+
+  return albedo * (skyAmb + sun.colorAndPadding.xyz * sunSide) * ao;
 }
 
 float4 PS(MeshOutput input) : SV_TARGET
@@ -369,7 +381,7 @@ float4 PS(MeshOutput input) : SV_TARGET
   if (material.flags & MATERIAL_FLAG_HAS_OCCLUSION)
     ao = g_textures[material.occlusionTextureIndex].Sample(g_linearSampler, input.uv).r;
 
-  float3 ambient = params.albedo * lerp(AMBIENT_LOW, AMBIENT_HIGH, saturate(normal.y)) * ao;
+  float3 ambient = calcAmbient(params.albedo, normal, ao);
   float3 lit = (g_frameData.renderMode == RENDER_MODE_LIT)
                    ? calcSunLighting(params.albedo, params.rf0, normal, viewDir, params.linearRoughness)
                    : calcLocalLighting(params.albedo, params.rf0, normal, viewDir, input.posW, params.linearRoughness);
