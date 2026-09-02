@@ -233,12 +233,13 @@ void MS(
   uint linearMeshletIdx    = gid.y * MS_GROUP_X + gid.x;
   uint visibleMeshletCount = g_frameCounters.Load((g_drawListIndex == 0) ? VISIBLE_MESHLETS_COUNTER_OFFSET : VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET);
   bool isValidMeshlet      = linearMeshletIdx < visibleMeshletCount;
+  uint clampedMeshletIdx   = isValidMeshlet ? linearMeshletIdx : 0;
 
   MeshletRenderItem meshletRi;
   if (g_drawListIndex == 0)
-    meshletRi = g_meshletRenderItems[linearMeshletIdx];
+    meshletRi = g_meshletRenderItems[clampedMeshletIdx];
   else
-    meshletRi = g_transparentMeshletRenderItems[linearMeshletIdx];
+    meshletRi = g_transparentMeshletRenderItems[clampedMeshletIdx];
 
   uint2 vertexTriangleCount = calcVertexTriangleCount(meshletRi.packedCounts, isValidMeshlet);
   uint vertexCount = vertexTriangleCount.x;
