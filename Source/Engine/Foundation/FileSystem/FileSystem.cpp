@@ -111,15 +111,23 @@ bool core::writeFile(const std::filesystem::path& name, const void* data, size_t
 std::filesystem::path core::getDirectoryWithExecutable()
 {
   namespace fs = std::filesystem;
-  std::wstring buf(260, L'\0');
 
-  DWORD len = GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
-  if (len == 0)
+  std::wstring buffer(260, L'\0');
+  for (;;)
   {
-    logError("GetModuleFileNameW was failed");
-    return std::filesystem::path();
-  }
+    const DWORD written = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
+    if (written == 0)
+    {
+      logError("GetModuleFileNameW was failed");
+      return std::filesystem::path();
+    }
 
-  fs::path result = buf;
-  return result.parent_path();
+    if (written < buffer.size())
+    {
+      buffer.resize(written);
+      return fs::path(buffer).parent_path();
+    }
+
+    buffer.resize(buffer.size() * 2);
+  }
 }
