@@ -1,6 +1,7 @@
 module;
 #include <filesystem>
 #include <fstream>
+#include <cstdlib>
 #include <windows.h>
 module Engine.Foundation.FileSystem;
 import Engine.Foundation.Blob;
@@ -67,21 +68,22 @@ std::unique_ptr<core::CBlob> core::readFile(const std::filesystem::path& name)
     return nullptr;
   }
 
-  std::unique_ptr<char[]> buf{new(std::nothrow) char[size]};
+  void* buf = std::malloc(size);
   if (buf == nullptr)
   {
     logError("failed to allocate memory");
     return nullptr;
   }
 
-  file.read(buf.get(), static_cast<std::streamsize>(size));
+  file.read(static_cast<char*>(buf), static_cast<std::streamsize>(size));
   if (!file.good())
   {
+    std::free(buf);
     logError("read error");
     return nullptr;
   }
 
-  return makeUniquePtr<CBlob>(buf.release(), size);
+  return makeUniquePtr<CBlob>(buf, size);
 }
 
 bool core::writeFile(const std::filesystem::path& name, const void* data, size_t size)
