@@ -76,6 +76,9 @@ namespace asset
       case core::EImageEncoding::DDS:
         hr = DirectX::LoadFromDDSMemory(bytes, size, DirectX::DDS_FLAGS_NONE, nullptr, scratch);
         break;
+      case core::EImageEncoding::KTX2:
+        logWarning("KTX2 textures are not supported by the decoder, using the fallback texture: ", raw.debugName);
+        return {};
       default:
         logError("Unsupported texture encoding for decoder: ", raw.debugName);
         return {};
@@ -116,13 +119,15 @@ namespace asset
           static_cast<DirectX::TEX_COMPRESS_FLAGS>(compressFlags),
           0.0f,
           compressed);
-      if (FAILED(compressResult))
+      if (SUCCEEDED(compressResult))
       {
-        logError("Failed to compress texture: ", raw.debugName);
-        return {};
+        scratch     = std::move(compressed);
+        finalFormat = targetFormat;
       }
-      scratch = std::move(compressed);
-      finalFormat = targetFormat;
+      else
+      {
+        logWarning("Failed to compress texture, keeping uncompressed data: ", raw.debugName);
+      }
     }
 
     if (semantic == core::ETextureSemantic::BaseColor || semantic == core::ETextureSemantic::Emissive ||
