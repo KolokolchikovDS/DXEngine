@@ -21,7 +21,7 @@ namespace gfx
   export class CFrameGraph
   {
   public:
-    CFrameGraph(nvrhi::DeviceHandle device, const CRenderResourceManager& resourceManager)
+    CFrameGraph(nvrhi::DeviceHandle device, CRenderResourceManager& resourceManager)
       : m_device{device},
         m_resourceManager{resourceManager}
     {
@@ -31,9 +31,7 @@ namespace gfx
 
     void render(nvrhi::CommandListHandle cmd, const RenderFrameContext& context);
 
-    void resize()
-    {
-    }
+    void resize();
 
     void addPass(ERenderPassInstance, CRenderPass pass);
 
@@ -43,7 +41,7 @@ namespace gfx
 
   private:
     nvrhi::DeviceHandle m_device;
-    const CRenderResourceManager& m_resourceManager;
+    CRenderResourceManager& m_resourceManager;
 
     FVector<CRenderPass> m_renderPasses;
     FVector<FString> m_passNames;

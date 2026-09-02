@@ -68,6 +68,11 @@ namespace gfx
     }
   }
 
+  void CFrameGraph::resize()
+  {
+    m_resourceManager.resizeWindowTextures();
+  }
+
   void CFrameGraph::addPass(ERenderPassInstance, CRenderPass pass)
   {
     m_passNames.push_back(pass.passDesc().shaderName());

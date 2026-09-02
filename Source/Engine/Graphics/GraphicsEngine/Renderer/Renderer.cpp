@@ -59,6 +59,7 @@ void gfx::CRenderer::beginFrame()
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   m_frameIndex = m_frameManager.beginFrame();
   m_renderResources.beginFrame(m_frameIndex);
+  m_frameGraph.resize();
 }
 
 void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
@@ -97,5 +98,4 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
 void gfx::CRenderer::onWindowSizeChanged(int32 width, int32 height)
 {
   m_frameManager.resize(width, height);
-  m_frameGraph.resize();
 }

@@ -47,6 +47,7 @@ namespace gfx
       m_frameIndex = frameIndex;
       ++m_frameCount;
     }
+    void resizeWindowTextures() { m_textureManager.resizeWindowTextures(); }
     void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);
 
     void allocateFont(core::GpuFontData font);

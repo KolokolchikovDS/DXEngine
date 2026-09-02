@@ -2,6 +2,7 @@ module;
 #include <d3d12.h>
 #include <dxgi1_6.h>
 #include <nvrhi/d3d12.h>
+#include <Core/CheckMacros.h>
 module Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.NativeFactory;
 import Engine.Graphics.RHI.DX12.NativeDevice;
@@ -286,15 +287,25 @@ void CD3D12FrameManager::resizeSwapChain()
     if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET)
     {
       logFatal("Failed to resize swap chain, DEVICE_REMOVED or DEVICE_RESET");
-      return;
+      BROKEN_INVARIANT("Swap chain resize failed with device removed/reset");
     }
-    logFatal("Failed to resize swap chain");
-    return;
-  }
 
-  DXGI_SWAP_CHAIN_DESC1 desc1{};
-  m_swapChain->GetDesc1(&desc1) >> Check;
-  m_swapChainDesc = desc1;
+    logError("Failed to resize swap chain, re-creating render targets at the current size and retrying next frame");
+
+    DXGI_SWAP_CHAIN_DESC1 currentDesc{};
+    m_swapChain->GetDesc1(&currentDesc) >> Check;
+    m_swapChainDesc              = currentDesc;
+    m_backBufferParams.backBufferWidth  = static_cast<int32>(currentDesc.Width);
+    m_backBufferParams.backBufferHeight = static_cast<int32>(currentDesc.Height);
+
+    m_isNeedResize.store(true, std::memory_order_relaxed);
+  }
+  else
+  {
+    DXGI_SWAP_CHAIN_DESC1 desc1{};
+    m_swapChain->GetDesc1(&desc1) >> Check;
+    m_swapChainDesc = desc1;
+  }
 
   createRenderTargets();
   createFrameBuffers();

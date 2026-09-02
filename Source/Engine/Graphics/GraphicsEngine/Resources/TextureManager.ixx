@@ -25,6 +25,21 @@ namespace gfx
     const CTexture& texture(ETextureInstance instance) const { return m_textures.at(instance); }
     CTexture& texture(ETextureInstance instance) { return m_textures.at(instance); }
 
+    void resizeWindowTextures()
+    {
+      const auto& window = m_frameManager.currentFrameBufferDimensions();
+      const uint32 width = static_cast<uint32>(window.width);
+      const uint32 height = static_cast<uint32>(window.height);
+      auto& msaaTexture = m_textures.at(ETextureInstance::ScreenSpaceTextMsaa);
+      auto& resolveTexture = m_textures.at(ETextureInstance::ScreenSpaceTextResolveTexture);
+
+      if (msaaTexture.width() == width && msaaTexture.height() == height)
+        return;
+
+      msaaTexture.resize(width, height);
+      resolveTexture.resize(width, height);
+    }
+
     size_t totalMemoryBytes() const
     {
       size_t total = 0;
