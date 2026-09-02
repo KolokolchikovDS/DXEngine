@@ -110,7 +110,7 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
 
   bufferInserter(
       EBufferInstance::MeshletLods,
-      CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_meshletTrianglesCapacity, sizeof(MeshLod), 1});
+      CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_lodsCapacity, sizeof(MeshLod), 1});
 
   bufferInserter(
       EBufferInstance::Materials,
