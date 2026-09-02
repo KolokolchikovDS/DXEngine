@@ -24,6 +24,7 @@ import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Logger;
+import Engine.Foundation.EventSystem;
 
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
@@ -33,6 +34,8 @@ import <memory>;
 import <cassert>;
 import <string>;
 import <format>;
+import <thread>;
+import <chrono>;
 
 using namespace ecs;
 
@@ -101,6 +104,9 @@ app::CApp::CApp()
   m_ecsScene.init();
   defaultInputRegistration();
   createTestScene();
+
+  m_pauseHandler  = createEventHandler(&getEventStorage().OnPauseApp, this, &CApp::onAppPaused);
+  m_resumeHandler = createEventHandler(&getEventStorage().OnResumeApp, this, &CApp::onAppResumed);
 }
 
 std::optional<int32> app::CApp::go()
@@ -109,6 +115,12 @@ std::optional<int32> app::CApp::go()
   {
     if (const auto oEcode = wnd::CWindow::processMessages(); oEcode.has_value())
       return oEcode.value();
+
+    if (m_appPaused)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      continue;
+    }
 
     gameLoop();
   }

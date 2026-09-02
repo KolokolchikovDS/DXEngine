@@ -8,6 +8,7 @@ import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.EventSystem;
 
 import Engine.Graphics.Renderer;
 import Engine.Graphics.Core.Types;
@@ -33,6 +34,8 @@ namespace app
     void gameLoop();
     void createTestScene();
     void defaultInputRegistration();
+    void onAppPaused() { m_appPaused = true; }
+    void onAppResumed() { m_appPaused = false; }
     core::DebugInfoData debugInfoData() const;
 
     uint32 m_renderMode = RENDER_MODE_LIT;
@@ -40,7 +43,11 @@ namespace app
     bool m_showDebugInfo = false;
     bool m_debugTogglePrev = false;
     bool m_cullingTogglePrev = false;
+    bool m_appPaused = false;
     SunData m_sun{};
+
+    EventHandler<> m_pauseHandler;
+    EventHandler<> m_resumeHandler;
 
     CAppTimer m_timer;
     wnd::CWindow m_window;
