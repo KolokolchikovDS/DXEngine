@@ -306,7 +306,8 @@ void app::CApp::buildTextTest()
     for (const char character : source)
       target.push_back(static_cast<char32_t>(static_cast<unsigned char>(character)));
   };
-
+ 
+  lines.push_back(TestLine{U" ", 20.0f, &defaultFont});
   FU32String header = U"Text test — fonts: ";
   for (size_t idx = 0; idx < fontChain.size(); ++idx)
   {
@@ -323,10 +324,10 @@ void app::CApp::buildTextTest()
     FU32String nameLine = U"== ";
     appendU32Text(nameLine, font->name);
     nameLine += U" ==";
-    lines.push_back(TestLine{std::move(nameLine), 32.0f, font});
+    lines.push_back(TestLine{std::move(nameLine), 36.0f, font});
 
     lines.push_back(TestLine{
-        U"ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789",
+        U"ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 @ ",
         48.0f,
         font});
   }
