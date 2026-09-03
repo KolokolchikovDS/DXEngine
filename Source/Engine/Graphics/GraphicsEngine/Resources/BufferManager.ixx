@@ -35,6 +35,7 @@ namespace gfx
     GlyphPrimitives,
     GlyphRenderItems,
     TextRenderQueue,
+    TextGroupMap,
 
     // Transient
     FrameCounts,

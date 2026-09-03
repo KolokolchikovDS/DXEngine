@@ -4,6 +4,7 @@ module;
 #include <Core/CheckMacros.h>
 #include <algorithm>
 #include <cstring>
+#include <numeric>
 module Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.Logger;
@@ -92,6 +93,7 @@ auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessM
 
   auto& instanceTransforms = m_bufferManager.buffer(EBufferInstance::InstanceTransforms);
   auto& textRenderQueue  = m_bufferManager.buffer(EBufferInstance::TextRenderQueue);
+  auto& textGroupMap     = m_bufferManager.buffer(EBufferInstance::TextGroupMap);
   auto& debugLines       = m_bufferManager.buffer(EBufferInstance::DebugLinesRenderQueue);
   auto& frameDataBuff    = m_bufferManager.buffer(EBufferInstance::FrameData);
   auto& instancedBatches = m_bufferManager.buffer(EBufferInstance::InstancesBatches);
@@ -111,6 +113,9 @@ auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessM
     textRenderQueue.updateData(cmdList, m_frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
     debugLines.updateData(cmdList, m_frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
     instancedBatches.updateData(cmdList, m_frameIndex, m_instancedBatchesLocal.data(), m_instancedBatchesLocal.size());
+
+    buildTextGroupMap(renderInfo.characters);
+    textGroupMap.updateData(cmdList, m_frameIndex, m_textGroupMapLocal.data(), m_textGroupMapLocal.size());
 
     meshletCandidates.reserve(cmdList, m_maxVisibleMeshlets);
     visibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
@@ -349,6 +354,25 @@ const gfx::MeshRenderItem& gfx::CRenderResourceManager::meshletRenderItem(core::
   if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
     return it->second;
   BROKEN_INVARIANT("Mesh id not found");
+}
+
+void gfx::CRenderResourceManager::buildTextGroupMap(const FVector<core::CharacterRenderPayload>& characters)
+{
+  m_textGroupMapLocal.clear();
+
+  const auto groupCount = std::accumulate(
+      characters.begin(),
+      characters.end(),
+      size_t{0},
+      [](size_t total, const core::CharacterRenderPayload& character) { return total + character.glyphletCount; });
+  m_textGroupMapLocal.reserve(groupCount);
+
+  for (size_t idx = 0; idx < characters.size(); ++idx)
+  {
+    const auto& character = characters[idx];
+    for (uint32 chunk = 0; chunk < character.glyphletCount; ++chunk)
+      m_textGroupMapLocal.push_back(TextGroupMapping{static_cast<uint32>(idx), character.glyphIndex + chunk});
+  }
 }
 
 void gfx::CRenderResourceManager::updateLocalInstancedBatches(const core::SceneRenderInfo& renderInfo)

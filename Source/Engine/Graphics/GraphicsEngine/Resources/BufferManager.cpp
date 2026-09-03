@@ -7,10 +7,11 @@ module Engine.Graphics.BufferManager;
 
 import Engine.Foundation.Constants;
 
-constexpr size_t c_glyphVerticesCapacity   = 10 * 1024;
-constexpr size_t c_glyphPrimitivesCapacity = 10 * 1024;
-constexpr size_t c_glyphsCapacity          = 256;
-constexpr size_t c_textRenderQueueCapacity = 1024;
+constexpr size_t c_glyphVerticesCapacity   = 512 * 1024;
+constexpr size_t c_glyphPrimitivesCapacity = 512 * 1024;
+constexpr size_t c_glyphsCapacity          = 16 * 1024;
+constexpr size_t c_textRenderQueueCapacity = 16 * 1024;
+constexpr size_t c_textGroupMapCapacity    = 64 * 1024;
 
 constexpr size_t c_verticesCapacity         = 64 * 1024;
 constexpr size_t c_meshletsCapacity         = 16 * 1024;
@@ -48,6 +49,7 @@ namespace
       case gfx::EBufferInstance::InstancesBatches:
       case gfx::EBufferInstance::FrameData:
       case gfx::EBufferInstance::TextRenderQueue:
+      case gfx::EBufferInstance::TextGroupMap:
       case gfx::EBufferInstance::DebugLinesRenderQueue:
         return true;
       default:
@@ -119,6 +121,11 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
   bufferInserter(
       EBufferInstance::TextRenderQueue,
       CBuffer{m_device, EBufferType::StructuredSrv, "Text Render Queue ", c_textRenderQueueCapacity, sizeof(core::CharacterRenderPayload),
+              core::c_numFlyFrames});
+
+  bufferInserter(
+      EBufferInstance::TextGroupMap,
+      CBuffer{m_device, EBufferType::StructuredSrv, "Text Group Map ", c_textGroupMapCapacity, sizeof(TextGroupMapping),
               core::c_numFlyFrames});
 
   bufferInserter(

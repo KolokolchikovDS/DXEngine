@@ -45,6 +45,12 @@ struct DebugLinesCount
   float padding[3];
 };
 
+struct TextGroupMapping
+{
+  UINT32 characterQueueIndex;
+  UINT32 glyphletIndex;
+};
+
 enum
 {
   FRUSTUM_PLANE_LEFT = 0,

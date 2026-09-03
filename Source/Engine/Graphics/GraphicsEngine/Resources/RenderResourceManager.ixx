@@ -72,6 +72,8 @@ namespace gfx
     size_t geometryBufferMemoryBytes() const { return m_bufferManager.geometryMemoryBytes(); }
     size_t renderTargetMemoryBytes() const { return m_textureManager.totalMemoryBytes(); }
 
+    size_t textGroupCount() const noexcept { return m_textGroupMapLocal.size(); }
+
     size_t textureMemoryBytes() const
     {
       size_t total = 0;
@@ -97,6 +99,7 @@ namespace gfx
 
   private:
     void updateLocalInstancedBatches(const core::SceneRenderInfo&);
+    void buildTextGroupMap(const FVector<core::CharacterRenderPayload>&);
 
     nvrhi::DeviceHandle m_device;
     size_t m_frameIndex = 0;
@@ -107,6 +110,7 @@ namespace gfx
     CSamplerCache m_samplers;
 
     FVector<InstancedBatch> m_instancedBatchesLocal;
+    FVector<TextGroupMapping> m_textGroupMapLocal;
     uint32 m_maxVisibleMeshlets = 0;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
     FHashFlatMap<core::CGpuTextureId, nvrhi::TextureHandle> m_textures;

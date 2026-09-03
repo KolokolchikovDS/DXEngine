@@ -6,6 +6,7 @@ module;
 #include  <ranges>
 #include  <optional>
 #include  <algorithm>
+#include  <array>
 module Engine.Runtime.Assets.Font.Builder;
 
 import Engine.Runtime.Assets.Tools.TTFParser;
@@ -18,7 +19,8 @@ import Engine.Foundation.Math;
 
 namespace
 {
-  constexpr size_t c_glyphMeshSizeLimit = 128;
+  constexpr size_t c_meshletMaxVertices  = 128;
+  constexpr size_t c_meshletMaxTriangles = 128;
 
   float isLeft(const Vec2& vertexA, const Vec2& vertexB, const Vec2& vertexC)
   {
@@ -238,14 +240,70 @@ namespace
     return result;
   }
 
-  void checkGlyphPrimitivesAndVerticesSize(const core::GlyphMeshData& mesh, uint32 unicode )
+  bool appendMeshletTriangle(
+      core::GlyphMeshData& meshlet,
+      FHashFlatMap<uint32, uint32>& globalToLocal,
+      const core::GlyphMeshData& source,
+      const Vec3UI& triangle,
+      core::EGlyphPrimitiveType primitiveType)
   {
-    if (mesh.vertices.size() > c_glyphMeshSizeLimit)
-      logWarning("Number of glyph ", unicode, " vertices - ", mesh.vertices.size());
-    if (mesh.triangles.size() > c_glyphMeshSizeLimit)
-      logWarning("Number of glyph ", unicode, " triangles - ", mesh.triangles.size());
-    if (mesh.primitiveTypes.size() > c_glyphMeshSizeLimit)
-      logWarning("Number of glyph ", unicode, " primitiveTypes - ", mesh.primitiveTypes.size());
+    std::array<uint32, 3> localIndices;
+    const std::array<uint32, 3> globalIndices{triangle.x(), triangle.y(), triangle.z()};
+    uint32 newVertexCount = 0;
+    for (uint32 corner = 0; corner < 3; ++corner)
+    {
+      const uint32 globalIndex = globalIndices[corner];
+      if (const auto it = globalToLocal.find(globalIndex); it != globalToLocal.end())
+        localIndices[corner] = it->second;
+      else
+        localIndices[corner] = static_cast<uint32>(meshlet.vertices.size()) + newVertexCount++;
+    }
+
+    if (meshlet.triangles.size() + 1 > c_meshletMaxTriangles || meshlet.vertices.size() + newVertexCount > c_meshletMaxVertices)
+      return false;
+
+    for (uint32 corner = 0; corner < 3; ++corner)
+    {
+      const uint32 globalIndex = globalIndices[corner];
+      if (!globalToLocal.contains(globalIndex))
+      {
+        globalToLocal.emplace(globalIndex, localIndices[corner]);
+        meshlet.vertices.push_back(source.vertices[globalIndex]);
+      }
+    }
+
+    meshlet.triangles.emplace_back(localIndices[0], localIndices[1], localIndices[2]);
+    meshlet.primitiveTypes.push_back(primitiveType);
+    return true;
+  }
+
+  FVector<core::GlyphMeshData> buildGlyphMeshlets(const core::GlyphMeshData& glyphMesh)
+  {
+    assert(glyphMesh.triangles.size() == glyphMesh.primitiveTypes.size());
+
+    FVector<core::GlyphMeshData> meshlets;
+    core::GlyphMeshData current;
+    FHashFlatMap<uint32, uint32> globalToLocal;
+
+    for (size_t triIndex = 0; triIndex < glyphMesh.triangles.size(); ++triIndex)
+    {
+      const auto& triangle      = glyphMesh.triangles[triIndex];
+      const auto primitiveType  = glyphMesh.primitiveTypes[triIndex];
+
+      if (!appendMeshletTriangle(current, globalToLocal, glyphMesh, triangle, primitiveType))
+      {
+        meshlets.push_back(std::move(current));
+        current        = {};
+        globalToLocal.clear();
+        // A single triangle always fits into an empty meshlet
+        appendMeshletTriangle(current, globalToLocal, glyphMesh, triangle, primitiveType);
+      }
+    }
+
+    if (!current.triangles.empty())
+      meshlets.push_back(std::move(current));
+
+    return meshlets;
   }
 }
 
@@ -267,9 +325,8 @@ core::FontRawData asset::loadFontImpl(const FString& fontName)
     if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
     {
       core::GlyphRawData grd;
-      grd.mesh = buildGlyphMesh(glyph);
-      checkGlyphPrimitivesAndVerticesSize(grd.mesh, glyph.character);
-      
+      grd.meshlets = buildGlyphMeshlets(buildGlyphMesh(glyph));
+
       core::GlyphLayoutData gld{};
       gld.advanceWidth    = glyph.advance_width;
       gld.leftSideBearing = glyph.left_side_bearing;

@@ -30,6 +30,12 @@ namespace gfx
     return *this;
   }
 
+  CRenderPassDesc& CRenderPassDesc::setUseAmplificationShader(bool value) noexcept
+  {
+    m_useAmplificationShader = value;
+    return *this;
+  }
+
   CRenderPassDesc& CRenderPassDesc::setWireframeVariant(bool value) noexcept
   {
     m_wireframeVariant = value;

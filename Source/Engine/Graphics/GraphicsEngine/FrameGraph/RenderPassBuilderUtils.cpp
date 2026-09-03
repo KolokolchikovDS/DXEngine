@@ -202,7 +202,7 @@ namespace
       case ERenderPassType::Compute:
         return nvrhi::ShaderType::Compute;
       case ERenderPassType::Meshlet:
-        return nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel;
+        return nvrhi::ShaderType::Mesh | nvrhi::ShaderType::Pixel | nvrhi::ShaderType::Amplification;
       case ERenderPassType::Graphics:
         return nvrhi::ShaderType::Vertex | nvrhi::ShaderType::Pixel;
       default: NOT_IMPLEMENTED()
@@ -273,6 +273,9 @@ nvrhi::MeshletPipelineHandle gfx::createMeshletPipeline(
                  .setPixelShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Pixel))
                  .addBindingLayout(layout)
                  .setPrimType(nvrhi::PrimitiveType::TriangleList);
+
+  if (desc.useAmplificationShader())
+    psoDesc.setAmplificationShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Amplification));
 
   if (bindlessLayout)
     psoDesc.addBindingLayout(bindlessLayout);

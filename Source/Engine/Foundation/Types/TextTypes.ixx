@@ -33,6 +33,7 @@ export namespace core
     Vec2 pos;
     float scale;
     uint32 glyphIndex;
+    uint32 glyphletCount = 1;
   };
 
   struct GlyphMeshData
@@ -71,7 +72,7 @@ export namespace core
 
   struct GlyphRawData
   {
-    GlyphMeshData mesh;
+    FVector<GlyphMeshData> meshlets;
     GlyphLayoutData layout;
   };
 
@@ -96,6 +97,7 @@ export namespace core
   {
     GlyphLayoutData layout;
     GlyphletBufferIndex index;
+    uint32 glyphletCount = 1;
   };
 
   struct FontData

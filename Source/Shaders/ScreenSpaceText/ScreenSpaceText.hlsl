@@ -20,15 +20,44 @@ struct CharacterRenderInfo
 {
   float2 pos;
   float scale;
-  uint character;
+  uint character; // first glyphlet index
+  uint glyphletCount;
 };
 
 StructuredBuffer<CharacterRenderInfo> g_textToRender : register(t4);
+StructuredBuffer<TextGroupMapping> g_groupMap : register(t5);
 
 cbuffer PushConstants : register(b0)
 {
   float4x4 g_projMatrix;
+  float4 g_panelRect;
+  uint g_glyphCount;  // number of characters in the queue
+  uint g_totalGroups; // number of mesh-shader groups (group map size)
+  uint g_padding0;
+  uint g_padding1;
 };
+
+struct TextPayload
+{
+  uint dummy;
+};
+
+groupshared TextPayload g_textPayload;
+groupshared uint s_totalGroups;
+
+[numthreads(128, 1, 1)]
+void AS(uint gtid : SV_GroupThreadID)
+{
+  s_totalGroups = 0;
+  GroupMemoryBarrierWithGroupSync();
+
+  for (uint characterIndex = gtid; characterIndex < g_glyphCount; characterIndex += 128u)
+    InterlockedAdd(s_totalGroups, g_textToRender[characterIndex].glyphletCount);
+
+  GroupMemoryBarrierWithGroupSync();
+
+  DispatchMesh(min(s_totalGroups, min(g_totalGroups, 65535u)), 1, 1, g_textPayload);
+}
 
 struct VertOut
 {
@@ -52,12 +81,14 @@ struct PixelIn
 void MS(
     uint gtid : SV_GroupThreadID,
     uint gid : SV_GroupID,
+    in payload TextPayload payload,
     out indices uint3 outputTriangles[128],
     out vertices VertOut outputVertices[128],
     out primitives PrimOutput outputPrimAttr[128])
 {
-  const uint glyphIndex = g_textToRender[gid].character;
-  const GlyphletInfo glyphletInfo = g_glyphletBuffer[glyphIndex];
+  const TextGroupMapping mapping = g_groupMap[gid];
+  const CharacterRenderInfo character = g_textToRender[mapping.characterQueueIndex];
+  const GlyphletInfo glyphletInfo = g_glyphletBuffer[mapping.glyphletIndex];
 
   SetMeshOutputCounts(glyphletInfo.vertexCount, glyphletInfo.primitiveCount);
 
@@ -68,7 +99,7 @@ void MS(
   }
   if (gtid < glyphletInfo.vertexCount)
   {
-    float2 position = g_textToRender[gid].pos + g_vertexBuffer[glyphletInfo.vertexStartIndex + gtid] * g_textToRender[gid].scale;
+    float2 position = character.pos + g_vertexBuffer[glyphletInfo.vertexStartIndex + gtid] * character.scale;
     outputVertices[gtid].position = mul(float4(position, 0.0f, 1.0f), g_projMatrix);
   }
 }

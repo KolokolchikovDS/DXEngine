@@ -41,8 +41,9 @@ core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData&
     {
       const auto& [unicode, glyphData] = *glyphIt;
       core::CharacterRenderPayload glyphResult;
-      glyphResult.scale      = opt.fontSize;
-      glyphResult.glyphIndex = glyphData.index;
+      glyphResult.scale         = opt.fontSize;
+      glyphResult.glyphIndex    = glyphData.index;
+      glyphResult.glyphletCount = glyphData.glyphletCount;
 
       if (prevGlyphInRow.has_value())
       {

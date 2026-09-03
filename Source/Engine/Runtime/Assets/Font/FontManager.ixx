@@ -1,6 +1,7 @@
 module;
 #include <oneapi/tbb/scalable_allocator.h>
 #include <cassert>
+#include <algorithm>
 export module Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Runtime.Assets.Font.Builder;
@@ -64,24 +65,34 @@ namespace asset
 
     for (auto& [unicode, rawData] : fontRawData.glyphsRawData)
     {
-      auto& [mesh, layout] = rawData;
-      assert(mesh.triangles.size() == mesh.primitiveTypes.size());
+      auto& [meshlets, layout] = rawData;
 
-      core::GlyphRenderItem glyphlet;
-      glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
-      glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
-      glyphlet.vertexCount       = static_cast<uint32>(mesh.vertices.size());
-      glyphlet.primitiveCount    = static_cast<uint32>(mesh.triangles.size());
+      const auto firstGlyphletIndex = static_cast<uint32>(glyphlets.size());
 
-      for (const auto& v : mesh.vertices)
-        vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
+      for (const auto& meshlet : meshlets)
+      {
+        assert(meshlet.triangles.size() == meshlet.primitiveTypes.size());
 
-      triangles.append_range(mesh.triangles);
-      primitiveTypes.append_range(mesh.primitiveTypes);
-      glyphlets.push_back(std::move(glyphlet));
+        core::GlyphRenderItem glyphlet;
+        glyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
+        glyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
+        glyphlet.vertexCount       = static_cast<uint32>(meshlet.vertices.size());
+        glyphlet.primitiveCount    = static_cast<uint32>(meshlet.triangles.size());
+
+        for (const auto& v : meshlet.vertices)
+          vertices.push_back(Vec2{v.x() * scaleFactor, -v.y() * scaleFactor});
+
+        triangles.append_range(meshlet.triangles);
+        primitiveTypes.append_range(meshlet.primitiveTypes);
+        glyphlets.push_back(std::move(glyphlet));
+      }
+
+      if (meshlets.empty())
+        glyphlets.push_back(core::GlyphRenderItem{});
 
       core::GlyphRenderData grd;
-      grd.index = static_cast<uint32>(glyphlets.size()) - 1;
+      grd.index         = firstGlyphletIndex;
+      grd.glyphletCount = static_cast<uint32>(std::max<size_t>(1, meshlets.size()));
 
       grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
       grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;
