@@ -106,6 +106,7 @@ export namespace core
     FontMetaData metaData;
     FHashFlatMap<Unicode, GlyphRenderData> glyphsRenderData;
     FHashFlatMap<uint64, float> kerningTable;
+    GlyphRenderData missingGlyph{}; // .notdef-like stub for codepoints absent from the font
 
     bool operator==(const FontData& rhs) const noexcept
     {

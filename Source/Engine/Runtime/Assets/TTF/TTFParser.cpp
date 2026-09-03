@@ -743,16 +743,18 @@ namespace asset
 
       FVector<bool> glyph_loaded(static_cast<size_t>(max_profile.numGlyphs), false);
 
-      auto parse_glyph = [&](uint16 i,auto&&self) -> int8
+      // Parsed outlines are cached per glyph id; every cmap codepoint referencing a glyph id
+      // receives a copy, since multiple codepoints often share a single glyph id.
+      std::map<uint16, Glyph> parsed_glyphs;
+
+      auto parse_glyph = [&](uint16 i, auto&& self) -> int8
       {
         if (glyph_loaded[i])
           return 1;
 
-        const uint32 glyph_character_index = glyph_reverse_map[i];
-
-        Glyph& current_glyph      = font_data->glyphs[glyph_character_index];
+        Glyph& current_glyph = parsed_glyphs[i];
         current_glyph.glyph_index = static_cast<int16>(i);
-        current_glyph.character   = glyph_character_index;
+        current_glyph.character   = i;
 
         if (i < hhea_table.numberOfHMetrics)
         {
@@ -1122,18 +1124,14 @@ namespace asset
                 }
               }
 
-              auto glyph_reverse_map_find = glyph_reverse_map.find(glyphIndex);
-              if (glyph_reverse_map_find == glyph_reverse_map.end())
+              const auto composite_it = parsed_glyphs.find(glyphIndex);
+              if (composite_it == parsed_glyphs.end())
               {
                 logError("ttf-parser: composite glyph references unseen glyph: ", glyphIndex);
                 continue;
               }
 
-              const uint32 comp_char_index = glyph_reverse_map_find->second;
-              if (comp_char_index == 0)
-                continue;
-
-              const Glyph& composite_glyph_element = font_data->glyphs[comp_char_index];
+              const Glyph& composite_glyph_element = composite_it->second;
 
               auto transform_curve = [&xform](const Curve& in) -> Curve
               {
@@ -1177,9 +1175,15 @@ namespace asset
         return 0;
       };
 
-      for (const auto& [glyphId, character] : glyph_reverse_map)
+      for (const auto& [codepoint, glyphId] : glyph_map)
       {
         parse_glyph(glyphId, parse_glyph);
+        const auto glyph_it = parsed_glyphs.find(glyphId);
+        if (glyph_it == parsed_glyphs.end())
+          continue;
+        Glyph glyph_copy  = glyph_it->second;
+        glyph_copy.character = codepoint;
+        font_data->glyphs.emplace(codepoint, std::move(glyph_copy));
       }
 
       // Kerning table

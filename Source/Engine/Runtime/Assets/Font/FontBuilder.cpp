@@ -10,6 +10,7 @@ module;
 #include  <optional>
 #include  <algorithm>
 #include  <array>
+#include  <system_error>
 module Engine.Runtime.Assets.Font.Builder;
 
 import Engine.Runtime.Assets.Tools.TTFParser;
@@ -199,11 +200,14 @@ namespace
       Vec2 p0 = result.vertices[t.vertices[0]];
       Vec2 p1 = result.vertices[t.vertices[1]];
       Vec2 p2 = result.vertices[t.vertices[2]];
-      Vec2 center = (p0 + p1 + p2) * (1.0f / 3.0f);
-      
-      int wn = getWindingNumber(center, allContours);
-      
-      if (wn == 0) continue; 
+
+      // Keep the triangle if any of its vertices lies inside a contour: the center test drops thin
+      // boundary triangles of complex outlines (e.g. calligraphic strokes), producing holes
+      const int wn0 = getWindingNumber(p0, allContours);
+      const int wn1 = getWindingNumber(p1, allContours);
+      const int wn2 = getWindingNumber(p2, allContours);
+      if (wn0 == 0 && wn1 == 0 && wn2 == 0)
+        continue;
 
       result.triangles.emplace_back(t.vertices[0], t.vertices[1], t.vertices[2]);
       result.primitiveTypes.push_back(core::EGlyphPrimitiveType::Solid);
@@ -339,6 +343,13 @@ core::FontRawData asset::loadFontImpl(const FString& fontName)
 
 FHashFlatMap<uint32, core::GlyphRawData> glyphsRawData;
 
+  size_t totalMeshlets      = 0;
+  size_t totalVertices      = 0;
+  size_t totalTriangles     = 0;
+  size_t glyphsWithoutTriangles = 0;
+  size_t skippedGlyphs      = 0;
+  size_t maxMeshletsPerGlyph = 0;
+
   for (const auto& [_, glyph] : fontData.glyphs)
   {
     if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
@@ -348,11 +359,25 @@ FHashFlatMap<uint32, core::GlyphRawData> glyphsRawData;
       {
         grd.meshlets = buildGlyphMeshlets(buildGlyphMesh(glyph));
       }
-catch (const std::exception& e)
+      catch (const std::exception& e)
       {
         logError("Failed to build glyph U+", glyph.character, ": ", e.what());
+        ++skippedGlyphs;
         continue;
       }
+
+      bool glyphHasTriangles = false;
+      for (const auto& meshlet : grd.meshlets)
+      {
+        ++totalMeshlets;
+        totalVertices += meshlet.vertices.size();
+        totalTriangles += meshlet.triangles.size();
+        glyphHasTriangles |= !meshlet.triangles.empty();
+      }
+      if (grd.meshlets.size() > maxMeshletsPerGlyph)
+        maxMeshletsPerGlyph = grd.meshlets.size();
+      if (!glyphHasTriangles)
+        ++glyphsWithoutTriangles;
 
       core::GlyphLayoutData gld{};
       gld.advanceWidth    = glyph.advance_width;
@@ -369,5 +394,28 @@ catch (const std::exception& e)
   res.glyphsRawData = std::move(glyphsRawData);
   res.metaData      = fontData.meta_data;
   res.kerningTable  = std::move(fontData.kerning_table);
+
+  logInfo("Font ", fontName, ": ", res.glyphsRawData.size(), " glyphs built, ", skippedGlyphs, " skipped, ",
+          totalMeshlets, " meshlets, ", totalVertices, " vertices, ", totalTriangles, " triangles, ",
+          glyphsWithoutTriangles, " glyphs without triangles, max meshlets per glyph ", maxMeshletsPerGlyph);
   return res;
+}
+
+FVector<FString> asset::getFontFileNames()
+{
+  FVector<FString> result;
+
+  const auto fontsPath = core::getDirectoryWithExecutable() / "Resources" / "Fonts";
+  std::error_code errorCode;
+  for (auto it = std::filesystem::directory_iterator{fontsPath, errorCode};
+       it != std::filesystem::directory_iterator{};
+       it.increment(errorCode))
+  {
+    if (errorCode)
+      break;
+    if (it->is_regular_file() && it->path().extension() == ".ttf")
+      result.push_back(FString{it->path().stem().string()});
+  }
+
+  return result;
 }

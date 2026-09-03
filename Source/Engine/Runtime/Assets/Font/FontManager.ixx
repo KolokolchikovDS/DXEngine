@@ -2,6 +2,7 @@ module;
 #include <oneapi/tbb/scalable_allocator.h>
 #include <cassert>
 #include <algorithm>
+#include <array>
 export module Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Runtime.Assets.Font.Builder;
@@ -28,6 +29,14 @@ namespace asset
 
     bool containsFont(const FString& fontName) const { return m_fontData.contains(fontName); }
     const core::FontData& fontData(const FString& fontName) const { return m_fontData.at(fontName); }
+    FVector<FString> loadedFontNames() const
+    {
+      FVector<FString> result;
+      result.reserve(m_fontData.size());
+      for (const auto& [name, _] : m_fontData)
+        result.push_back(name);
+      return result;
+    }
     void loadFont(const FString& fontName);
 
   private:
@@ -97,12 +106,74 @@ namespace asset
       grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
       grd.layout.leftSideBearing = layout.leftSideBearing * scaleFactor;
       grd.layout.glyphCenter     = layout.glyphCenter * scaleFactor;
+      if (grd.layout.advanceWidth <= 0.0f)
+        grd.layout.advanceWidth = 0.6f; // fall back to a standard advance when the font lacks the metric
 
       result.glyphsRenderData.emplace(unicode, std::move(grd));
     }
 
+    // .notdef-like stub: stroked box in EM units, drawn for codepoints missing from the font
+    {
+      constexpr float c_stubWidth  = 0.62f;
+      constexpr float c_stubHeight = 0.75f;
+      constexpr float c_stubStroke = 0.07f;
+      constexpr float c_stubBottom = -0.30f;
+
+      const std::array<Vec2, 4> barOffsets{
+          Vec2{0.0f, 0.0f}, // left bar
+          Vec2{c_stubWidth - c_stubStroke, 0.0f}, // right bar
+          Vec2{0.0f, c_stubHeight - c_stubStroke}, // top bar
+          Vec2{0.0f, c_stubBottom}, // bottom bar
+      };
+      const bool isVertical[4] = {true, true, false, false};
+
+      core::GlyphRenderItem stubGlyphlet;
+      stubGlyphlet.vertexBaseIndex   = static_cast<uint32>(vertices.size());
+      stubGlyphlet.triangleBaseIndex = static_cast<uint32>(triangles.size());
+      stubGlyphlet.vertexCount       = 0;
+      stubGlyphlet.primitiveCount    = 0;
+
+      for (uint32 bar = 0; bar < 4; ++bar)
+      {
+        const Vec2 origin = barOffsets[bar];
+        const float width  = isVertical[bar] ? c_stubStroke : c_stubWidth;
+        const float height = isVertical[bar] ? c_stubHeight : c_stubStroke;
+
+        const std::array<Vec2, 4> corners{
+            Vec2{origin.x(), origin.y()},
+            Vec2{origin.x() + width, origin.y()},
+            Vec2{origin.x() + width, origin.y() + height},
+            Vec2{origin.x(), origin.y() + height},
+        };
+
+        const uint32 vertexBase = stubGlyphlet.vertexCount;
+        for (const auto& corner : corners)
+        {
+          vertices.push_back(Vec2{corner.x() * scaleFactor, -corner.y() * scaleFactor});
+          ++stubGlyphlet.vertexCount;
+        }
+
+        triangles.push_back(Vec3UI{vertexBase, vertexBase + 1, vertexBase + 2});
+        triangles.push_back(Vec3UI{vertexBase, vertexBase + 2, vertexBase + 3});
+        primitiveTypes.push_back(core::EGlyphPrimitiveType::Solid);
+        primitiveTypes.push_back(core::EGlyphPrimitiveType::Solid);
+        stubGlyphlet.primitiveCount += 2;
+      }
+
+      glyphlets.push_back(std::move(stubGlyphlet));
+
+      result.missingGlyph.index         = static_cast<uint32>(glyphlets.size()) - 1;
+      result.missingGlyph.glyphletCount = 1;
+      result.missingGlyph.layout.advanceWidth    = c_stubWidth * scaleFactor;
+      result.missingGlyph.layout.leftSideBearing = 0.0f;
+      result.missingGlyph.layout.glyphCenter     = Vec2{c_stubWidth * 0.5f * scaleFactor, (c_stubBottom + c_stubHeight) * 0.5f * scaleFactor};
+    }
+
     core::GpuFontData fontData{std::move(vertices), std::move(triangles), std::move(primitiveTypes), std::move(glyphlets)};
     m_gpuResourceManager.allocateFont(std::move(fontData));
+
+    if (const auto atGlyphIt = result.glyphsRenderData.find(U'@'); atGlyphIt != result.glyphsRenderData.end())
+      logInfo("Font ", fontName, ": '@' uses ", atGlyphIt->second.glyphletCount, " glyphlet(s)");
 
     m_fontData.emplace(result.name, std::move(result));
   }

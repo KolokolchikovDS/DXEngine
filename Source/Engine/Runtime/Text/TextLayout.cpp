@@ -22,6 +22,12 @@ namespace
     }
     return 0.0f;
   }
+
+  bool isInvisibleFormattingCharacter(core::Unicode character)
+  {
+    return (character >= 0x200B && character <= 0x200F) || // zero-width space, joiners, direction marks
+           (character >= 0xFE00 && character <= 0xFE0F);   // variation selectors
+  }
 }
 
 core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core::FontData*> fonts, TextLayoutOptions opt)
@@ -31,11 +37,21 @@ core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core:
 
   float spaceOffset = opt.spaceOffset * opt.fontSize;
 
+  struct PrevGlyph
+  {
+    const core::FontData* font;
+    const core::GlyphRenderData* glyphData;
+    core::Unicode unicode;
+  };
+  std::optional<PrevGlyph> prevGlyphInRow;
+
   Vec2 currentPos = opt.startPosition;
-  std::optional<std::pair<const core::FontData*, core::Unicode>> prevGlyphInRow;
 
   for (const auto character : line)
   {
+    if (isInvisibleFormattingCharacter(static_cast<core::Unicode>(character)))
+      continue;
+
     const core::FontData* font       = nullptr;
     const core::GlyphRenderData* glyphData = nullptr;
     for (const auto* candidateFont : fonts)
@@ -49,6 +65,13 @@ core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core:
       }
     }
 
+    if (!glyphData && character != ' ')
+    {
+      // Draw a stub for codepoints absent from all fonts
+      font      = fonts.front();
+      glyphData = &font->missingGlyph;
+    }
+
     if (glyphData)
     {
       core::CharacterRenderPayload glyphResult;
@@ -58,11 +81,11 @@ core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core:
 
       if (prevGlyphInRow.has_value())
       {
-        const auto [prevFont, prevUnicode] = *prevGlyphInRow;
+        const auto& prevGlyph = *prevGlyphInRow;
 
         float kerning = 0.0f;
-        if (prevFont == font)
-          kerning = kerningOffset(font->kerningTable, prevUnicode, static_cast<core::Unicode>(character));
+        if (prevGlyph.font == font)
+          kerning = kerningOffset(font->kerningTable, prevGlyph.unicode, static_cast<core::Unicode>(character));
 
         if (kerning > TEXT_KERNING_THRESHOLD)
         {
@@ -71,17 +94,16 @@ core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core:
         }
         else
         {
-          const auto prevGlyphIt = prevFont->glyphsRenderData.find(prevUnicode);
-          currentPos.x() += (prevGlyphIt->second.layout.advanceWidth + glyphData->layout.leftSideBearing) * opt.fontSize;
+          currentPos.x() += (prevGlyph.glyphData->layout.advanceWidth + glyphData->layout.leftSideBearing) * opt.fontSize;
           glyphResult.pos = currentPos;
         }
 
-        prevGlyphInRow = {font, static_cast<core::Unicode>(character)};
+        prevGlyphInRow = PrevGlyph{font, glyphData, static_cast<core::Unicode>(character)};
       }
       else
       {
         glyphResult.pos = currentPos;
-        prevGlyphInRow  = {font, static_cast<core::Unicode>(character)};
+        prevGlyphInRow  = PrevGlyph{font, glyphData, static_cast<core::Unicode>(character)};
       }
 
       result.glyphs.push_back(std::move(glyphResult));
@@ -89,15 +111,9 @@ core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core:
     else if (character == ' ')
     {
       if (prevGlyphInRow.has_value())
-      {
-        const auto [prevFont, prevUnicode] = *prevGlyphInRow;
-        const auto prevGlyphIt             = prevFont->glyphsRenderData.find(prevUnicode);
-        currentPos.x() += prevGlyphIt->second.layout.advanceWidth * opt.fontSize + spaceOffset;
-      }
+        currentPos.x() += prevGlyphInRow->glyphData->layout.advanceWidth * opt.fontSize + spaceOffset;
       else
-      {
         currentPos.x() += spaceOffset;
-      }
     }
   }
   result.width = currentPos.x() - opt.startPosition.x();
