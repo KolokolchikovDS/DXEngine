@@ -71,7 +71,6 @@
 #define TEXT_TEST_START_Y 20.0f
 #define TEXT_TEST_PADDING 8.0f
 #define TEXT_TEST_LINE_SPACING 1.5f
-#define TEXT_TEST_EMOJI_FONT "seguiemj"
 
 // ---------- Test scene ----------
 #define TEST_SCENE_STEP 50.0f

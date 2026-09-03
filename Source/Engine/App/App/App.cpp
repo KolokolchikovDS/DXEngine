@@ -5,7 +5,6 @@ module;
 #include <cmath>
 #include <algorithm>
 #include <span>
-#include <iostream>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -278,13 +277,7 @@ void app::CApp::buildTextTest()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
-  if (!m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT))
-  {
-    logInfo("Loading emoji font (one-time on first text test): ", TEXT_TEST_EMOJI_FONT);
-    m_assetManager.loadFont(TEXT_TEST_EMOJI_FONT);
-  }
-
-  // Full font chain: default font first, then all loaded fonts, emoji font included
+  // Full font chain: default font first, then all loaded fonts
   const auto loadedNames = m_assetManager.fontManager().loadedFontNames();
 
   FVector<const core::FontData*> fontChain;
@@ -323,8 +316,8 @@ void app::CApp::buildTextTest()
   }
   lines.push_back(TestLine{std::move(header), 20.0f, &defaultFont});
 
-  // Every font gets a name line and a full ASCII sample (letters and digits only) so that
-  // fonts with broken glyph loading are easy to spot; characters are never repeated in a line
+  // Every font gets a name line and a uniform ASCII sample (letters and digits only) so that
+  // fonts with broken glyph loading are easy to spot
   for (const auto* font : fontChain)
   {
     FU32String nameLine = U"== ";
@@ -338,30 +331,7 @@ void app::CApp::buildTextTest()
         font});
   }
 
-  const auto* emojiFont = m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT)
-      ? &m_assetManager.fontData(TEXT_TEST_EMOJI_FONT)
-      : &defaultFont;
-
-  FU32String emojiSample = U"😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥳😢😭😡👍👎👏🙏💪👀🧠💩👻🤖👽🎉🎂🎈🎁⌚📱💻🚗🚀✈️🚁🛸🌍🌕🌞⭐🌟⚡🔥💥💧🌈☔❄️🌊🍕🍔🍟🌭🍿🍺🍷☕💯💢💬❤️💛💚💙💜🖤💔❣️";
-  size_t emojiFound = 0;
-  size_t emojiMissing = 0;
-  for (const char32_t character : emojiSample)
-  {
-    if (emojiFont->glyphsRenderData.contains(static_cast<core::Unicode>(character)))
-      ++emojiFound;
-    else
-      ++emojiMissing;
-  }
-  std::cerr << "EMOJI CHECK: " << emojiFound << " of " << (emojiFound + emojiMissing) << " codepoints found in font " << emojiFont->name.c_str() << "\n";
-
-  lines.push_back(TestLine{std::move(emojiSample), 40.0f, emojiFont});
-
-  lines.push_back(TestLine{U"@ 8 9 A W M", 96.0f, &defaultFont});
-
   FU32String stats = U"Stats: ";
-  const auto atGlyphletCount = defaultFont.glyphsRenderData.at(U'@').glyphletCount;
-  utils::appendU32String(stats, atGlyphletCount);
-  stats += U" groups per @, ";
   utils::appendU32String(stats, static_cast<size_t>(fontChain.size()));
   stats += U" fonts";
   lines.push_back(TestLine{std::move(stats), 20.0f, &defaultFont});
