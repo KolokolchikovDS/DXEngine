@@ -586,37 +586,16 @@ namespace asset
       std::map<uint32, uint16> glyph_map;
       std::map<uint16, uint32> glyph_reverse_map;
 
-      bool valid_cmap_table = false;
-      for (uint16 i = 0; i < cmap_num_tables; ++i)
+      const auto parseCmapFormat4 = [&](uint32 subtableBase) -> bool
       {
-        uint16 platformID = 0, encodingID = 0;
-        uint32 cmap_subtable_offset = 0;
-        g_get2b(&platformID, data + cmap_offset);
-        cmap_offset += static_cast<uint32>(sizeof(uint16));
-        g_get2b(&encodingID, data + cmap_offset);
-        cmap_offset += static_cast<uint32>(sizeof(uint16));
-        g_get4b(&cmap_subtable_offset, data + cmap_offset);
-        cmap_offset += static_cast<uint32>(sizeof(uint32));
-
-        if (!((platformID == 0 && encodingID == 3) || (platformID == 3 && encodingID == 1)))
-          continue;
-
-        cmap_subtable_offset += cmap_table_entry->second.offsetPos;
-        uint16 format = 0, length = 0;
-        g_get2b(&format, data + cmap_subtable_offset);
-        cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
-        g_get2b(&length, data + cmap_subtable_offset);
-        cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
-
-        if (format != 4)
-          continue;
+        uint32 subtable_offset = subtableBase + static_cast<uint32>(sizeof(uint16)) * 2;
 
         uint16 language = 0, segCountX2 = 0;
-        g_get2b(&language, data + cmap_subtable_offset);
-        cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
-        g_get2b(&segCountX2, data + cmap_subtable_offset);
-        cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
-        cmap_subtable_offset += static_cast<uint32>(sizeof(uint16)) * 3;
+        g_get2b(&language, data + subtable_offset);
+        subtable_offset += static_cast<uint32>(sizeof(uint16));
+        g_get2b(&segCountX2, data + subtable_offset);
+        subtable_offset += static_cast<uint32>(sizeof(uint16));
+        subtable_offset += static_cast<uint32>(sizeof(uint16)) * 3;
 
         const uint16 segCount = static_cast<uint16>(segCountX2 >> 1);
         FVector<uint16> endCount(static_cast<size_t>(segCount));
@@ -626,16 +605,16 @@ namespace asset
 
         for (uint16 j = 0; j < segCount; ++j)
         {
-          g_get2b(&endCount[j], data + cmap_subtable_offset);
-          cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
+          g_get2b(&endCount[j], data + subtable_offset);
+          subtable_offset += static_cast<uint32>(sizeof(uint16));
         }
-        cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
+        subtable_offset += static_cast<uint32>(sizeof(uint16));
 
         for (uint16 j = 0; j < segCount; ++j)
         {
-          g_get2b(&startCount[j], data + cmap_subtable_offset);
-          g_get2b(&idDelta[j], data + cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount);
-          g_get2b(&idRangeOffset[j], data + cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount * 2);
+          g_get2b(&startCount[j], data + subtable_offset);
+          g_get2b(&idDelta[j], data + subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount);
+          g_get2b(&idRangeOffset[j], data + subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount * 2);
 
           if (idRangeOffset[j] == 0)
           {
@@ -649,7 +628,7 @@ namespace asset
           else
           {
             const uint32 glyph_address_offset =
-                cmap_subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount * 2;
+                subtable_offset + static_cast<uint32>(sizeof(uint16)) * segCount * 2;
 
             for (uint32 k = startCount[j]; k <= static_cast<uint32>(endCount[j]); ++k)
             {
@@ -662,12 +641,72 @@ namespace asset
               glyph_reverse_map[glyph_map_value] = k;
             }
           }
-          cmap_subtable_offset += static_cast<uint32>(sizeof(uint16));
+          subtable_offset += static_cast<uint32>(sizeof(uint16));
         }
-        valid_cmap_table = true;
-        break;
+        return true;
+      };
+
+      const auto parseCmapFormat12 = [&](uint32 subtableBase) -> bool
+      {
+        uint32 subtable_offset = subtableBase + static_cast<uint32>(sizeof(uint16)) * 2;
+
+        uint32 length = 0, language = 0, numGroups = 0;
+        g_get4b(&length, data + subtable_offset);
+        subtable_offset += static_cast<uint32>(sizeof(uint32));
+        g_get4b(&language, data + subtable_offset);
+        subtable_offset += static_cast<uint32>(sizeof(uint32));
+        g_get4b(&numGroups, data + subtable_offset);
+        subtable_offset += static_cast<uint32>(sizeof(uint32));
+
+        for (uint32 group = 0; group < numGroups; ++group)
+        {
+          uint32 startCharCode = 0, endCharCode = 0, startGlyphID = 0;
+          g_get4b(&startCharCode, data + subtable_offset);
+          subtable_offset += static_cast<uint32>(sizeof(uint32));
+          g_get4b(&endCharCode, data + subtable_offset);
+          subtable_offset += static_cast<uint32>(sizeof(uint32));
+          g_get4b(&startGlyphID, data + subtable_offset);
+          subtable_offset += static_cast<uint32>(sizeof(uint32));
+
+          for (uint32 k = startCharCode; k <= endCharCode; ++k)
+          {
+            const auto mapped = static_cast<uint16>(startGlyphID + (k - startCharCode));
+            glyph_map[k]             = mapped;
+            glyph_reverse_map[mapped] = k;
+          }
+        }
+        return true;
+      };
+
+      bool parsed_format4  = false;
+      bool parsed_format12 = false;
+      for (uint16 i = 0; i < cmap_num_tables; ++i)
+      {
+        uint16 platformID = 0, encodingID = 0;
+        uint32 cmap_subtable_offset = 0;
+        g_get2b(&platformID, data + cmap_offset);
+        cmap_offset += static_cast<uint32>(sizeof(uint16));
+        g_get2b(&encodingID, data + cmap_offset);
+        cmap_offset += static_cast<uint32>(sizeof(uint16));
+        g_get4b(&cmap_subtable_offset, data + cmap_offset);
+        cmap_offset += static_cast<uint32>(sizeof(uint32));
+
+        const uint32 subtableBase = cmap_table_entry->second.offsetPos + cmap_subtable_offset;
+        uint16 format = 0;
+        g_get2b(&format, data + subtableBase);
+
+        if (format == 12 && !parsed_format12 &&
+            ((platformID == 3 && encodingID == 10) || (platformID == 0 && encodingID == 4) || (platformID == 0 && encodingID == 6)))
+        {
+          parsed_format12 = parseCmapFormat12(subtableBase);
+        }
+        else if (format == 4 && !parsed_format4 && ((platformID == 0 && encodingID == 3) || (platformID == 3 && encodingID == 1)))
+        {
+          parsed_format4 = parseCmapFormat4(subtableBase);
+        }
       }
 
+      const bool valid_cmap_table = parsed_format4 || parsed_format12;
       if (!valid_cmap_table)
         logError("ttf-parser: No valid cmap table found");
 
@@ -1138,9 +1177,9 @@ namespace asset
         return 0;
       };
 
-      for (uint16 i = 0; i < max_profile.numGlyphs; ++i)
+      for (const auto& [glyphId, character] : glyph_reverse_map)
       {
-        parse_glyph(i, parse_glyph);
+        parse_glyph(glyphId, parse_glyph);
       }
 
       // Kerning table
@@ -1194,8 +1233,13 @@ namespace asset
             g_get2b(&kern_value, data + current_offset);
             current_offset += static_cast<uint32>(sizeof(int16));
 
-            const uint32 kern_left_char  = glyph_reverse_map[kern_left];
-            const uint32 kern_right_char = glyph_reverse_map[kern_right];
+            const auto leftIt  = glyph_reverse_map.find(kern_left);
+            const auto rightIt = glyph_reverse_map.find(kern_right);
+            if (leftIt == glyph_reverse_map.end() || rightIt == glyph_reverse_map.end())
+              continue;
+
+            const uint32 kern_left_char  = leftIt->second;
+            const uint32 kern_right_char = rightIt->second;
 
             const uint64 kern_key =
                 (static_cast<uint64>(kern_left_char) << 32) |

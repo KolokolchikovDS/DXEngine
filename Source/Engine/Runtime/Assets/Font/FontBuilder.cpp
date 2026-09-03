@@ -64,9 +64,10 @@ namespace
 
   bool isCharacterAllowed(uint32_t unicode)
   {
-    if (unicode >= 32 && unicode <= 126)
-      return true;
-    return false;
+    // Surrogates are never mapped by a cmap and cannot appear in valid UTF-32 text
+    if (unicode >= 0xD800 && unicode <= 0xDFFF)
+      return false;
+    return unicode >= 32 && unicode <= 0x10FFFF;
   }
 
   struct CurvedTriangle
