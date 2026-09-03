@@ -5,6 +5,7 @@ module;
 #include <cmath>
 #include <algorithm>
 #include <span>
+#include <iostream>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -329,11 +330,11 @@ void app::CApp::buildTextTest()
     FU32String nameLine = U"== ";
     appendU32Text(nameLine, font->name);
     nameLine += U" ==";
-    lines.push_back(TestLine{std::move(nameLine), 28.0f, font});
+    lines.push_back(TestLine{std::move(nameLine), 32.0f, font});
 
     lines.push_back(TestLine{
         U"ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789",
-        36.0f,
+        48.0f,
         font});
   }
 
@@ -341,10 +342,19 @@ void app::CApp::buildTextTest()
       ? &m_assetManager.fontData(TEXT_TEST_EMOJI_FONT)
       : &defaultFont;
 
-  lines.push_back(TestLine{
-      U"😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥳😢😭😡👍👎👏🙏💪👀🧠💩👻🤖👽🎉🎂🎈🎁⌚📱💻🚗🚀✈️🚁🛸🌍🌕🌞⭐🌟⚡🔥💥💧🌈☔❄️🌊🍕🍔🍟🌭🍿🍺🍷☕💯💢💬❤️💛💚💙💜🖤💔❣️",
-      40.0f,
-      emojiFont});
+  FU32String emojiSample = U"😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥳😢😭😡👍👎👏🙏💪👀🧠💩👻🤖👽🎉🎂🎈🎁⌚📱💻🚗🚀✈️🚁🛸🌍🌕🌞⭐🌟⚡🔥💥💧🌈☔❄️🌊🍕🍔🍟🌭🍿🍺🍷☕💯💢💬❤️💛💚💙💜🖤💔❣️";
+  size_t emojiFound = 0;
+  size_t emojiMissing = 0;
+  for (const char32_t character : emojiSample)
+  {
+    if (emojiFont->glyphsRenderData.contains(static_cast<core::Unicode>(character)))
+      ++emojiFound;
+    else
+      ++emojiMissing;
+  }
+  std::cerr << "EMOJI CHECK: " << emojiFound << " of " << (emojiFound + emojiMissing) << " codepoints found in font " << emojiFont->name.c_str() << "\n";
+
+  lines.push_back(TestLine{std::move(emojiSample), 40.0f, emojiFont});
 
   lines.push_back(TestLine{U"@ 8 9 A W M", 96.0f, &defaultFont});
 

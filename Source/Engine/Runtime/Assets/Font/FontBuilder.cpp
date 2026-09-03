@@ -320,20 +320,12 @@ core::FontRawData asset::loadFontImpl(const FString& fontName)
   core::FontRawData res;
   FString fileName     = fontName + ".ttf";
   const auto fontsPath = core::getDirectoryWithExecutable() / "Resources" / "Fonts";
-  auto path            = fontsPath / fileName;
+  const auto path      = fontsPath / fileName;
 
   if (!core::exists(path))
   {
-    wchar_t windowsDir[MAX_PATH]{};
-    const auto dirSize = GetEnvironmentVariableW(L"WINDIR", windowsDir, static_cast<DWORD>(std::size(windowsDir)));
-    if (dirSize > 0 && dirSize < std::size(windowsDir))
-      path = std::filesystem::path{windowsDir} / "Fonts" / fileName.c_str();
-
-    if (!core::exists(path))
-    {
-      logError("Font file not found: ", fileName.c_str(), " in Resources/Fonts or Windows fonts directory");
-      return res;
-    }
+    logError("Font file not found: ", fileName.c_str(), " in Resources/Fonts");
+    return res;
   }
 
   ttf::TTFFontData fontData;
