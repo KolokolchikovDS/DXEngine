@@ -4,7 +4,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <cmath>
 #include <algorithm>
-#include <array>
+#include <span>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -283,86 +283,113 @@ void app::CApp::buildTextTest()
     m_assetManager.loadFont(TEXT_TEST_EMOJI_FONT);
   }
 
-  const auto& primaryFont = m_assetManager.fontData(asset::c_defaultFont);
+  // Full font chain: default font first, then all loaded fonts, emoji font included
+  const auto loadedNames = m_assetManager.fontManager().loadedFontNames();
 
-  FVector<const core::FontData*> fontChain{&primaryFont};
-  if (m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT))
-    fontChain.push_back(&m_assetManager.fontData(TEXT_TEST_EMOJI_FONT));
-  const std::span<const core::FontData*> fonts{fontChain.data(), fontChain.size()};
+  FVector<const core::FontData*> fontChain;
+  fontChain.reserve(loadedNames.size());
+  const auto& defaultFont = m_assetManager.fontData(asset::c_defaultFont);
+  fontChain.push_back(&defaultFont);
+  for (const auto& name : loadedNames)
+  {
+    const auto* font = &m_assetManager.fontData(name);
+    if (std::ranges::find(fontChain, font) == fontChain.end())
+      fontChain.push_back(font);
+  }
 
   struct TestLine
   {
     FU32String text;
     float fontSize;
-    bool emojiMetrics = false;
-  };
-  const std::array<TestLine, 8> lines{
-      TestLine{U"8px ASCII: !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", 8.0f},
-      TestLine{U"12px Cyrillic: АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяЁё", 12.0f},
-      TestLine{U"12px Greek and Latin-1: ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ", 12.0f},
-      TestLine{U"15px Symbols: ∑∏∫√∞≈≠≤≥±×÷←↑→↓↔↕↖↗↘↙─│┌┐└┘├┤┬┴┼ $€£¥₽¢ ®©™°±", 15.0f},
-      TestLine{U"24px Emoji: 😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥳😢😭😡👍👎👏🙏💪👀🧠💩👻🤖👽🎉🎂🎈🎁⌚📱💻🚗🚀✈️🚁🛸🌍🌕🌞⭐🌟⚡🔥💥💧🌈☔❄️🌊🍕🍔🍟🌭🍿🍺🍷☕💯💢💬❤️💛💚💙💜🖤💔❣️", 24.0f, true},
-      TestLine{U"48px @@@@@@ @@@@@@ @@@@@@", 48.0f},
-      TestLine{U"96px @ 8 9", 96.0f},
+    const core::FontData* font;
   };
 
-  const auto& emojiMetaData = m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT)
-      ? m_assetManager.fontData(TEXT_TEST_EMOJI_FONT).metaData
-      : primaryFont.metaData;
+  FVector<TestLine> lines;
+  lines.reserve(fontChain.size() * 2 + 4);
 
-  const float lineGap = 4.0f;
-  const float startX  = TEXT_TEST_START_X;
-  const float padding = TEXT_TEST_PADDING;
-
-  std::array<float, lines.size()> lineHeights{};
-  float totalHeight = 0.0f;
-  for (size_t idx = 0; idx < lines.size(); ++idx)
+  auto appendU32Text = [](FU32String& target, FStringView source)
   {
-    const auto& line = lines[idx];
-    const auto& metrics = line.emojiMetrics ? emojiMetaData : primaryFont.metaData;
-    lineHeights[idx] = (metrics.ascender + metrics.descender) * line.fontSize + lineGap;
-    totalHeight += lineHeights[idx];
+    for (const char character : source)
+      target.push_back(static_cast<char32_t>(static_cast<unsigned char>(character)));
+  };
+
+  FU32String header = U"Text test — fonts: ";
+  for (size_t idx = 0; idx < fontChain.size(); ++idx)
+  {
+    if (idx > 0)
+      header += U", ";
+    appendU32Text(header, fontChain[idx]->name);
+  }
+  lines.push_back(TestLine{std::move(header), 20.0f, &defaultFont});
+
+  // Every font gets a name line and a full ASCII sample (letters and digits only) so that
+  // fonts with broken glyph loading are easy to spot; characters are never repeated in a line
+  for (const auto* font : fontChain)
+  {
+    FU32String nameLine = U"== ";
+    appendU32Text(nameLine, font->name);
+    nameLine += U" ==";
+    lines.push_back(TestLine{std::move(nameLine), 28.0f, font});
+
+    lines.push_back(TestLine{
+        U"ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789",
+        36.0f,
+        font});
   }
 
-  float originY = static_cast<float>(m_window.windowHeight()) - totalHeight - TEXT_TEST_START_Y_BOTTOM_MARGIN;
+  const auto* emojiFont = m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT)
+      ? &m_assetManager.fontData(TEXT_TEST_EMOJI_FONT)
+      : &defaultFont;
+
+  lines.push_back(TestLine{
+      U"😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥳😢😭😡👍👎👏🙏💪👀🧠💩👻🤖👽🎉🎂🎈🎁⌚📱💻🚗🚀✈️🚁🛸🌍🌕🌞⭐🌟⚡🔥💥💧🌈☔❄️🌊🍕🍔🍟🌭🍿🍺🍷☕💯💢💬❤️💛💚💙💜🖤💔❣️",
+      40.0f,
+      emojiFont});
+
+  lines.push_back(TestLine{U"@ 8 9 A W M", 96.0f, &defaultFont});
+
+  FU32String stats = U"Stats: ";
+  const auto atGlyphletCount = defaultFont.glyphsRenderData.at(U'@').glyphletCount;
+  utils::appendU32String(stats, atGlyphletCount);
+  stats += U" groups per @, ";
+  utils::appendU32String(stats, static_cast<size_t>(fontChain.size()));
+  stats += U" fonts";
+  lines.push_back(TestLine{std::move(stats), 20.0f, &defaultFont});
 
   m_textTestGlyphs.clear();
+
+  const float startX = TEXT_TEST_START_X;
+  float cursorY      = TEXT_TEST_START_Y;
   float maxLineWidth = 0.0f;
-  for (size_t idx = 0; idx < lines.size(); ++idx)
+
+  FVector<const core::FontData*> lineChain;
+  for (const auto& line : lines)
   {
-    const auto& line = lines[idx];
+    // Each line draws with its chosen font first, then falls back through the rest of the chain
+    lineChain.clear();
+    lineChain.reserve(fontChain.size());
+    lineChain.push_back(line.font);
+    for (const auto* font : fontChain)
+      if (font != line.font)
+        lineChain.push_back(font);
 
     text::TextLayoutOptions opts;
-    opts.startPosition = {startX, originY};
+    opts.startPosition = {startX, cursorY};
     opts.fontSize      = line.fontSize;
     opts.spaceOffset   = DEBUG_TEXT_SPACE_OFFSET;
 
-    auto bakedLine = text::bakeLine(line.text, fonts, opts);
+    auto bakedLine = text::bakeLine(line.text, std::span<const core::FontData*>{lineChain.data(), lineChain.size()}, opts);
     m_textTestGlyphs.append_range(std::move(bakedLine.glyphs));
     maxLineWidth = std::max(maxLineWidth, bakedLine.width);
 
-    originY += lineHeights[idx];
+    cursorY += line.fontSize * TEXT_TEST_LINE_SPACING;
   }
 
-  FU32String stats = U"Stats: ";
-  const auto atGlyphletCount = primaryFont.glyphsRenderData.at(U'@').glyphletCount;
-  utils::appendU32String(stats, atGlyphletCount);
-  stats += U" groups per @, ";
-  utils::appendU32String(stats, static_cast<size_t>(m_textTestGlyphs.size()));
-  stats += U" characters baked, ";
-  utils::appendU32String(stats, static_cast<size_t>(fontChain.size()));
-  stats += U" fonts";
-
-  text::TextLayoutOptions statsOpts;
-  statsOpts.startPosition = {startX, originY};
-  statsOpts.fontSize      = 15.0f;
-  statsOpts.spaceOffset   = DEBUG_TEXT_SPACE_OFFSET;
-  auto statsLine = text::bakeLine(stats, fonts, statsOpts);
-  m_textTestGlyphs.append_range(std::move(statsLine.glyphs));
-  maxLineWidth  = std::max(maxLineWidth, statsLine.width);
-  totalHeight  += (primaryFont.metaData.ascender + primaryFont.metaData.descender) * 15.0f + lineGap;
-
-  m_textTestRect = Vec4{startX - padding, originY - padding, maxLineWidth + 2.0f * padding, totalHeight + 2.0f * padding};
+  m_textTestRect = Vec4{
+      startX - TEXT_TEST_PADDING,
+      TEXT_TEST_START_Y - TEXT_TEST_PADDING,
+      maxLineWidth + 2.0f * TEXT_TEST_PADDING,
+      (cursorY - TEXT_TEST_START_Y) + 2.0f * TEXT_TEST_PADDING};
 }
 
 void app::CApp::defaultInputRegistration()

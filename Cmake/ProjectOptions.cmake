@@ -62,6 +62,7 @@ add_library(project_options INTERFACE)
 
 if(MSVC)
     add_compile_options(/FS)
+    add_compile_options(/utf-8) # source files are UTF-8 (non-ASCII string literals)
 endif()
 
 # Compiler options per configuration

@@ -68,8 +68,9 @@
 
 // ---------- Text test ----------
 #define TEXT_TEST_START_X 20.0f
-#define TEXT_TEST_START_Y_BOTTOM_MARGIN 40.0f
+#define TEXT_TEST_START_Y 20.0f
 #define TEXT_TEST_PADDING 8.0f
+#define TEXT_TEST_LINE_SPACING 1.5f
 #define TEXT_TEST_EMOJI_FONT "seguiemj"
 
 // ---------- Test scene ----------
