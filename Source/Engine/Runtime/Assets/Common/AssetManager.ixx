@@ -25,6 +25,7 @@ namespace asset
     const core::LoadedScene* scene(FStringView name) const;
     
     void loadFont(const FString& fontName);
+    void loadAllFonts();
     const core::FontData& fontData(const FString& fontName) const;
     const CFontManager& fontManager() const noexcept { return m_fontManager; }
   
