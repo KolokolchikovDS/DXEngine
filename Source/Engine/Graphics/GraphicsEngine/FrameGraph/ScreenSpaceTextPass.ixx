@@ -18,23 +18,12 @@ import Engine.Foundation.Math;
 
 namespace gfx
 {
-  struct DebugTextConstants
-  {
-    Matrix projMatrix;
-    Vec4 panelRect;
-    uint32 glyphCount;
-    uint32 totalGroups;
-    uint32 padding0;
-    uint32 padding1;
-  };
-
   export void registerScreenSpaceTextPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
     constexpr auto renderPassInstance = ERenderPassInstance::ScreenSpaceText;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "ScreenSpaceText"};
     passDesc
-    .setUseAmplificationShader(true)
     .setExtraMeshletPipeline("DebugBackground")
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphVertices))
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphTriangles))
@@ -42,7 +31,7 @@ namespace gfx
     .addResource(structuredBufferSrvDesc(EBufferInstance::GlyphRenderItems))
     .addResource(structuredBufferSrvDesc(EBufferInstance::TextRenderQueue))
     .addResource(structuredBufferSrvDesc(EBufferInstance::TextGroupMap))
-    .addResource(pushConstantsDesc(sizeof(DebugTextConstants)));
+    .addResource(pushConstantsDesc(sizeof(Matrix) + sizeof(Vec4)));
 
     PassExecuteFunction execFunc = [textFramebuffer = nvrhi::FramebufferHandle{}](
                                      const CRenderPass& pass,
@@ -66,11 +55,14 @@ namespace gfx
       nvrhi::ViewportState viewportState;
       viewportState.addViewportAndScissorRect(nvrhi::Viewport(width, height));
 
+      struct DebugTextConstants
+      {
+        Matrix projMatrix;
+        Vec4 panelRect;
+      };
       DebugTextConstants constants;
       constants.projMatrix = math::createOrthoOffCenterLH(width, height).transpose();
       constants.panelRect  = context.debugPanelRect;
-      constants.glyphCount = static_cast<uint32>(context.counts.glyphCount);
-      constants.totalGroups = static_cast<uint32>(context.counts.glyphGroups);
 
       if (context.counts.glyphCount > 0 && context.debugPanelRect.w() > 0.0f)
       {
@@ -93,8 +85,8 @@ namespace gfx
 
       cmdList->setPushConstants(&constants, sizeof(constants));
 
-      // The amplification shader computes the total group count per glyph and dispatches the mesh shader groups
-      cmdList->dispatchMesh(1);
+      // One mesh-shader group per glyphlet; the group map (TextGroupMap) resolves each group to its glyphlet
+      cmdList->dispatchMesh(static_cast<uint32>(context.counts.glyphGroups));
 
       auto resolveTexture = pass.resourceManager().textureHandle(ETextureInstance::ScreenSpaceTextResolveTexture);
       cmdList->resolveTexture(resolveTexture, nvrhi::TextureSubresourceSet{}, msaaTexture, nvrhi::TextureSubresourceSet{});

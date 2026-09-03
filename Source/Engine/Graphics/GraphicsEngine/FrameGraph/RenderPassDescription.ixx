@@ -65,8 +65,6 @@ export namespace gfx
 
     CRenderPassDesc& setUseBindlessTextures(bool value) noexcept;
 
-    CRenderPassDesc& setUseAmplificationShader(bool value) noexcept;
-
     CRenderPassDesc& setWireframeVariant(bool value) noexcept;
 
     CRenderPassDesc& setExtraMeshletPipeline(FString shaderName);
@@ -79,7 +77,6 @@ export namespace gfx
     ERenderPassType type() const noexcept { return m_type; }
     ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
     bool useBindlessTextures() const noexcept { return m_useBindlessTextures; }
-    bool useAmplificationShader() const noexcept { return m_useAmplificationShader; }
     bool wireframeVariant() const noexcept { return m_wireframeVariant; }
     const FString& extraMeshletPipelineShaderName() const noexcept { return m_extraMeshletPipelineShaderName; }
     const nvrhi::RenderState& extraMeshletRenderState() const noexcept { return m_extraMeshletRenderState; }
@@ -91,7 +88,6 @@ export namespace gfx
     ERenderPassInstance m_passInstance = ERenderPassInstance::Undefined;
     FVector<ResourceDesc> m_resources;
     bool m_useBindlessTextures = false;
-    bool m_useAmplificationShader = false;
     bool m_wireframeVariant    = false;
     FString m_extraMeshletPipelineShaderName{};
     nvrhi::RenderState m_extraMeshletRenderState{};
