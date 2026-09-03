@@ -20,6 +20,8 @@ import Engine.Runtime.Input.System;
 import Engine.Runtime.Debug.InfoBuilder;
 import Engine.Runtime.Debug.DrawManager;
 
+import Engine.Foundation.TextTypes;
+
 
 namespace app
 {
@@ -37,12 +39,18 @@ namespace app
     void onAppPaused() { m_appPaused = true; }
     void onAppResumed() { m_appPaused = false; }
     core::DebugInfoData debugInfoData() const;
+    void buildTextTest();
 
     uint32 m_renderMode = RENDER_MODE_LIT;
     uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
     bool m_showDebugInfo = false;
     bool m_debugTogglePrev = false;
     bool m_cullingTogglePrev = false;
+    bool m_showTextTest = false;
+    bool m_textTestTogglePrev = false;
+    bool m_textTestReady = false;
+    FVector<core::CharacterRenderPayload> m_textTestGlyphs;
+    Vec4 m_textTestRect{};
     bool m_appPaused = false;
     SunData m_sun{};
 

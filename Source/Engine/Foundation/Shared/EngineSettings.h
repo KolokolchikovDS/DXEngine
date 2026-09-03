@@ -66,6 +66,12 @@
 #define DEBUG_TEXT_GAMMA 1.8f
 #define TEXT_KERNING_THRESHOLD 0.1f
 
+// ---------- Text test ----------
+#define TEXT_TEST_START_X 20.0f
+#define TEXT_TEST_START_Y_BOTTOM_MARGIN 40.0f
+#define TEXT_TEST_PADDING 8.0f
+#define TEXT_TEST_EMOJI_FONT "seguiemj"
+
 // ---------- Test scene ----------
 #define TEST_SCENE_STEP 50.0f
 #define TEST_SCENE_GRID_COUNT 200

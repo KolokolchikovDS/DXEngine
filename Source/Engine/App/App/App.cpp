@@ -4,6 +4,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <cmath>
 #include <algorithm>
+#include <array>
 module Engine.App;
 
 import Engine.Platform.Window.WindowApp;
@@ -25,6 +26,10 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CpuProfiler;
 import Engine.Foundation.Logger;
 import Engine.Foundation.EventSystem;
+import Engine.Foundation.StringUtils;
+import Engine.Foundation.TextTypes;
+
+import Engine.Runtime.Text.Layout;
 
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
@@ -162,20 +167,50 @@ void app::CApp::gameLoop()
   }
   m_cullingTogglePrev = cullingToggleHeld;
 
+  const auto textTestToggleHeld = m_input.keyboardAction("ToggleTextTest")->state() == input::EActionState::Triggered;
+  if (textTestToggleHeld && !m_textTestTogglePrev)
+    m_showTextTest = !m_showTextTest;
+  m_textTestTogglePrev = textTestToggleHeld;
+
   const auto oTimerResult = m_timer.timerResult();
-  const auto debugText    = m_showDebugInfo ? m_debugInfo.debugText(debugInfoData(), oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
+  auto screenText = m_showDebugInfo ? m_debugInfo.debugText(debugInfoData(), oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
+  Vec4 panelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{};
+
+  if (m_showTextTest)
+  {
+    if (!m_textTestReady)
+    {
+      buildTextTest();
+      m_textTestReady = true;
+    }
+
+    screenText.append_range(m_textTestGlyphs);
+
+    if (m_showDebugInfo)
+    {
+      const float left   = std::min(panelRect.x(), m_textTestRect.x());
+      const float top    = std::min(panelRect.y(), m_textTestRect.y());
+      const float right  = std::max(panelRect.x() + panelRect.z(), m_textTestRect.x() + m_textTestRect.z());
+      const float bottom = std::max(panelRect.y() + panelRect.w(), m_textTestRect.y() + m_textTestRect.w());
+      panelRect          = Vec4{left, top, right - left, bottom - top};
+    }
+    else
+    {
+      panelRect = m_textTestRect;
+    }
+  }
 
   const auto& renderQueue = m_ecsScene.renderQueue();
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
                                    .instanceTransforms = renderQueue.instanceTransforms(),
                                    .batches = renderQueue.batches(),
-                                   .characters = debugText,
+                                   .characters = screenText,
                                    .debugLines = m_debugDraw.debugRenderQueue(),
                                    .lights = m_ecsScene.lights(),
                                    .renderMode = m_renderMode,
                                    .cullingFlags = m_cullingFlags,
                                    .gpuStatsEnabled = m_showDebugInfo,
-                                   .debugPanelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{},
+                                   .debugPanelRect = panelRect,
                                    .sun = m_sun};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
@@ -238,6 +273,98 @@ m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the s
 createLoadedScene(m_assetManager, m_ecsScene, "bistro");
 }
 
+void app::CApp::buildTextTest()
+{
+  core::ProfileCpu pf(__FUNCTION__, c_appColor);
+
+  if (!m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT))
+  {
+    logInfo("Loading emoji font (one-time on first text test): ", TEXT_TEST_EMOJI_FONT);
+    m_assetManager.loadFont(TEXT_TEST_EMOJI_FONT);
+  }
+
+  const auto& primaryFont = m_assetManager.fontData(asset::c_defaultFont);
+
+  FVector<const core::FontData*> fontChain{&primaryFont};
+  if (m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT))
+    fontChain.push_back(&m_assetManager.fontData(TEXT_TEST_EMOJI_FONT));
+  const std::span<const core::FontData*> fonts{fontChain.data(), fontChain.size()};
+
+  struct TestLine
+  {
+    FU32String text;
+    float fontSize;
+    bool emojiMetrics = false;
+  };
+  const std::array<TestLine, 8> lines{
+      TestLine{U"8px ASCII: !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~", 8.0f},
+      TestLine{U"12px Cyrillic: АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяЁё", 12.0f},
+      TestLine{U"12px Greek and Latin-1: ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγδεζηθικλμνξοπρστυφχψω ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþÿ", 12.0f},
+      TestLine{U"15px Symbols: ∑∏∫√∞≈≠≤≥±×÷←↑→↓↔↕↖↗↘↙─│┌┐└┘├┤┬┴┼ $€£¥₽¢ ®©™°±", 15.0f},
+      TestLine{U"24px Emoji: 😀😁😂🤣😃😄😅😆😉😊😋😎😍😘🥳😢😭😡👍👎👏🙏💪👀🧠💩👻🤖👽🎉🎂🎈🎁⌚📱💻🚗🚀✈️🚁🛸🌍🌕🌞⭐🌟⚡🔥💥💧🌈☔❄️🌊🍕🍔🍟🌭🍿🍺🍷☕💯💢💬❤️💛💚💙💜🖤💔❣️", 24.0f, true},
+      TestLine{U"48px @@@@@@ @@@@@@ @@@@@@", 48.0f},
+      TestLine{U"96px @ 8 9", 96.0f},
+  };
+
+  const auto& emojiMetaData = m_assetManager.fontManager().containsFont(TEXT_TEST_EMOJI_FONT)
+      ? m_assetManager.fontData(TEXT_TEST_EMOJI_FONT).metaData
+      : primaryFont.metaData;
+
+  const float lineGap = 4.0f;
+  const float startX  = TEXT_TEST_START_X;
+  const float padding = TEXT_TEST_PADDING;
+
+  std::array<float, lines.size()> lineHeights{};
+  float totalHeight = 0.0f;
+  for (size_t idx = 0; idx < lines.size(); ++idx)
+  {
+    const auto& line = lines[idx];
+    const auto& metrics = line.emojiMetrics ? emojiMetaData : primaryFont.metaData;
+    lineHeights[idx] = (metrics.ascender + metrics.descender) * line.fontSize + lineGap;
+    totalHeight += lineHeights[idx];
+  }
+
+  float originY = static_cast<float>(m_window.windowHeight()) - totalHeight - TEXT_TEST_START_Y_BOTTOM_MARGIN;
+
+  m_textTestGlyphs.clear();
+  float maxLineWidth = 0.0f;
+  for (size_t idx = 0; idx < lines.size(); ++idx)
+  {
+    const auto& line = lines[idx];
+
+    text::TextLayoutOptions opts;
+    opts.startPosition = {startX, originY};
+    opts.fontSize      = line.fontSize;
+    opts.spaceOffset   = DEBUG_TEXT_SPACE_OFFSET;
+
+    auto bakedLine = text::bakeLine(line.text, fonts, opts);
+    m_textTestGlyphs.append_range(std::move(bakedLine.glyphs));
+    maxLineWidth = std::max(maxLineWidth, bakedLine.width);
+
+    originY += lineHeights[idx];
+  }
+
+  FU32String stats = U"Stats: ";
+  const auto atGlyphletCount = primaryFont.glyphsRenderData.at(U'@').glyphletCount;
+  utils::appendU32String(stats, atGlyphletCount);
+  stats += U" groups per @, ";
+  utils::appendU32String(stats, static_cast<size_t>(m_textTestGlyphs.size()));
+  stats += U" characters baked, ";
+  utils::appendU32String(stats, static_cast<size_t>(fontChain.size()));
+  stats += U" fonts";
+
+  text::TextLayoutOptions statsOpts;
+  statsOpts.startPosition = {startX, originY};
+  statsOpts.fontSize      = 15.0f;
+  statsOpts.spaceOffset   = DEBUG_TEXT_SPACE_OFFSET;
+  auto statsLine = text::bakeLine(stats, fonts, statsOpts);
+  m_textTestGlyphs.append_range(std::move(statsLine.glyphs));
+  maxLineWidth  = std::max(maxLineWidth, statsLine.width);
+  totalHeight  += (primaryFont.metaData.ascender + primaryFont.metaData.descender) * 15.0f + lineGap;
+
+  m_textTestRect = Vec4{startX - padding, originY - padding, maxLineWidth + 2.0f * padding, totalHeight + 2.0f * padding};
+}
+
 void app::CApp::defaultInputRegistration()
 {
   input::CKeyboardAction moveRight{"MoveRight", input::EKeyboardInputType::ButtonDown, 'D'};
@@ -281,6 +408,9 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction toggleCulling{"ToggleCulling", input::EKeyboardInputType::ButtonDown, VK_TAB};
   m_input.attachKeyboardAction("ToggleCulling", std::move(toggleCulling));
+
+  input::CKeyboardAction toggleTextTest{"ToggleTextTest", input::EKeyboardInputType::ButtonDown, '6'};
+  m_input.attachKeyboardAction("ToggleTextTest", std::move(toggleTextTest));
 
   input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));

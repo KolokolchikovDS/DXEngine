@@ -5,6 +5,7 @@ module;
 #include <windows.h>
 #include  <cassert>
 #include  <filesystem>
+#include  <exception>
 #include  <ranges>
 #include  <optional>
 #include  <algorithm>
@@ -107,18 +108,6 @@ namespace
       const auto& startC = path.geometry[0];
       currentWindingPoly.push_back(startC.start);
 
-      uint32 contourStartIndex = static_cast<uint32>(cdtPoints.size());
-      uint32 currentPointIndex = contourStartIndex;
-
-      const auto& firstCurve = path.geometry[0];
-      cdtPoints.push_back({firstCurve.start.x(), firstCurve.start.y()});
-
-      auto pushEdge = [&](uint32 nextIdx)
-      {
-        cdtEdges.emplace_back(currentPointIndex, nextIdx);
-        currentPointIndex = nextIdx;
-      };
-
       auto pointsIndexGetter = [&](const CDT::V2d<float>& p1) -> std::optional<uint32>
       {
         const auto it = std::ranges::find_if(cdtPoints, [&p1](const CDT::V2d<float>& p2) { return isNearEqual(p1, p2); });
@@ -132,6 +121,18 @@ namespace
         uint32 controlIdx = static_cast<uint32>(cdtPoints.size());
         cdtPoints.push_back({point.x, point.y});
         return controlIdx;
+      };
+
+      // Contour start points can coincide with a point of a neighboring contour; CDT requires unique vertices
+      const auto startIdx = pointsIndexGetter({startC.start.x(), startC.start.y()}).or_else(
+          [&] { return insertPointAndGetIndex({startC.start.x(), startC.start.y()}); });
+      const uint32 contourStartIndex = *startIdx;
+      uint32 currentPointIndex       = contourStartIndex;
+
+      auto pushEdge = [&](uint32 nextIdx)
+      {
+        cdtEdges.emplace_back(currentPointIndex, nextIdx);
+        currentPointIndex = nextIdx;
       };
 
       for (const auto& curve : path.geometry)
@@ -336,13 +337,22 @@ core::FontRawData asset::loadFontImpl(const FString& fontName)
   const auto parseResult = ttf::parse_file(path.string().c_str(), &fontData);
   logInfo("Result parsing ttf file ", parseResult, " (", fileName.c_str(), ")");
 
-  FHashFlatMap<uint32, core::GlyphRawData> glyphsRawData;
+FHashFlatMap<uint32, core::GlyphRawData> glyphsRawData;
 
   for (const auto& [_, glyph] : fontData.glyphs)
+  {
     if (isCharacterAllowed(glyph.character) && glyph.path_list.size() > 0)
     {
       core::GlyphRawData grd;
-      grd.meshlets = buildGlyphMeshlets(buildGlyphMesh(glyph));
+      try
+      {
+        grd.meshlets = buildGlyphMeshlets(buildGlyphMesh(glyph));
+      }
+catch (const std::exception& e)
+      {
+        logError("Failed to build glyph U+", glyph.character, ": ", e.what());
+        continue;
+      }
 
       core::GlyphLayoutData gld{};
       gld.advanceWidth    = glyph.advance_width;
@@ -353,6 +363,7 @@ core::FontRawData asset::loadFontImpl(const FString& fontName)
 
       glyphsRawData.emplace(glyph.character, std::move(grd));
     }
+  }
 
   res.name          = fontName;
   res.glyphsRawData = std::move(glyphsRawData);
