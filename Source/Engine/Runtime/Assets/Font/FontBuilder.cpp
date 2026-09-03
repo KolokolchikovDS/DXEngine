@@ -200,13 +200,13 @@ namespace
       Vec2 p0 = result.vertices[t.vertices[0]];
       Vec2 p1 = result.vertices[t.vertices[1]];
       Vec2 p2 = result.vertices[t.vertices[2]];
+      Vec2 center = (p0 + p1 + p2) * (1.0f / 3.0f);
 
-      // Keep the triangle if any of its vertices lies inside a contour: the center test drops thin
-      // boundary triangles of complex outlines (e.g. calligraphic strokes), producing holes
-      const int wn0 = getWindingNumber(p0, allContours);
-      const int wn1 = getWindingNumber(p1, allContours);
-      const int wn2 = getWindingNumber(p2, allContours);
-      if (wn0 == 0 && wn1 == 0 && wn2 == 0)
+      // The winding test on the triangle center keeps the counter holes of glyphs like 8, 0 and P;
+      // vertex-based tests are ambiguous on contour points and fill the holes
+      int wn = getWindingNumber(center, allContours);
+
+      if (wn == 0)
         continue;
 
       result.triangles.emplace_back(t.vertices[0], t.vertices[1], t.vertices[2]);
