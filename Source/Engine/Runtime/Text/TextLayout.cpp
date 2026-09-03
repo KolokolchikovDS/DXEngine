@@ -1,5 +1,6 @@
 module;
 #include <optional>
+#include <span>
 #include <Shared/EngineSettings.h>
 module Engine.Runtime.Text.Layout;
 
@@ -23,48 +24,64 @@ namespace
   }
 }
 
-core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData& font, TextLayoutOptions opt)
+core::BakedTextLine text::bakeLine(const FU32String& line, std::span<const core::FontData*> fonts, TextLayoutOptions opt)
 {
   core::BakedTextLine result;
   result.glyphs.reserve(line.size());
 
-  const auto& glyphsData = font.glyphsRenderData;
-
   float spaceOffset = opt.spaceOffset * opt.fontSize;
 
   Vec2 currentPos = opt.startPosition;
-  std::optional<core::Unicode> prevGlyphInRow;
+  std::optional<std::pair<const core::FontData*, core::Unicode>> prevGlyphInRow;
 
   for (const auto character : line)
   {
-    if (const auto glyphIt = glyphsData.find(static_cast<core::Unicode>(character)); glyphIt != glyphsData.end())
+    const core::FontData* font       = nullptr;
+    const core::GlyphRenderData* glyphData = nullptr;
+    for (const auto* candidateFont : fonts)
     {
-      const auto& [unicode, glyphData] = *glyphIt;
+      if (const auto glyphIt = candidateFont->glyphsRenderData.find(static_cast<core::Unicode>(character));
+          glyphIt != candidateFont->glyphsRenderData.end())
+      {
+        font      = candidateFont;
+        glyphData = &glyphIt->second;
+        break;
+      }
+    }
+
+    if (glyphData)
+    {
       core::CharacterRenderPayload glyphResult;
       glyphResult.scale         = opt.fontSize;
-      glyphResult.glyphIndex    = glyphData.index;
-      glyphResult.glyphletCount = glyphData.glyphletCount;
+      glyphResult.glyphIndex    = glyphData->index;
+      glyphResult.glyphletCount = glyphData->glyphletCount;
 
       if (prevGlyphInRow.has_value())
       {
-        float offset = kerningOffset(font.kerningTable, *prevGlyphInRow, unicode);
-        if (offset > TEXT_KERNING_THRESHOLD)
+        const auto [prevFont, prevUnicode] = *prevGlyphInRow;
+
+        float kerning = 0.0f;
+        if (prevFont == font)
+          kerning = kerningOffset(font->kerningTable, prevUnicode, static_cast<core::Unicode>(character));
+
+        if (kerning > TEXT_KERNING_THRESHOLD)
         {
-          currentPos.x() += -offset * opt.fontSize;
+          currentPos.x() += -kerning * opt.fontSize;
           glyphResult.pos = currentPos;
         }
         else
         {
-          currentPos.x() += (glyphsData.at(*prevGlyphInRow).layout.advanceWidth + glyphData.layout.leftSideBearing) * opt.fontSize;
+          const auto prevGlyphIt = prevFont->glyphsRenderData.find(prevUnicode);
+          currentPos.x() += (prevGlyphIt->second.layout.advanceWidth + glyphData->layout.leftSideBearing) * opt.fontSize;
           glyphResult.pos = currentPos;
         }
 
-        prevGlyphInRow = unicode;
+        prevGlyphInRow = {font, static_cast<core::Unicode>(character)};
       }
       else
       {
         glyphResult.pos = currentPos;
-        prevGlyphInRow  = unicode;
+        prevGlyphInRow  = {font, static_cast<core::Unicode>(character)};
       }
 
       result.glyphs.push_back(std::move(glyphResult));
@@ -72,9 +89,15 @@ core::BakedTextLine text::bakeLine(const FU32String& line, const core::FontData&
     else if (character == ' ')
     {
       if (prevGlyphInRow.has_value())
-        currentPos.x() += glyphsData.at(*prevGlyphInRow).layout.advanceWidth * opt.fontSize + spaceOffset;
+      {
+        const auto [prevFont, prevUnicode] = *prevGlyphInRow;
+        const auto prevGlyphIt             = prevFont->glyphsRenderData.find(prevUnicode);
+        currentPos.x() += prevGlyphIt->second.layout.advanceWidth * opt.fontSize + spaceOffset;
+      }
       else
+      {
         currentPos.x() += spaceOffset;
+      }
     }
   }
   result.width = currentPos.x() - opt.startPosition.x();

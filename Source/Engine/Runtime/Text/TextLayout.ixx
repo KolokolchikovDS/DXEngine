@@ -1,5 +1,7 @@
 export module Engine.Runtime.Text.Layout;
 
+import <span>;
+
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
 
@@ -15,5 +17,6 @@ namespace text
     float staticPartWidth = 150.0f;
   };
 
-  export core::BakedTextLine bakeLine(const FU32String&, const core::FontData&, TextLayoutOptions);
+  // Fonts are queried in priority order; the first font containing the character supplies its glyph
+  export core::BakedTextLine bakeLine(const FU32String&, std::span<const core::FontData*>, TextLayoutOptions);
 }

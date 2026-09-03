@@ -2,7 +2,9 @@ module;
 #include <oneapi/tbb/scalable_allocator.h>
 #include "CDT.h"
 #include "CDTUtils.h"
+#include <windows.h>
 #include  <cassert>
+#include  <filesystem>
 #include  <ranges>
 #include  <optional>
 #include  <algorithm>
@@ -313,12 +315,26 @@ core::FontRawData asset::loadFontImpl(const FString& fontName)
   core::FontRawData res;
   FString fileName     = fontName + ".ttf";
   const auto fontsPath = core::getDirectoryWithExecutable() / "Resources" / "Fonts";
-  const auto path      = fontsPath / fileName;
+  auto path            = fontsPath / fileName;
+
+  if (!core::exists(path))
+  {
+    wchar_t windowsDir[MAX_PATH]{};
+    const auto dirSize = GetEnvironmentVariableW(L"WINDIR", windowsDir, static_cast<DWORD>(std::size(windowsDir)));
+    if (dirSize > 0 && dirSize < std::size(windowsDir))
+      path = std::filesystem::path{windowsDir} / "Fonts" / fileName.c_str();
+
+    if (!core::exists(path))
+    {
+      logError("Font file not found: ", fileName.c_str(), " in Resources/Fonts or Windows fonts directory");
+      return res;
+    }
+  }
 
   ttf::TTFFontData fontData;
 
   const auto parseResult = ttf::parse_file(path.string().c_str(), &fontData);
-  logInfo("Result parsing ttf file ", parseResult);
+  logInfo("Result parsing ttf file ", parseResult, " (", fileName.c_str(), ")");
 
   FHashFlatMap<uint32, core::GlyphRawData> glyphsRawData;
 

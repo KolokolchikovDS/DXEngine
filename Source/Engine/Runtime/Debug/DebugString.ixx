@@ -1,6 +1,7 @@
 module;
 #include <utility>
 #include <string_view>
+#include <span>
 export module Engine.Runtime.Debug.DebugLine;
 
 import Engine.Foundation.TextTypes;
@@ -22,7 +23,7 @@ namespace debug
         const text::TextLayoutOptions& opts,
         const core::FontData& font)
       : m_options{opts},
-        m_font{font}
+        m_font{&font}
     {
       setStaticPart(staticPart);
       setDynamicPart(dynamicPart);
@@ -71,7 +72,7 @@ namespace debug
     void bakeStaticPart()
     {
       m_staticGlyphs.clear();
-      auto bakedLine = text::bakeLine(m_staticPart, m_font, m_options);
+      auto bakedLine = text::bakeLine(m_staticPart, std::span<const core::FontData*>{&m_font, 1}, m_options);
       m_staticGlyphs.append_range(std::move(bakedLine.glyphs));
       m_staticPartWidth = bakedLine.width;
     }
@@ -81,7 +82,7 @@ namespace debug
       m_dynamicGlyphs.clear();
       auto dOpts = m_options;
       dOpts.startPosition += Vec2{m_options.staticPartWidth, 0.0f};
-      auto bakedLine = text::bakeLine(m_dynamicPart, m_font, dOpts);
+      auto bakedLine = text::bakeLine(m_dynamicPart, std::span<const core::FontData*>{&m_font, 1}, dOpts);
       m_dynamicGlyphs.append_range(std::move(bakedLine.glyphs));
       m_dynamicPartWidth = bakedLine.width;
     }
@@ -91,7 +92,7 @@ namespace debug
     text::TextLayoutOptions m_options;
     FVector<core::CharacterRenderPayload> m_staticGlyphs;
     FVector<core::CharacterRenderPayload> m_dynamicGlyphs;
-    const core::FontData& m_font;
+    const core::FontData* m_font;
     float m_staticPartWidth  = 0.0f;
     float m_dynamicPartWidth = 0.0f;
   };
