@@ -62,6 +62,9 @@ namespace asset
     FVector<core::EGlyphPrimitiveType> primitiveTypes;
     FVector<core::GlyphRenderItem> glyphlets;
 
+    // Glyphlet buffers are shared across fonts on the GPU; the CPU indices must be global
+    const uint32 glyphletBase = m_gpuResourceManager.glyphletCount();
+
     const float scaleFactor = 1.0f / static_cast<float>(fontRawData.metaData.unitsPerEm);
 
     result.metaData.unitsPerEm = fontRawData.metaData.unitsPerEm;
@@ -100,7 +103,7 @@ namespace asset
         glyphlets.push_back(core::GlyphRenderItem{});
 
       core::GlyphRenderData grd;
-      grd.index         = firstGlyphletIndex;
+      grd.index         = glyphletBase + firstGlyphletIndex;
       grd.glyphletCount = static_cast<uint32>(std::max<size_t>(1, meshlets.size()));
 
       grd.layout.advanceWidth    = layout.advanceWidth * scaleFactor;
@@ -162,7 +165,7 @@ namespace asset
 
       glyphlets.push_back(std::move(stubGlyphlet));
 
-      result.missingGlyph.index         = static_cast<uint32>(glyphlets.size()) - 1;
+      result.missingGlyph.index         = glyphletBase + static_cast<uint32>(glyphlets.size()) - 1;
       result.missingGlyph.glyphletCount = 1;
       result.missingGlyph.layout.advanceWidth    = c_stubWidth * scaleFactor;
       result.missingGlyph.layout.leftSideBearing = 0.0f;
@@ -173,7 +176,7 @@ namespace asset
     m_gpuResourceManager.allocateFont(std::move(fontData));
 
     if (const auto atGlyphIt = result.glyphsRenderData.find(U'@'); atGlyphIt != result.glyphsRenderData.end())
-      logInfo("Font ", fontName, ": '@' uses ", atGlyphIt->second.glyphletCount, " glyphlet(s)");
+      logInfo("Font ", fontName, ": '@' uses ", atGlyphIt->second.glyphletCount, " glyphlet(s), glyphlet base ", glyphletBase);
 
     m_fontData.emplace(result.name, std::move(result));
   }

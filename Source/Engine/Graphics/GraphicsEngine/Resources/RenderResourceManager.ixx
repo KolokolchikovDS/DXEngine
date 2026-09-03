@@ -74,6 +74,11 @@ namespace gfx
 
     size_t textGroupCount() const noexcept { return m_textGroupMapLocal.size(); }
 
+    uint32 glyphletCount() const noexcept
+    {
+      return static_cast<uint32>(m_bufferManager.buffer(EBufferInstance::GlyphRenderItems).count());
+    }
+
     size_t textureMemoryBytes() const
     {
       size_t total = 0;
