@@ -1,0 +1,131 @@
+module;
+#include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
+#include <algorithm>
+#include <cstring>
+#include <numeric>
+module Engine.Graphics.SceneUploader;
+
+import Engine.Foundation.Constants;
+
+constexpr size_t c_instancedBatchReserve = 512;
+
+
+gfx::CSceneUploader::CSceneUploader(nvrhi::DeviceHandle device, CBufferManager& bufferManager, const CGpuAssetAllocator& assetAllocator)
+  : m_device{device},
+    m_bufferManager{bufferManager},
+    m_assetAllocator{assetAllocator}
+{
+  m_instancedBatchesLocal.reserve(c_instancedBatchReserve);
+
+  m_commandLists.reserve(core::c_numFlyFrames);
+  for (size_t idx = 0; idx < core::c_numFlyFrames; ++idx)
+    m_commandLists.push_back(m_device->createCommandList());
+}
+
+void gfx::CSceneUploader::updateResources(
+    size_t frameIndex,
+    const core::SceneRenderInfo& renderInfo,
+    const nvrhi::FramebufferInfoEx& fbInfo)
+{
+  core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
+
+  auto& instanceTransforms = m_bufferManager.buffer(EBufferInstance::InstanceTransforms);
+  auto& textRenderQueue  = m_bufferManager.buffer(EBufferInstance::TextRenderQueue);
+  auto& textGroupMap     = m_bufferManager.buffer(EBufferInstance::TextGroupMap);
+  auto& debugLines       = m_bufferManager.buffer(EBufferInstance::DebugLinesRenderQueue);
+  auto& frameDataBuff    = m_bufferManager.buffer(EBufferInstance::FrameData);
+  auto& instancedBatches = m_bufferManager.buffer(EBufferInstance::InstancesBatches);
+  auto& meshletCandidates = m_bufferManager.buffer(EBufferInstance::MeshletCandidates);
+  auto& visibleMeshlets   = m_bufferManager.buffer(EBufferInstance::VisibleMeshlets);
+  auto& transparentVisibleMeshlets = m_bufferManager.buffer(EBufferInstance::TransparentVisibleMeshlets);
+  auto& visibleInstanceMatrices = m_bufferManager.buffer(EBufferInstance::VisibleInstanceMatrices);
+
+  auto& cmdList = m_commandLists[frameIndex % core::c_numFlyFrames];
+  cmdList->open();
+  {
+    dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
+
+    updateLocalInstancedBatches(renderInfo);
+
+    instanceTransforms.updateData(cmdList, frameIndex, renderInfo.instanceTransforms.data(), renderInfo.instanceTransforms.size());
+    textRenderQueue.updateData(cmdList, frameIndex, renderInfo.characters.data(), renderInfo.characters.size());
+    debugLines.updateData(cmdList, frameIndex, renderInfo.debugLines.data(), renderInfo.debugLines.size());
+    instancedBatches.updateData(cmdList, frameIndex, m_instancedBatchesLocal.data(), m_instancedBatchesLocal.size());
+
+    buildTextGroupMap(renderInfo.characters);
+    textGroupMap.updateData(cmdList, frameIndex, m_textGroupMapLocal.data(), m_textGroupMapLocal.size());
+
+    meshletCandidates.reserve(cmdList, m_maxVisibleMeshlets);
+    visibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
+    transparentVisibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
+    visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size());
+
+    const auto invView = renderInfo.camera.view.inverse();
+    const auto camPos = math::extractTranslation(invView);
+
+    FrameData frameData{};
+    frameData.camera            = renderInfo.camera;
+    frameData.resolution        = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
+    frameData.cameraPosition    = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
+    frameData.lightCount        = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
+    frameData.renderMode        = renderInfo.renderMode;
+    frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;
+    frameData.cullingFlags       = renderInfo.cullingFlags;
+    frameData.sun               = renderInfo.sun;
+    for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
+      frameData.lights[idx] = renderInfo.lights[idx];
+
+    frameDataBuff.updateData(cmdList, frameIndex, &frameData, 1);
+  }
+
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
+}
+
+void gfx::CSceneUploader::buildTextGroupMap(const FVector<core::CharacterRenderPayload>& characters)
+{
+  m_textGroupMapLocal.clear();
+
+  const auto groupCount = std::accumulate(
+      characters.begin(),
+      characters.end(),
+      size_t{0},
+      [](size_t total, const core::CharacterRenderPayload& character) { return total + character.glyphletCount; });
+  m_textGroupMapLocal.reserve(groupCount);
+
+  for (size_t idx = 0; idx < characters.size(); ++idx)
+  {
+    const auto& character = characters[idx];
+    for (uint32 chunk = 0; chunk < character.glyphletCount; ++chunk)
+      m_textGroupMapLocal.push_back(TextGroupMapping{static_cast<uint32>(idx), character.glyphIndex + chunk});
+  }
+}
+
+void gfx::CSceneUploader::updateLocalInstancedBatches(const core::SceneRenderInfo& renderInfo)
+{
+  core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
+
+  m_instancedBatchesLocal.clear();
+
+  size_t worstCaseMeshlets = 0;
+  for (const auto& batch : renderInfo.batches)
+  {
+    const auto& renderItem = m_assetAllocator.meshletRenderItem(batch.meshId);
+
+    worstCaseMeshlets += batch.instanceCount * renderItem.lod0MeshletsCount;
+
+    InstancedBatch payload;
+    payload.lodsOffset      = renderItem.lodBufferOffset;
+    payload.lodsCount       = renderItem.lodsCount;
+    payload.instanceOffset  = batch.firstInstance;
+    payload.instanceCount   = batch.instanceCount;
+    payload.materialIndex   = renderItem.materialIdx;
+    payload.maxMeshletCount = renderItem.lod0MeshletsCount;
+    payload.meshBounds      = renderItem.meshBounds;
+    m_instancedBatchesLocal.push_back(std::move(payload));
+  }
+
+  m_maxVisibleMeshlets = static_cast<uint32>(
+      std::max<size_t>(1, static_cast<size_t>(static_cast<double>(worstCaseMeshlets) * MESHLET_CANDIDATE_BUDGET_FACTOR)));
+}

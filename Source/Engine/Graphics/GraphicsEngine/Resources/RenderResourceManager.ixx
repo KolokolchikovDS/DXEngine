@@ -8,12 +8,12 @@ import Engine.Graphics.Utils;
 export import Engine.Graphics.BufferManager;
 export import Engine.Graphics.TextureManager;
 export import Engine.Graphics.Sampler;
-import Engine.Graphics.BindlessTextureArray;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.GpuAssetAllocator;
+import Engine.Graphics.SceneUploader;
+export import Engine.Graphics.GpuCountersReadback;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
-import Engine.Graphics.RHI.DX12.GpuProfiler;
 import Engine.Graphics.RHI.DX12.FrameManager;
-import Engine.Graphics.RHI.DX12.FormatUtils;
 
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Constants;
@@ -28,14 +28,6 @@ import Engine.Foundation.CpuProfiler;
 
 namespace gfx
 {
-  export struct GpuCounters
-  {
-    uint32 visibleInstances  = 0;
-    uint32 meshletCandidates = 0;
-    uint32 visibleMeshlets   = 0;
-    uint32 triangles         = 0;
-  };
-
   export class CRenderResourceManager
   {
   public:
@@ -44,85 +36,65 @@ namespace gfx
     void beginFrame(size_t frameIndex) noexcept
     {
       m_frameIndex = frameIndex;
-      ++m_frameCount;
+      m_countersReadback.beginFrame();
     }
     void resizeWindowTextures() { m_textureManager.resizeWindowTextures(); }
     void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);
 
-    void allocateFont(core::GpuFontData font);
-    core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
-    core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture);
-    int32 allocateMaterial(const GpuMaterialData& material);
+    void allocateFont(core::GpuFontData font) { m_assetAllocator.allocateFont(std::move(font)); }
+    core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo) { return m_assetAllocator.allocateMesh(std::move(meshletGeo)); }
+    core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture) { return m_assetAllocator.allocateTexture(texture); }
+    int32 allocateMaterial(const GpuMaterialData& material) { return m_assetAllocator.allocateMaterial(material); }
 
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
     nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;
-    nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const;
+    nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const { return m_assetAllocator.textureHandle(id); }
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
 
-    uint32 textureDescriptorIndex(core::CGpuTextureId id) const;
-    nvrhi::BindingLayoutHandle bindlessTextureLayout() const;
-    nvrhi::DescriptorTableHandle bindlessTextureTable() const;
-    
-    const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
+    uint32 textureDescriptorIndex(core::CGpuTextureId id) const { return m_assetAllocator.textureDescriptorIndex(id); }
+    nvrhi::BindingLayoutHandle bindlessTextureLayout() const { return m_assetAllocator.bindlessTextureLayout(); }
+    nvrhi::DescriptorTableHandle bindlessTextureTable() const { return m_assetAllocator.bindlessTextureTable(); }
+
+    const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const { return m_assetAllocator.meshletRenderItem(id); }
 
     size_t bufferMemoryBytes() const { return m_bufferManager.totalMemoryBytes(); }
     size_t transientBufferMemoryBytes() const { return m_bufferManager.transientMemoryBytes(); }
     size_t geometryBufferMemoryBytes() const { return m_bufferManager.geometryMemoryBytes(); }
     size_t renderTargetMemoryBytes() const { return m_textureManager.totalMemoryBytes(); }
 
-    size_t textGroupCount() const noexcept { return m_textGroupMapLocal.size(); }
+    size_t textGroupCount() const noexcept { return m_uploader.textGroupCount(); }
 
     uint32 glyphletCount() const noexcept
     {
       return static_cast<uint32>(m_bufferManager.buffer(EBufferInstance::GlyphRenderItems).count());
     }
 
-    size_t textureMemoryBytes() const
-    {
-      size_t total = 0;
-      for (const auto& [_, handle] : m_textures)
-        if (handle)
-          total += gfx::textureMemoryBytes(handle->getDesc());
-      return total;
-    }
+    size_t textureMemoryBytes() const { return m_assetAllocator.textureMemoryBytes(); }
 
-    size_t meshCount() const { return m_meshletRenderItems.size(); }
+    size_t meshCount() const { return m_assetAllocator.meshCount(); }
     size_t materialCount() const { return m_bufferManager.buffer(EBufferInstance::Materials).count(); }
-    size_t textureCount() const { return m_textures.size(); }
+    size_t textureCount() const { return m_assetAllocator.textureCount(); }
 
     dx12::GpuMemoryInfo gpuMemoryInfo() const;
 
-    nvrhi::BufferHandle countersReadbackBuffer(size_t frameIndex) const
+    void copyCounters(nvrhi::CommandListHandle cmd, nvrhi::BufferHandle frameCounts, size_t frameIndex) const
     {
-      return m_countersReadback[frameIndex % core::c_numFlyFrames];
+      m_countersReadback.copyCounters(cmd, frameCounts, frameIndex);
     }
 
-    const GpuCounters& gpuCounters() const { return m_gpuCounters; }
-    bool gpuCountersValid() const { return m_gpuCountersValid; }
+    const GpuCounters& gpuCounters() const { return m_countersReadback.gpuCounters(); }
+    bool gpuCountersValid() const { return m_countersReadback.gpuCountersValid(); }
 
   private:
-    void updateLocalInstancedBatches(const core::SceneRenderInfo&);
-    void buildTextGroupMap(const FVector<core::CharacterRenderPayload>&);
-
     nvrhi::DeviceHandle m_device;
     size_t m_frameIndex = 0;
-    size_t m_frameCount = 0;
 
     CBufferManager m_bufferManager;
     CTextureManager m_textureManager;
     CSamplerCache m_samplers;
-
-    FVector<InstancedBatch> m_instancedBatchesLocal;
-    FVector<TextGroupMapping> m_textGroupMapLocal;
-    uint32 m_maxVisibleMeshlets = 0;
-    FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
-    FHashFlatMap<core::CGpuTextureId, nvrhi::TextureHandle> m_textures;
-    FHashFlatMap<core::CGpuTextureId, uint32> m_textureIndices;
-    CBindlessTextureArray m_bindlessTextures;
-
-    FVector<nvrhi::BufferHandle> m_countersReadback;
-    GpuCounters m_gpuCounters{};
-    bool m_gpuCountersValid = false;
+    CGpuAssetAllocator m_assetAllocator;
+    CSceneUploader m_uploader;
+    CGpuCountersReadback m_countersReadback;
   };
 }

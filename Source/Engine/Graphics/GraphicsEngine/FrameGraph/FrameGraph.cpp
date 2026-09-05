@@ -63,8 +63,7 @@ namespace gfx
     if (sampleFrame)
     {
       auto frameCounts = m_resourceManager.bufferHandle(EBufferInstance::FrameCounts);
-      auto readback    = m_resourceManager.countersReadbackBuffer(m_frameIndex);
-      cmd->copyBuffer(readback, 0, frameCounts, 0, FRAME_COUNTERS_BUFFER_SIZE);
+      m_resourceManager.copyCounters(cmd, frameCounts, m_frameIndex);
     }
   }
 
