@@ -8,7 +8,7 @@ import Engine.Runtime.Gameplay.Ecs.TypeTraits;
 
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.Math;
-import Engine.Foundation.GpuMeshId;
+import Engine.Foundation.IdsExport;
 
 
 export namespace ecs

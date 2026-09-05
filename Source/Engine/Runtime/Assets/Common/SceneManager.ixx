@@ -7,8 +7,7 @@ import Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
-import Engine.Foundation.GpuTextureId;
-import Engine.Foundation.MaterialId;
+import Engine.Foundation.IdsExport;
 import Engine.Foundation.Math;
 
 

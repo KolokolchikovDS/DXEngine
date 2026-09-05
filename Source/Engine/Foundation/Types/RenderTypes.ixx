@@ -4,8 +4,7 @@ export module Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.InstanceId;
 import Engine.Foundation.Math;
-import Engine.Foundation.GpuMeshId;
-import Engine.Foundation.MaterialId;
+import Engine.Foundation.IdsExport;
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.Blob;
 

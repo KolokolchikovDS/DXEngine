@@ -11,7 +11,7 @@ export module Engine.Runtime.Gameplay.Ecs.RenderQueue;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.GpuMeshId;
+import Engine.Foundation.IdsExport;
 
 import Engine.Foundation.EntityId;
 

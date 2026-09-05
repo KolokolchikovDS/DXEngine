@@ -8,7 +8,7 @@ export import Engine.Foundation.TextTypes;
 export import Engine.Foundation.EventSystem;
 export import Engine.Foundation.FileSystem;
 
-export import Engine.Foundation.IdExport;
+export import Engine.Foundation.IdsExport;
 
 export import Engine.Foundation.Logger;
 

@@ -6,7 +6,7 @@ import Engine.Graphics.Buffer;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
-import Engine.Foundation.GpuMeshId;
+import Engine.Foundation.IdsExport;
 import Engine.Foundation.RenderTypes;
 
 namespace gfx

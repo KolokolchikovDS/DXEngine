@@ -4,7 +4,7 @@ module;
 export module Engine.Runtime.Assets.MeshAsset;
 
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.IdExport;
+import Engine.Foundation.IdsExport;
 import Engine.Foundation.Math;
 
 

@@ -10,7 +10,7 @@ import Engine.Runtime.Input.MouseAction;
 import Engine.Platform.Window.Keyboard;
 import Engine.Platform.Window.Mouse;
 
-import Engine.Foundation.ObjectId;
+import Engine.Foundation.IdsExport;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 import Engine.Foundation.CpuProfiler;
