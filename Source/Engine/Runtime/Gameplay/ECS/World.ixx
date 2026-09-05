@@ -32,7 +32,7 @@ export namespace ecs
     }
 
     template <typename TArch, typename... TComponents>
-      requires AnyOf<TArch, Archetypes...> && ExactComponentOrder<TArch, TComponents...>
+      requires contains_v<TArch, Archetypes...> && ExactComponentOrder<TArch, TComponents...>
     core::EntityId add(TComponents&&... comps) noexcept
     {
       static_assert(
@@ -58,10 +58,10 @@ export namespace ecs
     size_t entityCount() const noexcept { return m_entityArchetypes.size(); }
 
     template <typename TArch>
-      requires AnyOf<TArch, Archetypes...>
+      requires contains_v<TArch, Archetypes...>
     std::optional<typename TArch::ViewType> tryGetView(core::EntityId id)
     {
-      static_assert(AnyOf<TArch, Archetypes...>, "World::tryGetView: The requested Archetype type is not registered in this World.");
+      static_assert(contains_v<TArch, Archetypes...>, "World::tryGetView: The requested Archetype type is not registered in this World.");
 
       auto it = m_entityArchetypes.find(id);
       if (it == m_entityArchetypes.end())

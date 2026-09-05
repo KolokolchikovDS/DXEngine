@@ -292,19 +292,56 @@ core::EntityId ecs::CScene::createMeshObject(
   core::EntityId firstId = 0;
   for (const auto& part : mesh.parts())
   {
-    const auto id = m_ecsWorld.add<BaseArchetype>(
-        PositionComp{.position = position},
-        RotationComp{.rotation = rotation},
-        VelocityComp{},
-        AngularVelocityComp{},
-        RenderComp{.sphere = part.bounds,
-                   .meshId = part.gpuMeshId,
-                   .materialId = static_cast<int32>(part.materialId),
-                   .scale = scale});
+    const auto id = addBaseEntity(
+        position,
+        rotation,
+        scale,
+        part.gpuMeshId,
+        static_cast<int32>(part.materialId),
+        part.bounds);
     if (firstId == 0)
       firstId = id;
   }
   return firstId;
+}
+
+core::EntityId ecs::CScene::createCamera(const Vec3& position, const Quat& rotation, const PerspectiveCameraComp& camera)
+{
+  return addCameraEntity(position, rotation, camera);
+}
+
+core::EntityId ecs::CScene::addBaseEntity(
+    const Vec3& position,
+    const Quat& rotation,
+    const Vec3& scale,
+    core::CGpuMeshId meshId,
+    int32 materialId,
+    const Vec4& sphere)
+{
+  return m_ecsWorld.add<BaseArchetype>(
+      PositionComp{.position = position},
+      RotationComp{.rotation = rotation},
+      VelocityComp{},
+      AngularVelocityComp{},
+      RenderComp{.sphere = sphere, .meshId = meshId, .materialId = materialId, .scale = scale});
+}
+
+core::EntityId ecs::CScene::addCameraEntity(const Vec3& position, const Quat& rotation, PerspectiveCameraComp camera)
+{
+  return m_ecsWorld.add<CameraArchetype>(
+      PositionComp{.position = position},
+      RotationComp{.rotation = rotation},
+      VelocityComp{},
+      AngularVelocityComp{},
+      std::move(camera));
+}
+
+core::EntityId ecs::CScene::addLightEntity(const Vec3& position, const Quat& rotation, LightComp light)
+{
+  return m_ecsWorld.add<LightArchetype>(
+      PositionComp{.position = position},
+      RotationComp{.rotation = rotation},
+      std::move(light));
 }
 
 FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& scene)
@@ -325,15 +362,13 @@ FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& s
         if (partIdx >= static_cast<uint32>(scene.meshes.size()))
           break;
 
-        const auto id = m_ecsWorld.add<BaseArchetype>(
-            PositionComp{.position = decomposition.position},
-            RotationComp{.rotation = decomposition.rotation},
-            VelocityComp{},
-            AngularVelocityComp{},
-            RenderComp{.sphere = scene.meshBounds[partIdx],
-                       .meshId = scene.meshes[partIdx],
-                       .materialId = {},
-                       .scale = decomposition.scale});
+        const auto id = addBaseEntity(
+            decomposition.position,
+            decomposition.rotation,
+            decomposition.scale,
+            scene.meshes[partIdx],
+            {},
+            scene.meshBounds[partIdx]);
         createdIds.push_back(id);
 
         if (partIdx < static_cast<uint32>(scene.lightFixtures.size()))
@@ -341,16 +376,14 @@ FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& s
           const auto& fixture = scene.lightFixtures[partIdx];
           if (fixture.w() > 0.0f)
           {
-            const auto lightId = m_ecsWorld.add<LightArchetype>(
-                PositionComp{.position = decomposition.position},
-                RotationComp{.rotation = decomposition.rotation},
-                LightComp{.type = LIGHT_TYPE_POINT,
-                          .color = Vec3{fixture.x(), fixture.y(), fixture.z()},
-                          .intensity = fixture.w(),
-                          .range = c_fixtureLightRange,
-                          .innerConeAngle = 0.0f,
-                          .outerConeAngle = 0.0f});
-            createdIds.push_back(lightId);
+            LightComp light{};
+            light.type           = LIGHT_TYPE_POINT;
+            light.color          = Vec3{fixture.x(), fixture.y(), fixture.z()};
+            light.intensity      = fixture.w();
+            light.range          = c_fixtureLightRange;
+            light.innerConeAngle = 0.0f;
+            light.outerConeAngle = 0.0f;
+            createdIds.push_back(addLightEntity(decomposition.position, decomposition.rotation, light));
           }
         }
       }
@@ -359,31 +392,25 @@ FVector<core::EntityId> ecs::CScene::instantiateScene(const core::LoadedScene& s
     if (node.cameraIndex >= 0 && node.cameraIndex < static_cast<int32>(scene.cameras.size()))
     {
       const auto& camera = scene.cameras[static_cast<size_t>(node.cameraIndex)];
-      const auto id      = m_ecsWorld.add<CameraArchetype>(
-          PositionComp{.position = decomposition.position},
-          RotationComp{.rotation = decomposition.rotation},
-          VelocityComp{},
-          AngularVelocityComp{},
-          PerspectiveCameraComp{.zNear = camera.znear,
-                                .zFar = camera.zfar,
-                                .verticalFov = camera.yfov * 180.0f / 3.14159265358979323846f,
-                                .viewportAspect = camera.aspect > 0.0f ? camera.aspect : 0.75f});
-      createdIds.push_back(id);
+      PerspectiveCameraComp cameraComp{};
+      cameraComp.zNear          = camera.znear;
+      cameraComp.zFar           = camera.zfar;
+      cameraComp.verticalFov    = camera.yfov * 180.0f / 3.14159265358979323846f;
+      cameraComp.viewportAspect = camera.aspect > 0.0f ? camera.aspect : 0.75f;
+      createdIds.push_back(addCameraEntity(decomposition.position, decomposition.rotation, cameraComp));
     }
 
     if (node.lightIndex >= 0 && node.lightIndex < static_cast<int32>(scene.lights.size()))
     {
       const auto& light = scene.lights[static_cast<size_t>(node.lightIndex)];
-      const auto id     = m_ecsWorld.add<LightArchetype>(
-          PositionComp{.position = decomposition.position},
-          RotationComp{.rotation = decomposition.rotation},
-          LightComp{.type = static_cast<int32>(light.type),
-                    .color = light.color,
-                    .intensity = light.intensity,
-                    .range = light.range,
-                    .innerConeAngle = light.innerConeAngle,
-                    .outerConeAngle = light.outerConeAngle});
-      createdIds.push_back(id);
+      LightComp lightComp{};
+      lightComp.type           = static_cast<int32>(light.type);
+      lightComp.color          = light.color;
+      lightComp.intensity      = light.intensity;
+      lightComp.range          = light.range;
+      lightComp.innerConeAngle = light.innerConeAngle;
+      lightComp.outerConeAngle = light.outerConeAngle;
+      createdIds.push_back(addLightEntity(decomposition.position, decomposition.rotation, lightComp));
     }
   }
 

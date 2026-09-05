@@ -22,7 +22,7 @@ export namespace ecs
     core::EntityId id() const noexcept { return m_id; }
 
     template <typename TComponent>
-      requires AnyOf<TComponent, Components...>
+      requires contains_v<TComponent, Components...>
     auto& get() noexcept
     {
       TComponent* ptr = std::get<TComponent*>(m_comps);
@@ -31,7 +31,7 @@ export namespace ecs
     }
 
     template <typename TComponent>
-      requires AnyOf<TComponent, Components...>
+      requires contains_v<TComponent, Components...>
     const auto& get() const noexcept
     {
       const TComponent* ptr = std::get<TComponent*>(m_comps);
@@ -40,14 +40,14 @@ export namespace ecs
     }
 
     template <typename TComponent>
-      requires AnyOf<TComponent, Components...>
+      requires contains_v<TComponent, Components...>
     TComponent* getPtr() noexcept
     {
       return std::get<TComponent*>(m_comps);
     }
 
     template <typename TComponent>
-      requires AnyOf<TComponent, Components...>
+      requires contains_v<TComponent, Components...>
     const TComponent* getPtr() const noexcept
     {
       return std::get<TComponent*>(m_comps);

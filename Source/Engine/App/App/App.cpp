@@ -258,13 +258,11 @@ void app::CApp::createTestScene()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
-  auto cameraId = m_ecsScene.world().add<CameraArchetype>(
-      PositionComp{Vec3{CAMERA_START_POS_X, CAMERA_START_POS_Y, CAMERA_START_POS_Z}},
-      RotationComp{.rotation = Quat{Rot{0.0f, CAMERA_START_YAW_DEGREES, 0.0f}}},
-      VelocityComp{},
-      AngularVelocityComp{},
+  auto cameraId = m_ecsScene.createCamera(
+      Vec3{CAMERA_START_POS_X, CAMERA_START_POS_Y, CAMERA_START_POS_Z},
+      Quat{Rot{0.0f, CAMERA_START_YAW_DEGREES, 0.0f}},
       PerspectiveCameraComp{.zNear = CAMERA_Z_NEAR, .zFar = CAMERA_Z_FAR, .verticalFov = CAMERA_FOV_DEGREES});
-m_ecsScene.setMainCamera(cameraId); // takoe. TODO: move entity factory to the scene.
+  m_ecsScene.setMainCamera(cameraId);
 
   const auto sunDirection = Vec3{SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z}.normalize();
   m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};

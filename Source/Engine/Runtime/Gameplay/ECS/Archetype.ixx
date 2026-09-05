@@ -100,7 +100,7 @@ export namespace ecs
     void forEach(Func func, EExecutePolicy policy)
     {
       static_assert(
-          (loc_contains_v<TComponents, TComponents...> && ...),
+          (contains_v<TComponents, TComponents...> && ...),
           "CArchetype::forEach<Ts...>: One or more requested components are missing in this CArchetype.");
 
       if (m_entityIDs.size() == 0)
@@ -144,7 +144,7 @@ export namespace ecs
     static auto* componentImpl(TSelf& self, core::EntityId id)
     {
       static_assert(
-          loc_contains_v<TComponent, TComponents...>,
+          contains_v<TComponent, TComponents...>,
           "CArchetype::component<T>: Type T is not part of this CArchetype definition.");
       if (auto it = self.m_entities.find(id); it != self.m_entities.end())
       {

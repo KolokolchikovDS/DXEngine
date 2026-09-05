@@ -13,6 +13,7 @@ import Engine.Runtime.Gameplay.Ecs.World;
 import Engine.Runtime.Input.System;
 
 import Engine.Foundation.EntityId;
+import Engine.Foundation.IdsExport;
 import Engine.Runtime.Gameplay.Ecs.RenderQueue;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -88,6 +89,11 @@ namespace ecs
         const Quat& rotation,
         const Vec3& scale = Vec3{1.0f, 1.0f, 1.0f});
 
+    core::EntityId createCamera(
+        const Vec3& position,
+        const Quat& rotation,
+        const PerspectiveCameraComp& camera = {});
+
     FVector<core::EntityId> instantiateScene(const core::LoadedScene& scene);
 
     const ecs::CRenderQueue& renderQueue() const noexcept
@@ -113,6 +119,16 @@ namespace ecs
     void updateRenderQueue();
     void updateFrameConstants();
     void updateLights();
+
+    core::EntityId addBaseEntity(
+        const Vec3& position,
+        const Quat& rotation,
+        const Vec3& scale,
+        core::CGpuMeshId meshId,
+        int32 materialId,
+        const Vec4& sphere);
+    core::EntityId addCameraEntity(const Vec3& position, const Quat& rotation, PerspectiveCameraComp camera);
+    core::EntityId addLightEntity(const Vec3& position, const Quat& rotation, LightComp light);
 
     // TODO: need pass archetypes instead of names.
     core::WindowDimensions m_window;

@@ -8,9 +8,6 @@ import Engine.Foundation.EntityId;
 
 export namespace ecs
 {
-  template <typename U, typename... Ts>
-  concept AnyOf = (std::is_same_v<U, Ts> || ...);
-
   template <typename U, typename... T>
   struct contains : std::disjunction<std::is_same<U, T>...>
   {
@@ -35,9 +32,6 @@ export namespace ecs
 
   template <typename TArch, typename... Args>
   concept ExactComponentOrder = std::is_same_v<typename archetype_traits<TArch>::Layout, std::tuple<std::remove_cvref_t<Args>...>>;
-
-  template <typename U, typename... T>
-  constexpr bool loc_contains_v = (std::is_same_v<U, T> || ...);
 
   template <typename F>
   struct function_traits;
