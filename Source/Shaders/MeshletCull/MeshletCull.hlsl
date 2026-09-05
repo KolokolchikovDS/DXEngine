@@ -105,25 +105,50 @@ void CS(uint dtid : SV_DispatchThreadID)
       // Only render meshlets that were visible last frame; their fragments rebuild the HZB.
       visible = visible && meshletVisPrev;
     }
-    else
+    else if (g_passIndex == CULL_PASS_LATE)
     {
-      // Skip meshlets already rendered in the early pass, but still evaluate occlusion so
-      // persistent visibility reflects the current frame (matching the reference behavior).
       const bool drawnEarly = instanceVisPrev && meshletVisPrev;
 
-      if (visible && occlusionEnabled && !isTransparent)
-        visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view);
+      if (drawnEarly)
+      {
+        // Already rendered by the early pass. In the culling preview the early pass is depth-only,
+        // so the late pass is the single color pass and must draw the drawn-early meshlets too.
+        // The visibility bit is re-evaluated against the updated HZB by the update phase (normal
+        // mode) or persisted here (preview, where the update phase does not run).
+        if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)
+          writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, true);
+        else
+          visible = false;
+      }
+      else
+      {
+        if (visible && occlusionEnabled && !isTransparent)
+          visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view);
 
-      writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
+        writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
 
-      if (!visible && occlusionEnabled && !isTransparent)
-        g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
+        if (!visible && occlusionEnabled && !isTransparent)
+          g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
+      }
+    }
+    else
+    {
+      // Update phase: re-test the meshlets drawn in the early pass against the HZB built from the
+      // final frame depth (early + late) and drop the ones occluded by the late pass geometry.
+      const bool drawnEarly = instanceVisPrev && meshletVisPrev;
+      visible = false;
 
-      // In the culling preview the early pass only feeds the camera-1 depth buffer, so the late
-      // pass must draw every surviving meshlet; the drawn-early skip would lose them from color.
-      const bool preview = (g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
-      if (drawnEarly && !preview)
-        visible = false;
+      if (drawnEarly)
+      {
+        bool stillVisible = true;
+        if (occlusionEnabled && !isTransparent)
+          stillVisible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view);
+
+        writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, stillVisible);
+
+        if (!stillVisible && occlusionEnabled && !isTransparent)
+          g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
+      }
     }
   }
 

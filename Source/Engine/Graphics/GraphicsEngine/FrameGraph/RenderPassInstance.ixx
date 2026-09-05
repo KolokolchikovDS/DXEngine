@@ -22,6 +22,9 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
+    HzbBuildUpdate,
+    MeshletCullUpdate,
+
     FrustumDebug,
     ScreenSpaceText,
     Composite,

@@ -14,6 +14,7 @@ import Engine.Graphics.CullingDepthPassRegistry;
 import Engine.Graphics.FrustumDebugPassRegistry;
 import Engine.Graphics.InstanceCullLatePassRegistry;
 import Engine.Graphics.MeshletCullLatePassRegistry;
+import Engine.Graphics.MeshletCullUpdatePassRegistry;
 import Engine.Graphics.DebugDrawPassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
@@ -45,6 +46,12 @@ namespace gfx
     registerMeshletCullLatePass(builder, frameGraph);
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
+
+    // Rebuild the HZB from the final frame depth (early + late) and re-test the early-pass
+    // meshlets against it so the ones occluded by the late pass drop out of the next frame's
+    // early pass.
+    registerHzbBuildUpdatePass(builder, frameGraph);
+    registerMeshletCullUpdatePass(builder, frameGraph);
 
     // Culling preview only: translucent planes of the frozen camera's frustum.
     registerFrustumDebugPass(builder, frameGraph);

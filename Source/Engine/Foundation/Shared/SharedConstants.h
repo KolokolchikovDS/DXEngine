@@ -32,6 +32,7 @@
 // Culling pass phases. Passed via push constants to culling shaders.
 #define CULL_PASS_EARLY 0
 #define CULL_PASS_LATE 1
+#define CULL_PASS_UPDATE 2
 
 // Visibility bitmask buffers are sized in uint32 words; one bit per entry.
 #define VISIBILITY_UINTS_PER_ENTRY 32

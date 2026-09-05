@@ -84,6 +84,18 @@ void gfx::CSceneUploader::updateResources(
     transparentVisibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
     visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size());
 
+    // The visibility bitmasks are indexed by global meshlet/instance indices, so they must cover
+    // every uploaded meshlet and instance, not just a fixed initial cap.
+    const size_t meshletCount          = m_bufferManager.buffer(EBufferInstance::Meshlets).count();
+    const size_t meshletVisibilityWords = std::max<size_t>((meshletCount + VISIBILITY_UINTS_PER_ENTRY - 1) / VISIBILITY_UINTS_PER_ENTRY, 1);
+    m_bufferManager.buffer(EBufferInstance::MeshletVisibilityPrev).reserve(cmdList, meshletVisibilityWords);
+    m_bufferManager.buffer(EBufferInstance::MeshletVisibilityCurr).reserve(cmdList, meshletVisibilityWords);
+
+    const size_t instanceCount          = renderInfo.instanceTransforms.size();
+    const size_t instanceVisibilityWords = std::max<size_t>((instanceCount + VISIBILITY_UINTS_PER_ENTRY - 1) / VISIBILITY_UINTS_PER_ENTRY, 1);
+    m_bufferManager.buffer(EBufferInstance::InstanceVisibilityPrev).reserve(cmdList, instanceVisibilityWords);
+    m_bufferManager.buffer(EBufferInstance::InstanceVisibilityCurr).reserve(cmdList, instanceVisibilityWords);
+
     const uint32 hzbWidth       = std::max(1u, static_cast<uint32>(fbInfo.width));
     const uint32 hzbHeight      = std::max(1u, static_cast<uint32>(fbInfo.height));
     const uint32 hzbLevels      = static_cast<uint32>(std::log2(std::max(hzbWidth, hzbHeight))) + 1;
