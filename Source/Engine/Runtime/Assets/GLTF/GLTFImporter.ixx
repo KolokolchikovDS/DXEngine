@@ -1,4 +1,4 @@
-export module Engine.Runtime.Assets.GLTFfImporter;
+export module Engine.Runtime.Assets.GLTFImporter;
 
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.CoreTypes;

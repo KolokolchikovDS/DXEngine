@@ -32,7 +32,6 @@ import Engine.Foundation.TextTypes;
 import Engine.Runtime.Text.Layout;
 
 import Engine.Graphics.RenderResourceManager;
-import Engine.Graphics.RHI.DX12.MemoryInfo;
 
 import <optional>;
 import <memory>;
@@ -101,7 +100,7 @@ app::CApp::CApp()
                m_window.windowWidth(),
                m_window.windowHeight(),
                m_window.isFullScreen()},
-    m_assetManager{m_renderer.gpuBuffersManager()},
+    m_assetManager{m_renderer.resourceManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
     m_debugInfo{m_assetManager.fontManager(), core::DebugInfoData{.passNames = m_renderer.passNames()}}
 {
@@ -225,8 +224,8 @@ core::DebugInfoData app::CApp::debugInfoData() const
   info.cameraPosition       = m_ecsScene.cameraPosition();
   info.cameraRotationDegrees = m_ecsScene.cameraRotationDegrees();
 
-  const auto& resources = m_renderer.gpuBuffersManager();
-  const auto gpu        = resources.gpuMemoryInfo();
+  const auto& resources = m_renderer.resourceManager();
+  const auto gpu        = m_renderer.gpuMemoryInfo();
   info.gpuLocalUsageBytes  = gpu.localUsageBytes;
   info.gpuLocalBudgetBytes = gpu.localBudgetBytes;
 

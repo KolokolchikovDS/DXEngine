@@ -97,3 +97,32 @@
 // Share of the theoretical worst-case meshlet count the transient culling buffers are sized to.
 // Excess candidates are dropped; raise if visible artifacts appear.
 #define MESHLET_CANDIDATE_BUDGET_FACTOR 1.05f
+
+// ---------- Meshlet building (mesh LODs) ----------
+#define MESHLET_CONE_WEIGHT 0.75f
+#define MESHLET_MAX_LOD_COUNT 12
+#define MESHLET_TARGET_MESHLETS_AT_LAST 2
+#define MESHLET_SIMPLIFY_RATIO 0.5f
+#define MESHLET_BASE_TARGET_ERROR 0.2f
+#define MESHLET_ERROR_GROWTH_FACTOR 2.0f
+#define MESHLET_INSUFFICIENT_REDUCTION_THRESHOLD 0.75f
+#define MESHLET_PERMISSIVE_ERROR_MULTIPLIER 3.0f
+#define MESHLET_INCREASED_ERROR_MULTIPLIER 5.0f
+#define MESHLET_AGGRESSIVE_ERROR_MULTIPLIER 10.0f
+#define MESHLET_ADAPTIVE_RATIO_MID 0.35f
+#define MESHLET_ADAPTIVE_RATIO_MIN 0.25f
+#define MESHLET_AGGRESSIVE_RETRY_ERROR_MULTIPLIER 20.0f
+#define MESHLET_INSUFFICIENT_RETRY_THRESHOLD 0.95f
+
+// ---------- Glyph meshlet building (fonts) ----------
+#define GLYPH_MESHLET_MAX_VERTICES 128
+#define GLYPH_MESHLET_MAX_TRIANGLES 128
+
+// ---------- Debug draw ----------
+#define DEBUG_SPHERE_SEGMENTS 32
+
+// ---------- Light fixtures (emissive geometry -> point lights) ----------
+#define LIGHT_FIXTURE_THRESHOLD 2.5f
+#define LIGHT_FIXTURE_INTENSITY_SCALE 0.5f
+#define LIGHT_FIXTURE_MIN_INTENSITY 2.0f
+#define LIGHT_FIXTURE_MAX_INTENSITY 15.0f

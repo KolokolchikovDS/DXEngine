@@ -31,7 +31,7 @@ nvrhi::MeshletState gfx::createMeshletState(
 nvrhi::GraphicsState gfx::createGraphicsState(const CRenderPass& pass, nvrhi::IFramebuffer* framebuffer)
 {
   nvrhi::GraphicsState state;
-  state.pipeline    = pass.graphicPipeline();
+  state.pipeline    = pass.graphicsPipeline();
   state.framebuffer = framebuffer;
   state.addBindingSet(pass.bindingSet());
   state.viewport.addViewportAndScissorRect(framebuffer->getFramebufferInfo().getViewport());

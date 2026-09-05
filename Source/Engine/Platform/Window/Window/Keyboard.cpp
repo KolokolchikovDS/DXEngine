@@ -92,7 +92,7 @@ void wnd::CKeyboard::onKeyPressed(unsigned char keycode)
   if (!m_keyStates[keycode])
     m_keyStates[keycode] = true;
 
-  m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Press, keycode));
+  m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::EType::Press, keycode));
   trimBuffer(m_keyBuffer);
 }
 
@@ -101,7 +101,7 @@ void wnd::CKeyboard::onKeyReleased(unsigned char keycode)
   if (m_keyStates[keycode])
   {
     m_keyStates[keycode] = false;
-    m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::Type::Release, keycode));
+    m_keyBuffer.push(CKeyboard::CKeyboardEvent(CKeyboard::CKeyboardEvent::EType::Release, keycode));
     trimBuffer(m_keyBuffer);
   }
 }

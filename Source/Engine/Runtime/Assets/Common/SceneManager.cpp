@@ -3,13 +3,13 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <memory>
 #include <algorithm>
-#include <limits>
 #include <utility>
+#include <bit>
 
 module Engine.Runtime.Assets.SceneManager;
 import Engine.Runtime.Assets.MeshAsset;
 import Engine.Runtime.Assets.MeshNames;
-import Engine.Runtime.Assets.GLTFfImporter;
+import Engine.Runtime.Assets.GLTFImporter;
 import Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Logger;
@@ -18,11 +18,6 @@ import Engine.Foundation.Math;
 
 namespace
 {
-  constexpr float c_lightFixtureThreshold      = 2.5f;
-  constexpr float c_lightFixtureIntensityScale = 0.5f;
-  constexpr float c_minFixtureIntensity        = 2.0f;
-  constexpr float c_maxFixtureIntensity        = 15.0f;
-
   uint64 textureHash(const core::RawTextureData& image)
   {
     uint64 hash = 1469598103934665603ull;
@@ -34,24 +29,38 @@ namespace
     return hash;
   }
 
-  Vec4 unionBounds(const FVector<Vec4>& spheres, uint32 firstMesh, uint32 meshCount)
+  uint64 materialHash(const core::RawMaterialData& material)
   {
-    Vec3 minCorner{std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
-    Vec3 maxCorner{-std::numeric_limits<float>::max(), -std::numeric_limits<float>::max(), -std::numeric_limits<float>::max()};
-    for (uint32 idx = firstMesh; idx < firstMesh + meshCount; ++idx)
+    uint64 hash = 1469598103934665603ull;
+    const auto mix = [&hash](uint64 value)
     {
-      const auto& sphere = spheres[idx];
-      const auto center  = Vec3{sphere.x(), sphere.y(), sphere.z()};
-      const auto radius  = Vec3{sphere.w(), sphere.w(), sphere.w()};
-      minCorner = Vec3{std::min(minCorner.x(), center.x() - radius.x()),
-                       std::min(minCorner.y(), center.y() - radius.y()),
-                       std::min(minCorner.z(), center.z() - radius.z())};
-      maxCorner = Vec3{std::max(maxCorner.x(), center.x() + radius.x()),
-                       std::max(maxCorner.y(), center.y() + radius.y()),
-                       std::max(maxCorner.z(), center.z() + radius.z())};
-    }
-    const auto center = (minCorner + maxCorner) * 0.5f;
-    return Vec4{center.x(), center.y(), center.z(), maxCorner.distance(center)};
+      hash ^= value;
+      hash *= 1099511628211ull;
+    };
+    mix(static_cast<uint64>(material.baseColor.imageIndex));
+    mix(static_cast<uint64>(material.baseColor.uvChannel));
+    mix(static_cast<uint64>(material.metallicRoughness.imageIndex));
+    mix(static_cast<uint64>(material.metallicRoughness.uvChannel));
+    mix(static_cast<uint64>(material.normal.imageIndex));
+    mix(static_cast<uint64>(material.normal.uvChannel));
+    mix(static_cast<uint64>(material.occlusion.imageIndex));
+    mix(static_cast<uint64>(material.occlusion.uvChannel));
+    mix(static_cast<uint64>(material.emissive.imageIndex));
+    mix(static_cast<uint64>(material.emissive.uvChannel));
+    mix(std::bit_cast<uint32>(material.baseColorFactor.x()));
+    mix(std::bit_cast<uint32>(material.baseColorFactor.y()));
+    mix(std::bit_cast<uint32>(material.baseColorFactor.z()));
+    mix(std::bit_cast<uint32>(material.baseColorFactor.w()));
+    mix(std::bit_cast<uint32>(material.metallicFactor));
+    mix(std::bit_cast<uint32>(material.roughnessFactor));
+    mix(std::bit_cast<uint32>(material.emissiveFactor.x()));
+    mix(std::bit_cast<uint32>(material.emissiveFactor.y()));
+    mix(std::bit_cast<uint32>(material.emissiveFactor.z()));
+    mix(std::bit_cast<uint32>(material.emissiveFactor.w()));
+    mix(static_cast<uint64>(material.alphaMode));
+    mix(std::bit_cast<uint32>(material.alphaCutoff));
+    mix(material.hasSpecGloss ? 1u : 0u);
+    return hash;
   }
 }
 
@@ -66,9 +75,8 @@ asset::CSceneManager::CSceneManager(gfx::CRenderResourceManager& manager)
 
 const asset::CMeshAsset* asset::CSceneManager::mesh(FStringView name) const
 {
-  if (auto it = m_meshes.find(FString{name}); it != m_meshes.end())
-    return it->second.get();
-  return nullptr;
+  auto pMesh = m_meshes.get(FString{name});
+  return pMesh ? pMesh->get() : nullptr;
 }
 
 const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
@@ -113,15 +121,13 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
   }
 
   auto meshAsset = std::make_unique<CMeshAsset>(FString{name}, std::move(parts));
-  auto [it, ok]  = m_meshes.emplace(FString{name}, std::move(meshAsset));
-  return it->second.get();
+  return m_meshes.emplace(FString{name}, std::move(meshAsset))->get();
 }
 
 const core::LoadedScene* asset::CSceneManager::scene(FStringView name) const
 {
-  if (auto it = m_scenes.find(FString{name}); it != m_scenes.end())
-    return it->second.get();
-  return nullptr;
+  auto pScene = m_scenes.get(FString{name});
+  return pScene ? pScene->get() : nullptr;
 }
 
 const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
@@ -150,10 +156,10 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 
     const auto& factor = raw.materials[static_cast<size_t>(geometry.materialIdx)].emissiveFactor;
     const float maxComponent = std::max(factor.x(), std::max(factor.y(), factor.z()));
-    if (maxComponent < c_lightFixtureThreshold)
+    if (maxComponent < LIGHT_FIXTURE_THRESHOLD)
       continue;
 
-    const float intensity = std::clamp(maxComponent * c_lightFixtureIntensityScale, c_minFixtureIntensity, c_maxFixtureIntensity);
+    const float intensity = std::clamp(maxComponent * LIGHT_FIXTURE_INTENSITY_SCALE, LIGHT_FIXTURE_MIN_INTENSITY, LIGHT_FIXTURE_MAX_INTENSITY);
     loadedScene->lightFixtures[idx] = Vec4{factor.x() / maxComponent, factor.y() / maxComponent, factor.z() / maxComponent, intensity};
     fixtureCandidates.emplace_back(intensity, idx);
   }
@@ -233,7 +239,7 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
       if (range.meshCount > 0)
       {
         node.materialIndex = globalMaterialIndicesPerGeometry[range.firstMesh];
-        node.bounds        = ::unionBounds(loadedScene->meshBounds, range.firstMesh, range.meshCount);
+        node.bounds        = core::boundsFromSpheres(loadedScene->meshBounds, range.firstMesh, range.meshCount);
       }
     }
 
@@ -244,8 +250,7 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   loadedScene->lights  = std::move(raw.lights);
   loadedScene->valid   = true;
 
-  auto [it, ok] = m_scenes.emplace(FString{name}, std::move(loadedScene));
-  return it->second.get();
+  return m_scenes.emplace(FString{name}, std::move(loadedScene))->get();
 }
 
 core::CGpuTextureId asset::CSceneManager::resolveTexture(
@@ -274,6 +279,10 @@ core::CMaterialId asset::CSceneManager::createMaterial(
     const core::RawSceneData& raw,
     const core::RawMaterialData& material)
 {
+  const uint64 key = materialHash(material);
+  if (auto it = m_materialCache.find(key); it != m_materialCache.end())
+    return it->second;
+
   auto id = core::CMaterialId{};
 
   MaterialData data;
@@ -318,6 +327,7 @@ core::CMaterialId asset::CSceneManager::createMaterial(
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 
   m_materials.emplace(id, std::move(data));
+  m_materialCache.emplace(key, id);
   return id;
 }
 

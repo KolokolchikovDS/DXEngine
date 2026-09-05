@@ -10,6 +10,8 @@ import Engine.Foundation.RenderTypes;
 import Engine.Foundation.IdsExport;
 import Engine.Foundation.Math;
 
+import Engine.Runtime.Assets.AssetCache;
+
 
 namespace asset
 {
@@ -53,8 +55,9 @@ namespace asset
     CTextureDecoder m_textureDecoder;
 
     FHashFlatMap<uint64, core::CGpuTextureId> m_textureCache;
-    FHashFlatMap<FString, FUniquePtr<CMeshAsset>> m_meshes;
-    FHashFlatMap<FString, FUniquePtr<core::LoadedScene>> m_scenes;
+    FHashFlatMap<uint64, core::CMaterialId> m_materialCache;
+    CAssetCache<FString, FUniquePtr<CMeshAsset>> m_meshes;
+    CAssetCache<FString, FUniquePtr<core::LoadedScene>> m_scenes;
     FHashFlatMap<core::CMaterialId, MaterialData> m_materials;
   };
 }

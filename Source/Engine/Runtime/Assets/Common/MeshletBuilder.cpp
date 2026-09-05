@@ -15,22 +15,6 @@ import Engine.Foundation.CoreTypes;
 namespace
 {
   
-  constexpr float c_coneWeight                     = 0.75f;
-  constexpr size_t c_maxLodCount                   = 12;
-  constexpr size_t c_targetMeshletsAtLast          = 2;
-  constexpr float c_simplifyRatio                  = 0.5f;
-  constexpr float c_baseTargetError                = 0.2f;
-  constexpr float c_errorGrowthFactor              = 2.0f;
-  constexpr float c_insufficientReductionThreshold = 0.75f;
-  constexpr float c_permissiveErrorMultiplier      = 3.0f;
-  constexpr float c_increasedErrorMultiplier       = 5.0f;
-  constexpr float c_aggressiveErrorMultiplier      = 10.0f;
-  constexpr float c_adaptiveRatioMid               = 0.35f;
-  constexpr float c_adaptiveRatioMin               = 0.25f;
-  constexpr float c_aggressiveRetryErrorMultiplier = 20.0f;
-  constexpr float c_insufficientRetryThreshold     = 0.95f;
-
-
   struct SimplifyResult
   {
     FVector<uint32> indices;
@@ -51,7 +35,7 @@ namespace
 
     const size_t currentCount = currentIndices.size();
     const auto threshold      = static_cast<size_t>(
-      static_cast<float>(currentCount) * c_insufficientReductionThreshold);
+      static_cast<float>(currentCount) * MESHLET_INSUFFICIENT_REDUCTION_THRESHOLD);
 
     // Strategy 1: with attributes (normals)
     {
@@ -139,7 +123,7 @@ namespace
           positions.size(),
           sizeof(Vec3),
           targetIndexCount,
-          targetError * c_permissiveErrorMultiplier,
+          targetError * MESHLET_PERMISSIVE_ERROR_MULTIPLIER,
           meshopt_SimplifyRegularize,
           &simplificationError);
     }
@@ -155,7 +139,7 @@ namespace
           positions.size(),
           sizeof(Vec3),
           targetIndexCount,
-          targetError * c_increasedErrorMultiplier,
+          targetError * MESHLET_INCREASED_ERROR_MULTIPLIER,
           meshopt_SimplifyPermissive,
           &simplificationError);
     }
@@ -171,7 +155,7 @@ namespace
           positions.size(),
           sizeof(Vec3),
           targetIndexCount,
-          targetError * c_aggressiveErrorMultiplier,
+          targetError * MESHLET_AGGRESSIVE_ERROR_MULTIPLIER,
           meshopt_SimplifyPermissive,
           &simplificationError);
     }
@@ -226,7 +210,7 @@ namespace
         sizeof(Vec3),
         MAX_MESHLET_VERTEXES,
         MAX_MESHLET_TRIANGLES,
-        c_coneWeight);
+        MESHLET_CONE_WEIGHT);
 
     localMeshlets.resize(meshletCount);
 
@@ -361,19 +345,10 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
   }
 
   //  Compute mesh bounds 
-  Vec3 center;
-  for (const auto& vertex : positions)
-    center += vertex;
-  center /= static_cast<float>(positions.size());
-
-  float radius = 0.f;
-  for (const auto& vertex : positions)
-    radius = std::max(radius, center.distance(vertex));
-
-  result.meshBounds = Vec4{center.x(), center.y(), center.z(), radius};
+  result.meshBounds = core::boundsFromPoints(positions);
 
   // Build LODs and meshlets
-  constexpr size_t minTrianglesForLastLod = MIN_MESHLET_TRIANGLES * c_targetMeshletsAtLast;
+  constexpr size_t minTrianglesForLastLod = MIN_MESHLET_TRIANGLES * MESHLET_TARGET_MESHLETS_AT_LAST;
 
   FVector<uint32> currentIndices = mesh.indices;
   float currentError             = 0.0f;
@@ -386,13 +361,13 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
   size_t stagnationCount           = 0;
   constexpr size_t c_maxStagnation = 1;
 
-  for (size_t lodIndex = 0; lodIndex < c_maxLodCount; ++lodIndex)
+  for (size_t lodIndex = 0; lodIndex < MESHLET_MAX_LOD_COUNT; ++lodIndex)
   {
     processMeshlets(currentIndices, positions, mesh.vertices, currentError, lodScale, result);
 
     const auto& lastLod = result.lods.back();
 
-    if (lastLod.meshletCount <= c_targetMeshletsAtLast)
+    if (lastLod.meshletCount <= MESHLET_TARGET_MESHLETS_AT_LAST)
       break;
 
     if (lastLod.meshletCount >= prevMeshletCount)
@@ -410,11 +385,11 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
     if (currentTriCount <= minTrianglesForLastLod)
       break;
 
-    float adaptiveRatio = c_simplifyRatio;
+    float adaptiveRatio = MESHLET_SIMPLIFY_RATIO;
     if (lodIndex >= 3)
-      adaptiveRatio = c_adaptiveRatioMid;
+      adaptiveRatio = MESHLET_ADAPTIVE_RATIO_MID;
     if (lodIndex >= 6)
-      adaptiveRatio = c_adaptiveRatioMin;
+      adaptiveRatio = MESHLET_ADAPTIVE_RATIO_MIN;
 
     size_t nextTriTarget = static_cast<size_t>(
       static_cast<double>(currentTriCount) * adaptiveRatio);
@@ -424,8 +399,8 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
     size_t nextIndicesTarget = nextTriTarget * 3;
 
-    float lodTargetError = c_baseTargetError *
-                           std::pow(c_errorGrowthFactor, static_cast<float>(lodIndex + 1));
+    float lodTargetError = MESHLET_BASE_TARGET_ERROR *
+                           std::pow(MESHLET_ERROR_GROWTH_FACTOR, static_cast<float>(lodIndex + 1));
 
     auto simplified = simplifyLod(
         currentIndices,
@@ -437,17 +412,17 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
     if (!simplified.has_value())
       break;
 
-    if (static_cast<float>(simplified->indices.size()) >= static_cast<float>(currentIndices.size()) * c_insufficientRetryThreshold)
+    if (static_cast<float>(simplified->indices.size()) >= static_cast<float>(currentIndices.size()) * MESHLET_INSUFFICIENT_RETRY_THRESHOLD)
     {
       auto aggressive = simplifyLod(
           currentIndices,
           positions,
           normals,
           nextIndicesTarget / 2,
-          lodTargetError * c_aggressiveRetryErrorMultiplier);
+          lodTargetError * MESHLET_AGGRESSIVE_RETRY_ERROR_MULTIPLIER);
 
       if (!aggressive.has_value() ||
-          static_cast<float>(aggressive->indices.size()) >= static_cast<float>(currentIndices.size()) * c_insufficientRetryThreshold)
+          static_cast<float>(aggressive->indices.size()) >= static_cast<float>(currentIndices.size()) * MESHLET_INSUFFICIENT_RETRY_THRESHOLD)
         break;
 
       simplified = std::move(aggressive);

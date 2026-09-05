@@ -7,7 +7,7 @@ module;
 #include <vector>
 #include <filesystem>
 #include <string>
-module Engine.Runtime.Assets.GLTFfImporter;
+module Engine.Runtime.Assets.GLTFImporter;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;

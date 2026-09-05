@@ -68,7 +68,7 @@ namespace gfx
     const PipelineVariant& pipeline() const noexcept { return m_pipeline; }
     nvrhi::ComputePipelineHandle computePipeline() const noexcept { return std::get<nvrhi::ComputePipelineHandle>(m_pipeline); }
     nvrhi::MeshletPipelineHandle meshletPipeline() const noexcept { return std::get<nvrhi::MeshletPipelineHandle>(m_pipeline); }
-    nvrhi::GraphicsPipelineHandle graphicPipeline() const noexcept { return std::get<nvrhi::GraphicsPipelineHandle>(m_pipeline); }
+    nvrhi::GraphicsPipelineHandle graphicsPipeline() const noexcept { return std::get<nvrhi::GraphicsPipelineHandle>(m_pipeline); }
 
     nvrhi::MeshletPipelineHandle wireframeMeshletPipeline() const noexcept { return m_wireframePipeline; }
     nvrhi::MeshletPipelineHandle extraMeshletPipeline() const noexcept { return m_extraMeshletPipeline; }

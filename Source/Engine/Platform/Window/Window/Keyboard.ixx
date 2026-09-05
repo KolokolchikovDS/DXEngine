@@ -12,7 +12,7 @@ namespace wnd
     class CKeyboardEvent
     {
     public:
-      enum class Type
+      enum class EType
       {
         Press,
         Release,
@@ -20,24 +20,24 @@ namespace wnd
       };
 
       CKeyboardEvent()
-        : m_type{Type::Invalid},
+        : m_type{EType::Invalid},
           m_code{0u}
       {
       }
 
-      CKeyboardEvent(Type type, unsigned char code)
+      CKeyboardEvent(EType type, unsigned char code)
         : m_type(type),
           m_code(code)
       {
       }
 
-      bool isPress() const { return m_type == Type::Press; }
-      bool isRelease() const { return m_type == Type::Release; }
-      bool isInvalid() const { return m_type == Type::Invalid; }
+      bool isPress() const { return m_type == EType::Press; }
+      bool isRelease() const { return m_type == EType::Release; }
+      bool isInvalid() const { return m_type == EType::Invalid; }
       unsigned char getCode() const { return m_code; }
 
     private:
-      Type m_type;
+      EType m_type;
       unsigned char m_code;
     }; // class KeyboardEvent
 

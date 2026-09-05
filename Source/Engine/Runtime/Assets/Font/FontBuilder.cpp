@@ -3,6 +3,7 @@ module;
 #include "CDT.h"
 #include "CDTUtils.h"
 #include <windows.h>
+#include <Shared/EngineSettings.h>
 #include  <cassert>
 #include  <filesystem>
 #include  <exception>
@@ -13,7 +14,8 @@ module;
 #include  <system_error>
 module Engine.Runtime.Assets.Font.Builder;
 
-import Engine.Runtime.Assets.Tools.TTFParser;
+import Engine.Runtime.Assets.TTFParser;
+import Engine.Runtime.Assets.MeshletPack;
 
 import Engine.Foundation.TextTypes;
 import Engine.Foundation.FileSystem;
@@ -23,10 +25,7 @@ import Engine.Foundation.Math;
 
 namespace
 {
-  constexpr size_t c_meshletMaxVertices  = 128;
-  constexpr size_t c_meshletMaxTriangles = 128;
-
-  float isLeft(const Vec2& vertexA, const Vec2& vertexB, const Vec2& vertexC)
+    float isLeft(const Vec2& vertexA, const Vec2& vertexB, const Vec2& vertexC)
   {
     return (vertexB.x() - vertexA.x()) * (vertexC.y() - vertexA.y()) - (vertexB.y() - vertexA.y()) * (vertexC.x() - vertexA.x());
   }
@@ -248,68 +247,19 @@ namespace
     return result;
   }
 
-  bool appendMeshletTriangle(
-      core::GlyphMeshData& meshlet,
-      FHashFlatMap<uint32, uint32>& globalToLocal,
-      const core::GlyphMeshData& source,
-      const Vec3UI& triangle,
-      core::EGlyphPrimitiveType primitiveType)
-  {
-    std::array<uint32, 3> localIndices;
-    const std::array<uint32, 3> globalIndices{triangle.x(), triangle.y(), triangle.z()};
-    uint32 newVertexCount = 0;
-    for (uint32 corner = 0; corner < 3; ++corner)
-    {
-      const uint32 globalIndex = globalIndices[corner];
-      if (const auto it = globalToLocal.find(globalIndex); it != globalToLocal.end())
-        localIndices[corner] = it->second;
-      else
-        localIndices[corner] = static_cast<uint32>(meshlet.vertices.size()) + newVertexCount++;
-    }
-
-    if (meshlet.triangles.size() + 1 > c_meshletMaxTriangles || meshlet.vertices.size() + newVertexCount > c_meshletMaxVertices)
-      return false;
-
-    for (uint32 corner = 0; corner < 3; ++corner)
-    {
-      const uint32 globalIndex = globalIndices[corner];
-      if (!globalToLocal.contains(globalIndex))
-      {
-        globalToLocal.emplace(globalIndex, localIndices[corner]);
-        meshlet.vertices.push_back(source.vertices[globalIndex]);
-      }
-    }
-
-    meshlet.triangles.emplace_back(localIndices[0], localIndices[1], localIndices[2]);
-    meshlet.primitiveTypes.push_back(primitiveType);
-    return true;
-  }
-
   FVector<core::GlyphMeshData> buildGlyphMeshlets(const core::GlyphMeshData& glyphMesh)
   {
     assert(glyphMesh.triangles.size() == glyphMesh.primitiveTypes.size());
 
+    auto packs = asset::packMeshlets<Vec2, Vec3UI, core::EGlyphPrimitiveType, GLYPH_MESHLET_MAX_VERTICES, GLYPH_MESHLET_MAX_TRIANGLES>(
+        glyphMesh.vertices,
+        glyphMesh.triangles,
+        glyphMesh.primitiveTypes);
+
     FVector<core::GlyphMeshData> meshlets;
-    core::GlyphMeshData current;
-    FHashFlatMap<uint32, uint32> globalToLocal;
-
-    for (size_t triIndex = 0; triIndex < glyphMesh.triangles.size(); ++triIndex)
-    {
-      const auto& triangle      = glyphMesh.triangles[triIndex];
-      const auto primitiveType  = glyphMesh.primitiveTypes[triIndex];
-
-      if (!appendMeshletTriangle(current, globalToLocal, glyphMesh, triangle, primitiveType))
-      {
-        meshlets.push_back(std::move(current));
-        current        = {};
-        globalToLocal.clear();
-        // A single triangle always fits into an empty meshlet
-        appendMeshletTriangle(current, globalToLocal, glyphMesh, triangle, primitiveType);
-      }
-    }
-
-    if (!current.triangles.empty())
-      meshlets.push_back(std::move(current));
+    meshlets.reserve(packs.size());
+    for (auto& pack : packs)
+      meshlets.push_back(core::GlyphMeshData{std::move(pack.vertices), std::move(pack.triangles), std::move(pack.primitives)});
 
     return meshlets;
   }

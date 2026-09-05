@@ -3,7 +3,7 @@ module;
 #include <vector>
 #include <fstream>
 
-export module Engine.Runtime.Assets.Tools.TTFParser;
+export module Engine.Runtime.Assets.TTFParser;
 
 import Engine.Foundation.Math;
 import Engine.Foundation.CoreTypes;

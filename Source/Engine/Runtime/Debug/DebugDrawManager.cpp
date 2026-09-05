@@ -9,8 +9,6 @@ module Engine.Runtime.Debug.DrawManager;
 
 namespace
 {
-  constexpr int32 c_sphereSegments = 32;
-
   DebugLineRenderItem makeLine(Vec3 start, Vec3 end, core::CColor color, float thickness)
   {
     return DebugLineRenderItem{
@@ -27,10 +25,10 @@ namespace
       FVector<DebugLineRenderItem>& out,
       float thickness)
   {
-    constexpr float step = 2.0f * std::numbers::pi_v<float> / static_cast<float>(c_sphereSegments);
+    constexpr float step = 2.0f * std::numbers::pi_v<float> / static_cast<float>(DEBUG_SPHERE_SEGMENTS);
 
     // XY ring (Z = 0)
-    for (int32 idx = 0; idx < c_sphereSegments; ++idx)
+    for (int32 idx = 0; idx < DEBUG_SPHERE_SEGMENTS; ++idx)
     {
       const float a0 = step * static_cast<float>(idx);
       const float a1 = step * static_cast<float>(idx + 1);
@@ -41,7 +39,7 @@ namespace
     }
 
     // XZ ring (Y = 0)
-    for (int32 idx = 0; idx < c_sphereSegments; ++idx)
+    for (int32 idx = 0; idx < DEBUG_SPHERE_SEGMENTS; ++idx)
     {
       const float a0 = step * static_cast<float>(idx);
       const float a1 = step * static_cast<float>(idx + 1);
@@ -52,7 +50,7 @@ namespace
     }
 
     // YZ ring (X = 0)
-    for (int32 idx = 0; idx < c_sphereSegments; ++idx)
+    for (int32 idx = 0; idx < DEBUG_SPHERE_SEGMENTS; ++idx)
     {
       const float a0 = step * static_cast<float>(idx);
       const float a1 = step * static_cast<float>(idx + 1);

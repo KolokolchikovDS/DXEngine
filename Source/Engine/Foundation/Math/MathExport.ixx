@@ -10,6 +10,7 @@ export import Engine.Foundation.QuatUtils;
 export import Engine.Foundation.VectorUtils;
 export import Engine.Foundation.Transform;
 export import Engine.Foundation.MatrixUtils;
+export import Engine.Foundation.Bounds;
 
 import Engine.Foundation.CoreTypes;
 

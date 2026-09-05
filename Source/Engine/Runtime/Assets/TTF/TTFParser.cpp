@@ -5,7 +5,7 @@ module;
 #include <unordered_map>
 #include <vector>
 #include <fstream>
-module Engine.Runtime.Assets.Tools.TTFParser;
+module Engine.Runtime.Assets.TTFParser;
 
 import Engine.Foundation.Logger;
 

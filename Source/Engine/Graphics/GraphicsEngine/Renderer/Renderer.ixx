@@ -6,6 +6,7 @@ import Engine.Graphics.FrameGraph;
 
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
+import Engine.Graphics.RHI.DX12.MemoryInfo;
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.ShaderFactory;
 
@@ -23,8 +24,10 @@ namespace gfx
 
     void draw(const core::SceneRenderInfo&);
 
-    CRenderResourceManager& gpuBuffersManager() noexcept { return m_renderResources; }
-    const CRenderResourceManager& gpuBuffersManager() const noexcept { return m_renderResources; }
+    CRenderResourceManager& resourceManager() noexcept { return m_renderResources; }
+    const CRenderResourceManager& resourceManager() const noexcept { return m_renderResources; }
+
+    dx12::GpuMemoryInfo gpuMemoryInfo() const { return m_renderResources.gpuMemoryInfo(); }
 
     const FVector<float>& passTimesMs() const { return m_frameGraph.passTimesMs(); }
     const FVector<FString>& passNames() const { return m_frameGraph.passNames(); }
