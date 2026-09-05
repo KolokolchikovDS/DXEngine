@@ -71,5 +71,22 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, m_shaderFactory, bindlessLayout);
   }
 
-  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline, extraMeshletPipeline};
+  nvrhi::MeshletPipelineHandle doubleSidedMeshletPipeline;
+  nvrhi::MeshletPipelineHandle doubleSidedExtraMeshletPipeline;
+  if (passDesc.doubleSidedVariant() && passDesc.type() == ERenderPassType::Meshlet)
+  {
+    nvrhi::RenderState doubleSidedState;
+    doubleSidedState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+    doubleSidedMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), doubleSidedState, m_shaderFactory, bindlessLayout);
+
+    if (!passDesc.extraMeshletPipelineShaderName().empty())
+    {
+      CRenderPassDesc extraDesc{passDesc.passInstance(), ERenderPassType::Meshlet, passDesc.extraMeshletPipelineShaderName()};
+      nvrhi::RenderState extraState = passDesc.hasExtraMeshletRenderState() ? passDesc.extraMeshletRenderState() : nvrhi::RenderState{};
+      extraState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+      doubleSidedExtraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, m_shaderFactory, bindlessLayout);
+    }
+  }
+
+  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline, extraMeshletPipeline, doubleSidedMeshletPipeline, doubleSidedExtraMeshletPipeline};
 }

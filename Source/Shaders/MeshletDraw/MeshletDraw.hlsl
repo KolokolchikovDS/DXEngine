@@ -186,7 +186,10 @@ bool cullPrimitive(uint3 unpackedTri)
   float2 edgeB = clipB - clipA;
   float2 edgeC = clipC - clipA;
 
-  culled = culled || (edgeB.x * edgeC.y > edgeB.y * edgeC.x);
+  // In the culling preview the render camera may look at the back of the geometry, so the
+  // software backface rejection must be disabled together with the rasterizer backface cull.
+  bool doubleSided = (g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
+  culled = culled || (doubleSided ? false : (edgeB.x * edgeC.y > edgeB.y * edgeC.x));
 
   float2 bmin  = min(clipA, min(clipB, clipC));
   float2 bmax  = max(clipA, max(clipB, clipC));
@@ -375,7 +378,7 @@ float4 PS(MeshOutput input) : SV_TARGET
     normal = normalize(mul(normalSample, float3x3(tangent, bitangent, normal)));
   }
 
-  float3 viewDir = normalize(g_frameData.cameraPosition.xyz - input.posW);
+  float3 viewDir = normalize(g_frameData.renderCameraPosition.xyz - input.posW);
 
   float ao = 1.0f;
   if (material.flags & MATERIAL_FLAG_HAS_OCCLUSION)

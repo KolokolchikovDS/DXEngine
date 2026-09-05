@@ -131,6 +131,7 @@ enum
   CULL_FLAG_GPU_MESHLET = 1 << 2,
   CULL_FLAG_GPU_OCCLUSION_HZB = 1 << 3,
   CULL_FLAG_GPU_STATS = 1 << 4,
+  CULL_FLAG_CULLING_PREVIEW = 1 << 5,
 };
 
 struct FrameData
@@ -149,6 +150,8 @@ struct FrameData
   UINT32 padding2;
   SunData sun;
   LightData lights[MAX_LIGHTS];
+  CameraData renderCamera;
+  FLOAT4 renderCameraPosition;
 };
 
 struct PerInstanceData

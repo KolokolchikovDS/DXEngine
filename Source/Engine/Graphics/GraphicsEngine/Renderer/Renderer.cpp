@@ -77,6 +77,7 @@ void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
   context.counts.debugLinesCount = renderInfo.debugLines.size();
   context.counts.frameIndex      = m_frameIndex;
   context.renderMode             = renderInfo.renderMode;
+  context.cullingFlags           = renderInfo.cullingFlags;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 

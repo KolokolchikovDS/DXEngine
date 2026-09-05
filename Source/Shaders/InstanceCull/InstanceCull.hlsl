@@ -70,7 +70,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     float maxScale                         = max(abs(scale.x), max(abs(scale.y), abs(scale.z)));
 
     world = buildWorldMatrix(position, rotation, scale);
-    mvp   = mul(world, camera.viewProj);
+    mvp   = mul(world, g_frameData.renderCamera.viewProj);
 
     float4 meshCenterLocal = float4(instancedBatch.meshBounds.xyz, 1.0f);
     float3 meshCenterWorld = mul(meshCenterLocal, world).xyz;

@@ -10,6 +10,8 @@ import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
 import Engine.Graphics.HzbBuildPassRegistry;
 import Engine.Graphics.ResetCountersPassRegistry;
+import Engine.Graphics.CullingDepthPassRegistry;
+import Engine.Graphics.FrustumDebugPassRegistry;
 import Engine.Graphics.InstanceCullLatePassRegistry;
 import Engine.Graphics.MeshletCullLatePassRegistry;
 import Engine.Graphics.DebugDrawPassRegistry;
@@ -27,6 +29,10 @@ namespace gfx
     registerMeshletDrawArgsPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
 
+    // Culling preview only: render the early set from the culling camera into the depth buffer
+    // so the HZB matches the frozen camera instead of the render camera.
+    registerCullingDepthPass(builder, frameGraph);
+
     // Build the hierarchical depth buffer from the early render's depth.
     registerHzbBuildPass(builder, frameGraph);
 
@@ -39,6 +45,9 @@ namespace gfx
     registerMeshletCullLatePass(builder, frameGraph);
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
+
+    // Culling preview only: translucent planes of the frozen camera's frustum.
+    registerFrustumDebugPass(builder, frameGraph);
 
     registerDebugDrawPass(builder, frameGraph);
     registerScreenSpaceTextPass(builder, frameGraph);

@@ -23,6 +23,7 @@ namespace gfx
       CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw"};
       passDesc.setUseBindlessTextures(true)
               .setWireframeVariant(true)
+              .setDoubleSidedVariant(true)
               .addResource(pushConstantsDesc(sizeof(uint32)))
               .addResource(constantBufferDesc(EBufferInstance::FrameData))
               .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
@@ -43,10 +44,20 @@ namespace gfx
 
       PassExecuteFunction execFunc = [clearAttachments](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
       {
-        // The early pass clears color/depth to seed the HZB; the late pass loads the
-        // already-resolved depth so newly visible meshlets are composited on top.
+        const bool preview = (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
+
         if (clearAttachments)
         {
+          // Early pass: in the culling preview it is skipped; the dedicated camera-1 depth pass
+          // (CullingDepth) renders the early set from the culling camera to seed the HZB.
+          if (preview)
+            return;
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
+          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
+        }
+        else if (preview)
+        {
+          // Late pass in the preview mode re-clears the frame because the early pass did not run.
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
           nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
         }
@@ -60,8 +71,12 @@ namespace gfx
         };
 
         const auto isWireframe = context.renderMode == RENDER_MODE_WIREFRAME;
-        const auto opaquePipeline = isWireframe ? pass.wireframeMeshletPipeline() : pass.meshletPipeline();
-        const auto transparentPipeline = isWireframe ? pass.wireframeMeshletPipeline() : pass.extraMeshletPipeline();
+        const auto opaquePipeline = preview
+                                        ? (isWireframe ? pass.wireframeMeshletPipeline() : pass.doubleSidedMeshletPipeline())
+                                        : (isWireframe ? pass.wireframeMeshletPipeline() : pass.meshletPipeline());
+        const auto transparentPipeline = preview
+                                             ? (isWireframe ? pass.wireframeMeshletPipeline() : pass.doubleSidedExtraMeshletPipeline())
+                                             : (isWireframe ? pass.wireframeMeshletPipeline() : pass.extraMeshletPipeline());
 
         constexpr uint32 opaqueDrawListIndex      = 0;
         constexpr uint32 transparentDrawListIndex = 1;

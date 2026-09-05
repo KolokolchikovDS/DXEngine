@@ -81,6 +81,12 @@ namespace ecs
     void setCpuCullingEnabled(bool enabled) noexcept { m_cpuCullingEnabled = enabled; }
     bool cpuCullingEnabled() const noexcept { return m_cpuCullingEnabled; }
 
+    void freezeCullingCamera();
+    void unfreezeCullingCamera() noexcept { m_cullingCameraFrozen = false; }
+    bool cullingCameraFrozen() const noexcept { return m_cullingCameraFrozen; }
+
+    const CameraData& cullingCameraData() const noexcept { return m_cullingCameraData; }
+
     core::EntityId createMeshObject(
         const asset::CMeshAsset& mesh,
         const Vec3& position,
@@ -137,6 +143,10 @@ namespace ecs
 
     ecs::CRenderQueue m_renderQueue;
     CameraData m_cameraData{};
+    CameraData m_cullingCameraData{};
+    bool m_cullingCameraFrozen = false;
+    Vec3 m_frozenCullingPosition{};
+    Quat m_frozenCullingRotation{};
     Vec3 m_cameraPosition{};
     Vec3 m_cameraRotationDegrees{};
     FVector<LightData> m_lights;

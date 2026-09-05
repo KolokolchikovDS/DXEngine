@@ -36,6 +36,12 @@ namespace gfx
     return *this;
   }
 
+  CRenderPassDesc& CRenderPassDesc::setDoubleSidedVariant(bool value) noexcept
+  {
+    m_doubleSidedVariant = value;
+    return *this;
+  }
+
   CRenderPassDesc& CRenderPassDesc::setExtraMeshletPipeline(FString shaderName)
   {
     m_extraMeshletPipelineShaderName = std::move(shaderName);

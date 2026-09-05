@@ -12,6 +12,7 @@ namespace gfx
     MeshletDrawArgs,
     MeshletDraw,
 
+    CullingDepth,
     HzbBuild,
     ResetCounters,
 
@@ -21,6 +22,7 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
+    FrustumDebug,
     ScreenSpaceText,
     Composite,
 

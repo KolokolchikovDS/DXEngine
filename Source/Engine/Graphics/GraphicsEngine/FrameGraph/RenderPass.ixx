@@ -29,7 +29,9 @@ namespace gfx
         PipelineVariant pipeline,
         PassExecuteFunction executeFunc,
         nvrhi::MeshletPipelineHandle wireframePipeline = nullptr,
-        nvrhi::MeshletPipelineHandle extraMeshletPipeline = nullptr)
+        nvrhi::MeshletPipelineHandle extraMeshletPipeline = nullptr,
+        nvrhi::MeshletPipelineHandle doubleSidedMeshletPipeline = nullptr,
+        nvrhi::MeshletPipelineHandle doubleSidedExtraMeshletPipeline = nullptr)
       : m_resourceManager{resourceManager},
         m_passDesc{std::move(passDesc)},
         m_bindingLayout{layout},
@@ -37,6 +39,8 @@ namespace gfx
         m_pipeline{pipeline},
         m_wireframePipeline{wireframePipeline},
         m_extraMeshletPipeline{extraMeshletPipeline},
+        m_doubleSidedMeshletPipeline{doubleSidedMeshletPipeline},
+        m_doubleSidedExtraMeshletPipeline{doubleSidedExtraMeshletPipeline},
         m_executeFunc{std::move(executeFunc)}
     {
     }
@@ -72,6 +76,8 @@ namespace gfx
 
     nvrhi::MeshletPipelineHandle wireframeMeshletPipeline() const noexcept { return m_wireframePipeline; }
     nvrhi::MeshletPipelineHandle extraMeshletPipeline() const noexcept { return m_extraMeshletPipeline; }
+    nvrhi::MeshletPipelineHandle doubleSidedMeshletPipeline() const noexcept { return m_doubleSidedMeshletPipeline; }
+    nvrhi::MeshletPipelineHandle doubleSidedExtraMeshletPipeline() const noexcept { return m_doubleSidedExtraMeshletPipeline; }
 
   private:
     const CRenderResourceManager& m_resourceManager;
@@ -81,6 +87,8 @@ namespace gfx
     PipelineVariant m_pipeline;
     nvrhi::MeshletPipelineHandle m_wireframePipeline = nullptr;
     nvrhi::MeshletPipelineHandle m_extraMeshletPipeline = nullptr;
+    nvrhi::MeshletPipelineHandle m_doubleSidedMeshletPipeline = nullptr;
+    nvrhi::MeshletPipelineHandle m_doubleSidedExtraMeshletPipeline = nullptr;
     PassExecuteFunction m_executeFunc{};
     bool m_disabled = false;
   };

@@ -47,7 +47,7 @@ void MS(
   
   SetMeshOutputCounts(linesInGroup * 4, linesInGroup * 2);
   
-  CameraData camera = g_frameData.camera;
+  CameraData camera = g_frameData.renderCamera;
   if (isValid)
   {
     DebugLineRenderItem lineItem = g_lines[globalIndex];

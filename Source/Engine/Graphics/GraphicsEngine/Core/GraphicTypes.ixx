@@ -34,6 +34,7 @@ export namespace gfx
   {
     RenderFrameCounts counts;
     uint32 renderMode = RENDER_MODE_LIT;
+    uint32 cullingFlags = 0;
     bool gpuStatsEnabled = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;

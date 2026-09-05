@@ -261,13 +261,31 @@ void ecs::CScene::updateRotation(float dt)
       EExecutePolicy::Parallel);
 }
 
+void ecs::CScene::freezeCullingCamera()
+{
+  auto oCameraView = m_ecsWorld.tryGetView<CameraArchetype>(m_mainCamera);
+  if (!oCameraView.has_value())
+    return;
+
+  auto& cameraView = oCameraView.value();
+
+  auto pPosition = cameraView.getPtr<PositionComp>();
+  auto pRotation = cameraView.getPtr<RotationComp>();
+  if (!pPosition || !pRotation)
+    return;
+
+  m_frozenCullingPosition = pPosition->position;
+  m_frozenCullingRotation = pRotation->rotation;
+  m_cullingCameraFrozen   = true;
+}
+
 void ecs::CScene::updateRenderQueue()
 {
   core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
 
   m_renderQueue.clear();
 
-  const auto& frustum = m_cameraData.frustum;
+  const auto& frustum = m_cullingCameraData.frustum;
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
@@ -337,4 +355,20 @@ void ecs::CScene::updateFrameConstants()
   m_cameraData.view     = viewRow.transpose();
   m_cameraData.proj     = projRow.transpose();
   m_cameraData.viewProj = viewProjRow.transpose();
+
+  if (m_cullingCameraFrozen)
+  {
+    const auto frozenForward   = math::rotatedForwardVec(m_frozenCullingRotation).normalize();
+    const auto cullingViewRow  = math::createLookAtMatrix(m_frozenCullingPosition, frozenForward, math::rotatedUpVec(m_frozenCullingRotation).normalize());
+    const auto cullingViewProj = cullingViewRow * projRow;
+
+    m_cullingCameraData.frustum  = ::createFrustumData(cullingViewProj, m_frozenCullingPosition, frozenForward, farClip);
+    m_cullingCameraData.view     = cullingViewRow.transpose();
+    m_cullingCameraData.proj     = projRow.transpose();
+    m_cullingCameraData.viewProj = cullingViewProj.transpose();
+  }
+  else
+  {
+    m_cullingCameraData = m_cameraData;
+  }
 }

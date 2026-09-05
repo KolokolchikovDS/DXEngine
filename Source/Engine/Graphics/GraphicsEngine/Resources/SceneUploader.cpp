@@ -91,13 +91,17 @@ void gfx::CSceneUploader::updateResources(
     hzbPrev.reserve(cmdList, hzbTotalTexels);
     hzbCurr.reserve(cmdList, hzbTotalTexels);
 
-    const auto invView = renderInfo.camera.view.inverse();
-    const auto camPos = math::extractTranslation(invView);
+    const auto invCullingView = renderInfo.cullingCamera.view.inverse();
+    const auto cullingCamPos = math::extractTranslation(invCullingView);
+    const auto invRenderView = renderInfo.camera.view.inverse();
+    const auto renderCamPos = math::extractTranslation(invRenderView);
 
     FrameData frameData{};
-    frameData.camera            = renderInfo.camera;
+    frameData.camera            = renderInfo.cullingCamera;
+    frameData.renderCamera      = renderInfo.camera;
     frameData.resolution        = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
-    frameData.cameraPosition    = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
+    frameData.cameraPosition    = Vec4{cullingCamPos.x(), cullingCamPos.y(), cullingCamPos.z(), 1.0f};
+    frameData.renderCameraPosition = Vec4{renderCamPos.x(), renderCamPos.y(), renderCamPos.z(), 1.0f};
     frameData.lightCount        = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode        = renderInfo.renderMode;
 frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;

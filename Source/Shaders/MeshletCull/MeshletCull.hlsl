@@ -119,7 +119,10 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (!visible && occlusionEnabled && !isTransparent)
         g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
 
-      if (drawnEarly)
+      // In the culling preview the early pass only feeds the camera-1 depth buffer, so the late
+      // pass must draw every surviving meshlet; the drawn-early skip would lose them from color.
+      const bool preview = (g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
+      if (drawnEarly && !preview)
         visible = false;
     }
   }

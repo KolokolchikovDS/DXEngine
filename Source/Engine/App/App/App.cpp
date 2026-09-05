@@ -139,6 +139,7 @@ void app::CApp::gameLoop()
 
   m_input.update();
   m_ecsScene.update(dt);
+
   m_debugDraw.update(dt);
 
   if (m_input.keyboardAction("RenderMode1")->state() == input::EActionState::Triggered)
@@ -170,6 +171,17 @@ void app::CApp::gameLoop()
   if (occlusionToggleHeld && !m_occlusionTogglePrev)
     m_cullingFlags ^= CULL_FLAG_GPU_OCCLUSION_HZB;
   m_occlusionTogglePrev = occlusionToggleHeld;
+
+  const auto previewToggleHeld = m_input.keyboardAction("ToggleCullingPreview")->state() == input::EActionState::Triggered;
+  if (previewToggleHeld && !m_cullingPreviewTogglePrev)
+  {
+    m_cullingPreviewActive = !m_cullingPreviewActive;
+    if (m_cullingPreviewActive)
+      m_ecsScene.freezeCullingCamera();
+    else
+      m_ecsScene.unfreezeCullingCamera();
+  }
+  m_cullingPreviewTogglePrev = previewToggleHeld;
 
   const auto textTestToggleHeld = m_input.keyboardAction("ToggleTextTest")->state() == input::EActionState::Triggered;
   if (textTestToggleHeld && !m_textTestTogglePrev)
@@ -205,14 +217,21 @@ void app::CApp::gameLoop()
   }
 
   const auto& renderQueue = m_ecsScene.renderQueue();
+  uint32 cullingFlags = m_cullingFlags;
+  if (m_cullingPreviewActive)
+    cullingFlags |= CULL_FLAG_CULLING_PREVIEW;
+  if (m_showDebugInfo)
+    cullingFlags |= CULL_FLAG_GPU_STATS;
+
   core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
+                                   .cullingCamera = m_ecsScene.cullingCameraData(),
                                    .instanceTransforms = renderQueue.instanceTransforms(),
                                    .batches = renderQueue.batches(),
                                    .characters = screenText,
                                    .debugLines = m_debugDraw.debugRenderQueue(),
                                    .lights = m_ecsScene.lights(),
                                    .renderMode = m_renderMode,
-                                   .cullingFlags = m_cullingFlags | (m_showDebugInfo ? CULL_FLAG_GPU_STATS : 0u),
+                                   .cullingFlags = cullingFlags,
                                    .gpuStatsEnabled = m_showDebugInfo,
                                    .debugPanelRect = panelRect,
                                    .sun = m_sun};
@@ -428,6 +447,9 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction toggleOcclusion{"ToggleOcclusion", input::EKeyboardInputType::ButtonDown, '7'};
   m_input.attachKeyboardAction("ToggleOcclusion", std::move(toggleOcclusion));
+
+  input::CKeyboardAction toggleCullingPreview{"ToggleCullingPreview", input::EKeyboardInputType::ButtonDown, '8'};
+  m_input.attachKeyboardAction("ToggleCullingPreview", std::move(toggleCullingPreview));
 
   input::CKeyboardAction toggleTextTest{"ToggleTextTest", input::EKeyboardInputType::ButtonDown, '6'};
   m_input.attachKeyboardAction("ToggleTextTest", std::move(toggleTextTest));

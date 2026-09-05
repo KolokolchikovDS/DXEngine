@@ -47,6 +47,8 @@ namespace app
     bool m_debugTogglePrev = false;
     bool m_cullingTogglePrev = false;
     bool m_occlusionTogglePrev = false;
+    bool m_cullingPreviewActive = false;
+    bool m_cullingPreviewTogglePrev = false;
     bool m_showTextTest = false;
     bool m_textTestTogglePrev = false;
     bool m_textTestReady = false;
