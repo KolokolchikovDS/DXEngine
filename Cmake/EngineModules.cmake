@@ -47,3 +47,19 @@ function(engine_target_sources TARGET_NAME BASE_DIR)
         ${SOURCE_FILES}
     )
 endfunction()
+
+# Create a standard static-library engine module target.
+# Sets TARGET_NAME in the caller's scope for use by subsequent commands.
+function(engine_module_target TARGET_NAME FOLDER)
+    add_library(${TARGET_NAME} STATIC)
+
+    set_target_properties(${TARGET_NAME} PROPERTIES
+        LINKER_LANGUAGE CXX
+        FOLDER "${FOLDER}"
+    )
+    target_compile_features(${TARGET_NAME} PRIVATE cxx_std_23)
+
+    engine_target_sources(${TARGET_NAME} "${CMAKE_CURRENT_LIST_DIR}")
+
+    set(TARGET_NAME ${TARGET_NAME} PARENT_SCOPE)
+endfunction()
