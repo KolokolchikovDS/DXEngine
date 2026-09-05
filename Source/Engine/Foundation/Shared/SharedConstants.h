@@ -25,6 +25,9 @@
 #define VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET 16
 #define TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET 20
 #define OCCLUDED_MESHLETS_COUNTER_OFFSET 24
+// Frame-wide scene totals, accumulated in the late instance cull over every instance's selected LOD.
+#define ALL_MESHLETS_COUNTER_OFFSET 28
+#define ALL_TRIANGLES_COUNTER_OFFSET 32
 
 // Culling pass phases. Passed via push constants to culling shaders.
 #define CULL_PASS_EARLY 0

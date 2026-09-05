@@ -130,6 +130,7 @@ enum
   CULL_FLAG_GPU_INSTANCE = 1 << 1,
   CULL_FLAG_GPU_MESHLET = 1 << 2,
   CULL_FLAG_GPU_OCCLUSION_HZB = 1 << 3,
+  CULL_FLAG_GPU_STATS = 1 << 4,
 };
 
 struct FrameData

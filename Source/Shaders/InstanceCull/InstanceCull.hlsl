@@ -95,23 +95,33 @@ void CS(uint dtid : SV_DispatchThreadID)
     if (g_passIndex == CULL_PASS_LATE)
       writeVisibilityBit(g_instanceVisibilityCurr, globalInstanceIdx, visible);
 
-    [flatten] if (visible)
+    // Select the LOD for every instance so the late pass can accumulate frame-wide scene totals
+    // even for instances rejected by earlier culling stages.
+    if (instancedBatch.lodsCount > 0)
     {
-      if (instancedBatch.lodsCount > 0)
-      {
-        float dist = distance(frustum.cone.tip, meshCenterWorld);
-        uint lodIdx = selectLOD(
-            instancedBatch.lodsOffset,
-            instancedBatch.lodsCount,
-            dist,
-            maxScale,
-            camera.proj,
-            resolution,
-            g_meshLods);
+      float dist = distance(frustum.cone.tip, meshCenterWorld);
+      uint lodIdx = selectLOD(
+          instancedBatch.lodsOffset,
+          instancedBatch.lodsCount,
+          dist,
+          maxScale,
+          camera.proj,
+          resolution,
+          g_meshLods);
 
-        activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
-        localMeshletCount = activeLOD.meshletCount;
-      }
+      activeLOD         = g_meshLods[instancedBatch.lodsOffset + lodIdx];
+      localMeshletCount = visible ? activeLOD.meshletCount : 0;
+    }
+
+    // Frame-wide totals over every instance's selected LOD, independent of culling results.
+    if (g_passIndex == CULL_PASS_LATE && (g_frameData.cullingFlags & CULL_FLAG_GPU_STATS) != 0 && activeLOD.meshletCount > 0)
+    {
+      uint lodTriangleCount = 0;
+      for (uint meshletIdx = 0; meshletIdx < activeLOD.meshletCount; ++meshletIdx)
+        lodTriangleCount += g_meshlets[activeLOD.meshletOffset + meshletIdx].triangleCount;
+
+      g_frameCounters.InterlockedAdd(ALL_MESHLETS_COUNTER_OFFSET, activeLOD.meshletCount);
+      g_frameCounters.InterlockedAdd(ALL_TRIANGLES_COUNTER_OFFSET, lodTriangleCount);
     }
   }
 

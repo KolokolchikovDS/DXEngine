@@ -57,12 +57,16 @@ namespace debug
       size_t meshCount = 0;
       size_t materialCount = 0;
       size_t textureCount = 0;
-      size_t visibleInstances = 0;
-      size_t visibleMeshlets = 0;
-      size_t totalVisibleMeshlets = 0;
-      size_t occludedMeshlets = 0;
-      size_t triangles = 0;
-      size_t candidates = 0;
+      size_t totalInstances = 0;
+      size_t totalMeshlets = 0;
+      size_t totalTriangles = 0;
+      size_t culledInstances = 0;
+      size_t culledMeshlets = 0;
+      size_t culledTriangles = 0;
+      size_t hzbOccluded = 0;
+      size_t drawnInstances = 0;
+      size_t drawnMeshlets = 0;
+      size_t drawnTriangles = 0;
       size_t renderMode = 0;
     };
 

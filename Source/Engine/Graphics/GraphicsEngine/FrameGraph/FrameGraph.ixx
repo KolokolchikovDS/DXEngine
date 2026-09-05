@@ -45,6 +45,7 @@ namespace gfx
 
     FVector<CRenderPass> m_renderPasses;
     FVector<FString> m_passNames;
+    FVector<size_t> m_passGroupIndices;
 
     size_t m_frameIndex = 0;
     bool m_hasPreviousSample = false;

@@ -10,12 +10,12 @@ namespace gfx
 {
   export struct GpuCounters
   {
-    uint32 visibleInstances     = 0;
-    uint32 meshletCandidates    = 0;
-    uint32 visibleMeshlets      = 0;
-    uint32 triangles            = 0;
-    uint32 totalVisibleMeshlets = 0;
-    uint32 occludedMeshlets     = 0;
+    uint32 visibleInstances  = 0; // instances passing instance-level culling this frame (drawn)
+    uint32 drawnMeshlets     = 0; // render items written (opaque + transparent, early + late)
+    uint32 drawnTriangles    = 0; // triangles of all drawn meshlets (early + late)
+    uint32 totalMeshlets     = 0; // selected-LOD meshlet totals over every instance
+    uint32 totalTriangles    = 0; // selected-LOD triangle totals over every instance
+    uint32 occludedMeshlets  = 0; // meshlets rejected by the HZB occlusion test
   };
 
   export class CGpuCountersReadback

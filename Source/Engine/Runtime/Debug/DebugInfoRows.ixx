@@ -10,7 +10,9 @@ export namespace debug
   export CDebugRawString g_headerScene{U"=== Scene Info ===", U""};
   export CDebugRawString g_headerMemory{U"=== Memory Info ===", U""};
   export CDebugRawString g_headerResources{U"=== Resources Info ===", U""};
-  export CDebugRawString g_headerGpuStats{U"=== GPU Stats Info ===", U""};
+  export CDebugRawString g_headerSceneTotals{U"=== Scene Totals ===", U""};
+  export CDebugRawString g_headerCulled{U"=== Culled ===", U""};
+  export CDebugRawString g_headerDrawn{U"=== Drawn ===", U""};
   export CDebugRawString g_headerGpuPasses{U"=== GPU Passes Info ===", U""};
 
   // Frame
@@ -44,12 +46,22 @@ export namespace debug
   export CDebugRawString g_textureCount{U"Texture Count: ", U""};
   export CDebugRawString g_space3{U"", U""};
 
-  // GPU stats
-  export CDebugRawString g_visibleInstances{U"Visible Instances: ", U""};
-  export CDebugRawString g_visibleMeshlets{U"Visible Meshlets: ", U""};
-  export CDebugRawString g_totalVisibleMeshlets{U"Total Visible Meshlets: ", U""};
-  export CDebugRawString g_occludedMeshlets{U"Occluded Meshlets: ", U""};
-  export CDebugRawString g_triangles{U"Triangles Rendered: ", U""};
-  export CDebugRawString g_candidates{U"Meshlet Candidates: ", U""};
+  // Scene totals
+  export CDebugRawString g_totalInstances{U"Total Instances: ", U""};
+  export CDebugRawString g_totalMeshlets{U"Total Meshlets: ", U""};
+  export CDebugRawString g_totalTriangles{U"Total Triangles: ", U""};
   export CDebugRawString g_space4{U"", U""};
+
+  // Culled
+  export CDebugRawString g_culledInstances{U"Culled Instances: ", U""};
+  export CDebugRawString g_culledMeshlets{U"Culled Meshlets: ", U""};
+  export CDebugRawString g_culledTriangles{U"Culled Triangles: ", U""};
+  export CDebugRawString g_hzbOccluded{U"HZB Occluded Meshlets: ", U""};
+  export CDebugRawString g_space5{U"", U""};
+
+  // Drawn
+  export CDebugRawString g_drawnInstances{U"Drawn Instances: ", U""};
+  export CDebugRawString g_drawnMeshlets{U"Drawn Meshlets: ", U""};
+  export CDebugRawString g_drawnTriangles{U"Drawn Triangles: ", U""};
+  export CDebugRawString g_space6{U"", U""};
 }

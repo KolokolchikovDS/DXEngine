@@ -166,6 +166,11 @@ void app::CApp::gameLoop()
   }
   m_cullingTogglePrev = cullingToggleHeld;
 
+  const auto occlusionToggleHeld = m_input.keyboardAction("ToggleOcclusion")->state() == input::EActionState::Triggered;
+  if (occlusionToggleHeld && !m_occlusionTogglePrev)
+    m_cullingFlags ^= CULL_FLAG_GPU_OCCLUSION_HZB;
+  m_occlusionTogglePrev = occlusionToggleHeld;
+
   const auto textTestToggleHeld = m_input.keyboardAction("ToggleTextTest")->state() == input::EActionState::Triggered;
   if (textTestToggleHeld && !m_textTestTogglePrev)
     m_showTextTest = !m_showTextTest;
@@ -207,7 +212,7 @@ void app::CApp::gameLoop()
                                    .debugLines = m_debugDraw.debugRenderQueue(),
                                    .lights = m_ecsScene.lights(),
                                    .renderMode = m_renderMode,
-                                   .cullingFlags = m_cullingFlags,
+                                   .cullingFlags = m_cullingFlags | (m_showDebugInfo ? CULL_FLAG_GPU_STATS : 0u),
                                    .gpuStatsEnabled = m_showDebugInfo,
                                    .debugPanelRect = panelRect,
                                    .sun = m_sun};
@@ -239,15 +244,20 @@ core::DebugInfoData app::CApp::debugInfoData() const
   info.textureCount               = static_cast<uint32>(resources.textureCount());
 
   info.gpuCountersValid = resources.gpuCountersValid();
+  info.totalInstances   = static_cast<uint32>(m_ecsScene.renderQueue().instanceTransforms().size());
   if (info.gpuCountersValid)
   {
     const auto& counters = resources.gpuCounters();
-    info.visibleInstances     = counters.visibleInstances;
-    info.visibleMeshlets      = counters.visibleMeshlets;
-    info.triangles            = counters.triangles;
-    info.meshletCandidates    = counters.meshletCandidates;
-    info.totalVisibleMeshlets = counters.totalVisibleMeshlets;
-    info.occludedMeshlets     = counters.occludedMeshlets;
+    info.totalMeshlets     = counters.totalMeshlets;
+    info.totalTriangles    = counters.totalTriangles;
+    info.drawnInstances    = counters.visibleInstances;
+    info.drawnMeshlets     = counters.drawnMeshlets;
+    info.drawnTriangles    = counters.drawnTriangles;
+    info.occludedMeshlets  = counters.occludedMeshlets;
+
+    info.culledInstances = info.totalInstances > info.drawnInstances ? info.totalInstances - info.drawnInstances : 0;
+    info.culledMeshlets  = info.totalMeshlets > info.drawnMeshlets ? info.totalMeshlets - info.drawnMeshlets : 0;
+    info.culledTriangles = info.totalTriangles > info.drawnTriangles ? info.totalTriangles - info.drawnTriangles : 0;
   }
 
   info.passTimesValid = m_renderer.passTimesValid();
@@ -415,6 +425,9 @@ void app::CApp::defaultInputRegistration()
 
   input::CKeyboardAction toggleCulling{"ToggleCulling", input::EKeyboardInputType::ButtonDown, VK_TAB};
   m_input.attachKeyboardAction("ToggleCulling", std::move(toggleCulling));
+
+  input::CKeyboardAction toggleOcclusion{"ToggleOcclusion", input::EKeyboardInputType::ButtonDown, '7'};
+  m_input.attachKeyboardAction("ToggleOcclusion", std::move(toggleOcclusion));
 
   input::CKeyboardAction toggleTextTest{"ToggleTextTest", input::EKeyboardInputType::ButtonDown, '6'};
   m_input.attachKeyboardAction("ToggleTextTest", std::move(toggleTextTest));

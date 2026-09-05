@@ -189,7 +189,10 @@ void CS(uint dtid : SV_DispatchThreadID)
     {
       uint writeIndex = baseTransparentSlot + waveTransparentIdx;
       if (writeIndex < g_frameData.maxVisibleMeshlets)
+      {
         g_transparentMeshletRenderItems[writeIndex] = outItem;
+        g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
+      }
     }
   }
 }

@@ -255,12 +255,16 @@ export namespace core
     uint32 textureCount  = 0;
 
     bool gpuCountersValid = false;
-    uint32 visibleInstances     = 0;
-    uint32 visibleMeshlets      = 0;
-    uint32 triangles            = 0;
-    uint32 meshletCandidates    = 0;
-    uint32 totalVisibleMeshlets = 0;
-    uint32 occludedMeshlets     = 0;
+    uint32 totalInstances  = 0; // instances submitted to the GPU pipeline this frame
+    uint32 totalMeshlets   = 0; // selected-LOD meshlets over every instance
+    uint32 totalTriangles  = 0; // selected-LOD triangles over every instance
+    uint32 culledInstances = 0; // instances rejected by instance-level culling
+    uint32 culledMeshlets  = 0; // meshlets not drawn (frustum, cone, subpixel, HZB)
+    uint32 culledTriangles = 0; // triangles of the culled meshlets
+    uint32 drawnInstances  = 0; // instances that passed instance-level culling
+    uint32 drawnMeshlets   = 0; // meshlet render items actually drawn
+    uint32 drawnTriangles  = 0; // triangles of the drawn meshlets
+    uint32 occludedMeshlets = 0; // meshlets rejected specifically by the HZB test
 
     bool passTimesValid = false;
     FVector<float> passTimesMs;

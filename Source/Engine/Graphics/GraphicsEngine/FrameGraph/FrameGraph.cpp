@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
+#include <algorithm>
 module Engine.Graphics.FrameGraph;
 
 import Engine.Graphics.Core.Types;
@@ -17,6 +18,35 @@ import Engine.Foundation.Logger;
 
 namespace gfx
 {
+  namespace
+  {
+    // Stats rows are grouped by pass instance: the HZB pyramid (seed + all reduce levels +
+    // consolidate) collapses into a single row, and the late passes get their own row so the
+    // early/late phases are distinguishable in the debug overlay.
+    FString passStatsName(ERenderPassInstance passInstance)
+    {
+      switch (passInstance)
+      {
+        case ERenderPassInstance::InstanceCull:         return "InstanceCull";
+        case ERenderPassInstance::MeshletCullArgs:      return "MeshletCullArgs";
+        case ERenderPassInstance::MeshletCull:          return "MeshletCull";
+        case ERenderPassInstance::MeshletDrawArgs:      return "MeshletDrawArgs";
+        case ERenderPassInstance::MeshletDraw:          return "MeshletDraw";
+        case ERenderPassInstance::HzbBuild:             return "HzbBuild";
+        case ERenderPassInstance::ResetCounters:        return "ResetCounters";
+        case ERenderPassInstance::InstanceCullLate:     return "InstanceCull Late";
+        case ERenderPassInstance::MeshletCullArgsLate:  return "MeshletCullArgs Late";
+        case ERenderPassInstance::MeshletCullLate:      return "MeshletCull Late";
+        case ERenderPassInstance::MeshletDrawArgsLate:  return "MeshletDrawArgs Late";
+        case ERenderPassInstance::MeshletDrawLate:      return "MeshletDraw Late";
+        case ERenderPassInstance::ScreenSpaceText:      return "ScreenSpaceText";
+        case ERenderPassInstance::Composite:            return "Composite";
+        case ERenderPassInstance::DebugDraw:            return "DebugDraw";
+        default:                                        return "?";
+      }
+    }
+  }
+
   void CFrameGraph::updateRenderPassBindingSets()
   {
     for (auto& pass : m_renderPasses)
@@ -34,7 +64,7 @@ namespace gfx
       if (m_passTimers.size() != m_renderPasses.size())
       {
         m_passTimers.assign(m_renderPasses.size(), nullptr);
-        m_passTimesMs.assign(m_renderPasses.size(), 0.0f);
+        m_passTimesMs.assign(m_passNames.size(), 0.0f);
         for (auto& timer : m_passTimers)
           timer = m_device->createTimerQuery();
       }
@@ -42,9 +72,10 @@ namespace gfx
       if (m_hasPreviousSample)
       {
         m_passTimesValid = true;
+        std::fill(m_passTimesMs.begin(), m_passTimesMs.end(), 0.0f);
         for (size_t idx = 0; idx < m_passTimers.size(); ++idx)
           if (m_device->pollTimerQuery(m_passTimers[idx]))
-            m_passTimesMs[idx] = m_device->getTimerQueryTime(m_passTimers[idx]) * 1000.0f;
+            m_passTimesMs[m_passGroupIndices[idx]] += m_device->getTimerQueryTime(m_passTimers[idx]) * 1000.0f;
       }
       m_hasPreviousSample = true;
     }
@@ -60,7 +91,7 @@ namespace gfx
         cmd->endTimerQuery(m_passTimers[idx]);
     }
 
-    if (sampleFrame)
+    if (context.gpuStatsEnabled)
     {
       auto frameCounts = m_resourceManager.bufferHandle(EBufferInstance::FrameCounts);
       m_resourceManager.copyCounters(cmd, frameCounts, m_frameIndex);
@@ -74,7 +105,14 @@ namespace gfx
 
   void CFrameGraph::addPass(ERenderPassInstance, CRenderPass pass)
   {
-    m_passNames.push_back(pass.passDesc().shaderName());
+    const auto statsName = passStatsName(pass.passDesc().passInstance());
+
+    const auto statsIt   = std::find(m_passNames.begin(), m_passNames.end(), statsName);
+    const size_t groupIdx = static_cast<size_t>(std::distance(m_passNames.begin(), statsIt));
+    if (groupIdx == m_passNames.size())
+      m_passNames.push_back(statsName);
+
+    m_passGroupIndices.push_back(groupIdx);
     m_renderPasses.push_back(std::move(pass));
   }
 }
