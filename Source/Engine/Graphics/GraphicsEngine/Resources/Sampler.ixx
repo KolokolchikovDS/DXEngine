@@ -18,7 +18,8 @@ namespace gfx
     LinearWrap,
     AnisotropicClamp,
     AnisotropicWrap,
-    Shadow
+    Shadow,
+    DepthPyramidMin
   };
   
   nvrhi::SamplerHandle createSampler(nvrhi::IDevice* device, ESamplerInstance sampler)
@@ -66,6 +67,12 @@ namespace gfx
         desc.reductionType = nvrhi::SamplerReductionType::Comparison;
         break;
 
+      case ESamplerInstance::DepthPyramidMin:
+        desc.setAllFilters(true);
+        desc.setAllAddressModes(nvrhi::SamplerAddressMode::Clamp);
+        desc.reductionType = nvrhi::SamplerReductionType::Minimum;
+        break;
+
       default:
         BROKEN_INVARIANT("Unknown sampler preset")
     }
@@ -87,6 +94,7 @@ namespace gfx
       samplerCreator(ESamplerInstance::AnisotropicClamp);
       samplerCreator(ESamplerInstance::AnisotropicWrap);
       samplerCreator(ESamplerInstance::Shadow);
+      samplerCreator(ESamplerInstance::DepthPyramidMin);
     }
 
     nvrhi::SamplerHandle handle(ESamplerInstance preset) const

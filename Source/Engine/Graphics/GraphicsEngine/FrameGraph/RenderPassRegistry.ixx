@@ -8,6 +8,10 @@ import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
+import Engine.Graphics.HzbBuildPassRegistry;
+import Engine.Graphics.ResetCountersPassRegistry;
+import Engine.Graphics.InstanceCullLatePassRegistry;
+import Engine.Graphics.MeshletCullLatePassRegistry;
 import Engine.Graphics.DebugDrawPassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
@@ -16,11 +20,26 @@ namespace gfx
 {
   export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
+    // Early pass: cull instances/meshlets visible last frame and render them to rebuild the HZB.
     registerInstanceCullPass(builder, frameGraph);
     registerMeshletCullArgsPass(builder, frameGraph);
     registerMeshletCullPass(builder, frameGraph);
     registerMeshletDrawArgsPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
+
+    // Build the hierarchical depth buffer from the early render's depth.
+    registerHzbBuildPass(builder, frameGraph);
+
+    // Reset the live counters between passes; persistent frame-wide stats stay intact.
+    registerResetCountersPass(builder, frameGraph);
+
+    // Late pass: occlusion cull against the fresh HZB and draw newly visible meshlets.
+    registerInstanceCullLatePass(builder, frameGraph);
+    registerMeshletCullArgsLatePass(builder, frameGraph);
+    registerMeshletCullLatePass(builder, frameGraph);
+    registerMeshletDrawArgsLatePass(builder, frameGraph);
+    registerMeshletDrawLatePass(builder, frameGraph);
+
     registerDebugDrawPass(builder, frameGraph);
     registerScreenSpaceTextPass(builder, frameGraph);
     registerCompositePass(builder, frameGraph);

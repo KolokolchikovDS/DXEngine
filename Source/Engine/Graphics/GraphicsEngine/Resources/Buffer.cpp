@@ -1,4 +1,5 @@
 module;
+#include <tbb/scalable_allocator.h>
 #include <nvrhi/nvrhi.h>
 #include <Core/CheckMacros.h>
 #include <algorithm>

@@ -15,6 +15,9 @@ namespace gfx
     
     ScreenSpaceTextMsaa,
     ScreenSpaceTextResolveTexture,
+
+    // Backing scene depth-stencil attachment, exposed for HZB generation.
+    SceneDepth,
   };
 
   export class CTextureManager
@@ -50,6 +53,9 @@ namespace gfx
 
     nvrhi::TextureHandle handle(ETextureInstance instance, size_t frameIndex) const
     {
+      if (instance == ETextureInstance::SceneDepth)
+        return m_frameManager.depthTexture(frameIndex);
+
       auto& texture = m_textures.at(instance);
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;
       return texture.handle(index);

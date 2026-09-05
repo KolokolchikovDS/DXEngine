@@ -117,6 +117,8 @@ namespace debug
         g_headerGpuStats,
         g_visibleInstances,
         g_visibleMeshlets,
+        g_totalVisibleMeshlets,
+        g_occludedMeshlets,
         g_triangles,
         g_candidates,
         g_space4,
@@ -159,6 +161,8 @@ namespace debug
     m_rowIndices.textureCount    = m_textContainer.rowIndex(g_textureCount.staticPart);
     m_rowIndices.visibleInstances = m_textContainer.rowIndex(g_visibleInstances.staticPart);
     m_rowIndices.visibleMeshlets = m_textContainer.rowIndex(g_visibleMeshlets.staticPart);
+    m_rowIndices.totalVisibleMeshlets = m_textContainer.rowIndex(g_totalVisibleMeshlets.staticPart);
+    m_rowIndices.occludedMeshlets = m_textContainer.rowIndex(g_occludedMeshlets.staticPart);
     m_rowIndices.triangles       = m_textContainer.rowIndex(g_triangles.staticPart);
     m_rowIndices.candidates      = m_textContainer.rowIndex(g_candidates.staticPart);
     m_rowIndices.renderMode      = m_textContainer.rowIndex(g_renderMode.staticPart);
@@ -207,6 +211,8 @@ namespace debug
     {
       setRowU32(m_rowIndices.visibleInstances, info.visibleInstances);
       setRowU32(m_rowIndices.visibleMeshlets, info.visibleMeshlets);
+      setRowU32(m_rowIndices.totalVisibleMeshlets, info.totalVisibleMeshlets);
+      setRowU32(m_rowIndices.occludedMeshlets, info.occludedMeshlets);
       setRowU32(m_rowIndices.triangles, info.triangles);
       setRowU32(m_rowIndices.candidates, info.meshletCandidates);
     }

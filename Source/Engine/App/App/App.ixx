@@ -42,7 +42,7 @@ namespace app
     void buildTextTest();
 
     uint32 m_renderMode = RENDER_MODE_LIT;
-    uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
+    uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
     bool m_showDebugInfo = false;
     bool m_debugTogglePrev = false;
     bool m_cullingTogglePrev = false;

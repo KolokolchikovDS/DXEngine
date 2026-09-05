@@ -25,6 +25,9 @@ constexpr size_t c_initialMeshletCapacity     = 64 * 1024;
 constexpr size_t c_initialMatrixCapacity      = 4096;
 constexpr size_t c_indirectArgsCapacity       = 16;
 constexpr size_t c_materialsCapacity          = 1024;
+constexpr size_t c_meshletVisibilityUints     = MESHLET_VISIBILITY_UINTS;
+constexpr size_t c_instanceVisibilityUints    = INSTANCE_VISIBILITY_UINTS;
+constexpr size_t c_hzbInitialCapacity         = 3 * 1024 * 1024; // sum over pyramid levels of w*h for ~1800x1200
 
 namespace
 {
@@ -182,6 +185,28 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       EBufferInstance::MeshletDrawArgs,
       CBuffer{m_device, EBufferType::StructuredIndirectUav, "MeshletDrawArgs ", c_indirectArgsCapacity, sizeof(DispatchIndirectArgs),
               1});
+
+  // Persistent cross-frame visibility bitmasks. Each Prev/Curr pair shares one logical state
+  // and their GPU handles are swapped each frame so reads see the previous frame's result.
+  bufferInserter(
+      EBufferInstance::MeshletVisibilityPrev,
+      CBuffer{m_device, EBufferType::RawUav, "Meshlet Visibility Prev", c_meshletVisibilityUints, sizeof(uint32), 1});
+  bufferInserter(
+      EBufferInstance::MeshletVisibilityCurr,
+      CBuffer{m_device, EBufferType::RawUav, "Meshlet Visibility Curr", c_meshletVisibilityUints, sizeof(uint32), 1});
+  bufferInserter(
+      EBufferInstance::InstanceVisibilityPrev,
+      CBuffer{m_device, EBufferType::RawUav, "Instance Visibility Prev", c_instanceVisibilityUints, sizeof(uint32), 1});
+  bufferInserter(
+      EBufferInstance::InstanceVisibilityCurr,
+      CBuffer{m_device, EBufferType::RawUav, "Instance Visibility Curr", c_instanceVisibilityUints, sizeof(uint32), 1});
+
+  bufferInserter(
+      EBufferInstance::HzbPrev,
+      CBuffer{m_device, EBufferType::StructuredUav, "HZB Prev", c_hzbInitialCapacity, sizeof(float), 1});
+  bufferInserter(
+      EBufferInstance::HzbCurr,
+      CBuffer{m_device, EBufferType::StructuredUav, "HZB Curr", c_hzbInitialCapacity, sizeof(float), 1});
 }
 
 size_t gfx::CBufferManager::totalMemoryBytes() const

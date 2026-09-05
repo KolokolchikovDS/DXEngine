@@ -23,3 +23,15 @@
 #define VISIBLE_MESHLETS_COUNTER_OFFSET 8
 #define TRIANGLES_COUNTER_OFFSET 12
 #define VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET 16
+#define TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET 20
+#define OCCLUDED_MESHLETS_COUNTER_OFFSET 24
+
+// Culling pass phases. Passed via push constants to culling shaders.
+#define CULL_PASS_EARLY 0
+#define CULL_PASS_LATE 1
+
+// Visibility bitmask buffers are sized in uint32 words; one bit per entry.
+#define VISIBILITY_UINTS_PER_ENTRY 32
+#define MESHLET_VISIBILITY_UINTS 512 // 16 * 1024 meshlets, one bit each
+#define MAX_VISIBLE_INSTANCES 262144
+#define INSTANCE_VISIBILITY_UINTS (MAX_VISIBLE_INSTANCES / VISIBILITY_UINTS_PER_ENTRY)

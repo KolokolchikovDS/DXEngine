@@ -1,4 +1,5 @@
 module;
+#include <tbb/scalable_allocator.h>
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.Buffer;
 
@@ -41,6 +42,8 @@ namespace gfx
     size_t typeSize() const noexcept { return m_typeSize; }
     size_t capacity() const noexcept { return m_capacity; }
     EBufferType bufferType() const noexcept { return m_bufferType; }
+
+    void swapHandles(CBuffer& other) { m_gpuBuffers.swap(other.m_gpuBuffers); }
 
   private:
     void resize(nvrhi::CommandListHandle commandList, size_t neededCapacity);

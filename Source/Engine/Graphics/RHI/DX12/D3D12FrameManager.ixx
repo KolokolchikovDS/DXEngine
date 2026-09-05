@@ -57,6 +57,8 @@ namespace dx12
 
     size_t currentBackBufferIndex() const { return m_currentBufferIndex; }
 
+    nvrhi::TextureHandle depthTexture(size_t idx) const { return m_frameContexts[idx].depthTexture; }
+
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
     void createRenderTargets();

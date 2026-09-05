@@ -45,6 +45,16 @@ namespace gfx
     TransparentVisibleMeshlets,
     MeshletCullArgs,
     MeshletDrawArgs,
+
+    // Persistent cross-frame visibility bitmasks (Prev/Curr, swapped each frame)
+    MeshletVisibilityPrev,
+    MeshletVisibilityCurr,
+    InstanceVisibilityPrev,
+    InstanceVisibilityCurr,
+
+    // Persistent hierarchical depth buffer (Prev/Curr, swapped each frame)
+    HzbPrev,
+    HzbCurr,
   };
 
   export class CBufferManager
@@ -64,6 +74,13 @@ namespace gfx
       auto& bufferInstance = m_buffers.at(buffer);
       const auto index     = bufferInstance.handleCount() == 1 ? 0 : frameIndex;
       return bufferInstance.handle(index);
+    }
+
+    void swapTemporalVisibility()
+    {
+      m_buffers.at(EBufferInstance::MeshletVisibilityPrev).swapHandles(m_buffers.at(EBufferInstance::MeshletVisibilityCurr));
+      m_buffers.at(EBufferInstance::InstanceVisibilityPrev).swapHandles(m_buffers.at(EBufferInstance::InstanceVisibilityCurr));
+      m_buffers.at(EBufferInstance::HzbPrev).swapHandles(m_buffers.at(EBufferInstance::HzbCurr));
     }
 
   private:

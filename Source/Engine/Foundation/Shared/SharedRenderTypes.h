@@ -129,6 +129,7 @@ enum
   CULL_FLAG_CPU = 1 << 0,
   CULL_FLAG_GPU_INSTANCE = 1 << 1,
   CULL_FLAG_GPU_MESHLET = 1 << 2,
+  CULL_FLAG_GPU_OCCLUSION_HZB = 1 << 3,
 };
 
 struct FrameData
@@ -142,6 +143,9 @@ struct FrameData
   UINT32 renderMode;
   UINT32 maxVisibleMeshlets;
   UINT32 cullingFlags;
+  FLOAT2 hzbResolution;
+  UINT32 hzbLevelCount;
+  UINT32 padding2;
   SunData sun;
   LightData lights[MAX_LIGHTS];
 };
@@ -250,6 +254,8 @@ struct MeshletCandidate
   UINT32 triangleOffset;
   UINT32 packedCounts;
   UINT32 materialIndex;
+  UINT32 sourceInstanceIdx;
+  UINT32 padding;
 };
 
 struct MeshletRenderItem

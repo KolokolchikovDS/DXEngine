@@ -5,6 +5,7 @@
 cbuffer PushConstants : register(b0)
 {
   uint g_instanceCount;
+  uint g_passIndex;
 };
 
 cbuffer ConstantBuffer : register(b1)
@@ -16,11 +17,29 @@ StructuredBuffer<InstancedBatch> g_instancedBatchPayload : register(t0);
 StructuredBuffer<InstanceTransform> g_instanceTransforms : register(t1);
 StructuredBuffer<MeshLod> g_meshLods : register(t2);
 StructuredBuffer<Meshlet> g_meshlets : register(t3);
+ByteAddressBuffer g_instanceVisibilityPrev : register(t4);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletCandidate> g_meshletCandidates : register(u1);
 RWStructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(u2);
+RWByteAddressBuffer g_instanceVisibilityCurr : register(u3);
 
+uint visibilityWord(uint index) { return index >> 5; }
+uint visibilityBitMask(uint index) { return 1u << (index & 31); }
+
+bool readVisibilityBit(ByteAddressBuffer visibility, uint index)
+{
+  return (visibility.Load(visibilityWord(index) * 4) & visibilityBitMask(index)) != 0;
+}
+
+void writeVisibilityBit(RWByteAddressBuffer visibility, uint index, bool value)
+{
+  const uint byteOffset = visibilityWord(index) * 4;
+  if (value)
+    visibility.InterlockedOr(byteOffset, visibilityBitMask(index));
+  else
+    visibility.InterlockedAnd(byteOffset, ~visibilityBitMask(index));
+}
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
 void CS(uint dtid : SV_DispatchThreadID)
@@ -65,6 +84,16 @@ void CS(uint dtid : SV_DispatchThreadID)
 
     if ((g_frameData.cullingFlags & CULL_FLAG_GPU_INSTANCE) == 0)
       visible = true;
+
+    // The early pass only processes instances that were visible last frame; their previously
+    // visible meshlets are rendered to rebuild the HZB. Newly appearing instances are handled
+    // by the late pass against the freshly built HZB.
+    if (g_passIndex == CULL_PASS_EARLY && !readVisibilityBit(g_instanceVisibilityPrev, globalInstanceIdx))
+      visible = false;
+
+    // Persist this frame's instance visibility for the next frame's early pass.
+    if (g_passIndex == CULL_PASS_LATE)
+      writeVisibilityBit(g_instanceVisibilityCurr, globalInstanceIdx, visible);
 
     [flatten] if (visible)
     {
@@ -133,6 +162,7 @@ void CS(uint dtid : SV_DispatchThreadID)
           MeshletCandidate candidate;
           candidate.instanceIdx      = visibleInstanceIdx;
           candidate.globalMeshletIdx = activeLOD.meshletOffset + i;
+          candidate.sourceInstanceIdx = globalInstanceIdx;
 
           uint globalMeshletIdx = candidate.globalMeshletIdx;
           Meshlet meshlet       = g_meshlets[globalMeshletIdx];
@@ -142,6 +172,7 @@ void CS(uint dtid : SV_DispatchThreadID)
           candidate.packedCounts   = (meshlet.vertexCount & 0xFF) |
                                    ((meshlet.triangleCount & 0xFF) << 8);
           candidate.materialIndex  = instanceMaterial;
+          candidate.padding        = 0;
 
           g_meshletCandidates[writeIndex] = candidate;
         }

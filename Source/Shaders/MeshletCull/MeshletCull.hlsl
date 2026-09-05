@@ -2,7 +2,12 @@
 #include "SharedConstants.h"
 #include <Include/Utils.hlsli>
 
-cbuffer ConstantBuffer : register(b0)
+cbuffer PushConstants : register(b0)
+{
+  uint g_passIndex;
+}
+
+cbuffer ConstantBuffer : register(b1)
 {
   FrameData g_frameData;
 }
@@ -11,11 +16,50 @@ StructuredBuffer<InstanceMatrices> g_visibleInstanceMatrices : register(t0);
 StructuredBuffer<MeshletBounds> g_meshletBounds : register(t1);
 StructuredBuffer<MeshletCandidate> g_meshletCandidates : register(t2);
 StructuredBuffer<GpuMaterialData> g_materials : register(t3);
+ByteAddressBuffer g_meshletVisibilityPrev : register(t4);
+ByteAddressBuffer g_instanceVisibilityPrev : register(t5);
+StructuredBuffer<float> g_hzb : register(t6);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);
 RWStructuredBuffer<MeshletRenderItem> g_transparentMeshletRenderItems : register(u2);
+RWByteAddressBuffer g_meshletVisibilityCurr : register(u3);
 
+uint visibilityWord(uint index) { return index >> 5; }
+uint visibilityBitMask(uint index) { return 1u << (index & 31); }
+
+bool readVisibilityBit(ByteAddressBuffer visibility, uint index)
+{
+  return (visibility.Load(visibilityWord(index) * 4) & visibilityBitMask(index)) != 0;
+}
+
+void writeVisibilityBit(RWByteAddressBuffer visibility, uint index, bool value)
+{
+  const uint byteOffset = visibilityWord(index) * 4;
+  if (value)
+    visibility.InterlockedOr(byteOffset, visibilityBitMask(index));
+  else
+    visibility.InterlockedAnd(byteOffset, ~visibilityBitMask(index));
+}
+
+bool hzbOccluded(float3 centerWorld, float radiusWorld, float4x4 view)
+{
+  const float P00 = g_frameData.camera.proj[0][0];
+  const float P11 = g_frameData.camera.proj[1][1];
+
+  float4 centerView = mul(float4(centerWorld, 1.0f), view);
+
+  float4 aabb;
+  if (!projectSphere(centerView.xyz, radiusWorld, CAMERA_Z_NEAR, P00, P11, aabb))
+    return false; // sphere intersects the near plane, keep it visible
+
+  const uint maxLevel = (g_frameData.hzbLevelCount > 0) ? (g_frameData.hzbLevelCount - 1u) : 0u;
+  const uint level  = min(uint(getOcclusionMip(aabb, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y)), maxLevel);
+  const float depth = sampleHzbMin(g_hzb, level, (aabb.xy + aabb.zw) * 0.5f, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
+  const float depthSphere = CAMERA_Z_NEAR / max(centerView.z - radiusWorld, 1e-5f);
+
+  return !(depthSphere > depth);
+}
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
 void CS(uint dtid : SV_DispatchThreadID)
@@ -26,9 +70,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   bool isValidThread = dispatchMeshletIdx < meshletCandidateCount;
   bool visible       = false;
   bool isTransparent = false;
+  bool occlusionEnabled = (g_frameData.cullingFlags & CULL_FLAG_GPU_OCCLUSION_HZB) != 0;
 
   MeshletCandidate candidate;
-  if (isValidThread)
+  [flatten] if (isValidThread)
   {
     candidate                    = g_meshletCandidates[dispatchMeshletIdx];
     InstanceMatrices instance    = g_visibleInstanceMatrices[candidate.instanceIdx];
@@ -49,10 +94,34 @@ void CS(uint dtid : SV_DispatchThreadID)
     visible = visible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, pixelRadiusClip);
     if ((g_frameData.cullingFlags & CULL_FLAG_GPU_MESHLET) == 0)
       visible = true;
-    //TODO: add HZB.
 
-    if (visible)
-      isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
+    isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
+
+    const bool instanceVisPrev = readVisibilityBit(g_instanceVisibilityPrev, candidate.sourceInstanceIdx);
+    const bool meshletVisPrev  = readVisibilityBit(g_meshletVisibilityPrev, candidate.globalMeshletIdx);
+
+    if (g_passIndex == CULL_PASS_EARLY)
+    {
+      // Only render meshlets that were visible last frame; their fragments rebuild the HZB.
+      visible = visible && meshletVisPrev;
+    }
+    else
+    {
+      // Skip meshlets already rendered in the early pass, but still evaluate occlusion so
+      // persistent visibility reflects the current frame (matching the reference behavior).
+      const bool drawnEarly = instanceVisPrev && meshletVisPrev;
+
+      if (visible && occlusionEnabled && !isTransparent)
+        visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view);
+
+      writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
+
+      if (!visible && occlusionEnabled && !isTransparent)
+        g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
+
+      if (drawnEarly)
+        visible = false;
+    }
   }
 
   bool opaqueVisible = visible && !isTransparent;
@@ -110,7 +179,10 @@ void CS(uint dtid : SV_DispatchThreadID)
     {
       uint writeIndex = baseOpaqueSlot + waveOpaqueIdx;
       if (writeIndex < g_frameData.maxVisibleMeshlets)
+      {
         g_meshletRenderItems[writeIndex] = outItem;
+        g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
+      }
     }
     else
     {

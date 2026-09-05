@@ -12,6 +12,15 @@ namespace gfx
     MeshletDrawArgs,
     MeshletDraw,
 
+    HzbBuild,
+    ResetCounters,
+
+    InstanceCullLate,
+    MeshletCullArgsLate,
+    MeshletCullLate,
+    MeshletDrawArgsLate,
+    MeshletDrawLate,
+
     ScreenSpaceText,
     Composite,
 

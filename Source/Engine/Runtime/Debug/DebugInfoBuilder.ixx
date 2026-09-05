@@ -59,6 +59,8 @@ namespace debug
       size_t textureCount = 0;
       size_t visibleInstances = 0;
       size_t visibleMeshlets = 0;
+      size_t totalVisibleMeshlets = 0;
+      size_t occludedMeshlets = 0;
       size_t triangles = 0;
       size_t candidates = 0;
       size_t renderMode = 0;

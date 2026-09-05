@@ -160,7 +160,7 @@ void app::CApp::gameLoop()
   const auto cullingToggleHeld = m_input.keyboardAction("ToggleCulling")->state() == input::EActionState::Triggered;
   if (cullingToggleHeld && !m_cullingTogglePrev)
   {
-    constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
+    constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
     m_cullingFlags = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
     m_ecsScene.setCpuCullingEnabled((m_cullingFlags & CULL_FLAG_CPU) != 0);
   }
@@ -242,10 +242,12 @@ core::DebugInfoData app::CApp::debugInfoData() const
   if (info.gpuCountersValid)
   {
     const auto& counters = resources.gpuCounters();
-    info.visibleInstances  = counters.visibleInstances;
-    info.visibleMeshlets   = counters.visibleMeshlets;
-    info.triangles         = counters.triangles;
-    info.meshletCandidates = counters.meshletCandidates;
+    info.visibleInstances     = counters.visibleInstances;
+    info.visibleMeshlets      = counters.visibleMeshlets;
+    info.triangles            = counters.triangles;
+    info.meshletCandidates    = counters.meshletCandidates;
+    info.totalVisibleMeshlets = counters.totalVisibleMeshlets;
+    info.occludedMeshlets     = counters.occludedMeshlets;
   }
 
   info.passTimesValid = m_renderer.passTimesValid();

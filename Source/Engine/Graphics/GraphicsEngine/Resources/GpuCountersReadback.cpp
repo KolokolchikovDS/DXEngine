@@ -29,7 +29,13 @@ void gfx::CGpuCountersReadback::pollCounters(bool gpuStatsEnabled)
     auto* pData = m_device->mapBuffer(m_countersReadback[readIdx], nvrhi::CpuAccessMode::Read);
     if (pData)
     {
-      std::memcpy(&m_gpuCounters, pData, sizeof(GpuCounters));
+      const auto* words = static_cast<const uint32*>(pData);
+      m_gpuCounters.visibleInstances     = words[VISIBLE_INSTANCES_COUNTER_OFFSET / 4];
+      m_gpuCounters.meshletCandidates    = words[MESHLET_CANDIDATE_COUNTER_OFFSET / 4];
+      m_gpuCounters.visibleMeshlets      = words[VISIBLE_MESHLETS_COUNTER_OFFSET / 4];
+      m_gpuCounters.triangles            = words[TRIANGLES_COUNTER_OFFSET / 4];
+      m_gpuCounters.totalVisibleMeshlets = words[TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET / 4];
+      m_gpuCounters.occludedMeshlets     = words[OCCLUDED_MESHLETS_COUNTER_OFFSET / 4];
       m_device->unmapBuffer(m_countersReadback[readIdx]);
       m_gpuCountersValid = true;
     }

@@ -255,10 +255,12 @@ export namespace core
     uint32 textureCount  = 0;
 
     bool gpuCountersValid = false;
-    uint32 visibleInstances  = 0;
-    uint32 visibleMeshlets   = 0;
-    uint32 triangles         = 0;
-    uint32 meshletCandidates = 0;
+    uint32 visibleInstances     = 0;
+    uint32 visibleMeshlets      = 0;
+    uint32 triangles            = 0;
+    uint32 meshletCandidates    = 0;
+    uint32 totalVisibleMeshlets = 0;
+    uint32 occludedMeshlets     = 0;
 
     bool passTimesValid = false;
     FVector<float> passTimesMs;

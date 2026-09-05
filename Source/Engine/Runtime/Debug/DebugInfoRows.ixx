@@ -47,6 +47,8 @@ export namespace debug
   // GPU stats
   export CDebugRawString g_visibleInstances{U"Visible Instances: ", U""};
   export CDebugRawString g_visibleMeshlets{U"Visible Meshlets: ", U""};
+  export CDebugRawString g_totalVisibleMeshlets{U"Total Visible Meshlets: ", U""};
+  export CDebugRawString g_occludedMeshlets{U"Occluded Meshlets: ", U""};
   export CDebugRawString g_triangles{U"Triangles Rendered: ", U""};
   export CDebugRawString g_candidates{U"Meshlet Candidates: ", U""};
   export CDebugRawString g_space4{U"", U""};

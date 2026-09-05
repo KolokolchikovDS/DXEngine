@@ -37,6 +37,10 @@ namespace gfx
     {
       m_frameIndex = frameIndex;
       m_countersReadback.beginFrame();
+
+      // Promote the last frame's "current" temporal state to this frame's "previous"
+      // so culling reads see the most recent result while writes target a separate buffer.
+      m_bufferManager.swapTemporalVisibility();
     }
     void resizeWindowTextures() { m_textureManager.resizeWindowTextures(); }
     void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);

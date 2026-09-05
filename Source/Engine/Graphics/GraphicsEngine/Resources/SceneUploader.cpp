@@ -2,6 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <numeric>
 module Engine.Graphics.SceneUploader;
@@ -9,6 +10,26 @@ module Engine.Graphics.SceneUploader;
 import Engine.Foundation.Constants;
 
 constexpr size_t c_instancedBatchReserve = 512;
+
+
+namespace
+{
+  size_t calcHzbTotalTexels(uint32 width, uint32 height)
+  {
+    size_t total  = 0;
+    uint32 w = std::max(1u, width);
+    uint32 h = std::max(1u, height);
+    while (true)
+    {
+      total += static_cast<size_t>(w) * h;
+      if (w == 1 && h == 1)
+        break;
+      w = std::max(1u, w >> 1);
+      h = std::max(1u, h >> 1);
+    }
+    return total;
+  }
+}
 
 
 gfx::CSceneUploader::CSceneUploader(nvrhi::DeviceHandle device, CBufferManager& bufferManager, const CGpuAssetAllocator& assetAllocator)
@@ -40,6 +61,8 @@ void gfx::CSceneUploader::updateResources(
   auto& visibleMeshlets   = m_bufferManager.buffer(EBufferInstance::VisibleMeshlets);
   auto& transparentVisibleMeshlets = m_bufferManager.buffer(EBufferInstance::TransparentVisibleMeshlets);
   auto& visibleInstanceMatrices = m_bufferManager.buffer(EBufferInstance::VisibleInstanceMatrices);
+  auto& hzbPrev = m_bufferManager.buffer(EBufferInstance::HzbPrev);
+  auto& hzbCurr = m_bufferManager.buffer(EBufferInstance::HzbCurr);
 
   auto& cmdList = m_commandLists[frameIndex % core::c_numFlyFrames];
   cmdList->open();
@@ -61,6 +84,13 @@ void gfx::CSceneUploader::updateResources(
     transparentVisibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
     visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size());
 
+    const uint32 hzbWidth       = std::max(1u, static_cast<uint32>(fbInfo.width));
+    const uint32 hzbHeight      = std::max(1u, static_cast<uint32>(fbInfo.height));
+    const uint32 hzbLevels      = static_cast<uint32>(std::log2(std::max(hzbWidth, hzbHeight))) + 1;
+    const size_t hzbTotalTexels = calcHzbTotalTexels(hzbWidth, hzbHeight);
+    hzbPrev.reserve(cmdList, hzbTotalTexels);
+    hzbCurr.reserve(cmdList, hzbTotalTexels);
+
     const auto invView = renderInfo.camera.view.inverse();
     const auto camPos = math::extractTranslation(invView);
 
@@ -70,9 +100,11 @@ void gfx::CSceneUploader::updateResources(
     frameData.cameraPosition    = Vec4{camPos.x(), camPos.y(), camPos.z(), 1.0f};
     frameData.lightCount        = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
     frameData.renderMode        = renderInfo.renderMode;
-    frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;
+frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;
     frameData.cullingFlags       = renderInfo.cullingFlags;
-    frameData.sun               = renderInfo.sun;
+    frameData.hzbResolution      = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
+    frameData.hzbLevelCount      = hzbLevels;
+    frameData.sun                = renderInfo.sun;
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];
 
