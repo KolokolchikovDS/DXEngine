@@ -4,13 +4,8 @@ module;
 #include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.MeshletDrawPassRegistry;
 
-import Engine.Graphics.FrameGraph;
-import Engine.Graphics.RenderPassBuilder;
-import Engine.Graphics.RenderPassDescription;
-import Engine.Graphics.RenderPassInstance;
-import Engine.Graphics.RenderResourceManager;
-import Engine.Graphics.RenderPass;
-import Engine.Graphics.Core.Types;
+import Engine.Graphics.RenderPassCommon;
+import Engine.Graphics.RenderPassUtils;
 
 import Engine.Foundation.CoreTypes;
 
@@ -37,11 +32,7 @@ namespace gfx
             .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap));
 
     nvrhi::RenderState transparentState;
-    transparentState.blendState.targets[0].blendEnable     = true;
-    transparentState.blendState.targets[0].srcBlend        = nvrhi::BlendFactor::SrcAlpha;
-    transparentState.blendState.targets[0].destBlend       = nvrhi::BlendFactor::InvSrcAlpha;
-    transparentState.blendState.targets[0].srcBlendAlpha   = nvrhi::BlendFactor::One;
-    transparentState.blendState.targets[0].destBlendAlpha  = nvrhi::BlendFactor::One;
+    setAlphaBlendState(transparentState);
     transparentState.depthStencilState.depthTestEnable     = true;
     transparentState.depthStencilState.depthWriteEnable    = false;
     passDesc.setExtraMeshletPipeline("MeshletDraw", transparentState);
@@ -53,13 +44,9 @@ namespace gfx
 
       const auto buildState = [&pass, &context](nvrhi::MeshletPipelineHandle pipeline)
       {
-        nvrhi::MeshletState state;
-        state.pipeline       = pipeline;
-        state.framebuffer    = context.pFrameBuffer;
+        auto state = createMeshletState(pass, context.pFrameBuffer, pipeline);
         state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
-        state.addBindingSet(pass.bindingSet());
         state.addBindingSet(pass.resourceManager().bindlessTextureTable());
-        state.viewport.addViewportAndScissorRect(context.pFrameBuffer->getFramebufferInfo().getViewport());
         return state;
       };
 

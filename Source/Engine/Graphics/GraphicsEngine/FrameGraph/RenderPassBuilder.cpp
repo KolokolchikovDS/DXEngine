@@ -3,6 +3,8 @@ module;
 #include "Core/CheckMacros.h"
 module Engine.Graphics.RenderPassBuilder;
 
+import Engine.Graphics.RenderPassUtils;
+
 
 gfx::CRenderPassBuilder::CRenderPassBuilder(
     nvrhi::DeviceHandle device,
@@ -61,14 +63,10 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     }
     else
     {
-      extraState.rasterState.cullMode                  = nvrhi::RasterCullMode::None;
-      extraState.depthStencilState.depthTestEnable     = false;
-      extraState.depthStencilState.depthWriteEnable    = false;
-      extraState.blendState.targets[0].blendEnable     = true;
-      extraState.blendState.targets[0].srcBlend        = nvrhi::BlendFactor::SrcAlpha;
-      extraState.blendState.targets[0].destBlend       = nvrhi::BlendFactor::InvSrcAlpha;
-      extraState.blendState.targets[0].srcBlendAlpha   = nvrhi::BlendFactor::One;
-      extraState.blendState.targets[0].destBlendAlpha  = nvrhi::BlendFactor::One;
+      extraState.rasterState.cullMode                = nvrhi::RasterCullMode::None;
+      extraState.depthStencilState.depthTestEnable   = false;
+      extraState.depthStencilState.depthWriteEnable  = false;
+      setAlphaBlendState(extraState);
     }
     extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, m_shaderFactory, bindlessLayout);
   }

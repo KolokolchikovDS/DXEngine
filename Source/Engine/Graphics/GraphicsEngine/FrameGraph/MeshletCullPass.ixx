@@ -2,13 +2,8 @@ module;
 #include <nvrhi/nvrhi.h>
 export module Engine.Graphics.MeshletCullPassRegistry;
 
-import Engine.Graphics.FrameGraph;
-import Engine.Graphics.RenderPassBuilder;
-import Engine.Graphics.RenderPassDescription;
-import Engine.Graphics.RenderPassInstance;
-import Engine.Graphics.RenderResourceManager;
-import Engine.Graphics.RenderPass;
-import Engine.Graphics.Core.Types;
+import Engine.Graphics.RenderPassCommon;
+import Engine.Graphics.RenderPassUtils;
 
 import Engine.Foundation.CoreTypes;
 
@@ -33,9 +28,7 @@ namespace gfx
     {
       const auto& resources = pass.resourceManager();
 
-      nvrhi::ComputeState state;
-      state.pipeline = pass.computePipeline();
-      state.addBindingSet(pass.bindingSet());
+      auto state = createComputeState(pass);
       state.indirectParams = resources.bufferHandle(EBufferInstance::MeshletCullArgs);
       cmdList->setComputeState(state);
       cmdList->dispatchIndirect(0);

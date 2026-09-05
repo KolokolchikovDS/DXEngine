@@ -4,13 +4,8 @@ module;
 #include "Shared/SharedRenderTypes.h"
 export module Engine.Graphics.ScreenSpaceTextPassRegistry;
 
-import Engine.Graphics.FrameGraph;
-import Engine.Graphics.RenderPassBuilder;
-import Engine.Graphics.RenderPassDescription;
-import Engine.Graphics.RenderPassInstance;
-import Engine.Graphics.RenderResourceManager;
-import Engine.Graphics.RenderPass;
-import Engine.Graphics.Core.Types;
+import Engine.Graphics.RenderPassCommon;
+import Engine.Graphics.RenderPassUtils;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
@@ -66,20 +61,14 @@ namespace gfx
 
       if (context.counts.glyphCount > 0 && context.debugPanelRect.w() > 0.0f)
       {
-        nvrhi::MeshletState bgState;
-        bgState.pipeline    = pass.extraMeshletPipeline();
-        bgState.framebuffer = textFramebuffer;
-        bgState.addBindingSet(pass.bindingSet());
+        auto bgState = createMeshletState(pass, textFramebuffer.Get(), pass.extraMeshletPipeline());
         bgState.viewport = viewportState;
         cmdList->setMeshletState(bgState);
         cmdList->setPushConstants(&constants, sizeof(constants));
         cmdList->dispatchMesh(1);
       }
 
-      nvrhi::MeshletState state;
-      state.pipeline    = pass.meshletPipeline();
-      state.framebuffer = textFramebuffer;
-      state.addBindingSet(pass.bindingSet());
+      auto state = createMeshletState(pass, textFramebuffer.Get(), pass.meshletPipeline());
       state.viewport = viewportState;
       cmdList->setMeshletState(state);
 

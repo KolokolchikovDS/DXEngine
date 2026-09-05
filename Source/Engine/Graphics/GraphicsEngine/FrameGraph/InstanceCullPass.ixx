@@ -3,13 +3,8 @@ module;
 #include  <Shared/SharedConstants.h>
 export module Engine.Graphics.InstanceCullPassRegistry;
 
-import Engine.Graphics.FrameGraph;
-import Engine.Graphics.RenderPassBuilder;
-import Engine.Graphics.RenderPassDescription;
-import Engine.Graphics.RenderPassInstance;
-import Engine.Graphics.RenderResourceManager;
-import Engine.Graphics.RenderPass;
-import Engine.Graphics.Core.Types;
+import Engine.Graphics.RenderPassCommon;
+import Engine.Graphics.RenderPassUtils;
 
 import Engine.Foundation.CoreTypes;
 
@@ -33,12 +28,9 @@ namespace gfx
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
       const auto& resources = pass.resourceManager();
-      cmdList->clearBufferUInt(resources.bufferHandle(EBufferInstance::FrameCounts), 0);
+      clearBuffer(cmdList, resources, EBufferInstance::FrameCounts);
 
-      nvrhi::ComputeState state;
-      state.pipeline = pass.computePipeline();
-      state.addBindingSet(pass.bindingSet());
-      cmdList->setComputeState(state);
+      cmdList->setComputeState(createComputeState(pass));
 
       uint32 instanceCount = static_cast<uint32>(context.counts.instanceCount);
       cmdList->setPushConstants(&instanceCount, sizeof(uint32));
