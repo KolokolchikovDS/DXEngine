@@ -9,7 +9,9 @@ import Engine.Foundation.RenderTypes;
 import Engine.Runtime.Assets.MeshAsset;
 import Engine.Runtime.Gameplay.Ecs.Archetype;
 import Engine.Runtime.Gameplay.Ecs.Component;
+import Engine.Runtime.Gameplay.Ecs.Archetypes;
 import Engine.Runtime.Gameplay.Ecs.World;
+import Engine.Runtime.Gameplay.Ecs.SceneFactory;
 import Engine.Runtime.Input.System;
 
 import Engine.Foundation.EntityId;
@@ -24,14 +26,6 @@ import Engine.Foundation.Math;
 
 namespace ecs
 {
-  // TODO: need generate
-  export using BaseArchetype   = CArchetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, RenderComp>;
-  export using CameraArchetype = CArchetype<PositionComp, RotationComp, VelocityComp, AngularVelocityComp, PerspectiveCameraComp>;
-  export using LightArchetype  = CArchetype<PositionComp, RotationComp, LightComp>;
-
-  // TODO: need generate
-  using EcsWorldType = CWorld<BaseArchetype, CameraArchetype, LightArchetype>;
-
   using namespace std::literals;
   constexpr auto c_archName1  = "BaseArchetype"sv;
   constexpr auto c_cameraName = "CameraArchetype"sv;
@@ -45,7 +39,8 @@ namespace ecs
     CScene(core::WindowDimensions window, const input::CInputSystem& input)
       : m_window{window},
         m_input{input},
-        m_renderQueue{c_defaultRenderQueueSize}
+        m_renderQueue{c_defaultRenderQueueSize},
+        m_factory{m_ecsWorld}
     {
     }
 
@@ -72,6 +67,9 @@ namespace ecs
     EcsWorldType& world() noexcept { return m_ecsWorld; }
     const EcsWorldType& world() const noexcept { return m_ecsWorld; }
 
+    CSceneFactory& factory() noexcept { return m_factory; }
+    const CSceneFactory& factory() const noexcept { return m_factory; }
+
     CameraData& cameraData() noexcept { return m_cameraData; }
     const CameraData& cameraData() const noexcept { return m_cameraData; }
 
@@ -87,14 +85,23 @@ namespace ecs
         const asset::CMeshAsset& mesh,
         const Vec3& position,
         const Quat& rotation,
-        const Vec3& scale = Vec3{1.0f, 1.0f, 1.0f});
+        const Vec3& scale = Vec3{1.0f, 1.0f, 1.0f})
+    {
+      return m_factory.createMeshObject(mesh, position, rotation, scale);
+    }
 
     core::EntityId createCamera(
         const Vec3& position,
         const Quat& rotation,
-        const PerspectiveCameraComp& camera = {});
+        const PerspectiveCameraComp& camera = {})
+    {
+      return m_factory.createCamera(position, rotation, camera);
+    }
 
-    FVector<core::EntityId> instantiateScene(const core::LoadedScene& scene);
+    FVector<core::EntityId> instantiateScene(const core::LoadedScene& scene)
+    {
+      return m_factory.instantiateScene(scene);
+    }
 
     const ecs::CRenderQueue& renderQueue() const noexcept
     {
@@ -120,16 +127,6 @@ namespace ecs
     void updateFrameConstants();
     void updateLights();
 
-    core::EntityId addBaseEntity(
-        const Vec3& position,
-        const Quat& rotation,
-        const Vec3& scale,
-        core::CGpuMeshId meshId,
-        int32 materialId,
-        const Vec4& sphere);
-    core::EntityId addCameraEntity(const Vec3& position, const Quat& rotation, PerspectiveCameraComp camera);
-    core::EntityId addLightEntity(const Vec3& position, const Quat& rotation, LightComp light);
-
     // TODO: need pass archetypes instead of names.
     core::WindowDimensions m_window;
     EventHandler<int32, int32> m_windowsResizedEvent;
@@ -143,5 +140,6 @@ namespace ecs
     Vec3 m_cameraPosition{};
     Vec3 m_cameraRotationDegrees{};
     FVector<LightData> m_lights;
+    CSceneFactory m_factory;
   };
 }
