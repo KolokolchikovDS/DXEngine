@@ -7,6 +7,7 @@ import Engine.Graphics.FrameGraph;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RenderResourceManager;
+import Engine.Graphics.ShaderFactory;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -38,6 +39,7 @@ namespace gfx
     
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
+    CShaderFactory m_shaderFactory;
     CRenderResourceManager m_renderResources;
     CFrameGraph m_frameGraph;
     

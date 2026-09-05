@@ -26,11 +26,8 @@ namespace
     }
   }
 
-  nvrhi::ShaderHandle createShader(nvrhi::DeviceHandle device, FString shaderName, nvrhi::ShaderType type)
+  nvrhi::ShaderHandle createShader(gfx::CShaderFactory& shaderFactory, FString shaderName, nvrhi::ShaderType type)
   {
-    const auto shaderPath = core::getDirectoryWithExecutable() / "Shaders";
-    gfx::CShaderFactory shaderFactory{device, shaderPath};
-
     const auto entryPoint = getShaderEntryPoint(type);
     const auto name       = std::move(shaderName);
     auto result           = shaderFactory.createShader(name.data(), entryPoint.c_str(), nullptr, type);
@@ -249,10 +246,11 @@ nvrhi::BindingSetHandle gfx::createBindingSet(
 nvrhi::ComputePipelineHandle gfx::createComputePipeline(
     nvrhi::DeviceHandle device,
     nvrhi::BindingLayoutHandle layout,
-    const CRenderPassDesc& desc)
+    const CRenderPassDesc& desc,
+    CShaderFactory& shaderFactory)
 {
   auto psoDesc = nvrhi::ComputePipelineDesc{}
-                 .setComputeShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Compute))
+                 .setComputeShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Compute))
                  .addBindingLayout(layout);
 
   auto result = device->createComputePipeline(psoDesc);
@@ -266,11 +264,12 @@ nvrhi::MeshletPipelineHandle gfx::createMeshletPipeline(
     const CRenderPassDesc& desc,
     const nvrhi::FramebufferInfo& fbInfo,
     const nvrhi::RenderState& renderState,
+    CShaderFactory& shaderFactory,
     nvrhi::BindingLayoutHandle bindlessLayout)
 {
   auto psoDesc = nvrhi::MeshletPipelineDesc{}
-                 .setMeshShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Mesh))
-                 .setPixelShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Pixel))
+                 .setMeshShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Mesh))
+                 .setPixelShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Pixel))
                  .addBindingLayout(layout)
                  .setPrimType(nvrhi::PrimitiveType::TriangleList);
 
@@ -290,11 +289,12 @@ nvrhi::GraphicsPipelineHandle gfx::createGraphicPipeline(
     const CRenderPassDesc& desc,
     const nvrhi::FramebufferInfo& fbInfo,
     const nvrhi::RenderState& renderState,
+    CShaderFactory& shaderFactory,
     nvrhi::BindingLayoutHandle bindlessLayout)
 {
   auto psoDesc = nvrhi::GraphicsPipelineDesc{}
-                 .setVertexShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Vertex))
-                 .setPixelShader(createShader(device, desc.shaderName(), nvrhi::ShaderType::Pixel))
+                 .setVertexShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Vertex))
+                 .setPixelShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Pixel))
                  .addBindingLayout(layout)
                  .setPrimType(nvrhi::PrimitiveType::TriangleList);
 

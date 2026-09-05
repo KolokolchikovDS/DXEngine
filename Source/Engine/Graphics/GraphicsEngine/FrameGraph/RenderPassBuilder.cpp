@@ -7,10 +7,12 @@ module Engine.Graphics.RenderPassBuilder;
 gfx::CRenderPassBuilder::CRenderPassBuilder(
     nvrhi::DeviceHandle device,
     const CRenderResourceManager& resourceManager,
-    const dx12::CD3D12FrameManager& frameManager)
+    const dx12::CD3D12FrameManager& frameManager,
+    CShaderFactory& shaderFactory)
   : m_device(device),
     m_resourceManager(resourceManager),
-    m_frameManager{frameManager}
+    m_frameManager{frameManager},
+    m_shaderFactory{shaderFactory}
 {
 }
 
@@ -27,13 +29,13 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
   switch (passDesc.type())
   {
     case ERenderPassType::Compute:
-      pipeline = createComputePipeline(m_device, bindingLayout, passDesc);
+      pipeline = createComputePipeline(m_device, bindingLayout, passDesc, m_shaderFactory);
       break;
     case ERenderPassType::Meshlet:
-      pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), bindlessLayout);
+      pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), m_shaderFactory, bindlessLayout);
       break;
     case ERenderPassType::Graphics:
-      pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), bindlessLayout);
+      pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), m_shaderFactory, bindlessLayout);
       break;
     default: NOT_IMPLEMENTED()
   }
@@ -44,7 +46,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     nvrhi::RenderState wireframeState;
     wireframeState.rasterState.fillMode = nvrhi::RasterFillMode::Wireframe;
     wireframeState.rasterState.cullMode = nvrhi::RasterCullMode::None;
-    wireframePipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), wireframeState, bindlessLayout);
+    wireframePipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), wireframeState, m_shaderFactory, bindlessLayout);
   }
 
   nvrhi::MeshletPipelineHandle extraMeshletPipeline;
@@ -68,7 +70,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
       extraState.blendState.targets[0].srcBlendAlpha   = nvrhi::BlendFactor::One;
       extraState.blendState.targets[0].destBlendAlpha  = nvrhi::BlendFactor::One;
     }
-    extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, bindlessLayout);
+    extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, m_shaderFactory, bindlessLayout);
   }
 
   return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline, extraMeshletPipeline};

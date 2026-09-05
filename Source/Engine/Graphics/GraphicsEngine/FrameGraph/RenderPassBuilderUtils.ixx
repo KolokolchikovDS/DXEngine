@@ -5,10 +5,10 @@ export module Engine.Graphics.RenderPassBuilderUtils;
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.RenderPass;
 import Engine.Graphics.RenderPassDescription;
+import Engine.Graphics.ShaderFactory;
 
 
 import Engine.Foundation.CoreTypes;
-import Engine.Foundation.FileSystem;
 
 
 namespace gfx
@@ -21,7 +21,7 @@ namespace gfx
       nvrhi::BindingLayoutHandle,
       const CRenderPassDesc&);
 
-  export nvrhi::ComputePipelineHandle createComputePipeline(nvrhi::DeviceHandle, nvrhi::BindingLayoutHandle, const CRenderPassDesc&);
+  export nvrhi::ComputePipelineHandle createComputePipeline(nvrhi::DeviceHandle, nvrhi::BindingLayoutHandle, const CRenderPassDesc&, CShaderFactory&);
 
   export nvrhi::MeshletPipelineHandle createMeshletPipeline(
       nvrhi::DeviceHandle,
@@ -29,6 +29,7 @@ namespace gfx
       const CRenderPassDesc&,
       const nvrhi::FramebufferInfo&,
       const nvrhi::RenderState&,
+      CShaderFactory&,
       nvrhi::BindingLayoutHandle bindlessLayout = nullptr);
 
   export nvrhi::GraphicsPipelineHandle createGraphicPipeline(
@@ -37,5 +38,6 @@ namespace gfx
       const CRenderPassDesc&,
       const nvrhi::FramebufferInfo&,
       const nvrhi::RenderState&,
+      CShaderFactory&,
       nvrhi::BindingLayoutHandle bindlessLayout = nullptr);
 }
