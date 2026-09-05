@@ -124,12 +124,13 @@ void CS(uint dtid : SV_DispatchThreadID)
     }
   }
 
-  bool opaqueVisible = visible && !isTransparent;
+  bool transparentVisible = visible && isTransparent;
+  bool opaqueVisible      = visible && !isTransparent;
 
   uint waveOpaqueCount       = WaveActiveCountBits(opaqueVisible);
-  uint waveTransparentCount  = WaveActiveCountBits(isTransparent);
+  uint waveTransparentCount  = WaveActiveCountBits(transparentVisible);
   uint waveOpaqueIdx         = WavePrefixCountBits(opaqueVisible);
-  uint waveTransparentIdx    = WavePrefixCountBits(isTransparent);
+  uint waveTransparentIdx    = WavePrefixCountBits(transparentVisible);
   uint baseOpaqueSlot        = 0;
   uint baseTransparentSlot   = 0;
   if (WaveIsFirstLane())
