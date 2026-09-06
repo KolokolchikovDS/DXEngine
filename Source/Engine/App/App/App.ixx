@@ -25,10 +25,10 @@ import Engine.Runtime.Debug.DrawManager;
 
 namespace app
 {
-  export class CApp
+  export class CApplication
   {
   public:
-    CApp();
+    CApplication();
 
     std::optional<int32> go();
 

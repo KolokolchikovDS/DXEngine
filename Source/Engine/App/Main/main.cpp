@@ -8,7 +8,7 @@ import Engine.Foundation.CoreTypes;
 int32 main()
 {
   logInfo("START CREATING APP");
-  FUniquePtr<app::CApp> pApp = makeUniquePtr<app::CApp>();
+  FUniquePtr<app::CApplication> pApp = makeUniquePtr<app::CApplication>();
   logInfo("END CREATING APP");
   
   if (const auto ecode = pApp->go(); ecode.has_value())

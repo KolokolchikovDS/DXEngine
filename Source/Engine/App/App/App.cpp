@@ -99,7 +99,7 @@ namespace
   }
 }
 
-app::CApp::CApp()
+app::CApplication::CApplication()
   : m_window{wnd::WindowParams{.isFullScreen = WINDOW_FULLSCREEN,
                                .windowWidth = WINDOW_WIDTH,
                                .windowHeight = WINDOW_HEIGHT}},
@@ -117,11 +117,11 @@ app::CApp::CApp()
   defaultInputRegistration();
   createTestScene();
 
-  m_pauseHandler  = createEventHandler(&getEventStorage().OnPauseApp, this, &CApp::onAppPaused);
-  m_resumeHandler = createEventHandler(&getEventStorage().OnResumeApp, this, &CApp::onAppResumed);
+  m_pauseHandler  = createEventHandler(&getEventStorage().OnPauseApp, this, &CApplication::onAppPaused);
+  m_resumeHandler = createEventHandler(&getEventStorage().OnResumeApp, this, &CApplication::onAppResumed);
 }
 
-std::optional<int32> app::CApp::go()
+std::optional<int32> app::CApplication::go()
 {
   while (true)
   {
@@ -138,7 +138,7 @@ std::optional<int32> app::CApp::go()
   }
 }
 
-void app::CApp::gameLoop()
+void app::CApplication::gameLoop()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
@@ -241,7 +241,7 @@ void app::CApp::gameLoop()
   m_timer.waitFrameLimit();
 }
 
-core::DebugInfoData app::CApp::debugInfoData() const
+core::DebugInfoData app::CApplication::debugInfoData() const
 {
   core::DebugInfoData info{};
   info.entityCount           = static_cast<uint32>(m_ecsScene.entityCount());
@@ -284,7 +284,7 @@ core::DebugInfoData app::CApp::debugInfoData() const
   return info;
 }
 
-void app::CApp::createTestScene()
+void app::CApplication::createTestScene()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
@@ -301,7 +301,7 @@ void app::CApp::createTestScene()
   createLoadedScene(m_assetManager, m_ecsScene, "bistro");
 }
 
-void app::CApp::buildTextTest()
+void app::CApplication::buildTextTest()
 {
   core::ProfileCpu pf(__FUNCTION__, c_appColor);
 
@@ -396,7 +396,7 @@ void app::CApp::buildTextTest()
       (cursorY - TEXT_TEST_START_Y) + 2.0f * TEXT_TEST_PADDING};
 }
 
-void app::CApp::updateRenderMode()
+void app::CApplication::updateRenderMode()
 {
   if (m_input.keyboardAction(c_renderModeLit)->isTriggered())
     m_renderMode = RENDER_MODE_LIT;
@@ -410,7 +410,7 @@ void app::CApp::updateRenderMode()
     m_renderMode = RENDER_MODE_NORMALS;
 }
 
-void app::CApp::defaultInputRegistration()
+void app::CApplication::defaultInputRegistration()
 {
   auto attachKeyboardAction = [&](const FString& name, const unsigned char keyCode)
   {
