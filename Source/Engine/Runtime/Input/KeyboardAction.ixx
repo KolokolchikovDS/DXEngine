@@ -6,6 +6,8 @@ import Engine.Runtime.Input.Types;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Logger;
 
+import <utility>;
+
 
 namespace input
 {
@@ -13,7 +15,7 @@ namespace input
   {
   public:
     explicit CKeyboardAction(FString name, const unsigned char keyCode, EKeyboardInputType type = EKeyboardInputType::ButtonDown)
-      : m_name{name},
+      : m_name{std::move(name)},
         m_inputType{type},
         m_keyCode{keyCode}
     {
