@@ -11,6 +11,8 @@ import Engine.Runtime.Input.Export;
 import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 import Engine.Foundation.RenderTypes;
+import Engine.Foundation.InputConstants;
+
 import Engine.Runtime.Assets.MeshAsset;
 
 namespace
@@ -190,13 +192,13 @@ void ecs::CScene::updateMainCameraMovement(float dt)
     return;
   }
 
-  const auto pRight        = m_input.keyboardAction("MoveRight");
-  const auto pLeft         = m_input.keyboardAction("MoveLeft");
-  const auto pForward      = m_input.keyboardAction("MoveForward");
-  const auto pBackward     = m_input.keyboardAction("MoveBackward");
-  const auto pAcceleration = m_input.keyboardAction("Acceleration");
-  const auto pUp           = m_input.keyboardAction("moveUp");
-  const auto pDown         = m_input.keyboardAction("moveDown");
+  const auto pRight        = m_input.keyboardAction(c_moveRight);
+  const auto pLeft         = m_input.keyboardAction(c_moveLeft);
+  const auto pForward      = m_input.keyboardAction(c_moveForward);
+  const auto pBackward     = m_input.keyboardAction(c_moveBackward);
+  const auto pAcceleration = m_input.keyboardAction(c_acceleration);
+  const auto pUp           = m_input.keyboardAction(c_moveUp);
+  const auto pDown         = m_input.keyboardAction(c_moveDown);
 
 
   if (!pRight || !pLeft || !pForward || !pBackward || !pAcceleration || !pUp || !pDown)
@@ -224,7 +226,7 @@ void ecs::CScene::updateMainCameraMovement(float dt)
 
   pVelocity->velocity = velocity;
 
-  auto pRotate = m_input.mouseAction("rotateCamera");
+  auto pRotate = m_input.mouseAction(c_rotateCamera);
   if (pRotate->state() == input::EActionState::Triggered)
   {
     const auto mouseDeltaVec = pRotate->mouseDelta();

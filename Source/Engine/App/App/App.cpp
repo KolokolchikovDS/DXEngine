@@ -28,6 +28,7 @@ import Engine.Foundation.Logger;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.StringUtils;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.InputConstants;
 
 import Engine.Runtime.Text.Layout;
 
@@ -138,27 +139,17 @@ void app::CApp::gameLoop()
   const auto dt = static_cast<float>(m_timer.getDeltaTime());
 
   m_input.update();
-
+  updateRenderMode();
+  
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
-
-  if (m_input.keyboardAction("RenderMode1")->isTriggered())
-    m_renderMode = RENDER_MODE_LIT;
-  if (m_input.keyboardAction("RenderMode2")->isTriggered())
-    m_renderMode = RENDER_MODE_NIGHT;
-  if (m_input.keyboardAction("RenderMode3")->isTriggered())
-    m_renderMode = RENDER_MODE_MESHLET_COLOR;
-  if (m_input.keyboardAction("RenderMode4")->isTriggered())
-    m_renderMode = RENDER_MODE_WIREFRAME;
-  if (m_input.keyboardAction("RenderMode5")->isTriggered())
-    m_renderMode = RENDER_MODE_NORMALS;
-
-  const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->isTriggered();
+  
+  const auto debugToggleHeld = m_input.keyboardAction(c_toggleDebug)->isTriggered();
   if (debugToggleHeld && !m_debugTogglePrev)
     m_showDebugInfo = !m_showDebugInfo;
   m_debugTogglePrev = debugToggleHeld;
 
-  const auto cullingToggleHeld = m_input.keyboardAction("ToggleCulling")->isTriggered();
+  const auto cullingToggleHeld = m_input.keyboardAction(c_toggleCulling)->isTriggered();
   if (cullingToggleHeld && !m_cullingTogglePrev)
   {
     constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
@@ -168,12 +159,12 @@ void app::CApp::gameLoop()
   }
   m_cullingTogglePrev = cullingToggleHeld;
 
-  const auto occlusionToggleHeld = m_input.keyboardAction("ToggleOcclusion")->isTriggered();
+  const auto occlusionToggleHeld = m_input.keyboardAction(c_toggleOcclusion)->isTriggered();
   if (occlusionToggleHeld && !m_occlusionTogglePrev)
     m_cullingFlags ^= CULL_FLAG_GPU_OCCLUSION_HZB;
   m_occlusionTogglePrev = occlusionToggleHeld;
 
-  const auto previewToggleHeld = m_input.keyboardAction("ToggleCullingPreview")->isTriggered();
+  const auto previewToggleHeld = m_input.keyboardAction(c_toggleCullingPreview)->isTriggered();
   if (previewToggleHeld && !m_cullingPreviewTogglePrev)
   {
     m_cullingPreviewActive = !m_cullingPreviewActive;
@@ -184,7 +175,7 @@ void app::CApp::gameLoop()
   }
   m_cullingPreviewTogglePrev = previewToggleHeld;
 
-  const auto textTestToggleHeld = m_input.keyboardAction("ToggleTextTest")->isTriggered();
+  const auto textTestToggleHeld = m_input.keyboardAction(c_toggleTextTest)->isTriggered();
   if (textTestToggleHeld && !m_textTestTogglePrev)
     m_showTextTest = !m_showTextTest;
   m_textTestTogglePrev = textTestToggleHeld;
@@ -404,6 +395,20 @@ void app::CApp::buildTextTest()
       (cursorY - TEXT_TEST_START_Y) + 2.0f * TEXT_TEST_PADDING};
 }
 
+void app::CApp::updateRenderMode()
+{
+  if (m_input.keyboardAction(c_renderMode1)->isTriggered())
+    m_renderMode = RENDER_MODE_LIT;
+  if (m_input.keyboardAction(c_renderMode2)->isTriggered())
+    m_renderMode = RENDER_MODE_NIGHT;
+  if (m_input.keyboardAction(c_renderMode3)->isTriggered())
+    m_renderMode = RENDER_MODE_MESHLET_COLOR;
+  if (m_input.keyboardAction(c_renderMode4)->isTriggered())
+    m_renderMode = RENDER_MODE_WIREFRAME;
+  if (m_input.keyboardAction(c_renderMode5)->isTriggered())
+    m_renderMode = RENDER_MODE_NORMALS;
+}
+
 void app::CApp::defaultInputRegistration()
 {
   auto attachKeyboardAction = [&](const FString& name, const unsigned char keyCode)
@@ -412,24 +417,24 @@ void app::CApp::defaultInputRegistration()
     m_input.attachKeyboardAction(name, std::move(action));
   };
   
-  attachKeyboardAction("MoveRight", 'D');
-  attachKeyboardAction("MoveLeft", 'A');
-  attachKeyboardAction("MoveForward", 'W');
-  attachKeyboardAction("MoveBackward", 'S');
-  attachKeyboardAction("moveUp", 'E');
-  attachKeyboardAction("moveDown", 'Q');
-  attachKeyboardAction("Acceleration", VK_SHIFT);
-  attachKeyboardAction("RenderMode1", '1');
-  attachKeyboardAction("RenderMode2", '2');
-  attachKeyboardAction("RenderMode3", '3');
-  attachKeyboardAction("RenderMode4", '4');
-  attachKeyboardAction("RenderMode5", '5');
-  attachKeyboardAction("ToggleTextTest", '6');
-  attachKeyboardAction("ToggleOcclusion", '7');
-  attachKeyboardAction("ToggleCullingPreview", '8');
-  attachKeyboardAction("ToggleDebug", VK_OEM_3);
-  attachKeyboardAction("ToggleCulling", VK_TAB);
+  attachKeyboardAction(c_moveRight, 'D');
+  attachKeyboardAction(c_moveLeft, 'A');
+  attachKeyboardAction(c_moveForward, 'W');
+  attachKeyboardAction(c_moveBackward, 'S');
+  attachKeyboardAction(c_moveUp, 'E');
+  attachKeyboardAction(c_moveDown, 'Q');
+  attachKeyboardAction(c_acceleration, VK_SHIFT);
+  attachKeyboardAction(c_renderMode1, '1');
+  attachKeyboardAction(c_renderMode2, '2');
+  attachKeyboardAction(c_renderMode3, '3');
+  attachKeyboardAction(c_renderMode4, '4');
+  attachKeyboardAction(c_renderMode5, '5');
+  attachKeyboardAction(c_toggleTextTest, '6');
+  attachKeyboardAction(c_toggleOcclusion, '7');
+  attachKeyboardAction(c_toggleCullingPreview, '8');
+  attachKeyboardAction(c_toggleDebug, VK_OEM_3);
+  attachKeyboardAction(c_toggleCulling, VK_TAB);
   
-  input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
-  m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));
+  input::CMouseAction rotateCamera{c_rotateCamera, input::EMouseInputType::RightButtonClick};
+  m_input.attachMouseAction(c_rotateCamera, std::move(rotateCamera));
 }

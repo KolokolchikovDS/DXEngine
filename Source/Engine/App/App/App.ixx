@@ -40,6 +40,7 @@ namespace app
     void onAppResumed() { m_appPaused = false; }
     core::DebugInfoData debugInfoData() const;
     void buildTextTest();
+    void updateRenderMode();
 
     uint32 m_renderMode = RENDER_MODE_LIT;
     uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
