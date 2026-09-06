@@ -16,10 +16,6 @@ import Engine.Foundation.RenderTypes;
 
 namespace debug
 {
-  // TODO: Use pool allocators including in all nested classes
-  // TODO: Compare numeric values before converting them to strings.
-  // TODO: Prepare debug information for Debug mode and ReleaseWithDebugInfo.
-  // TODO: Replace all lines with U32 to char.
   export class CDebugInfoBuilder
   {
   public:
