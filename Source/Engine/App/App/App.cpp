@@ -139,7 +139,6 @@ void app::CApp::gameLoop()
 
   m_input.update();
 
-
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
 
@@ -163,8 +162,8 @@ void app::CApp::gameLoop()
   if (cullingToggleHeld && !m_cullingTogglePrev)
   {
     constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
-    
-    m_cullingFlags                     = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
+
+    m_cullingFlags = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
     m_ecsScene.setCpuCullingEnabled((m_cullingFlags & CULL_FLAG_CPU) != 0);
   }
   m_cullingTogglePrev = cullingToggleHeld;
@@ -407,57 +406,30 @@ void app::CApp::buildTextTest()
 
 void app::CApp::defaultInputRegistration()
 {
-  input::CKeyboardAction moveRight{"MoveRight", 'D'};
-  m_input.attachKeyboardAction("MoveRight", std::move(moveRight));
-
-  input::CKeyboardAction moveLeft{"MoveLeft", 'A'};
-  m_input.attachKeyboardAction("MoveLeft", std::move(moveLeft));
-
-  input::CKeyboardAction moveForward{"MoveForward", 'W'};
-  m_input.attachKeyboardAction("MoveForward", std::move(moveForward));
-
-  input::CKeyboardAction moveBackward{"MoveBackward", 'S'};
-  m_input.attachKeyboardAction("MoveBackward", std::move(moveBackward));
-
-  input::CKeyboardAction moveUp{"moveUp", 'E'};
-  m_input.attachKeyboardAction("moveUp", std::move(moveUp));
-
-  input::CKeyboardAction moveDown{"moveDown", 'Q'};
-  m_input.attachKeyboardAction("moveDown", std::move(moveDown));
-
-  input::CKeyboardAction acceleration{"Acceleration", VK_SHIFT};
-  m_input.attachKeyboardAction("Acceleration", std::move(acceleration));
-
-  input::CKeyboardAction renderMode1{"RenderMode1", '1'};
-  m_input.attachKeyboardAction("RenderMode1", std::move(renderMode1));
-
-  input::CKeyboardAction renderMode2{"RenderMode2", '2'};
-  m_input.attachKeyboardAction("RenderMode2", std::move(renderMode2));
-
-  input::CKeyboardAction renderMode3{"RenderMode3", '3'};
-  m_input.attachKeyboardAction("RenderMode3", std::move(renderMode3));
-
-  input::CKeyboardAction renderMode4{"RenderMode4", '4'};
-  m_input.attachKeyboardAction("RenderMode4", std::move(renderMode4));
-
-  input::CKeyboardAction renderMode5{"RenderMode5", '5'};
-  m_input.attachKeyboardAction("RenderMode5", std::move(renderMode5));
-
-  input::CKeyboardAction toggleDebug{"ToggleDebug", VK_OEM_3};
-  m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));
-
-  input::CKeyboardAction toggleCulling{"ToggleCulling", VK_TAB};
-  m_input.attachKeyboardAction("ToggleCulling", std::move(toggleCulling));
-
-  input::CKeyboardAction toggleOcclusion{"ToggleOcclusion", '7'};
-  m_input.attachKeyboardAction("ToggleOcclusion", std::move(toggleOcclusion));
-
-  input::CKeyboardAction toggleCullingPreview{"ToggleCullingPreview", '8'};
-  m_input.attachKeyboardAction("ToggleCullingPreview", std::move(toggleCullingPreview));
-
-  input::CKeyboardAction toggleTextTest{"ToggleTextTest", '6'};
-  m_input.attachKeyboardAction("ToggleTextTest", std::move(toggleTextTest));
-
+  auto attachKeyboardAction = [&](const FString& name, const unsigned char keyCode)
+  {
+    input::CKeyboardAction action{name, keyCode};
+    m_input.attachKeyboardAction(name, std::move(action));
+  };
+  
+  attachKeyboardAction("MoveRight", 'D');
+  attachKeyboardAction("MoveLeft", 'A');
+  attachKeyboardAction("MoveForward", 'W');
+  attachKeyboardAction("MoveBackward", 'S');
+  attachKeyboardAction("moveUp", 'E');
+  attachKeyboardAction("moveDown", 'Q');
+  attachKeyboardAction("Acceleration", VK_SHIFT);
+  attachKeyboardAction("RenderMode1", '1');
+  attachKeyboardAction("RenderMode2", '2');
+  attachKeyboardAction("RenderMode3", '3');
+  attachKeyboardAction("RenderMode4", '4');
+  attachKeyboardAction("RenderMode5", '5');
+  attachKeyboardAction("ToggleTextTest", '6');
+  attachKeyboardAction("ToggleOcclusion", '7');
+  attachKeyboardAction("ToggleCullingPreview", '8');
+  attachKeyboardAction("ToggleDebug", VK_OEM_3);
+  attachKeyboardAction("ToggleCulling", VK_TAB);
+  
   input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction("rotateCamera", std::move(rotateCamera));
 }

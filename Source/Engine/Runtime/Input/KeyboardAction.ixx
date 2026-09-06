@@ -14,8 +14,8 @@ namespace input
   export class CKeyboardAction
   {
   public:
-    explicit CKeyboardAction(FString name, const unsigned char keyCode, EKeyboardInputType type = EKeyboardInputType::ButtonDown)
-      : m_name{std::move(name)},
+    explicit CKeyboardAction(const FString& name, const unsigned char keyCode, EKeyboardInputType type = EKeyboardInputType::ButtonDown)
+      : m_name{name},
         m_inputType{type},
         m_keyCode{keyCode}
     {
