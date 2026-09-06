@@ -1,0 +1,193 @@
+module;
+#include <Core/CheckMacros.h>
+#include <Core/KeyCode.h>
+#include <Shared/SharedRenderTypes.h>
+#include <algorithm>
+#include <cmath>
+#include <span>
+module Engine.App;
+
+import Engine.App.DebugOverlay;
+import Engine.App.CullingSettings;
+import Engine.App.RenderMode;
+import Engine.App.SceneFactory;
+
+import Engine.Platform.Window.WindowApp;
+
+import Engine.Foundation.Color;
+import Engine.Foundation.CpuProfiler;
+
+import Engine.Runtime.Assets.Manager;
+
+import Engine.Runtime.Gameplay.Ecs.Scene;
+
+import Engine.Runtime.Input.Export;
+import Engine.Runtime.Input.System;
+
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
+import Engine.Foundation.RenderTypes;
+import Engine.Foundation.Logger;
+import Engine.Foundation.EventSystem;
+import Engine.Foundation.InputConstants;
+
+import Engine.Graphics.Renderer;
+import Engine.Graphics.RenderResourceManager;
+
+import <optional>;
+import <memory>;
+import <cassert>;
+import <string>;
+import <format>;
+import <thread>;
+import <chrono>;
+
+namespace
+{
+  core::DebugInfoData buildDebugInfoData(const ecs::CScene& scene, const gfx::CRenderer& renderer)
+  {
+    core::DebugInfoData info{};
+    info.entityCount           = static_cast<uint32>(scene.entityCount());
+    info.cameraPosition        = scene.cameraPosition();
+    info.cameraRotationDegrees = scene.cameraRotationDegrees();
+
+    const auto& resources    = renderer.resourceManager();
+    const auto gpu           = renderer.gpuMemoryInfo();
+    info.gpuLocalUsageBytes  = gpu.localUsageBytes;
+    info.gpuLocalBudgetBytes = gpu.localBudgetBytes;
+
+    info.bufferMemoryBytes          = resources.bufferMemoryBytes();
+    info.transientBufferMemoryBytes = resources.transientBufferMemoryBytes();
+    info.geometryBufferMemoryBytes  = resources.geometryBufferMemoryBytes();
+    info.renderTargetMemoryBytes    = resources.renderTargetMemoryBytes();
+    info.textureMemoryBytes         = resources.textureMemoryBytes();
+    info.meshCount                  = static_cast<uint32>(resources.meshCount());
+    info.materialCount              = static_cast<uint32>(resources.materialCount());
+    info.textureCount               = static_cast<uint32>(resources.textureCount());
+
+    info.gpuCountersValid = resources.gpuCountersValid();
+    info.totalInstances   = static_cast<uint32>(scene.renderQueue().instanceTransforms().size());
+    if (info.gpuCountersValid)
+    {
+      const auto& counters  = resources.gpuCounters();
+      info.totalMeshlets    = counters.totalMeshlets;
+      info.totalTriangles   = counters.totalTriangles;
+      info.drawnInstances   = counters.visibleInstances;
+      info.drawnMeshlets    = counters.drawnMeshlets;
+      info.drawnTriangles   = counters.drawnTriangles;
+      info.occludedMeshlets = counters.occludedMeshlets;
+
+      info.culledInstances = info.totalInstances > info.drawnInstances ? info.totalInstances - info.drawnInstances : 0;
+      info.culledMeshlets  = info.totalMeshlets > info.drawnMeshlets ? info.totalMeshlets - info.drawnMeshlets : 0;
+      info.culledTriangles = info.totalTriangles > info.drawnTriangles ? info.totalTriangles - info.drawnTriangles : 0;
+    }
+
+    info.passTimesValid = renderer.passTimesValid();
+    info.passTimesMs    = renderer.passTimesMs();
+    return info;
+  }
+}
+
+app::CApplication::CApplication()
+  : m_window{wnd::WindowParams{.isFullScreen = WINDOW_FULLSCREEN, .windowWidth = WINDOW_WIDTH, .windowHeight = WINDOW_HEIGHT}},
+    m_input{m_window.mouse(), m_window.keyboard()},
+    m_renderer{m_window.getHwnd(), m_window.windowWidth(), m_window.windowHeight(), m_window.isFullScreen()},
+    m_assetManager{m_renderer.resourceManager()},
+    m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
+    m_debugOverlay{m_assetManager.fontManager(), core::DebugInfoData{.passNames = m_renderer.passNames()}}
+{
+  m_renderer.init();
+  m_ecsScene.init();
+  defaultInputRegistration();
+
+  m_sun = createDemoScene(m_ecsScene, m_assetManager).sun;
+
+  m_pauseHandler  = createEventHandler(&getEventStorage().OnPauseApp, this, &CApplication::onAppPaused);
+  m_resumeHandler = createEventHandler(&getEventStorage().OnResumeApp, this, &CApplication::onAppResumed);
+}
+
+std::optional<int32> app::CApplication::go()
+{
+  while (true)
+  {
+    if (const auto oEcode = wnd::CWindow::processMessages(); oEcode.has_value())
+      return oEcode.value();
+
+    if (m_appPaused)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+      continue;
+    }
+
+    gameLoop();
+  }
+}
+
+void app::CApplication::gameLoop()
+{
+  core::ProfileCpu pf(__FUNCTION__, c_appColor);
+
+  m_timer.startFrame();
+  const auto dt = static_cast<float>(m_timer.getDeltaTime());
+
+  m_input.update();
+  m_renderMode.handleInput(m_input);
+  m_ecsScene.update(dt);
+  m_debugDraw.update(dt);
+  m_debugOverlay.handleInput(m_input);
+  m_cullingSettings.handleInput(m_input, m_ecsScene);
+  m_debugOverlay.ensureTextTestReady(m_assetManager);
+
+  const auto oTimerResult = m_timer.timerResult();
+  const auto overlay      = m_debugOverlay.compose(buildDebugInfoData(m_ecsScene, m_renderer), oTimerResult, m_renderMode.value());
+  const auto cullingFlags = m_cullingSettings.finalizeFlags(m_debugOverlay.visible());
+
+  const auto& renderQueue = m_ecsScene.renderQueue();
+  core::RenderPayload renderInfo{
+      .camera             = m_ecsScene.cameraData(),
+      .cullingCamera      = m_ecsScene.cullingCameraData(),
+      .instanceTransforms = renderQueue.instanceTransforms(),
+      .batches            = renderQueue.batches(),
+      .characters         = overlay.characters,
+      .debugLines         = m_debugDraw.debugRenderQueue(),
+      .lights             = m_ecsScene.lights(),
+      .renderMode         = m_renderMode.value(),
+      .cullingFlags       = cullingFlags,
+      .gpuStatsEnabled    = m_debugOverlay.visible(),
+      .debugPanelRect     = overlay.panelRect,
+      .sun                = m_sun};
+  m_timer.startGpuDrawing();
+  m_renderer.draw(renderInfo);
+  m_timer.stopGpuDrawing();
+  m_timer.waitFrameLimit();
+}
+
+void app::CApplication::defaultInputRegistration()
+{
+  auto attachKeyboardAction = [&](const FString& name, const unsigned char keyCode)
+  {
+    input::CKeyboardAction action{name, keyCode};
+    m_input.attachKeyboardAction(name, std::move(action));
+  };
+
+  attachKeyboardAction(c_moveRight, 'D');
+  attachKeyboardAction(c_moveLeft, 'A');
+  attachKeyboardAction(c_moveForward, 'W');
+  attachKeyboardAction(c_moveBackward, 'S');
+  attachKeyboardAction(c_moveUp, 'E');
+  attachKeyboardAction(c_moveDown, 'Q');
+  attachKeyboardAction(c_acceleration, VK_SHIFT);
+  attachKeyboardAction(c_renderModeLit, '1');
+  attachKeyboardAction(c_renderModeNight, '2');
+  attachKeyboardAction(c_renderModeMeshletsDebug, '3');
+  attachKeyboardAction(c_renderModeWireframe, '4');
+  attachKeyboardAction(c_renderModeNormalsDebug, '5');
+  attachKeyboardAction(c_toggleTextTest, '6');
+  attachKeyboardAction(c_toggleOcclusion, '7');
+  attachKeyboardAction(c_toggleCullingPreview, '8');
+  attachKeyboardAction(c_toggleDebug, VK_OEM_3);
+  attachKeyboardAction(c_toggleCulling, VK_TAB);
+
+  input::CMouseAction rotateCamera{c_rotateCamera, input::EMouseInputType::RightButtonClick};
+  m_input.attachMouseAction(c_rotateCamera, std::move(rotateCamera));
+}

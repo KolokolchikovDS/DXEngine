@@ -3,13 +3,15 @@ module;
 #include <optional>
 export module Engine.App;
 import Engine.App.Timer;
+import Engine.App.DebugOverlay;
+import Engine.App.CullingSettings;
+import Engine.App.RenderMode;
 
 import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.EventSystem;
-import Engine.Foundation.TextTypes;
 import Engine.Foundation.Math;
 
 import Engine.Graphics.Renderer;
@@ -19,7 +21,6 @@ import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Gameplay.Ecs.Scene;
 
 import Engine.Runtime.Input.System;
-import Engine.Runtime.Debug.InfoBuilder;
 import Engine.Runtime.Debug.DrawManager;
 
 
@@ -34,27 +35,10 @@ namespace app
 
   private:
     void gameLoop();
-    void createTestScene();
     void defaultInputRegistration();
     void onAppPaused() { m_appPaused = true; }
     void onAppResumed() { m_appPaused = false; }
-    core::DebugInfoData debugInfoData() const;
-    void buildTextTest();
-    void updateRenderMode();
 
-    uint32 m_renderMode = RENDER_MODE_LIT;
-    uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
-    bool m_showDebugInfo = false;
-    bool m_debugTogglePrev = false;
-    bool m_cullingTogglePrev = false;
-    bool m_occlusionTogglePrev = false;
-    bool m_cullingPreviewActive = false;
-    bool m_cullingPreviewTogglePrev = false;
-    bool m_showTextTest = false;
-    bool m_textTestTogglePrev = false;
-    bool m_textTestReady = false;
-    FVector<core::CharacterRenderPayload> m_textTestGlyphs;
-    Vec4 m_textTestRect{};
     bool m_appPaused = false;
     SunData m_sun{};
 
@@ -68,7 +52,10 @@ namespace app
     asset::CAssetManager m_assetManager;
 
     ecs::CScene m_ecsScene;
-    debug::CDebugInfoBuilder m_debugInfo;
     debug::CDebugDrawManager m_debugDraw;
+
+    CDebugOverlay m_debugOverlay;
+    CCullingSettings m_cullingSettings;
+    CRenderMode m_renderMode;
   };
 }
