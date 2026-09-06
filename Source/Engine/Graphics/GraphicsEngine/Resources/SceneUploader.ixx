@@ -20,13 +20,13 @@ namespace gfx
   public:
     CSceneUploader(nvrhi::DeviceHandle device, CBufferManager& bufferManager, const CGpuAssetAllocator& assetAllocator);
 
-    void updateResources(size_t frameIndex, const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo);
+    void updateResources(size_t frameIndex, const core::RenderPayload& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo);
 
     size_t textGroupCount() const noexcept { return m_textGroupMapLocal.size(); }
 
   private:
     void buildTextGroupMap(const FVector<core::CharacterRenderPayload>& characters);
-    void updateLocalInstancedBatches(const core::SceneRenderInfo& renderInfo);
+    void updateLocalInstancedBatches(const core::RenderPayload& renderInfo);
 
     nvrhi::DeviceHandle m_device;
     CBufferManager& m_bufferManager;

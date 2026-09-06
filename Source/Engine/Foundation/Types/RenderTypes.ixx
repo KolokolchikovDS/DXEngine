@@ -219,7 +219,7 @@ export namespace core
     uint32 instanceCount;
   };
 
-  struct SceneRenderInfo
+  struct RenderPayload
   {
     const CameraData& camera;
     const CameraData& cullingCamera;

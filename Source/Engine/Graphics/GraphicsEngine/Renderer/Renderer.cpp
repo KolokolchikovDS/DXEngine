@@ -47,7 +47,7 @@ void gfx::CRenderer::init()
   m_windowsResizedEvent = createEventHandler(&getEventStorage().OnMainWindowResized, this, &CRenderer::onWindowSizeChanged);
 }
 
-void gfx::CRenderer::draw(const core::SceneRenderInfo& renderInfo)
+void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   beginFrame();
@@ -64,7 +64,7 @@ void gfx::CRenderer::beginFrame()
   m_frameGraph.resize();
 }
 
-void gfx::CRenderer::drawFrame(const core::SceneRenderInfo& renderInfo)
+void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
 {
   core::ProfileCpu cpuProfile(__FUNCTION__, c_gfxColor);
 

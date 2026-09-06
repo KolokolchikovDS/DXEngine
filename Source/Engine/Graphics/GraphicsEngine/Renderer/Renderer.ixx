@@ -22,7 +22,7 @@ namespace gfx
     CRenderer(HWND, int32 width, int32 height, bool startFullscreen);
     void init();
 
-    void draw(const core::SceneRenderInfo&);
+    void draw(const core::RenderPayload&);
 
     CRenderResourceManager& resourceManager() noexcept { return m_renderResources; }
     const CRenderResourceManager& resourceManager() const noexcept { return m_renderResources; }
@@ -37,7 +37,7 @@ namespace gfx
 
   private:
     void beginFrame();
-    void drawFrame(const core::SceneRenderInfo&);
+    void drawFrame(const core::RenderPayload&);
 
     
     dx12::CD3D12DeviceManager m_deviceManager;

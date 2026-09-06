@@ -46,6 +46,13 @@ using namespace ecs;
 
 namespace
 {
+  struct TestLine
+  {
+    FU32String text;
+    float fontSize;
+    const core::FontData* font;
+  };
+  
   void createStaticScene(const asset::CAssetManager& assets, ecs::CScene& scene)
   {
     float step = TEST_SCENE_STEP;
@@ -216,7 +223,7 @@ void app::CApp::gameLoop()
   if (m_showDebugInfo)
     cullingFlags |= CULL_FLAG_GPU_STATS;
 
-  core::SceneRenderInfo renderInfo{.camera = m_ecsScene.cameraData(),
+  core::RenderPayload renderInfo{.camera = m_ecsScene.cameraData(),
                                    .cullingCamera = m_ecsScene.cullingCameraData(),
                                    .instanceTransforms = renderQueue.instanceTransforms(),
                                    .batches = renderQueue.batches(),
@@ -312,13 +319,7 @@ void app::CApp::buildTextTest()
       fontChain.push_back(font);
   }
 
-  struct TestLine
-  {
-    FU32String text;
-    float fontSize;
-    const core::FontData* font;
-  };
-
+  
   FVector<TestLine> lines;
   lines.reserve(fontChain.size() * 2 + 4);
 
@@ -397,15 +398,15 @@ void app::CApp::buildTextTest()
 
 void app::CApp::updateRenderMode()
 {
-  if (m_input.keyboardAction(c_renderMode1)->isTriggered())
+  if (m_input.keyboardAction(c_renderModeLit)->isTriggered())
     m_renderMode = RENDER_MODE_LIT;
-  if (m_input.keyboardAction(c_renderMode2)->isTriggered())
+  if (m_input.keyboardAction(c_renderModeNight)->isTriggered())
     m_renderMode = RENDER_MODE_NIGHT;
-  if (m_input.keyboardAction(c_renderMode3)->isTriggered())
+  if (m_input.keyboardAction(c_renderModeMeshletsDebug)->isTriggered())
     m_renderMode = RENDER_MODE_MESHLET_COLOR;
-  if (m_input.keyboardAction(c_renderMode4)->isTriggered())
+  if (m_input.keyboardAction(c_renderModeWireframe)->isTriggered())
     m_renderMode = RENDER_MODE_WIREFRAME;
-  if (m_input.keyboardAction(c_renderMode5)->isTriggered())
+  if (m_input.keyboardAction(c_renderModeNormalsDebug)->isTriggered())
     m_renderMode = RENDER_MODE_NORMALS;
 }
 
@@ -424,11 +425,11 @@ void app::CApp::defaultInputRegistration()
   attachKeyboardAction(c_moveUp, 'E');
   attachKeyboardAction(c_moveDown, 'Q');
   attachKeyboardAction(c_acceleration, VK_SHIFT);
-  attachKeyboardAction(c_renderMode1, '1');
-  attachKeyboardAction(c_renderMode2, '2');
-  attachKeyboardAction(c_renderMode3, '3');
-  attachKeyboardAction(c_renderMode4, '4');
-  attachKeyboardAction(c_renderMode5, '5');
+  attachKeyboardAction(c_renderModeLit, '1');
+  attachKeyboardAction(c_renderModeNight, '2');
+  attachKeyboardAction(c_renderModeMeshletsDebug, '3');
+  attachKeyboardAction(c_renderModeWireframe, '4');
+  attachKeyboardAction(c_renderModeNormalsDebug, '5');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

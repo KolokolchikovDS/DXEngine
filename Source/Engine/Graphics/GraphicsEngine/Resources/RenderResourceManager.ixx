@@ -43,7 +43,7 @@ namespace gfx
       m_bufferManager.swapTemporalVisibility();
     }
     void resizeWindowTextures() { m_textureManager.resizeWindowTextures(); }
-    void updateResources(const core::SceneRenderInfo&, const nvrhi::FramebufferInfoEx&);
+    void updateResources(const core::RenderPayload&, const nvrhi::FramebufferInfoEx&);
 
     void allocateFont(core::GpuFontData font) { m_assetAllocator.allocateFont(std::move(font)); }
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo) { return m_assetAllocator.allocateMesh(std::move(meshletGeo)); }

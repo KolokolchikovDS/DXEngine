@@ -31,7 +31,7 @@ gfx::CRenderResourceManager::CRenderResourceManager(nvrhi::DeviceHandle pDevice,
 {
 }
 
-void gfx::CRenderResourceManager::updateResources(const core::SceneRenderInfo& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
+void gfx::CRenderResourceManager::updateResources(const core::RenderPayload& renderInfo, const nvrhi::FramebufferInfoEx& fbInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
 

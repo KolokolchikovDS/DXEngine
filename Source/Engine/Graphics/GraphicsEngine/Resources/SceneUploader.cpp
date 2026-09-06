@@ -46,7 +46,7 @@ gfx::CSceneUploader::CSceneUploader(nvrhi::DeviceHandle device, CBufferManager& 
 
 void gfx::CSceneUploader::updateResources(
     size_t frameIndex,
-    const core::SceneRenderInfo& renderInfo,
+    const core::RenderPayload& renderInfo,
     const nvrhi::FramebufferInfoEx& fbInfo)
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
@@ -150,7 +150,7 @@ void gfx::CSceneUploader::buildTextGroupMap(const FVector<core::CharacterRenderP
   }
 }
 
-void gfx::CSceneUploader::updateLocalInstancedBatches(const core::SceneRenderInfo& renderInfo)
+void gfx::CSceneUploader::updateLocalInstancedBatches(const core::RenderPayload& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
 
