@@ -12,7 +12,7 @@ namespace input
   export class CKeyboardAction
   {
   public:
-    explicit CKeyboardAction(FString name, EKeyboardInputType type, const unsigned char keyCode)
+    explicit CKeyboardAction(FString name, const unsigned char keyCode, EKeyboardInputType type = EKeyboardInputType::ButtonDown)
       : m_name{name},
         m_inputType{type},
         m_keyCode{keyCode}
@@ -52,6 +52,10 @@ namespace input
     void deactivation() noexcept { m_inputType = EKeyboardInputType::Undefined; }
 
     EActionState state() const noexcept { return m_state; }
+    
+    bool isTriggered() const noexcept { return m_state == EActionState::Triggered; }
+    bool isComplete() const noexcept { return m_state == EActionState::Complete; }
+    bool isCanceled() const noexcept { return m_state == EActionState::Canceled; }
 
   private:
     FString m_name;

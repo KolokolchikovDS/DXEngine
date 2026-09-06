@@ -9,6 +9,8 @@ import Engine.Platform.Window.WindowApp;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.EventSystem;
+import Engine.Foundation.TextTypes;
+import Engine.Foundation.Math;
 
 import Engine.Graphics.Renderer;
 import Engine.Graphics.Core.Types;
@@ -19,8 +21,6 @@ import Engine.Runtime.Gameplay.Ecs.Scene;
 import Engine.Runtime.Input.System;
 import Engine.Runtime.Debug.InfoBuilder;
 import Engine.Runtime.Debug.DrawManager;
-
-import Engine.Foundation.TextTypes;
 
 
 namespace app

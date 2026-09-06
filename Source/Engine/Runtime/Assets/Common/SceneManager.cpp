@@ -163,6 +163,7 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
     loadedScene->lightFixtures[idx] = Vec4{factor.x() / maxComponent, factor.y() / maxComponent, factor.z() / maxComponent, intensity};
     fixtureCandidates.emplace_back(intensity, idx);
   }
+  
   std::sort(
       fixtureCandidates.begin(),
       fixtureCandidates.end(),

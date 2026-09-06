@@ -93,8 +93,8 @@ namespace
 
 app::CApp::CApp()
   : m_window{wnd::WindowParams{.isFullScreen = WINDOW_FULLSCREEN,
-                                .windowWidth = WINDOW_WIDTH,
-                                .windowHeight = WINDOW_HEIGHT}},
+                               .windowWidth = WINDOW_WIDTH,
+                               .windowHeight = WINDOW_HEIGHT}},
     m_input{m_window.mouse(), m_window.keyboard()},
     m_renderer{m_window.getHwnd(),
                m_window.windowWidth(),
@@ -138,41 +138,43 @@ void app::CApp::gameLoop()
   const auto dt = static_cast<float>(m_timer.getDeltaTime());
 
   m_input.update();
-  m_ecsScene.update(dt);
 
+
+  m_ecsScene.update(dt);
   m_debugDraw.update(dt);
 
-  if (m_input.keyboardAction("RenderMode1")->state() == input::EActionState::Triggered)
+  if (m_input.keyboardAction("RenderMode1")->isTriggered())
     m_renderMode = RENDER_MODE_LIT;
-  if (m_input.keyboardAction("RenderMode2")->state() == input::EActionState::Triggered)
+  if (m_input.keyboardAction("RenderMode2")->isTriggered())
     m_renderMode = RENDER_MODE_NIGHT;
-  if (m_input.keyboardAction("RenderMode3")->state() == input::EActionState::Triggered)
+  if (m_input.keyboardAction("RenderMode3")->isTriggered())
     m_renderMode = RENDER_MODE_MESHLET_COLOR;
-  if (m_input.keyboardAction("RenderMode4")->state() == input::EActionState::Triggered)
+  if (m_input.keyboardAction("RenderMode4")->isTriggered())
     m_renderMode = RENDER_MODE_WIREFRAME;
-  if (m_input.keyboardAction("RenderMode5")->state() == input::EActionState::Triggered)
+  if (m_input.keyboardAction("RenderMode5")->isTriggered())
     m_renderMode = RENDER_MODE_NORMALS;
 
-  const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->state() == input::EActionState::Triggered;
+  const auto debugToggleHeld = m_input.keyboardAction("ToggleDebug")->isTriggered();
   if (debugToggleHeld && !m_debugTogglePrev)
     m_showDebugInfo = !m_showDebugInfo;
   m_debugTogglePrev = debugToggleHeld;
 
-  const auto cullingToggleHeld = m_input.keyboardAction("ToggleCulling")->state() == input::EActionState::Triggered;
+  const auto cullingToggleHeld = m_input.keyboardAction("ToggleCulling")->isTriggered();
   if (cullingToggleHeld && !m_cullingTogglePrev)
   {
     constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
-    m_cullingFlags = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
+    
+    m_cullingFlags                     = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
     m_ecsScene.setCpuCullingEnabled((m_cullingFlags & CULL_FLAG_CPU) != 0);
   }
   m_cullingTogglePrev = cullingToggleHeld;
 
-  const auto occlusionToggleHeld = m_input.keyboardAction("ToggleOcclusion")->state() == input::EActionState::Triggered;
+  const auto occlusionToggleHeld = m_input.keyboardAction("ToggleOcclusion")->isTriggered();
   if (occlusionToggleHeld && !m_occlusionTogglePrev)
     m_cullingFlags ^= CULL_FLAG_GPU_OCCLUSION_HZB;
   m_occlusionTogglePrev = occlusionToggleHeld;
 
-  const auto previewToggleHeld = m_input.keyboardAction("ToggleCullingPreview")->state() == input::EActionState::Triggered;
+  const auto previewToggleHeld = m_input.keyboardAction("ToggleCullingPreview")->isTriggered();
   if (previewToggleHeld && !m_cullingPreviewTogglePrev)
   {
     m_cullingPreviewActive = !m_cullingPreviewActive;
@@ -183,13 +185,14 @@ void app::CApp::gameLoop()
   }
   m_cullingPreviewTogglePrev = previewToggleHeld;
 
-  const auto textTestToggleHeld = m_input.keyboardAction("ToggleTextTest")->state() == input::EActionState::Triggered;
+  const auto textTestToggleHeld = m_input.keyboardAction("ToggleTextTest")->isTriggered();
   if (textTestToggleHeld && !m_textTestTogglePrev)
     m_showTextTest = !m_showTextTest;
   m_textTestTogglePrev = textTestToggleHeld;
 
   const auto oTimerResult = m_timer.timerResult();
-  auto screenText = m_showDebugInfo ? m_debugInfo.debugText(debugInfoData(), oTimerResult, m_renderMode) : FVector<core::CharacterRenderPayload>{};
+  auto screenText         = m_showDebugInfo ? m_debugInfo.debugText(debugInfoData(), oTimerResult, m_renderMode)
+                              : FVector<core::CharacterRenderPayload>{};
   Vec4 panelRect = m_showDebugInfo ? m_debugInfo.debugPanelRect() : Vec4{};
 
   if (m_showTextTest)
@@ -217,7 +220,7 @@ void app::CApp::gameLoop()
   }
 
   const auto& renderQueue = m_ecsScene.renderQueue();
-  uint32 cullingFlags = m_cullingFlags;
+  uint32 cullingFlags     = m_cullingFlags;
   if (m_cullingPreviewActive)
     cullingFlags |= CULL_FLAG_CULLING_PREVIEW;
   if (m_showDebugInfo)
@@ -244,12 +247,12 @@ void app::CApp::gameLoop()
 core::DebugInfoData app::CApp::debugInfoData() const
 {
   core::DebugInfoData info{};
-  info.entityCount = static_cast<uint32>(m_ecsScene.entityCount());
-  info.cameraPosition       = m_ecsScene.cameraPosition();
+  info.entityCount           = static_cast<uint32>(m_ecsScene.entityCount());
+  info.cameraPosition        = m_ecsScene.cameraPosition();
   info.cameraRotationDegrees = m_ecsScene.cameraRotationDegrees();
 
-  const auto& resources = m_renderer.resourceManager();
-  const auto gpu        = m_renderer.gpuMemoryInfo();
+  const auto& resources    = m_renderer.resourceManager();
+  const auto gpu           = m_renderer.gpuMemoryInfo();
   info.gpuLocalUsageBytes  = gpu.localUsageBytes;
   info.gpuLocalBudgetBytes = gpu.localBudgetBytes;
 
@@ -266,13 +269,13 @@ core::DebugInfoData app::CApp::debugInfoData() const
   info.totalInstances   = static_cast<uint32>(m_ecsScene.renderQueue().instanceTransforms().size());
   if (info.gpuCountersValid)
   {
-    const auto& counters = resources.gpuCounters();
-    info.totalMeshlets     = counters.totalMeshlets;
-    info.totalTriangles    = counters.totalTriangles;
-    info.drawnInstances    = counters.visibleInstances;
-    info.drawnMeshlets     = counters.drawnMeshlets;
-    info.drawnTriangles    = counters.drawnTriangles;
-    info.occludedMeshlets  = counters.occludedMeshlets;
+    const auto& counters  = resources.gpuCounters();
+    info.totalMeshlets    = counters.totalMeshlets;
+    info.totalTriangles   = counters.totalTriangles;
+    info.drawnInstances   = counters.visibleInstances;
+    info.drawnMeshlets    = counters.drawnMeshlets;
+    info.drawnTriangles   = counters.drawnTriangles;
+    info.occludedMeshlets = counters.occludedMeshlets;
 
     info.culledInstances = info.totalInstances > info.drawnInstances ? info.totalInstances - info.drawnInstances : 0;
     info.culledMeshlets  = info.totalMeshlets > info.drawnMeshlets ? info.totalMeshlets - info.drawnMeshlets : 0;
@@ -294,11 +297,11 @@ void app::CApp::createTestScene()
       PerspectiveCameraComp{.zNear = CAMERA_Z_NEAR, .zFar = CAMERA_Z_FAR, .verticalFov = CAMERA_FOV_DEGREES});
   m_ecsScene.setMainCamera(cameraId);
 
-  const auto sunDirection = Vec3{SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z}.normalize();
+  const auto sunDirection     = Vec3{SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z}.normalize();
   m_sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};
   m_sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
 
-createLoadedScene(m_assetManager, m_ecsScene, "bistro");
+  createLoadedScene(m_assetManager, m_ecsScene, "bistro");
 }
 
 void app::CApp::buildTextTest()
@@ -334,7 +337,7 @@ void app::CApp::buildTextTest()
     for (const char character : source)
       target.push_back(static_cast<char32_t>(static_cast<unsigned char>(character)));
   };
- 
+
   lines.push_back(TestLine{U" ", 20.0f, &defaultFont});
   FU32String header = U"Text test — fonts: ";
   for (size_t idx = 0; idx < fontChain.size(); ++idx)
@@ -354,10 +357,11 @@ void app::CApp::buildTextTest()
     nameLine += U" ==";
     lines.push_back(TestLine{std::move(nameLine), 36.0f, font});
 
-    lines.push_back(TestLine{
-        U"ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 @ ",
-        48.0f,
-        font});
+    lines.push_back(
+        TestLine{
+            U"ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 @ ",
+            48.0f,
+            font});
   }
 
   FU32String stats = U"Stats: ";
@@ -403,55 +407,55 @@ void app::CApp::buildTextTest()
 
 void app::CApp::defaultInputRegistration()
 {
-  input::CKeyboardAction moveRight{"MoveRight", input::EKeyboardInputType::ButtonDown, 'D'};
+  input::CKeyboardAction moveRight{"MoveRight", 'D'};
   m_input.attachKeyboardAction("MoveRight", std::move(moveRight));
 
-  input::CKeyboardAction moveLeft{"MoveLeft", input::EKeyboardInputType::ButtonDown, 'A'};
+  input::CKeyboardAction moveLeft{"MoveLeft", 'A'};
   m_input.attachKeyboardAction("MoveLeft", std::move(moveLeft));
 
-  input::CKeyboardAction moveForward{"MoveForward", input::EKeyboardInputType::ButtonDown, 'W'};
+  input::CKeyboardAction moveForward{"MoveForward", 'W'};
   m_input.attachKeyboardAction("MoveForward", std::move(moveForward));
 
-  input::CKeyboardAction moveBackward{"MoveBackward", input::EKeyboardInputType::ButtonDown, 'S'};
+  input::CKeyboardAction moveBackward{"MoveBackward", 'S'};
   m_input.attachKeyboardAction("MoveBackward", std::move(moveBackward));
 
-  input::CKeyboardAction moveUp{"moveUp", input::EKeyboardInputType::ButtonDown, 'E'};
+  input::CKeyboardAction moveUp{"moveUp", 'E'};
   m_input.attachKeyboardAction("moveUp", std::move(moveUp));
 
-  input::CKeyboardAction moveDown{"moveDown", input::EKeyboardInputType::ButtonDown, 'Q'};
+  input::CKeyboardAction moveDown{"moveDown", 'Q'};
   m_input.attachKeyboardAction("moveDown", std::move(moveDown));
 
-  input::CKeyboardAction acceleration{"Acceleration", input::EKeyboardInputType::ButtonDown, VK_SHIFT};
+  input::CKeyboardAction acceleration{"Acceleration", VK_SHIFT};
   m_input.attachKeyboardAction("Acceleration", std::move(acceleration));
 
-  input::CKeyboardAction renderMode1{"RenderMode1", input::EKeyboardInputType::ButtonDown, '1'};
+  input::CKeyboardAction renderMode1{"RenderMode1", '1'};
   m_input.attachKeyboardAction("RenderMode1", std::move(renderMode1));
 
-  input::CKeyboardAction renderMode2{"RenderMode2", input::EKeyboardInputType::ButtonDown, '2'};
+  input::CKeyboardAction renderMode2{"RenderMode2", '2'};
   m_input.attachKeyboardAction("RenderMode2", std::move(renderMode2));
 
-  input::CKeyboardAction renderMode3{"RenderMode3", input::EKeyboardInputType::ButtonDown, '3'};
+  input::CKeyboardAction renderMode3{"RenderMode3", '3'};
   m_input.attachKeyboardAction("RenderMode3", std::move(renderMode3));
 
-  input::CKeyboardAction renderMode4{"RenderMode4", input::EKeyboardInputType::ButtonDown, '4'};
+  input::CKeyboardAction renderMode4{"RenderMode4", '4'};
   m_input.attachKeyboardAction("RenderMode4", std::move(renderMode4));
 
-  input::CKeyboardAction renderMode5{"RenderMode5", input::EKeyboardInputType::ButtonDown, '5'};
+  input::CKeyboardAction renderMode5{"RenderMode5", '5'};
   m_input.attachKeyboardAction("RenderMode5", std::move(renderMode5));
 
-  input::CKeyboardAction toggleDebug{"ToggleDebug", input::EKeyboardInputType::ButtonDown, VK_OEM_3};
+  input::CKeyboardAction toggleDebug{"ToggleDebug", VK_OEM_3};
   m_input.attachKeyboardAction("ToggleDebug", std::move(toggleDebug));
 
-  input::CKeyboardAction toggleCulling{"ToggleCulling", input::EKeyboardInputType::ButtonDown, VK_TAB};
+  input::CKeyboardAction toggleCulling{"ToggleCulling", VK_TAB};
   m_input.attachKeyboardAction("ToggleCulling", std::move(toggleCulling));
 
-  input::CKeyboardAction toggleOcclusion{"ToggleOcclusion", input::EKeyboardInputType::ButtonDown, '7'};
+  input::CKeyboardAction toggleOcclusion{"ToggleOcclusion", '7'};
   m_input.attachKeyboardAction("ToggleOcclusion", std::move(toggleOcclusion));
 
-  input::CKeyboardAction toggleCullingPreview{"ToggleCullingPreview", input::EKeyboardInputType::ButtonDown, '8'};
+  input::CKeyboardAction toggleCullingPreview{"ToggleCullingPreview", '8'};
   m_input.attachKeyboardAction("ToggleCullingPreview", std::move(toggleCullingPreview));
 
-  input::CKeyboardAction toggleTextTest{"ToggleTextTest", input::EKeyboardInputType::ButtonDown, '6'};
+  input::CKeyboardAction toggleTextTest{"ToggleTextTest", '6'};
   m_input.attachKeyboardAction("ToggleTextTest", std::move(toggleTextTest));
 
   input::CMouseAction rotateCamera{"rotateCamera", input::EMouseInputType::RightButtonClick};
