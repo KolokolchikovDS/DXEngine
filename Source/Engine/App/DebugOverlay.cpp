@@ -8,6 +8,7 @@ import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.TextUtils;
 import Engine.Foundation.StringUtils;
 import Engine.Foundation.InputConstants;
 
@@ -52,17 +53,9 @@ app::OverlayContent app::CDebugOverlay::compose(const core::DebugInfoData& info,
     content.characters.append_range(m_textTestGlyphs);
 
     if (m_showDebugInfo)
-    {
-      const float left   = std::min(content.panelRect.x(), m_textTestRect.x());
-      const float top    = std::min(content.panelRect.y(), m_textTestRect.y());
-      const float right  = std::max(content.panelRect.x() + content.panelRect.z(), m_textTestRect.x() + m_textTestRect.z());
-      const float bottom = std::max(content.panelRect.y() + content.panelRect.w(), m_textTestRect.y() + m_textTestRect.w());
-      content.panelRect  = Vec4{left, top, right - left, bottom - top};
-    }
+      content.panelRect = text::mergeRects(content.panelRect, m_textTestRect);
     else
-    {
       content.panelRect = m_textTestRect;
-    }
   }
 
   return content;
@@ -86,26 +79,20 @@ void app::CDebugOverlay::buildTextTest(const asset::CAssetManager& assets)
   FVector<TestLine> lines;
   lines.reserve(fontChain.size() * 2 + 4);
 
-  auto appendU32Text = [](FU32String& target, FStringView source)
-  {
-    for (const char character : source)
-      target.push_back(static_cast<char32_t>(static_cast<unsigned char>(character)));
-  };
-
   lines.push_back(TestLine{U" ", 20.0f, &defaultFont});
   FU32String header = U"Text test — fonts: ";
   for (size_t idx = 0; idx < fontChain.size(); ++idx)
   {
     if (idx > 0)
       header += U", ";
-    appendU32Text(header, fontChain[idx]->name);
+    text::appendU32Ascii(header, fontChain[idx]->name);
   }
   lines.push_back(TestLine{std::move(header), 20.0f, &defaultFont});
 
   for (const auto* font : fontChain)
   {
     FU32String nameLine = U"== ";
-    appendU32Text(nameLine, font->name);
+    text::appendU32Ascii(nameLine, font->name);
     nameLine += U" ==";
     lines.push_back(TestLine{std::move(nameLine), 36.0f, font});
 
@@ -145,9 +132,5 @@ void app::CDebugOverlay::buildTextTest(const asset::CAssetManager& assets)
     cursorY += line.fontSize * TEXT_TEST_LINE_SPACING;
   }
 
-  m_textTestRect = Vec4{
-      startX - TEXT_TEST_PADDING,
-      TEXT_TEST_START_Y - TEXT_TEST_PADDING,
-      maxLineWidth + 2.0f * TEXT_TEST_PADDING,
-      (cursorY - TEXT_TEST_START_Y) + 2.0f * TEXT_TEST_PADDING};
+  m_textTestRect = text::padRect(Vec4{startX, TEXT_TEST_START_Y, maxLineWidth, cursorY - TEXT_TEST_START_Y}, TEXT_TEST_PADDING);
 }

@@ -1,16 +1,17 @@
 module;
+#include <Core/CheckMacros.h>
+#include <Shared/EngineSettings.h>
+#include <string_view>
 #include <tbb/scalable_allocator.h>
 #include <utility>
 #include <vector>
-#include <string_view>
-#include <Core/CheckMacros.h>
-#include <Shared/EngineSettings.h>
 export module Engine.Runtime.Debug.Container;
 import Engine.Runtime.Debug.DebugLine;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
+import Engine.Foundation.TextUtils;
 import Engine.Foundation.Logger;
 import Engine.Runtime.Text.Layout;
 
@@ -22,10 +23,7 @@ namespace debug
     FU32String staticPart;
     FU32String dynamicPart;
 
-    bool operator==(const CDebugRawString& rhs) const noexcept
-    {
-      return staticPart.compare(rhs.staticPart) == 0;
-    }
+    bool operator==(const CDebugRawString& rhs) const noexcept { return staticPart.compare(rhs.staticPart) == 0; }
   };
 
   export class CDebugInfoContainer
@@ -37,7 +35,7 @@ namespace debug
     {
       m_perRowOffset = (font.metaData.ascender + font.metaData.descender) * opts.fontSize;
       m_debugStrings.reserve(strs.size());
-      uint16 glyphsSize = 0;
+      uint16 glyphsSize   = 0;
       const auto strCount = static_cast<int32>(strs.size());
       for (int32 idx = 0; idx < strCount; ++idx)
       {
@@ -52,11 +50,13 @@ namespace debug
       }
       m_glyphsSize = glyphsSize + 10u;
 
-      m_panelRect = Vec4{
-          opts.startPosition.x() - DEBUG_PANEL_PADDING,
-          opts.startPosition.y() - font.metaData.ascender * opts.fontSize - DEBUG_PANEL_PADDING,
-          opts.staticPartWidth + DEBUG_PANEL_MAX_DYNAMIC_WIDTH + 2.0f * DEBUG_PANEL_PADDING,
-          static_cast<float>(strCount) * m_perRowOffset + 2.0f * DEBUG_PANEL_PADDING};
+      m_panelRect = text::padRect(
+          Vec4{
+              opts.startPosition.x(),
+              opts.startPosition.y() - font.metaData.ascender * opts.fontSize,
+              opts.staticPartWidth + DEBUG_PANEL_MAX_DYNAMIC_WIDTH,
+              static_cast<float>(strCount) * m_perRowOffset},
+          DEBUG_PANEL_PADDING);
     }
 
     FVector<core::CharacterRenderPayload> debugText() const
@@ -68,7 +68,7 @@ namespace debug
       return res;
     }
 
-void setRowDynamicPart(size_t rowIndex, std::basic_string_view<char32_t> newDynamicPart)
+    void setRowDynamicPart(size_t rowIndex, std::basic_string_view<char32_t> newDynamicPart)
     {
       if (rowIndex >= m_debugStrings.size())
         return;

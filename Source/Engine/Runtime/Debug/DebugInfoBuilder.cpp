@@ -1,7 +1,8 @@
 module;
-#include <optional>
-#include <algorithm>
 #include <Shared/SharedRenderTypes.h>
+#include <algorithm>
+#include <charconv>
+#include <optional>
 module Engine.Runtime.Debug.InfoBuilder;
 
 import Engine.Runtime.Debug.Container;
@@ -12,6 +13,7 @@ import Engine.Runtime.Assets.Font.Manager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.StringUtils;
+import Engine.Foundation.TextUtils;
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
 import Engine.Foundation.TextTypes;
@@ -31,7 +33,7 @@ namespace debug
         const char character = name[idx];
         if (idx > 0 && character >= 'A' && character <= 'Z' && !(name[idx - 1] >= 'A' && name[idx - 1] <= 'Z'))
           out += U' ';
-        out += static_cast<char32_t>(static_cast<unsigned char>(character));
+        text::appendU32Ascii(out, name.substr(idx, 1));
       }
       return out;
     }
@@ -65,26 +67,12 @@ namespace debug
 
   void CDebugInfoBuilder::setRowBytes(size_t rowIndex, uint64 bytes)
   {
-    const double mb = static_cast<double>(bytes) / (1024.0 * 1024.0);
-
     m_rowText.clear();
-    if (mb >= 1024.0)
-    {
-      utils::appendU32String(m_rowText, mb / 1024.0, std::chars_format::fixed, 2);
-      m_rowText += U" GB";
-    }
-    else
-    {
-      utils::appendU32String(m_rowText, mb, std::chars_format::fixed, 0);
-      m_rowText += U" MB";
-    }
+    text::appendU32Bytes(m_rowText, bytes);
     m_textContainer.setRowDynamicPart(rowIndex, m_rowText);
   }
 
-  CDebugInfoBuilder::CDebugInfoBuilder(
-      const asset::CFontManager& fm,
-      const core::DebugInfoData& info)
-    : m_fontManager{fm}
+  CDebugInfoBuilder::CDebugInfoBuilder(const asset::CFontManager& fm, const core::DebugInfoData& info) : m_fontManager{fm}
   {
     FVector<CDebugRawString> strings{
         g_headerFrame,
@@ -149,42 +137,45 @@ namespace debug
     opt.spaceOffset     = DEBUG_TEXT_SPACE_OFFSET;
     m_textContainer.initDebugInfo(strings, opt, m_fontManager.fontData(asset::c_defaultFont));
 
-    m_rowIndices.fps             = m_textContainer.rowIndex(g_fps.staticPart);
-    m_rowIndices.frameTime       = m_textContainer.rowIndex(g_frameTime.staticPart);
-    m_rowIndices.cpuTime         = m_textContainer.rowIndex(g_cpuTime.staticPart);
-    m_rowIndices.gpuTime         = m_textContainer.rowIndex(g_gpuTime.staticPart);
-    m_rowIndices.waitTime        = m_textContainer.rowIndex(g_waitTime.staticPart);
-    m_rowIndices.sceneObjects    = m_textContainer.rowIndex(g_sceneObjects.staticPart);
-    m_rowIndices.cameraPosition  = m_textContainer.rowIndex(g_cameraPosition.staticPart);
-    m_rowIndices.cameraRotation  = m_textContainer.rowIndex(g_cameraRotation.staticPart);
-    m_rowIndices.cpuRam          = m_textContainer.rowIndex(g_cpuRam.staticPart);
-    m_rowIndices.gpuVram         = m_textContainer.rowIndex(g_gpuVram.staticPart);
-    m_rowIndices.engineVram      = m_textContainer.rowIndex(g_engineVram.staticPart);
-    m_rowIndices.engineVramBuffers = m_textContainer.rowIndex(g_engineVramBuffers.staticPart);
+    m_rowIndices.fps                 = m_textContainer.rowIndex(g_fps.staticPart);
+    m_rowIndices.frameTime           = m_textContainer.rowIndex(g_frameTime.staticPart);
+    m_rowIndices.cpuTime             = m_textContainer.rowIndex(g_cpuTime.staticPart);
+    m_rowIndices.gpuTime             = m_textContainer.rowIndex(g_gpuTime.staticPart);
+    m_rowIndices.waitTime            = m_textContainer.rowIndex(g_waitTime.staticPart);
+    m_rowIndices.sceneObjects        = m_textContainer.rowIndex(g_sceneObjects.staticPart);
+    m_rowIndices.cameraPosition      = m_textContainer.rowIndex(g_cameraPosition.staticPart);
+    m_rowIndices.cameraRotation      = m_textContainer.rowIndex(g_cameraRotation.staticPart);
+    m_rowIndices.cpuRam              = m_textContainer.rowIndex(g_cpuRam.staticPart);
+    m_rowIndices.gpuVram             = m_textContainer.rowIndex(g_gpuVram.staticPart);
+    m_rowIndices.engineVram          = m_textContainer.rowIndex(g_engineVram.staticPart);
+    m_rowIndices.engineVramBuffers   = m_textContainer.rowIndex(g_engineVramBuffers.staticPart);
     m_rowIndices.engineVramTransient = m_textContainer.rowIndex(g_engineVramTransient.staticPart);
-    m_rowIndices.engineVramRt    = m_textContainer.rowIndex(g_engineVramRt.staticPart);
-    m_rowIndices.engineVramTex   = m_textContainer.rowIndex(g_engineVramTex.staticPart);
-    m_rowIndices.meshCount       = m_textContainer.rowIndex(g_meshCount.staticPart);
-    m_rowIndices.materialCount   = m_textContainer.rowIndex(g_materialCount.staticPart);
-    m_rowIndices.textureCount    = m_textContainer.rowIndex(g_textureCount.staticPart);
-    m_rowIndices.totalInstances  = m_textContainer.rowIndex(g_totalInstances.staticPart);
-    m_rowIndices.totalMeshlets   = m_textContainer.rowIndex(g_totalMeshlets.staticPart);
-    m_rowIndices.totalTriangles  = m_textContainer.rowIndex(g_totalTriangles.staticPart);
-    m_rowIndices.culledInstances = m_textContainer.rowIndex(g_culledInstances.staticPart);
-    m_rowIndices.culledMeshlets  = m_textContainer.rowIndex(g_culledMeshlets.staticPart);
-    m_rowIndices.culledTriangles = m_textContainer.rowIndex(g_culledTriangles.staticPart);
-    m_rowIndices.hzbOccluded     = m_textContainer.rowIndex(g_hzbOccluded.staticPart);
-    m_rowIndices.drawnInstances  = m_textContainer.rowIndex(g_drawnInstances.staticPart);
-    m_rowIndices.drawnMeshlets   = m_textContainer.rowIndex(g_drawnMeshlets.staticPart);
-    m_rowIndices.drawnTriangles  = m_textContainer.rowIndex(g_drawnTriangles.staticPart);
-    m_rowIndices.renderMode      = m_textContainer.rowIndex(g_renderMode.staticPart);
+    m_rowIndices.engineVramRt        = m_textContainer.rowIndex(g_engineVramRt.staticPart);
+    m_rowIndices.engineVramTex       = m_textContainer.rowIndex(g_engineVramTex.staticPart);
+    m_rowIndices.meshCount           = m_textContainer.rowIndex(g_meshCount.staticPart);
+    m_rowIndices.materialCount       = m_textContainer.rowIndex(g_materialCount.staticPart);
+    m_rowIndices.textureCount        = m_textContainer.rowIndex(g_textureCount.staticPart);
+    m_rowIndices.totalInstances      = m_textContainer.rowIndex(g_totalInstances.staticPart);
+    m_rowIndices.totalMeshlets       = m_textContainer.rowIndex(g_totalMeshlets.staticPart);
+    m_rowIndices.totalTriangles      = m_textContainer.rowIndex(g_totalTriangles.staticPart);
+    m_rowIndices.culledInstances     = m_textContainer.rowIndex(g_culledInstances.staticPart);
+    m_rowIndices.culledMeshlets      = m_textContainer.rowIndex(g_culledMeshlets.staticPart);
+    m_rowIndices.culledTriangles     = m_textContainer.rowIndex(g_culledTriangles.staticPart);
+    m_rowIndices.hzbOccluded         = m_textContainer.rowIndex(g_hzbOccluded.staticPart);
+    m_rowIndices.drawnInstances      = m_textContainer.rowIndex(g_drawnInstances.staticPart);
+    m_rowIndices.drawnMeshlets       = m_textContainer.rowIndex(g_drawnMeshlets.staticPart);
+    m_rowIndices.drawnTriangles      = m_textContainer.rowIndex(g_drawnTriangles.staticPart);
+    m_rowIndices.renderMode          = m_textContainer.rowIndex(g_renderMode.staticPart);
 
     m_passRowIndices.reserve(m_passRowLabels.size());
     for (const auto& label : m_passRowLabels)
       m_passRowIndices.push_back(m_textContainer.rowIndex(label));
   }
 
-  FVector<core::CharacterRenderPayload> CDebugInfoBuilder::debugText(const core::DebugInfoData& info, std::optional<TimerResult> oTimer, uint32 renderMode)
+  FVector<core::CharacterRenderPayload> CDebugInfoBuilder::debugText(
+      const core::DebugInfoData& info,
+      std::optional<TimerResult> oTimer,
+      uint32 renderMode)
   {
     if (oTimer.has_value())
     {
@@ -203,9 +194,9 @@ namespace debug
     setRowBytes(m_rowIndices.cpuRam, cpu.privateBytes);
 
     m_rowText.clear();
-    utils::appendU32String(m_rowText, static_cast<double>(info.gpuLocalUsageBytes) / (1024.0 * 1024.0), std::chars_format::fixed, 0);
+    text::appendU32MB(m_rowText, info.gpuLocalUsageBytes);
     m_rowText += U" MB / ";
-    utils::appendU32String(m_rowText, static_cast<double>(info.gpuLocalBudgetBytes) / (1024.0 * 1024.0), std::chars_format::fixed, 0);
+    text::appendU32MB(m_rowText, info.gpuLocalBudgetBytes);
     m_rowText += U" MB";
     m_textContainer.setRowDynamicPart(m_rowIndices.gpuVram, m_rowText);
 
