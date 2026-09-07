@@ -30,8 +30,12 @@ namespace gfx
       cmdList->draw(args);
     };
 
+    // The pass is culling-preview only. After the CullingDepth pass the depth buffer holds the
+    // frozen camera's depth, which is not aligned with the render camera the frustum planes are
+    // projected through, so the planes must not be depth-tested (they would z-fight or vanish).
     nvrhi::RenderState renderState{};
     renderState.rasterState.cullMode               = nvrhi::RasterCullMode::None;
+    renderState.depthStencilState.depthTestEnable  = false;
     renderState.depthStencilState.depthWriteEnable = false;
     setAlphaBlendState(renderState);
 
