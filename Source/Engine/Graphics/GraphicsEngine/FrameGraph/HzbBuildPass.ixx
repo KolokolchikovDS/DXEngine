@@ -34,11 +34,19 @@ namespace gfx
     }
 
     // The update build runs after the late draw; it has no consumers when the HZB occlusion is
-    // disabled or in the culling preview (where the frame depth belongs to the render camera).
+    // disabled. In the culling preview the CullingDepth pass re-renders the full visible set
+    // from the culling camera first, so the update build seeds from the frozen camera's depth.
     bool updateBuildNeeded(const RenderFrameContext& context)
     {
-      return (context.cullingFlags & CULL_FLAG_GPU_OCCLUSION_HZB) != 0 &&
-             (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) == 0;
+      return (context.cullingFlags & CULL_FLAG_GPU_OCCLUSION_HZB) != 0;
+    }
+
+    // The early build seeds from the early draw's depth. In the culling preview the early draw
+    // is skipped and the late pass reads the previous frame's update build instead; running the
+    // early build here would overwrite that pyramid with stale depth.
+    bool earlyBuildNeeded(const RenderFrameContext& context)
+    {
+      return (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) == 0;
     }
 
     void registerHzbBuildPassInternal(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, bool seedIntoPrev)
@@ -55,7 +63,7 @@ namespace gfx
 
         PassExecuteFunction execFunc = [seedIntoPrev](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
         {
-          if (seedIntoPrev && !updateBuildNeeded(context))
+          if (seedIntoPrev ? !updateBuildNeeded(context) : !earlyBuildNeeded(context))
             return;
 
           const auto dims = currentLevelDims(context);
@@ -82,7 +90,7 @@ namespace gfx
 
         PassExecuteFunction execFunc = [level, seedIntoPrev](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
         {
-          if (seedIntoPrev && !updateBuildNeeded(context))
+          if (seedIntoPrev ? !updateBuildNeeded(context) : !earlyBuildNeeded(context))
             return;
 
           const auto dims = currentLevelDims(context);
@@ -112,7 +120,7 @@ namespace gfx
 
         PassExecuteFunction execFunc = [seedIntoPrev](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
         {
-          if (seedIntoPrev && !updateBuildNeeded(context))
+          if (seedIntoPrev ? !updateBuildNeeded(context) : !earlyBuildNeeded(context))
             return;
 
           const auto dims = currentLevelDims(context);

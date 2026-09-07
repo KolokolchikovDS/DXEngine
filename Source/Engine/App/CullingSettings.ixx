@@ -22,6 +22,7 @@ export namespace app
 
   private:
     uint32 m_cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
+    bool m_cullingEnabled = true;
     CToggleButton m_cullingToggle;
     CToggleButton m_occlusionToggle;
     CToggleButton m_cullingPreviewToggle;

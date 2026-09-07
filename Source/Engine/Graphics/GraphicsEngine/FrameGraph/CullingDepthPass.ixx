@@ -27,12 +27,15 @@ namespace gfx
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      // Only the culling preview renders the camera-1 depth buffer; normally the HZB seeds
-      // from the early draw's depth.
-      if ((context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) == 0)
+      // Only the culling preview renders the frozen-camera depth buffer. It runs after the late
+      // draw with the full visible set so the HZB update build can re-test the early-pass
+      // meshlets against the complete occlusion of the culling camera.
+      if ((context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) == 0 ||
+          (context.cullingFlags & CULL_FLAG_GPU_OCCLUSION_HZB) == 0)
         return;
 
-      nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
+      // Runs after the late color draw, so only the depth attachment is re-cleared; the color
+      // attachment keeps the rendered frame.
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
 
       auto state = createMeshletState(pass, context.pFrameBuffer, pass.meshletPipeline());

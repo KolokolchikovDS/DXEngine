@@ -13,10 +13,8 @@ void app::CCullingSettings::handleInput(const input::CInputSystem& input, ecs::C
 {
   if (m_cullingToggle.poll(input.keyboardAction(c_toggleCulling)->isTriggered()))
   {
-    constexpr uint32 c_allCullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET | CULL_FLAG_GPU_OCCLUSION_HZB;
-
-    m_cullingFlags = (m_cullingFlags != 0) ? 0u : c_allCullingFlags;
-    scene.setCpuCullingEnabled((m_cullingFlags & CULL_FLAG_CPU) != 0);
+    m_cullingEnabled = !m_cullingEnabled;
+    scene.setCpuCullingEnabled(m_cullingEnabled);
   }
 
   if (m_occlusionToggle.poll(input.keyboardAction(c_toggleOcclusion)->isTriggered()))
@@ -34,7 +32,7 @@ void app::CCullingSettings::handleInput(const input::CInputSystem& input, ecs::C
 
 uint32 app::CCullingSettings::finalizeFlags(bool gpuStatsEnabled) const noexcept
 {
-  uint32 cullingFlags = m_cullingFlags;
+  uint32 cullingFlags = m_cullingEnabled ? m_cullingFlags : 0u;
   if (m_cullingPreviewActive)
     cullingFlags |= CULL_FLAG_CULLING_PREVIEW;
   if (gpuStatsEnabled)

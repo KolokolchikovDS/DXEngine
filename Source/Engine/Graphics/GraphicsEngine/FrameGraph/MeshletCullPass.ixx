@@ -25,6 +25,7 @@ namespace gfx
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVisibilityPrev))
             .addResource(rawBufferSrvDesc(EBufferInstance::InstanceVisibilityPrev))
             .addResource(structuredBufferSrvDesc(EBufferInstance::HzbPrev))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::HzbCurr))
             .addResource(rawBufferUavDesc(EBufferInstance::FrameCounts))
             .addResource(structuredBufferUavDesc(EBufferInstance::VisibleMeshlets))
             .addResource(structuredBufferUavDesc(EBufferInstance::TransparentVisibleMeshlets))

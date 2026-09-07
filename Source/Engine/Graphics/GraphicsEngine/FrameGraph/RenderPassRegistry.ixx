@@ -30,10 +30,6 @@ namespace gfx
     registerMeshletDrawArgsPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
 
-    // Culling preview only: render the early set from the culling camera into the depth buffer
-    // so the HZB matches the frozen camera instead of the render camera.
-    registerCullingDepthPass(builder, frameGraph);
-
     // Build the hierarchical depth buffer from the early render's depth.
     registerHzbBuildPass(builder, frameGraph);
 
@@ -46,6 +42,10 @@ namespace gfx
     registerMeshletCullLatePass(builder, frameGraph);
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
+
+    // Culling preview only: render the full visible set from the culling camera into the depth
+    // buffer so the HZB update build matches the frozen camera instead of the render camera.
+    registerCullingDepthPass(builder, frameGraph);
 
     // Rebuild the HZB from the final frame depth (early + late) and re-test the early-pass
     // meshlets against it so the ones occluded by the late pass drop out of the next frame's

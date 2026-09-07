@@ -19,6 +19,7 @@ StructuredBuffer<GpuMaterialData> g_materials : register(t3);
 ByteAddressBuffer g_meshletVisibilityPrev : register(t4);
 ByteAddressBuffer g_instanceVisibilityPrev : register(t5);
 StructuredBuffer<float> g_hzb : register(t6);
+StructuredBuffer<float> g_hzbPrev : register(t7);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);
@@ -42,7 +43,7 @@ void writeVisibilityBit(RWByteAddressBuffer visibility, uint index, bool value)
     visibility.InterlockedAnd(byteOffset, ~visibilityBitMask(index));
 }
 
-bool hzbOccluded(float3 centerWorld, float radiusWorld, float4x4 view)
+bool hzbOccluded(float3 centerWorld, float radiusWorld, float4x4 view, StructuredBuffer<float> hzb)
 {
   const float P00 = g_frameData.camera.proj[0][0];
   const float P11 = g_frameData.camera.proj[1][1];
@@ -55,7 +56,7 @@ bool hzbOccluded(float3 centerWorld, float radiusWorld, float4x4 view)
 
   const uint maxLevel = (g_frameData.hzbLevelCount > 0) ? (g_frameData.hzbLevelCount - 1u) : 0u;
   const uint level  = min(uint(getOcclusionMip(aabb, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y)), maxLevel);
-  const float depth = sampleHzbMin(g_hzb, level, (aabb.xy + aabb.zw) * 0.5f, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
+  const float depth = sampleHzbMin(hzb, level, (aabb.xy + aabb.zw) * 0.5f, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
   const float depthSphere = CAMERA_Z_NEAR / max(centerView.z - radiusWorld, 1e-5f);
 
   return !(depthSphere > depth);
@@ -71,6 +72,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   bool visible       = false;
   bool isTransparent = false;
   bool occlusionEnabled = (g_frameData.cullingFlags & CULL_FLAG_GPU_OCCLUSION_HZB) != 0;
+
+  // In the culling preview the early pass renders depth only; its render items are re-emitted
+  // by the late color pass, so they must not count toward the frame-wide drawn statistics.
+  const bool isPreviewEarlyPass = g_passIndex == CULL_PASS_EARLY && (g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
 
   MeshletCandidate candidate;
   [flatten] if (isValidThread)
@@ -113,8 +118,8 @@ void CS(uint dtid : SV_DispatchThreadID)
       {
         // Already rendered by the early pass. In the culling preview the early pass is depth-only,
         // so the late pass is the single color pass and must draw the drawn-early meshlets too.
-        // The visibility bit is re-evaluated against the updated HZB by the update phase (normal
-        // mode) or persisted here (preview, where the update phase does not run).
+        // The bit is persisted here so the color pass draws them; the update phase re-evaluates
+        // it against the updated HZB in both modes.
         if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)
           writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, true);
         else
@@ -123,7 +128,14 @@ void CS(uint dtid : SV_DispatchThreadID)
       else
       {
         if (visible && occlusionEnabled && !isTransparent)
-          visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view);
+        {
+          // The late pass reads the same-frame early HZB; in the culling preview the early
+          // build is skipped, so it reads the previous frame's frozen-camera HZB instead.
+          if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)
+            visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzbPrev);
+          else
+            visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzb);
+        }
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
 
@@ -142,7 +154,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       {
         bool stillVisible = true;
         if (occlusionEnabled && !isTransparent)
-          stillVisible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view);
+          stillVisible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzb);
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, stillVisible);
 
@@ -190,7 +202,7 @@ void CS(uint dtid : SV_DispatchThreadID)
   if (WaveIsFirstLane() && transparentOverflow > 0)
     g_frameCounters.InterlockedAdd(VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET, -int(transparentOverflow));
 
-  uint triangleCount = (isValidThread && visible) ? (candidate.packedCounts >> 8) : 0;
+  uint triangleCount = (isValidThread && visible && !isPreviewEarlyPass) ? (candidate.packedCounts >> 8) : 0;
   uint waveTriangles = WaveActiveSum(triangleCount);
   if (WaveIsFirstLane() && waveTriangles > 0)
     g_frameCounters.InterlockedAdd(TRIANGLES_COUNTER_OFFSET, waveTriangles);
@@ -210,7 +222,8 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (writeIndex < g_frameData.maxVisibleMeshlets)
       {
         g_meshletRenderItems[writeIndex] = outItem;
-        g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
+        if (!isPreviewEarlyPass)
+          g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
       }
     }
     else
@@ -219,7 +232,8 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (writeIndex < g_frameData.maxVisibleMeshlets)
       {
         g_transparentMeshletRenderItems[writeIndex] = outItem;
-        g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
+        if (!isPreviewEarlyPass)
+          g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
       }
     }
   }
