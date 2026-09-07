@@ -127,7 +127,9 @@ void CS(uint dtid : SV_DispatchThreadID)
       }
       else
       {
-        if (visible && occlusionEnabled && !isTransparent)
+        // Transparent meshlets never write depth, so they never occlude; they are still tested
+        // against the HZB built from the opaque geometry and culled when fully hidden behind it.
+        if (visible && occlusionEnabled)
         {
           // The late pass reads the same-frame early HZB; in the culling preview the early
           // build is skipped, so it reads the previous frame's frozen-camera HZB instead.
@@ -139,7 +141,7 @@ void CS(uint dtid : SV_DispatchThreadID)
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
 
-        if (!visible && occlusionEnabled && !isTransparent)
+        if (!visible && occlusionEnabled)
           g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
       }
     }
@@ -153,12 +155,12 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (drawnEarly)
       {
         bool stillVisible = true;
-        if (occlusionEnabled && !isTransparent)
+        if (occlusionEnabled)
           stillVisible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzb);
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, stillVisible);
 
-        if (!stillVisible && occlusionEnabled && !isTransparent)
+        if (!stillVisible && occlusionEnabled)
           g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
       }
     }
