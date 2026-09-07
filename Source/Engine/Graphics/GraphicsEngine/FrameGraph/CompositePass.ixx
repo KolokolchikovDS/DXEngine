@@ -18,7 +18,10 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "Composite"};
     passDesc.addResource(textureSrvDesc(ETextureInstance::ScreenSpaceTextResolveTexture))
-            .addResource(samplerDesc(ESamplerInstance::LinearClamp));
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::HzbCurr))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::HzbPrev));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {

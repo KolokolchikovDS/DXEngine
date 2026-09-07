@@ -249,6 +249,9 @@ namespace debug
       case RENDER_MODE_NORMALS:
         m_rowText = U"5 - Normals";
         break;
+      case RENDER_MODE_HZB_DEBUG:
+        m_rowText = U"9 - HZB";
+        break;
       default:
         m_rowText = U"?";
         break;

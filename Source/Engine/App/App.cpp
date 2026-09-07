@@ -182,6 +182,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeMeshletsDebug, '3');
   attachKeyboardAction(c_renderModeWireframe, '4');
   attachKeyboardAction(c_renderModeNormalsDebug, '5');
+  attachKeyboardAction(c_renderModeHzbDebug, '9');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

@@ -107,6 +107,7 @@ enum
   RENDER_MODE_MESHLET_COLOR = 3,
   RENDER_MODE_WIREFRAME = 4,
   RENDER_MODE_NORMALS = 5,
+  RENDER_MODE_HZB_DEBUG = 9, // composite presents the HZB instead of the scene
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic
