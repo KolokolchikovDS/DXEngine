@@ -14,12 +14,18 @@ namespace app
   public:
     void handleInput(const input::CInputSystem& input)
     {
-      if (m_toggle.poll(input.keyboardAction(c_toggleUpscaler)->isTriggered()))
+      if (m_dlaaToggle.poll(input.keyboardAction(c_toggleDlaa)->isTriggered()))
+        m_dlaaEnabled = !m_dlaaEnabled;
+
+      if (m_upscalerToggle.poll(input.keyboardAction(c_toggleUpscaler)->isTriggered()))
       {
+        // Switching to a DLSS mode turns DLAA off; the DLSS cycle itself holds no DLAA entry.
+        // NOTE: UltraQuality is omitted: this Streamline/NGX combination reports it as an
+        // unsupported mode and a failed SetOptions poisons the DLSS context permanently.
+        m_dlaaEnabled = false;
+
         constexpr gfx::EDlssMode c_modeCycle[] = {
             gfx::EDlssMode::Off,
-            gfx::EDlssMode::DLAA,
-            gfx::EDlssMode::UltraQuality,
             gfx::EDlssMode::Quality,
             gfx::EDlssMode::Balanced,
             gfx::EDlssMode::MaxPerformance,
@@ -31,11 +37,13 @@ namespace app
       }
     }
 
-    gfx::EDlssMode mode() const { return m_mode; }
+    gfx::EDlssMode mode() const noexcept { return m_dlaaEnabled ? gfx::EDlssMode::DLAA : m_mode; }
 
   private:
-    CToggleButton m_toggle;
-    gfx::EDlssMode m_mode = gfx::EDlssMode::Off;
-    size_t m_modeIndex    = 0;
+    CToggleButton m_dlaaToggle;
+    CToggleButton m_upscalerToggle;
+    bool m_dlaaEnabled       = false;
+    gfx::EDlssMode m_mode    = gfx::EDlssMode::Off;
+    size_t m_modeIndex       = 0;
   };
 }

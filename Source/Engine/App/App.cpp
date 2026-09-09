@@ -192,6 +192,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleCullingPreview, '8');
   attachKeyboardAction(c_toggleDebug, VK_OEM_3);
   attachKeyboardAction(c_toggleUpscaler, 'U');
+  attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
 
   input::CMouseAction rotateCamera{c_rotateCamera, input::EMouseInputType::RightButtonClick};

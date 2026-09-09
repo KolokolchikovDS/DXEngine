@@ -58,11 +58,11 @@ float4 PS(PixelIn input) : SV_Target
   float4 sceneColor;
   if (g_frameData.upscalerEnabled)
   {
-    // The temporal upscaler owns the display-size color; the render-size scene color still
-    // carries the background marker (zero alpha) through the scaled uv.
-    sceneColor = g_upscaledColorTexture.Sample(g_linearSampler, input.uv);
-    const float2 uvScale = g_frameData.resolution / g_frameData.outputResolution;
-    sceneColor.a         = g_sceneColorTexture.Sample(g_linearSampler, input.uv * uvScale).a;
+    // The temporal upscaler owns the display-size color; the background marker (zero alpha)
+    // is read from the scene color at the same uv: both targets cover the same view frustum
+    // fullscreen, so uvs are resolution-independent and must not be scaled.
+    sceneColor   = g_upscaledColorTexture.Sample(g_linearSampler, input.uv);
+    sceneColor.a = g_sceneColorTexture.Sample(g_linearSampler, input.uv).a;
   }
   else
   {
