@@ -152,7 +152,18 @@ float3 calcLocalLighting(float3 albedo, float3 rf0, float3 normal, float3 viewDi
 
 float4 processVertexToH(float3 vPosL, float4x4 instanceMvp)
 {
-  return mul(float4(vPosL, 1.0), instanceMvp);
+  float4 clipPos = mul(float4(vPosL, 1.0), instanceMvp);
+
+  // Temporal upscalers render the frame at a subpixel offset that changes every frame; the
+  // offset is applied here, at the rasterization stage, so culling and motion vectors stay
+  // unjittered (motion vectors must not contain the jitter).
+  if (any(g_frameData.jitterOffset != 0.0f))
+  {
+    clipPos.x += (g_frameData.jitterOffset.x * 2.0f / g_frameData.resolution.x) * clipPos.w;
+    clipPos.y -= (g_frameData.jitterOffset.y * 2.0f / g_frameData.resolution.y) * clipPos.w;
+  }
+
+  return clipPos;
 }
 
 void processVertexToClip(float4 vPosH, uint gtid)
@@ -326,18 +337,61 @@ float3 calcAmbient(float3 albedo, float3 normal, float ao)
   return albedo * (skyAmb + sun.colorAndPadding.xyz * sunSide) * ao;
 }
 
-float4 PS(MeshOutput input) : SV_TARGET
+float2 calcMotionVector(float3 positionW)
 {
+  // Motion vectors compare the unjittered projections of the current and previous frames:
+  // jitter is applied only at the rasterization stage and must not leak into the vectors.
+  float4 curClip  = mul(float4(positionW, 1.0f), g_frameData.renderCamera.viewProj);
+  float4 prevClip = mul(float4(positionW, 1.0f), g_frameData.prevRenderViewProj);
+
+  if (prevClip.w <= 0.0f)
+    return 0.0f;
+
+  float2 ndcCur  = curClip.xy / curClip.w;
+  float2 ndcPrev = prevClip.xy / prevClip.w;
+
+  return float2(
+      (ndcPrev.x - ndcCur.x) * g_frameData.resolution.x * 0.5f,
+      (ndcCur.y - ndcPrev.y) * g_frameData.resolution.y * 0.5f);
+}
+
+struct PSOutput
+{
+  float4 color : SV_TARGET0;
+  float2 motionVector : SV_TARGET1;
+};
+
+PSOutput PS(MeshOutput input)
+{
+  PSOutput output;
+  output.motionVector = 0.0f;
+
   if (g_frameData.renderMode == RENDER_MODE_MESHLET_COLOR)
-    return float4(input.debugColor, 1);
+  {
+    output.color = float4(input.debugColor, 1);
+    return output;
+  }
 
   if (g_frameData.renderMode == RENDER_MODE_WIREFRAME)
-    return float4(0.0f, 0.0f, 0.0f, 1);
+  {
+    output.color = float4(0.0f, 0.0f, 0.0f, 1);
+    return output;
+  }
 
   float3 normal = normalize(input.normalW);
 
   if (g_frameData.renderMode == RENDER_MODE_NORMALS)
-    return float4(normal * 0.5f + 0.5f, 1);
+  {
+    output.color = float4(normal * 0.5f + 0.5f, 1);
+    return output;
+  }
+
+  // The lit modes and the motion-vector debug view need real vectors; every other debug mode
+  // leaves them at zero.
+  if (g_frameData.renderMode == RENDER_MODE_MOTION_VECTORS ||
+      g_frameData.renderMode == RENDER_MODE_LIT ||
+      g_frameData.renderMode == RENDER_MODE_NIGHT)
+    output.motionVector = calcMotionVector(input.posW);
 
   GpuMaterialData material = g_materials[input.materialIndex];
 
@@ -377,5 +431,6 @@ float4 PS(MeshOutput input) : SV_TARGET
     emissive = g_textures[material.emissiveTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.emissiveFactor.rgb;
 
   float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
-  return float4(ambient + lit + emissive, alpha);
+  output.color = float4(ambient + lit + emissive, alpha);
+  return output;
 }

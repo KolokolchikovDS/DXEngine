@@ -252,6 +252,9 @@ namespace debug
       case RENDER_MODE_HZB_DEBUG:
         m_rowText = U"9 - HZB";
         break;
+      case RENDER_MODE_MOTION_VECTORS:
+        m_rowText = U"0 - Motion Vectors";
+        break;
       default:
         m_rowText = U"?";
         break;

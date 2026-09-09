@@ -36,8 +36,8 @@ namespace gfx
         return;
 
       // Runs after the late color draw, so only the depth attachment is re-cleared; the color
-      // attachment keeps the rendered frame.
-      nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
+      // attachments keep the rendered frame.
+      nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
 
       auto state = createMeshletState(pass, context.pFrameBuffer, pass.meshletPipeline());
       state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);

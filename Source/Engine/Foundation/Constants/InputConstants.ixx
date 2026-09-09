@@ -15,6 +15,7 @@ export
   constexpr auto c_renderModeWireframe     = "RenderModeWireframe";
   constexpr auto c_renderModeNormalsDebug  = "RenderModeNormalsDebug";
   constexpr auto c_renderModeHzbDebug      = "RenderModeHzbDebug";
+  constexpr auto c_renderModeMotionVectors = "RenderModeMotionVectors";
   constexpr auto c_toggleTextTest          = "ToggleTextTest";
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";

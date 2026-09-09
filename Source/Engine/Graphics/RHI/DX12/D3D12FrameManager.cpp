@@ -211,6 +211,23 @@ void CD3D12FrameManager::createRenderTargets()
 
     assert(m_frameContexts[idx].sceneColorTexture != nullptr);
 
+    nvrhi::TextureDesc motionVectorsDesc;
+    motionVectorsDesc.width            = static_cast<uint32>(m_backBufferParams.backBufferWidth);
+    motionVectorsDesc.height           = static_cast<uint32>(m_backBufferParams.backBufferHeight);
+    motionVectorsDesc.sampleCount      = 1;
+    motionVectorsDesc.sampleQuality    = 0;
+    motionVectorsDesc.format           = nvrhi::Format::RG16_FLOAT;
+    motionVectorsDesc.debugName        = "SceneMotionVectors";
+    motionVectorsDesc.isRenderTarget   = true;
+    motionVectorsDesc.isUAV            = true;
+    motionVectorsDesc.clearValue       = nvrhi::Color(0.0f);
+    motionVectorsDesc.initialState     = nvrhi::ResourceStates::RenderTarget;
+    motionVectorsDesc.keepInitialState = true;
+
+    m_frameContexts[idx].sceneMotionVectorsTexture = m_nvrhiDevice->createTexture(motionVectorsDesc);
+
+    assert(m_frameContexts[idx].sceneMotionVectorsTexture != nullptr);
+
     nvrhi::TextureDesc depthDesc;
     depthDesc.width            = static_cast<uint32>(m_backBufferParams.backBufferWidth);
     depthDesc.height           = static_cast<uint32>(m_backBufferParams.backBufferHeight);
@@ -243,8 +260,9 @@ void CD3D12FrameManager::createFrameBuffers()
     m_frameContexts[idx].framebuffer = m_nvrhiDevice->createFramebuffer(framebufferDesc);
     assert(m_frameContexts[idx].framebuffer != nullptr);
 
-    auto sceneFramebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[idx].sceneColorTexture)
-                                                        .setDepthAttachment(m_frameContexts[idx].depthTexture);
+auto sceneFramebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[idx].sceneColorTexture)
+                                                    .addColorAttachment(m_frameContexts[idx].sceneMotionVectorsTexture)
+                                                    .setDepthAttachment(m_frameContexts[idx].depthTexture);
 
     m_frameContexts[idx].sceneFramebuffer = m_nvrhiDevice->createFramebuffer(sceneFramebufferDesc);
     assert(m_frameContexts[idx].sceneFramebuffer != nullptr);
@@ -258,11 +276,12 @@ void CD3D12FrameManager::releaseRenderTargets()
 
   for (auto& fc : m_frameContexts)
   {
-    fc.framebuffer       = nullptr;
-    fc.sceneFramebuffer  = nullptr;
-    fc.backbufferTexture = nullptr;
-    fc.sceneColorTexture = nullptr;
-    fc.depthTexture      = nullptr;
+    fc.framebuffer         = nullptr;
+    fc.sceneFramebuffer    = nullptr;
+    fc.backbufferTexture   = nullptr;
+    fc.sceneColorTexture   = nullptr;
+    fc.sceneMotionVectorsTexture = nullptr;
+    fc.depthTexture        = nullptr;
     fc.swapChainBackbuffer = nullptr;
   }
 

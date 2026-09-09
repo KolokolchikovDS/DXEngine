@@ -19,4 +19,6 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input)
     m_renderMode = RENDER_MODE_NORMALS;
   if (input.keyboardAction(c_renderModeHzbDebug)->isTriggered())
     m_renderMode = RENDER_MODE_HZB_DEBUG;
+  if (input.keyboardAction(c_renderModeMotionVectors)->isTriggered())
+    m_renderMode = RENDER_MODE_MOTION_VECTORS;
 }

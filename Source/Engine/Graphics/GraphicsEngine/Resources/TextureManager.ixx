@@ -21,6 +21,9 @@ namespace gfx
 
     // Backing HDR color attachment the scene renders into before post-processing.
     SceneColor,
+
+    // Backing motion vector attachment (screen-space pixel offsets), filled by the scene passes.
+    SceneMotionVectors,
   };
 
   export class CTextureManager
@@ -61,6 +64,9 @@ namespace gfx
 
       if (instance == ETextureInstance::SceneColor)
         return m_frameManager.sceneColorTexture(frameIndex);
+
+      if (instance == ETextureInstance::SceneMotionVectors)
+        return m_frameManager.sceneMotionVectorsTexture(frameIndex);
 
       auto& texture = m_textures.at(instance);
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;

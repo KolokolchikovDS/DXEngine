@@ -35,6 +35,7 @@ namespace gfx
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FVector<TextGroupMapping> m_textGroupMapLocal;
     uint32 m_maxVisibleMeshlets = 0;
+    Matrix m_prevRenderViewProj; // identity until the second rendered frame
     FVector<nvrhi::CommandListHandle> m_commandLists;
   };
 }

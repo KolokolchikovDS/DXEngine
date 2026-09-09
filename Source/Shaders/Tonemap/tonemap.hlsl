@@ -6,6 +6,7 @@ cbuffer ConstantBuffer : register(b0)
 }
 
 Texture2D<float4> g_sceneColorTexture : register(t0);
+Texture2D<float2> g_motionVectorsTexture : register(t1);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -41,6 +42,18 @@ float3 applyTonemap(float3 linearColor)
 
 float4 PS(PixelIn input) : SV_Target
 {
+  // The motion vector debug view replaces the scene: direction maps to color, magnitude to
+  // brightness, static pixels stay dark.
+  if (g_frameData.renderMode == RENDER_MODE_MOTION_VECTORS)
+  {
+    float2 motion = g_motionVectorsTexture.Sample(g_linearSampler, input.uv).xy;
+    float magnitude = length(motion);
+    float2 direction = magnitude > 1e-3f ? motion / magnitude : float2(0.0f, 0.0f);
+    float3 vizColor  = float3(direction.x * 0.5f + 0.5f, direction.y * 0.5f + 0.5f, 0.0f);
+    vizColor *= saturate(magnitude * 0.25f);
+    return float4(vizColor, 1.0f);
+  }
+
   float4 sceneColor = g_sceneColorTexture.Sample(g_linearSampler, input.uv);
 
   // The debug render modes write display-referred colors straight into the HDR scene target;

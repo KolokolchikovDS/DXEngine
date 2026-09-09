@@ -89,7 +89,16 @@ void MS(
   }
 }
 
-float4 PS(PixelIn input) : SV_TARGET
+struct PSOutput
 {
-  return input.color;
+  float4 color : SV_TARGET0;
+  float2 motionVector : SV_TARGET1;
+};
+
+PSOutput PS(PixelIn input)
+{
+  PSOutput output;
+  output.color        = input.color;
+  output.motionVector = 0.0f;
+  return output;
 }

@@ -108,6 +108,7 @@ enum
   RENDER_MODE_WIREFRAME = 4,
   RENDER_MODE_NORMALS = 5,
   RENDER_MODE_HZB_DEBUG = 9, // composite presents the HZB instead of the scene
+  RENDER_MODE_MOTION_VECTORS = 10, // tonemap presents the motion vector buffer instead of the scene
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic
@@ -153,6 +154,9 @@ struct FrameData
   LightData lights[MAX_LIGHTS];
   CameraData renderCamera;
   FLOAT4 renderCameraPosition;
+  FLOAT4X4 prevRenderViewProj; // previous frame render view-projection (without jitter), for motion vectors
+  FLOAT2 jitterOffset; // current frame subpixel jitter in pixels, applied to the render projection
+  FLOAT2 padding3;
 };
 
 struct PerInstanceData

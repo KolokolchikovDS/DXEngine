@@ -80,7 +80,16 @@ void MS(
   }
 }
 
-float4 PS(MeshOutput input) : SV_TARGET
+struct PSOutput
 {
-  return float4(0.0f, 0.0f, 0.0f, 0.0f);
+  float4 color : SV_TARGET0;
+  float2 motionVector : SV_TARGET1;
+};
+
+PSOutput PS(MeshOutput input)
+{
+  PSOutput output;
+  output.color        = float4(0.0f, 0.0f, 0.0f, 0.0f);
+  output.motionVector = 0.0f;
+  return output;
 }

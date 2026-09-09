@@ -29,7 +29,16 @@ VSOut VS(uint vid : SV_VertexID)
   return result;
 }
 
-float4 PS(VSOut input) : SV_TARGET
+struct PSOutput
 {
-  return float4(0.0f, 1.0f, 1.0f, 0.5f);
+  float4 color : SV_TARGET0;
+  float2 motionVector : SV_TARGET1;
+};
+
+PSOutput PS(VSOut input)
+{
+  PSOutput output;
+  output.color        = float4(0.0f, 1.0f, 1.0f, 0.5f);
+  output.motionVector = 0.0f;
+  return output;
 }

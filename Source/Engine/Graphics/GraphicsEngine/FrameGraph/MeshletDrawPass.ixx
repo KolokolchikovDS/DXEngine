@@ -59,13 +59,15 @@ namespace gfx
           if (preview)
             return;
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
-          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 1, nvrhi::Color(0.0f));
+          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
         }
         else if (preview)
         {
           // Late pass in the preview mode re-clears the frame because the early pass did not run.
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
-          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 1, nvrhi::Color(0.0f));
+          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
         }
 
         const auto buildState = [&pass, &context](nvrhi::MeshletPipelineHandle pipeline)

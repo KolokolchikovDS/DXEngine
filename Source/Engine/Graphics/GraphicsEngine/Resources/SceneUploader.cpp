@@ -109,22 +109,25 @@ void gfx::CSceneUploader::updateResources(
     const auto renderCamPos = math::extractTranslation(invRenderView);
 
     FrameData frameData{};
-    frameData.camera            = renderInfo.cullingCamera;
-    frameData.renderCamera      = renderInfo.camera;
-    frameData.resolution        = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
-    frameData.cameraPosition    = Vec4{cullingCamPos.x(), cullingCamPos.y(), cullingCamPos.z(), 1.0f};
-    frameData.renderCameraPosition = Vec4{renderCamPos.x(), renderCamPos.y(), renderCamPos.z(), 1.0f};
-    frameData.lightCount        = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
-    frameData.renderMode        = renderInfo.renderMode;
-frameData.maxVisibleMeshlets = m_maxVisibleMeshlets;
-    frameData.cullingFlags       = renderInfo.cullingFlags;
-    frameData.hzbResolution      = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
-    frameData.hzbLevelCount      = hzbLevels;
-    frameData.sun                = renderInfo.sun;
+    frameData.camera                = renderInfo.cullingCamera;
+    frameData.renderCamera          = renderInfo.camera;
+    frameData.prevRenderViewProj    = m_prevRenderViewProj;
+    frameData.resolution            = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
+    frameData.cameraPosition        = Vec4{cullingCamPos.x(), cullingCamPos.y(), cullingCamPos.z(), 1.0f};
+    frameData.renderCameraPosition  = Vec4{renderCamPos.x(), renderCamPos.y(), renderCamPos.z(), 1.0f};
+    frameData.lightCount            = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(MAX_LIGHTS));
+    frameData.renderMode            = renderInfo.renderMode;
+    frameData.maxVisibleMeshlets    = m_maxVisibleMeshlets;
+    frameData.cullingFlags          = renderInfo.cullingFlags;
+    frameData.hzbResolution         = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
+    frameData.hzbLevelCount         = hzbLevels;
+    frameData.sun                   = renderInfo.sun;
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];
 
     frameDataBuff.updateData(cmdList, frameIndex, &frameData, 1);
+
+    m_prevRenderViewProj = renderInfo.camera.viewProj;
   }
 
   cmdList->close();
