@@ -10,7 +10,8 @@ import Engine.Foundation.CoreTypes;
 
 namespace
 {
-  constexpr uint32 c_dlssApplicationId = 0;
+  constexpr char c_dlssProjectId[] = "b1c5bdc8-8865-49f5-a086-e8ed58654ad7";
+  constexpr char c_engineVersion[] = "0.0.1";
 
   const char* resultToString(const sl::Result result)
   {
@@ -53,10 +54,11 @@ namespace gfx
 
     sl::Preferences preferences;
     preferences.logMessageCallback = &onSlLogMessage;
-    preferences.applicationId      = c_dlssApplicationId;
     preferences.featuresToLoad     = c_dlssFeatures;
     preferences.numFeaturesToLoad  = static_cast<uint32>(std::size(c_dlssFeatures));
     preferences.flags              = sl::PreferenceFlags::eDisableCLStateTracking;
+    preferences.engineVersion      = c_engineVersion;
+    preferences.projectId          = c_dlssProjectId;
 
     const auto initResult = slInit(preferences);
     m_initialized = initResult == sl::Result::eOk;
