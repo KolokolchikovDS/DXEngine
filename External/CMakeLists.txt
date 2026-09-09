@@ -129,6 +129,24 @@ set_target_properties(WinPixEventRuntime PROPERTIES
 target_include_directories(WinPixEventRuntime SYSTEM INTERFACE "${PIX_DIR}/Include/WinPixEventRuntime")
 
 
+# ================ Streamline (DLSS) ================
+set(STREAMLINE_DIR "${CMAKE_SOURCE_DIR}/External/Streamline")
+
+if(NOT EXISTS "${STREAMLINE_DIR}/lib/x64/sl.interposer.lib")
+    message(FATAL_ERROR "Streamline not found at: ${STREAMLINE_DIR}")
+endif()
+
+add_library(Streamline SHARED IMPORTED GLOBAL)
+
+set_target_properties(Streamline PROPERTIES
+    IMPORTED_IMPLIB "${STREAMLINE_DIR}/lib/x64/sl.interposer.lib"
+    IMPORTED_LOCATION "${STREAMLINE_DIR}/bin/x64/sl.interposer.dll"
+    FOLDER "External/Streamline"
+)
+
+target_include_directories(Streamline SYSTEM INTERFACE "${STREAMLINE_DIR}/include")
+
+
 # ================ HLSL++ ================
 add_library(hlslpp INTERFACE)
 

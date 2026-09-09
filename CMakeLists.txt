@@ -77,8 +77,27 @@ add_custom_target(CopyPixDll ALL
 )
 set_target_properties(CopyPixDll PROPERTIES FOLDER "Internal")
 
+# ================ COPY STREAMLINE (DLSS) DLLs ================
+set(STREAMLINE_BIN_DIR "${CMAKE_SOURCE_DIR}/External/Streamline/bin/x64")
+
+add_custom_target(CopyStreamlineDll ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/sl.interposer.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/sl.interposer.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/sl.common.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/sl.common.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/sl.dlss.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/sl.dlss.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/nvngx_dlss.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/nvngx_dlss.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/nvngx_dlss.license.txt" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/nvngx_dlss.license.txt"
+    COMMENT "Copying Streamline (DLSS) runtime files to output bin directory"
+)
+set_target_properties(CopyStreamlineDll PROPERTIES FOLDER "Internal")
+
 foreach(tgt IN LISTS ENGINE_TARGETS TEST_TARGETS)
     if(TARGET ${tgt})
         add_dependencies(${tgt} CopyPixDll)
+        add_dependencies(${tgt} CopyStreamlineDll)
     endif()
 endforeach()

@@ -9,6 +9,7 @@ import Engine.Graphics.RHI.DX12.DeviceManager;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.ShaderFactory;
+import Engine.Graphics.DLSS;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -20,6 +21,7 @@ namespace gfx
   {
   public:
     CRenderer(HWND, int32 width, int32 height, bool startFullscreen);
+    ~CRenderer();
     void init();
 
     void draw(const core::RenderPayload&);
@@ -40,6 +42,7 @@ namespace gfx
     void drawFrame(const core::RenderPayload&);
 
     
+    CDlssManager m_dlssManager;
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
     CShaderFactory m_shaderFactory;

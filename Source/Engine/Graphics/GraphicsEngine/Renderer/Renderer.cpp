@@ -40,6 +40,13 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager, m_shaderFactory};
 
   registerRenderPasses(builder, m_frameGraph);
+
+  m_dlssManager.setDevice(m_deviceManager.nativeDevice().get());
+}
+
+gfx::CRenderer::~CRenderer()
+{
+  m_dlssManager.shutdown();
 }
 
 void gfx::CRenderer::init()
