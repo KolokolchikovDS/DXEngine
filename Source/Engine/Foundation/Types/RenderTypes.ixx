@@ -266,6 +266,9 @@ export namespace core
     uint32 drawnMeshlets   = 0; // meshlet render items actually drawn
     uint32 drawnTriangles  = 0; // triangles of the drawn meshlets
     uint32 occludedMeshlets = 0; // meshlets rejected specifically by the HZB test
+    uint32 frustumCulledMeshlets  = 0; // late-pass meshlets rejected by the frustum tests
+    uint32 subpixelCulledMeshlets = 0; // late-pass meshlets rejected by the subpixel test
+    uint32 coneCulledMeshlets     = 0; // late-pass meshlets rejected by the cone test
 
     bool passTimesValid = false;
     FVector<float> passTimesMs;

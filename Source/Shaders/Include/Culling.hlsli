@@ -79,10 +79,13 @@ bool visibleCone(float4 sphereW, float4 coneAxisCutoff, float4x4 worldInstance, 
 {
   float3 coneAxisWorld   = normalize(mul(coneAxisCutoff.xyz, (float3x3)worldInstance));
   float3 cameraToMeshlet = sphereW.xyz - cameraWorld;
+  float viewDistance     = length(cameraToMeshlet);
 
   float factor = saturate((pixelRadius - CONE_CULL_MIN_PIXEL_RADIUS) / CONE_CULL_PIXEL_FALLOFF_RANGE);
 
-  bool culled  = dot(cameraToMeshlet, coneAxisWorld) >= coneAxisCutoff.w * length(cameraToMeshlet) * factor + sphereW.w * factor;
+  // The margin keeps silhouette meshlets alive when the sphere term fades out on small radii.
+  float threshold = coneAxisCutoff.w * viewDistance * factor + sphereW.w * factor + CONE_CULL_MARGIN * viewDistance;
+  bool culled     = dot(cameraToMeshlet, coneAxisWorld) >= threshold;
   return !culled;
 }
 

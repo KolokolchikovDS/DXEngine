@@ -28,6 +28,10 @@
 // Frame-wide scene totals, accumulated in the late instance cull over every instance's selected LOD.
 #define ALL_MESHLETS_COUNTER_OFFSET 28
 #define ALL_TRIANGLES_COUNTER_OFFSET 32
+// Per-stage meshlet culling rejections, counted in the late meshlet cull on first rejecting test.
+#define CULLED_FRUSTUM_MESHLETS_COUNTER_OFFSET 36
+#define CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET 40
+#define CULLED_CONE_MESHLETS_COUNTER_OFFSET 44
 
 // Culling pass phases. Passed via push constants to culling shaders.
 #define CULL_PASS_EARLY 0

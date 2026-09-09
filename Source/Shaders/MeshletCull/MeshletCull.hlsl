@@ -56,10 +56,25 @@ bool hzbOccluded(float3 centerWorld, float radiusWorld, float4x4 view, Structure
 
   const uint maxLevel = (g_frameData.hzbLevelCount > 0) ? (g_frameData.hzbLevelCount - 1u) : 0u;
   const uint level  = min(uint(getOcclusionMip(aabb, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y)), maxLevel);
-  const float depth = sampleHzbMin(hzb, level, (aabb.xy + aabb.zw) * 0.5f, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
   const float depthSphere = CAMERA_Z_NEAR / max(centerView.z - radiusWorld, 1e-5f);
 
-  return !(depthSphere > depth);
+  // A single center tap over-occludes spheres seen through openings: the rect can cover a
+  // near occluder while the sphere itself is visible past its edges. Cull only when every
+  // tap agrees the sphere is behind the stored depth.
+  const float2 taps[5] = {
+    (aabb.xy + aabb.zw) * 0.5f,
+    aabb.xy,
+    float2(aabb.z, aabb.y),
+    float2(aabb.x, aabb.w),
+    aabb.zw,
+  };
+  for (uint tapIdx = 0; tapIdx < 5; ++tapIdx)
+  {
+    const float depth = sampleHzbMin(hzb, level, taps[tapIdx], g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
+    if (depthSphere > depth)
+      return false;
+  }
+  return true;
 }
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -92,13 +107,27 @@ void CS(uint dtid : SV_DispatchThreadID)
     float4 coneAxisCutoff = float4(bounds.coneAxis, bounds.coneCutoff);
     float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, g_frameData.camera.viewProj, g_frameData.resolution);
 
-    visible = visibleFrustumSphere(meshletSphere, frustum.sphere);
-    visible = visible && visibleFrustumConeAndNearPlane(meshletSphere, frustum);
-    visible = visible && visibleFrustumPlanes(meshletSphere, frustum);
-    visible = visible && visibleSubPixel(pixelRadiusClip, VISIBLE_MESHLET_PIXEL_THRESHOLD);
-    visible = visible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, pixelRadiusClip);
+    const bool frustumVisible  = visibleFrustumSphere(meshletSphere, frustum.sphere)
+        && visibleFrustumConeAndNearPlane(meshletSphere, frustum)
+        && visibleFrustumPlanes(meshletSphere, frustum);
+    const bool subpixelVisible = frustumVisible && visibleSubPixel(pixelRadiusClip, VISIBLE_MESHLET_PIXEL_THRESHOLD);
+    const bool coneVisible     = subpixelVisible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, pixelRadiusClip);
+    visible                    = coneVisible;
     if ((g_frameData.cullingFlags & CULL_FLAG_GPU_MESHLET) == 0)
+    {
       visible = true;
+    }
+    else if (g_passIndex == CULL_PASS_LATE)
+    {
+      // Count the first rejecting stage per meshlet so the overlay shows what each test culls.
+      // HZB rejections are already counted through OCCLUDED_MESHLETS_COUNTER_OFFSET below.
+      if (!frustumVisible)
+        g_frameCounters.InterlockedAdd(CULLED_FRUSTUM_MESHLETS_COUNTER_OFFSET, 1);
+      else if (!subpixelVisible)
+        g_frameCounters.InterlockedAdd(CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET, 1);
+      else if (!coneVisible)
+        g_frameCounters.InterlockedAdd(CULLED_CONE_MESHLETS_COUNTER_OFFSET, 1);
+    }
 
     isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
 

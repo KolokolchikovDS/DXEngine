@@ -58,6 +58,9 @@ export namespace debug
   export CDebugRawString g_culledMeshlets{U"Culled Meshlets: ", U""};
   export CDebugRawString g_culledTriangles{U"Culled Triangles: ", U""};
   export CDebugRawString g_hzbOccluded{U"HZB Occluded Meshlets: ", U""};
+  export CDebugRawString g_frustumCulled{U"Frustum Culled Meshlets: ", U""};
+  export CDebugRawString g_subpixelCulled{U"Subpixel Culled Meshlets: ", U""};
+  export CDebugRawString g_coneCulled{U"Cone Culled Meshlets: ", U""};
   export CDebugRawString g_space5{U"", U""};
 
   // Drawn

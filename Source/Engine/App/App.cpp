@@ -76,6 +76,9 @@ namespace
       info.drawnMeshlets    = counters.drawnMeshlets;
       info.drawnTriangles   = counters.drawnTriangles;
       info.occludedMeshlets = counters.occludedMeshlets;
+      info.frustumCulledMeshlets  = counters.frustumCulledMeshlets;
+      info.subpixelCulledMeshlets = counters.subpixelCulledMeshlets;
+      info.coneCulledMeshlets     = counters.coneCulledMeshlets;
 
       info.culledInstances = info.totalInstances > info.drawnInstances ? info.totalInstances - info.drawnInstances : 0;
       info.culledMeshlets  = info.totalMeshlets > info.drawnMeshlets ? info.totalMeshlets - info.drawnMeshlets : 0;

@@ -16,6 +16,9 @@ namespace gfx
     uint32 totalMeshlets     = 0; // selected-LOD meshlet totals over every instance
     uint32 totalTriangles    = 0; // selected-LOD triangle totals over every instance
     uint32 occludedMeshlets  = 0; // meshlets rejected by the HZB occlusion test
+    uint32 frustumCulledMeshlets  = 0; // meshlets rejected by the frustum tests (late pass)
+    uint32 subpixelCulledMeshlets = 0; // meshlets rejected by the subpixel test (late pass)
+    uint32 coneCulledMeshlets     = 0; // meshlets rejected by the cone test (late pass)
   };
 
   export class CGpuCountersReadback
