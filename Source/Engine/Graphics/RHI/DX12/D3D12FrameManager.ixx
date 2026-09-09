@@ -25,6 +25,8 @@ namespace dx12
     uint64 fenceValue = 0;
     nvrhi::RefCountPtr<ID3D12Resource> swapChainBackbuffer{};
     nvrhi::TextureHandle backbufferTexture{};
+    nvrhi::TextureHandle upscaledColorTexture;
+    nvrhi::TextureHandle displayDepthTexture;
     nvrhi::TextureHandle sceneColorTexture;
     nvrhi::TextureHandle sceneMotionVectorsTexture;
     nvrhi::TextureHandle depthTexture;
@@ -41,6 +43,7 @@ namespace dx12
     ~CD3D12FrameManager();
 
     void resize(int32 width, int32 height);
+    void setRenderSize(int32 width, int32 height);
 
     size_t beginFrame();
 
@@ -56,6 +59,11 @@ namespace dx12
 
     const nvrhi::FramebufferInfoEx& sceneFramebufferInfo() const { return currentSceneFrameBuffer().getFramebufferInfo(); }
 
+    int32 displayWidth() const { return m_backBufferParams.backBufferWidth; }
+    int32 displayHeight() const { return m_backBufferParams.backBufferHeight; }
+    int32 renderWidth() const { return m_renderWidth; }
+    int32 renderHeight() const { return m_renderHeight; }
+
     core::WindowDimensions currentFrameBufferDimensions() const
     {
       const auto& info = framebufferInfo();
@@ -68,11 +76,13 @@ namespace dx12
     nvrhi::TextureHandle depthTexture(size_t idx) const { return m_frameContexts[idx].depthTexture; }
     nvrhi::TextureHandle sceneColorTexture(size_t idx) const { return m_frameContexts[idx].sceneColorTexture; }
     nvrhi::TextureHandle sceneMotionVectorsTexture(size_t idx) const { return m_frameContexts[idx].sceneMotionVectorsTexture; }
+    nvrhi::TextureHandle upscaledColorTexture(size_t idx) const { return m_frameContexts[idx].upscaledColorTexture; }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
     void createRenderTargets();
     void createFrameBuffers();
+    void recreateRenderTargets();
 
     void releaseRenderTargets();
     void destroyFrameResources();
@@ -92,10 +102,13 @@ namespace dx12
     
     uint64 m_frameCount       = 1;
     size_t m_currentBufferIndex = 0;
+    int32 m_renderWidth       = 0;
+    int32 m_renderHeight      = 0;
     bool m_tearingSupported   = false;
     bool m_isWindowVisible    = true;
 
     std::atomic<bool> m_isNeedResize = false;
+    std::atomic<bool> m_isNeedRenderSizeChange = false;
 
     nvrhi::RefCountPtr<ID3D12Fence> m_fence;
   };

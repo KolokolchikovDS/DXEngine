@@ -87,6 +87,7 @@ namespace debug
         g_cameraPosition,
         g_cameraRotation,
         g_renderMode,
+        g_upscaler,
         g_space1,
         g_headerMemory,
         g_cpuRam,
@@ -166,6 +167,7 @@ namespace debug
     m_rowIndices.drawnMeshlets       = m_textContainer.rowIndex(g_drawnMeshlets.staticPart);
     m_rowIndices.drawnTriangles      = m_textContainer.rowIndex(g_drawnTriangles.staticPart);
     m_rowIndices.renderMode          = m_textContainer.rowIndex(g_renderMode.staticPart);
+    m_rowIndices.upscaler           = m_textContainer.rowIndex(g_upscaler.staticPart);
 
     m_passRowIndices.reserve(m_passRowLabels.size());
     for (const auto& label : m_passRowLabels)
@@ -260,6 +262,10 @@ namespace debug
         break;
     }
     m_textContainer.setRowDynamicPart(m_rowIndices.renderMode, m_rowText);
+
+    m_rowText.clear();
+    text::appendU32Ascii(m_rowText, info.upscalerName);
+    m_textContainer.setRowDynamicPart(m_rowIndices.upscaler, m_rowText);
 
     return m_textContainer.debugText();
   }

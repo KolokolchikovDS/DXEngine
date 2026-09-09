@@ -6,6 +6,7 @@ import Engine.App.Timer;
 import Engine.App.DebugOverlay;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
+import Engine.App.UpscalerSettings;
 
 import Engine.Platform.Window.WindowApp;
 
@@ -16,6 +17,7 @@ import Engine.Foundation.Math;
 
 import Engine.Graphics.Renderer;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.DLSS;
 
 import Engine.Runtime.Assets.Manager;
 import Engine.Runtime.Gameplay.Ecs.Scene;
@@ -57,5 +59,6 @@ namespace app
     CDebugOverlay m_debugOverlay;
     CCullingSettings m_cullingSettings;
     CRenderMode m_renderMode;
+    CUpscalerSettings m_upscalerSettings;
   };
 }

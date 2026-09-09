@@ -32,6 +32,8 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
   const auto bindlessLayout = passDesc.useBindlessTextures() ? m_resourceManager.bindlessTextureLayout() : nvrhi::BindingLayoutHandle{};
   switch (passDesc.type())
   {
+    case ERenderPassType::None:
+      break;
     case ERenderPassType::Compute:
       pipeline = createComputePipeline(m_device, bindingLayout, passDesc, m_shaderFactory);
       break;

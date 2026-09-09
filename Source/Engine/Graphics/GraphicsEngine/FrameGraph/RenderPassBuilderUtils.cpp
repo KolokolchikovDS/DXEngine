@@ -196,6 +196,8 @@ namespace
   {
     switch (type)
     {
+      case ERenderPassType::None:
+        return nvrhi::ShaderType::None;
       case ERenderPassType::Compute:
         return nvrhi::ShaderType::Compute;
       case ERenderPassType::Meshlet:

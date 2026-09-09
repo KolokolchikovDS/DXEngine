@@ -15,6 +15,7 @@ export namespace gfx
 {
   enum class ERenderPassType
   {
+    None, // feature-injection pass without a pipeline (e.g. DLSS evaluate)
     Graphics,
     Compute,
     Meshlet,

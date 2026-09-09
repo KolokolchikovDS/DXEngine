@@ -157,6 +157,10 @@ struct FrameData
   FLOAT4X4 prevRenderViewProj; // previous frame render view-projection (without jitter), for motion vectors
   FLOAT2 jitterOffset; // current frame subpixel jitter in pixels, applied to the render projection
   FLOAT2 padding3;
+  UINT32 upscalerEnabled; // 1 while a temporal upscaler owns the final color (tonemap reads its output)
+  UINT32 padding4;
+  FLOAT2 outputResolution; // display (post-upscale) resolution
+  FLOAT2 padding5;
 };
 
 struct PerInstanceData

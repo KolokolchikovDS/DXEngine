@@ -37,6 +37,10 @@ namespace gfx
     
     void onWindowSizeChanged(int32 width, int32 height);
 
+    void setUpscalerMode(EDlssMode mode);
+    EDlssMode dlssMode() const { return m_dlssManager.mode(); }
+    const char* dlssModeName() const { return m_dlssManager.modeName(); }
+
   private:
     void beginFrame();
     void drawFrame(const core::RenderPayload&);

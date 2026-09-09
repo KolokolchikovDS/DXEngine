@@ -18,6 +18,7 @@ namespace gfx
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "Tonemap"};
     passDesc.addResource(textureSrvDesc(ETextureInstance::SceneColor))
             .addResource(textureSrvDesc(ETextureInstance::SceneMotionVectors))
+            .addResource(textureSrvDesc(ETextureInstance::UpscaledColor))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(constantBufferDesc(EBufferInstance::FrameData));
 

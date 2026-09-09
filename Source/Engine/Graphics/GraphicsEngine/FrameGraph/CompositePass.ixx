@@ -33,6 +33,10 @@ namespace gfx
     };
 
     nvrhi::RenderState renderState{};
+    // The display framebuffer's depth is never written by any pass, so the fullscreen
+    // blend must not depth-test against its uninitialized contents.
+    renderState.depthStencilState.depthTestEnable  = false;
+    renderState.depthStencilState.depthWriteEnable = false;
     setAlphaBlendState(renderState);
     frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), std::move(renderState)));
   }

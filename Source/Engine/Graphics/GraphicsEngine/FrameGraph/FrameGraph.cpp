@@ -47,6 +47,7 @@ namespace gfx
         case ERenderPassInstance::Composite:            return "Composite";
         case ERenderPassInstance::DebugDraw:            return "DebugDraw";
         case ERenderPassInstance::Tonemap:              return "Tonemap";
+        case ERenderPassInstance::DlssUpscale:          return "DLSS Upscale";
         default:                                        return "?";
       }
     }

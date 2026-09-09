@@ -2,6 +2,7 @@ export module Engine.Graphics.RenderPassRegistry;
 
 import Engine.Graphics.FrameGraph;
 import Engine.Graphics.RenderPassBuilder;
+import Engine.Graphics.DLSS;
 
 import Engine.Graphics.InstanceCullPassRegistry;
 import Engine.Graphics.MeshletCullArgsPassRegistry;
@@ -17,12 +18,13 @@ import Engine.Graphics.MeshletCullLatePassRegistry;
 import Engine.Graphics.MeshletCullUpdatePassRegistry;
 import Engine.Graphics.DebugDrawPassRegistry;
 import Engine.Graphics.TonemapPassRegistry;
+import Engine.Graphics.DlssUpscalePassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
 
 namespace gfx
 {
-  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager)
   {
     // Early pass: cull instances/meshlets visible last frame and render them to rebuild the HZB.
     registerInstanceCullPass(builder, frameGraph);
@@ -58,6 +60,7 @@ namespace gfx
     registerFrustumDebugPass(builder, frameGraph);
 
     registerDebugDrawPass(builder, frameGraph);
+    registerDlssUpscalePass(builder, frameGraph, dlssManager);
     registerTonemapPass(builder, frameGraph);
     registerScreenSpaceTextPass(builder, frameGraph);
     registerCompositePass(builder, frameGraph);

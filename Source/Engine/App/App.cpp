@@ -84,6 +84,7 @@ namespace
 
     info.passTimesValid = renderer.passTimesValid();
     info.passTimesMs    = renderer.passTimesMs();
+    info.upscalerName   = renderer.dlssModeName();
     return info;
   }
 }
@@ -132,6 +133,7 @@ void app::CApplication::gameLoop()
 
   m_input.update();
   m_renderMode.handleInput(m_input);
+  m_upscalerSettings.handleInput(m_input);
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
   m_debugOverlay.handleInput(m_input);
@@ -139,6 +141,7 @@ void app::CApplication::gameLoop()
   m_debugOverlay.ensureTextTestReady(m_assetManager);
 
   const auto oTimerResult = m_timer.timerResult();
+  m_renderer.setUpscalerMode(m_upscalerSettings.mode());
   const auto overlay      = m_debugOverlay.compose(buildDebugInfoData(m_ecsScene, m_renderer), oTimerResult, m_renderMode.value());
   const auto cullingFlags = m_cullingSettings.finalizeFlags(m_debugOverlay.visible());
 
@@ -188,6 +191,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');
   attachKeyboardAction(c_toggleDebug, VK_OEM_3);
+  attachKeyboardAction(c_toggleUpscaler, 'U');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
 
   input::CMouseAction rotateCamera{c_rotateCamera, input::EMouseInputType::RightButtonClick};

@@ -270,5 +270,7 @@ export namespace core
     bool passTimesValid = false;
     FVector<float> passTimesMs;
     FVector<FString> passNames;
+
+    FString upscalerName; // "Off", "DLAA", "DLSS Quality", ...
   };
 }

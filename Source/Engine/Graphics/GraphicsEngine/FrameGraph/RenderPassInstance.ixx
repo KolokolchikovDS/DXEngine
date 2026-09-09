@@ -31,5 +31,6 @@ namespace gfx
 
     DebugDraw,
     Tonemap,
+    DlssUpscale,
   };
 }

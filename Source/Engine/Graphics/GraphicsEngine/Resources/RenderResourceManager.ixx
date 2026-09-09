@@ -45,6 +45,14 @@ namespace gfx
     void resizeWindowTextures() { m_textureManager.resizeWindowTextures(); }
     void updateResources(const core::RenderPayload&, const nvrhi::FramebufferInfoEx&);
 
+    void setUpscalerState(Vec2 jitterOffset, bool enabled, Vec2 outputResolution)
+    {
+      m_uploader.setUpscalerState(jitterOffset, enabled, outputResolution);
+    }
+
+    Vec2 currentJitterOffset() const { return m_uploader.jitterOffset(); }
+    const Matrix& prevRenderViewProj() const { return m_uploader.prevRenderViewProj(); }
+
     void allocateFont(core::GpuFontData font) { m_assetAllocator.allocateFont(std::move(font)); }
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo) { return m_assetAllocator.allocateMesh(std::move(meshletGeo)); }
     core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture) { return m_assetAllocator.allocateTexture(texture); }

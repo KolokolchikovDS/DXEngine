@@ -112,6 +112,9 @@ void gfx::CSceneUploader::updateResources(
     frameData.camera                = renderInfo.cullingCamera;
     frameData.renderCamera          = renderInfo.camera;
     frameData.prevRenderViewProj    = m_prevRenderViewProj;
+    frameData.jitterOffset          = m_jitterOffset;
+    frameData.upscalerEnabled       = m_upscalerEnabled ? 1 : 0;
+    frameData.outputResolution      = m_outputResolution;
     frameData.resolution            = Vec2{static_cast<float>(fbInfo.width), static_cast<float>(fbInfo.height)};
     frameData.cameraPosition        = Vec4{cullingCamPos.x(), cullingCamPos.y(), cullingCamPos.z(), 1.0f};
     frameData.renderCameraPosition  = Vec4{renderCamPos.x(), renderCamPos.y(), renderCamPos.z(), 1.0f};

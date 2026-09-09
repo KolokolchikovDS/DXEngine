@@ -24,6 +24,9 @@ namespace gfx
 
     // Backing motion vector attachment (screen-space pixel offsets), filled by the scene passes.
     SceneMotionVectors,
+
+    // Display-size HDR color written by the temporal upscaler (DLSS) when active.
+    UpscaledColor,
   };
 
   export class CTextureManager
@@ -67,6 +70,9 @@ namespace gfx
 
       if (instance == ETextureInstance::SceneMotionVectors)
         return m_frameManager.sceneMotionVectorsTexture(frameIndex);
+
+      if (instance == ETextureInstance::UpscaledColor)
+        return m_frameManager.upscaledColorTexture(frameIndex);
 
       auto& texture = m_textures.at(instance);
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;

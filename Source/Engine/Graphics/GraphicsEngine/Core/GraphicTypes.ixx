@@ -39,6 +39,10 @@ export namespace gfx
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;
+    Vec2 jitterOffset;
+    Matrix renderView;
+    Matrix renderProj;
+    Matrix prevRenderViewProj;
     nvrhi::DeviceHandle device;
   };
 }

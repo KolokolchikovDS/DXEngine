@@ -20,6 +20,7 @@ export
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";
   constexpr auto c_toggleDebug             = "ToggleDebug";
+  constexpr auto c_toggleUpscaler           = "ToggleUpscaler";
   constexpr auto c_toggleCulling           = "ToggleCulling";
   constexpr auto c_rotateCamera            = "RotateCamera";
 }

@@ -7,6 +7,7 @@ cbuffer ConstantBuffer : register(b0)
 
 Texture2D<float4> g_sceneColorTexture : register(t0);
 Texture2D<float2> g_motionVectorsTexture : register(t1);
+Texture2D<float4> g_upscaledColorTexture : register(t2);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -54,7 +55,19 @@ float4 PS(PixelIn input) : SV_Target
     return float4(vizColor, 1.0f);
   }
 
-  float4 sceneColor = g_sceneColorTexture.Sample(g_linearSampler, input.uv);
+  float4 sceneColor;
+  if (g_frameData.upscalerEnabled)
+  {
+    // The temporal upscaler owns the display-size color; the render-size scene color still
+    // carries the background marker (zero alpha) through the scaled uv.
+    sceneColor = g_upscaledColorTexture.Sample(g_linearSampler, input.uv);
+    const float2 uvScale = g_frameData.resolution / g_frameData.outputResolution;
+    sceneColor.a         = g_sceneColorTexture.Sample(g_linearSampler, input.uv * uvScale).a;
+  }
+  else
+  {
+    sceneColor = g_sceneColorTexture.Sample(g_linearSampler, input.uv);
+  }
 
   // The debug render modes write display-referred colors straight into the HDR scene target;
   // only the lit/night modes carry linear HDR content that requires the tonemap.
