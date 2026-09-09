@@ -207,6 +207,13 @@ namespace gfx
     if (mode == m_mode && outputWidth == m_outputWidth && outputHeight == m_outputHeight)
       return;
 
+    const auto prevMode         = m_mode;
+    const auto prevOutputWidth  = m_outputWidth;
+    const auto prevOutputHeight = m_outputHeight;
+    const auto prevRenderWidth  = m_renderWidth;
+    const auto prevRenderHeight = m_renderHeight;
+    const auto prevNeedsReset   = m_needsReset;
+
     m_mode           = mode;
     m_outputWidth    = outputWidth;
     m_outputHeight   = outputHeight;
@@ -219,7 +226,6 @@ namespace gfx
       logInfo("Streamline: DLSS mode set to ", modeName());
       return;
     }
-
     sl::DLSSOptions options;
     options.mode             = toSlMode(mode);
     options.outputWidth      = outputWidth;
@@ -235,19 +241,35 @@ namespace gfx
 
     sl::DLSSOptimalSettings settings{};
     const auto settingsResult = slDLSSGetOptimalSettings(options, settings);
-    if (settingsResult == sl::Result::eOk)
+    if (settingsResult != sl::Result::eOk)
     {
-      m_renderWidth  = settings.optimalRenderWidth;
-      m_renderHeight = settings.optimalRenderHeight;
+      // The mode is not usable (e.g. rejected by the installed NGX version). Pushing it
+      // into SetOptions would poison the DLSS context, so keep the previous state instead.
+      logError("Streamline slDLSSGetOptimalSettings failed, result=", resultToString(settingsResult), ", keeping ", modeName());
+      m_mode         = prevMode;
+      m_outputWidth  = prevOutputWidth;
+      m_outputHeight = prevOutputHeight;
+      m_renderWidth  = prevRenderWidth;
+      m_renderHeight = prevRenderHeight;
+      m_needsReset   = prevNeedsReset;
+      return;
     }
-    else
-    {
-      logError("Streamline slDLSSGetOptimalSettings failed, result=", resultToString(settingsResult));
-    }
+
+    m_renderWidth  = settings.optimalRenderWidth;
+    m_renderHeight = settings.optimalRenderHeight;
 
     const auto optionsResult = slDLSSSetOptions(sl::ViewportHandle{0}, options);
     if (optionsResult != sl::Result::eOk)
+    {
       logError("Streamline slDLSSSetOptions failed, result=", resultToString(optionsResult));
+      m_mode         = prevMode;
+      m_outputWidth  = prevOutputWidth;
+      m_outputHeight = prevOutputHeight;
+      m_renderWidth  = prevRenderWidth;
+      m_renderHeight = prevRenderHeight;
+      m_needsReset   = prevNeedsReset;
+      return;
+    }
 
     logInfo("Streamline: DLSS mode set to ", modeName(), " render ", m_renderWidth, "x", m_renderHeight);
   }
