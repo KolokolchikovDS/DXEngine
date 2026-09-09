@@ -16,7 +16,8 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::FrustumDebug;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "FrustumDebug"};
-    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData));
+    passDesc.setRendersToScene(true)
+            .addResource(constantBufferDesc(EBufferInstance::FrameData));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {

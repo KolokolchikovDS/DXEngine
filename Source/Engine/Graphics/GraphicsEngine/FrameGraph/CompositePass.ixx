@@ -25,7 +25,7 @@ namespace gfx
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      cmdList->setGraphicsState(createGraphicsState(pass, context.pFrameBuffer));
+      cmdList->setGraphicsState(createGraphicsState(pass, context.pPresentFrameBuffer));
 
       nvrhi::DrawArguments args;
       args.vertexCount = 3;

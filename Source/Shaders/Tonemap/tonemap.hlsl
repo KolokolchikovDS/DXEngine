@@ -1,0 +1,57 @@
+#include "SharedRenderTypes.h"
+
+cbuffer ConstantBuffer : register(b0)
+{
+  FrameData g_frameData;
+}
+
+Texture2D<float4> g_sceneColorTexture : register(t0);
+SamplerState g_linearSampler : register(s0);
+
+struct PixelIn
+{
+  float4 pos : SV_Position;
+  float2 uv : TEXCOORD0;
+};
+
+PixelIn VS(uint vID : SV_VertexID)
+{
+  PixelIn output;
+  output.uv  = float2((vID << 1) & 2, vID & 2);
+  output.pos = float4(output.uv * float2(2, -2) + float2(-1, 1), 0, 1);
+  return output;
+}
+
+float acesCurve(float x)
+{
+  const float a = 2.51f;
+  const float b = 0.03f;
+  const float c = 2.43f;
+  const float d = 0.59f;
+  const float e = 0.14f;
+  return saturate((x * (a * x + b)) / (x * (c * x + d) + e));
+}
+
+float3 applyTonemap(float3 linearColor)
+{
+  const float luminance           = dot(linearColor, float3(0.2126f, 0.7152f, 0.0722f));
+  const float tonemappedLuminance = acesCurve(luminance);
+  return linearColor * (tonemappedLuminance / max(luminance, 1e-6f));
+}
+
+float4 PS(PixelIn input) : SV_Target
+{
+  float4 sceneColor = g_sceneColorTexture.Sample(g_linearSampler, input.uv);
+
+  // The debug render modes write display-referred colors straight into the HDR scene target;
+  // only the lit/night modes carry linear HDR content that requires the tonemap.
+  if (g_frameData.renderMode == RENDER_MODE_LIT || g_frameData.renderMode == RENDER_MODE_NIGHT)
+  {
+    // The background clears with a zero alpha and stays display white.
+    if (sceneColor.a <= 0.0f)
+      return float4(1.0f, 1.0f, 1.0f, 1.0f);
+    sceneColor.rgb = applyTonemap(sceneColor.rgb * TONEMAP_EXPOSURE);
+  }
+
+  return float4(sceneColor.rgb, 1.0f);
+}

@@ -26,6 +26,8 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
   auto bindingLayout = createBindingLayout(m_device, m_resourceManager, passDesc);
   auto bindingSet    = createBindingSet(m_device, m_resourceManager, bindingLayout, passDesc);
 
+  const auto& fbInfo = passDesc.rendersToScene() ? m_frameManager.sceneFramebufferInfo() : m_frameManager.framebufferInfo();
+
   auto pipeline = PipelineVariant{};
   const auto bindlessLayout = passDesc.useBindlessTextures() ? m_resourceManager.bindlessTextureLayout() : nvrhi::BindingLayoutHandle{};
   switch (passDesc.type())
@@ -34,10 +36,10 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
       pipeline = createComputePipeline(m_device, bindingLayout, passDesc, m_shaderFactory);
       break;
     case ERenderPassType::Meshlet:
-      pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), m_shaderFactory, bindlessLayout);
+      pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, fbInfo, std::move(renderState), m_shaderFactory, bindlessLayout);
       break;
     case ERenderPassType::Graphics:
-      pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), std::move(renderState), m_shaderFactory, bindlessLayout);
+      pipeline = createGraphicPipeline(m_device, bindingLayout, passDesc, fbInfo, std::move(renderState), m_shaderFactory, bindlessLayout);
       break;
     default: NOT_IMPLEMENTED()
   }
@@ -48,7 +50,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     nvrhi::RenderState wireframeState;
     wireframeState.rasterState.fillMode = nvrhi::RasterFillMode::Wireframe;
     wireframeState.rasterState.cullMode = nvrhi::RasterCullMode::None;
-    wireframePipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), wireframeState, m_shaderFactory, bindlessLayout);
+    wireframePipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, fbInfo, wireframeState, m_shaderFactory, bindlessLayout);
   }
 
   nvrhi::MeshletPipelineHandle extraMeshletPipeline;
@@ -68,7 +70,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
       extraState.depthStencilState.depthWriteEnable  = false;
       setAlphaBlendState(extraState);
     }
-    extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, m_shaderFactory, bindlessLayout);
+    extraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, fbInfo, extraState, m_shaderFactory, bindlessLayout);
   }
 
   nvrhi::MeshletPipelineHandle doubleSidedMeshletPipeline;
@@ -77,14 +79,14 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
   {
     nvrhi::RenderState doubleSidedState;
     doubleSidedState.rasterState.cullMode = nvrhi::RasterCullMode::None;
-    doubleSidedMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, m_frameManager.framebufferInfo(), doubleSidedState, m_shaderFactory, bindlessLayout);
+    doubleSidedMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, fbInfo, doubleSidedState, m_shaderFactory, bindlessLayout);
 
     if (!passDesc.extraMeshletPipelineShaderName().empty())
     {
       CRenderPassDesc extraDesc{passDesc.passInstance(), ERenderPassType::Meshlet, passDesc.extraMeshletPipelineShaderName()};
       nvrhi::RenderState extraState = passDesc.hasExtraMeshletRenderState() ? passDesc.extraMeshletRenderState() : nvrhi::RenderState{};
       extraState.rasterState.cullMode = nvrhi::RasterCullMode::None;
-      doubleSidedExtraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, m_frameManager.framebufferInfo(), extraState, m_shaderFactory, bindlessLayout);
+      doubleSidedExtraMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, extraDesc, fbInfo, extraState, m_shaderFactory, bindlessLayout);
     }
   }
 

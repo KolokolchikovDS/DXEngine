@@ -17,7 +17,8 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::CullingDepth;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDepth"};
-    passDesc.addResource(pushConstantsDesc(sizeof(uint32)))
+    passDesc.setRendersToScene(true)
+            .addResource(pushConstantsDesc(sizeof(uint32)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))

@@ -42,6 +42,12 @@ namespace gfx
     return *this;
   }
 
+  CRenderPassDesc& CRenderPassDesc::setRendersToScene(bool value) noexcept
+  {
+    m_rendersToScene = value;
+    return *this;
+  }
+
   CRenderPassDesc& CRenderPassDesc::setExtraMeshletPipeline(FString shaderName)
   {
     m_extraMeshletPipelineShaderName = std::move(shaderName);

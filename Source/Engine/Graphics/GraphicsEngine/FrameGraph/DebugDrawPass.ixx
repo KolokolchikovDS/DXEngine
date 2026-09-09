@@ -16,7 +16,8 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::DebugDraw;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "DebugDraw"};
-    passDesc.addResource(pushConstantsDesc(sizeof(DebugLinesCount)))
+    passDesc.setRendersToScene(true)
+            .addResource(pushConstantsDesc(sizeof(DebugLinesCount)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(structuredBufferSrvDesc(EBufferInstance::DebugLinesRenderQueue));
 

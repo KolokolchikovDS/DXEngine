@@ -30,5 +30,6 @@ namespace gfx
     Composite,
 
     DebugDraw,
+    Tonemap,
   };
 }

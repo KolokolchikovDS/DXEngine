@@ -38,6 +38,7 @@ export namespace gfx
     bool gpuStatsEnabled = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
+    nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;
     nvrhi::DeviceHandle device;
   };
 }

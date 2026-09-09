@@ -25,8 +25,10 @@ namespace dx12
     uint64 fenceValue = 0;
     nvrhi::RefCountPtr<ID3D12Resource> swapChainBackbuffer{};
     nvrhi::TextureHandle backbufferTexture{};
+    nvrhi::TextureHandle sceneColorTexture;
     nvrhi::TextureHandle depthTexture;
     nvrhi::FramebufferHandle framebuffer{};
+    nvrhi::FramebufferHandle sceneFramebuffer{};
   };
 
   
@@ -46,7 +48,12 @@ namespace dx12
     nvrhi::IFramebuffer& currentFrameBuffer() { return framebuffer(m_currentBufferIndex); }
     const nvrhi::IFramebuffer& currentFrameBuffer() const { return framebuffer(m_currentBufferIndex); }
 
+    nvrhi::IFramebuffer& currentSceneFrameBuffer() { return sceneFramebuffer(m_currentBufferIndex); }
+    const nvrhi::IFramebuffer& currentSceneFrameBuffer() const { return sceneFramebuffer(m_currentBufferIndex); }
+
     const nvrhi::FramebufferInfoEx& framebufferInfo() const { return currentFrameBuffer().getFramebufferInfo(); }
+
+    const nvrhi::FramebufferInfoEx& sceneFramebufferInfo() const { return currentSceneFrameBuffer().getFramebufferInfo(); }
 
     core::WindowDimensions currentFrameBufferDimensions() const
     {
@@ -58,6 +65,7 @@ namespace dx12
     size_t currentBackBufferIndex() const { return m_currentBufferIndex; }
 
     nvrhi::TextureHandle depthTexture(size_t idx) const { return m_frameContexts[idx].depthTexture; }
+    nvrhi::TextureHandle sceneColorTexture(size_t idx) const { return m_frameContexts[idx].sceneColorTexture; }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
@@ -69,6 +77,7 @@ namespace dx12
     void resizeSwapChain();
 
     nvrhi::IFramebuffer& framebuffer(size_t index) const;
+    nvrhi::IFramebuffer& sceneFramebuffer(size_t index) const;
     FrameContext& currentFrameContext();
     FrameContext& frameContext(size_t index);
 

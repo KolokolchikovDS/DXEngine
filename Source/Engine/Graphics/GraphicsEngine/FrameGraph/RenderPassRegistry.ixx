@@ -16,6 +16,7 @@ import Engine.Graphics.InstanceCullLatePassRegistry;
 import Engine.Graphics.MeshletCullLatePassRegistry;
 import Engine.Graphics.MeshletCullUpdatePassRegistry;
 import Engine.Graphics.DebugDrawPassRegistry;
+import Engine.Graphics.TonemapPassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
 
@@ -57,6 +58,7 @@ namespace gfx
     registerFrustumDebugPass(builder, frameGraph);
 
     registerDebugDrawPass(builder, frameGraph);
+    registerTonemapPass(builder, frameGraph);
     registerScreenSpaceTextPass(builder, frameGraph);
     registerCompositePass(builder, frameGraph);
   }

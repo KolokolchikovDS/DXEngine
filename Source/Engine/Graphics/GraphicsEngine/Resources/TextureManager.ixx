@@ -18,6 +18,9 @@ namespace gfx
 
     // Backing scene depth-stencil attachment, exposed for HZB generation.
     SceneDepth,
+
+    // Backing HDR color attachment the scene renders into before post-processing.
+    SceneColor,
   };
 
   export class CTextureManager
@@ -55,6 +58,9 @@ namespace gfx
     {
       if (instance == ETextureInstance::SceneDepth)
         return m_frameManager.depthTexture(frameIndex);
+
+      if (instance == ETextureInstance::SceneColor)
+        return m_frameManager.sceneColorTexture(frameIndex);
 
       auto& texture = m_textures.at(instance);
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;

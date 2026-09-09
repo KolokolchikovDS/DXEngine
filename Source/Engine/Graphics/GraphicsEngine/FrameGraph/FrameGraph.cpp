@@ -46,6 +46,7 @@ namespace gfx
         case ERenderPassInstance::ScreenSpaceText:      return "ScreenSpaceText";
         case ERenderPassInstance::Composite:            return "Composite";
         case ERenderPassInstance::DebugDraw:            return "DebugDraw";
+        case ERenderPassInstance::Tonemap:              return "Tonemap";
         default:                                        return "?";
       }
     }

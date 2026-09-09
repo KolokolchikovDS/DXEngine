@@ -58,7 +58,7 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
 {
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   beginFrame();
-  m_renderResources.updateResources(renderInfo, m_frameManager.framebufferInfo());
+  m_renderResources.updateResources(renderInfo, m_frameManager.sceneFramebufferInfo());
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
 }
@@ -76,7 +76,8 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   core::ProfileCpu cpuProfile(__FUNCTION__, c_gfxColor);
 
   RenderFrameContext context;
-  context.pFrameBuffer = &m_frameManager.currentFrameBuffer();
+  context.pFrameBuffer        = &m_frameManager.currentSceneFrameBuffer();
+  context.pPresentFrameBuffer = &m_frameManager.currentFrameBuffer();
 
   context.counts.instanceCount   = renderInfo.instanceTransforms.size();
   context.counts.glyphCount      = renderInfo.characters.size();

@@ -24,6 +24,7 @@ namespace gfx
       passDesc.setUseBindlessTextures(true)
               .setWireframeVariant(true)
               .setDoubleSidedVariant(true)
+              .setRendersToScene(true)
               .addResource(pushConstantsDesc(sizeof(uint32)))
               .addResource(constantBufferDesc(EBufferInstance::FrameData))
               .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
@@ -46,19 +47,24 @@ namespace gfx
       {
         const bool preview = (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
 
+        // The scene background clears to opaque white with a zero alpha. The tonemap pass keeps
+        // the zero-alpha background as display white and tonemaps everything that was drawn,
+        // so the empty sky stays pure white like the old LDR clear.
+        const nvrhi::Color clearColor{1.0f, 1.0f, 1.0f, 0.0f};
+
         if (clearAttachments)
         {
           // Early pass: in the culling preview it is skipped; the dedicated camera-1 depth pass
           // (CullingDepth) renders the early set from the culling camera to seed the HZB.
           if (preview)
             return;
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
           nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
         }
         else if (preview)
         {
           // Late pass in the preview mode re-clears the frame because the early pass did not run.
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, nvrhi::Color(1.0f));
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
           nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1, 0);
         }
 
