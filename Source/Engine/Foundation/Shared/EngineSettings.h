@@ -98,8 +98,10 @@
 #define CONE_CULL_MARGIN 0.02f
 
 // Share of the theoretical worst-case meshlet count the transient culling buffers are sized to.
+// The candidate/instance buffers hold the early phase plus the appended late phase within one
+// frame (the update pass re-tests the early meshlets), so the budget covers ~2x worst case.
 // Excess candidates are dropped; raise if visible artifacts appear.
-#define MESHLET_CANDIDATE_BUDGET_FACTOR 1.05f
+#define MESHLET_CANDIDATE_BUDGET_FACTOR 2.2f
 
 // ---------- Meshlet building (mesh LODs) ----------
 #define MESHLET_CONE_WEIGHT 0.75f

@@ -155,7 +155,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   {
     uint visibleInstanceIdx = baseVisibleSlot + waveVisiblePrefix;
 
-    if (visibleInstanceIdx < g_instanceCount)
+    // The late phase appends after the early instances within the same frame (the reset
+    // between phases only restarts the visible-meshlet lists), so slots may reach up to
+    // twice the instance count. The buffer is reserved accordingly in the uploader.
+    if (visibleInstanceIdx < g_instanceCount * 2)
     {
       InstanceMatrices instanceMatrices;
       instanceMatrices.world = world;

@@ -266,7 +266,7 @@ void MS(
     float4 vPosH   = processVertexToH(vPosL, instanceMvp);
     float3 normalL = loadVertexNormal(meshletRi.vertexOffset + gtid);
     processVertexToClip(vPosH, gtid);
-    
+
     vertices[gtid].posH          = vPosH;
     vertices[gtid].uv            = loadVertexUV(meshletRi.vertexOffset + gtid);
     vertices[gtid].normalW       = normalize(mul(normalL, (float3x3)world));
@@ -276,6 +276,10 @@ void MS(
     vertices[gtid].tangentW      = normalize(mul(loadVertexTangent(meshletRi.vertexOffset + gtid), (float3x3)world));
     vertices[gtid].tangentSign   = tangentSign(meshletRi.vertexOffset + gtid);
   }
+
+  // The vertex positions above are produced by other lanes of the same mesh workgroup;
+  // synchronize the groupshared clip cache before the primitive culling reads it.
+  GroupMemoryBarrierWithGroupSync();
 
   [flatten] if (gtid < triangleCount)
   {

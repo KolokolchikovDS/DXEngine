@@ -82,7 +82,8 @@ void gfx::CSceneUploader::updateResources(
     meshletCandidates.reserve(cmdList, m_maxVisibleMeshlets);
     visibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
     transparentVisibleMeshlets.reserve(cmdList, m_maxVisibleMeshlets);
-    visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size());
+    // Early + appended late instances share the buffer within one frame (see ResetCounters).
+    visibleInstanceMatrices.reserve(cmdList, renderInfo.instanceTransforms.size() * 2);
 
     // The visibility bitmasks are indexed by global meshlet/instance indices, so they must cover
     // every uploaded meshlet and instance, not just a fixed initial cap.
