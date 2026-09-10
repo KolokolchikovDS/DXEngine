@@ -17,14 +17,21 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::CullingDepth;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDepth"};
-    passDesc.setRendersToScene(true)
+    passDesc.setUseBindlessTextures(true)
+            .setRendersToScene(true)
             .addResource(pushConstantsDesc(sizeof(uint32)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))
             .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleMeshlets))
             .addResource(structuredBufferSrvDesc(EBufferInstance::VisibleInstanceMatrices))
-            .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts));
+            .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
+            .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
+            .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+            .addResource(samplerDesc(ESamplerInstance::PointWrap))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
@@ -41,6 +48,7 @@ namespace gfx
 
       auto state = createMeshletState(pass, context.pFrameBuffer, pass.meshletPipeline());
       state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
+      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
       cmdList->setMeshletState(state);
 
       constexpr uint32 opaqueDrawListIndex = 0;

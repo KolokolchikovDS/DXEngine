@@ -283,13 +283,14 @@ namespace
         result.vertexPos.push_back(vertexPos);
 
         VertexAttribute vertexAttr;
-        vertexAttr.normal     = sourceVertex.normal;
-        vertexAttr.tu         = sourceVertex.tu;
-        vertexAttr.tv         = sourceVertex.tv;
-        vertexAttr.tangent    = sourceVertex.tangent;
-        vertexAttr.padd       = 0;
-        vertexAttr.padding[0] = 0.0f;
-        vertexAttr.padding[1] = 0.0f;
+        vertexAttr.normal  = sourceVertex.normal;
+        vertexAttr.tu      = sourceVertex.tu;
+        vertexAttr.tv      = sourceVertex.tv;
+        vertexAttr.tangent = sourceVertex.tangent;
+        vertexAttr.padd    = 0;
+        vertexAttr.tu1     = sourceVertex.tu1;
+        vertexAttr.tv1     = sourceVertex.tv1;
+        vertexAttr.padding = 0.0f;
         result.vertexAttrs.push_back(vertexAttr);
       }
 

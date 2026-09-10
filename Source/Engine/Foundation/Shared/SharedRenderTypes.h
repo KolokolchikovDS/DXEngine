@@ -197,6 +197,8 @@ struct RawVertex
   UINT32 normal; // 10-10-10-2
   FLOAT16 tu;
   FLOAT16 tv;
+  FLOAT16 tu1;
+  FLOAT16 tv1;
 };
 
 struct VertexPosition
@@ -214,7 +216,9 @@ struct VertexAttribute
   FLOAT16 tv;
   UINT16 tangent; // 8-8 octahedral
   UINT16 padd;
-  float padding[2];
+  FLOAT16 tu1;
+  FLOAT16 tv1;
+  float padding;
 };
 
 struct Meshlet
@@ -295,6 +299,20 @@ enum
   MATERIAL_FLAG_ALPHA_MASK = 1 << 5,
   MATERIAL_FLAG_TRANSPARENT = 1 << 6,
   MATERIAL_FLAG_SPEC_GLOSS = 1 << 7,
+  MATERIAL_FLAG_DOUBLE_SIDED = 1 << 8,
+  MATERIAL_FLAG_UNLIT = 1 << 9,
+  MATERIAL_FLAG_SAMPLER_POINT = 1 << 10,
+  MATERIAL_FLAG_SAMPLER_CLAMP = 1 << 11,
+};
+
+// Per-texture UV mapping from glTF: effective texCoord channel plus the
+// KHR_texture_transform (offset/scale/rotation, spec order: offset + R * S * uv).
+struct GpuUvTransform
+{
+  FLOAT2 offset;
+  FLOAT2 scale;
+  float rotation;
+  UINT32 texCoord;
 };
 
 struct GpuMaterialData
@@ -309,5 +327,18 @@ struct GpuMaterialData
   FLOAT4 emissiveFactor;
   FLOAT2 metallicRoughnessFactor;
   float alphaCutoff;
-  float padding;
+  float normalScale;
+  float occlusionStrength;
+  float emissiveStrength;
+  float padding0;
+  FLOAT4 specularColorFactor; // rgb = specular color, w = specular factor (KHR_materials_specular)
+  float ior; // index of refraction (KHR_materials_ior), drives the dielectric F0
+  float padding1;
+  float padding2;
+  float padding3;
+  GpuUvTransform baseColorTransform;
+  GpuUvTransform metallicRoughnessTransform;
+  GpuUvTransform normalTransform;
+  GpuUvTransform occlusionTransform;
+  GpuUvTransform emissiveTransform;
 };

@@ -17,6 +17,19 @@ float3 decodeScale(uint16_t scaleX, uint16_t scaleY, uint16_t scaleZ)
   return float3(f16tof32(scaleX), f16tof32(scaleY), f16tof32(scaleZ));
 }
 
+float2 resolveMaterialUv(float2 uv0, float2 uv1, GpuUvTransform transform)
+{
+  float2 uv = transform.texCoord == 1 ? uv1 : uv0;
+  // Identity fast path: materials without KHR_texture_transform skip the trig.
+  if (transform.rotation == 0.0f && all(transform.offset == 0.0f) && all(transform.scale == 1.0f))
+    return uv;
+  // Spec order: offset + R(rotation) * S(scale) * uv.
+  float cosR  = cos(transform.rotation);
+  float sinR  = sin(transform.rotation);
+  float2 scaled = uv * transform.scale;
+  return transform.offset + float2(cosR * scaled.x - sinR * scaled.y, sinR * scaled.x + cosR * scaled.y);
+}
+
 float4x4 buildWorldMatrix(float3 position, float4 rotation, float3 scale)
 {
   float x = rotation.x;

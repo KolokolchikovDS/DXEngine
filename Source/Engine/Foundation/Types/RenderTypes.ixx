@@ -94,6 +94,42 @@ export namespace core
   {
     int32 imageIndex{-1};
     uint32 uvChannel{0};
+    int32 samplerIndex{-1};
+    Vec2 uvOffset{0.0f, 0.0f};
+    Vec2 uvScale{1.0f, 1.0f};
+    float uvRotation{0.0f};
+    bool hasTransform{false};
+  };
+
+  enum class ESamplerMagFilter : uint8
+  {
+    Nearest,
+    Linear
+  };
+
+  enum class ESamplerMinFilter : uint8
+  {
+    Nearest,
+    Linear,
+    NearestMipmapNearest,
+    LinearMipmapNearest,
+    NearestMipmapLinear,
+    LinearMipmapLinear
+  };
+
+  enum class ESamplerWrap : uint8
+  {
+    Clamp,
+    Repeat,
+    Mirror
+  };
+
+  struct RawSamplerData
+  {
+    ESamplerMagFilter magFilter{ESamplerMagFilter::Linear};
+    ESamplerMinFilter minFilter{ESamplerMinFilter::LinearMipmapLinear};
+    ESamplerWrap wrapS{ESamplerWrap::Repeat};
+    ESamplerWrap wrapT{ESamplerWrap::Repeat};
   };
 
   enum class EAlphaMode : uint8
@@ -119,6 +155,16 @@ export namespace core
     EAlphaMode alphaMode{EAlphaMode::Opaque};
     float alphaCutoff{0.5f};
     bool hasSpecGloss{false};
+    bool doubleSided{false};
+    bool unlit{false};
+
+    float normalScale{1.0f};
+    float occlusionStrength{1.0f};
+    float emissiveStrength{1.0f};
+
+    float specularFactor{1.0f};
+    Vec3 specularColorFactor{1.0f, 1.0f, 1.0f};
+    float ior{1.5f};
 
     FString debugName;
   };
@@ -166,6 +212,7 @@ export namespace core
   struct RawSceneData
   {
     FVector<RawTextureData> images;
+    FVector<RawSamplerData> samplers;
     FVector<RawMaterialData> materials;
     FVector<RawMeshData> meshes;
     FVector<RawNode> nodes;

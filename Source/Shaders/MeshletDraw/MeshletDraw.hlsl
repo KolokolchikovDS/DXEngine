@@ -26,6 +26,9 @@ StructuredBuffer<GpuMaterialData> g_materials : register(t6);
 StructuredBuffer<MeshletRenderItem> g_transparentMeshletRenderItems : register(t7);
 
 SamplerState g_linearSampler : register(s0);
+SamplerState g_linearClampSampler : register(s1);
+SamplerState g_pointWrapSampler : register(s2);
+SamplerState g_pointClampSampler : register(s3);
 
 Texture2D g_textures[] : register(t0, space1);
 
@@ -39,7 +42,22 @@ struct MeshOutput
   float3 debugColor : TEXCOORD4;
   float3 tangentW : TEXCOORD5;
   float tangentSign : TEXCOORD6;
+  float2 uv1 : TEXCOORD7;
 };
+
+float4 sampleMaterialTexture(uint textureIndex, float2 uv, uint materialFlags)
+{
+  Texture2D tex = g_textures[textureIndex];
+  if (materialFlags & MATERIAL_FLAG_SAMPLER_POINT)
+  {
+    if (materialFlags & MATERIAL_FLAG_SAMPLER_CLAMP)
+      return tex.Sample(g_pointClampSampler, uv);
+    return tex.Sample(g_pointWrapSampler, uv);
+  }
+  if (materialFlags & MATERIAL_FLAG_SAMPLER_CLAMP)
+    return tex.Sample(g_linearClampSampler, uv);
+  return tex.Sample(g_linearSampler, uv);
+}
 
 struct PrimitiveOutput
 {
@@ -63,6 +81,15 @@ float3 loadVertexLocalPos(uint vertexIndex)
 float2 loadVertexUV(uint vertexIndex)
 {
   uint byteOffset = vertexIndex * 20 + 4;
+
+  uint packed = g_vertexAttrs.Load(byteOffset);
+
+  return float2(f16tof32(packed & 0xFFFF), f16tof32(packed >> 16));
+}
+
+float2 loadVertexUV1(uint vertexIndex)
+{
+  uint byteOffset = vertexIndex * 20 + 12;
 
   uint packed = g_vertexAttrs.Load(byteOffset);
 
@@ -182,7 +209,7 @@ uint3 unpackTriangle(uint packedTri)
   return uint3(indexA, indexB, indexC);
 }
 
-bool cullPrimitive(uint3 unpackedTri)
+bool cullPrimitive(uint3 unpackedTri, bool materialDoubleSided)
 {
   uint indexA = unpackedTri.x;
   uint indexB = unpackedTri.y;
@@ -199,7 +226,7 @@ bool cullPrimitive(uint3 unpackedTri)
 
   // In the culling preview the render camera may look at the back of the geometry, so the
   // software backface rejection must be disabled together with the rasterizer backface cull.
-  bool doubleSided = (g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
+  bool doubleSided = materialDoubleSided || (g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
   culled = culled || (doubleSided ? false : (edgeB.x * edgeC.y > edgeB.y * edgeC.x));
 
   float2 bmin  = min(clipA, min(clipB, clipC));
@@ -259,6 +286,7 @@ void MS(
 
   uint materialIndex = meshletRi.materialIndex;
   GpuMaterialData material = g_materials[materialIndex];
+  bool msDoubleSided = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0;
 
   [flatten] if (gtid < vertexCount)
   {
@@ -269,6 +297,7 @@ void MS(
 
     vertices[gtid].posH          = vPosH;
     vertices[gtid].uv            = loadVertexUV(meshletRi.vertexOffset + gtid);
+    vertices[gtid].uv1           = loadVertexUV1(meshletRi.vertexOffset + gtid);
     vertices[gtid].normalW       = normalize(mul(normalL, (float3x3)world));
     vertices[gtid].posW          = mul(float4(vPosL, 1.0f), world).xyz;
     vertices[gtid].materialIndex = materialIndex;
@@ -287,7 +316,7 @@ void MS(
     uint3 unpackedTri  = unpackTriangle(g_meshletTriangles[triangleIndex]);
     
     triangles[gtid]       = unpackedTri;
-    primitives[gtid].cull = cullPrimitive(unpackedTri);
+    primitives[gtid].cull = cullPrimitive(unpackedTri, msDoubleSided);
   }
 }
 
@@ -304,7 +333,10 @@ MaterialParams resolveMaterialParams(GpuMaterialData material, float3 baseColor,
 
   float roughness = material.metallicRoughnessFactor.y;
   float metalness = material.metallicRoughnessFactor.x;
-  float3 dielectricRf0 = float3(0.04f, 0.04f, 0.04f);
+  // KHR_materials_ior: dielectric F0 from the index of refraction (0.04 at the default 1.5),
+  // scaled by KHR_materials_specular factor and color.
+  float iorF0 = pow(saturate((material.ior - 1.0f) / (material.ior + 1.0f)), 2.0f);
+  float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * material.specularColorFactor.a;
 
   if (hasMR)
   {
@@ -399,22 +431,43 @@ PSOutput PS(MeshOutput input)
 
   GpuMaterialData material = g_materials[input.materialIndex];
 
-  float4 baseColorSample = g_textures[material.baseColorTextureIndex].Sample(g_linearSampler, input.uv);
+  float2 baseColorUv = resolveMaterialUv(input.uv, input.uv1, material.baseColorTransform);
+  float4 baseColorSample = sampleMaterialTexture(material.baseColorTextureIndex, baseColorUv, material.flags);
 
   if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
     clip(baseColorSample.a - material.alphaCutoff);
 
+  float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
+
+  float3 emissive = 0.0f;
+  if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
+  {
+    float2 emissiveUv = resolveMaterialUv(input.uv, input.uv1, material.emissiveTransform);
+    emissive = sampleMaterialTexture(material.emissiveTextureIndex, emissiveUv, material.flags).rgb *
+               material.emissiveFactor.rgb * material.emissiveStrength;
+  }
+
+  // KHR_materials_unlit: base color (+ emissive) with no lighting, AO, or normal mapping.
+  if (material.flags & MATERIAL_FLAG_UNLIT)
+  {
+    output.color = float4(baseColorSample.rgb * material.baseColorFactor.rgb + emissive, alpha);
+    return output;
+  }
+
+  float2 mrUv = resolveMaterialUv(input.uv, input.uv1, material.metallicRoughnessTransform);
   float4 mrSample = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS)
-                        ? g_textures[material.metallicRoughnessTextureIndex].Sample(g_linearSampler, input.uv)
+                        ? sampleMaterialTexture(material.metallicRoughnessTextureIndex, mrUv, material.flags)
                         : float4(0.0f, 0.0f, 0.0f, 0.0f);
 
   const MaterialParams params = resolveMaterialParams(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {
+    float2 normalUv = resolveMaterialUv(input.uv, input.uv1, material.normalTransform);
     float3 tangent   = normalize(input.tangentW);
     float3 bitangent = normalize(cross(normal, tangent)) * input.tangentSign;
-    float3 normalSample = g_textures[material.normalTextureIndex].Sample(g_linearSampler, input.uv).xyz * 2.0f - 1.0f;
+    float3 normalSample = sampleMaterialTexture(material.normalTextureIndex, normalUv, material.flags).xyz * 2.0f - 1.0f;
+    normalSample.xy    *= material.normalScale;
     normalSample.z      = sqrt(saturate(1.0f - dot(normalSample.xy, normalSample.xy)));
     normal = normalize(mul(normalSample, float3x3(tangent, bitangent, normal)));
   }
@@ -423,18 +476,17 @@ PSOutput PS(MeshOutput input)
 
   float ao = 1.0f;
   if (material.flags & MATERIAL_FLAG_HAS_OCCLUSION)
-    ao = g_textures[material.occlusionTextureIndex].Sample(g_linearSampler, input.uv).r;
+  {
+    float2 occlusionUv = resolveMaterialUv(input.uv, input.uv1, material.occlusionTransform);
+    float occlusionSample = sampleMaterialTexture(material.occlusionTextureIndex, occlusionUv, material.flags).r;
+    ao = 1.0f + material.occlusionStrength * (occlusionSample - 1.0f);
+  }
 
   float3 ambient = calcAmbient(params.albedo, normal, ao);
   float3 lit = (g_frameData.renderMode == RENDER_MODE_LIT)
                    ? calcSunLighting(params.albedo, params.rf0, normal, viewDir, params.linearRoughness)
                    : calcLocalLighting(params.albedo, params.rf0, normal, viewDir, input.posW, params.linearRoughness);
 
-  float3 emissive = 0.0f;
-  if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
-    emissive = g_textures[material.emissiveTextureIndex].Sample(g_linearSampler, input.uv).rgb * material.emissiveFactor.rgb;
-
-  float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
   output.color = float4(ambient + lit + emissive, alpha);
   return output;
 }

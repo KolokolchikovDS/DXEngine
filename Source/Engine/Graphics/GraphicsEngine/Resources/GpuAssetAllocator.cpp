@@ -57,6 +57,16 @@ gfx::CGpuAssetAllocator::CGpuAssetAllocator(nvrhi::DeviceHandle device, CBufferM
     defaultMaterial.baseColorFactor = Vec4{1.0f, 1.0f, 1.0f, 1.0f};
     defaultMaterial.emissiveFactor = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
     defaultMaterial.metallicRoughnessFactor = Vec2{1.0f, 1.0f};
+    defaultMaterial.normalScale = 1.0f;
+    defaultMaterial.occlusionStrength = 1.0f;
+    defaultMaterial.emissiveStrength = 1.0f;
+    defaultMaterial.specularColorFactor = Vec4{1.0f, 1.0f, 1.0f, 1.0f};
+    defaultMaterial.ior = 1.5f;
+    defaultMaterial.baseColorTransform.scale = {1.0f, 1.0f};
+    defaultMaterial.metallicRoughnessTransform.scale = {1.0f, 1.0f};
+    defaultMaterial.normalTransform.scale = {1.0f, 1.0f};
+    defaultMaterial.occlusionTransform.scale = {1.0f, 1.0f};
+    defaultMaterial.emissiveTransform.scale = {1.0f, 1.0f};
     materials.appendData(cmdList, &defaultMaterial, 1);
   }
   cmdList->close();

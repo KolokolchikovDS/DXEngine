@@ -35,10 +35,14 @@ namespace gfx
               .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
               .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
               .addResource(structuredBufferSrvDesc(EBufferInstance::TransparentVisibleMeshlets))
-              .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap));
+              .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
+              .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+              .addResource(samplerDesc(ESamplerInstance::PointWrap))
+              .addResource(samplerDesc(ESamplerInstance::PointClamp));
 
       nvrhi::RenderState transparentState;
       setAlphaBlendState(transparentState);
+      transparentState.rasterState.cullMode                  = nvrhi::RasterCullMode::None;
       transparentState.depthStencilState.depthTestEnable     = true;
       transparentState.depthStencilState.depthWriteEnable    = false;
       passDesc.setExtraMeshletPipeline("MeshletDraw", transparentState);
@@ -106,7 +110,12 @@ namespace gfx
         cmdList->dispatchMeshIndirect(sizeof(DispatchIndirectArgs), 1);
       };
 
-      frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
+      // Backface rejection is done in software per triangle (cullPrimitive) so the
+      // per-material doubleSided flag can be honored; the rasterizer cull stays off.
+      nvrhi::RenderState baseState;
+      baseState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+
+      frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), baseState));
     }
   }
 

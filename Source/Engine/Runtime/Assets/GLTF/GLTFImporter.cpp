@@ -161,17 +161,46 @@ namespace
     return -1;
   }
 
+  uint32 resolveUvChannel(const fastgltf::TextureInfo& info, std::string_view debugName)
+  {
+    uint32 channel = static_cast<uint32>(info.texCoordIndex);
+    if (info.transform && info.transform->texCoordIndex.has_value())
+      channel = static_cast<uint32>(*info.transform->texCoordIndex);
+    // Only TEXCOORD_0/1 reach the GPU vertex format; higher sets fall back to 0.
+    if (channel > 1)
+    {
+      logWarning("Texture uses unsupported texCoord ", channel, ", falling back to 0: ", debugName);
+      channel = 0;
+    }
+    return channel;
+  }
+
+  void fillTextureSlot(core::TextureSlot& slot, const fastgltf::TextureInfo& info, const fastgltf::Asset& asset, std::string_view debugName)
+  {
+    const auto& texture = asset.textures[info.textureIndex];
+    slot.imageIndex     = resolveTextureImageIndex(texture);
+    slot.uvChannel      = resolveUvChannel(info, debugName);
+    if (texture.samplerIndex.has_value())
+      slot.samplerIndex = static_cast<int32>(*texture.samplerIndex);
+    if (info.transform)
+    {
+      slot.hasTransform = true;
+      slot.uvOffset     = {info.transform->uvOffset[0], info.transform->uvOffset[1]};
+      slot.uvScale      = {info.transform->uvScale[0], info.transform->uvScale[1]};
+      slot.uvRotation   = info.transform->rotation;
+    }
+  }
+
   core::TextureSlot makeTextureSlot(
       const fastgltf::Optional<fastgltf::TextureInfo>& info,
-      const fastgltf::Asset& asset)
+      const fastgltf::Asset& asset,
+      std::string_view debugName = {})
   {
     core::TextureSlot slot;
     if (!info.has_value())
       return slot;
 
-    const auto& texture = asset.textures[info->textureIndex];
-    slot.imageIndex     = resolveTextureImageIndex(texture);
-    slot.uvChannel      = static_cast<uint32>(info->texCoordIndex);
+    fillTextureSlot(slot, *info, asset, debugName);
     return slot;
   }
 
@@ -181,12 +210,26 @@ namespace
     result.debugName = FString{mat.name.c_str()};
 
     const auto& pbr          = mat.pbrData;
-    result.baseColor         = makeTextureSlot(pbr.baseColorTexture, asset);
-    result.metallicRoughness = makeTextureSlot(pbr.metallicRoughnessTexture, asset);
+    result.baseColor         = makeTextureSlot(pbr.baseColorTexture, asset, result.debugName);
+    result.metallicRoughness = makeTextureSlot(pbr.metallicRoughnessTexture, asset, result.debugName);
     result.metallicFactor    = pbr.metallicFactor;
     result.roughnessFactor   = pbr.roughnessFactor;
     result.baseColorFactor   = {pbr.baseColorFactor[0], pbr.baseColorFactor[1],
                                 pbr.baseColorFactor[2], pbr.baseColorFactor[3]};
+
+    result.doubleSided = mat.doubleSided;
+    result.unlit       = mat.unlit;
+    result.ior         = mat.ior;
+    result.emissiveStrength = mat.emissiveStrength;
+
+    if (mat.specular)
+    {
+      result.specularFactor      = mat.specular->specularFactor;
+      result.specularColorFactor = {mat.specular->specularColorFactor[0], mat.specular->specularColorFactor[1],
+                                    mat.specular->specularColorFactor[2]};
+      if (mat.specular->specularTexture.has_value() || mat.specular->specularColorTexture.has_value())
+        logWarning("KHR_materials_specular textures are not supported, using factors only: ", result.debugName);
+    }
 
     if (mat.specularGlossiness)
     {
@@ -205,19 +248,33 @@ namespace
 
     if (mat.normalTexture.has_value())
     {
-      const auto& tex = asset.textures[mat.normalTexture->textureIndex];
-      result.normal.imageIndex = resolveTextureImageIndex(tex);
-      result.normal.uvChannel  = static_cast<uint32>(mat.normalTexture->texCoordIndex);
+      fillTextureSlot(result.normal, *mat.normalTexture, asset, result.debugName);
+      result.normalScale = mat.normalTexture->scale;
     }
     if (mat.occlusionTexture.has_value())
     {
-      const auto& tex = asset.textures[mat.occlusionTexture->textureIndex];
-      result.occlusion.imageIndex = resolveTextureImageIndex(tex);
+      fillTextureSlot(result.occlusion, *mat.occlusionTexture, asset, result.debugName);
+      result.occlusionStrength = mat.occlusionTexture->strength;
     }
 
-    result.emissive       = makeTextureSlot(mat.emissiveTexture, asset);
+    result.emissive       = makeTextureSlot(mat.emissiveTexture, asset, result.debugName);
     result.emissiveFactor = {mat.emissiveFactor[0], mat.emissiveFactor[1],
                              mat.emissiveFactor[2], 0.0f};
+
+    if (mat.clearcoat)
+      logWarning("KHR_materials_clearcoat is not supported and will be ignored: ", result.debugName);
+    if (mat.sheen)
+      logWarning("KHR_materials_sheen is not supported and will be ignored: ", result.debugName);
+    if (mat.iridescence)
+      logWarning("KHR_materials_iridescence is not supported and will be ignored: ", result.debugName);
+    if (mat.anisotropy)
+      logWarning("KHR_materials_anisotropy is not supported and will be ignored: ", result.debugName);
+    if (mat.volume)
+      logWarning("KHR_materials_volume is not supported and will be ignored: ", result.debugName);
+    if (mat.diffuseTransmission)
+      logWarning("KHR_materials_diffuse_transmission is not supported and will be ignored: ", result.debugName);
+    if (mat.packedNormalMetallicRoughnessTexture.has_value() || mat.packedOcclusionRoughnessMetallicTextures)
+      logWarning("MSFT packing extensions are not supported and will be ignored: ", result.debugName);
 
     switch (mat.alphaMode)
     {
@@ -229,7 +286,11 @@ namespace
     {
       if (mat.transmission && mat.transmission->transmissionFactor > 0.0f)
       {
-        result.alphaMode         = core::EAlphaMode::Blend;
+        // No refraction pass exists: transmissive surfaces fall back to plain alpha
+        // blending driven by the transmission factor (textures are not evaluated).
+        if (mat.transmission->transmissionTexture.has_value())
+          logWarning("KHR_materials_transmission texture is not supported, using the factor only: ", result.debugName);
+        result.alphaMode           = core::EAlphaMode::Blend;
         result.baseColorFactor.w() = 1.0f - mat.transmission->transmissionFactor;
       }
       else if (result.baseColorFactor.w() < 1.0f)
@@ -342,6 +403,30 @@ namespace
               });
         });
 
+    processAttribute(
+        asset,
+        primitive,
+        "TEXCOORD_1",
+        [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
+        {
+          fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
+              ass,
+              acc,
+              [&](fastgltf::math::fvec2 uv, std::size_t idx)
+              {
+                result.vertices[idx].tu1 = meshopt_quantizeHalf(uv.x());
+                result.vertices[idx].tv1 = meshopt_quantizeHalf(uv.y());
+              });
+        });
+
+    if (primitive.findAttribute("COLOR_0") != primitive.attributes.end())
+      logWarning("COLOR_0 vertex colors are not supported and will be ignored");
+    if (primitive.findAttribute("JOINTS_0") != primitive.attributes.end() ||
+        primitive.findAttribute("WEIGHTS_0") != primitive.attributes.end())
+      logWarning("Skinning (JOINTS/WEIGHTS) is not supported and will be ignored");
+    if (!primitive.targets.empty())
+      logWarning("Morph targets are not supported and will be ignored");
+
     if (primitive.materialIndex.has_value())
       result.materialIdx = static_cast<int32>(primitive.materialIndex.value());
 
@@ -436,6 +521,52 @@ namespace
     }
   }
 
+  core::ESamplerMagFilter importMagFilter(const fastgltf::Optional<fastgltf::Filter>& filter)
+  {
+    if (filter.has_value() && filter.value() == fastgltf::Filter::Nearest)
+      return core::ESamplerMagFilter::Nearest;
+    return core::ESamplerMagFilter::Linear;
+  }
+
+  core::ESamplerMinFilter importMinFilter(const fastgltf::Optional<fastgltf::Filter>& filter)
+  {
+    if (!filter.has_value())
+      return core::ESamplerMinFilter::LinearMipmapLinear;
+    switch (filter.value())
+    {
+      case fastgltf::Filter::Nearest: return core::ESamplerMinFilter::Nearest;
+      case fastgltf::Filter::Linear: return core::ESamplerMinFilter::Linear;
+      case fastgltf::Filter::NearestMipMapNearest: return core::ESamplerMinFilter::NearestMipmapNearest;
+      case fastgltf::Filter::LinearMipMapNearest: return core::ESamplerMinFilter::LinearMipmapNearest;
+      case fastgltf::Filter::NearestMipMapLinear: return core::ESamplerMinFilter::NearestMipmapLinear;
+      default: return core::ESamplerMinFilter::LinearMipmapLinear;
+    }
+  }
+
+  core::ESamplerWrap importWrap(fastgltf::Wrap wrap)
+  {
+    switch (wrap)
+    {
+      case fastgltf::Wrap::ClampToEdge: return core::ESamplerWrap::Clamp;
+      case fastgltf::Wrap::MirroredRepeat: return core::ESamplerWrap::Mirror;
+      default: return core::ESamplerWrap::Repeat;
+    }
+  }
+
+  void processSamplers(const fastgltf::Asset& asset, core::RawSceneData& scene)
+  {
+    scene.samplers.reserve(asset.samplers.size());
+    for (const auto& sampler : asset.samplers)
+    {
+      core::RawSamplerData raw;
+      raw.magFilter = importMagFilter(sampler.magFilter);
+      raw.minFilter = importMinFilter(sampler.minFilter);
+      raw.wrapS     = importWrap(sampler.wrapS);
+      raw.wrapT     = importWrap(sampler.wrapT);
+      scene.samplers.push_back(raw);
+    }
+  }
+
   void processLights(const fastgltf::Asset& asset, core::RawSceneData& scene)
   {
     scene.lights.reserve(asset.lights.size());
@@ -518,13 +649,25 @@ namespace
     for (const auto& image : asset.images)
       scene.images.push_back(extractImage(asset, image, baseDir));
 
+    processSamplers(asset, scene);
+
     scene.materials.reserve(asset.materials.size());
     for (const auto& mat : asset.materials)
       scene.materials.push_back(extractMaterial(asset, mat));
 
     for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
+    {
       for (const auto& primitive : asset.meshes[meshIdx].primitives)
+      {
+        // The meshlet pipeline only draws triangle lists; points/lines/fans/strips are skipped.
+        if (primitive.type != fastgltf::PrimitiveType::Triangles)
+        {
+          logWarning("Skipping non-triangle primitive (type ", static_cast<int>(primitive.type), ") in mesh ", meshIdx);
+          continue;
+        }
         scene.meshes.push_back(processPrimitive(asset, primitive, static_cast<int32>(meshIdx)));
+      }
+    }
 
     processNodes(asset, scene);
     filterNodesToScene(asset, scene, sceneRootNodes(asset));

@@ -29,6 +29,19 @@ namespace
     return hash;
   }
 
+  void hashTextureSlot(auto& mix, const core::TextureSlot& slot)
+  {
+    mix(static_cast<uint64>(slot.imageIndex));
+    mix(static_cast<uint64>(slot.uvChannel));
+    mix(static_cast<uint64>(slot.samplerIndex));
+    mix(std::bit_cast<uint32>(slot.uvOffset.x()));
+    mix(std::bit_cast<uint32>(slot.uvOffset.y()));
+    mix(std::bit_cast<uint32>(slot.uvScale.x()));
+    mix(std::bit_cast<uint32>(slot.uvScale.y()));
+    mix(std::bit_cast<uint32>(slot.uvRotation));
+    mix(slot.hasTransform ? 1u : 0u);
+  }
+
   uint64 materialHash(const core::RawMaterialData& material)
   {
     uint64 hash = 1469598103934665603ull;
@@ -37,16 +50,11 @@ namespace
       hash ^= value;
       hash *= 1099511628211ull;
     };
-    mix(static_cast<uint64>(material.baseColor.imageIndex));
-    mix(static_cast<uint64>(material.baseColor.uvChannel));
-    mix(static_cast<uint64>(material.metallicRoughness.imageIndex));
-    mix(static_cast<uint64>(material.metallicRoughness.uvChannel));
-    mix(static_cast<uint64>(material.normal.imageIndex));
-    mix(static_cast<uint64>(material.normal.uvChannel));
-    mix(static_cast<uint64>(material.occlusion.imageIndex));
-    mix(static_cast<uint64>(material.occlusion.uvChannel));
-    mix(static_cast<uint64>(material.emissive.imageIndex));
-    mix(static_cast<uint64>(material.emissive.uvChannel));
+    hashTextureSlot(mix, material.baseColor);
+    hashTextureSlot(mix, material.metallicRoughness);
+    hashTextureSlot(mix, material.normal);
+    hashTextureSlot(mix, material.occlusion);
+    hashTextureSlot(mix, material.emissive);
     mix(std::bit_cast<uint32>(material.baseColorFactor.x()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.y()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.z()));
@@ -60,7 +68,57 @@ namespace
     mix(static_cast<uint64>(material.alphaMode));
     mix(std::bit_cast<uint32>(material.alphaCutoff));
     mix(material.hasSpecGloss ? 1u : 0u);
+    mix(material.doubleSided ? 1u : 0u);
+    mix(material.unlit ? 1u : 0u);
+    mix(std::bit_cast<uint32>(material.normalScale));
+    mix(std::bit_cast<uint32>(material.occlusionStrength));
+    mix(std::bit_cast<uint32>(material.emissiveStrength));
+    mix(std::bit_cast<uint32>(material.specularFactor));
+    mix(std::bit_cast<uint32>(material.specularColorFactor.x()));
+    mix(std::bit_cast<uint32>(material.specularColorFactor.y()));
+    mix(std::bit_cast<uint32>(material.specularColorFactor.z()));
+    mix(std::bit_cast<uint32>(material.ior));
     return hash;
+  }
+
+  GpuUvTransform makeGpuUvTransform(const core::TextureSlot& slot)
+  {
+    GpuUvTransform transform;
+    transform.offset   = {slot.uvOffset.x(), slot.uvOffset.y()};
+    transform.scale    = {slot.uvScale.x(), slot.uvScale.y()};
+    transform.rotation = slot.uvRotation;
+    transform.texCoord = slot.uvChannel;
+    return transform;
+  }
+
+  uint32 resolveSamplerFlags(const core::RawSceneData& raw, const core::RawMaterialData& material)
+  {
+    // One sampler per material: the baseColor slot wins, others fall back in texture order.
+    // MirroredRepeat has no GPU counterpart here and maps to Repeat.
+    const core::TextureSlot* slots[] = {
+        &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive};
+    const core::RawSamplerData* sampler = nullptr;
+    for (const auto* slot : slots)
+    {
+      if (slot->imageIndex >= 0 && slot->samplerIndex >= 0 &&
+          slot->samplerIndex < static_cast<int32>(raw.samplers.size()))
+      {
+        sampler = &raw.samplers[static_cast<size_t>(slot->samplerIndex)];
+        break;
+      }
+    }
+    if (!sampler)
+      return 0;
+
+    uint32 flags = 0;
+    if (sampler->magFilter == core::ESamplerMagFilter::Nearest ||
+        sampler->minFilter == core::ESamplerMinFilter::Nearest ||
+        sampler->minFilter == core::ESamplerMinFilter::NearestMipmapNearest ||
+        sampler->minFilter == core::ESamplerMinFilter::NearestMipmapLinear)
+      flags |= MATERIAL_FLAG_SAMPLER_POINT;
+    if (sampler->wrapS == core::ESamplerWrap::Clamp && sampler->wrapT == core::ESamplerWrap::Clamp)
+      flags |= MATERIAL_FLAG_SAMPLER_CLAMP;
+    return flags;
   }
 }
 
@@ -154,13 +212,15 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
     if (geometry.materialIdx < 0 || geometry.materialIdx >= static_cast<int32>(raw.materials.size()))
       continue;
 
-    const auto& factor = raw.materials[static_cast<size_t>(geometry.materialIdx)].emissiveFactor;
-    const float maxComponent = std::max(factor.x(), std::max(factor.y(), factor.z()));
+    const auto& emissiveMat = raw.materials[static_cast<size_t>(geometry.materialIdx)];
+    const auto& factor      = emissiveMat.emissiveFactor;
+    const float factorMax   = std::max(factor.x(), std::max(factor.y(), factor.z()));
+    const float maxComponent = factorMax * emissiveMat.emissiveStrength;
     if (maxComponent < LIGHT_FIXTURE_THRESHOLD)
       continue;
 
     const float intensity = std::clamp(maxComponent * LIGHT_FIXTURE_INTENSITY_SCALE, LIGHT_FIXTURE_MIN_INTENSITY, LIGHT_FIXTURE_MAX_INTENSITY);
-    loadedScene->lightFixtures[idx] = Vec4{factor.x() / maxComponent, factor.y() / maxComponent, factor.z() / maxComponent, intensity};
+    loadedScene->lightFixtures[idx] = Vec4{factor.x() / factorMax, factor.y() / factorMax, factor.z() / factorMax, intensity};
     fixtureCandidates.emplace_back(intensity, idx);
   }
   
@@ -303,7 +363,7 @@ core::CMaterialId asset::CSceneManager::createMaterial(
   gpu.normalTextureIndex             = m_gfxResourceManager.textureDescriptorIndex(data.normal);
   gpu.occlusionTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.occlusion);
   gpu.emissiveTextureIndex           = m_gfxResourceManager.textureDescriptorIndex(data.emissive);
-  gpu.flags                          = 0;
+  gpu.flags                          = resolveSamplerFlags(raw, material);
   if (material.baseColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
   if (material.metallicRoughness.imageIndex >= 0)
@@ -316,14 +376,33 @@ core::CMaterialId asset::CSceneManager::createMaterial(
     gpu.flags |= MATERIAL_FLAG_HAS_EMISSIVE;
   if (material.hasSpecGloss)
     gpu.flags |= MATERIAL_FLAG_SPEC_GLOSS;
+  if (material.doubleSided)
+    gpu.flags |= MATERIAL_FLAG_DOUBLE_SIDED;
+  if (material.unlit)
+    gpu.flags |= MATERIAL_FLAG_UNLIT;
   if (material.alphaMode == core::EAlphaMode::Mask)
     gpu.flags |= MATERIAL_FLAG_ALPHA_MASK;
   else if (material.alphaMode == core::EAlphaMode::Blend)
     gpu.flags |= MATERIAL_FLAG_TRANSPARENT;
-  gpu.baseColorFactor        = material.baseColorFactor;
-  gpu.emissiveFactor         = material.emissiveFactor;
+  gpu.baseColorFactor         = material.baseColorFactor;
+  gpu.emissiveFactor          = material.emissiveFactor;
   gpu.metallicRoughnessFactor = Vec2{material.metallicFactor, material.roughnessFactor};
-  gpu.alphaCutoff            = material.alphaCutoff;
+  gpu.alphaCutoff             = material.alphaCutoff;
+  gpu.normalScale             = material.normalScale;
+  gpu.occlusionStrength       = material.occlusionStrength;
+  gpu.emissiveStrength        = material.emissiveStrength;
+  gpu.padding0                = 0.0f;
+  gpu.specularColorFactor     = Vec4{material.specularColorFactor.x(), material.specularColorFactor.y(),
+                                     material.specularColorFactor.z(), material.specularFactor};
+  gpu.ior                     = material.ior;
+  gpu.padding1                = 0.0f;
+  gpu.padding2                = 0.0f;
+  gpu.padding3                = 0.0f;
+  gpu.baseColorTransform          = makeGpuUvTransform(material.baseColor);
+  gpu.metallicRoughnessTransform  = makeGpuUvTransform(material.metallicRoughness);
+  gpu.normalTransform             = makeGpuUvTransform(material.normal);
+  gpu.occlusionTransform          = makeGpuUvTransform(material.occlusion);
+  gpu.emissiveTransform           = makeGpuUvTransform(material.emissive);
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 

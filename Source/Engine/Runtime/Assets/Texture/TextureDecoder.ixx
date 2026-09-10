@@ -80,8 +80,9 @@ namespace asset
         logWarning("KTX2 textures are not supported by the decoder, using the fallback texture: ", raw.debugName);
         return {};
       default:
-        logError("Unsupported texture encoding for decoder: ", raw.debugName);
-        return {};
+        // Unknown encodings (e.g. WebP): let WIC try if the OS provides a codec.
+        hr = DirectX::LoadFromWICMemory(bytes, size, DirectX::WIC_FLAGS_NONE, nullptr, scratch);
+        break;
     }
 
     if (FAILED(hr))
@@ -90,7 +91,7 @@ namespace asset
       return {};
     }
 
-    if (raw.encoding == core::EImageEncoding::PNG || raw.encoding == core::EImageEncoding::JPEG)
+    if (raw.encoding != core::EImageEncoding::DDS && scratch.GetMetadata().mipLevels == 1)
     {
       DirectX::ScratchImage mipChain;
       const auto mipResult = DirectX::GenerateMipMaps(scratch.GetImages()[0], DirectX::TEX_FILTER_LINEAR, 0, mipChain);
