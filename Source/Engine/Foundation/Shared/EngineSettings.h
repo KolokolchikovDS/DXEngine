@@ -91,11 +91,6 @@
 
 // ---------- Culling & LOD ----------
 #define LOD_PIXEL_THRESHOLD 1.0f
-#define CONE_CULL_MIN_PIXEL_RADIUS 6.0f
-#define CONE_CULL_PIXEL_FALLOFF_RANGE 30.0f
-// Extra cosine margin on the cone test threshold; larger values cull less (softer).
-// Covers the silhouette cases where the sphere margin fades out on small meshlets.
-#define CONE_CULL_MARGIN 0.02f
 
 // Share of the theoretical worst-case meshlet count the transient culling buffers are sized to.
 // The candidate/instance buffers hold the early phase plus the appended late phase within one

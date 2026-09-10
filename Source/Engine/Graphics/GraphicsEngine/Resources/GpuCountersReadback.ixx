@@ -18,10 +18,6 @@ namespace gfx
     uint32 occludedMeshlets  = 0; // meshlets rejected by the HZB occlusion test
     uint32 frustumCulledMeshlets  = 0; // meshlets rejected by the frustum tests (late pass)
     uint32 subpixelCulledMeshlets = 0; // meshlets rejected by the subpixel test (late pass)
-    uint32 coneCulledMeshlets     = 0; // meshlets rejected by the cone test (late pass)
-    uint32 coneTestedMeshlets     = 0; // meshlets that reached the cone test (late pass)
-    uint32 coneCulledSmallMeshlets = 0; // cone-rejected meshlets below the small-pixel threshold
-    uint32 coneCulledLargeMeshlets = 0; // cone-rejected meshlets at/above the threshold
     uint32 hzbTestedMeshlets      = 0; // meshlets tested against the HZB (late pass)
   };
 

@@ -239,8 +239,6 @@ namespace
 
       MeshletBounds meshletBounds;
       meshletBounds.sphere     = {bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
-      meshletBounds.coneAxis   = {bounds.cone_axis[0], bounds.cone_axis[1], bounds.cone_axis[2]};
-      meshletBounds.coneCutoff = bounds.cone_cutoff;
 
       Vec3 boxMin{std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
       Vec3 boxMax{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};

@@ -260,7 +260,7 @@ export namespace core
     uint32 totalMeshlets   = 0; // selected-LOD meshlets over every instance
     uint32 totalTriangles  = 0; // selected-LOD triangles over every instance
     uint32 culledInstances = 0; // instances rejected by instance-level culling
-    uint32 culledMeshlets  = 0; // meshlets not drawn (frustum, cone, subpixel, HZB)
+    uint32 culledMeshlets  = 0; // meshlets not drawn (frustum, subpixel, HZB)
     uint32 culledTriangles = 0; // triangles of the culled meshlets
     uint32 drawnInstances  = 0; // instances that passed instance-level culling
     uint32 drawnMeshlets   = 0; // meshlet render items actually drawn
@@ -268,10 +268,6 @@ export namespace core
     uint32 occludedMeshlets = 0; // meshlets rejected specifically by the HZB test
     uint32 frustumCulledMeshlets  = 0; // late-pass meshlets rejected by the frustum tests
     uint32 subpixelCulledMeshlets = 0; // late-pass meshlets rejected by the subpixel test
-    uint32 coneCulledMeshlets     = 0; // late-pass meshlets rejected by the cone test
-    uint32 coneTestedMeshlets     = 0; // late-pass meshlets that reached the cone test
-    uint32 coneCulledSmallMeshlets = 0; // cone-rejected meshlets below the small-pixel threshold
-    uint32 coneCulledLargeMeshlets = 0; // cone-rejected meshlets at/above the threshold
     uint32 hzbTestedMeshlets      = 0; // late-pass meshlets tested against the HZB
 
     bool passTimesValid = false;

@@ -62,10 +62,6 @@ namespace debug
       size_t hzbOccluded = 0;
       size_t frustumCulled = 0;
       size_t subpixelCulled = 0;
-      size_t coneCulled = 0;
-      size_t coneTested = 0;
-      size_t coneCulledSmall = 0;
-      size_t coneCulledLarge = 0;
       size_t hzbTested = 0;
       size_t drawnInstances = 0;
       size_t drawnMeshlets = 0;

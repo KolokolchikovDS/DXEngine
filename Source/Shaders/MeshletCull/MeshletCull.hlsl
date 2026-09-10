@@ -206,15 +206,13 @@ void CS(uint dtid : SV_DispatchThreadID)
     float4 centerWorld    = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
     float radiusWorld     = bounds.sphere.w * maxScale;
     float4 meshletSphere  = float4(centerWorld.xyz, radiusWorld);
-    float4 coneAxisCutoff = float4(bounds.coneAxis, bounds.coneCutoff);
     float pixelRadiusClip = calcPixelRadiusClip(meshletSphere, g_frameData.camera.viewProj, g_frameData.resolution);
 
     const bool frustumVisible  = visibleFrustumSphere(meshletSphere, frustum.sphere)
         && visibleFrustumConeAndNearPlane(meshletSphere, frustum)
         && visibleFrustumPlanes(meshletSphere, frustum);
     const bool subpixelVisible = frustumVisible && visibleSubPixel(pixelRadiusClip, VISIBLE_MESHLET_PIXEL_THRESHOLD);
-    const bool coneVisible     = subpixelVisible && visibleCone(meshletSphere, coneAxisCutoff, instance.world, frustum.cone.tip, pixelRadiusClip);
-    visible                    = coneVisible;
+    visible                    = subpixelVisible;
     if ((g_frameData.cullingFlags & CULL_FLAG_GPU_MESHLET) == 0)
     {
       visible = true;
@@ -223,24 +221,10 @@ void CS(uint dtid : SV_DispatchThreadID)
     {
       // Count the first rejecting stage per meshlet so the overlay shows what each test culls.
       // HZB rejections are already counted through OCCLUDED_MESHLETS_COUNTER_OFFSET below.
-      // Cone rejections are additionally split by screen-space meshlet size to expose
-      // over-aggressive culling of small (e.g. silhouette) meshlets.
       if (!frustumVisible)
         g_frameCounters.InterlockedAdd(CULLED_FRUSTUM_MESHLETS_COUNTER_OFFSET, 1);
       else if (!subpixelVisible)
         g_frameCounters.InterlockedAdd(CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET, 1);
-      else
-      {
-        g_frameCounters.InterlockedAdd(CONE_TESTED_MESHLETS_COUNTER_OFFSET, 1);
-        if (!coneVisible)
-        {
-          g_frameCounters.InterlockedAdd(CULLED_CONE_MESHLETS_COUNTER_OFFSET, 1);
-          if (pixelRadiusClip < CONE_CULL_MIN_PIXEL_RADIUS)
-            g_frameCounters.InterlockedAdd(CONE_CULLED_SMALL_MESHLETS_COUNTER_OFFSET, 1);
-          else
-            g_frameCounters.InterlockedAdd(CONE_CULLED_LARGE_MESHLETS_COUNTER_OFFSET, 1);
-        }
-      }
     }
 
     isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;

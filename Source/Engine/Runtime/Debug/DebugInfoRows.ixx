@@ -60,10 +60,6 @@ export namespace debug
   export CDebugRawString g_hzbOccluded{U"HZB Occluded Meshlets: ", U""};
   export CDebugRawString g_frustumCulled{U"Frustum Culled Meshlets: ", U""};
   export CDebugRawString g_subpixelCulled{U"Subpixel Culled Meshlets: ", U""};
-  export CDebugRawString g_coneCulled{U"Cone Culled Meshlets: ", U""};
-  export CDebugRawString g_coneTested{U"Cone Tested Meshlets: ", U""};
-  export CDebugRawString g_coneCulledSmall{U"Cone Culled Small: ", U""};
-  export CDebugRawString g_coneCulledLarge{U"Cone Culled Large: ", U""};
   export CDebugRawString g_hzbTested{U"HZB Tested Meshlets: ", U""};
   export CDebugRawString g_space5{U"", U""};
 
