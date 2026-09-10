@@ -223,12 +223,24 @@ void CS(uint dtid : SV_DispatchThreadID)
     {
       // Count the first rejecting stage per meshlet so the overlay shows what each test culls.
       // HZB rejections are already counted through OCCLUDED_MESHLETS_COUNTER_OFFSET below.
+      // Cone rejections are additionally split by screen-space meshlet size to expose
+      // over-aggressive culling of small (e.g. silhouette) meshlets.
       if (!frustumVisible)
         g_frameCounters.InterlockedAdd(CULLED_FRUSTUM_MESHLETS_COUNTER_OFFSET, 1);
       else if (!subpixelVisible)
         g_frameCounters.InterlockedAdd(CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET, 1);
-      else if (!coneVisible)
-        g_frameCounters.InterlockedAdd(CULLED_CONE_MESHLETS_COUNTER_OFFSET, 1);
+      else
+      {
+        g_frameCounters.InterlockedAdd(CONE_TESTED_MESHLETS_COUNTER_OFFSET, 1);
+        if (!coneVisible)
+        {
+          g_frameCounters.InterlockedAdd(CULLED_CONE_MESHLETS_COUNTER_OFFSET, 1);
+          if (pixelRadiusClip < CONE_CULL_MIN_PIXEL_RADIUS)
+            g_frameCounters.InterlockedAdd(CONE_CULLED_SMALL_MESHLETS_COUNTER_OFFSET, 1);
+          else
+            g_frameCounters.InterlockedAdd(CONE_CULLED_LARGE_MESHLETS_COUNTER_OFFSET, 1);
+        }
+      }
     }
 
     isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
@@ -266,6 +278,7 @@ void CS(uint dtid : SV_DispatchThreadID)
         if (visible && occlusionEnabled)
         {
           bool occluded;
+          g_frameCounters.InterlockedAdd(HZB_TESTED_MESHLETS_COUNTER_OFFSET, 1);
           // The late pass reads the same-frame early HZB; in the culling preview the early
           // build is skipped, so it reads the previous frame's frozen-camera HZB instead.
           if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)

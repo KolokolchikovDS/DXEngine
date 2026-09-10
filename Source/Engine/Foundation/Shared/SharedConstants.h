@@ -39,6 +39,12 @@
 // candidates at/after it, the update cull only the early ones before it, so per-stage
 // statistics count every meshlet once.
 #define EARLY_MESHLET_CANDIDATE_COUNTER_OFFSET 52
+// Detailed late-phase culling statistics: cone rejections split by screen-space meshlet size
+// (below/above CONE_CULL_MIN_PIXEL_RADIUS) plus the number of meshlets that reached each test.
+#define CONE_TESTED_MESHLETS_COUNTER_OFFSET 56
+#define CONE_CULLED_SMALL_MESHLETS_COUNTER_OFFSET 60
+#define CONE_CULLED_LARGE_MESHLETS_COUNTER_OFFSET 64
+#define HZB_TESTED_MESHLETS_COUNTER_OFFSET 68
 
 // Culling pass phases. Passed via push constants to culling shaders.
 #define CULL_PASS_EARLY 0

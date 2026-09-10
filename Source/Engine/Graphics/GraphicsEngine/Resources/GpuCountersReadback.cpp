@@ -41,6 +41,10 @@ void gfx::CGpuCountersReadback::pollCounters(bool gpuStatsEnabled)
     m_gpuCounters.frustumCulledMeshlets  = words[CULLED_FRUSTUM_MESHLETS_COUNTER_OFFSET / 4];
     m_gpuCounters.subpixelCulledMeshlets = words[CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET / 4];
     m_gpuCounters.coneCulledMeshlets     = words[CULLED_CONE_MESHLETS_COUNTER_OFFSET / 4];
+    m_gpuCounters.coneTestedMeshlets     = words[CONE_TESTED_MESHLETS_COUNTER_OFFSET / 4];
+    m_gpuCounters.coneCulledSmallMeshlets = words[CONE_CULLED_SMALL_MESHLETS_COUNTER_OFFSET / 4];
+    m_gpuCounters.coneCulledLargeMeshlets = words[CONE_CULLED_LARGE_MESHLETS_COUNTER_OFFSET / 4];
+    m_gpuCounters.hzbTestedMeshlets      = words[HZB_TESTED_MESHLETS_COUNTER_OFFSET / 4];
     m_device->unmapBuffer(m_countersReadback[readIdx]);
     m_gpuCountersValid = true;
   }

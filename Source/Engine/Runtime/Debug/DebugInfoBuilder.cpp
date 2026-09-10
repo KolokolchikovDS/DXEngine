@@ -116,6 +116,10 @@ namespace debug
         g_frustumCulled,
         g_subpixelCulled,
         g_coneCulled,
+        g_coneTested,
+        g_coneCulledSmall,
+        g_coneCulledLarge,
+        g_hzbTested,
         g_space5,
         g_headerDrawn,
         g_drawnInstances,
@@ -169,6 +173,10 @@ namespace debug
     m_rowIndices.frustumCulled       = m_textContainer.rowIndex(g_frustumCulled.staticPart);
     m_rowIndices.subpixelCulled      = m_textContainer.rowIndex(g_subpixelCulled.staticPart);
     m_rowIndices.coneCulled          = m_textContainer.rowIndex(g_coneCulled.staticPart);
+    m_rowIndices.coneTested          = m_textContainer.rowIndex(g_coneTested.staticPart);
+    m_rowIndices.coneCulledSmall     = m_textContainer.rowIndex(g_coneCulledSmall.staticPart);
+    m_rowIndices.coneCulledLarge     = m_textContainer.rowIndex(g_coneCulledLarge.staticPart);
+    m_rowIndices.hzbTested           = m_textContainer.rowIndex(g_hzbTested.staticPart);
     m_rowIndices.drawnInstances      = m_textContainer.rowIndex(g_drawnInstances.staticPart);
     m_rowIndices.drawnMeshlets       = m_textContainer.rowIndex(g_drawnMeshlets.staticPart);
     m_rowIndices.drawnTriangles      = m_textContainer.rowIndex(g_drawnTriangles.staticPart);
@@ -230,6 +238,10 @@ namespace debug
       setRowU32(m_rowIndices.frustumCulled, info.frustumCulledMeshlets);
       setRowU32(m_rowIndices.subpixelCulled, info.subpixelCulledMeshlets);
       setRowU32(m_rowIndices.coneCulled, info.coneCulledMeshlets);
+      setRowU32(m_rowIndices.coneTested, info.coneTestedMeshlets);
+      setRowU32(m_rowIndices.coneCulledSmall, info.coneCulledSmallMeshlets);
+      setRowU32(m_rowIndices.coneCulledLarge, info.coneCulledLargeMeshlets);
+      setRowU32(m_rowIndices.hzbTested, info.hzbTestedMeshlets);
       setRowU32(m_rowIndices.drawnInstances, info.drawnInstances);
       setRowU32(m_rowIndices.drawnMeshlets, info.drawnMeshlets);
       setRowU32(m_rowIndices.drawnTriangles, info.drawnTriangles);
