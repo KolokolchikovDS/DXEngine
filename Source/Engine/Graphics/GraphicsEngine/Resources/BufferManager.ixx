@@ -51,6 +51,10 @@ namespace gfx
     MeshletVisibilityCurr,
     InstanceVisibilityPrev,
     InstanceVisibilityCurr,
+    // Occlusion hysteresis bits: a meshlet occluded once is still drawn (suspect);
+    // it drops out only on the second consecutive occluded verdict.
+    MeshletSuspectPrev,
+    MeshletSuspectCurr,
 
     // Persistent hierarchical depth buffer (Prev/Curr, swapped each frame)
     HzbPrev,
@@ -80,6 +84,7 @@ namespace gfx
     {
       m_buffers.at(EBufferInstance::MeshletVisibilityPrev).swapHandles(m_buffers.at(EBufferInstance::MeshletVisibilityCurr));
       m_buffers.at(EBufferInstance::InstanceVisibilityPrev).swapHandles(m_buffers.at(EBufferInstance::InstanceVisibilityCurr));
+      m_buffers.at(EBufferInstance::MeshletSuspectPrev).swapHandles(m_buffers.at(EBufferInstance::MeshletSuspectCurr));
       m_buffers.at(EBufferInstance::HzbPrev).swapHandles(m_buffers.at(EBufferInstance::HzbCurr));
     }
 

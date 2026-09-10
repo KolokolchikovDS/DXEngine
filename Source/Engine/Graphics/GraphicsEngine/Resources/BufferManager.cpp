@@ -195,6 +195,12 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       EBufferInstance::MeshletVisibilityCurr,
       CBuffer{m_device, EBufferType::RawUav, "Meshlet Visibility Curr", c_meshletVisibilityUints, sizeof(uint32), 1});
   bufferInserter(
+      EBufferInstance::MeshletSuspectPrev,
+      CBuffer{m_device, EBufferType::RawUav, "Meshlet Suspect Prev", c_meshletVisibilityUints, sizeof(uint32), 1});
+  bufferInserter(
+      EBufferInstance::MeshletSuspectCurr,
+      CBuffer{m_device, EBufferType::RawUav, "Meshlet Suspect Curr", c_meshletVisibilityUints, sizeof(uint32), 1});
+  bufferInserter(
       EBufferInstance::InstanceVisibilityPrev,
       CBuffer{m_device, EBufferType::RawUav, "Instance Visibility Prev", c_instanceVisibilityUints, sizeof(uint32), 1});
   bufferInserter(

@@ -20,11 +20,13 @@ ByteAddressBuffer g_meshletVisibilityPrev : register(t4);
 ByteAddressBuffer g_instanceVisibilityPrev : register(t5);
 StructuredBuffer<float> g_hzb : register(t6);
 StructuredBuffer<float> g_hzbPrev : register(t7);
+ByteAddressBuffer g_meshletSuspectPrev : register(t8);
 
 RWByteAddressBuffer g_frameCounters : register(u0);
 RWStructuredBuffer<MeshletRenderItem> g_meshletRenderItems : register(u1);
 RWStructuredBuffer<MeshletRenderItem> g_transparentMeshletRenderItems : register(u2);
 RWByteAddressBuffer g_meshletVisibilityCurr : register(u3);
+RWByteAddressBuffer g_meshletSuspectCurr : register(u4);
 
 uint visibilityWord(uint index) { return index >> 5; }
 uint visibilityBitMask(uint index) { return 1u << (index & 31); }
@@ -41,6 +43,48 @@ void writeVisibilityBit(RWByteAddressBuffer visibility, uint index, bool value)
     visibility.InterlockedOr(byteOffset, visibilityBitMask(index));
   else
     visibility.InterlockedAnd(byteOffset, ~visibilityBitMask(index));
+}
+
+bool readSuspectBit(ByteAddressBuffer suspect, uint index)
+{
+  return (suspect.Load(visibilityWord(index) * 4) & visibilityBitMask(index)) != 0;
+}
+
+void writeSuspectBit(RWByteAddressBuffer suspect, uint index, bool value)
+{
+  const uint byteOffset = visibilityWord(index) * 4;
+  if (value)
+    suspect.InterlockedOr(byteOffset, visibilityBitMask(index));
+  else
+    suspect.InterlockedAnd(byteOffset, ~visibilityBitMask(index));
+}
+
+// Occlusion hysteresis: a meshlet occluded for the first time is still drawn
+// (suspect); it drops out only on the second consecutive occluded verdict. Strict
+// alternation (occ,vis,occ,...) therefore converges to drawn instead of flickering,
+// while genuine occlusion costs a single extra depth-tested frame.
+void applyHysteresis(bool hzbOccludedVerdict, bool visiblePrev, bool suspectPrev, out bool visibleNew, out bool suspectNew)
+{
+  if (!hzbOccludedVerdict)
+  {
+    visibleNew = true;
+    suspectNew = false;
+  }
+  else if (!visiblePrev)
+  {
+    visibleNew = false;
+    suspectNew = false;
+  }
+  else if (!suspectPrev)
+  {
+    visibleNew = true;
+    suspectNew = true;
+  }
+  else
+  {
+    visibleNew = false;
+    suspectNew = false;
+  }
 }
 
 // Tight box transform: exact axis-aligned enclosure of an AABB under an affine map
@@ -196,7 +240,10 @@ void CS(uint dtid : SV_DispatchThreadID)
         // The bit is persisted here so the color pass draws them; the update phase re-evaluates
         // it against the updated HZB in both modes.
         if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)
+        {
           writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, true);
+          writeSuspectBit(g_meshletSuspectCurr, candidate.globalMeshletIdx, false);
+        }
         else
           visible = false;
       }
@@ -206,12 +253,30 @@ void CS(uint dtid : SV_DispatchThreadID)
         // against the HZB built from the opaque geometry and culled when fully hidden behind it.
         if (visible && occlusionEnabled)
         {
+          bool occluded;
           // The late pass reads the same-frame early HZB; in the culling preview the early
           // build is skipped, so it reads the previous frame's frozen-camera HZB instead.
           if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)
-            visible = !hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzbPrev);
+            occluded = hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzbPrev);
           else
-            visible = !hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzb);
+            occluded = hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzb);
+
+          // Hysteresis against temporal flicker (see applyHysteresis).
+          bool hysteresisVisible;
+          bool hysteresisSuspect;
+          applyHysteresis(
+              occluded,
+              meshletVisPrev,
+              readSuspectBit(g_meshletSuspectPrev, candidate.globalMeshletIdx),
+              hysteresisVisible,
+              hysteresisSuspect);
+          visible = hysteresisVisible;
+          writeSuspectBit(g_meshletSuspectCurr, candidate.globalMeshletIdx, hysteresisSuspect);
+        }
+        else
+        {
+          // Not HZB-tested (failed an earlier stage or testing disabled): no suspect state.
+          writeSuspectBit(g_meshletSuspectCurr, candidate.globalMeshletIdx, false);
         }
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
@@ -230,10 +295,18 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (drawnEarly)
       {
         bool stillVisible = true;
+        bool stillSuspect = false;
         if (occlusionEnabled)
-          stillVisible = !hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzb);
+        {
+          const bool occluded = hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzb);
+          // drawnEarly implies the previous visibility bit is set; hysteresis needs
+          // no grace state beyond that (see applyHysteresis).
+          applyHysteresis(
+              occluded, true, readSuspectBit(g_meshletSuspectPrev, candidate.globalMeshletIdx), stillVisible, stillSuspect);
+        }
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, stillVisible);
+        writeSuspectBit(g_meshletSuspectCurr, candidate.globalMeshletIdx, stillSuspect);
 
         if (!stillVisible && occlusionEnabled)
           g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);

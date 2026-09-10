@@ -90,6 +90,8 @@ void gfx::CSceneUploader::updateResources(
     const size_t meshletVisibilityWords = std::max<size_t>((meshletCount + VISIBILITY_UINTS_PER_ENTRY - 1) / VISIBILITY_UINTS_PER_ENTRY, 1);
     m_bufferManager.buffer(EBufferInstance::MeshletVisibilityPrev).reserve(cmdList, meshletVisibilityWords);
     m_bufferManager.buffer(EBufferInstance::MeshletVisibilityCurr).reserve(cmdList, meshletVisibilityWords);
+    m_bufferManager.buffer(EBufferInstance::MeshletSuspectPrev).reserve(cmdList, meshletVisibilityWords);
+    m_bufferManager.buffer(EBufferInstance::MeshletSuspectCurr).reserve(cmdList, meshletVisibilityWords);
 
     const size_t instanceCount          = renderInfo.instanceTransforms.size();
     const size_t instanceVisibilityWords = std::max<size_t>((instanceCount + VISIBILITY_UINTS_PER_ENTRY - 1) / VISIBILITY_UINTS_PER_ENTRY, 1);
