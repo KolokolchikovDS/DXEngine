@@ -250,6 +250,13 @@ struct MeshletBounds
   FLOAT4 sphere;
   FLOAT3 coneAxis;
   float coneCutoff;
+  // Tight local-space vertex bounds for the HZB occlusion test (projected as a box,
+  // unlike the conservative sphere above). Zero-filled when unavailable; the shader
+  // falls back to keeping the meshlet visible for degenerate boxes.
+  FLOAT3 aabbMin;
+  float padding0;
+  FLOAT3 aabbMax;
+  float padding1;
 };
 
 struct DispatchIndirectArgs

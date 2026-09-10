@@ -29,6 +29,24 @@ void CS(uint3 dtid : SV_DispatchThreadID)
   const uint base = getHzbLevelBaseOffset(level, baseWidth, baseHeight);
   const uint idx  = base + dtid.y * dims.x + dtid.x;
 
-  const float2 uv = (float2(dtid.xy) + 0.5f) / float2(dims);
-  g_hzbDst[idx]   = sampleHzbMin(g_hzbSrc, level - 1, uv, baseWidth, baseHeight);
+  // 4x4 min over the source texels around the footprint center. A dst texel covers up
+  // to 3x3 src texels on non-power-of-two sizes (s = src/dst <= 3); the classic 2x2
+  // around the center can miss up to ~1 texel slivers there, making coarse mips closer
+  // than the true farthest (non-conservative = false culls). The 4x4 window provably
+  // covers the footprint for s <= 3; the extra border can only lower the min (safe).
+  const uint2 srcDims = getHzbLevelDims(level - 1, baseWidth, baseHeight);
+  const float2 srcTexel = (float2(dtid.xy) + 0.5f) * float2(srcDims) / float2(dims) - 0.5f;
+  const int2 center = int2(floor(srcTexel));
+
+  const uint srcBase = getHzbLevelBaseOffset(level - 1, baseWidth, baseHeight);
+  const uint srcRow  = uint(srcDims.x);
+
+  float dstMin = 1.0f;
+  for (int oy = -1; oy <= 2; ++oy)
+    for (int ox = -1; ox <= 2; ++ox)
+    {
+      int2 coord = clamp(center + int2(ox, oy), int2(0, 0), int2(srcDims) - 1);
+      dstMin     = min(dstMin, g_hzbSrc[srcBase + uint(coord.y) * srcRow + uint(coord.x)]);
+    }
+  g_hzbDst[idx] = dstMin;
 }

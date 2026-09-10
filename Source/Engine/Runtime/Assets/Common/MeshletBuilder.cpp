@@ -3,6 +3,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <Shared/SharedConstants.h>
 #include <algorithm>
+#include <limits>
 #include <optional>
 #include <cmath>
 #include <utility>
@@ -240,6 +241,19 @@ namespace
       meshletBounds.sphere     = {bounds.center[0], bounds.center[1], bounds.center[2], bounds.radius};
       meshletBounds.coneAxis   = {bounds.cone_axis[0], bounds.cone_axis[1], bounds.cone_axis[2]};
       meshletBounds.coneCutoff = bounds.cone_cutoff;
+
+      Vec3 boxMin{std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
+      Vec3 boxMax{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
+      for (uint32 idx = 0; idx < meshlet.vertex_count; ++idx)
+      {
+        const auto& vertexPos = positions[localMeshletVertices[meshlet.vertex_offset + idx]];
+        boxMin = Vec3{std::min(boxMin.x(), vertexPos.x()), std::min(boxMin.y(), vertexPos.y()), std::min(boxMin.z(), vertexPos.z())};
+        boxMax = Vec3{std::max(boxMax.x(), vertexPos.x()), std::max(boxMax.y(), vertexPos.y()), std::max(boxMax.z(), vertexPos.z())};
+      }
+      meshletBounds.aabbMin  = {boxMin.x(), boxMin.y(), boxMin.z()};
+      meshletBounds.padding0 = 0.0f;
+      meshletBounds.aabbMax  = {boxMax.x(), boxMax.y(), boxMax.z()};
+      meshletBounds.padding1 = 0.0f;
       result.meshletBounds.push_back(meshletBounds);
 
       uint32 globalTriangleOffset = static_cast<uint32>(result.meshletTriangleIndices.size());

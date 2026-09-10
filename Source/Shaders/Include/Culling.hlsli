@@ -89,37 +89,14 @@ bool visibleCone(float4 sphereW, float4 coneAxisCutoff, float4x4 worldInstance, 
   return !culled;
 }
 
-// 2D Polyhedral Bounds of a Clipped, Perspective-Projected 3D Sphere. Michael Mara, Morgan McGuire. 2013
-bool projectSphere(float3 center, float radius, float znear, float P00, float P11, out float4 aabb)
-{
-  if (center.z < radius + znear)
-    return false;
-
-  float3 cr   = center * radius;
-  float czr2  = center.z * center.z - radius * radius;
-
-  float vx    = sqrt(center.x * center.x + czr2);
-  float minx  = (vx * center.x - cr.z) / (vx * center.z + cr.x);
-  float maxx  = (vx * center.x + cr.z) / (vx * center.z - cr.x);
-
-  float vy    = sqrt(center.y * center.y + czr2);
-  float miny  = (vy * center.y - cr.z) / (vy * center.z + cr.y);
-  float maxy  = (vy * center.y + cr.z) / (vy * center.z - cr.y);
-
-  aabb = float4(minx * P00, miny * P11, maxx * P00, maxy * P11);
-  aabb = aabb.xwzy * float4(0.5f, -0.5f, 0.5f, -0.5f) + float4(0.5f, 0.5f, 0.5f, 0.5f); // clip space -> uv space
-
-  return true;
-}
-
+// Finest mip whose texel overlap with the footprint stays bounded: at most 4 texels
+// per axis (16 fetches worst case). Small footprints land near level 0 (near-exact),
+// large ones get a bounded approximation instead of one giant neighborhood.
 float getOcclusionMip(float4 aabb, float pyramidWidth, float pyramidHeight)
 {
-  float2 size = aabb.zw - aabb.xy;
+  float2 sizePx = max(aabb.zw - aabb.xy, float2(0.0f, 0.0f)) * float2(pyramidWidth, pyramidHeight);
 
-  float level = ceil(log2(max(size.x * pyramidWidth, size.y * pyramidHeight)));
-
-  float2 fmipSize = float2(pyramidWidth, pyramidHeight) * exp2(1.0f - level);
-  level -= float(all(frac(aabb.xy * fmipSize) + size * fmipSize <= float2(2.0f, 2.0f)));
+  float level = ceil(log2(max(max(sizePx.x, sizePx.y) / 3.0f, 1.0f)));
 
   return max(level, 0.0f);
 }
@@ -160,6 +137,28 @@ float sampleHzbMin(StructuredBuffer<float> hzb, uint level, float2 uv, float bas
   float d11 = hzb[base + c1.y * row + c1.x];
 
   return min(min(d00, d10), min(d01, d11));
+}
+
+// Min over exactly the texels overlapped by [uvMin, uvMax] (no bilinear expansion, so no
+// votes from fully-outside neighborhoods). The union of overlapped texels always covers
+// the rect: under-coverage (the false-cull direction) is impossible by construction;
+// the only spill is partial edge texels, whose values can only lower the min (safe).
+float sampleHzbRectMin(StructuredBuffer<float> hzb, uint level, float2 uvMin, float2 uvMax, float baseWidth, float baseHeight)
+{
+  uint2 dims = getHzbLevelDims(level, baseWidth, baseHeight);
+
+  int2 t0 = clamp(int2(floor(uvMin * float2(dims))), int2(0, 0), int2(dims) - 1);
+  int2 t1 = clamp(int2(floor(uvMax * float2(dims))), int2(0, 0), int2(dims) - 1);
+
+  const uint base = getHzbLevelBaseOffset(level, baseWidth, baseHeight);
+  const uint row  = uint(dims.x);
+
+  float rectMin = 1.0f;
+  for (int y = t0.y; y <= t1.y; ++y)
+    for (int x = t0.x; x <= t1.x; ++x)
+      rectMin = min(rectMin, hzb[base + uint(y) * row + uint(x)]);
+
+  return rectMin;
 }
 
 float sampleHzbMinUav(RWStructuredBuffer<float> hzb, uint level, float2 uv, float baseWidth, float baseHeight)

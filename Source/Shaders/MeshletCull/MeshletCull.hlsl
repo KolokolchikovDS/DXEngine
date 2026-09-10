@@ -43,38 +43,84 @@ void writeVisibilityBit(RWByteAddressBuffer visibility, uint index, bool value)
     visibility.InterlockedAnd(byteOffset, ~visibilityBitMask(index));
 }
 
-bool hzbOccluded(float3 centerWorld, float radiusWorld, float4x4 view, StructuredBuffer<float> hzb)
+// Tight box transform: exact axis-aligned enclosure of an AABB under an affine map
+// (row-vector convention, translation in the last row).
+void transformAabb(float3 boxMin, float3 boxMax, float4x4 m, out float3 outMin, out float3 outMax)
+{
+  float3 center  = (boxMin + boxMax) * 0.5f;
+  float3 extent  = (boxMax - boxMin) * 0.5f;
+  float3 newCenter  = mul(float4(center, 1.0f), m).xyz;
+  float3 newExtent  = mul(extent, abs((float3x3)m));
+  outMin = newCenter - newExtent;
+  outMax = newCenter + newExtent;
+}
+
+// Projects the meshlet's tight local box to a viewport-clamped UV rect plus nearest
+// depth. Returns false to keep the meshlet visible (degenerate box, near-plane
+// straddle, fully off-screen).
+bool projectBox(float3 aabbMinLocal, float3 aabbMaxLocal, float4x4 world, float4x4 view, float P00, float P11, out float4 aabb, out float depthBox)
+{
+  // Degenerate (unfilled) boxes keep the meshlet visible instead of testing garbage.
+  if (all(aabbMinLocal == aabbMaxLocal))
+    return false;
+
+  float3 worldMin, worldMax;
+  transformAabb(aabbMinLocal, aabbMaxLocal, world, worldMin, worldMax);
+
+  float3 viewMin, viewMax;
+  transformAabb(worldMin, worldMax, view, viewMin, viewMax);
+
+  // The box straddles the near plane (or sits behind the camera): keep it visible.
+  if (viewMin.z < CAMERA_Z_NEAR)
+    return false;
+
+  // Project the 8 view-space corners (all strictly in front of the camera here, so the
+  // triangle projections provably land inside the corner min/max rect).
+  float2 uvMin = float2(1.0f, 1.0f);
+  float2 uvMax = float2(0.0f, 0.0f);
+  for (uint cornerIdx = 0; cornerIdx < 8; ++cornerIdx)
+  {
+    float3 corner = float3(
+        ((cornerIdx & 1u) != 0u) ? viewMax.x : viewMin.x,
+        ((cornerIdx & 2u) != 0u) ? viewMax.y : viewMin.y,
+        ((cornerIdx & 4u) != 0u) ? viewMax.z : viewMin.z);
+    float2 ndc = float2(corner.x * P00 / corner.z, corner.y * P11 / corner.z);
+    float2 uv  = float2(ndc.x * 0.5f + 0.5f, -ndc.y * 0.5f + 0.5f);
+    uvMin = min(uvMin, uv);
+    uvMax = max(uvMax, uv);
+  }
+
+  // Clamp to the viewport; a fully off-screen box stays visible (conservative:
+  // the frustum sphere test passed, so the loose sphere still touches the frustum).
+  aabb.xy = max(uvMin, float2(0.0f, 0.0f));
+  aabb.zw = min(uvMax, float2(1.0f, 1.0f));
+  if (aabb.x > aabb.z || aabb.y > aabb.w)
+    return false;
+
+  // Nearest box depth: the box encloses the triangles, so its front is at least as
+  // close as the surface (conservative: culls less).
+  depthBox = CAMERA_Z_NEAR / max(viewMin.z, 1e-5f);
+  return true;
+}
+
+bool hzbOccluded(float3 aabbMinLocal, float3 aabbMaxLocal, float4x4 world, float4x4 view, StructuredBuffer<float> hzb)
 {
   const float P00 = g_frameData.camera.proj[0][0];
   const float P11 = g_frameData.camera.proj[1][1];
 
-  float4 centerView = mul(float4(centerWorld, 1.0f), view);
-
   float4 aabb;
-  if (!projectSphere(centerView.xyz, radiusWorld, CAMERA_Z_NEAR, P00, P11, aabb))
-    return false; // sphere intersects the near plane, keep it visible
+  float depthBox;
+  if (!projectBox(aabbMinLocal, aabbMaxLocal, world, view, P00, P11, aabb, depthBox))
+    return false;
 
   const uint maxLevel = (g_frameData.hzbLevelCount > 0) ? (g_frameData.hzbLevelCount - 1u) : 0u;
   const uint level  = min(uint(getOcclusionMip(aabb, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y)), maxLevel);
-  const float depthSphere = CAMERA_Z_NEAR / max(centerView.z - radiusWorld, 1e-5f);
 
-  // A single center tap over-occludes spheres seen through openings: the rect can cover a
-  // near occluder while the sphere itself is visible past its edges. Cull only when every
-  // tap agrees the sphere is behind the stored depth.
-  const float2 taps[5] = {
-    (aabb.xy + aabb.zw) * 0.5f,
-    aabb.xy,
-    float2(aabb.z, aabb.y),
-    float2(aabb.x, aabb.w),
-    aabb.zw,
-  };
-  for (uint tapIdx = 0; tapIdx < 5; ++tapIdx)
-  {
-    const float depth = sampleHzbMin(hzb, level, taps[tapIdx], g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
-    if (depthSphere > depth)
-      return false;
-  }
-  return true;
+  // Min over exactly the overlapped texels covers the rect by construction: under-
+  // coverage (the false-cull direction) is impossible, and the only spill (partial
+  // edge texels) can only lower the min, i.e. cull less (see sampleHzbRectMin).
+  const float rectMin = sampleHzbRectMin(hzb, level, aabb.xy, aabb.zw, g_frameData.hzbResolution.x, g_frameData.hzbResolution.y);
+  return depthBox <= rectMin;
 }
 
 [numthreads(COMPUTE_GROUP_SIZE_X, 1, 1)]
@@ -163,9 +209,9 @@ void CS(uint dtid : SV_DispatchThreadID)
           // The late pass reads the same-frame early HZB; in the culling preview the early
           // build is skipped, so it reads the previous frame's frozen-camera HZB instead.
           if ((g_frameData.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0)
-            visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzbPrev);
+            visible = !hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzbPrev);
           else
-            visible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzb);
+            visible = !hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzb);
         }
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, visible);
@@ -185,7 +231,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       {
         bool stillVisible = true;
         if (occlusionEnabled)
-          stillVisible = !hzbOccluded(centerWorld.xyz, radiusWorld, g_frameData.camera.view, g_hzb);
+          stillVisible = !hzbOccluded(bounds.aabbMin, bounds.aabbMax, instance.world, g_frameData.camera.view, g_hzb);
 
         writeVisibilityBit(g_meshletVisibilityCurr, candidate.globalMeshletIdx, stillVisible);
 
