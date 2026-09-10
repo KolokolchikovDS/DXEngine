@@ -298,7 +298,7 @@ nvrhi::GraphicsPipelineHandle gfx::createGraphicPipeline(
                  .setVertexShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Vertex))
                  .setPixelShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Pixel))
                  .addBindingLayout(layout)
-                 .setPrimType(nvrhi::PrimitiveType::TriangleList);
+                 .setPrimType(desc.primitiveType());
 
   if (bindlessLayout)
     psoDesc.addBindingLayout(bindlessLayout);

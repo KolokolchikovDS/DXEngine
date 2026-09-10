@@ -72,6 +72,8 @@ export namespace gfx
 
     CRenderPassDesc& setRendersToScene(bool value) noexcept;
 
+    CRenderPassDesc& setPrimitiveType(nvrhi::PrimitiveType value) noexcept;
+
     CRenderPassDesc& setExtraMeshletPipeline(FString shaderName);
 
     CRenderPassDesc& setExtraMeshletPipeline(FString shaderName, nvrhi::RenderState renderState);
@@ -85,6 +87,7 @@ export namespace gfx
     bool wireframeVariant() const noexcept { return m_wireframeVariant; }
     bool doubleSidedVariant() const noexcept { return m_doubleSidedVariant; }
     bool rendersToScene() const noexcept { return m_rendersToScene; }
+    nvrhi::PrimitiveType primitiveType() const noexcept { return m_primitiveType; }
     const FString& extraMeshletPipelineShaderName() const noexcept { return m_extraMeshletPipelineShaderName; }
     const nvrhi::RenderState& extraMeshletRenderState() const noexcept { return m_extraMeshletRenderState; }
     bool hasExtraMeshletRenderState() const noexcept { return m_extraMeshletRenderStateValid; }
@@ -97,7 +100,8 @@ export namespace gfx
     bool m_useBindlessTextures = false;
     bool m_wireframeVariant    = false;
     bool m_doubleSidedVariant  = false;
-    bool m_rendersToScene      = false;
+    bool m_rendersToScene = false;
+    nvrhi::PrimitiveType m_primitiveType = nvrhi::PrimitiveType::TriangleList;
     FString m_extraMeshletPipelineShaderName{};
     nvrhi::RenderState m_extraMeshletRenderState{};
     bool m_extraMeshletRenderStateValid = false;

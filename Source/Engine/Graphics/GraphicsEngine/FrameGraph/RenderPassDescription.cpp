@@ -48,6 +48,12 @@ namespace gfx
     return *this;
   }
 
+  CRenderPassDesc& CRenderPassDesc::setPrimitiveType(nvrhi::PrimitiveType value) noexcept
+  {
+    m_primitiveType = value;
+    return *this;
+  }
+
   CRenderPassDesc& CRenderPassDesc::setExtraMeshletPipeline(FString shaderName)
   {
     m_extraMeshletPipelineShaderName = std::move(shaderName);

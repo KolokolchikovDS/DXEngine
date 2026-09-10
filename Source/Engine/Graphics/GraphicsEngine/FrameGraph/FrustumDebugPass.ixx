@@ -17,6 +17,7 @@ namespace gfx
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "FrustumDebug"};
     passDesc.setRendersToScene(true)
+            .setPrimitiveType(nvrhi::PrimitiveType::LineList)
             .addResource(constantBufferDesc(EBufferInstance::FrameData));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
@@ -27,13 +28,13 @@ namespace gfx
       cmdList->setGraphicsState(createGraphicsState(pass, context.pFrameBuffer));
 
       nvrhi::DrawArguments args;
-      args.vertexCount = 36;
+      args.vertexCount = 24;
       cmdList->draw(args);
     };
 
     // The pass is culling-preview only. After the CullingDepth pass the depth buffer holds the
-    // frozen camera's depth, which is not aligned with the render camera the frustum planes are
-    // projected through, so the planes must not be depth-tested (they would z-fight or vanish).
+    // frozen camera's depth, which is not aligned with the render camera the frustum edges are
+    // projected through, so the edges must not be depth-tested (they would z-fight or vanish).
     nvrhi::RenderState renderState{};
     renderState.rasterState.cullMode               = nvrhi::RasterCullMode::None;
     renderState.depthStencilState.depthTestEnable  = false;

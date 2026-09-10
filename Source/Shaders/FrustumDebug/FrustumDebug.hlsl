@@ -11,14 +11,13 @@ struct VSOut
   float4 position : SV_POSITION;
 };
 
-// The six frustum faces of the culling camera as two triangles each: near, far, left, right, top, bottom.
-static const uint c_cornerTable[36] = {
-    0, 1, 2, 0, 2, 3, // near
-    4, 5, 6, 4, 6, 7, // far
-    0, 4, 5, 0, 5, 1, // left
-    2, 6, 7, 2, 7, 3, // right
-    0, 3, 7, 0, 7, 4, // top
-    1, 2, 6, 1, 6, 5, // bottom
+// The twelve frustum edges of the culling camera as line pairs: near rect, far rect,
+// four sides. Edges (not solid faces): with far clips in the kilometers the solid
+// faces would fill the whole screen from any nearby viewpoint.
+static const uint c_cornerTable[24] = {
+    0, 1, 1, 2, 2, 3, 3, 0, // near
+    4, 5, 5, 6, 6, 7, 7, 4, // far
+    0, 4, 1, 5, 2, 6, 3, 7, // sides
 };
 
 VSOut VS(uint vid : SV_VertexID)
