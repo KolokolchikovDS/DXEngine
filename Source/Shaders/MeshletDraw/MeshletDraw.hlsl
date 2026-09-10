@@ -64,6 +64,22 @@ struct PrimitiveOutput
   bool cull : SV_CullPrimitive;
 };
 
+// Pixel-stage view of MeshOutput: identical user semantics plus the rasterizer-provided
+// facing flag (a mesh shader cannot write SV_IsFrontFace, so it lives only on this struct).
+struct PixelInput
+{
+  float4 posH : SV_POSITION;
+  float2 uv : TEXCOORD0;
+  float3 normalW : TEXCOORD1;
+  float3 posW : TEXCOORD2;
+  uint materialIndex : TEXCOORD3;
+  float3 debugColor : TEXCOORD4;
+  float3 tangentW : TEXCOORD5;
+  float tangentSign : TEXCOORD6;
+  float2 uv1 : TEXCOORD7;
+  bool isFrontFace : SV_IsFrontFace;
+};
+
 groupshared float3 gs_vertexClip[64];
 
 float3 loadVertexLocalPos(uint vertexIndex)
@@ -397,7 +413,7 @@ struct PSOutput
   float2 motionVector : SV_TARGET1;
 };
 
-PSOutput PS(MeshOutput input)
+PSOutput PS(PixelInput input)
 {
   PSOutput output;
   output.motionVector = 0.0f;
@@ -415,6 +431,11 @@ PSOutput PS(MeshOutput input)
   }
 
   float3 normal = normalize(input.normalW);
+
+  // Double-sided lighting: backfaces shade with the flipped geometric normal so both
+  // sides receive light; the TBN frame built below follows automatically.
+  if (!input.isFrontFace)
+    normal = -normal;
 
   if (g_frameData.renderMode == RENDER_MODE_NORMALS)
   {
