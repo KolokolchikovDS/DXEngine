@@ -11,5 +11,11 @@ void CS()
   // the newly visible meshlets, while the transparent list accumulates early + late and is
   // drawn once after all opaque (alpha blending is order-dependent, so transparents must
   // never blend before the late opaque pass overwrites them).
+  // Snapshot the early visible-instance count before the late phase appends after it;
+  // the overlay subtracts it to display the late (frame-total) count. This pass runs strictly
+  // between the phases, so the loaded value is the final early total.
+  g_frameCounters.Store(
+      EARLY_VISIBLE_INSTANCES_COUNTER_OFFSET,
+      g_frameCounters.Load(VISIBLE_INSTANCES_COUNTER_OFFSET));
   g_frameCounters.Store(VISIBLE_MESHLETS_COUNTER_OFFSET, 0);
 }

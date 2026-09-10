@@ -30,7 +30,9 @@ void gfx::CGpuCountersReadback::pollCounters(bool gpuStatsEnabled)
   if (pData)
   {
     const auto* words = static_cast<const uint32*>(pData);
-    m_gpuCounters.visibleInstances = words[VISIBLE_INSTANCES_COUNTER_OFFSET / 4];
+    // VISIBLE_INSTANCES accumulates the early phase plus the appended late phase (see
+    // ResetCounters); the late phase processes every instance, so its share is the frame total.
+    m_gpuCounters.visibleInstances = words[VISIBLE_INSTANCES_COUNTER_OFFSET / 4] - words[EARLY_VISIBLE_INSTANCES_COUNTER_OFFSET / 4];
     m_gpuCounters.drawnMeshlets    = words[TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET / 4];
     m_gpuCounters.drawnTriangles   = words[TRIANGLES_COUNTER_OFFSET / 4];
     m_gpuCounters.totalMeshlets    = words[ALL_MESHLETS_COUNTER_OFFSET / 4];

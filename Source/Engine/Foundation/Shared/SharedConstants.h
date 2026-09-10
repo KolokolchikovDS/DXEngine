@@ -32,6 +32,9 @@
 #define CULLED_FRUSTUM_MESHLETS_COUNTER_OFFSET 36
 #define CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET 40
 #define CULLED_CONE_MESHLETS_COUNTER_OFFSET 44
+// Snapshot of the early-phase visible-instance count, taken by ResetCounters before the late
+// phase appends after it. The overlay subtracts it to display the late (frame-total) count.
+#define EARLY_VISIBLE_INSTANCES_COUNTER_OFFSET 48
 
 // Culling pass phases. Passed via push constants to culling shaders.
 #define CULL_PASS_EARLY 0
