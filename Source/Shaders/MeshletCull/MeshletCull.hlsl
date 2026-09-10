@@ -174,6 +174,18 @@ void CS(uint dtid : SV_DispatchThreadID)
   uint dispatchMeshletIdx    = dtid;
 
   bool isValidThread = dispatchMeshletIdx < meshletCandidateCount;
+  // Candidates hold the early phase plus the appended late phase (see ResetCounters). Each
+  // phase processes only its own disjoint range so per-stage statistics count every meshlet
+  // once: the late pass skips the early range (its meshlets were drawn early), the update
+  // pass re-tests only the early range against the final HZB.
+  if (isValidThread && g_passIndex != CULL_PASS_EARLY)
+  {
+    const uint earlyCandidateCount = g_frameCounters.Load(EARLY_MESHLET_CANDIDATE_COUNTER_OFFSET);
+    if (g_passIndex == CULL_PASS_LATE)
+      isValidThread = dispatchMeshletIdx >= earlyCandidateCount;
+    else
+      isValidThread = dispatchMeshletIdx < earlyCandidateCount;
+  }
   bool visible       = false;
   bool isTransparent = false;
   bool occlusionEnabled = (g_frameData.cullingFlags & CULL_FLAG_GPU_OCCLUSION_HZB) != 0;

@@ -35,6 +35,10 @@
 // Snapshot of the early-phase visible-instance count, taken by ResetCounters before the late
 // phase appends after it. The overlay subtracts it to display the late (frame-total) count.
 #define EARLY_VISIBLE_INSTANCES_COUNTER_OFFSET 48
+// Snapshot of the early-phase meshlet-candidate count. The late cull processes only appended
+// candidates at/after it, the update cull only the early ones before it, so per-stage
+// statistics count every meshlet once.
+#define EARLY_MESHLET_CANDIDATE_COUNTER_OFFSET 52
 
 // Culling pass phases. Passed via push constants to culling shaders.
 #define CULL_PASS_EARLY 0
