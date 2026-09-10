@@ -39,7 +39,8 @@ namespace gfx
     // Reset the live counters between passes; persistent frame-wide stats stay intact.
     registerResetCountersPass(builder, frameGraph);
 
-    // Late pass: occlusion cull against the fresh HZB and draw newly visible meshlets.
+    // Late pass: occlusion cull against the fresh HZB and draw newly visible opaque meshlets.
+    // Transparents from both phases are drawn once here, after all opaque (see ResetCounters).
     registerInstanceCullLatePass(builder, frameGraph);
     registerMeshletCullArgsLatePass(builder, frameGraph);
     registerMeshletCullLatePass(builder, frameGraph);

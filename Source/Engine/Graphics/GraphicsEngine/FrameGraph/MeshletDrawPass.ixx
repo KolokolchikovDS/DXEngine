@@ -93,6 +93,14 @@ namespace gfx
         cmdList->setPushConstants(&opaqueDrawListIndex, sizeof(uint32));
         cmdList->dispatchMeshIndirect(0, 1);
 
+        // The early pass draws opaque only. Transparents accumulate across both phases
+        // (see ResetCounters) and are drawn once by the late pass after all opaque:
+        // alpha blending is order-dependent, and an early-blended transparent would be
+        // overwritten by the late opaque pass wherever the depth test passes.
+        // The late pass (clearAttachments == false) always draws both lists.
+        if (clearAttachments)
+          return;
+
         cmdList->setMeshletState(buildState(transparentPipeline));
         cmdList->setPushConstants(&transparentDrawListIndex, sizeof(uint32));
         cmdList->dispatchMeshIndirect(sizeof(DispatchIndirectArgs), 1);
