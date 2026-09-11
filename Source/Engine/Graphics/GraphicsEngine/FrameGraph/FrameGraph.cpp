@@ -63,7 +63,12 @@ namespace gfx
   void CFrameGraph::updateRenderPassBindingSets()
   {
     for (auto& pass : m_renderPasses)
+    {
+      // Resourceless passes carry no bindings (see buildRenderPass).
+      if (!pass.bindingLayout())
+        continue;
       pass.updateBindingSet(createBindingSet(m_device, m_resourceManager, pass.bindingLayout(), pass.passDesc()));
+    }
   }
 
   void CFrameGraph::render(nvrhi::CommandListHandle cmd, const RenderFrameContext& context)

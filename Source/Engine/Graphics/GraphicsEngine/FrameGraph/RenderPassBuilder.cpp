@@ -23,8 +23,15 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     PassExecuteFunction executeFunction,
     nvrhi::RenderState renderState) const
 {
-  auto bindingLayout = createBindingLayout(m_device, m_resourceManager, passDesc);
-  auto bindingSet    = createBindingSet(m_device, m_resourceManager, bindingLayout, passDesc);
+  // Resourceless passes (e.g. DLSS evaluate, which uses native objects only) get
+  // no bindings: the validation layer rejects empty layouts (visibility None).
+  nvrhi::BindingLayoutHandle bindingLayout;
+  nvrhi::BindingSetHandle bindingSet;
+  if (!passDesc.resources().empty())
+  {
+    bindingLayout = createBindingLayout(m_device, m_resourceManager, passDesc);
+    bindingSet    = createBindingSet(m_device, m_resourceManager, bindingLayout, passDesc);
+  }
 
   const auto sceneFallbackInfo = passDesc.rendersToScene() ? m_frameManager.sceneFramebufferInfo() : m_frameManager.framebufferInfo();
   const auto& fbInfo           = passDesc.hasFramebufferInfoOverride() ? passDesc.framebufferInfoOverride() : sceneFallbackInfo;
