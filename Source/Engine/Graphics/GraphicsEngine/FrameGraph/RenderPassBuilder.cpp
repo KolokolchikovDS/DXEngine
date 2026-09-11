@@ -26,7 +26,8 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
   auto bindingLayout = createBindingLayout(m_device, m_resourceManager, passDesc);
   auto bindingSet    = createBindingSet(m_device, m_resourceManager, bindingLayout, passDesc);
 
-  const auto& fbInfo = passDesc.rendersToScene() ? m_frameManager.sceneFramebufferInfo() : m_frameManager.framebufferInfo();
+  const auto sceneFallbackInfo = passDesc.rendersToScene() ? m_frameManager.sceneFramebufferInfo() : m_frameManager.framebufferInfo();
+  const auto& fbInfo           = passDesc.hasFramebufferInfoOverride() ? passDesc.framebufferInfoOverride() : sceneFallbackInfo;
 
   auto pipeline = PipelineVariant{};
   const auto bindlessLayout = passDesc.useBindlessTextures() ? m_resourceManager.bindlessTextureLayout() : nvrhi::BindingLayoutHandle{};

@@ -12,6 +12,8 @@ namespace gfx
     MeshletDrawArgs,
     MeshletDraw,
 
+    SunShadow,
+
     CullingDepth,
     HzbBuild,
     ResetCounters,

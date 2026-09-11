@@ -126,6 +126,17 @@ struct SunData
   FLOAT4 colorAndPadding;       // xyz = color
 };
 
+// Single-cascade sun shadow map (v1: fixed ortho box around the render camera,
+// rendered from the early visible set before the early draw; see SunShadowPass).
+struct SunShadowData
+{
+  FLOAT4X4 viewProj;  // light clip space (same row-major-transposed convention as CameraData)
+  UINT32 enabled;     // 0 = skip shadow render and sampling
+  float bias;         // constant depth bias against acne
+  float texelSize;    // 1 / shadow map resolution, for the PCF kernel
+  float padding;
+};
+
 enum
 {
   CULL_FLAG_CPU = 1 << 0,
@@ -161,6 +172,7 @@ struct FrameData
   UINT32 padding4;
   FLOAT2 outputResolution; // display (post-upscale) resolution
   FLOAT2 padding5;
+  SunShadowData sunShadow;
 };
 
 struct PerInstanceData

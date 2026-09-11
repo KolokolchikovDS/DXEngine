@@ -27,6 +27,14 @@ namespace gfx
 
     // Display-size HDR color written by the temporal upscaler (DLSS) when active.
     UpscaledColor,
+
+    // Fixed-size sun shadow depth map, rendered by SunShadowPass and sampled
+    // by the scene passes within the same frame.
+    SunShadowMap,
+
+    // Unused color target for the shadow framebuffer: the shared depth pixel
+    // shader exports color, and pipelines require a matching attachment.
+    SunShadowDummy,
   };
 
   export class CTextureManager
@@ -78,10 +86,13 @@ namespace gfx
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;
       return texture.handle(index);
     }
+
+    nvrhi::IFramebuffer* sunShadowFramebuffer() const noexcept { return m_sunShadowFramebuffer.Get(); }
   
   private:
     nvrhi::DeviceHandle m_device;
     const dx12::CD3D12FrameManager& m_frameManager;
     FHashFlatMap<ETextureInstance, CTexture> m_textures;
+    nvrhi::FramebufferHandle m_sunShadowFramebuffer;
   };
 }

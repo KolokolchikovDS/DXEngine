@@ -14,6 +14,32 @@ constexpr size_t c_instancedBatchReserve = 512;
 
 namespace
 {
+  // Fixed ortho box around the render camera along the sun direction (v1: no
+  // frustum fit and no texel snapping). Stored transposed like CameraData.
+  SunShadowData buildSunShadow(const SunData& sun, const Vec3& center)
+  {
+    SunShadowData data{};
+    data.bias      = SHADOW_BIAS;
+    data.texelSize = 1.0f / static_cast<float>(SHADOW_MAP_SIZE);
+
+    const Vec3 travel{sun.directionAndIntensity.x(), sun.directionAndIntensity.y(), sun.directionAndIntensity.z()};
+    if (travel.length() < 1e-6f || sun.directionAndIntensity.w() <= 0.0f)
+      return data;
+
+    const Vec3 forward = travel.normalize();
+    const Vec3 worldUp{0.0f, 1.0f, 0.0f};
+    const Vec3 up = std::abs(forward.dot(worldUp)) > 0.99f ? Vec3{1.0f, 0.0f, 0.0f} : worldUp;
+
+    const Vec3 eye      = center - forward * (SHADOW_DEPTH_FAR * 0.5f);
+    const Matrix viewRow = math::createLookAtMatrix(eye, forward, up);
+    const Matrix projRow =
+        math::createOrthoLH(SHADOW_ORTHO_HALF_EXTENT * 2.0f, SHADOW_ORTHO_HALF_EXTENT * 2.0f, SHADOW_DEPTH_NEAR, SHADOW_DEPTH_FAR);
+
+    data.viewProj = (viewRow * projRow).transpose();
+    data.enabled  = 1;
+    return data;
+  }
+
   size_t calcHzbTotalTexels(uint32 width, uint32 height)
   {
     size_t total  = 0;
@@ -128,6 +154,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.hzbResolution         = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;
+    frameData.sunShadow             = buildSunShadow(renderInfo.sun, renderCamPos);
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];
 

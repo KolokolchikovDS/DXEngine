@@ -50,6 +50,13 @@
 #define IBL_SPECULAR_INTENSITY 1.0f
 #define IBL_SUN_DISK_INTENSITY_SCALE 0.25f
 
+// ---------- Sun shadows (single cascade, v1) ----------
+#define SHADOW_MAP_SIZE 2048
+#define SHADOW_ORTHO_HALF_EXTENT 150.0f
+#define SHADOW_DEPTH_NEAR 1.0f
+#define SHADOW_DEPTH_FAR 600.0f
+#define SHADOW_BIAS 0.0005f
+
 // ---------- Exposure ----------
 #define TONEMAP_EXPOSURE 1.0f
 

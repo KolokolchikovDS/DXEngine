@@ -48,6 +48,13 @@ namespace gfx
     return *this;
   }
 
+  CRenderPassDesc& CRenderPassDesc::setFramebufferInfoOverride(const nvrhi::FramebufferInfo& info)
+  {
+    m_framebufferInfoOverride      = info;
+    m_framebufferInfoOverrideValid = true;
+    return *this;
+  }
+
   CRenderPassDesc& CRenderPassDesc::setPrimitiveType(nvrhi::PrimitiveType value) noexcept
   {
     m_primitiveType = value;

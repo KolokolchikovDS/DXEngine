@@ -9,6 +9,7 @@ import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
+import Engine.Graphics.SunShadowPassRegistry;
 import Engine.Graphics.HzbBuildPassRegistry;
 import Engine.Graphics.ResetCountersPassRegistry;
 import Engine.Graphics.CullingDepthPassRegistry;
@@ -31,6 +32,8 @@ namespace gfx
     registerMeshletCullArgsPass(builder, frameGraph);
     registerMeshletCullPass(builder, frameGraph);
     registerMeshletDrawArgsPass(builder, frameGraph);
+    // Sun shadow depth from the early visible set; the early draw below samples it.
+    registerSunShadowPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
 
     // Build the hierarchical depth buffer from the early render's depth.

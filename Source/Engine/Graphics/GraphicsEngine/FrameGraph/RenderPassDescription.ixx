@@ -72,6 +72,12 @@ export namespace gfx
 
     CRenderPassDesc& setRendersToScene(bool value) noexcept;
 
+    // Pipeline compatibility override: when set, the meshlet/graphics pipeline is
+    // created against this info instead of the scene/present framebuffer (e.g. the
+    // depth-only sun shadow framebuffer). Execution still uses the framebuffer
+    // passed to the execute function, which must match this info.
+    CRenderPassDesc& setFramebufferInfoOverride(const nvrhi::FramebufferInfo& info);
+
     CRenderPassDesc& setPrimitiveType(nvrhi::PrimitiveType value) noexcept;
 
     CRenderPassDesc& setExtraMeshletPipeline(FString shaderName);
@@ -91,6 +97,8 @@ export namespace gfx
     const FString& extraMeshletPipelineShaderName() const noexcept { return m_extraMeshletPipelineShaderName; }
     const nvrhi::RenderState& extraMeshletRenderState() const noexcept { return m_extraMeshletRenderState; }
     bool hasExtraMeshletRenderState() const noexcept { return m_extraMeshletRenderStateValid; }
+    bool hasFramebufferInfoOverride() const noexcept { return m_framebufferInfoOverrideValid; }
+    const nvrhi::FramebufferInfo& framebufferInfoOverride() const noexcept { return m_framebufferInfoOverride; }
 
   private:
     FString m_shaderName{};
@@ -105,6 +113,8 @@ export namespace gfx
     FString m_extraMeshletPipelineShaderName{};
     nvrhi::RenderState m_extraMeshletRenderState{};
     bool m_extraMeshletRenderStateValid = false;
+    nvrhi::FramebufferInfo m_framebufferInfoOverride{};
+    bool m_framebufferInfoOverrideValid = false;
   };
 
 

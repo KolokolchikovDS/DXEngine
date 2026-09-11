@@ -56,8 +56,9 @@ float3 calcSunDirection(SunData sun)
   return -normalize(sun.directionAndIntensity.xyz);
 }
 
-// Прямой свет солнца (направленный источник, без затухания и теней — тени в п.2).
-float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunData sun)
+// Прямой свет солнца (направленный источник, без затухания).
+// Тени — множителем видимости из shadow map (1 = освещено).
+float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunData sun, float sunShadowFactor)
 {
   float3 lightDir = calcSunDirection(sun);
 
@@ -65,7 +66,7 @@ float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunDat
   float3 cSpec;
   ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, cDiff, cSpec);
 
-  return (cDiff * material.albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
+  return (cDiff * material.albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w * sunShadowFactor;
 }
 
 // Один локальный источник (point/spot): BRDF + затухание 1/(1+d^2),
@@ -118,11 +119,38 @@ float3 calcDirectLighting(
     SunData sun,
     LightData lights[MAX_LIGHTS],
     uint lightCount,
-    uint renderMode)
+    uint renderMode,
+    float sunShadowFactor)
 {
   if (renderMode == RENDER_MODE_NIGHT)
     return calcLocalDirect(material, normal, viewDir, posW, lights, lightCount);
-  return calcSunDirect(material, normal, viewDir, sun);
+  return calcSunDirect(material, normal, viewDir, sun, sunShadowFactor);
+}
+
+// Видимость солнца по shadow map: проекция в световое пространство, PCF 3x3.
+// Вне карты, позади света и при выключенных тенях — освещено (1).
+float calcSunShadowFactor(float3 posW, SunShadowData sunShadow, Texture2D<float> shadowMap, SamplerComparisonState shadowSampler)
+{
+  if (sunShadow.enabled == 0)
+    return 1.0f;
+
+  float4 shadowPos = mul(float4(posW, 1.0f), sunShadow.viewProj);
+  if (shadowPos.w <= 0.0f)
+    return 1.0f;
+
+  float3 ndc = shadowPos.xyz / shadowPos.w;
+  float2 uv  = float2(ndc.x * 0.5f + 0.5f, 0.5f - ndc.y * 0.5f);
+  if (any(uv < 0.0f) || any(uv > 1.0f))
+    return 1.0f;
+
+  float depth      = saturate(ndc.z) - sunShadow.bias;
+  float visibility = 0.0f;
+  for (int tapY = -1; tapY <= 1; ++tapY)
+  {
+    for (int tapX = -1; tapX <= 1; ++tapX)
+      visibility += shadowMap.SampleCmp(shadowSampler, uv, depth, int2(tapX, tapY));
+  }
+  return visibility / 9.0f;
 }
 
 // Диффузная irradiance процедурного неба: градиент земля/небо + засветка со стороны солнца.

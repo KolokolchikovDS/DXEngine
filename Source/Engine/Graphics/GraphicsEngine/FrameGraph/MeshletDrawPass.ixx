@@ -35,10 +35,12 @@ namespace gfx
               .addResource(rawBufferSrvDesc(EBufferInstance::FrameCounts))
               .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
               .addResource(structuredBufferSrvDesc(EBufferInstance::TransparentVisibleMeshlets))
+              .addResource(textureSrvDesc(ETextureInstance::SunShadowMap))
               .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(samplerDesc(ESamplerInstance::PointWrap))
-              .addResource(samplerDesc(ESamplerInstance::PointClamp));
+              .addResource(samplerDesc(ESamplerInstance::PointClamp))
+              .addResource(samplerDesc(ESamplerInstance::Shadow));
 
       nvrhi::RenderState transparentState;
       setAlphaBlendState(transparentState);

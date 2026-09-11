@@ -5,6 +5,7 @@
 cbuffer PushConstants : register(b0)
 {
   uint g_drawListIndex;
+  uint g_viewIndex; // 0 = culling camera, 1 = sun shadow camera
 };
 
 cbuffer ConstantBuffer : register(b1)
@@ -101,9 +102,10 @@ void MS(
 
   SetMeshOutputCounts(vertexCount, triangleCount);
 
-  // The culling camera (camera 1) drives this depth-only pass so the HZB matches its view.
+  // The culling camera (camera 1) drives this depth-only pass so the HZB matches its view;
+  // the sun shadow pass selects the light clip space instead.
   float4x4 world    = g_visibleInstanceMatrices[meshletRi.instanceIdx].world;
-  float4x4 viewProj = g_frameData.camera.viewProj;
+  float4x4 viewProj = (g_viewIndex == 1) ? g_frameData.sunShadow.viewProj : g_frameData.camera.viewProj;
 
   [flatten] if (gtid < vertexCount)
   {
