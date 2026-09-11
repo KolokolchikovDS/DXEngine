@@ -45,6 +45,11 @@
 #define SKY_AMBIENT_SKY_B 0.36f
 #define SUN_AMBIENT_SCALE 0.15f
 
+// ---------- Image-based lighting (procedural) ----------
+#define IBL_DIFFUSE_INTENSITY 1.0f
+#define IBL_SPECULAR_INTENSITY 1.0f
+#define IBL_SUN_DISK_INTENSITY_SCALE 0.25f
+
 // ---------- Exposure ----------
 #define TONEMAP_EXPOSURE 1.0f
 

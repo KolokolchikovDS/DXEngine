@@ -4,6 +4,7 @@
 
 #define ML_NAMESPACE
 #include "Include/ml.hlsli"
+#include "Include/Pbr.hlsli"
 
 cbuffer PushConstants : register(b0)
 {
@@ -142,55 +143,6 @@ float3 loadVertexTangent(uint vertexIndex)
   if (tangent.z < 0.0f)
     tangent.xy = (1.0f - abs(tangent.yx)) * select(1.0f, -1.0f, tangent.xy < 0.0f);
   return normalize(tangent);
-}
-
-float3 calcSunLighting(float3 albedo, float3 rf0, float3 normal, float3 viewDir, float linearRoughness)
-{
-  SunData sun = g_frameData.sun;
-
-  float3 lightDir = -normalize(sun.directionAndIntensity.xyz);
-
-  float3 cDiff;
-  float3 cSpec;
-  ml::BRDF::DirectLighting(normal, lightDir, viewDir, rf0, linearRoughness, cDiff, cSpec);
-
-  return (cDiff * albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
-}
-
-float3 calcLocalLighting(float3 albedo, float3 rf0, float3 normal, float3 viewDir, float3 posW, float linearRoughness)
-{
-  float3 color = 0.0f;
-
-  for (uint i = 0; i < g_frameData.lightCount; ++i)
-  {
-    LightData light = g_frameData.lights[i];
-
-    float3 lightDir;
-    float atten = 1.0f;
-
-    float3 toLight = light.positionAndRange.xyz - posW;
-    float dist     = length(toLight);
-    if (light.positionAndRange.w > 0.0f && dist > light.positionAndRange.w)
-      continue;
-    lightDir       = toLight / max(dist, 1e-4f);
-    atten          = 1.0f / (1.0f + dist * dist);
-
-    if (asuint(light.typeAndAngles.y) == LIGHT_TYPE_SPOT)
-    {
-      float cosAng = dot(-lightDir, normalize(light.directionAndIntensity.xyz));
-      float inner  = cos(light.colorAndAngles.w);
-      float outer  = cos(light.typeAndAngles.x);
-      atten *= saturate((cosAng - outer) / max(inner - outer, 1e-4f));
-    }
-
-    float3 cDiff;
-    float3 cSpec;
-    ml::BRDF::DirectLighting(normal, lightDir, viewDir, rf0, linearRoughness, cDiff, cSpec);
-
-    color += (cDiff * albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten;
-  }
-
-  return color;
 }
 
 float4 processVertexToH(float3 vPosL, float4x4 instanceMvp)
@@ -336,59 +288,6 @@ void MS(
   }
 }
 
-struct MaterialParams
-{
-  float3 albedo;
-  float3 rf0;
-  float linearRoughness;
-};
-
-MaterialParams resolveMaterialParams(GpuMaterialData material, float3 baseColor, float4 mrSample)
-{
-  const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
-
-  float roughness = material.metallicRoughnessFactor.y;
-  float metalness = material.metallicRoughnessFactor.x;
-  // KHR_materials_ior: dielectric F0 from the index of refraction (0.04 at the default 1.5),
-  // scaled by KHR_materials_specular factor and color.
-  float iorF0 = pow(saturate((material.ior - 1.0f) / (material.ior + 1.0f)), 2.0f);
-  float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * material.specularColorFactor.a;
-
-  if (hasMR)
-  {
-    if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
-    {
-      dielectricRf0 = mrSample.rgb;
-      roughness     = 1.0f - mrSample.a;
-    }
-    else
-    {
-      roughness = mrSample.g * material.metallicRoughnessFactor.y;
-      metalness = mrSample.b * material.metallicRoughnessFactor.x;
-    }
-  }
-
-  MaterialParams params;
-  params.albedo          = baseColor * saturate(1.0f - metalness);
-  params.rf0             = lerp(dielectricRf0, baseColor, metalness);
-  params.linearRoughness = sqrt(saturate(roughness));
-  return params;
-}
-
-float3 calcAmbient(float3 albedo, float3 normal, float ao)
-{
-  SunData sun = g_frameData.sun;
-
-  const float3 groundColor = float3(SKY_AMBIENT_GROUND_R, SKY_AMBIENT_GROUND_G, SKY_AMBIENT_GROUND_B);
-  const float3 skyColor    = float3(SKY_AMBIENT_SKY_R, SKY_AMBIENT_SKY_G, SKY_AMBIENT_SKY_B);
-
-  float3 sunDir  = -normalize(sun.directionAndIntensity.xyz);
-  float3 skyAmb  = lerp(groundColor, skyColor, saturate(normal.y));
-  float  sunSide = SUN_AMBIENT_SCALE * saturate(dot(normal, sunDir));
-
-  return albedo * (skyAmb + sun.colorAndPadding.xyz * sunSide) * ao;
-}
-
 float2 calcMotionVector(float3 positionW)
 {
   // Motion vectors compare the unjittered projections of the current and previous frames:
@@ -430,16 +329,13 @@ PSOutput PS(PixelInput input)
     return output;
   }
 
-  float3 normal = normalize(input.normalW);
-
   // Double-sided lighting: backfaces shade with the flipped geometric normal so both
   // sides receive light; the TBN frame built below follows automatically.
-  if (!input.isFrontFace)
-    normal = -normal;
+  float3 shadingNormal = flipNormalForBackface(normalize(input.normalW), input.isFrontFace);
 
   if (g_frameData.renderMode == RENDER_MODE_NORMALS)
   {
-    output.color = float4(normal * 0.5f + 0.5f, 1);
+    output.color = float4(shadingNormal * 0.5f + 0.5f, 1);
     return output;
   }
 
@@ -458,20 +354,20 @@ PSOutput PS(PixelInput input)
   if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
     clip(baseColorSample.a - material.alphaCutoff);
 
-  float alpha = (material.flags & MATERIAL_FLAG_TRANSPARENT) ? material.baseColorFactor.a * baseColorSample.a : 1.0f;
+  float alpha = computeMaterialAlpha(material, baseColorSample.a);
 
   float3 emissive = 0.0f;
   if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
   {
-    float2 emissiveUv = resolveMaterialUv(input.uv, input.uv1, material.emissiveTransform);
-    emissive = sampleMaterialTexture(material.emissiveTextureIndex, emissiveUv, material.flags).rgb *
-               material.emissiveFactor.rgb * material.emissiveStrength;
+    float2 emissiveUv   = resolveMaterialUv(input.uv, input.uv1, material.emissiveTransform);
+    float3 emissiveTexel = sampleMaterialTexture(material.emissiveTextureIndex, emissiveUv, material.flags).rgb;
+    emissive             = computeEmissive(emissiveTexel, material.emissiveFactor.rgb, material.emissiveStrength);
   }
 
   // KHR_materials_unlit: base color (+ emissive) with no lighting, AO, or normal mapping.
   if (material.flags & MATERIAL_FLAG_UNLIT)
   {
-    output.color = float4(baseColorSample.rgb * material.baseColorFactor.rgb + emissive, alpha);
+    output.color = composeUnlitColor(baseColorSample.rgb, material.baseColorFactor.rgb, emissive, alpha);
     return output;
   }
 
@@ -480,34 +376,29 @@ PSOutput PS(PixelInput input)
                         ? sampleMaterialTexture(material.metallicRoughnessTextureIndex, mrUv, material.flags)
                         : float4(0.0f, 0.0f, 0.0f, 0.0f);
 
-  const MaterialParams params = resolveMaterialParams(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample);
+  const PbrMaterial pbrMaterial = resolvePbrMaterial(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {
-    float2 normalUv = resolveMaterialUv(input.uv, input.uv1, material.normalTransform);
-    float3 tangent   = normalize(input.tangentW);
-    float3 bitangent = normalize(cross(normal, tangent)) * input.tangentSign;
-    float3 normalSample = sampleMaterialTexture(material.normalTextureIndex, normalUv, material.flags).xyz * 2.0f - 1.0f;
-    normalSample.xy    *= material.normalScale;
-    normalSample.z      = sqrt(saturate(1.0f - dot(normalSample.xy, normalSample.xy)));
-    normal = normalize(mul(normalSample, float3x3(tangent, bitangent, normal)));
+    float2 normalUv    = resolveMaterialUv(input.uv, input.uv1, material.normalTransform);
+    float3 normalTexel = sampleMaterialTexture(material.normalTextureIndex, normalUv, material.flags).xyz;
+    shadingNormal      = applyNormalMap(shadingNormal, input.tangentW, input.tangentSign, normalTexel, material.normalScale);
   }
 
-  float3 viewDir = normalize(g_frameData.renderCameraPosition.xyz - input.posW);
+  float3 viewDir = computeViewDirection(g_frameData.renderCameraPosition.xyz, input.posW);
 
   float ao = 1.0f;
   if (material.flags & MATERIAL_FLAG_HAS_OCCLUSION)
   {
-    float2 occlusionUv = resolveMaterialUv(input.uv, input.uv1, material.occlusionTransform);
-    float occlusionSample = sampleMaterialTexture(material.occlusionTextureIndex, occlusionUv, material.flags).r;
-    ao = 1.0f + material.occlusionStrength * (occlusionSample - 1.0f);
+    float2 occlusionUv     = resolveMaterialUv(input.uv, input.uv1, material.occlusionTransform);
+    float occlusionTexel   = sampleMaterialTexture(material.occlusionTextureIndex, occlusionUv, material.flags).r;
+    ao                     = computeOcclusion(occlusionTexel, material.occlusionStrength);
   }
 
-  float3 ambient = calcAmbient(params.albedo, normal, ao);
-  float3 lit = (g_frameData.renderMode == RENDER_MODE_LIT)
-                   ? calcSunLighting(params.albedo, params.rf0, normal, viewDir, params.linearRoughness)
-                   : calcLocalLighting(params.albedo, params.rf0, normal, viewDir, input.posW, params.linearRoughness);
+  float3 ambient = calcAmbientIbl(pbrMaterial, shadingNormal, viewDir, ao, g_frameData.sun);
+  float3 direct  = calcDirectLighting(
+      pbrMaterial, shadingNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode);
 
-  output.color = float4(ambient + lit + emissive, alpha);
+  output.color = composeShadedColor(direct, ambient, emissive, alpha);
   return output;
 }

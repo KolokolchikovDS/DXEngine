@@ -1,0 +1,237 @@
+#pragma once
+
+// Pbr.hlsli — вся математика PBR в виде именованных функций с пояснениями.
+// MeshletDraw.hlsl только вызывает эти функции и не содержит прямых расчётов света.
+// Порядок подключения в .hlsl: SharedRenderTypes.h, SharedConstants.h, Utils.hlsli,
+// затем ml.hlsli с определённым ML_NAMESPACE, затем этот файл.
+// Зависимости: GpuMaterialData/SunData/LightData, MAX_LIGHTS, LIGHT_TYPE_SPOT,
+// RENDER_MODE_NIGHT, настройки IBL_* из EngineSettings.h, ml::BRDF из ml.hlsli.
+// Глобальные буферы не используются: данные кадра передаются параметрами,
+// сэмплирование текстур остаётся в .hlsl (там же ветвления по флагам материала).
+
+// Материал в форме для BRDF: диффузный цвет и F0 вместо baseColor/metalness.
+struct PbrMaterial
+{
+  float3 albedo;
+  float3 rf0;
+  float linearRoughness;
+};
+
+// Перевод baseColor/metalness/roughness в albedo и F0.
+// Диэлектрический F0 выводится из IOR (0.04 при 1.5) и масштабируется
+// факторами KHR_materials_specular; металлы отражают базовым цветом.
+PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample)
+{
+  const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
+
+  float roughness = material.metallicRoughnessFactor.y;
+  float metalness = material.metallicRoughnessFactor.x;
+  float iorF0 = pow(saturate((material.ior - 1.0f) / (material.ior + 1.0f)), 2.0f);
+  float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * material.specularColorFactor.a;
+
+  if (hasMR)
+  {
+    if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
+    {
+      dielectricRf0 = mrSample.rgb;
+      roughness     = 1.0f - mrSample.a;
+    }
+    else
+    {
+      roughness = mrSample.g * material.metallicRoughnessFactor.y;
+      metalness = mrSample.b * material.metallicRoughnessFactor.x;
+    }
+  }
+
+  PbrMaterial params;
+  params.albedo          = baseColor * saturate(1.0f - metalness);
+  params.rf0             = lerp(dielectricRf0, baseColor, metalness);
+  params.linearRoughness = sqrt(saturate(roughness));
+  return params;
+}
+
+// Направление на солнце: в SunData хранится направление распространения света.
+float3 calcSunDirection(SunData sun)
+{
+  return -normalize(sun.directionAndIntensity.xyz);
+}
+
+// Прямой свет солнца (направленный источник, без затухания и теней — тени в п.2).
+float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunData sun)
+{
+  float3 lightDir = calcSunDirection(sun);
+
+  float3 cDiff;
+  float3 cSpec;
+  ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, cDiff, cSpec);
+
+  return (cDiff * material.albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w;
+}
+
+// Один локальный источник (point/spot): BRDF + затухание 1/(1+d^2),
+// жёсткая отсечка по range, конус для спотов. Вне range вклада нет.
+float3 calcSinglePunctualDirect(PbrMaterial material, float3 normal, float3 viewDir, float3 posW, LightData light)
+{
+  float3 toLight = light.positionAndRange.xyz - posW;
+  float dist     = length(toLight);
+  if (light.positionAndRange.w > 0.0f && dist > light.positionAndRange.w)
+    return 0.0f;
+  float3 lightDir = toLight / max(dist, 1e-4f);
+  float atten     = 1.0f / (1.0f + dist * dist);
+
+  if (asuint(light.typeAndAngles.y) == LIGHT_TYPE_SPOT)
+  {
+    float cosAng = dot(-lightDir, normalize(light.directionAndIntensity.xyz));
+    float inner  = cos(light.colorAndAngles.w);
+    float outer  = cos(light.typeAndAngles.x);
+    atten *= saturate((cosAng - outer) / max(inner - outer, 1e-4f));
+  }
+
+  float3 cDiff;
+  float3 cSpec;
+  ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, cDiff, cSpec);
+
+  return (cDiff * material.albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten;
+}
+
+// Сумма всех локальных источников кадра.
+float3 calcLocalDirect(
+    PbrMaterial material,
+    float3 normal,
+    float3 viewDir,
+    float3 posW,
+    LightData lights[MAX_LIGHTS],
+    uint lightCount)
+{
+  float3 color = 0.0f;
+  for (uint lightIndex = 0; lightIndex < lightCount; ++lightIndex)
+    color += calcSinglePunctualDirect(material, normal, viewDir, posW, lights[lightIndex]);
+  return color;
+}
+
+// Выбор прямых источников по режиму: LIT — только солнце, NIGHT — только локальные.
+float3 calcDirectLighting(
+    PbrMaterial material,
+    float3 normal,
+    float3 viewDir,
+    float3 posW,
+    SunData sun,
+    LightData lights[MAX_LIGHTS],
+    uint lightCount,
+    uint renderMode)
+{
+  if (renderMode == RENDER_MODE_NIGHT)
+    return calcLocalDirect(material, normal, viewDir, posW, lights, lightCount);
+  return calcSunDirect(material, normal, viewDir, sun);
+}
+
+// Диффузная irradiance процедурного неба: градиент земля/небо + засветка со стороны солнца.
+float3 sampleDiffuseIrradiance(float3 normal, SunData sun)
+{
+  const float3 groundColor = float3(SKY_AMBIENT_GROUND_R, SKY_AMBIENT_GROUND_G, SKY_AMBIENT_GROUND_B);
+  const float3 skyColor    = float3(SKY_AMBIENT_SKY_R, SKY_AMBIENT_SKY_G, SKY_AMBIENT_SKY_B);
+
+  float3 sunDir  = calcSunDirection(sun);
+  float3 skyAmb  = lerp(groundColor, skyColor, saturate(normal.y));
+  float sunSide  = SUN_AMBIENT_SCALE * saturate(dot(normal, sunDir));
+
+  return (skyAmb + sun.colorAndPadding.xyz * sunSide) * IBL_DIFFUSE_INTENSITY;
+}
+
+// Процедурный префильтр окружения: гладкая поверхность отражает резкое небо
+// и диск солнца, шероховатая — размытое среднее. Заглушка под SampleLevel кубемапы.
+float3 sampleSpecularPrefilter(float3 reflectDir, float linearRoughness, SunData sun)
+{
+  const float3 groundColor = float3(SKY_AMBIENT_GROUND_R, SKY_AMBIENT_GROUND_G, SKY_AMBIENT_GROUND_B);
+  const float3 skyColor    = float3(SKY_AMBIENT_SKY_R, SKY_AMBIENT_SKY_G, SKY_AMBIENT_SKY_B);
+
+  float3 sharpSky = lerp(groundColor, skyColor, saturate(reflectDir.y));
+
+  float3 sunDir   = calcSunDirection(sun);
+  float sunAmount = saturate(dot(reflectDir, sunDir));
+  float gloss     = lerp(800.0f, 16.0f, saturate(linearRoughness));
+  float3 sunDisk  = sun.colorAndPadding.xyz * (sun.directionAndIntensity.w * IBL_SUN_DISK_INTENSITY_SCALE) * pow(sunAmount, gloss);
+
+  float3 sharpEnv   = sharpSky + sunDisk;
+  float3 averageEnv = (groundColor + skyColor) * 0.5f;
+
+  return lerp(sharpEnv, averageEnv, saturate(linearRoughness)) * IBL_SPECULAR_INTENSITY;
+}
+
+// Split-sum для окружения (аналитический BRDF-LUT): масштабирует отражение
+// по F0, углу и шероховатости. Реализация — ml::BRDF::EnvironmentTerm.
+float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearRoughness)
+{
+  return ml::BRDF::EnvironmentTerm(rf0, viewAngleCos, linearRoughness);
+}
+
+// Полный image-based ambient: диффуз от irradiance плюс зеркальный от префильтра.
+// AO действует на обе части; металлы получают ambient через F0 (albedo у них ноль).
+float3 calcAmbientIbl(PbrMaterial material, float3 normal, float3 viewDir, float ao, SunData sun)
+{
+  float viewAngleCos = saturate(dot(normal, viewDir));
+
+  float3 diffuseIbl = material.albedo * sampleDiffuseIrradiance(normal, sun);
+
+  float3 reflectDir  = normalize(reflect(-viewDir, normal));
+  float3 prefiltered = sampleSpecularPrefilter(reflectDir, material.linearRoughness, sun);
+  float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
+
+  return (diffuseIbl + specularIbl) * ao;
+}
+
+// Направление взгляда от поверхности к камере.
+float3 computeViewDirection(float3 cameraPos, float3 posW)
+{
+  return normalize(cameraPos - posW);
+}
+
+// Двустороннее освещение: задние грани затеняются перевёрнутой нормалью.
+float3 flipNormalForBackface(float3 normal, bool isFrontFace)
+{
+  return isFrontFace ? normal : -normal;
+}
+
+// Наложение normal map: распаковка текселя, масштаб X/Y, восстановление Z,
+// перевод из касательного пространства в мировое.
+float3 applyNormalMap(float3 normal, float3 tangentW, float tangentSign, float3 normalTexel, float normalScale)
+{
+  float3 tangent   = normalize(tangentW);
+  float3 bitangent = normalize(cross(normal, tangent)) * tangentSign;
+  float3 mapped    = normalTexel * 2.0f - 1.0f;
+  mapped.xy       *= normalScale;
+  mapped.z         = sqrt(saturate(1.0f - dot(mapped.xy, mapped.xy)));
+  return normalize(mul(mapped, float3x3(tangent, bitangent, normal)));
+}
+
+// Затенение по occlusion-текстуре: 1 — без затенения, 0 — полное.
+float computeOcclusion(float occlusionTexel, float occlusionStrength)
+{
+  return 1.0f + occlusionStrength * (occlusionTexel - 1.0f);
+}
+
+// Излучаемый свет: тексель эмиссии на фактор и силу свечения.
+float3 computeEmissive(float3 emissiveTexel, float3 emissiveFactor, float emissiveStrength)
+{
+  return emissiveTexel * emissiveFactor * emissiveStrength;
+}
+
+// Прозрачность: непрозрачные всегда 1, у transparent — фактор на альфу текстуры.
+float computeMaterialAlpha(GpuMaterialData material, float baseColorAlpha)
+{
+  if ((material.flags & MATERIAL_FLAG_TRANSPARENT) != 0)
+    return material.baseColorFactor.a * baseColorAlpha;
+  return 1.0f;
+}
+
+// Итог освещённой поверхности: прямой свет плюс ambient плюс эмиссия.
+float4 composeShadedColor(float3 direct, float3 ambient, float3 emissive, float alpha)
+{
+  return float4(ambient + direct + emissive, alpha);
+}
+
+// KHR_materials_unlit: базовый цвет (+ эмиссия) без освещения, AO и normal mapping.
+float4 composeUnlitColor(float3 baseColorSample, float3 baseColorFactor, float3 emissive, float alpha)
+{
+  return float4(baseColorSample * baseColorFactor + emissive, alpha);
+}
