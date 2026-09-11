@@ -289,12 +289,14 @@ float calcLocalShadowFactor(
 {
   for (uint slot = 0; slot < localCasterCount; ++slot)
   {
-    LocalShadowCaster caster = localCasters[slot];
-    if ((uint)caster.params.z != lightIndex)
+    // NOTE (DXC 1.8, -O0): no named struct copy from the array parameter here.
+    // A `LocalShadowCaster caster = localCasters[slot]` temporary forwarded to
+    // the callees below crashes the compiler (llvm::cast); direct indexing is fine.
+    if ((uint)localCasters[slot].params.z != lightIndex)
       continue;
-    if ((uint)caster.params.x == LOCAL_SHADOW_FACE_SPOT)
-      return calcSpotShadowFactor(posW, caster, localShadowAtlas, shadowSampler);
-    return calcPointShadowFactor(posW, caster, localShadowAtlas, shadowSampler);
+    if ((uint)localCasters[slot].params.x == LOCAL_SHADOW_FACE_SPOT)
+      return calcSpotShadowFactor(posW, localCasters[slot], localShadowAtlas, shadowSampler);
+    return calcPointShadowFactor(posW, localCasters[slot], localShadowAtlas, shadowSampler);
   }
   return 1.0f;
 }
