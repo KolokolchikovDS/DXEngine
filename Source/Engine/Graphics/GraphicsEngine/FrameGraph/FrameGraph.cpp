@@ -27,6 +27,10 @@ namespace gfx
     {
       switch (passInstance)
       {
+        case ERenderPassInstance::InstanceCullShadow:   return "InstanceCull";
+        case ERenderPassInstance::MeshletCullArgsShadow: return "MeshletCullArgs";
+        case ERenderPassInstance::MeshletCullShadow:    return "MeshletCull";
+        case ERenderPassInstance::MeshletDrawArgsShadow: return "MeshletDrawArgs";
         case ERenderPassInstance::InstanceCull:         return "InstanceCull";
         case ERenderPassInstance::MeshletCullArgs:      return "MeshletCullArgs";
         case ERenderPassInstance::MeshletCull:          return "MeshletCull";

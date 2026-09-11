@@ -78,6 +78,19 @@ void CS(uint dtid : SV_DispatchThreadID)
     float4 meshSphere      = float4(meshCenterWorld, meshRadius);
     float pixelRadiusClip  = calcPixelRadiusClip(meshSphere, camera.viewProj, resolution);
 
+    if (g_passIndex == CULL_PASS_SHADOW)
+    {
+      // Brute-force shadow wave: every CPU-kept instance emits its bounded-error
+      // shadow LOD. No frustum/HZB/subpixel/temporal/stats tests (see the else branch).
+      visible = true;
+      if (instancedBatch.shadowLodCount > 0)
+      {
+        activeLOD         = g_meshLods[instancedBatch.shadowLodOffset];
+        localMeshletCount = activeLOD.meshletCount;
+      }
+    }
+    else
+    {
     visible = visibleFrustumSphere(meshSphere, frustum.sphere);
     visible = visible && visibleFrustumPlanes(meshSphere, frustum);
     visible = visible && visibleSubPixel(pixelRadiusClip, VISIBLE_INSTANCE_PIXEL_THRESHOLD);
@@ -122,6 +135,7 @@ void CS(uint dtid : SV_DispatchThreadID)
 
       g_frameCounters.InterlockedAdd(ALL_MESHLETS_COUNTER_OFFSET, activeLOD.meshletCount);
       g_frameCounters.InterlockedAdd(ALL_TRIANGLES_COUNTER_OFFSET, lodTriangleCount);
+    }
     }
   }
 

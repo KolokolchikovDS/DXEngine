@@ -126,15 +126,15 @@ struct SunData
   FLOAT4 colorAndPadding;       // xyz = color
 };
 
-// Single-cascade sun shadow map (v1: fixed ortho box around the render camera,
-// rendered from the early visible set before the early draw; see SunShadowPass).
-struct SunShadowData
+// One CSM cascade: ortho box fitted to its view slice, texel-snapped.
+struct SunCascadeData
 {
   FLOAT4X4 viewProj;  // light clip space (same row-major-transposed convention as CameraData)
-  UINT32 enabled;     // 0 = skip shadow render and sampling
-  float bias;         // constant depth bias against acne
-  float texelSize;    // 1 / shadow map resolution, for the PCF kernel
-  float padding;
+  FLOAT4 atlasRect;   // xy = uv offset, zw = uv scale of the cascade tile
+  float splitFar;     // view-space far plane of this cascade (linear depth select)
+  float bias;         // constant depth bias (texel-scaled + shadow LOD error)
+  float texelSize;    // atlas uv texel, for the PCF kernel
+  float texelWorld;   // world units per atlas texel, for the normal bias
 };
 
 enum
@@ -187,12 +187,15 @@ struct FrameData
   UINT32 padding4;
   FLOAT2 outputResolution; // display (post-upscale) resolution
   FLOAT2 padding5;
-  SunShadowData sunShadow;
+  SunCascadeData sunCascades[SUN_CASCADE_COUNT];
+  UINT32 sunCascadeCount;
+  float shadowDistance; // view-space range covered by cascades; beyond it sun is unshadowed
+  float padding6[2];
   // Reverse lookup (light -> caster) is a short uniform loop over casters in
   // the pixel shader: a scalar index array would pack differently in HLSL.
   LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
   UINT32 localShadowCasterCount;
-  float padding6[3];
+  float padding7[3];
 };
 
 struct PerInstanceData
@@ -270,7 +273,8 @@ struct InstancedBatch
   UINT32 materialIndex;
   UINT32 maxMeshletCount;
   FLOAT4 meshBounds;
-  float padding[2];
+  UINT32 shadowLodOffset; // single bounded-error LOD for the shadow wave
+  UINT32 shadowLodCount;
 };
 
 struct MeshLod

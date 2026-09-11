@@ -15,12 +15,12 @@ namespace gfx
 {
   namespace
   {
-    // Push constants mirror MeshletDepth.hlsl: draw list + view selector
-    // (2 + caster slot = spot tile VP from localShadowCasters).
+    // Push constants mirror MeshletDepth.hlsl: draw list + view kind + caster slot.
     struct SpotShadowPushConstants
     {
       uint32 drawListIndex = 0;
-      uint32 viewIndex     = 2;
+      uint32 viewKind      = VIEW_KIND_LOCAL_CASTER;
+      uint32 viewIndex     = 0;
     };
 
     // Push constants mirror ShadowParaboloid.hlsl.
@@ -120,7 +120,7 @@ namespace gfx
         setTileViewport(state, caster.atlasRect[0]);
         cmdList->setMeshletState(state);
 
-        const SpotShadowPushConstants push{0, 2 + slot};
+        const SpotShadowPushConstants push{0, VIEW_KIND_LOCAL_CASTER, slot};
         cmdList->setPushConstants(&push, sizeof(push));
         cmdList->dispatchMeshIndirect(0, 1);
         ++slot;

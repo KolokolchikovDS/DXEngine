@@ -51,6 +51,8 @@ export namespace core
     FVector<MeshLod> lods;
     Vec4 meshBounds;
     int32 materialIdx{-1};
+    // Coarsest LOD whose tracked error fits the shadow bound (LOD0 always qualifies).
+    uint32 shadowLodIndex{0};
   };
 
   enum class EImageEncoding : uint8

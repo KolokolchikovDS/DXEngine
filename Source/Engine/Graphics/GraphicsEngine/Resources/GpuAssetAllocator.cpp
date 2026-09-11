@@ -228,6 +228,12 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMesh(core::MeshletGeometry mes
   res.materialIdx       = meshletGeo.materialIdx >= 0 ? static_cast<uint32>(meshletGeo.materialIdx) : 0u;
   res.meshBounds        = meshletGeo.meshBounds;
 
+  const uint32 shadowLodIndex = meshletGeo.lods.empty()
+      ? 0
+      : std::min(meshletGeo.shadowLodIndex, static_cast<uint32>(meshletGeo.lods.size()) - 1);
+  res.shadowLodOffset = globalLodsBase + shadowLodIndex;
+  res.shadowLodCount  = meshletGeo.lods.empty() ? 0 : 1;
+
   auto key = core::CGpuMeshId{};
   m_meshletRenderItems.emplace(key, std::move(res));
   return key;

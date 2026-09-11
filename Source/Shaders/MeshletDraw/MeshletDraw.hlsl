@@ -399,7 +399,9 @@ PSOutput PS(PixelInput input)
   }
 
   float3 ambient = calcAmbientIbl(pbrMaterial, shadingNormal, viewDir, ao, g_frameData.sun);
-  float sunShadowFactor = calcSunShadowFactor(input.posW, g_frameData.sunShadow, g_sunShadowMap, g_shadowSampler);
+  float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
+  float sunShadowFactor = calcSunShadowFactor(
+      input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
   float3 direct = calcDirectLighting(
       pbrMaterial, shadingNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
       sunShadowFactor, g_frameData.localShadowCasters, g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);

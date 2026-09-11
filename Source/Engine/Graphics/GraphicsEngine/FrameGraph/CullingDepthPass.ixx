@@ -19,7 +19,7 @@ namespace gfx
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDepth"};
     passDesc.setUseBindlessTextures(true)
             .setRendersToScene(true)
-            .addResource(pushConstantsDesc(sizeof(uint32) * 2))
+            .addResource(pushConstantsDesc(sizeof(uint32) * 3))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))
@@ -51,8 +51,8 @@ namespace gfx
       state.addBindingSet(pass.resourceManager().bindlessTextureTable());
       cmdList->setMeshletState(state);
 
-      // Draw list 0 (opaque) from the culling camera (view 0).
-      constexpr uint32 pushConstants[2] = {0, 0};
+      // Draw list 0 (opaque) from the culling camera.
+      constexpr uint32 pushConstants[3] = {0, VIEW_KIND_CAMERA, 0};
       cmdList->setPushConstants(pushConstants, sizeof(pushConstants));
       cmdList->dispatchMeshIndirect(0, 1);
     };

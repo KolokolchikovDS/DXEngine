@@ -135,7 +135,8 @@ namespace
       const Vec3& objectPos,
       const Quat& objectRotation,
       const Vec3& objectScale,
-      const Vec4& objectSphere)
+      const Vec4& objectSphere,
+      float radiusPad = 0.0f)
   {
     const auto worldMatrix = math::createWorldMatrixTRS(objectPos, objectRotation, objectScale);
     const auto centerWorld = Vec4{objectSphere.x(), objectSphere.y(), objectSphere.z(), 1.0f} * worldMatrix;
@@ -143,7 +144,7 @@ namespace
     float maxScale     = std::max(objectScale.x(), std::max(objectScale.y(), objectScale.z()));
     Vec3 worldCenter{centerWorld.x(), centerWorld.y(), centerWorld.z()};
 
-    float worldRadius = objectSphere.w() * maxScale;
+    float worldRadius = objectSphere.w() * maxScale + radiusPad;
 
     {
       float sumRadii = frustum.sphere.w() + worldRadius;
@@ -291,7 +292,13 @@ void ecs::CScene::updateRenderQueue()
   m_ecsWorld.forEach(
       [&](core::EntityId id, const PositionComp& pos, const RotationComp& rot, const RenderComp& rend)
       {
-        if (m_cpuCullingEnabled && !isVisible(frustum, pos.position, rot.rotation, rend.scale, rend.sphere))
+        // Keep camera-visible instances plus shadow casters: the shadow keep
+        // frustum covers the view up to SHADOW_DISTANCE with a padded radius,
+        // so behind-camera and off-edge casters survive for the shadow map.
+        const bool cameraVisible = isVisible(frustum, pos.position, rot.rotation, rend.scale, rend.sphere);
+        const bool shadowRelevant =
+            isVisible(m_shadowKeepFrustum, pos.position, rot.rotation, rend.scale, rend.sphere, SHADOW_KEEP_MARGIN);
+        if (m_cpuCullingEnabled && !cameraVisible && !shadowRelevant)
           return;
         m_renderQueue.push(id, pos.position, rot.rotation, rend.scale, rend.meshId);
       });
@@ -348,6 +355,12 @@ void ecs::CScene::updateFrameConstants()
       math::rotatedUpVec(pRotation->rotation).normalize());
 
   const auto viewProjRow = viewRow * projRow;
+
+  // Shadow keep volume: same view truncated to SHADOW_DISTANCE (radius padded
+  // at test time); feeds the shadow map with behind-camera and off-edge casters.
+  const auto keepProjRow = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, nearClip, SHADOW_DISTANCE);
+  m_shadowKeepFrustum =
+      ::createFrustumData(viewRow * keepProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), SHADOW_DISTANCE);
 
   m_cameraPosition       = pPosition->position;
   const auto rotationDegrees = math::rotatedForwardVec(pRotation->rotation).toRotator();

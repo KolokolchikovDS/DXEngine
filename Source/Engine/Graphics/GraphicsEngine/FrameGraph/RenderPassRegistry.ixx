@@ -9,6 +9,7 @@ import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
+import Engine.Graphics.ShadowWavePassRegistry;
 import Engine.Graphics.SunShadowPassRegistry;
 import Engine.Graphics.LocalShadowPassRegistry;
 import Engine.Graphics.HzbBuildPassRegistry;
@@ -28,16 +29,25 @@ namespace gfx
 {
   export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager)
   {
+    // Shadow wave first: brute-force shadow-LOD set over CPU-kept instances while
+    // the culling buffers are scratch. The shadow depth passes below consume it;
+    // the early wave clears and overwrites everything afterwards.
+    registerInstanceCullShadowPass(builder, frameGraph);
+    registerMeshletCullArgsShadowPass(builder, frameGraph);
+    registerMeshletCullShadowPass(builder, frameGraph);
+    registerMeshletDrawArgsShadowPass(builder, frameGraph);
+
+    // Sun CSM tiles, then the local atlas tiles (night mode only); all sample
+    // the shadow set built above.
+    registerSunShadowPass(builder, frameGraph);
+    registerSpotShadowPass(builder, frameGraph);
+    registerPointShadowPass(builder, frameGraph);
+
     // Early pass: cull instances/meshlets visible last frame and render them to rebuild the HZB.
     registerInstanceCullPass(builder, frameGraph);
     registerMeshletCullArgsPass(builder, frameGraph);
     registerMeshletCullPass(builder, frameGraph);
     registerMeshletDrawArgsPass(builder, frameGraph);
-    // Sun shadow depth from the early visible set; the early draw below samples it.
-    registerSunShadowPass(builder, frameGraph);
-    // Local shadow atlas tiles (night mode only); sampled by the draws below.
-    registerSpotShadowPass(builder, frameGraph);
-    registerPointShadowPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
 
     // Build the hierarchical depth buffer from the early render's depth.

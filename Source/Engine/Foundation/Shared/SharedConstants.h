@@ -17,6 +17,9 @@
 
 #define MAX_LIGHTS 64
 
+// Sun CSM: 2x2 atlas tiles; cascade box fitted per view slice, texel-snapped.
+#define SUN_CASCADE_COUNT 4
+
 // Local shadow atlas: 2048 / 512 = 4x4 tiles; spots take 1 tile,
 // point lights take 2 (dual-paraboloid front/back).
 #define MAX_LOCAL_SHADOW_CASTERS 6
@@ -50,6 +53,14 @@
 #define CULL_PASS_EARLY 0
 #define CULL_PASS_LATE 1
 #define CULL_PASS_UPDATE 2
+// Brute-force shadow wave: no frustum/HZB/subpixel/temporal/stats tests,
+// every CPU-kept instance emits its shadow LOD.
+#define CULL_PASS_SHADOW 3
+
+// MeshletDepth view selector (shares push constants across depth passes).
+#define VIEW_KIND_CAMERA 0
+#define VIEW_KIND_SUN_CASCADE 1
+#define VIEW_KIND_LOCAL_CASTER 2
 
 // Visibility bitmask buffers are sized in uint32 words; one bit per entry.
 #define VISIBILITY_UINTS_PER_ENTRY 32

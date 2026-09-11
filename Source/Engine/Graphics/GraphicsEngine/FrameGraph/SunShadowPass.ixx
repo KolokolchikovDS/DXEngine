@@ -14,12 +14,12 @@ namespace gfx
 {
   namespace
   {
-    // Push constants mirror MeshletDepth.hlsl: draw list index + view selector
-    // (0 = culling camera, 1 = sun shadow camera).
-    struct ShadowPushConstants
+    // Push constants mirror MeshletDepth.hlsl: draw list + view kind + cascade index.
+    struct CascadePushConstants
     {
       uint32 drawListIndex = 0;
-      uint32 viewIndex     = 1;
+      uint32 viewKind      = VIEW_KIND_SUN_CASCADE;
+      uint32 viewIndex     = 0;
     };
   }
 
@@ -36,7 +36,7 @@ namespace gfx
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDepth"};
     passDesc.setUseBindlessTextures(true)
             .setFramebufferInfoOverride(shadowFramebufferInfo)
-            .addResource(pushConstantsDesc(sizeof(ShadowPushConstants)))
+            .addResource(pushConstantsDesc(sizeof(CascadePushConstants)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
             .addResource(structuredBufferSrvDesc(EBufferInstance::MeshletTriangles))
@@ -59,14 +59,25 @@ namespace gfx
       auto* shadowFramebuffer = pass.resourceManager().sunShadowFramebuffer();
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, shadowFramebuffer, 1.0f, 0);
 
-      auto state = createMeshletState(pass, shadowFramebuffer, pass.meshletPipeline());
-      state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
-      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
-      cmdList->setMeshletState(state);
+      // One dispatch per cascade tile (2x2 tiles of 1024 in the 2048 atlas).
+      constexpr float tileSize = static_cast<float>(SHADOW_MAP_SIZE) / 2.0f;
+      for (uint32 cascade = 0; cascade < SUN_CASCADE_COUNT; ++cascade)
+      {
+        auto state = createMeshletState(pass, shadowFramebuffer, pass.meshletPipeline());
+        state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
+        state.addBindingSet(pass.resourceManager().bindlessTextureTable());
 
-      constexpr ShadowPushConstants push{};
-      cmdList->setPushConstants(&push, sizeof(push));
-      cmdList->dispatchMeshIndirect(0, 1);
+        const float minX = static_cast<float>(cascade % 2) * tileSize;
+        const float minY = static_cast<float>(cascade / 2) * tileSize;
+        const nvrhi::Viewport viewport{minX, minX + tileSize, minY, minY + tileSize, 0.0f, 1.0f};
+        state.viewport.viewports[0]    = viewport;
+        state.viewport.scissorRects[0] = nvrhi::Rect{viewport};
+        cmdList->setMeshletState(state);
+
+        const CascadePushConstants push{0, VIEW_KIND_SUN_CASCADE, cascade};
+        cmdList->setPushConstants(&push, sizeof(push));
+        cmdList->dispatchMeshIndirect(0, 1);
+      }
     };
 
     // Backface rejection stays off like in the scene passes (double-sided materials);

@@ -162,30 +162,73 @@ float3 calcDirectLighting(
   return calcSunDirect(material, normal, viewDir, sun, sunShadowFactor);
 }
 
-// Видимость солнца по shadow map: проекция в световое пространство, PCF 3x3.
-// Вне карты, позади света и при выключенных тенях — освещено (1).
-float calcSunShadowFactor(float3 posW, SunShadowData sunShadow, Texture2D<float> shadowMap, SamplerComparisonState shadowSampler)
+// One cascade tile: normal-biased project, PCF 3x3.
+// Outside the tile or behind the light -> lit (1).
+float sampleSunCascade(
+    float3 posW,
+    float3 normal,
+    SunCascadeData cascade,
+    Texture2D<float> shadowAtlas,
+    SamplerComparisonState shadowSampler)
 {
-  if (sunShadow.enabled == 0)
-    return 1.0f;
+  float3 biasedPos = posW + normal * cascade.texelWorld * SHADOW_NORMAL_BIAS_SCALE;
 
-  float4 shadowPos = mul(float4(posW, 1.0f), sunShadow.viewProj);
+  float4 shadowPos = mul(float4(biasedPos, 1.0f), cascade.viewProj);
   if (shadowPos.w <= 0.0f)
     return 1.0f;
 
-  float3 ndc = shadowPos.xyz / shadowPos.w;
-  float2 uv  = float2(ndc.x * 0.5f + 0.5f, 0.5f - ndc.y * 0.5f);
-  if (any(uv < 0.0f) || any(uv > 1.0f))
+  float3 ndc    = shadowPos.xyz / shadowPos.w;
+  float2 tileUv = float2(ndc.x * 0.5f + 0.5f, 0.5f - ndc.y * 0.5f);
+  if (any(tileUv < 0.0f) || any(tileUv > 1.0f))
     return 1.0f;
 
-  float depth      = saturate(ndc.z) - sunShadow.bias;
+  float2 uv          = cascade.atlasRect.xy + tileUv * cascade.atlasRect.zw;
+  float depth        = saturate(ndc.z) - cascade.bias;
   float visibility = 0.0f;
   for (int tapY = -1; tapY <= 1; ++tapY)
   {
     for (int tapX = -1; tapX <= 1; ++tapX)
-      visibility += shadowMap.SampleCmp(shadowSampler, uv, depth, int2(tapX, tapY));
+      visibility += shadowAtlas.SampleCmp(shadowSampler, uv, depth, int2(tapX, tapY));
   }
   return visibility / 9.0f;
+}
+
+// CSM visibility: cascade select by linear view depth, blend band at borders.
+// Beyond coverage or with no cascades -> lit (1).
+float calcSunShadowFactor(
+    float3 posW,
+    float3 normal,
+    float viewZ,
+    SunCascadeData sunCascades[SUN_CASCADE_COUNT],
+    uint cascadeCount,
+    Texture2D<float> shadowAtlas,
+    SamplerComparisonState shadowSampler)
+{
+  if (cascadeCount == 0)
+    return 1.0f;
+
+  uint cascadeIndex = cascadeCount - 1;
+  for (uint index = 0; index < cascadeCount; ++index)
+  {
+    if (viewZ <= sunCascades[index].splitFar)
+    {
+      cascadeIndex = index;
+      break;
+    }
+  }
+
+  float shadow = sampleSunCascade(posW, normal, sunCascades[cascadeIndex], shadowAtlas, shadowSampler);
+
+  if (cascadeIndex + 1 < cascadeCount)
+  {
+    float blendStart = sunCascades[cascadeIndex].splitFar - SHADOW_CASCADE_BLEND;
+    if (viewZ > blendStart)
+    {
+      float nextShadow = sampleSunCascade(posW, normal, sunCascades[cascadeIndex + 1], shadowAtlas, shadowSampler);
+      shadow           = lerp(shadow, nextShadow, smoothstep(blendStart, sunCascades[cascadeIndex].splitFar, viewZ));
+    }
+  }
+  return shadow;
 }
 
 // Спот по атласу: проекция в пространство света, PCF 3x3 внутри тайла.

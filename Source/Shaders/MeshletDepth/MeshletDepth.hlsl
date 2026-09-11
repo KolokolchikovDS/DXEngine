@@ -5,7 +5,8 @@
 cbuffer PushConstants : register(b0)
 {
   uint g_drawListIndex;
-  uint g_viewIndex; // 0 = culling camera, 1 = sun shadow camera
+  uint g_viewKind;  // VIEW_KIND_* from SharedConstants.h
+  uint g_viewIndex; // cascade index or local caster slot
 };
 
 cbuffer ConstantBuffer : register(b1)
@@ -103,13 +104,13 @@ void MS(
   SetMeshOutputCounts(vertexCount, triangleCount);
 
   // The culling camera (camera 1) drives this depth-only pass so the HZB matches its view;
-  // the sun shadow pass selects the light clip space, spot tiles select their caster VP.
+  // the shadow passes select their light clip space instead.
   float4x4 world    = g_visibleInstanceMatrices[meshletRi.instanceIdx].world;
   float4x4 viewProj = g_frameData.camera.viewProj;
-  if (g_viewIndex == 1)
-    viewProj = g_frameData.sunShadow.viewProj;
-  else if (g_viewIndex >= 2)
-    viewProj = g_frameData.localShadowCasters[g_viewIndex - 2].viewProj;
+  if (g_viewKind == VIEW_KIND_SUN_CASCADE)
+    viewProj = g_frameData.sunCascades[g_viewIndex].viewProj;
+  else if (g_viewKind == VIEW_KIND_LOCAL_CASTER)
+    viewProj = g_frameData.localShadowCasters[g_viewIndex].viewProj;
 
   [flatten] if (gtid < vertexCount)
   {

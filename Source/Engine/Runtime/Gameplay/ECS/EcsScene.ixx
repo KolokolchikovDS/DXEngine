@@ -144,6 +144,7 @@ namespace ecs
     ecs::CRenderQueue m_renderQueue;
     CameraData m_cameraData{};
     CameraData m_cullingCameraData{};
+    FrustumData m_shadowKeepFrustum{};
     bool m_cullingCameraFrozen = false;
     Vec3 m_frozenCullingPosition{};
     Quat m_frozenCullingRotation{};

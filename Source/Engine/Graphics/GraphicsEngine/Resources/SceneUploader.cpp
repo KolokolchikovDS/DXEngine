@@ -4,6 +4,7 @@ module;
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <numeric>
 module Engine.Graphics.SceneUploader;
 
@@ -14,30 +15,125 @@ constexpr size_t c_instancedBatchReserve = 512;
 
 namespace
 {
-  // Fixed ortho box around the render camera along the sun direction (v1: no
-  // frustum fit and no texel snapping). Stored transposed like CameraData.
-  SunShadowData buildSunShadow(const SunData& sun, const Vec3& center)
+  // One CSM cascade: view slice fitted in light space, texel-snapped.
+  // Corners: frustum.corners[0..3] = near, [4..7] = far (see createFrustumData).
+  void buildSunCascades(FrameData& frameData, const SunData& sun, const CameraData& camera, const Vec3& cameraPos)
   {
-    SunShadowData data{};
-    data.bias      = SHADOW_BIAS;
-    data.texelSize = 1.0f / static_cast<float>(SHADOW_MAP_SIZE);
+    frameData.sunCascadeCount = 0;
+    frameData.shadowDistance  = SHADOW_DISTANCE;
 
     const Vec3 travel{sun.directionAndIntensity.x(), sun.directionAndIntensity.y(), sun.directionAndIntensity.z()};
     if (travel.length() < 1e-6f || sun.directionAndIntensity.w() <= 0.0f)
-      return data;
+      return;
 
     const Vec3 forward = travel.normalize();
     const Vec3 worldUp{0.0f, 1.0f, 0.0f};
-    const Vec3 up = std::abs(forward.dot(worldUp)) > 0.99f ? Vec3{1.0f, 0.0f, 0.0f} : worldUp;
+    const Vec3 up    = std::abs(forward.dot(worldUp)) > 0.99f ? Vec3{1.0f, 0.0f, 0.0f} : worldUp;
+    const Vec3 right = up.crossSIMD(forward).normalize();
+    const Vec3 basisUp = forward.crossSIMD(right).normalize();
 
-    const Vec3 eye      = center - forward * (SHADOW_DEPTH_FAR * 0.5f);
-    const Matrix viewRow = math::createLookAtMatrix(eye, forward, up);
-    const Matrix projRow =
-        math::createOrthoLH(SHADOW_ORTHO_HALF_EXTENT * 2.0f, SHADOW_ORTHO_HALF_EXTENT * 2.0f, SHADOW_DEPTH_NEAR, SHADOW_DEPTH_FAR);
+    auto toVec3 = [](const Vec4& point) { return Vec3{point.x(), point.y(), point.z()}; };
 
-    data.viewProj = (viewRow * projRow).transpose();
-    data.enabled  = 1;
-    return data;
+    // Slice depths from frustum corner geometry (no matrix surgery on stored matrices).
+    const Vec3 nearCenter = (toVec3(camera.frustum.corners[0]) + toVec3(camera.frustum.corners[1]) +
+                             toVec3(camera.frustum.corners[2]) + toVec3(camera.frustum.corners[3])) /
+        4.0f;
+    const Vec3 farCenter = (toVec3(camera.frustum.corners[4]) + toVec3(camera.frustum.corners[5]) +
+                            toVec3(camera.frustum.corners[6]) + toVec3(camera.frustum.corners[7])) /
+        4.0f;
+    const Vec3 viewDir    = (farCenter - nearCenter).normalize();
+    const float frustumNear = (nearCenter - cameraPos).dot(viewDir);
+    const float frustumFar  = (farCenter - cameraPos).dot(viewDir);
+    if (frustumFar <= frustumNear)
+      return;
+
+    // Eye backed up along -forward so slice content stays in front of it.
+    const Vec3 eye = cameraPos - forward * (SHADOW_KEEP_MARGIN + 100.0f);
+
+    constexpr float tileScale = 0.5f; // 2x2 tiles of 1024 in the 2048 atlas (SUN_CASCADE_COUNT == 4)
+    float prevSplit = SHADOW_CASCADE_START;
+    for (uint32 cascade = 0; cascade < SUN_CASCADE_COUNT; ++cascade)
+    {
+      const float fraction = static_cast<float>(cascade + 1) / static_cast<float>(SUN_CASCADE_COUNT);
+      const float logSplit = SHADOW_CASCADE_START * std::pow(SHADOW_DISTANCE / SHADOW_CASCADE_START, fraction);
+      const float uniSplit = SHADOW_CASCADE_START + (SHADOW_DISTANCE - SHADOW_CASCADE_START) * fraction;
+      const float split    = SHADOW_SPLIT_LAMBDA * logSplit + (1.0f - SHADOW_SPLIT_LAMBDA) * uniSplit;
+
+      const float t0 = std::clamp((prevSplit - frustumNear) / (frustumFar - frustumNear), 0.0f, 1.0f);
+      const float t1 = std::clamp((split - frustumNear) / (frustumFar - frustumNear), 0.0f, 1.0f);
+
+      Vec3 sliceMin{std::numeric_limits<float>::max(), std::numeric_limits<float>::max(), std::numeric_limits<float>::max()};
+      Vec3 sliceMax{std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest(), std::numeric_limits<float>::lowest()};
+      for (uint32 corner = 0; corner < 4; ++corner)
+      {
+        const Vec3 nearCorner = toVec3(camera.frustum.corners[corner]);
+        const Vec3 farCorner  = toVec3(camera.frustum.corners[4 + corner]);
+        for (uint32 end = 0; end < 2; ++end)
+        {
+          const float t       = (end == 0) ? t0 : t1;
+          const Vec3 world    = nearCorner + (farCorner - nearCorner) * t;
+          const Vec3 relative = world - eye;
+          const Vec3 lightSpace{relative.dot(right), relative.dot(basisUp), relative.dot(forward)};
+          sliceMin = Vec3{std::min(sliceMin.x(), lightSpace.x()), std::min(sliceMin.y(), lightSpace.y()), std::min(sliceMin.z(), lightSpace.z())};
+          sliceMax = Vec3{std::max(sliceMax.x(), lightSpace.x()), std::max(sliceMax.y(), lightSpace.y()), std::max(sliceMax.z(), lightSpace.z())};
+        }
+      }
+
+      // Snap the box to the texel grid (kills shimmer); size rounded up too.
+      const float rawTexelWorld =
+          std::max(sliceMax.x() - sliceMin.x(), sliceMax.y() - sliceMin.y()) / (SHADOW_MAP_SIZE * tileScale);
+
+      auto& cascadeData = frameData.sunCascades[frameData.sunCascadeCount];
+      const float col   = static_cast<float>(frameData.sunCascadeCount % 2);
+      const float row   = static_cast<float>(frameData.sunCascadeCount / 2);
+      cascadeData.atlasRect = Vec4{col * tileScale, row * tileScale, tileScale, tileScale};
+      cascadeData.splitFar  = split;
+
+      const bool degenerateBox = rawTexelWorld <= 1e-6f;
+      if (!degenerateBox)
+      {
+        const float texelWorld = rawTexelWorld;
+        const Vec3 snappedMin{std::floor(sliceMin.x() / texelWorld) * texelWorld, std::floor(sliceMin.y() / texelWorld) * texelWorld, sliceMin.z()};
+        const Vec3 snappedMax{
+            (std::floor(sliceMax.x() / texelWorld) + 1.0f) * texelWorld,
+            (std::floor(sliceMax.y() / texelWorld) + 1.0f) * texelWorld,
+            sliceMax.z()};
+
+        const float boxWidth  = snappedMax.x() - snappedMin.x();
+        const float boxHeight = snappedMax.y() - snappedMin.y();
+        const float boxNear   = std::max(snappedMin.z() - SHADOW_DEPTH_PAD, 0.5f);
+        const float boxFar    = snappedMax.z() + SHADOW_DEPTH_PAD;
+
+        if (boxWidth > 0.0f && boxHeight > 0.0f && boxFar > boxNear)
+        {
+          const Vec3 boxCenter{(snappedMin.x() + snappedMax.x()) / 2.0f, (snappedMin.y() + snappedMax.y()) / 2.0f, 0.0f};
+          const Vec3 boxEye = eye + right * boxCenter.x() + basisUp * boxCenter.y();
+          const Matrix viewRow = math::createLookAtMatrix(boxEye, forward, basisUp);
+          const Matrix projRow = math::createOrthoLH(boxWidth, boxHeight, boxNear, boxFar);
+
+          cascadeData.viewProj   = (viewRow * projRow).transpose();
+          cascadeData.bias       = texelWorld * SHADOW_BIAS_TEXEL_SCALE + SHADOW_LOD_ERROR_BOUND;
+          cascadeData.texelSize  = 1.0f / static_cast<float>(SHADOW_MAP_SIZE);
+          cascadeData.texelWorld = texelWorld;
+
+          ++frameData.sunCascadeCount;
+          prevSplit = split;
+          continue;
+        }
+      }
+
+      // Degenerate slice (should not happen with a valid frustum): duplicate the
+      // previous cascade so tile indices stay aligned with the render loop. The
+      // first cascade falls back to an identity VP whose w <= 0 samples as lit.
+      if (frameData.sunCascadeCount > 0)
+      {
+        cascadeData = frameData.sunCascades[frameData.sunCascadeCount - 1];
+        cascadeData.atlasRect = Vec4{col * tileScale, row * tileScale, tileScale, tileScale};
+        cascadeData.splitFar  = split;
+      }
+      ++frameData.sunCascadeCount;
+      prevSplit = split;
+    }
   }
 
   // Nearest-first local shadow casters into the atlas (v1: spots take 1 tile,
@@ -249,7 +345,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.hzbResolution         = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;
-    frameData.sunShadow             = buildSunShadow(renderInfo.sun, renderCamPos);
+    buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);
     buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
     m_localShadowCasters.clear();
     for (uint32 slot = 0; slot < frameData.localShadowCasterCount; ++slot)
@@ -306,6 +402,8 @@ void gfx::CSceneUploader::updateLocalInstancedBatches(const core::RenderPayload&
     payload.materialIndex   = renderItem.materialIdx;
     payload.maxMeshletCount = renderItem.lod0MeshletsCount;
     payload.meshBounds      = renderItem.meshBounds;
+    payload.shadowLodOffset = renderItem.shadowLodOffset;
+    payload.shadowLodCount  = renderItem.shadowLodCount;
     m_instancedBatchesLocal.push_back(std::move(payload));
   }
 

@@ -202,6 +202,15 @@ void CS(uint dtid : SV_DispatchThreadID)
     MeshletBounds bounds         = g_meshletBounds[candidate.globalMeshletIdx];
     FrustumData frustum          = g_frameData.camera.frustum;
 
+    if (g_passIndex == CULL_PASS_SHADOW)
+    {
+      // Brute-force shadow wave: accept every candidate (CPU keep + shadow LOD
+      // already applied). No frustum/HZB/temporal/stats handling (see the else branch).
+      visible = true;
+    }
+    else
+    {
+
     float maxScale        = getMaxScale(instance.world);
     float4 centerWorld    = mul(float4(bounds.sphere.xyz, 1.0), instance.world);
     float radiusWorld     = bounds.sphere.w * maxScale;
@@ -321,6 +330,9 @@ void CS(uint dtid : SV_DispatchThreadID)
           g_frameCounters.InterlockedAdd(OCCLUDED_MESHLETS_COUNTER_OFFSET, 1);
       }
     }
+    }
+
+    isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
   }
 
   bool transparentVisible = visible && isTransparent;
@@ -361,7 +373,10 @@ void CS(uint dtid : SV_DispatchThreadID)
   if (WaveIsFirstLane() && transparentOverflow > 0)
     g_frameCounters.InterlockedAdd(VISIBLE_TRANSPARENT_MESHLETS_COUNTER_OFFSET, -int(transparentOverflow));
 
-  uint triangleCount = (isValidThread && visible && !isPreviewEarlyPass) ? (candidate.packedCounts >> 8) : 0;
+  // Frame-wide statistics skip the shadow wave (its set differs from the drawn one).
+  const bool countStats = !isPreviewEarlyPass && g_passIndex != CULL_PASS_SHADOW;
+
+  uint triangleCount = (isValidThread && visible && countStats) ? (candidate.packedCounts >> 8) : 0;
   uint waveTriangles = WaveActiveSum(triangleCount);
   if (WaveIsFirstLane() && waveTriangles > 0)
     g_frameCounters.InterlockedAdd(TRIANGLES_COUNTER_OFFSET, waveTriangles);
@@ -381,7 +396,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (writeIndex < g_frameData.maxVisibleMeshlets)
       {
         g_meshletRenderItems[writeIndex] = outItem;
-        if (!isPreviewEarlyPass)
+        if (countStats)
           g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
       }
     }
@@ -391,7 +406,7 @@ void CS(uint dtid : SV_DispatchThreadID)
       if (writeIndex < g_frameData.maxVisibleMeshlets)
       {
         g_transparentMeshletRenderItems[writeIndex] = outItem;
-        if (!isPreviewEarlyPass)
+        if (countStats)
           g_frameCounters.InterlockedAdd(TOTAL_VISIBLE_MESHLETS_COUNTER_OFFSET, 1);
       }
     }

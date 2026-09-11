@@ -50,12 +50,20 @@
 #define IBL_SPECULAR_INTENSITY 1.0f
 #define IBL_SUN_DISK_INTENSITY_SCALE 0.25f
 
-// ---------- Sun shadows (single cascade, v1) ----------
+// ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048
-#define SHADOW_ORTHO_HALF_EXTENT 150.0f
-#define SHADOW_DEPTH_NEAR 1.0f
-#define SHADOW_DEPTH_FAR 600.0f
-#define SHADOW_BIAS 0.0005f
+#define SHADOW_DISTANCE 400.0f
+#define SHADOW_CASCADE_START 1.0f
+#define SHADOW_SPLIT_LAMBDA 0.5f
+#define SHADOW_CASCADE_BLEND 3.0f
+#define SHADOW_BIAS_TEXEL_SCALE 2.0f
+#define SHADOW_NORMAL_BIAS_SCALE 1.0f
+#define SHADOW_DEPTH_PAD 5.0f
+// Coarsest mesh LOD (by tracked error) usable as shadow caster.
+#define SHADOW_LOD_ERROR_BOUND 0.15f
+// CPU keep volume: truncated view frustum (far = SHADOW_DISTANCE) with padded
+// radius, so behind-camera and off-edge casters survive for the shadow map.
+#define SHADOW_KEEP_MARGIN 100.0f
 
 // ---------- Local shadows (atlas, v1) ----------
 #define LOCAL_SHADOW_ATLAS_SIZE 2048

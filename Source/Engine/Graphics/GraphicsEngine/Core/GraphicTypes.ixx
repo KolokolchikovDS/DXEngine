@@ -16,6 +16,8 @@ export namespace gfx
     uint32 lodsCount{};
     uint32 lod0MeshletsCount{};
     uint32 materialIdx{};
+    uint32 shadowLodOffset{};
+    uint32 shadowLodCount{};
     Vec4 meshBounds;
 
     bool operator==(const MeshRenderItem& rhs) const noexcept = default;
