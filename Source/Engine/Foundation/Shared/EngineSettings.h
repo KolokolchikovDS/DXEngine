@@ -54,7 +54,7 @@
 #define SHADOW_MAP_SIZE 2048
 #define SHADOW_DISTANCE 400.0f
 #define SHADOW_CASCADE_START 1.0f
-#define SHADOW_SPLIT_LAMBDA 0.5f
+#define SHADOW_SPLIT_LAMBDA 0.8f
 #define SHADOW_CASCADE_BLEND 3.0f
 #define SHADOW_BIAS_TEXEL_SCALE 1.0f
 #define SHADOW_BIAS_LOD_SCALE 0.5f
@@ -66,10 +66,10 @@
 // Must stay below the eye backup (SHADOW_KEEP_MARGIN + 100) for a positive near.
 #define SHADOW_CASTER_DEPTH 150.0f
 // Coarsest mesh LOD (by tracked error) usable as shadow caster.
-#define SHADOW_LOD_ERROR_BOUND 0.05f
+#define SHADOW_LOD_ERROR_BOUND 0.01f
 // Meshes at or below this LOD0 meshlet count cast with LOD0: tiny/thin
 // casters (poles, lamps) would otherwise simplify away entirely.
-#define SHADOW_LOD_SMALL_MESH_MESHLETS 16
+#define SHADOW_LOD_SMALL_MESH_MESHLETS 1024
 // CPU keep volume: truncated view frustum (far = SHADOW_DISTANCE) with padded
 // radius, so behind-camera and off-edge casters survive for the shadow map.
 #define SHADOW_KEEP_MARGIN 100.0f
