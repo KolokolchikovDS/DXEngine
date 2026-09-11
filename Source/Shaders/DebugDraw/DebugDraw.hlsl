@@ -93,6 +93,7 @@ struct PSOutput
 {
   float4 color : SV_TARGET0;
   float2 motionVector : SV_TARGET1;
+  float4 normal : SV_TARGET2;
 };
 
 PSOutput PS(PixelIn input)
@@ -100,5 +101,6 @@ PSOutput PS(PixelIn input)
   PSOutput output;
   output.color        = input.color;
   output.motionVector = 0.0f;
+  output.normal       = float4(0.5f, 0.5f, 1.0f, 1.0f);
   return output;
 }

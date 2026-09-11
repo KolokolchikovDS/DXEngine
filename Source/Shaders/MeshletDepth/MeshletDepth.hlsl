@@ -132,6 +132,7 @@ struct PSOutput
 {
   float4 color : SV_TARGET0;
   float2 motionVector : SV_TARGET1;
+  float4 normal : SV_TARGET2;
 };
 
 PSOutput PS(MeshOutput input)
@@ -139,6 +140,7 @@ PSOutput PS(MeshOutput input)
   PSOutput output;
   output.color        = float4(0.0f, 0.0f, 0.0f, 0.0f);
   output.motionVector = 0.0f;
+  output.normal       = float4(0.5f, 0.5f, 1.0f, 1.0f);
 
   // Alpha-tested materials must not write depth for discarded fragments,
   // otherwise the preview HZB occludes geometry behind cutout holes.

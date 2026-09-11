@@ -60,6 +60,8 @@ namespace gfx
     nvrhi::RenderState renderState{};
     renderState.rasterState.cullMode                = nvrhi::RasterCullMode::None;
     renderState.blendState.targets[0].colorWriteMask = static_cast<nvrhi::ColorMask>(0);
+    renderState.blendState.targets[1].colorWriteMask = static_cast<nvrhi::ColorMask>(0);
+    renderState.blendState.targets[2].colorWriteMask = static_cast<nvrhi::ColorMask>(0);
 
     frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), std::move(renderState)));
   }

@@ -288,6 +288,22 @@ void CD3D12FrameManager::createRenderTargets()
 
     assert(m_frameContexts[idx].sceneMotionVectorsTexture != nullptr);
 
+    nvrhi::TextureDesc normalsDesc;
+    normalsDesc.width            = sceneWidth;
+    normalsDesc.height           = sceneHeight;
+    normalsDesc.sampleCount      = 1;
+    normalsDesc.format           = nvrhi::Format::RGBA8_UNORM;
+    normalsDesc.debugName        = "SceneNormalsBuffer";
+    normalsDesc.isRenderTarget   = true;
+    normalsDesc.isUAV            = false;
+    normalsDesc.clearValue       = nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f);
+    normalsDesc.initialState     = nvrhi::ResourceStates::RenderTarget;
+    normalsDesc.keepInitialState = true;
+
+    m_frameContexts[idx].sceneNormalsTexture = m_nvrhiDevice->createTexture(normalsDesc);
+
+    assert(m_frameContexts[idx].sceneNormalsTexture != nullptr);
+
     nvrhi::TextureDesc depthDesc;
     depthDesc.width            = sceneWidth;
     depthDesc.height           = sceneHeight;
@@ -322,6 +338,7 @@ for (uint32 idx = 0; idx < m_swapChainDesc.BufferCount; idx++)
 
     auto sceneFramebufferDesc = nvrhi::FramebufferDesc().addColorAttachment(m_frameContexts[idx].sceneColorTexture)
                                                     .addColorAttachment(m_frameContexts[idx].sceneMotionVectorsTexture)
+                                                    .addColorAttachment(m_frameContexts[idx].sceneNormalsTexture)
                                                     .setDepthAttachment(m_frameContexts[idx].depthTexture);
 
     m_frameContexts[idx].sceneFramebuffer = m_nvrhiDevice->createFramebuffer(sceneFramebufferDesc);
@@ -343,6 +360,7 @@ void CD3D12FrameManager::releaseRenderTargets()
     fc.displayDepthTexture       = nullptr;
     fc.sceneColorTexture         = nullptr;
     fc.sceneMotionVectorsTexture = nullptr;
+    fc.sceneNormalsTexture       = nullptr;
     fc.depthTexture              = nullptr;
     fc.swapChainBackbuffer       = nullptr;
   }

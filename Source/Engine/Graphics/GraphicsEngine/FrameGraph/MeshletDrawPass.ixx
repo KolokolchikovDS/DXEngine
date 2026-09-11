@@ -37,6 +37,7 @@ namespace gfx
               .addResource(structuredBufferSrvDesc(EBufferInstance::TransparentVisibleMeshlets))
               .addResource(textureSrvDesc(ETextureInstance::SunShadowMap))
               .addResource(textureSrvDesc(ETextureInstance::LocalShadowAtlas))
+              .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
               .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(samplerDesc(ESamplerInstance::PointWrap))
@@ -67,6 +68,7 @@ namespace gfx
             return;
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 1, nvrhi::Color(0.0f));
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
           nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
         }
         else if (preview)
@@ -74,6 +76,7 @@ namespace gfx
           // Late pass in the preview mode re-clears the frame because the early pass did not run.
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 1, nvrhi::Color(0.0f));
+          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
           nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
         }
 

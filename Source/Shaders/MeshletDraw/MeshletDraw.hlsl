@@ -35,6 +35,7 @@ SamplerComparisonState g_shadowSampler : register(s4);
 Texture2D g_textures[] : register(t0, space1);
 Texture2D<float> g_sunShadowMap : register(t8);
 Texture2D<float> g_localShadowAtlas : register(t9);
+Texture2D<float> g_ssaoHistory : register(t10);
 
 struct MeshOutput
 {
@@ -313,12 +314,14 @@ struct PSOutput
 {
   float4 color : SV_TARGET0;
   float2 motionVector : SV_TARGET1;
+  float4 normal : SV_TARGET2;
 };
 
 PSOutput PS(PixelInput input)
 {
   PSOutput output;
   output.motionVector = 0.0f;
+  output.normal       = float4(0.5f, 0.5f, 1.0f, 1.0f);
 
   if (g_frameData.renderMode == RENDER_MODE_MESHLET_COLOR)
   {
@@ -338,7 +341,8 @@ PSOutput PS(PixelInput input)
 
   if (g_frameData.renderMode == RENDER_MODE_NORMALS)
   {
-    output.color = float4(shadingNormal * 0.5f + 0.5f, 1);
+    output.color  = float4(shadingNormal * 0.5f + 0.5f, 1);
+    output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
     return output;
   }
 
@@ -370,7 +374,8 @@ PSOutput PS(PixelInput input)
   // KHR_materials_unlit: base color (+ emissive) with no lighting, AO, or normal mapping.
   if (material.flags & MATERIAL_FLAG_UNLIT)
   {
-    output.color = composeUnlitColor(baseColorSample.rgb, material.baseColorFactor.rgb, emissive, alpha);
+    output.color  = composeUnlitColor(baseColorSample.rgb, material.baseColorFactor.rgb, emissive, alpha);
+    output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
     return output;
   }
 
@@ -397,6 +402,14 @@ PSOutput PS(PixelInput input)
     float occlusionTexel   = sampleMaterialTexture(material.occlusionTextureIndex, occlusionUv, material.flags).r;
     ao                     = computeOcclusion(occlusionTexel, material.occlusionStrength);
   }
+
+  // Previous frame's SSAO (one frame lag, like the HZB): bilinear is the only filtering (full-res target).
+  float ssaoFactor = 1.0f;
+  if (g_frameData.ssaoEnabled != 0)
+    ssaoFactor = g_ssaoHistory.Sample(g_linearClampSampler, input.posH.xy / g_frameData.resolution);
+  ao = applySsao(ao, ssaoFactor);
+
+  output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
 
   float3 ambient = calcAmbientIbl(pbrMaterial, shadingNormal, viewDir, ao, g_frameData.sun);
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;

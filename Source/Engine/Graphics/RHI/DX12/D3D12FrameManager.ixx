@@ -29,6 +29,7 @@ namespace dx12
     nvrhi::TextureHandle displayDepthTexture;
     nvrhi::TextureHandle sceneColorTexture;
     nvrhi::TextureHandle sceneMotionVectorsTexture;
+    nvrhi::TextureHandle sceneNormalsTexture; // view-space normals for SSAO (packed xyz * 0.5 + 0.5)
     nvrhi::TextureHandle depthTexture;
     nvrhi::FramebufferHandle framebuffer{};
     nvrhi::FramebufferHandle sceneFramebuffer{};
@@ -76,6 +77,7 @@ namespace dx12
     nvrhi::TextureHandle depthTexture(size_t idx) const { return m_frameContexts[idx].depthTexture; }
     nvrhi::TextureHandle sceneColorTexture(size_t idx) const { return m_frameContexts[idx].sceneColorTexture; }
     nvrhi::TextureHandle sceneMotionVectorsTexture(size_t idx) const { return m_frameContexts[idx].sceneMotionVectorsTexture; }
+    nvrhi::TextureHandle sceneNormalsTexture(size_t idx) const { return m_frameContexts[idx].sceneNormalsTexture; }
     nvrhi::TextureHandle upscaledColorTexture(size_t idx) const { return m_frameContexts[idx].upscaledColorTexture; }
 
   private:
