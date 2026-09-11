@@ -195,7 +195,8 @@ struct FrameData
   // the pixel shader: a scalar index array would pack differently in HLSL.
   LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
   UINT32 localShadowCasterCount;
-  float padding7[3];
+  UINT32 ssaoEnabled; // 0 = skip SSAO sampling (history goes stale but unused)
+  float padding7[2];
 };
 
 struct PerInstanceData

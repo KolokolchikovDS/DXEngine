@@ -136,6 +136,7 @@ void app::CApplication::gameLoop()
 
   m_input.update();
   m_renderMode.handleInput(m_input);
+  m_ssaoSettings.handleInput(m_input);
   m_upscalerSettings.handleInput(m_input);
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
@@ -161,7 +162,8 @@ void app::CApplication::gameLoop()
       .cullingFlags       = cullingFlags,
       .gpuStatsEnabled    = m_debugOverlay.visible(),
       .debugPanelRect     = overlay.panelRect,
-      .sun                = m_sun};
+      .sun                = m_sun,
+      .ssaoEnabled        = m_ssaoSettings.enabled()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -195,6 +197,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleCullingPreview, '8');
   attachKeyboardAction(c_toggleDebug, VK_OEM_3);
   attachKeyboardAction(c_toggleUpscaler, 'U');
+  attachKeyboardAction(c_toggleSsao, 'I');
   attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
 

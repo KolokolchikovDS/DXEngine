@@ -7,6 +7,7 @@ import Engine.App.DebugOverlay;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
 import Engine.App.UpscalerSettings;
+import Engine.App.SsaoSettings;
 
 import Engine.Platform.Window.WindowApp;
 
@@ -60,5 +61,6 @@ namespace app
     CCullingSettings m_cullingSettings;
     CRenderMode m_renderMode;
     CUpscalerSettings m_upscalerSettings;
+    CSsaoSettings m_ssaoSettings;
   };
 }

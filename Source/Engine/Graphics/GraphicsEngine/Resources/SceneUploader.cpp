@@ -352,6 +352,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.hzbResolution         = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;
+    frameData.ssaoEnabled           = renderInfo.ssaoEnabled ? 1u : 0u;
     buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);
     buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
     m_localShadowCasters.clear();

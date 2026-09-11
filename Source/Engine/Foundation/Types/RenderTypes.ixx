@@ -282,6 +282,7 @@ export namespace core
     bool gpuStatsEnabled = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     SunData sun{};
+    bool ssaoEnabled = true;
   };
 
   struct DebugInfoData
