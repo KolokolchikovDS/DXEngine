@@ -40,6 +40,20 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   textResolveTextureDesc.enableAutomaticStateTracking(nvrhi::ResourceStates::ShaderResource);
   textureInserter(ETextureInstance::ScreenSpaceTextResolveTexture, textureCreator(textResolveTextureDesc));
 
+  // Previous frame's SSAO, sampled by the scene draws. Display-sized to cover any
+  // render size (sampling is uv-relative); first/resized frame reads stale data.
+  auto ssaoHistoryDesc = nvrhi::TextureDesc{};
+  ssaoHistoryDesc.width            = static_cast<uint32>(window.width);
+  ssaoHistoryDesc.height           = static_cast<uint32>(window.height);
+  ssaoHistoryDesc.format           = nvrhi::Format::R8_UNORM;
+  ssaoHistoryDesc.debugName        = "SsaoHistory";
+  ssaoHistoryDesc.isRenderTarget   = false;
+  ssaoHistoryDesc.isUAV            = true;
+  ssaoHistoryDesc.clearValue       = nvrhi::Color(1.0f, 0.0f, 0.0f, 0.0f);
+  ssaoHistoryDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  ssaoHistoryDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::SsaoHistory, textureCreator(ssaoHistoryDesc));
+
   auto sunShadowDesc = nvrhi::TextureDesc{};
   sunShadowDesc.width            = SHADOW_MAP_SIZE;
   sunShadowDesc.height           = SHADOW_MAP_SIZE;

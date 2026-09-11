@@ -386,6 +386,12 @@ float computeOcclusion(float occlusionTexel, float occlusionStrength)
   return 1.0f + occlusionStrength * (occlusionTexel - 1.0f);
 }
 
+// Screen-space ambient occlusion поверх материального: оба гасят только ambient.
+float applySsao(float materialAo, float ssaoFactor)
+{
+  return materialAo * ssaoFactor;
+}
+
 // Излучаемый свет: тексель эмиссии на фактор и силу свечения.
 float3 computeEmissive(float3 emissiveTexel, float3 emissiveFactor, float emissiveStrength)
 {

@@ -47,6 +47,7 @@ namespace gfx
         case ERenderPassInstance::MeshletCullLate:      return "MeshletCull Late";
         case ERenderPassInstance::MeshletDrawArgsLate:  return "MeshletDrawArgs Late";
         case ERenderPassInstance::MeshletDrawLate:      return "MeshletDraw Late";
+        case ERenderPassInstance::Ssao:                 return "SSAO";
         case ERenderPassInstance::HzbBuildUpdate:       return "HzbBuild";
         case ERenderPassInstance::MeshletCullUpdate:    return "MeshletCull Update";
         case ERenderPassInstance::FrustumDebug:         return "FrustumDebug";

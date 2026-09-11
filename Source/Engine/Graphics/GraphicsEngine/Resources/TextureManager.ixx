@@ -22,11 +22,19 @@ namespace gfx
     // Backing HDR color attachment the scene renders into before post-processing.
     SceneColor,
 
+    // View-space normals (packed) rendered alongside the scene, consumed by SSAO.
+    SceneNormals,
+
     // Backing motion vector attachment (screen-space pixel offsets), filled by the scene passes.
     SceneMotionVectors,
 
     // Display-size HDR color written by the temporal upscaler (DLSS) when active.
     UpscaledColor,
+
+    // Previous frame's screen-space ambient occlusion (R8, display-sized to cover
+    // any render size); written by SsaoPass at the end of the frame, sampled by
+    // the scene draws of the next frame. First/resized frame reads stale data.
+    SsaoHistory,
 
     // Fixed-size sun shadow depth map, rendered by SunShadowPass and sampled
     // by the scene passes within the same frame.
@@ -61,12 +69,14 @@ namespace gfx
       const uint32 height = static_cast<uint32>(window.height);
       auto& msaaTexture = m_textures.at(ETextureInstance::ScreenSpaceTextMsaa);
       auto& resolveTexture = m_textures.at(ETextureInstance::ScreenSpaceTextResolveTexture);
+      auto& ssaoTexture = m_textures.at(ETextureInstance::SsaoHistory);
 
       if (msaaTexture.width() == width && msaaTexture.height() == height)
         return;
 
       msaaTexture.resize(width, height);
       resolveTexture.resize(width, height);
+      ssaoTexture.resize(width, height);
     }
 
     size_t totalMemoryBytes() const
@@ -84,6 +94,9 @@ namespace gfx
 
       if (instance == ETextureInstance::SceneColor)
         return m_frameManager.sceneColorTexture(frameIndex);
+
+      if (instance == ETextureInstance::SceneNormals)
+        return m_frameManager.sceneNormalsTexture(frameIndex);
 
       if (instance == ETextureInstance::SceneMotionVectors)
         return m_frameManager.sceneMotionVectorsTexture(frameIndex);

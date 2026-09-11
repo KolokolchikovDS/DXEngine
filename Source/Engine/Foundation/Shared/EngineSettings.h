@@ -157,6 +157,13 @@
 // ---------- Debug draw ----------
 #define DEBUG_SPHERE_SEGMENTS 32
 
+// ---------- SSAO (full-res, forward-applied to ambient) ----------
+#define SSAO_RADIUS 1.0f
+#define SSAO_INTENSITY 1.0f
+#define SSAO_POWER 1.0f
+#define SSAO_BIAS 0.02f
+#define SSAO_TAP_COUNT 12
+
 // ---------- Light fixtures (emissive geometry -> point lights) ----------
 #define LIGHT_FIXTURE_THRESHOLD 2.5f
 #define LIGHT_FIXTURE_INTENSITY_SCALE 0.5f

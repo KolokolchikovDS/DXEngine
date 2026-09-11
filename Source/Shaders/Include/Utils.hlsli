@@ -30,6 +30,13 @@ float2 resolveMaterialUv(float2 uv0, float2 uv1, GpuUvTransform transform)
   return transform.offset + float2(cosR * scaled.x - sinR * scaled.y, sinR * scaled.x + cosR * scaled.y);
 }
 
+// View-space normal packed for the normal render target (xyz * 0.5 + 0.5).
+float4 packViewNormal(float3 normalW, float4x4 viewMatrix)
+{
+  float3 normalV = normalize(mul(float4(normalW, 0.0f), viewMatrix).xyz);
+  return float4(normalV * 0.5f + 0.5f, 1.0f);
+}
+
 float4x4 buildWorldMatrix(float3 position, float4 rotation, float3 scale)
 {
   float x = rotation.x;

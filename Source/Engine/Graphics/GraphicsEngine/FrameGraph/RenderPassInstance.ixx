@@ -33,6 +33,8 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
+    Ssao,
+
     HzbBuildUpdate,
     MeshletCullUpdate,
 
