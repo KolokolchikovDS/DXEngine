@@ -177,8 +177,9 @@ void CS(uint dtid : SV_DispatchThreadID)
   // Candidates hold the early phase plus the appended late phase (see ResetCounters). Each
   // phase processes only its own disjoint range so per-stage statistics count every meshlet
   // once: the late pass skips the early range (its meshlets were drawn early), the update
-  // pass re-tests only the early range against the final HZB.
-  if (isValidThread && g_passIndex != CULL_PASS_EARLY)
+  // pass re-tests only the early range against the final HZB. The shadow wave processes
+  // the whole range (it runs first on cleared counters, so the snapshot is empty).
+  if (isValidThread && g_passIndex != CULL_PASS_EARLY && g_passIndex != CULL_PASS_SHADOW)
   {
     const uint earlyCandidateCount = g_frameCounters.Load(EARLY_MESHLET_CANDIDATE_COUNTER_OFFSET);
     if (g_passIndex == CULL_PASS_LATE)

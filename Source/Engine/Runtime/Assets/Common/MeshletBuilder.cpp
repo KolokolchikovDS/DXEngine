@@ -465,11 +465,15 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
       result.lods[idx].error = result.lods[idx - 1].error;
 
   // Shadow caster LOD: coarsest LOD whose tracked absolute error fits the
-  // shadow bound (LOD0 has zero error and always qualifies).
+  // shadow bound (LOD0 has zero error and always qualifies). Small meshes keep
+  // LOD0 outright: their thin features would simplify away within the bound.
   result.shadowLodIndex = 0;
-  for (size_t idx = 0; idx < result.lods.size(); ++idx)
-    if (result.lods[idx].error <= SHADOW_LOD_ERROR_BOUND)
-      result.shadowLodIndex = static_cast<uint32>(idx);
+  if (!result.lods.empty() && result.lods[0].meshletCount > SHADOW_LOD_SMALL_MESH_MESHLETS)
+  {
+    for (size_t idx = 0; idx < result.lods.size(); ++idx)
+      if (result.lods[idx].error <= SHADOW_LOD_ERROR_BOUND)
+        result.shadowLodIndex = static_cast<uint32>(idx);
+  }
 
   result.materialIdx = mesh.materialIdx;
   

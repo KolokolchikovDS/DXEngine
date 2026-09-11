@@ -101,18 +101,25 @@ namespace
 
         const float boxWidth  = snappedMax.x() - snappedMin.x();
         const float boxHeight = snappedMax.y() - snappedMin.y();
-        const float boxNear   = std::max(snappedMin.z() - SHADOW_DEPTH_PAD, 0.5f);
-        const float boxFar    = snappedMax.z() + SHADOW_DEPTH_PAD;
+        // Receivers define the box; casters live sun-side of it (along -forward),
+        // so the near plane reaches back to catch them. Lateral bounds stay exact:
+        // a directional shadow never leaves its (x, y). Far needs only a small pad
+        // (anti-sun-side casters throw shadows away from the slice).
+        const float boxNear = std::max(snappedMin.z() - SHADOW_CASTER_DEPTH, 0.5f);
+        const float boxFar  = snappedMax.z() + SHADOW_DEPTH_PAD;
 
         if (boxWidth > 0.0f && boxHeight > 0.0f && boxFar > boxNear)
         {
           const Vec3 boxCenter{(snappedMin.x() + snappedMax.x()) / 2.0f, (snappedMin.y() + snappedMax.y()) / 2.0f, 0.0f};
           const Vec3 boxEye = eye + right * boxCenter.x() + basisUp * boxCenter.y();
-          const Matrix viewRow = math::createLookAtMatrix(boxEye, forward, basisUp);
-          const Matrix projRow = math::createOrthoLH(boxWidth, boxHeight, boxNear, boxFar);
-
-          cascadeData.viewProj   = (viewRow * projRow).transpose();
-          cascadeData.bias       = texelWorld * SHADOW_BIAS_TEXEL_SCALE + SHADOW_LOD_ERROR_BOUND;
+          const Matrix viewRow  = math::createLookAtMatrix(boxEye, forward, basisUp);
+          const Matrix projRow  = math::createOrthoLH(boxWidth, boxHeight, boxNear, boxFar);
+          cascadeData.viewProj  = (viewRow * projRow).transpose();
+          // Bias is subtracted from NORMALIZED depth in the shader, so the world-space
+          // bias must be divided by the cascade depth range (this was the "no shadows"
+          // bug: raw meters subtracted from 0..1 depth act as tens of meters).
+          cascadeData.bias = (texelWorld * SHADOW_BIAS_TEXEL_SCALE + SHADOW_LOD_ERROR_BOUND * SHADOW_BIAS_LOD_SCALE) /
+              std::max(boxFar - boxNear, 1e-3f);
           cascadeData.texelSize  = 1.0f / static_cast<float>(SHADOW_MAP_SIZE);
           cascadeData.texelWorld = texelWorld;
 
