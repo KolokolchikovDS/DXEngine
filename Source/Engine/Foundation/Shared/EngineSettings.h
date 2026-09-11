@@ -57,6 +57,13 @@
 #define SHADOW_DEPTH_FAR 600.0f
 #define SHADOW_BIAS 0.0005f
 
+// ---------- Local shadows (atlas, v1) ----------
+#define LOCAL_SHADOW_ATLAS_SIZE 2048
+#define LOCAL_SHADOW_TILE_SIZE 512
+#define LOCAL_SHADOW_BIAS 0.001f
+#define SPOT_SHADOW_NEAR 0.5f
+#define LOCAL_SHADOW_DEFAULT_RANGE 200.0f
+
 // ---------- Exposure ----------
 #define TONEMAP_EXPOSURE 1.0f
 

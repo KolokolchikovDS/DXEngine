@@ -14,6 +14,9 @@ namespace gfx
 
     SunShadow,
 
+    SpotShadow,
+    PointShadow,
+
     CullingDepth,
     HzbBuild,
     ResetCounters,

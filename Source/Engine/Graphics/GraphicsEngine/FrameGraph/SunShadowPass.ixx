@@ -27,8 +27,9 @@ namespace gfx
   {
     constexpr auto renderPassInstance = ERenderPassInstance::SunShadow;
 
-    // Must match the sun shadow framebuffer: dummy color plus D32 depth.
+    // Must match the sun shadow framebuffer: dummy colors plus D32 depth.
     auto shadowFramebufferInfo = nvrhi::FramebufferInfo{};
+    shadowFramebufferInfo.addColorFormat(nvrhi::Format::R8_UNORM);
     shadowFramebufferInfo.addColorFormat(nvrhi::Format::R8_UNORM);
     shadowFramebufferInfo.setDepthFormat(nvrhi::Format::D32);
 

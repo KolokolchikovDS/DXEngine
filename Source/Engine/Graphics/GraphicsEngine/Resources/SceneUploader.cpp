@@ -40,6 +40,101 @@ namespace
     return data;
   }
 
+  // Nearest-first local shadow casters into the atlas (v1: spots take 1 tile,
+  // points take 2 for dual-paraboloid; the rest shine without shadows).
+  void buildLocalShadows(FrameData& frameData, const FVector<LightData>& lights, const Vec3& cameraPos)
+  {
+    frameData.localShadowCasterCount = 0;
+
+    constexpr float tilesPerRow = static_cast<float>(LOCAL_SHADOW_ATLAS_SIZE / LOCAL_SHADOW_TILE_SIZE);
+    constexpr float tileScale   = static_cast<float>(LOCAL_SHADOW_TILE_SIZE) / static_cast<float>(LOCAL_SHADOW_ATLAS_SIZE);
+
+    auto tileRect = [&](uint32 tile)
+    {
+      const float col = static_cast<float>(tile % static_cast<uint32>(tilesPerRow));
+      const float row = static_cast<float>(tile / static_cast<uint32>(tilesPerRow));
+      return Vec4{col * tileScale, row * tileScale, tileScale, tileScale};
+    };
+
+    auto lightRange = [](const LightData& light)
+    {
+      return light.positionAndRange.w() > 0.0f ? light.positionAndRange.w() : LOCAL_SHADOW_DEFAULT_RANGE;
+    };
+
+    auto lightPosition = [](const LightData& light)
+    {
+      return Vec3{light.positionAndRange.x(), light.positionAndRange.y(), light.positionAndRange.z()};
+    };
+
+    uint32 tileCursor = 0;
+    FVector<char> skipped(lights.size(), 0);
+    while (frameData.localShadowCasterCount < MAX_LOCAL_SHADOW_CASTERS)
+    {
+      // Nearest point/spot light not tried yet.
+      int32 bestIndex = -1;
+      float bestDist  = 0.0f;
+      for (int32 idx = 0; idx < static_cast<int32>(lights.size()); ++idx)
+      {
+        if (skipped[static_cast<size_t>(idx)])
+          continue;
+        const auto& light = lights[static_cast<size_t>(idx)];
+        const int32 type  = static_cast<int32>(light.typeAndAngles.y());
+        if (type != LIGHT_TYPE_POINT && type != LIGHT_TYPE_SPOT)
+        {
+          skipped[static_cast<size_t>(idx)] = 1;
+          continue;
+        }
+        const float dist = (lightPosition(light) - cameraPos).length();
+        if (bestIndex < 0 || dist < bestDist)
+        {
+          bestIndex = idx;
+          bestDist  = dist;
+        }
+      }
+      if (bestIndex < 0)
+        break;
+      skipped[static_cast<size_t>(bestIndex)] = 1;
+
+      const auto& light = lights[static_cast<size_t>(bestIndex)];
+      const int32 type  = static_cast<int32>(light.typeAndAngles.y());
+      const uint32 tilesNeeded = (type == LIGHT_TYPE_SPOT) ? 1 : 2;
+      if (tileCursor + tilesNeeded > MAX_LOCAL_SHADOW_TILES)
+        continue;
+
+      const Vec3 lightPos = lightPosition(light);
+      Matrix spotViewProj{};
+      if (type == LIGHT_TYPE_SPOT)
+      {
+        const float outerAngle = light.typeAndAngles.x();
+        const Vec3 direction{light.directionAndIntensity.x(), light.directionAndIntensity.y(), light.directionAndIntensity.z()};
+        if (outerAngle <= 0.0f || outerAngle >= 1.5707f || direction.length() < 1e-6f)
+          continue;
+        const Vec3 forward = direction.normalize();
+        const Vec3 worldUp{0.0f, 1.0f, 0.0f};
+        const Vec3 up = std::abs(forward.dot(worldUp)) > 0.99f ? Vec3{1.0f, 0.0f, 0.0f} : worldUp;
+
+        const float fovYDeg  = outerAngle * 2.0f * 57.29578f; // rad -> deg
+        const Matrix viewRow = math::createLookAtMatrix(lightPos, forward, up);
+        const Matrix projRow = math::createPerspectiveFovLH(fovYDeg, 1.0f, SPOT_SHADOW_NEAR, lightRange(light));
+        spotViewProj         = (viewRow * projRow).transpose();
+      }
+
+      auto& caster        = frameData.localShadowCasters[frameData.localShadowCasterCount];
+      caster.viewProj     = spotViewProj;
+      caster.lightPos     = Vec4{lightPos.x(), lightPos.y(), lightPos.z(), 1.0f / lightRange(light)};
+      caster.atlasRect[0] = tileRect(tileCursor);
+      caster.atlasRect[1] = tileRect(tileCursor + tilesNeeded - 1);
+      caster.params       = Vec4{
+          type == LIGHT_TYPE_SPOT ? static_cast<float>(LOCAL_SHADOW_FACE_SPOT) : static_cast<float>(LOCAL_SHADOW_FACE_POINT),
+          LOCAL_SHADOW_BIAS,
+          static_cast<float>(bestIndex),
+          0.0f};
+
+      ++frameData.localShadowCasterCount;
+      tileCursor += tilesNeeded;
+    }
+  }
+
   size_t calcHzbTotalTexels(uint32 width, uint32 height)
   {
     size_t total  = 0;
@@ -155,6 +250,10 @@ void gfx::CSceneUploader::updateResources(
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;
     frameData.sunShadow             = buildSunShadow(renderInfo.sun, renderCamPos);
+    buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
+    m_localShadowCasters.clear();
+    for (uint32 slot = 0; slot < frameData.localShadowCasterCount; ++slot)
+      m_localShadowCasters.push_back(frameData.localShadowCasters[slot]);
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];
 

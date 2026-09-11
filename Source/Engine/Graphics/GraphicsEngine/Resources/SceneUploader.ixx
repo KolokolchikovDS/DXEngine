@@ -35,6 +35,9 @@ namespace gfx
 
     size_t textGroupCount() const noexcept { return m_textGroupMapLocal.size(); }
 
+    // Last uploaded local shadow casters (tile layout for the atlas passes).
+    const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_localShadowCasters; }
+
   private:
     void buildTextGroupMap(const FVector<core::CharacterRenderPayload>& characters);
     void updateLocalInstancedBatches(const core::RenderPayload& renderInfo);
@@ -45,6 +48,7 @@ namespace gfx
 
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FVector<TextGroupMapping> m_textGroupMapLocal;
+    FVector<LocalShadowCaster> m_localShadowCasters;
     uint32 m_maxVisibleMeshlets = 0;
     Matrix m_prevRenderViewProj; // identity until the second rendered frame
     Vec2 m_jitterOffset;

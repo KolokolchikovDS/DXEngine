@@ -34,6 +34,7 @@ SamplerComparisonState g_shadowSampler : register(s4);
 
 Texture2D g_textures[] : register(t0, space1);
 Texture2D<float> g_sunShadowMap : register(t8);
+Texture2D<float> g_localShadowAtlas : register(t9);
 
 struct MeshOutput
 {
@@ -401,7 +402,7 @@ PSOutput PS(PixelInput input)
   float sunShadowFactor = calcSunShadowFactor(input.posW, g_frameData.sunShadow, g_sunShadowMap, g_shadowSampler);
   float3 direct = calcDirectLighting(
       pbrMaterial, shadingNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
-      sunShadowFactor);
+      sunShadowFactor, g_frameData.localShadowCasters, g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
 
   output.color = composeShadedColor(direct, ambient, emissive, alpha);
   return output;

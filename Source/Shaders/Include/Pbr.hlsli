@@ -17,6 +17,17 @@ struct PbrMaterial
   float linearRoughness;
 };
 
+// Прямые объявления: поиск кастера используется раньше определения.
+float calcSpotShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler);
+float calcPointShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler);
+float calcLocalShadowFactor(
+    uint lightIndex,
+    float3 posW,
+    LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
+    uint localCasterCount,
+    Texture2D<float> localShadowAtlas,
+    SamplerComparisonState shadowSampler);
+
 // Перевод baseColor/metalness/roughness в albedo и F0.
 // Диэлектрический F0 выводится из IOR (0.04 при 1.5) и масштабируется
 // факторами KHR_materials_specular; металлы отражают базовым цветом.
@@ -71,7 +82,18 @@ float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunDat
 
 // Один локальный источник (point/spot): BRDF + затухание 1/(1+d^2),
 // жёсткая отсечка по range, конус для спотов. Вне range вклада нет.
-float3 calcSinglePunctualDirect(PbrMaterial material, float3 normal, float3 viewDir, float3 posW, LightData light)
+// Тени — множителем видимости из атласа (1 = освещено).
+float3 calcSinglePunctualDirect(
+    PbrMaterial material,
+    float3 normal,
+    float3 viewDir,
+    float3 posW,
+    LightData light,
+    uint lightIndex,
+    LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
+    uint localCasterCount,
+    Texture2D<float> localShadowAtlas,
+    SamplerComparisonState shadowSampler)
 {
   float3 toLight = light.positionAndRange.xyz - posW;
   float dist     = length(toLight);
@@ -92,7 +114,8 @@ float3 calcSinglePunctualDirect(PbrMaterial material, float3 normal, float3 view
   float3 cSpec;
   ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, cDiff, cSpec);
 
-  return (cDiff * material.albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten;
+  float shadow = calcLocalShadowFactor(lightIndex, posW, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
+  return (cDiff * material.albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten * shadow;
 }
 
 // Сумма всех локальных источников кадра.
@@ -102,11 +125,19 @@ float3 calcLocalDirect(
     float3 viewDir,
     float3 posW,
     LightData lights[MAX_LIGHTS],
-    uint lightCount)
+    uint lightCount,
+    LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
+    uint localCasterCount,
+    Texture2D<float> localShadowAtlas,
+    SamplerComparisonState shadowSampler)
 {
   float3 color = 0.0f;
   for (uint lightIndex = 0; lightIndex < lightCount; ++lightIndex)
-    color += calcSinglePunctualDirect(material, normal, viewDir, posW, lights[lightIndex]);
+  {
+    color += calcSinglePunctualDirect(
+        material, normal, viewDir, posW, lights[lightIndex], lightIndex, localCasters, localCasterCount, localShadowAtlas,
+        shadowSampler);
+  }
   return color;
 }
 
@@ -120,10 +151,14 @@ float3 calcDirectLighting(
     LightData lights[MAX_LIGHTS],
     uint lightCount,
     uint renderMode,
-    float sunShadowFactor)
+    float sunShadowFactor,
+    LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
+    uint localCasterCount,
+    Texture2D<float> localShadowAtlas,
+    SamplerComparisonState shadowSampler)
 {
   if (renderMode == RENDER_MODE_NIGHT)
-    return calcLocalDirect(material, normal, viewDir, posW, lights, lightCount);
+    return calcLocalDirect(material, normal, viewDir, posW, lights, lightCount, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
   return calcSunDirect(material, normal, viewDir, sun, sunShadowFactor);
 }
 
@@ -151,6 +186,74 @@ float calcSunShadowFactor(float3 posW, SunShadowData sunShadow, Texture2D<float>
       visibility += shadowMap.SampleCmp(shadowSampler, uv, depth, int2(tapX, tapY));
   }
   return visibility / 9.0f;
+}
+
+// Спот по атласу: проекция в пространство света, PCF 3x3 внутри тайла.
+// Вне конуса/тайла и дальше far — освещено (1).
+float calcSpotShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler)
+{
+  float4 shadowPos = mul(float4(posW, 1.0f), caster.viewProj);
+  if (shadowPos.w <= 0.0f)
+    return 1.0f;
+
+  float3 ndc    = shadowPos.xyz / shadowPos.w;
+  float2 tileUv = float2(ndc.x * 0.5f + 0.5f, 0.5f - ndc.y * 0.5f);
+  if (any(tileUv < 0.0f) || any(tileUv > 1.0f))
+    return 1.0f;
+
+  float4 rect  = caster.atlasRect[0];
+  float2 uv    = rect.xy + tileUv * rect.zw;
+  float depth  = saturate(ndc.z) - caster.params.y;
+  float visibility = 0.0f;
+  for (int tapY = -1; tapY <= 1; ++tapY)
+  {
+    for (int tapX = -1; tapX <= 1; ++tapX)
+      visibility += shadowAtlas.SampleCmp(shadowSampler, uv, depth, int2(tapX, tapY));
+  }
+  return visibility / 9.0f;
+}
+
+// Точечный свет по атласу (dual-paraboloid): направление складывается в +Z
+// полусферу, глубина линейная (dist * invFar). Один тэпсел, без PCF.
+// Y зеркалится под ориентацию рендера. Вне far — освещено (1).
+float calcPointShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler)
+{
+  float3 rel   = posW - caster.lightPos.xyz;
+  float dist   = length(rel);
+  float depth  = dist * caster.lightPos.w;
+  if (depth >= 1.0f)
+    return 1.0f;
+
+  float3 dir   = rel / max(dist, 1e-4f);
+  bool front   = dir.z >= 0.0f;
+  float denom  = (front ? dir.z : -dir.z) + 1.0f;
+  float2 parabUv = float2(dir.x, -dir.y) / denom * 0.5f + 0.5f;
+
+  float4 rect = front ? caster.atlasRect[0] : caster.atlasRect[1];
+  float2 uv   = rect.xy + parabUv * rect.zw;
+  return shadowAtlas.SampleCmp(shadowSampler, uv, depth - caster.params.y);
+}
+
+// Видимость локального света: поиск своего кастера коротким uniform-циклом.
+// Без кастера (вне бюджета) — освещено (1).
+float calcLocalShadowFactor(
+    uint lightIndex,
+    float3 posW,
+    LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
+    uint localCasterCount,
+    Texture2D<float> localShadowAtlas,
+    SamplerComparisonState shadowSampler)
+{
+  for (uint slot = 0; slot < localCasterCount; ++slot)
+  {
+    LocalShadowCaster caster = localCasters[slot];
+    if ((uint)caster.params.z != lightIndex)
+      continue;
+    if ((uint)caster.params.x == LOCAL_SHADOW_FACE_SPOT)
+      return calcSpotShadowFactor(posW, caster, localShadowAtlas, shadowSampler);
+    return calcPointShadowFactor(posW, caster, localShadowAtlas, shadowSampler);
+  }
+  return 1.0f;
 }
 
 // Диффузная irradiance процедурного неба: градиент земля/небо + засветка со стороны солнца.

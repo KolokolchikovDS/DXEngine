@@ -32,9 +32,18 @@ namespace gfx
     // by the scene passes within the same frame.
     SunShadowMap,
 
-    // Unused color target for the shadow framebuffer: the shared depth pixel
-    // shader exports color, and pipelines require a matching attachment.
-    SunShadowDummy,
+    // Unused color targets for the shadow framebuffers: the depth pixel shaders
+    // export color + motion, and pipelines require matching attachments.
+    SunShadowDummy0,
+    SunShadowDummy1,
+
+    // Local shadow atlas (spots + dual-paraboloid points), same pattern as sun.
+    LocalShadowAtlas,
+
+    // Unused color targets for the atlas framebuffer: the depth pixel shaders
+    // export color + motion, and pipelines require matching attachments.
+    LocalShadowDummy0,
+    LocalShadowDummy1,
   };
 
   export class CTextureManager
@@ -88,11 +97,13 @@ namespace gfx
     }
 
     nvrhi::IFramebuffer* sunShadowFramebuffer() const noexcept { return m_sunShadowFramebuffer.Get(); }
+    nvrhi::IFramebuffer* localShadowFramebuffer() const noexcept { return m_localShadowFramebuffer.Get(); }
   
   private:
     nvrhi::DeviceHandle m_device;
     const dx12::CD3D12FrameManager& m_frameManager;
     FHashFlatMap<ETextureInstance, CTexture> m_textures;
     nvrhi::FramebufferHandle m_sunShadowFramebuffer;
+    nvrhi::FramebufferHandle m_localShadowFramebuffer;
   };
 }

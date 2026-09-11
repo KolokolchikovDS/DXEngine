@@ -36,6 +36,7 @@ namespace gfx
               .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
               .addResource(structuredBufferSrvDesc(EBufferInstance::TransparentVisibleMeshlets))
               .addResource(textureSrvDesc(ETextureInstance::SunShadowMap))
+              .addResource(textureSrvDesc(ETextureInstance::LocalShadowAtlas))
               .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(samplerDesc(ESamplerInstance::PointWrap))

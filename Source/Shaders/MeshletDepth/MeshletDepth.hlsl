@@ -103,9 +103,13 @@ void MS(
   SetMeshOutputCounts(vertexCount, triangleCount);
 
   // The culling camera (camera 1) drives this depth-only pass so the HZB matches its view;
-  // the sun shadow pass selects the light clip space instead.
+  // the sun shadow pass selects the light clip space, spot tiles select their caster VP.
   float4x4 world    = g_visibleInstanceMatrices[meshletRi.instanceIdx].world;
-  float4x4 viewProj = (g_viewIndex == 1) ? g_frameData.sunShadow.viewProj : g_frameData.camera.viewProj;
+  float4x4 viewProj = g_frameData.camera.viewProj;
+  if (g_viewIndex == 1)
+    viewProj = g_frameData.sunShadow.viewProj;
+  else if (g_viewIndex >= 2)
+    viewProj = g_frameData.localShadowCasters[g_viewIndex - 2].viewProj;
 
   [flatten] if (gtid < vertexCount)
   {

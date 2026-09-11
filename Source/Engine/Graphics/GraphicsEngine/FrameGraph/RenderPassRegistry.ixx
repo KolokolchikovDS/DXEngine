@@ -10,6 +10,7 @@ import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
 import Engine.Graphics.SunShadowPassRegistry;
+import Engine.Graphics.LocalShadowPassRegistry;
 import Engine.Graphics.HzbBuildPassRegistry;
 import Engine.Graphics.ResetCountersPassRegistry;
 import Engine.Graphics.CullingDepthPassRegistry;
@@ -34,6 +35,9 @@ namespace gfx
     registerMeshletDrawArgsPass(builder, frameGraph);
     // Sun shadow depth from the early visible set; the early draw below samples it.
     registerSunShadowPass(builder, frameGraph);
+    // Local shadow atlas tiles (night mode only); sampled by the draws below.
+    registerSpotShadowPass(builder, frameGraph);
+    registerPointShadowPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
 
     // Build the hierarchical depth buffer from the early render's depth.

@@ -17,6 +17,11 @@
 
 #define MAX_LIGHTS 64
 
+// Local shadow atlas: 2048 / 512 = 4x4 tiles; spots take 1 tile,
+// point lights take 2 (dual-paraboloid front/back).
+#define MAX_LOCAL_SHADOW_CASTERS 6
+#define MAX_LOCAL_SHADOW_TILES 16
+
 #define FRAME_COUNTERS_BUFFER_SIZE 1024
 #define VISIBLE_INSTANCES_COUNTER_OFFSET 0
 #define MESHLET_CANDIDATE_COUNTER_OFFSET 4

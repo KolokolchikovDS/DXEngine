@@ -52,23 +52,53 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   sunShadowDesc.keepInitialState = true;
   textureInserter(ETextureInstance::SunShadowMap, textureCreator(sunShadowDesc));
 
-  // The meshlet depth pixel shader always exports a color target, so the shadow
-  // framebuffer carries a dummy one; color writes stay masked like in CullingDepth.
-  auto sunShadowDummyDesc = nvrhi::TextureDesc{};
-  sunShadowDummyDesc.width            = SHADOW_MAP_SIZE;
-  sunShadowDummyDesc.height           = SHADOW_MAP_SIZE;
-  sunShadowDummyDesc.format           = nvrhi::Format::R8_UNORM;
-  sunShadowDummyDesc.debugName        = "SunShadowDummy";
-  sunShadowDummyDesc.isRenderTarget   = true;
-  sunShadowDummyDesc.isUAV            = false;
-  sunShadowDummyDesc.clearValue       = nvrhi::Color(0.0f);
-  sunShadowDummyDesc.initialState     = nvrhi::ResourceStates::RenderTarget;
-  sunShadowDummyDesc.keepInitialState = true;
-  textureInserter(ETextureInstance::SunShadowDummy, textureCreator(sunShadowDummyDesc));
+  // The meshlet depth pixel shader exports color + motion, so the shadow
+  // framebuffer carries dummy targets; color writes stay masked like in CullingDepth.
+  auto makeShadowDummyDesc = [](const char* name, uint32 size)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.width            = size;
+    desc.height           = size;
+    desc.format           = nvrhi::Format::R8_UNORM;
+    desc.debugName        = name;
+    desc.isRenderTarget   = true;
+    desc.isUAV            = false;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::RenderTarget;
+    desc.keepInitialState = true;
+    return desc;
+  };
+  textureInserter(ETextureInstance::SunShadowDummy0, textureCreator(makeShadowDummyDesc("SunShadowDummy0", SHADOW_MAP_SIZE)));
+  textureInserter(ETextureInstance::SunShadowDummy1, textureCreator(makeShadowDummyDesc("SunShadowDummy1", SHADOW_MAP_SIZE)));
 
   auto sunShadowFramebufferDesc = nvrhi::FramebufferDesc{}
-                                      .addColorAttachment(m_textures.at(ETextureInstance::SunShadowDummy).handle(0))
+                                      .addColorAttachment(m_textures.at(ETextureInstance::SunShadowDummy0).handle(0))
+                                      .addColorAttachment(m_textures.at(ETextureInstance::SunShadowDummy1).handle(0))
                                       .setDepthAttachment(m_textures.at(ETextureInstance::SunShadowMap).handle(0));
   m_sunShadowFramebuffer        = m_device->createFramebuffer(sunShadowFramebufferDesc);
   CHECK_MSG(m_sunShadowFramebuffer, "Failed to create sun shadow framebuffer")
+
+  auto localShadowDesc = nvrhi::TextureDesc{};
+  localShadowDesc.width            = LOCAL_SHADOW_ATLAS_SIZE;
+  localShadowDesc.height           = LOCAL_SHADOW_ATLAS_SIZE;
+  localShadowDesc.format           = nvrhi::Format::D32;
+  localShadowDesc.debugName        = "LocalShadowAtlas";
+  localShadowDesc.isRenderTarget   = true;
+  localShadowDesc.isUAV            = false;
+  localShadowDesc.clearValue       = nvrhi::Color(1.0f, 0.0f, 0.0f, 0.0f);
+  localShadowDesc.initialState     = nvrhi::ResourceStates::DepthWrite;
+  localShadowDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::LocalShadowAtlas, textureCreator(localShadowDesc));
+
+  // Both depth pixel shaders export color + motion, so the atlas framebuffer
+  // carries two dummy targets; writes stay masked.
+  textureInserter(ETextureInstance::LocalShadowDummy0, textureCreator(makeShadowDummyDesc("LocalShadowDummy0", LOCAL_SHADOW_ATLAS_SIZE)));
+  textureInserter(ETextureInstance::LocalShadowDummy1, textureCreator(makeShadowDummyDesc("LocalShadowDummy1", LOCAL_SHADOW_ATLAS_SIZE)));
+
+  auto localShadowFramebufferDesc = nvrhi::FramebufferDesc{}
+                                        .addColorAttachment(m_textures.at(ETextureInstance::LocalShadowDummy0).handle(0))
+                                        .addColorAttachment(m_textures.at(ETextureInstance::LocalShadowDummy1).handle(0))
+                                        .setDepthAttachment(m_textures.at(ETextureInstance::LocalShadowAtlas).handle(0));
+  m_localShadowFramebuffer        = m_device->createFramebuffer(localShadowFramebufferDesc);
+  CHECK_MSG(m_localShadowFramebuffer, "Failed to create local shadow framebuffer")
 }

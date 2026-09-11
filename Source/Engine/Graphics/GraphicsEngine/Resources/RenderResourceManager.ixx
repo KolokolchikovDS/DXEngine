@@ -62,6 +62,8 @@ namespace gfx
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
     nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;
     nvrhi::IFramebuffer* sunShadowFramebuffer() const { return m_textureManager.sunShadowFramebuffer(); }
+    nvrhi::IFramebuffer* localShadowFramebuffer() const { return m_textureManager.localShadowFramebuffer(); }
+    const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const { return m_assetAllocator.textureHandle(id); }
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
 

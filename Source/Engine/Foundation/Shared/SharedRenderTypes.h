@@ -139,6 +139,21 @@ struct SunShadowData
 
 enum
 {
+  LOCAL_SHADOW_FACE_SPOT = 0,  // single perspective face
+  LOCAL_SHADOW_FACE_POINT = 1, // dual-paraboloid (front/back hemispheres in world axes)
+};
+
+// One shadow-casting local light in the atlas (see LocalShadowPass).
+struct LocalShadowCaster
+{
+  FLOAT4X4 viewProj;   // spot sampling/render VP (transposed); unused for points
+  FLOAT4 lightPos;     // xyz = light position, w = invFar (1 / shadow far plane)
+  FLOAT4 atlasRect[2]; // per-face uv rect: xy = offset, zw = scale (spot: [0]; point: [0] = front, [1] = back)
+  FLOAT4 params;       // x = face kind, y = bias, z = owning LightData index, w = unused
+};
+
+enum
+{
   CULL_FLAG_CPU = 1 << 0,
   CULL_FLAG_GPU_INSTANCE = 1 << 1,
   CULL_FLAG_GPU_MESHLET = 1 << 2,
@@ -173,6 +188,11 @@ struct FrameData
   FLOAT2 outputResolution; // display (post-upscale) resolution
   FLOAT2 padding5;
   SunShadowData sunShadow;
+  // Reverse lookup (light -> caster) is a short uniform loop over casters in
+  // the pixel shader: a scalar index array would pack differently in HLSL.
+  LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
+  UINT32 localShadowCasterCount;
+  float padding6[3];
 };
 
 struct PerInstanceData
