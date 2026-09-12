@@ -18,6 +18,8 @@ export
   constexpr auto c_renderModeMotionVectors = "RenderModeMotionVectors";
   constexpr auto c_renderModeSsao          = "RenderModeSsao";
   constexpr auto c_renderModeNormalsRt     = "RenderModeNormalsRt";
+  constexpr auto c_renderModeCacaoDepth    = "RenderModeCacaoDepth";
+  constexpr auto c_renderModeCacaoNormals  = "RenderModeCacaoNormals";
   constexpr auto c_toggleTextTest          = "ToggleTextTest";
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";

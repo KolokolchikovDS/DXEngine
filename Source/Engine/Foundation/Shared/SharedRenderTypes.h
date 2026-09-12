@@ -111,6 +111,9 @@ enum
   RENDER_MODE_MOTION_VECTORS = 10, // tonemap presents the motion vector buffer instead of the scene
   RENDER_MODE_SSAO = 11, // tonemap presents the SSAO history instead of the scene
   RENDER_MODE_NORMALS_RT = 12, // tonemap presents the normal render target instead of the scene
+  // Temporary CACAO bring-up views (intermediates, not tonemapped).
+  RENDER_MODE_CACAO_DEPTH = 13, // linearized quarter-res depth slice 0
+  RENDER_MODE_CACAO_NORMALS = 14, // deinterleaved normals slice 0
 };
 
 enum

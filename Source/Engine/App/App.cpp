@@ -202,6 +202,8 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeHzbDebug, '9');
   attachKeyboardAction(c_renderModeMotionVectors, '0');
   attachKeyboardAction(c_renderModeSsao, 'O');
+  attachKeyboardAction(c_renderModeCacaoDepth, 'J');
+  attachKeyboardAction(c_renderModeCacaoNormals, 'K');
   attachKeyboardAction(c_renderModeNormalsRt, 'N');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');

@@ -25,4 +25,8 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input)
     m_renderMode = RENDER_MODE_SSAO;
   if (input.keyboardAction(c_renderModeNormalsRt)->isTriggered())
     m_renderMode = RENDER_MODE_NORMALS_RT;
+  if (input.keyboardAction(c_renderModeCacaoDepth)->isTriggered())
+    m_renderMode = RENDER_MODE_CACAO_DEPTH;
+  if (input.keyboardAction(c_renderModeCacaoNormals)->isTriggered())
+    m_renderMode = RENDER_MODE_CACAO_NORMALS;
 }
