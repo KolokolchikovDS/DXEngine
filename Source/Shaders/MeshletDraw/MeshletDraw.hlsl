@@ -404,9 +404,19 @@ PSOutput PS(PixelInput input)
   }
 
   // Previous frame's SSAO (one frame lag, like the HZB): bilinear is the only filtering (full-res target).
+  // Sampled with motion reprojection: without it thin close geometry swims a full halo width per frame.
   float ssaoFactor = 1.0f;
   if (g_frameData.ssaoEnabled != 0)
-    ssaoFactor = g_ssaoHistory.Sample(g_linearClampSampler, input.posH.xy / g_frameData.resolution);
+  {
+    float4 prevClip = mul(float4(input.posW, 1.0f), g_frameData.prevRenderViewProj);
+    if (prevClip.w > 0.0f)
+    {
+      float2 prevNdc = prevClip.xy / prevClip.w;
+      float2 prevUv  = float2(prevNdc.x * 0.5f + 0.5f, 0.5f - prevNdc.y * 0.5f);
+      if (all(prevUv >= 0.0f) && all(prevUv <= 1.0f))
+        ssaoFactor = g_ssaoHistory.Sample(g_linearClampSampler, prevUv);
+    }
+  }
   ao = applySsao(ao, ssaoFactor);
 
   output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);

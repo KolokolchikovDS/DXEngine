@@ -158,14 +158,15 @@
 #define DEBUG_SPHERE_SEGMENTS 32
 
 // ---------- SSAO (full-res, forward-applied to ambient) ----------
-#define SSAO_RADIUS 0.5f
-#define SSAO_INTENSITY 1.5f
+#define SSAO_RADIUS 0.3f
+#define SSAO_INTENSITY 1.0f
 #define SSAO_POWER 0.6f
 #define SSAO_BIAS 0.02f
 #define SSAO_TAP_COUNT 12
 // Max per-tap screen offset (uv): at grazing angles the radius projects across
 // the whole screen and taps collapse onto clamped edge texels (white band).
-#define SSAO_MAX_TAP_OFFSET 0.08f
+// Close geometry hits this clamp first, so it also bounds the near halo width.
+#define SSAO_MAX_TAP_OFFSET 0.03f
 
 // ---------- Light fixtures (emissive geometry -> point lights) ----------
 #define LIGHT_FIXTURE_THRESHOLD 2.5f
