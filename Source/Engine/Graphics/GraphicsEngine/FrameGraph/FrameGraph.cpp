@@ -48,6 +48,12 @@ namespace gfx
         case ERenderPassInstance::MeshletDrawArgsLate:  return "MeshletDrawArgs Late";
         case ERenderPassInstance::MeshletDrawLate:      return "MeshletDraw Late";
         case ERenderPassInstance::Ssao:                 return "SSAO";
+        // The XeGTAO chain collapses into one stats row (times are summed).
+        case ERenderPassInstance::XegtaoPrefilter:
+        case ERenderPassInstance::XegtaoMain:
+        case ERenderPassInstance::XegtaoDenoise:
+        case ERenderPassInstance::XegtaoDenoiseLast:
+        case ERenderPassInstance::XegtaoResolve:         return "XEGTAO";
         case ERenderPassInstance::HzbBuildUpdate:       return "HzbBuild";
         case ERenderPassInstance::MeshletCullUpdate:    return "MeshletCull Update";
         case ERenderPassInstance::FrustumDebug:         return "FrustumDebug";

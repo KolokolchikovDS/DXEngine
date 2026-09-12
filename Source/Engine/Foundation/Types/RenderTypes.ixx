@@ -283,6 +283,7 @@ export namespace core
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     SunData sun{};
     bool ssaoEnabled = true;
+    bool xegtaoEnabled = false;
   };
 
   struct DebugInfoData
@@ -325,5 +326,6 @@ export namespace core
     FVector<FString> passNames;
 
     FString upscalerName; // "Off", "DLAA", "DLSS Quality", ...
+    FString aoBackendName; // "Off", "Legacy", "XeGTAO"
   };
 }

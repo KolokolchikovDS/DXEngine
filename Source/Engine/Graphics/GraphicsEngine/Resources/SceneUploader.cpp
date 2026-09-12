@@ -12,6 +12,17 @@ import Engine.Foundation.Constants;
 
 constexpr size_t c_instancedBatchReserve = 512;
 
+// XeGTAO setup (External/XeGTAO, defaults mirror XE_GTAO_DEFAULT_* so the
+// backend compares fairly against the legacy SSAO radius of 0.5 m).
+constexpr float c_xegtaoRadius                   = 0.5f;
+constexpr float c_xegtaoFalloffRange             = 0.615f;
+constexpr float c_xegtaoRadiusMultiplier         = 1.457f;
+constexpr float c_xegtaoSampleDistributionPower  = 2.0f;
+constexpr float c_xegtaoThinOccluderCompensation = 0.0f;
+constexpr float c_xegtaoFinalValuePower          = 2.2f;
+constexpr float c_xegtaoDepthMipSamplingOffset   = 3.3f;
+constexpr float c_xegtaoDenoiseBlurBeta          = 1.2f;
+
 
 namespace
 {
@@ -362,6 +373,50 @@ void gfx::CSceneUploader::updateResources(
       frameData.lights[idx] = renderInfo.lights[idx];
 
     frameDataBuff.updateData(cmdList, frameIndex, &frameData, 1);
+
+    // XeGTAO parameters live in their own constant buffer (same update point as
+    // FrameData). The stored projection is transposed for HLSL column-major
+    // reads, so transpose it back: the helper math below needs original
+    // row-major elements (only P00/P11/M22/M32 are used, all diagonal).
+    auto& xegtaoBuff = m_bufferManager.buffer(EBufferInstance::XegtaoConstants);
+    const auto projRow = renderInfo.camera.proj.transpose();
+    const float proj00 = DirectX::XMVectorGetX(projRow.row0());
+    const float proj11 = DirectX::XMVectorGetY(projRow.row1());
+    const float proj22 = DirectX::XMVectorGetZ(projRow.row2());
+    const float proj32 = DirectX::XMVectorGetZ(projRow.row3());
+    const float renderWidth  = static_cast<float>(fbInfo.width);
+    const float renderHeight = static_cast<float>(fbInfo.height);
+
+    XegtaoConstants xegtao{};
+    xegtao.viewportSize[0] = static_cast<int32>(fbInfo.width);
+    xegtao.viewportSize[1] = static_cast<int32>(fbInfo.height);
+    xegtao.viewportPixelSize[0] = 1.0f / renderWidth;
+    xegtao.viewportPixelSize[1] = 1.0f / renderHeight;
+    xegtao.depthUnpackConsts[0] = -proj32;
+    xegtao.depthUnpackConsts[1] = proj22;
+    if (xegtao.depthUnpackConsts[0] * xegtao.depthUnpackConsts[1] < 0.0f)
+      xegtao.depthUnpackConsts[1] = -xegtao.depthUnpackConsts[1];
+    xegtao.cameraTanHalfFov[0] = 1.0f / proj00;
+    xegtao.cameraTanHalfFov[1] = 1.0f / proj11;
+    xegtao.ndcToViewMul[0] = xegtao.cameraTanHalfFov[0] * 2.0f;
+    xegtao.ndcToViewMul[1] = xegtao.cameraTanHalfFov[1] * -2.0f;
+    xegtao.ndcToViewAdd[0] = xegtao.cameraTanHalfFov[0] * -1.0f;
+    xegtao.ndcToViewAdd[1] = xegtao.cameraTanHalfFov[1];
+    xegtao.ndcToViewMulXPixelSize[0] = xegtao.ndcToViewMul[0] * xegtao.viewportPixelSize[0];
+    xegtao.ndcToViewMulXPixelSize[1] = xegtao.ndcToViewMul[1] * xegtao.viewportPixelSize[1];
+    xegtao.effectRadius                = c_xegtaoRadius;
+    xegtao.effectFalloffRange          = c_xegtaoFalloffRange;
+    xegtao.radiusMultiplier            = c_xegtaoRadiusMultiplier;
+    xegtao.padding0                    = 0.0f;
+    xegtao.finalValuePower             = c_xegtaoFinalValuePower;
+    xegtao.denoiseBlurBeta             = c_xegtaoDenoiseBlurBeta;
+    xegtao.sampleDistributionPower     = c_xegtaoSampleDistributionPower;
+    xegtao.thinOccluderCompensation    = c_xegtaoThinOccluderCompensation;
+    xegtao.depthMipSamplingOffset      = c_xegtaoDepthMipSamplingOffset;
+    // No TAA in this path: static noise index keeps the kernel stable frame to frame.
+    xegtao.noiseIndex = 0;
+
+    xegtaoBuff.updateData(cmdList, frameIndex, &xegtao, 1);
 
     m_prevRenderViewProj = renderInfo.camera.viewProj;
   }

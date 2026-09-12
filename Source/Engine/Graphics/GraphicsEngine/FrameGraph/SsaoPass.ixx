@@ -24,7 +24,7 @@ namespace gfx
     {
       // SSAO feeds the lit draws; debug-only views neither need nor afford it,
       // except the debug views that inspect it (fresh data while inspecting).
-      if (!context.ssaoEnabled)
+      if (!context.ssaoEnabled || context.xegtaoEnabled)
         return;
       if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT &&
           context.renderMode != RENDER_MODE_SSAO && context.renderMode != RENDER_MODE_NORMALS_RT)

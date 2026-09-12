@@ -68,6 +68,7 @@ namespace debug
       size_t drawnTriangles = 0;
       size_t renderMode = 0;
       size_t upscaler = 0;
+      size_t aoBackend = 0;
     };
 
     CDebugInfoContainer m_textContainer;

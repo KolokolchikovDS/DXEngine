@@ -150,7 +150,13 @@ namespace
           case EResourceType::Texture:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-              return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, resources.textureHandle(resourceDesc.texture));
+            {
+              auto textureHandle = resources.textureHandle(resourceDesc.texture);
+              if (resourceDesc.mipSlice == c_allMips)
+                return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle);
+              const nvrhi::TextureSubresourceSet mipSlice{resourceDesc.mipSlice, 1, 0, 1};
+              return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle, nvrhi::Format::UNKNOWN, mipSlice);
+            }
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_UAV(slots.uav++);
             else

@@ -36,6 +36,13 @@ namespace gfx
     // the scene draws of the next frame. First/resized frame reads stale data.
     SsaoHistory,
 
+    // XeGTAO working set (render-sized, resized together with SsaoHistory):
+    // linearized view-space depth pyramid (5 mips), packed AO terms and edges.
+    XegtaoDepth,
+    XegtaoAO,
+    XegtaoAOPong,
+    XegtaoEdges,
+
     // Fixed-size sun shadow depth map, rendered by SunShadowPass and sampled
     // by the scene passes within the same frame.
     SunShadowMap,
@@ -88,6 +95,14 @@ namespace gfx
       auto& ssaoTexture = m_textures.at(ETextureInstance::SsaoHistory);
       if (ssaoTexture.width() != renderWidth || ssaoTexture.height() != renderHeight)
         ssaoTexture.resize(renderWidth, renderHeight);
+      // XeGTAO works in the same domain; its pyramid keeps full mip levels.
+      for (const auto instance : {ETextureInstance::XegtaoDepth, ETextureInstance::XegtaoAO,
+                                  ETextureInstance::XegtaoAOPong, ETextureInstance::XegtaoEdges})
+      {
+        auto& texture = m_textures.at(instance);
+        if (texture.width() != renderWidth || texture.height() != renderHeight)
+          texture.resize(renderWidth, renderHeight);
+      }
     }
 
     size_t totalMemoryBytes() const

@@ -45,7 +45,9 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   auto ssaoHistoryDesc = nvrhi::TextureDesc{};
   ssaoHistoryDesc.width            = static_cast<uint32>(window.width);
   ssaoHistoryDesc.height           = static_cast<uint32>(window.height);
-  ssaoHistoryDesc.format           = nvrhi::Format::R8_UNORM;
+  // R16_UNORM: AO values live in a narrow 0.85-1.0 band; 8-bit quantization
+  // shows as horizontal banding on smooth gradients (floor).
+  ssaoHistoryDesc.format           = nvrhi::Format::R16_UNORM;
   ssaoHistoryDesc.debugName        = "SsaoHistory";
   ssaoHistoryDesc.isRenderTarget   = false;
   ssaoHistoryDesc.isUAV            = true;
@@ -53,6 +55,41 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   ssaoHistoryDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
   ssaoHistoryDesc.keepInitialState = true;
   textureInserter(ETextureInstance::SsaoHistory, textureCreator(ssaoHistoryDesc));
+
+  // XeGTAO working set (render-sized, see resizeRenderTextures). The depth
+  // pyramid carries 5 mips addressed individually by the prefilter pass.
+  auto xegtaoDepthDesc = nvrhi::TextureDesc{};
+  xegtaoDepthDesc.width            = static_cast<uint32>(window.width);
+  xegtaoDepthDesc.height           = static_cast<uint32>(window.height);
+  xegtaoDepthDesc.mipLevels        = 5;
+  xegtaoDepthDesc.format           = nvrhi::Format::R16_FLOAT;
+  xegtaoDepthDesc.debugName        = "XegtaoDepth";
+  xegtaoDepthDesc.isRenderTarget   = false;
+  xegtaoDepthDesc.isUAV            = true;
+  xegtaoDepthDesc.clearValue       = nvrhi::Color(0.0f);
+  xegtaoDepthDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  xegtaoDepthDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::XegtaoDepth, textureCreator(xegtaoDepthDesc));
+
+  auto makeXegtaoFlatDesc = [&](ETextureInstance instance, const char* name, nvrhi::Format format)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.width            = static_cast<uint32>(window.width);
+    desc.height           = static_cast<uint32>(window.height);
+    desc.format           = format;
+    desc.debugName        = name;
+    desc.isRenderTarget   = false;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    textureInserter(instance, textureCreator(desc));
+  };
+  // Packed AO terms (uint = visibility * 1.5 * 255, no bent normals).
+  makeXegtaoFlatDesc(ETextureInstance::XegtaoAO, "XegtaoAO", nvrhi::Format::R8_UINT);
+  makeXegtaoFlatDesc(ETextureInstance::XegtaoAOPong, "XegtaoAOPong", nvrhi::Format::R8_UINT);
+  // Packed depth edges for the denoiser.
+  makeXegtaoFlatDesc(ETextureInstance::XegtaoEdges, "XegtaoEdges", nvrhi::Format::R8_UNORM);
 
   auto sunShadowDesc = nvrhi::TextureDesc{};
   sunShadowDesc.width            = SHADOW_MAP_SIZE;

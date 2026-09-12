@@ -47,6 +47,10 @@ export namespace gfx
     Sampler,
   };
 
+  // Mip slice selector for texture views: whole resource by default, a single
+  // mip for UAVs that address pyramid levels individually (e.g. GTAO depth).
+  constexpr uint32 c_allMips = 0xFFFFFFFFu;
+
   struct ResourceDesc
   {
     uint32 size                = 0;
@@ -55,6 +59,7 @@ export namespace gfx
     EBufferInstance buffer     = EBufferInstance::Undefined;
     ETextureInstance texture   = ETextureInstance::Undefined;
     ESamplerInstance sampler   = ESamplerInstance::Undefined;
+    uint32 mipSlice            = c_allMips;
   };
 
   class CRenderPassDesc
@@ -168,6 +173,13 @@ export namespace gfx
   constexpr ResourceDesc textureUavDesc(ETextureInstance texture)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture, .texture = texture};
+  }
+
+  constexpr ResourceDesc textureUavMipDesc(ETextureInstance texture, uint32 mipSlice)
+  {
+    ResourceDesc desc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture, .texture = texture};
+    desc.mipSlice = mipSlice;
+    return desc;
   }
 
   constexpr ResourceDesc samplerDesc(ESamplerInstance sampler)

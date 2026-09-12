@@ -44,7 +44,8 @@ import <chrono>;
 
 namespace
 {
-  core::DebugInfoData buildDebugInfoData(const ecs::CScene& scene, const gfx::CRenderer& renderer)
+  core::DebugInfoData buildDebugInfoData(
+      const ecs::CScene& scene, const gfx::CRenderer& renderer, const app::CSsaoSettings& ssaoSettings)
   {
     core::DebugInfoData info{};
     info.entityCount           = static_cast<uint32>(scene.entityCount());
@@ -88,6 +89,10 @@ namespace
     info.passTimesValid = renderer.passTimesValid();
     info.passTimesMs    = renderer.passTimesMs();
     info.upscalerName   = renderer.dlssModeName();
+    if (!ssaoSettings.enabled())
+      info.aoBackendName = "Off";
+    else
+      info.aoBackendName = ssaoSettings.useXegtao() ? "XeGTAO" : "Legacy";
     return info;
   }
 }
@@ -146,7 +151,7 @@ void app::CApplication::gameLoop()
 
   const auto oTimerResult = m_timer.timerResult();
   m_renderer.setUpscalerMode(m_upscalerSettings.mode());
-  const auto overlay      = m_debugOverlay.compose(buildDebugInfoData(m_ecsScene, m_renderer), oTimerResult, m_renderMode.value());
+  const auto overlay      = m_debugOverlay.compose(buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings), oTimerResult, m_renderMode.value());
   const auto cullingFlags = m_cullingSettings.finalizeFlags(m_debugOverlay.visible());
 
   const auto& renderQueue = m_ecsScene.renderQueue();
@@ -163,7 +168,8 @@ void app::CApplication::gameLoop()
       .gpuStatsEnabled    = m_debugOverlay.visible(),
       .debugPanelRect     = overlay.panelRect,
       .sun                = m_sun,
-      .ssaoEnabled        = m_ssaoSettings.enabled()};
+      .ssaoEnabled        = m_ssaoSettings.enabled(),
+      .xegtaoEnabled      = m_ssaoSettings.useXegtao()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -200,6 +206,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleDebug, VK_OEM_3);
   attachKeyboardAction(c_toggleUpscaler, 'U');
   attachKeyboardAction(c_toggleSsao, 'I');
+  attachKeyboardAction(c_toggleXegtao, 'G');
   attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
 

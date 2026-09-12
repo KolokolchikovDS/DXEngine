@@ -62,7 +62,6 @@ void gfx::CRenderer::setUpscalerMode(EDlssMode mode)
   m_frameManager.setRenderSize(
       static_cast<int32>(m_dlssManager.renderWidth()),
       static_cast<int32>(m_dlssManager.renderHeight()));
-  logInfo("Upscaler set to ", m_dlssManager.modeName());
 }
 
 void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
@@ -111,6 +110,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.cullingFlags           = renderInfo.cullingFlags;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
+  context.xegtaoEnabled          = renderInfo.xegtaoEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 
   auto pDevice   = m_deviceManager.rhiDevice();

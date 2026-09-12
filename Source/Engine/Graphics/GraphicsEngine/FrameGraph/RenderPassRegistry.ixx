@@ -10,6 +10,7 @@ import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
 import Engine.Graphics.SsaoPassRegistry;
+import Engine.Graphics.XegtaoPassRegistry;
 import Engine.Graphics.ShadowWavePassRegistry;
 import Engine.Graphics.SunShadowPassRegistry;
 import Engine.Graphics.LocalShadowPassRegistry;
@@ -66,7 +67,13 @@ namespace gfx
     registerMeshletDrawLatePass(builder, frameGraph);
 
     // SSAO from the final depth + normals; the draws above sampled last frame's.
+    // XeGTAO is an alternative backend for the same slot (A/B toggle).
     registerSsaoPass(builder, frameGraph);
+    registerXegtaoPrefilterPass(builder, frameGraph);
+    registerXegtaoMainPass(builder, frameGraph);
+    registerXegtaoDenoisePass(builder, frameGraph);
+    registerXegtaoDenoiseLastPass(builder, frameGraph);
+    registerXegtaoResolvePass(builder, frameGraph);
 
     // Culling preview only: render the full visible set from the culling camera into the depth
     // buffer so the HZB update build matches the frozen camera instead of the render camera.

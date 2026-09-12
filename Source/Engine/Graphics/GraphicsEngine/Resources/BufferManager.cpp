@@ -51,6 +51,7 @@ namespace
       case gfx::EBufferInstance::InstanceTransforms:
       case gfx::EBufferInstance::InstancesBatches:
       case gfx::EBufferInstance::FrameData:
+      case gfx::EBufferInstance::XegtaoConstants:
       case gfx::EBufferInstance::TextRenderQueue:
       case gfx::EBufferInstance::TextGroupMap:
       case gfx::EBufferInstance::DebugLinesRenderQueue:
@@ -149,6 +150,11 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
   bufferInserter(
       EBufferInstance::FrameData,
       CBuffer{m_device, EBufferType::Constant, "Frame Data ", 1, sizeof(FrameData),
+              core::c_numFlyFrames});
+
+  bufferInserter(
+      EBufferInstance::XegtaoConstants,
+      CBuffer{m_device, EBufferType::Constant, "XeGTAO Constants ", 1, sizeof(XegtaoConstants),
               core::c_numFlyFrames});
 
   // Transient Buffers (frame-local: written and consumed within one command list, single-buffered)

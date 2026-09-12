@@ -59,7 +59,35 @@ namespace gfx
     // Persistent hierarchical depth buffer (Prev/Curr, swapped each frame)
     HzbPrev,
     HzbCurr,
+
+    // XeGTAO parameters (small constant buffer, refreshed every frame).
+    XegtaoConstants,
   };
+
+  // CPU mirror of XeGTAO GTAOConstants (External/XeGTAO/XeGTAO.h): 7 x 8-byte
+  // vectors followed by 9 floats + 1 int, tightly packed on both sides
+  // (HLSL rows: 6 x 16 bytes). Must stay 96 bytes to match the cbuffer.
+  export struct XegtaoConstants
+  {
+    int32 viewportSize[2];
+    float viewportPixelSize[2];
+    float depthUnpackConsts[2];
+    float cameraTanHalfFov[2];
+    float ndcToViewMul[2];
+    float ndcToViewAdd[2];
+    float ndcToViewMulXPixelSize[2];
+    float effectRadius;
+    float effectFalloffRange;
+    float radiusMultiplier;
+    float padding0;
+    float finalValuePower;
+    float denoiseBlurBeta;
+    float sampleDistributionPower;
+    float thinOccluderCompensation;
+    float depthMipSamplingOffset;
+    int32 noiseIndex;
+  };
+  static_assert(sizeof(XegtaoConstants) == 96, "XegtaoConstants must stay 96 bytes to match the HLSL cbuffer layout");
 
   export class CBufferManager
   {

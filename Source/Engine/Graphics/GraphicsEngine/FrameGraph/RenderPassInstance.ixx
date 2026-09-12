@@ -35,6 +35,14 @@ namespace gfx
 
     Ssao,
 
+    // XeGTAO chain (runs instead of Ssao when the backend toggle is on,
+    // writes the shared SsaoHistory through XegtaoResolve).
+    XegtaoPrefilter,
+    XegtaoMain,
+    XegtaoDenoise,
+    XegtaoDenoiseLast,
+    XegtaoResolve,
+
     HzbBuildUpdate,
     MeshletCullUpdate,
 
