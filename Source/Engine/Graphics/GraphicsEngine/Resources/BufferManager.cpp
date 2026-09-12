@@ -3,6 +3,7 @@ module;
 #include "Shared/SharedConstants.h"
 #include <Core/CheckMacros.h>
 #include <nvrhi/nvrhi.h>
+#include <ffx_cacao.h>
 module Engine.Graphics.BufferManager;
 
 import Engine.Foundation.Constants;
@@ -52,6 +53,11 @@ namespace
       case gfx::EBufferInstance::InstancesBatches:
       case gfx::EBufferInstance::FrameData:
       case gfx::EBufferInstance::XegtaoConstants:
+      case gfx::EBufferInstance::CacaoConstants:
+      case gfx::EBufferInstance::CacaoConstantsPass0:
+      case gfx::EBufferInstance::CacaoConstantsPass1:
+      case gfx::EBufferInstance::CacaoConstantsPass2:
+      case gfx::EBufferInstance::CacaoConstantsPass3:
       case gfx::EBufferInstance::TextRenderQueue:
       case gfx::EBufferInstance::TextGroupMap:
       case gfx::EBufferInstance::DebugLinesRenderQueue:
@@ -156,6 +162,17 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
       EBufferInstance::XegtaoConstants,
       CBuffer{m_device, EBufferType::Constant, "XeGTAO Constants ", 1, sizeof(XegtaoConstants),
               core::c_numFlyFrames});
+
+  auto cacaoConstantBuffer = [&](EBufferInstance instance, const char* name)
+  {
+    bufferInserter(
+        instance, CBuffer{m_device, EBufferType::Constant, name, 1, sizeof(FFX_CACAO_Constants), core::c_numFlyFrames});
+  };
+  cacaoConstantBuffer(EBufferInstance::CacaoConstants, "CACAO Constants ");
+  cacaoConstantBuffer(EBufferInstance::CacaoConstantsPass0, "CACAO Constants Pass 0 ");
+  cacaoConstantBuffer(EBufferInstance::CacaoConstantsPass1, "CACAO Constants Pass 1 ");
+  cacaoConstantBuffer(EBufferInstance::CacaoConstantsPass2, "CACAO Constants Pass 2 ");
+  cacaoConstantBuffer(EBufferInstance::CacaoConstantsPass3, "CACAO Constants Pass 3 ");
 
   // Transient Buffers (frame-local: written and consumed within one command list, single-buffered)
   bufferInserter(

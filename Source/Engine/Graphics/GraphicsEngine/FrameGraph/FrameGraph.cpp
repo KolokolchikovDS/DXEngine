@@ -54,6 +54,18 @@ namespace gfx
         case ERenderPassInstance::XegtaoDenoise:
         case ERenderPassInstance::XegtaoDenoiseLast:
         case ERenderPassInstance::XegtaoResolve:         return "XEGTAO";
+        // Same for the CACAO chain.
+        case ERenderPassInstance::CacaoPrepareDepths:
+        case ERenderPassInstance::CacaoPrepareNormals:
+        case ERenderPassInstance::CacaoGenerate0:
+        case ERenderPassInstance::CacaoGenerate1:
+        case ERenderPassInstance::CacaoGenerate2:
+        case ERenderPassInstance::CacaoGenerate3:
+        case ERenderPassInstance::CacaoBlur0:
+        case ERenderPassInstance::CacaoBlur1:
+        case ERenderPassInstance::CacaoBlur2:
+        case ERenderPassInstance::CacaoBlur3:
+        case ERenderPassInstance::CacaoUpscale:          return "CACAO";
         case ERenderPassInstance::HzbBuildUpdate:       return "HzbBuild";
         case ERenderPassInstance::MeshletCullUpdate:    return "MeshletCull Update";
         case ERenderPassInstance::FrustumDebug:         return "FrustumDebug";

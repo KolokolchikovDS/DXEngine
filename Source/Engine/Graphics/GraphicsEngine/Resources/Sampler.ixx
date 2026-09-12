@@ -14,6 +14,8 @@ namespace gfx
     
     PointClamp,
     PointWrap,
+    PointMirror,
+    PointBorder,
     LinearClamp,
     LinearWrap,
     AnisotropicClamp,
@@ -36,6 +38,17 @@ namespace gfx
       case ESamplerInstance::PointWrap:
         desc.setAllFilters(false);
         desc.setAllAddressModes(nvrhi::SamplerAddressMode::Wrap);
+        break;
+
+      case ESamplerInstance::PointMirror:
+        desc.setAllFilters(false);
+        desc.setAllAddressModes(nvrhi::SamplerAddressMode::Mirror);
+        break;
+
+      case ESamplerInstance::PointBorder:
+        desc.setAllFilters(false);
+        desc.setAllAddressModes(nvrhi::SamplerAddressMode::Border);
+        desc.setBorderColor(nvrhi::Color(0.f));
         break;
 
       case ESamplerInstance::LinearClamp:
@@ -89,6 +102,8 @@ namespace gfx
       
       samplerCreator(ESamplerInstance::PointClamp);
       samplerCreator(ESamplerInstance::PointWrap);
+      samplerCreator(ESamplerInstance::PointMirror);
+      samplerCreator(ESamplerInstance::PointBorder);
       samplerCreator(ESamplerInstance::LinearClamp);
       samplerCreator(ESamplerInstance::LinearWrap);
       samplerCreator(ESamplerInstance::AnisotropicClamp);

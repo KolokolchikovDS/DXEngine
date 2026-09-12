@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
+#include <ffx_cacao.h>
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -22,6 +23,10 @@ constexpr float c_xegtaoThinOccluderCompensation = 0.0f;
 constexpr float c_xegtaoFinalValuePower          = 2.2f;
 constexpr float c_xegtaoDepthMipSamplingOffset   = 3.3f;
 constexpr float c_xegtaoDenoiseBlurBeta          = 1.2f;
+
+// FidelityFX-CACAO setup (External/FidelityFX-CACAO): downsampled chain at
+// QUALITY_HIGH with input normals; radius matches the other backends.
+constexpr float c_cacaoRadius = 0.5f;
 
 
 namespace
@@ -417,6 +422,62 @@ void gfx::CSceneUploader::updateResources(
     xegtao.noiseIndex = 0;
 
     xegtaoBuff.updateData(cmdList, frameIndex, &xegtao, 1);
+
+    // FidelityFX-CACAO parameters: base constants plus per-pass variants
+    // (PassIndex/pattern matrices). Proj is stored transposed for HLSL, the
+    // library takes original row-major elements, so transpose it back.
+    FFX_CACAO_Settings cacaoSettings = FFX_CACAO_DEFAULT_SETTINGS;
+    cacaoSettings.radius       = c_cacaoRadius;
+    cacaoSettings.qualityLevel = FFX_CACAO_QUALITY_HIGH;
+    cacaoSettings.temporalSupersamplingAngleOffset  = 0.0f;
+    cacaoSettings.temporalSupersamplingRadiusOffset = 0.0f;
+
+    FFX_CACAO_BufferSizeInfo cacaoBsi{};
+    FFX_CACAO_UpdateBufferSizeInfo(
+        static_cast<uint32_t>(fbInfo.width), static_cast<uint32_t>(fbInfo.height), FFX_CACAO_TRUE, &cacaoBsi);
+
+    FFX_CACAO_Matrix4x4 cacaoProj{};
+    {
+      const auto row0 = projRow.row0();
+      const auto row1 = projRow.row1();
+      const auto row2 = projRow.row2();
+      const auto row3 = projRow.row3();
+      cacaoProj.elements[0][0] = DirectX::XMVectorGetX(row0);
+      cacaoProj.elements[0][1] = DirectX::XMVectorGetY(row0);
+      cacaoProj.elements[0][2] = DirectX::XMVectorGetZ(row0);
+      cacaoProj.elements[0][3] = DirectX::XMVectorGetW(row0);
+      cacaoProj.elements[1][0] = DirectX::XMVectorGetX(row1);
+      cacaoProj.elements[1][1] = DirectX::XMVectorGetY(row1);
+      cacaoProj.elements[1][2] = DirectX::XMVectorGetZ(row1);
+      cacaoProj.elements[1][3] = DirectX::XMVectorGetW(row1);
+      cacaoProj.elements[2][0] = DirectX::XMVectorGetX(row2);
+      cacaoProj.elements[2][1] = DirectX::XMVectorGetY(row2);
+      cacaoProj.elements[2][2] = DirectX::XMVectorGetZ(row2);
+      cacaoProj.elements[2][3] = DirectX::XMVectorGetW(row2);
+      cacaoProj.elements[3][0] = DirectX::XMVectorGetX(row3);
+      cacaoProj.elements[3][1] = DirectX::XMVectorGetY(row3);
+      cacaoProj.elements[3][2] = DirectX::XMVectorGetZ(row3);
+      cacaoProj.elements[3][3] = DirectX::XMVectorGetW(row3);
+    }
+    FFX_CACAO_Matrix4x4 cacaoIdentity{};
+    cacaoIdentity.elements[0][0] = 1.0f;
+    cacaoIdentity.elements[1][1] = 1.0f;
+    cacaoIdentity.elements[2][2] = 1.0f;
+    cacaoIdentity.elements[3][3] = 1.0f;
+
+    auto uploadCacaoConstants = [&](EBufferInstance instance, int pass)
+    {
+      FFX_CACAO_Constants cacaoConsts{};
+      FFX_CACAO_UpdateConstants(&cacaoConsts, &cacaoSettings, &cacaoBsi, &cacaoProj, &cacaoIdentity);
+      if (pass >= 0)
+        FFX_CACAO_UpdatePerPassConstants(&cacaoConsts, &cacaoSettings, &cacaoBsi, pass);
+      m_bufferManager.buffer(instance).updateData(cmdList, frameIndex, &cacaoConsts, 1);
+    };
+    uploadCacaoConstants(EBufferInstance::CacaoConstants, -1);
+    uploadCacaoConstants(EBufferInstance::CacaoConstantsPass0, 0);
+    uploadCacaoConstants(EBufferInstance::CacaoConstantsPass1, 1);
+    uploadCacaoConstants(EBufferInstance::CacaoConstantsPass2, 2);
+    uploadCacaoConstants(EBufferInstance::CacaoConstantsPass3, 3);
 
     m_prevRenderViewProj = renderInfo.camera.viewProj;
   }

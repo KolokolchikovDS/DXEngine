@@ -284,6 +284,7 @@ export namespace core
     SunData sun{};
     bool ssaoEnabled = true;
     bool xegtaoEnabled = false;
+    bool cacaoEnabled = false;
   };
 
   struct DebugInfoData

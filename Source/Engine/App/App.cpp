@@ -91,6 +91,8 @@ namespace
     info.upscalerName   = renderer.dlssModeName();
     if (!ssaoSettings.enabled())
       info.aoBackendName = "Off";
+    else if (ssaoSettings.useCacao())
+      info.aoBackendName = "CACAO";
     else
       info.aoBackendName = ssaoSettings.useXegtao() ? "XeGTAO" : "Legacy";
     return info;
@@ -169,7 +171,8 @@ void app::CApplication::gameLoop()
       .debugPanelRect     = overlay.panelRect,
       .sun                = m_sun,
       .ssaoEnabled        = m_ssaoSettings.enabled(),
-      .xegtaoEnabled      = m_ssaoSettings.useXegtao()};
+      .xegtaoEnabled      = m_ssaoSettings.useXegtao(),
+      .cacaoEnabled       = m_ssaoSettings.useCacao()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();

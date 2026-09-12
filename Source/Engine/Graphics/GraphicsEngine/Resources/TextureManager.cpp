@@ -91,6 +91,36 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   // Packed depth edges for the denoiser.
   makeXegtaoFlatDesc(ETextureInstance::XegtaoEdges, "XegtaoEdges", nvrhi::Format::R8_UNORM);
 
+  // FidelityFX-CACAO working set (derived sizes, see resizeRenderTextures).
+  // Deinterleaved layers are Texture2DArray views addressed per slice.
+  const auto cacaoQuarterWidth  = (static_cast<uint32>(window.width) + 3) / 4;
+  const auto cacaoQuarterHeight = (static_cast<uint32>(window.height) + 3) / 4;
+  auto makeCacaoDesc = [&](ETextureInstance instance, const char* name, nvrhi::Format format, uint32 width, uint32 height,
+                           uint32 arraySize, uint32 mipLevels)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.width            = width;
+    desc.height           = height;
+    desc.arraySize        = arraySize;
+    desc.mipLevels        = mipLevels;
+    desc.format           = format;
+    desc.debugName        = name;
+    desc.isRenderTarget   = false;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    textureInserter(instance, textureCreator(desc));
+  };
+  makeCacaoDesc(ETextureInstance::CacaoDepth, "CacaoDepth", nvrhi::Format::R16_FLOAT, cacaoQuarterWidth, cacaoQuarterHeight, 4, 4);
+  makeCacaoDesc(ETextureInstance::CacaoNormals, "CacaoNormals", nvrhi::Format::RGBA8_SNORM, cacaoQuarterWidth, cacaoQuarterHeight, 4, 1);
+  makeCacaoDesc(ETextureInstance::CacaoAOPing, "CacaoAOPing", nvrhi::Format::RG8_UNORM, cacaoQuarterWidth, cacaoQuarterHeight, 4, 1);
+  makeCacaoDesc(ETextureInstance::CacaoAOPong, "CacaoAOPong", nvrhi::Format::RG8_UNORM, cacaoQuarterWidth, cacaoQuarterHeight, 4, 1);
+  makeCacaoDesc(
+      ETextureInstance::CacaoImportance, "CacaoImportance", nvrhi::Format::R8_UNORM, (cacaoQuarterWidth + 1) / 2,
+      (cacaoQuarterHeight + 1) / 2, 1, 1);
+  makeCacaoDesc(ETextureInstance::CacaoLoadCounter, "CacaoLoadCounter", nvrhi::Format::R32_UINT, 1, 1, 1, 1);
+
   auto sunShadowDesc = nvrhi::TextureDesc{};
   sunShadowDesc.width            = SHADOW_MAP_SIZE;
   sunShadowDesc.height           = SHADOW_MAP_SIZE;
