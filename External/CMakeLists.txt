@@ -156,6 +156,9 @@ target_include_directories(hlslpp INTERFACE
 
 set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
 
+# ================ XeGTAO ================
+add_subdirectory(XeGTAO)
+
 # ================ DirectXTex ================
 set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BUILD_SAMPLE OFF CACHE BOOL "" FORCE)
