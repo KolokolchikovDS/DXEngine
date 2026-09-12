@@ -62,7 +62,7 @@ compile_shaders_dx12(
     OUT_DIR "${SHADERS_OUT}"
     SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS}
     INCLUDES "${BASE_DIR}"  "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO"
-    IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint"
+    IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint" "cmath" "vaShared.hlsl"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"
     OPTIONS "--project=DXEngine --verbose --allResourcesBound --hlsl2021 -X -enable-16bit-types"
