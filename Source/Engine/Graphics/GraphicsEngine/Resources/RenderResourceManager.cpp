@@ -16,8 +16,6 @@ import Engine.Foundation.TextTypes;
 import Engine.Foundation.Color;
 import Engine.Foundation.CpuProfiler;
 
-static_assert(sizeof(LightData) == 64, "LightData must stay 64 bytes to match the HLSL cbuffer array stride");
-static_assert(sizeof(FrameData) == 6624, "FrameData must stay 6624 bytes to match the HLSL cbuffer size");
 static_assert(sizeof(MeshletBounds) == 48, "MeshletBounds must stay 48 bytes to match the HLSL struct layout");
 
 

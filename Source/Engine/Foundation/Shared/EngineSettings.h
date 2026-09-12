@@ -158,7 +158,7 @@
 #define DEBUG_SPHERE_SEGMENTS 32
 
 // ---------- SSAO (full-res, forward-applied to ambient) ----------
-#define SSAO_RADIUS 1.0f
+#define SSAO_RADIUS 0.5f
 #define SSAO_INTENSITY 1.0f
 #define SSAO_POWER 1.0f
 #define SSAO_BIAS 0.02f

@@ -22,10 +22,12 @@ static const float3 c_ssaoTaps[SSAO_TAP_COUNT] = {
 
 // View-space position from a depth tap. The near/far clips live only on the CPU
 // (glTF cameras override them), so depth is linearized through the projection
-// elements: z_view = proj[2][3] / (depth - proj[2][2]).
+// elements. Indexing note: the engine uploads transposed matrices but HLSL reads
+// them column-major, the two transposes cancel, so proj[i][j] addresses the SAME
+// math element as C++ M[i][j]: z_view = M[3][2] / (depth - M[2][2]).
 float3 reconstructViewPos(float2 uv, float depth, float4x4 proj)
 {
-  float viewZ = proj[2][3] / max(depth - proj[2][2], 1e-6f);
+  float viewZ = proj[3][2] / (depth - proj[2][2]);
   float2 ndc  = float2(uv.x * 2.0f - 1.0f, 1.0f - uv.y * 2.0f);
   return float3(ndc.x / proj[0][0], ndc.y / proj[1][1], 1.0f) * viewZ;
 }
@@ -83,15 +85,12 @@ void CS(uint3 dtid : SV_DispatchThreadID)
     float tapDepth = g_sceneDepth.Load(int3(tapUv * resolution, 0)).x;
     float3 tapPos = reconstructViewPos(tapUv, tapDepth, proj);
 
-    float3 packedTapNormal = g_sceneNormals.Load(int3(tapUv * resolution, 0)).xyz * 2.0f - 1.0f;
-    float3 tapNormal = normalize(packedTapNormal + 1e-6f);
-
-    // Occluded when the tap surface is closer than the center (minus bias) and faces it.
-    float3 toCenter = centerPos - tapPos;
-    float tapDist   = length(toCenter);
-    float facing    = saturate(dot(toCenter / max(tapDist, 1e-4f), tapNormal));
-    float range     = saturate((centerPos.z - tapPos.z - SSAO_BIAS) / SSAO_RADIUS);
-    occlusion += facing * range;
+    // Occluded when the tap surface is closer than the center (minus bias).
+    // NOTE: no facing test against the tap normal here. It looks more correct,
+    // but on normal-mapped detail it flips randomly and halves real occlusion;
+    // the depth range test below already rejects everything behind the center.
+    float range = saturate((centerPos.z - tapPos.z - SSAO_BIAS) / SSAO_RADIUS);
+    occlusion += range;
   }
 
   float ao = 1.0f - SSAO_INTENSITY * pow(saturate(occlusion / float(SSAO_TAP_COUNT)), SSAO_POWER);

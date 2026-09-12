@@ -109,6 +109,8 @@ enum
   RENDER_MODE_NORMALS = 5,
   RENDER_MODE_HZB_DEBUG = 9, // composite presents the HZB instead of the scene
   RENDER_MODE_MOTION_VECTORS = 10, // tonemap presents the motion vector buffer instead of the scene
+  RENDER_MODE_SSAO = 11, // tonemap presents the SSAO history instead of the scene
+  RENDER_MODE_NORMALS_RT = 12, // tonemap presents the normal render target instead of the scene
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic
@@ -190,14 +192,30 @@ struct FrameData
   SunCascadeData sunCascades[SUN_CASCADE_COUNT];
   UINT32 sunCascadeCount;
   float shadowDistance; // view-space range covered by cascades; beyond it sun is unshadowed
-  float padding6[2];
+  // NOTE: no scalar arrays (float[N]/uint[N]) in constant-buffer structs! HLSL
+  // strides every cbuffer array element to 16 bytes while C++ packs tightly,
+  // silently shifting all following fields. Use explicit scalar paddings.
+  float padding6_0;
+  float padding6_1;
   // Reverse lookup (light -> caster) is a short uniform loop over casters in
   // the pixel shader: a scalar index array would pack differently in HLSL.
   LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
   UINT32 localShadowCasterCount;
   UINT32 ssaoEnabled; // 0 = skip SSAO sampling (history goes stale but unused)
-  float padding7[2];
+  float padding7_0;
+  float padding7_1;
 };
+
+// Layout guard: HLSL strides every cbuffer array element to 16 bytes while C++
+// packs tightly, so scalar arrays are banned above (explicit scalar paddings).
+// DXC 1.8 has neither working static_assert nor constant sizeof on structs, so
+// cross-language size parity is enforced by C++ asserts in RenderResourceManager.cpp.
+#ifdef __cplusplus
+static_assert(sizeof(FrameData) == 6624, "FrameData must stay 6624 bytes to match the HLSL cbuffer size");
+static_assert(sizeof(LightData) == 64, "LightData must stay 64 bytes to match the HLSL cbuffer array stride");
+static_assert(sizeof(SunCascadeData) == 96, "SunCascadeData must stay 96 bytes to match the HLSL cbuffer layout");
+static_assert(sizeof(LocalShadowCaster) == 128, "LocalShadowCaster must stay 128 bytes to match the HLSL cbuffer layout");
+#endif
 
 struct PerInstanceData
 {
