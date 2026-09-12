@@ -22,11 +22,12 @@ namespace gfx
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      // SSAO feeds the lit draws; debug-only views neither need nor afford it.
-      // The history goes stale while disabled and heals in one frame.
+      // SSAO feeds the lit draws; debug-only views neither need nor afford it,
+      // except the debug views that inspect it (fresh data while inspecting).
       if (!context.ssaoEnabled)
         return;
-      if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT)
+      if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT &&
+          context.renderMode != RENDER_MODE_SSAO && context.renderMode != RENDER_MODE_NORMALS_RT)
         return;
 
       cmdList->setComputeState(createComputeState(pass));

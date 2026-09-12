@@ -19,6 +19,8 @@ namespace gfx
     passDesc.addResource(textureSrvDesc(ETextureInstance::SceneColor))
             .addResource(textureSrvDesc(ETextureInstance::SceneMotionVectors))
             .addResource(textureSrvDesc(ETextureInstance::UpscaledColor))
+            .addResource(textureSrvDesc(ETextureInstance::SceneNormals))
+            .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(constantBufferDesc(EBufferInstance::FrameData));
 

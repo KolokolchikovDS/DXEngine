@@ -8,6 +8,8 @@ cbuffer ConstantBuffer : register(b0)
 Texture2D<float4> g_sceneColorTexture : register(t0);
 Texture2D<float2> g_motionVectorsTexture : register(t1);
 Texture2D<float4> g_upscaledColorTexture : register(t2);
+Texture2D<float4> g_sceneNormalsTexture : register(t3);
+Texture2D<float> g_ssaoHistoryTexture : register(t4);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -53,6 +55,20 @@ float4 PS(PixelIn input) : SV_Target
     float3 vizColor  = float3(direction.x * 0.5f + 0.5f, direction.y * 0.5f + 0.5f, 0.0f);
     vizColor *= saturate(magnitude * 0.25f);
     return float4(vizColor, 1.0f);
+  }
+
+  // SSAO history debug view: raw occlusion factor as grayscale.
+  if (g_frameData.renderMode == RENDER_MODE_SSAO)
+  {
+    float ssao = g_ssaoHistoryTexture.Sample(g_linearSampler, input.uv);
+    return float4(ssao, ssao, ssao, 1.0f);
+  }
+
+  // Normal render target debug view: packed view-space normals as color.
+  if (g_frameData.renderMode == RENDER_MODE_NORMALS_RT)
+  {
+    float3 packedNormal = g_sceneNormalsTexture.Sample(g_linearSampler, input.uv).rgb;
+    return float4(packedNormal, 1.0f);
   }
 
   float4 sceneColor;

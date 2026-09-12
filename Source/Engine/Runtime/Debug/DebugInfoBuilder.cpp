@@ -266,6 +266,12 @@ namespace debug
       case RENDER_MODE_MOTION_VECTORS:
         m_rowText = U"0 - Motion Vectors";
         break;
+      case RENDER_MODE_SSAO:
+        m_rowText = U"O - SSAO";
+        break;
+      case RENDER_MODE_NORMALS_RT:
+        m_rowText = U"N - Normals RT";
+        break;
       default:
         m_rowText = U"?";
         break;
