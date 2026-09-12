@@ -69,14 +69,25 @@ namespace gfx
       const uint32 height = static_cast<uint32>(window.height);
       auto& msaaTexture = m_textures.at(ETextureInstance::ScreenSpaceTextMsaa);
       auto& resolveTexture = m_textures.at(ETextureInstance::ScreenSpaceTextResolveTexture);
-      auto& ssaoTexture = m_textures.at(ETextureInstance::SsaoHistory);
 
       if (msaaTexture.width() == width && msaaTexture.height() == height)
         return;
 
       msaaTexture.resize(width, height);
       resolveTexture.resize(width, height);
-      ssaoTexture.resize(width, height);
+    }
+
+    void resizeRenderTextures()
+    {
+      // SSAO works in render (pre-upscale) size so dispatch, texture and sampling
+      // domains always match; stale regions would otherwise show as bands.
+      const auto renderWidth  = static_cast<uint32>(m_frameManager.renderWidth());
+      const auto renderHeight = static_cast<uint32>(m_frameManager.renderHeight());
+      if (renderWidth == 0 || renderHeight == 0)
+        return;
+      auto& ssaoTexture = m_textures.at(ETextureInstance::SsaoHistory);
+      if (ssaoTexture.width() != renderWidth || ssaoTexture.height() != renderHeight)
+        ssaoTexture.resize(renderWidth, renderHeight);
     }
 
     size_t totalMemoryBytes() const

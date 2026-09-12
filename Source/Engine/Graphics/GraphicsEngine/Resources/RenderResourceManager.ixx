@@ -42,7 +42,11 @@ namespace gfx
       // so culling reads see the most recent result while writes target a separate buffer.
       m_bufferManager.swapTemporalVisibility();
     }
-    void resizeWindowTextures() { m_textureManager.resizeWindowTextures(); }
+    void resizeWindowTextures()
+    {
+      m_textureManager.resizeWindowTextures();
+      m_textureManager.resizeRenderTextures();
+    }
     void updateResources(const core::RenderPayload&, const nvrhi::FramebufferInfoEx&);
 
     void setUpscalerState(Vec2 jitterOffset, bool enabled, Vec2 outputResolution)

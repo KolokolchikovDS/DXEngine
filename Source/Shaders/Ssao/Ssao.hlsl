@@ -79,18 +79,29 @@ void CS(uint3 dtid : SV_DispatchThreadID)
     float3 tapVec = tangent * rotatedXy.x + bitangent * rotatedXy.y + centerNormal * tapDir.z;
 
     // Project the world-radius offset to screen uv (viewZ from the center tap).
-    float2 tapUv = centerUv + (tapVec.xy * SSAO_RADIUS * float2(proj[0][0], proj[1][1]) * 0.5f) / max(centerPos.z, 1e-3f);
-    tapUv = clamp(tapUv, 0.0f, 1.0f);
+    // The footprint is clamped, then mirrored at the borders: clamped edge taps
+    // would all read the edge texel (self) and bleach a band along the edges.
+    float2 tapOffset = (tapVec.xy * SSAO_RADIUS * float2(proj[0][0], proj[1][1]) * 0.5f) / max(centerPos.z, 1e-3f);
+    float offsetLength = length(tapOffset);
+    if (offsetLength > SSAO_MAX_TAP_OFFSET)
+      tapOffset *= SSAO_MAX_TAP_OFFSET / offsetLength;
+    float2 tapUv = abs(centerUv + tapOffset);
+    tapUv = select(tapUv > 1.0f, 2.0f - tapUv, tapUv);
 
     float tapDepth = g_sceneDepth.Load(int3(tapUv * resolution, 0)).x;
     float3 tapPos = reconstructViewPos(tapUv, tapDepth, proj);
 
-    // Occluded when the tap surface is closer than the center (minus bias).
+    // Occluded when the tap surface is closer than the center (minus bias), falling
+    // off with 3D distance. The falloff is load-bearing: without it the saturate
+    // above reports 1.0 for ANY nearer surface (a wall meters away counts as much
+    // as contact geometry), painting a uniform veil over the whole frame.
     // NOTE: no facing test against the tap normal here. It looks more correct,
     // but on normal-mapped detail it flips randomly and halves real occlusion;
     // the depth range test below already rejects everything behind the center.
-    float range = saturate((centerPos.z - tapPos.z - SSAO_BIAS) / SSAO_RADIUS);
-    occlusion += range;
+    float tapDist     = length(tapPos - centerPos);
+    float range       = saturate((centerPos.z - tapPos.z - SSAO_BIAS) / SSAO_RADIUS);
+    float distFalloff = saturate(1.0f - tapDist / (SSAO_RADIUS * 2.0f));
+    occlusion += range * distFalloff;
   }
 
   float ao = 1.0f - SSAO_INTENSITY * pow(saturate(occlusion / float(SSAO_TAP_COUNT)), SSAO_POWER);
