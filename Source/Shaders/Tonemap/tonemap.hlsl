@@ -12,6 +12,7 @@ Texture2D<float4> g_sceneNormalsTexture : register(t3);
 Texture2D<float> g_ssaoHistoryTexture : register(t4);
 Texture2DArray<float> g_cacaoDepthTexture : register(t5);
 Texture2DArray<float4> g_cacaoNormalsTexture : register(t6);
+Texture2DArray<float2> g_cacaoAOPingTexture : register(t7);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -103,6 +104,17 @@ float4 PS(PixelIn input) : SV_Target
     uint2 normalPixel = min(uint2(input.uv * float2(normalWidth, normalHeight)), uint2(normalWidth, normalHeight) - 1);
     float3 cacaoNormal = g_cacaoNormalsTexture.Load(int4(normalPixel, 0, 0)).xyz;
     return float4(cacaoNormal * 0.5f + 0.5f, 1.0f);
+  }
+
+  if (g_frameData.renderMode == RENDER_MODE_CACAO_AO)
+  {
+    uint aoWidth  = 0;
+    uint aoHeight = 0;
+    uint aoSlices = 0;
+    g_cacaoAOPingTexture.GetDimensions(aoWidth, aoHeight, aoSlices);
+    uint2 aoPixel = min(uint2(input.uv * float2(aoWidth, aoHeight)), uint2(aoWidth, aoHeight) - 1);
+    float cacaoAO = g_cacaoAOPingTexture.Load(int4(aoPixel, 0, 0)).x;
+    return float4(cacaoAO, cacaoAO, cacaoAO, 1.0f);
   }
 
   float4 sceneColor;

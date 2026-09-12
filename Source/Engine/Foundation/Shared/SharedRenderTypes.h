@@ -114,6 +114,7 @@ enum
   // Temporary CACAO bring-up views (intermediates, not tonemapped).
   RENDER_MODE_CACAO_DEPTH = 13, // linearized quarter-res depth slice 0
   RENDER_MODE_CACAO_NORMALS = 14, // deinterleaved normals slice 0
+  RENDER_MODE_CACAO_AO = 15, // generate output (ping slice 0), isolates generate from blur/upscale
 };
 
 enum

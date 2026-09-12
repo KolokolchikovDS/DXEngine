@@ -204,6 +204,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeSsao, 'O');
   attachKeyboardAction(c_renderModeCacaoDepth, 'J');
   attachKeyboardAction(c_renderModeCacaoNormals, 'K');
+  attachKeyboardAction(c_renderModeCacaoAO, 'L');
   attachKeyboardAction(c_renderModeNormalsRt, 'N');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
