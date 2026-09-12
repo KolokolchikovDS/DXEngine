@@ -14,6 +14,10 @@
 // defaults), so tuning flows from our settings instead of the vendor header.
 #define XE_GTAO_USE_DEFAULT_CONSTANTS 0
 
+// The vendored header uses min16float throughout, which DXC (HV2021 +
+// -enable-16bit-types) promotes to half with a -Wconversion warning per use.
+// That noise is suppressed per-config in XeGTAO.cfg (-Wno-conversion);
+// note #pragma clang diagnostic does not cover this warning in DXC.
 #include "XeGTAO.h"
 #include "XeGTAO.hlsli"
 
