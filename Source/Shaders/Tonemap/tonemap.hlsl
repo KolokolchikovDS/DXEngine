@@ -58,12 +58,14 @@ float4 PS(PixelIn input) : SV_Target
   }
 
   // SSAO history debug view: raw occlusion factor as grayscale.
-  // Debug-only contrast stretch (pow 4): correct output lives in 0.85-1.0 and
-  // reads as plain white without it; the shading path uses the raw value.
+  // Debug-only contrast stretch (pow 4): the legacy backend's correct output
+  // lives in 0.85-1.0 and reads as plain white without it; the shading path
+  // uses the raw value. CACAO's raw range is wider, so it is shown unstretched.
   if (g_frameData.renderMode == RENDER_MODE_SSAO)
   {
     float ssao = g_ssaoHistoryTexture.Sample(g_linearSampler, input.uv);
-    ssao = pow(saturate(ssao), 4.0f);
+    if (g_frameData.aoBackend != AO_BACKEND_CACAO)
+      ssao = pow(saturate(ssao), 4.0f);
     return float4(ssao, ssao, ssao, 1.0f);
   }
 

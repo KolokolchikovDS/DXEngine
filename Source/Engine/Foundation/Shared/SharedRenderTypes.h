@@ -113,6 +113,13 @@ enum
   RENDER_MODE_NORMALS_RT = 12, // tonemap presents the normal render target instead of the scene
 };
 
+enum
+{
+  AO_BACKEND_LEGACY = 0,
+  AO_BACKEND_XEGTAO = 1,
+  AO_BACKEND_CACAO = 2,
+};
+
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic
 struct LightData
 {
@@ -202,8 +209,8 @@ struct FrameData
   LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
   UINT32 localShadowCasterCount;
   UINT32 ssaoEnabled; // 0 = skip SSAO sampling (history goes stale but unused)
+  UINT32 aoBackend; // AO_BACKEND_* for debug views; packing keeps FrameData at 6624 bytes
   float padding7_0;
-  float padding7_1;
 };
 
 // Layout guard: HLSL strides every cbuffer array element to 16 bytes while C++

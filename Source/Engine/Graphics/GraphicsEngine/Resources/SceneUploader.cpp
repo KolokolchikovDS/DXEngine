@@ -15,7 +15,7 @@ constexpr size_t c_instancedBatchReserve = 512;
 
 // XeGTAO setup (External/XeGTAO, defaults mirror XE_GTAO_DEFAULT_* so the
 // backend compares fairly against the legacy SSAO radius of 0.5 m).
-constexpr float c_xegtaoRadius                   = 0.5f;
+constexpr float c_xegtaoRadius                   = XEGTAO_RADIUS;
 constexpr float c_xegtaoFalloffRange             = 0.615f;
 constexpr float c_xegtaoRadiusMultiplier         = 1.457f;
 constexpr float c_xegtaoSampleDistributionPower  = 2.0f;
@@ -26,7 +26,9 @@ constexpr float c_xegtaoDenoiseBlurBeta          = 1.2f;
 
 // FidelityFX-CACAO setup (External/FidelityFX-CACAO): downsampled chain at
 // QUALITY_HIGH with input normals; radius matches the other backends.
-constexpr float c_cacaoRadius = 0.5f;
+constexpr float c_cacaoRadius            = CACAO_RADIUS;
+constexpr float c_cacaoShadowMultiplier  = CACAO_SHADOW_MULTIPLIER;
+constexpr float c_cacaoShadowPower       = CACAO_SHADOW_POWER;
 
 
 namespace
@@ -369,6 +371,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;
     frameData.ssaoEnabled           = renderInfo.ssaoEnabled ? 1u : 0u;
+    frameData.aoBackend             = renderInfo.cacaoEnabled ? AO_BACKEND_CACAO : (renderInfo.xegtaoEnabled ? AO_BACKEND_XEGTAO : AO_BACKEND_LEGACY);
     buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);
     buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
     m_localShadowCasters.clear();
@@ -427,7 +430,9 @@ void gfx::CSceneUploader::updateResources(
     // (PassIndex/pattern matrices). Proj is stored transposed for HLSL, the
     // library takes original row-major elements, so transpose it back.
     FFX_CACAO_Settings cacaoSettings = FFX_CACAO_DEFAULT_SETTINGS;
-    cacaoSettings.radius       = c_cacaoRadius;
+    cacaoSettings.radius            = c_cacaoRadius;
+    cacaoSettings.shadowMultiplier  = c_cacaoShadowMultiplier;
+    cacaoSettings.shadowPower       = c_cacaoShadowPower;
     cacaoSettings.qualityLevel = FFX_CACAO_QUALITY_HIGH;
     cacaoSettings.temporalSupersamplingAngleOffset  = 0.0f;
     cacaoSettings.temporalSupersamplingRadiusOffset = 0.0f;
