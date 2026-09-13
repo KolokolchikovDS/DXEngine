@@ -134,6 +134,11 @@
 // Excess candidates are dropped; raise if visible artifacts appear.
 #define MESHLET_CANDIDATE_BUDGET_FACTOR 2.2f
 
+// ---------- Mesh attribute generation ----------
+// Faces deviating more than this from the smoothed vertex normal keep a hard edge: the shared
+// vertex is split so each side keeps its own normal. This is cos(60 degrees).
+#define MESH_NORMAL_HARD_EDGE_COSINE 0.5f
+
 // ---------- Meshlet building (mesh LODs) ----------
 #define MESHLET_CONE_WEIGHT 0.75f
 #define MESHLET_MAX_LOD_COUNT 12

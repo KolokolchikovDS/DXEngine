@@ -3,7 +3,9 @@ module;
 #include <fastgltf/tools.hpp>
 #include <fastgltf/types.hpp>
 #include <meshoptimizer.h>
+#include <Shared/SharedRenderTypes.h>
 #include <cassert>
+#include <cmath>
 #include <vector>
 #include <filesystem>
 #include <string>
@@ -65,6 +67,87 @@ namespace
       }
     }
     logWarning(attrName, " accessor does not have value or attribute");
+  }
+
+  uint32 encodeNormal(const Vec3& normal)
+  {
+    const auto snormX = static_cast<uint32>(meshopt_quantizeSnorm(normal.x(), 10) + 511) & 0x3FFu;
+    const auto snormY = static_cast<uint32>(meshopt_quantizeSnorm(normal.y(), 10) + 511) & 0x3FFu;
+    const auto snormZ = static_cast<uint32>(meshopt_quantizeSnorm(normal.z(), 10) + 511) & 0x3FFu;
+    return snormX | (snormY << 10u) | (snormZ << 20u);
+  }
+
+  // Area-weighted accumulation: the unnormalized cross product already carries the triangle area.
+  FVector<Vec3> accumulateVertexNormals(const FVector<Vec3>& positions, const FVector<uint32>& indices)
+  {
+    FVector<Vec3> normals(positions.size(), Vec3{0.0f, 0.0f, 0.0f});
+
+    for (size_t idx = 0; idx + 2 < indices.size(); idx += 3)
+    {
+      const auto& vertex0 = positions[indices[idx + 0]];
+      const auto& vertex1 = positions[indices[idx + 1]];
+      const auto& vertex2 = positions[indices[idx + 2]];
+      const auto faceNormal = (vertex1 - vertex0).cross(vertex2 - vertex0);
+
+      normals[indices[idx + 0]] += faceNormal;
+      normals[indices[idx + 1]] += faceNormal;
+      normals[indices[idx + 2]] += faceNormal;
+    }
+
+    for (auto& normal : normals)
+      normal = normal.lengthSq() > 0.0f ? normal.normalize() : Vec3{0.0f, 0.0f, 1.0f};
+
+    return normals;
+  }
+
+  FVector<Vec3> computeCornerNormals(const FVector<Vec3>& positions, const FVector<uint32>& indices)
+  {
+    const auto vertexNormals = accumulateVertexNormals(positions, indices);
+    const auto smoothingCos  = MESH_NORMAL_HARD_EDGE_COSINE;
+
+    FVector<Vec3> cornerNormals(indices.size());
+    for (size_t idx = 0; idx + 2 < indices.size(); idx += 3)
+    {
+      const auto& vertex0 = positions[indices[idx + 0]];
+      const auto& vertex1 = positions[indices[idx + 1]];
+      const auto& vertex2 = positions[indices[idx + 2]];
+      const auto faceNormal = (vertex1 - vertex0).cross(vertex2 - vertex0).normalize();
+
+      for (size_t corner = 0; corner < 3; ++corner)
+      {
+        const auto& smoothed = vertexNormals[indices[idx + corner]];
+        const bool isSmooth   = faceNormal.lengthSq() > 0.0f && smoothed.dot(faceNormal) >= smoothingCos;
+        cornerNormals[idx + corner] = isSmooth ? smoothed : faceNormal;
+      }
+    }
+
+    return cornerNormals;
+  }
+
+  void applyGeneratedNormals(core::RawMeshData& mesh, const FVector<Vec3>& cornerNormals)
+  {
+    constexpr auto vertexSize = sizeof(core::RawMeshData::VertexType);
+
+    FVector<core::RawMeshData::VertexType> cornerVertices(mesh.indices.size());
+    for (size_t idx = 0; idx < mesh.indices.size(); ++idx)
+    {
+      auto vertex   = mesh.vertices[mesh.indices[idx]];
+      vertex.normal = (vertex.normal & (1u << 30u)) | encodeNormal(cornerNormals[idx]);
+      cornerVertices[idx] = vertex;
+    }
+
+    FVector<uint32> remap(cornerVertices.size());
+    const size_t uniqueCount = meshopt_generateVertexRemap(
+        remap.data(), nullptr, cornerVertices.size(), cornerVertices.data(), cornerVertices.size(), vertexSize);
+
+    FVector<core::RawMeshData::VertexType> uniqueVertices(cornerVertices.size());
+    meshopt_remapVertexBuffer(uniqueVertices.data(), cornerVertices.data(), cornerVertices.size(), vertexSize, remap.data());
+    uniqueVertices.resize(uniqueCount);
+
+    for (size_t idx = 0; idx < mesh.indices.size(); ++idx)
+      mesh.indices[idx] = remap[idx];
+
+    mesh.vertices = std::move(uniqueVertices);
   }
 
   constexpr size_t c_fingerprintWindowBytes = 4096;
@@ -347,6 +430,8 @@ namespace
     core::RawMeshData result;
     result.meshIndex = meshIndex;
 
+    FVector<Vec3> positions;
+
     if (primitive.indicesAccessor.has_value())
     {
       const auto& accessor = asset.accessors[primitive.indicesAccessor.value()];
@@ -361,11 +446,13 @@ namespace
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
           result.vertices.resize(acc.count);
+          positions.resize(acc.count);
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
               [&](fastgltf::math::fvec3 pos, std::size_t idx)
               {
+                positions[idx]         = Vec3{pos.x(), pos.y(), pos.z()};
                 result.vertices[idx].x = meshopt_quantizeHalf(pos.x());
                 result.vertices[idx].y = meshopt_quantizeHalf(pos.y());
                 result.vertices[idx].z = meshopt_quantizeHalf(pos.z());
@@ -378,21 +465,20 @@ namespace
       return {};
     }
 
+    bool normalsLoaded = false;
     processAttribute(
         asset,
         primitive,
         "NORMAL",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
+          normalsLoaded = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
               [&](fastgltf::math::fvec3 norm, std::size_t idx)
               {
-                const auto snormX           = static_cast<uint32>(meshopt_quantizeSnorm(norm.x(), 10) + 511) & 0x3FFu;
-                const auto snormY           = static_cast<uint32>(meshopt_quantizeSnorm(norm.y(), 10) + 511) & 0x3FFu;
-                const auto snormZ           = static_cast<uint32>(meshopt_quantizeSnorm(norm.z(), 10) + 511) & 0x3FFu;
-                result.vertices[idx].normal = snormX | (snormY << 10u) | (snormZ << 20u);
+                result.vertices[idx].normal = encodeNormal(Vec3{norm.x(), norm.y(), norm.z()});
               });
         });
 
@@ -454,6 +540,9 @@ namespace
                 result.vertices[idx].tv1 = meshopt_quantizeHalf(uv.y());
               });
         });
+
+    if (!normalsLoaded && positions.size() == result.vertices.size() && !result.indices.empty())
+      applyGeneratedNormals(result, computeCornerNormals(positions, result.indices));
 
     if (primitive.findAttribute("COLOR_0") != primitive.attributes.end())
       logWarning("COLOR_0 vertex colors are not supported and will be ignored");
@@ -694,6 +783,7 @@ namespace
     for (const auto& mat : asset.materials)
       scene.materials.push_back(extractMaterial(asset, mat));
 
+    size_t generatedNormalCount = 0;
     {
       const core::CScopedTimer timer{"gltf primitives"};
       for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
@@ -706,10 +796,20 @@ namespace
             logWarning("Skipping non-triangle primitive (type ", static_cast<int>(primitive.type), ") in mesh ", meshIdx);
             continue;
           }
-          scene.meshes.push_back(processPrimitive(asset, primitive, static_cast<int32>(meshIdx)));
+          if (primitive.findAttribute("NORMAL") == primitive.attributes.end())
+            ++generatedNormalCount;
+
+          auto mesh = processPrimitive(asset, primitive, static_cast<int32>(meshIdx));
+          if (mesh.vertices.empty() || mesh.indices.empty())
+            continue;
+
+          scene.meshes.push_back(std::move(mesh));
         }
       }
     }
+
+    if (generatedNormalCount > 0)
+      logInfo("Generated normals for ", generatedNormalCount, " primitives without NORMAL");
 
     processNodes(asset, scene);
     filterNodesToScene(asset, scene, sceneRootNodes(asset));
