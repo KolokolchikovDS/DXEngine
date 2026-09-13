@@ -16,7 +16,7 @@ namespace logger
     OutputDebugString("\n");
   }
 
-  void writeOnConsole(const char* str) { std::cout << str << "\n"; }
+  void writeOnConsole(const char* str) { std::cout << str << "\n" << std::flush; }
 
   void writeOnFile(const char*)
   {
