@@ -67,6 +67,39 @@ namespace
     logWarning(attrName, " accessor does not have value or attribute");
   }
 
+  constexpr size_t c_fingerprintWindowBytes = 4096;
+
+  uint64 mixBytes(uint64 hash, const void* data, size_t size)
+  {
+    const auto* bytes = static_cast<const std::byte*>(data);
+    for (size_t idx = 0; idx < size; ++idx)
+    {
+      hash ^= static_cast<uint64>(bytes[idx]);
+      hash *= 1099511628211ull;
+    }
+    return hash;
+  }
+
+  // Sampled windows instead of a full pass: this is a cache key, not a checksum.
+  uint64 imageFingerprint(FStringView name, const FVector<std::byte>& bytes)
+  {
+    uint64 hash = 1469598103934665603ull;
+
+    hash              = mixBytes(hash, name.data(), name.size());
+    const size_t size = bytes.size();
+    hash              = mixBytes(hash, &size, sizeof(size));
+    if (size == 0)
+      return hash;
+
+    const size_t window = std::min(c_fingerprintWindowBytes, size);
+    hash                = mixBytes(hash, bytes.data(), window);
+    hash                = mixBytes(hash, bytes.data() + (size - window) / 2, window);
+    if (size > window * 2)
+      hash = mixBytes(hash, bytes.data() + size - window, window);
+
+    return hash;
+  }
+
   core::EImageEncoding detectEncodingFromBytes(const FVector<std::byte>& bytes)
   {
     if (bytes.size() >= 8)
@@ -149,6 +182,8 @@ namespace
             },
         },
         image.data);
+
+    result.contentHash = imageFingerprint(result.debugName, result.encodedBytes);
 
     return result;
   }

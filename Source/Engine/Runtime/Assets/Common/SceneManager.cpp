@@ -29,15 +29,9 @@ namespace
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
   }
 
-  uint64 textureHash(const core::RawTextureData& image)
+  uint64 textureCacheKey(uint64 fingerprint, core::ETextureSemantic semantic)
   {
-    uint64 hash = 1469598103934665603ull;
-    for (const auto byte : image.encodedBytes)
-    {
-      hash ^= static_cast<uint64>(byte);
-      hash *= 1099511628211ull;
-    }
-    return hash;
+    return (fingerprint ^ static_cast<uint64>(semantic)) * 1099511628211ull;
   }
 
   void hashTextureSlot(auto& mix, const core::TextureSlot& slot)
@@ -364,7 +358,7 @@ core::CGpuTextureId asset::CSceneManager::resolveTexture(
     return core::CGpuTextureId::invalid();
 
   const auto& image = raw.images[static_cast<size_t>(imageIndex)];
-  const uint64 key  = (textureHash(image) << 3) | static_cast<uint64>(semantic);
+  const uint64 key  = textureCacheKey(image.contentHash, semantic);
   if (auto it = m_textureCache.find(key); it != m_textureCache.end())
     return it->second;
 

@@ -69,6 +69,7 @@ export namespace core
     FVector<std::byte> encodedBytes;
     EImageEncoding encoding{EImageEncoding::Unknown};
     FString debugName;
+    uint64 contentHash{0};
   };
 
   enum class ETextureSemantic : uint8
