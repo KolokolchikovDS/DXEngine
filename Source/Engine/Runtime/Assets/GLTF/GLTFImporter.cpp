@@ -61,7 +61,7 @@ namespace
     return core::EImageEncoding::Unknown;
   }
 
-  void processAttribute(
+  bool tryProcessAttribute(
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive,
       std::string_view attrName,
@@ -73,10 +73,10 @@ namespace
       if (accessor.bufferViewIndex.has_value())
       {
         func(asset, accessor);
-        return;
+        return true;
       }
     }
-    logWarning(attrName, " accessor does not have value or attribute");
+    return false;
   }
 
   uint32 encodeNormal(const Vec3& normal)
@@ -437,13 +437,15 @@ namespace
             {
               assert(uri.fileByteOffset == 0 && "URI byte offset not supported here");
               const auto full = baseDir / std::filesystem::path{std::string_view{uri.uri.path()}};
-              if (auto blob = core::readFile(full))
-                result.encodedBytes = blob->toVector();
+              std::error_code existsError;
+              if (std::filesystem::is_regular_file(full, existsError))
+              {
+                if (auto blob = core::readFile(full))
+                  result.encodedBytes = blob->toVector();
+              }
               result.encoding = encodingFromPath(uri.uri.path());
               if (result.encoding == core::EImageEncoding::Unknown)
                 result.encoding = detectEncodingFromBytes(result.encodedBytes);
-              if (result.encodedBytes.empty())
-                logWarning("Failed to read external image: ", full.string());
             },
         },
         image.data);
@@ -606,9 +608,13 @@ namespace
 
   struct PrimitiveStats
   {
-    bool hasTexCoords{false};
-    bool generatedNormals{false};
-    bool generatedTangents{false};
+    bool missingNormal{false};
+    bool missingTangent{false};
+    bool missingTexCoord0{false};
+    bool missingTexCoord1{false};
+    bool hasColor{false};
+    bool hasSkinning{false};
+    bool hasMorphTargets{false};
   };
 
   core::RawMeshData processPrimitive(
@@ -629,7 +635,7 @@ namespace
       fastgltf::copyFromAccessor<uint32>(asset, accessor, result.indices.data());
     }
 
-    processAttribute(
+    const bool hasPositions = tryProcessAttribute(
         asset,
         primitive,
         "POSITION",
@@ -649,20 +655,18 @@ namespace
               });
         });
 
-    if (result.vertices.empty())
+    if (!hasPositions)
     {
-      logError("Mesh does not have vertex positions");
+      logError("Mesh does not have vertex positions, mesh ", meshIndex);
       return {};
     }
 
-    bool normalsLoaded = false;
-    processAttribute(
+    stats.missingNormal = !tryProcessAttribute(
         asset,
         primitive,
         "NORMAL",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          normalsLoaded = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec3>(
               ass,
               acc,
@@ -672,14 +676,12 @@ namespace
               });
         });
 
-    bool tangentsLoaded = false;
-    processAttribute(
+    stats.missingTangent = !tryProcessAttribute(
         asset,
         primitive,
         "TANGENT",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          tangentsLoaded = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
               acc,
@@ -690,15 +692,12 @@ namespace
               });
         });
 
-    bool texCoordsLoaded = false;
-    processAttribute(
+    stats.missingTexCoord0 = !tryProcessAttribute(
         asset,
         primitive,
         "TEXCOORD_0",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          texCoordsLoaded    = true;
-          stats.hasTexCoords = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
@@ -709,7 +708,7 @@ namespace
               });
         });
 
-    processAttribute(
+    stats.missingTexCoord1 = !tryProcessAttribute(
         asset,
         primitive,
         "TEXCOORD_1",
@@ -725,25 +724,16 @@ namespace
               });
         });
 
-    if (!normalsLoaded && positions.size() == result.vertices.size() && !result.indices.empty())
-    {
+    if (stats.missingNormal && positions.size() == result.vertices.size() && !result.indices.empty())
       applyGeneratedNormals(result, computeCornerNormals(positions, result.indices));
-      stats.generatedNormals = true;
-    }
 
-    if (!tangentsLoaded && texCoordsLoaded && !result.indices.empty())
-    {
+    if (stats.missingTangent && !stats.missingTexCoord0 && !result.indices.empty())
       applyGeneratedTangents(result);
-      stats.generatedTangents = true;
-    }
 
-    if (primitive.findAttribute("COLOR_0") != primitive.attributes.end())
-      logWarning("COLOR_0 vertex colors are not supported and will be ignored");
-    if (primitive.findAttribute("JOINTS_0") != primitive.attributes.end() ||
-        primitive.findAttribute("WEIGHTS_0") != primitive.attributes.end())
-      logWarning("Skinning (JOINTS/WEIGHTS) is not supported and will be ignored");
-    if (!primitive.targets.empty())
-      logWarning("Morph targets are not supported and will be ignored");
+    stats.hasColor        = primitive.findAttribute("COLOR_0") != primitive.attributes.end();
+    stats.hasSkinning     = primitive.findAttribute("JOINTS_0") != primitive.attributes.end() ||
+                            primitive.findAttribute("WEIGHTS_0") != primitive.attributes.end();
+    stats.hasMorphTargets = !primitive.targets.empty();
 
     if (primitive.materialIndex.has_value())
       result.materialIdx = static_cast<int32>(primitive.materialIndex.value());
@@ -970,6 +960,13 @@ namespace
         scene.images.push_back(extractImage(asset, asset.images[imageIndex], imageIndex, baseDir));
     }
 
+    const auto unreadableImages = static_cast<size_t>(std::count_if(
+        scene.images.begin(),
+        scene.images.end(),
+        [](const core::RawTextureData& image) { return image.encodedBytes.empty(); }));
+    if (unreadableImages > 0)
+      logInfo("Unreadable images: ", unreadableImages, " of ", scene.images.size());
+
     processSamplers(asset, scene);
 
     scene.materials.reserve(asset.materials.size());
@@ -978,6 +975,11 @@ namespace
 
     size_t generatedNormalCount  = 0;
     size_t generatedTangentCount = 0;
+    size_t missingTexCoord1Count = 0;
+    size_t colorCount            = 0;
+    size_t skinningCount         = 0;
+    size_t morphTargetCount      = 0;
+    size_t skippedPrimitiveCount = 0;
     size_t disabledTextureCount  = 0;
     FVector<int32> materialVariants(scene.materials.size(), -1);
     {
@@ -989,18 +991,24 @@ namespace
           // The meshlet pipeline only draws triangle lists; points/lines/fans/strips are skipped.
           if (primitive.type != fastgltf::PrimitiveType::Triangles)
           {
-            logWarning("Skipping non-triangle primitive (type ", static_cast<int>(primitive.type), ") in mesh ", meshIdx);
+            ++skippedPrimitiveCount;
             continue;
           }
+
           PrimitiveStats stats;
           auto mesh = processPrimitive(asset, primitive, static_cast<int32>(meshIdx), stats);
           if (mesh.vertices.empty() || mesh.indices.empty())
             continue;
 
-          generatedNormalCount += stats.generatedNormals ? 1 : 0;
-          generatedTangentCount += stats.generatedTangents ? 1 : 0;
+          generatedNormalCount += stats.missingNormal ? 1 : 0;
+          generatedTangentCount += stats.missingTangent && !stats.missingTexCoord0 ? 1 : 0;
+          missingTexCoord1Count += stats.missingTexCoord1 ? 1 : 0;
+          colorCount += stats.hasColor ? 1 : 0;
+          skinningCount += stats.hasSkinning ? 1 : 0;
+          morphTargetCount += stats.hasMorphTargets ? 1 : 0;
 
-          if (!stats.hasTexCoords && mesh.materialIdx >= 0 && static_cast<size_t>(mesh.materialIdx) < materialVariants.size())
+          if (stats.missingTexCoord0 && mesh.materialIdx >= 0 &&
+              static_cast<size_t>(mesh.materialIdx) < materialVariants.size())
           {
             auto& variantIndex = materialVariants[static_cast<size_t>(mesh.materialIdx)];
             if (variantIndex < 0)
@@ -1019,10 +1027,20 @@ namespace
       }
     }
 
+    if (skippedPrimitiveCount > 0)
+      logInfo("Skipped ", skippedPrimitiveCount, " non-triangle primitives");
     if (generatedNormalCount > 0)
       logInfo("Generated normals for ", generatedNormalCount, " primitives without NORMAL");
     if (generatedTangentCount > 0)
       logInfo("Generated tangents for ", generatedTangentCount, " primitives without TANGENT");
+    if (missingTexCoord1Count > 0)
+      logInfo("TEXCOORD_1 missing in ", missingTexCoord1Count, " primitives");
+    if (colorCount > 0)
+      logWarning("COLOR_0 vertex colors ignored in ", colorCount, " primitives");
+    if (skinningCount > 0)
+      logWarning("Skinning (JOINTS_0/WEIGHTS_0) ignored in ", skinningCount, " primitives");
+    if (morphTargetCount > 0)
+      logWarning("Morph targets ignored in ", morphTargetCount, " primitives");
     if (disabledTextureCount > 0)
       logInfo("Disabled textures for ", disabledTextureCount, " materials used by primitives without TEXCOORD_0");
 
@@ -1051,7 +1069,8 @@ namespace
     std::filesystem::path fallbackGltf;
     for (const auto& entry : std::filesystem::directory_iterator(meshFolder))
     {
-      if (!core::fileExists(entry.path()))
+      std::error_code entryError;
+      if (!entry.is_regular_file(entryError))
         continue;
       const auto ext = entry.path().extension().string();
       const bool isPreferred = entry.path().stem().string() == std::string{name};
