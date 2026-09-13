@@ -61,7 +61,10 @@ export namespace core
     PNG,
     JPEG,
     KTX2,
-    DDS
+    DDS,
+    TGA,
+    HDR,
+    WEBP
   };
 
   struct RawTextureData

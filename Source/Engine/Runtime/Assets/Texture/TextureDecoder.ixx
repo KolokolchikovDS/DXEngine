@@ -76,11 +76,21 @@ namespace asset
       case core::EImageEncoding::DDS:
         hr = DirectX::LoadFromDDSMemory(bytes, size, DirectX::DDS_FLAGS_NONE, nullptr, scratch);
         break;
+      case core::EImageEncoding::TGA:
+        hr = DirectX::LoadFromTGAMemory(
+            reinterpret_cast<const uint8_t*>(bytes), size, DirectX::TGA_FLAGS_NONE, nullptr, scratch);
+        break;
+      case core::EImageEncoding::HDR:
+        hr = DirectX::LoadFromHDRMemory(reinterpret_cast<const uint8_t*>(bytes), size, nullptr, scratch);
+        break;
       case core::EImageEncoding::KTX2:
-        logWarning("KTX2 textures are not supported by the decoder, using the fallback texture: ", raw.debugName);
+        logWarning("KTX2 textures need a cook-time conversion, using the fallback texture: ", raw.debugName);
+        return {};
+      case core::EImageEncoding::WEBP:
+        logWarning("WebP textures need a cook-time conversion, using the fallback texture: ", raw.debugName);
         return {};
       default:
-        // Unknown encodings (e.g. WebP): let WIC try if the OS provides a codec.
+        // Remaining encodings (BMP, GIF, TIFF, HEIF) decode through WIC when a codec is installed.
         hr = DirectX::LoadFromWICMemory(bytes, size, DirectX::WIC_FLAGS_NONE, nullptr, scratch);
         break;
     }
@@ -105,7 +115,9 @@ namespace asset
 
     auto finalFormat = scratch.GetMetadata().format;
     const auto targetFormat = targetFormatFor(semantic);
-    if (!DirectX::IsCompressed(finalFormat) && targetFormat != DXGI_FORMAT_UNKNOWN)
+    // HDR sources are float data: block compression would clamp the range, so they stay uncompressed.
+    const bool isHdr = raw.encoding == core::EImageEncoding::HDR;
+    if (!isHdr && !DirectX::IsCompressed(finalFormat) && targetFormat != DXGI_FORMAT_UNKNOWN)
     {
       DirectX::ScratchImage compressed;
       auto compressFlags = DirectX::TEX_COMPRESS_DEFAULT | DirectX::TEX_COMPRESS_PARALLEL;

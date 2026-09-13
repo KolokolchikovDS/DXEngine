@@ -16,6 +16,7 @@ import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
 import Engine.Foundation.ScopedTimer;
+import Engine.Foundation.StringUtils;
 
 
 namespace
@@ -34,6 +35,8 @@ namespace
         return core::EImageEncoding::KTX2;
       case fastgltf::MimeType::DDS:
         return core::EImageEncoding::DDS;
+      case fastgltf::MimeType::WEBP:
+        return core::EImageEncoding::WEBP;
       default:
         return core::EImageEncoding::Unknown;
     }
@@ -49,6 +52,12 @@ namespace
       return core::EImageEncoding::KTX2;
     if (uri.ends_with(".dds"))
       return core::EImageEncoding::DDS;
+    if (uri.ends_with(".tga"))
+      return core::EImageEncoding::TGA;
+    if (uri.ends_with(".hdr"))
+      return core::EImageEncoding::HDR;
+    if (uri.ends_with(".webp"))
+      return core::EImageEncoding::WEBP;
     return core::EImageEncoding::Unknown;
   }
 
@@ -290,12 +299,11 @@ namespace
     return hash;
   }
 
-  // Sampled windows instead of a full pass: this is a cache key, not a checksum.
-  uint64 imageFingerprint(FStringView name, const FVector<std::byte>& bytes)
+  // Sampled windows instead of a full pass: this is a content cache key, not a checksum.
+  uint64 imageFingerprint(const FVector<std::byte>& bytes)
   {
     uint64 hash = 1469598103934665603ull;
 
-    hash              = mixBytes(hash, name.data(), name.size());
     const size_t size = bytes.size();
     hash              = mixBytes(hash, &size, sizeof(size));
     if (size == 0)
@@ -319,30 +327,68 @@ namespace
     material.emissive          = core::TextureSlot{};
   }
 
+  bool matchesSignature(const std::byte* data, std::initializer_list<uint8> signature)
+  {
+    size_t idx = 0;
+    for (const auto value : signature)
+    {
+      if (data[idx] != static_cast<std::byte>(value))
+        return false;
+      ++idx;
+    }
+    return true;
+  }
+
   core::EImageEncoding detectEncodingFromBytes(const FVector<std::byte>& bytes)
   {
-    if (bytes.size() >= 8)
+    const auto* data = bytes.data();
+    const auto size  = bytes.size();
+
+    if (size >= 8)
     {
-      const auto* b = bytes.data();
-      if (b[0] == std::byte{0x89} && b[1] == std::byte{0x50} && b[2] == std::byte{0x4E} && b[3] == std::byte{0x47})
+      if (matchesSignature(data, {0x89, 'P', 'N', 'G'}))
         return core::EImageEncoding::PNG;
-      if (b[0] == std::byte{0xFF} && b[1] == std::byte{0xD8} && b[2] == std::byte{0xFF})
+      if (matchesSignature(data, {0xFF, 0xD8, 0xFF}))
         return core::EImageEncoding::JPEG;
-      if (b[0] == std::byte{0xAB} && b[1] == std::byte{0x4B} && b[2] == std::byte{0x54} && b[3] == std::byte{0x58})
+      if (matchesSignature(data, {0xAB, 'K', 'T', 'X'}))
         return core::EImageEncoding::KTX2;
-      if (b[0] == std::byte{0x44} && b[1] == std::byte{0x44} && b[2] == std::byte{0x53} && b[3] == std::byte{0x20})
+      if (matchesSignature(data, {'D', 'D', 'S', ' '}))
         return core::EImageEncoding::DDS;
+      if (matchesSignature(data, {'#', '?'}))
+        return core::EImageEncoding::HDR;
     }
+
+    if (size >= 12 && matchesSignature(data, {'R', 'I', 'F', 'F'}) && matchesSignature(data + 8, {'W', 'E', 'B', 'P'}))
+      return core::EImageEncoding::WEBP;
+
+    if (size >= 18 && matchesSignature(data + size - 18, {'T', 'R', 'U', 'E', 'V', 'I', 'S', 'I', 'O', 'N', '-', 'X', 'F', 'I', 'L', 'E'}))
+      return core::EImageEncoding::TGA;
+
     return core::EImageEncoding::Unknown;
+  }
+
+  FString imageDebugName(const fastgltf::Image& image, size_t imageIndex)
+  {
+    if (!image.name.empty())
+      return FString{image.name.c_str()};
+
+    return std::visit(
+        fastgltf::visitor{
+            [&](const fastgltf::sources::URI& uri)
+            { return FString{std::filesystem::path{std::string_view{uri.uri.path()}}.filename().string()}; },
+            [&](const auto&) { return FString{"image "} + utils::toString(imageIndex); },
+        },
+        image.data);
   }
 
   core::RawTextureData extractImage(
       const fastgltf::Asset& asset,
       const fastgltf::Image& image,
+      size_t imageIndex,
       const std::filesystem::path& baseDir)
   {
     core::RawTextureData result;
-    result.debugName = FString{image.name.c_str()};
+    result.debugName = imageDebugName(image, imageIndex);
 
     std::visit(
         fastgltf::visitor{
@@ -402,7 +448,7 @@ namespace
         },
         image.data);
 
-    result.contentHash = imageFingerprint(result.debugName, result.encodedBytes);
+    result.contentHash = imageFingerprint(result.encodedBytes);
 
     return result;
   }
@@ -920,8 +966,8 @@ namespace
     {
       const core::CScopedTimer timer{"gltf images"};
       scene.images.reserve(asset.images.size());
-      for (const auto& image : asset.images)
-        scene.images.push_back(extractImage(asset, image, baseDir));
+      for (size_t imageIndex = 0; imageIndex < asset.images.size(); ++imageIndex)
+        scene.images.push_back(extractImage(asset, asset.images[imageIndex], imageIndex, baseDir));
     }
 
     processSamplers(asset, scene);
