@@ -12,16 +12,15 @@ import Engine.Foundation.Constants;
 
 constexpr size_t c_instancedBatchReserve = 512;
 
-// XeGTAO setup (External/XeGTAO, defaults mirror XE_GTAO_DEFAULT_* so the
-// backend compares fairly against the legacy SSAO radius of 0.5 m).
+// XeGTAO setup (External/XeGTAO, the only AO backend).
 constexpr float c_xegtaoRadius                   = XEGTAO_RADIUS;
-constexpr float c_xegtaoFalloffRange             = 0.615f;
-constexpr float c_xegtaoRadiusMultiplier         = 1.457f;
-constexpr float c_xegtaoSampleDistributionPower  = 2.0f;
-constexpr float c_xegtaoThinOccluderCompensation = 0.0f;
-constexpr float c_xegtaoFinalValuePower          = 2.2f;
-constexpr float c_xegtaoDepthMipSamplingOffset   = 3.3f;
-constexpr float c_xegtaoDenoiseBlurBeta          = 1.2f;
+constexpr float c_xegtaoFalloffRange             = XEGTAO_FALLOFF_RANGE;
+constexpr float c_xegtaoRadiusMultiplier         = XEGTAO_RADIUS_MULTIPLIER;
+constexpr float c_xegtaoSampleDistributionPower  = XEGTAO_SAMPLE_DISTRIBUTION_POWER;
+constexpr float c_xegtaoThinOccluderCompensation = XEGTAO_THIN_OCCLUDER_COMPENSATION;
+constexpr float c_xegtaoFinalValuePower          = XEGTAO_FINAL_VALUE_POWER;
+constexpr float c_xegtaoDepthMipSamplingOffset   = XEGTAO_DEPTH_MIP_SAMPLING_OFFSET;
+constexpr float c_xegtaoDenoiseBlurBeta          = XEGTAO_DENOISE_BLUR_BETA;
 
 
 namespace

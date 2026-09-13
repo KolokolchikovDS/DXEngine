@@ -26,6 +26,5 @@ export
   constexpr auto c_toggleDlaa              = "ToggleDlaa";
   constexpr auto c_toggleCulling           = "ToggleCulling";
   constexpr auto c_toggleSsao              = "ToggleSsao";
-  constexpr auto c_toggleXegtao            = "ToggleXegtao";
   constexpr auto c_rotateCamera            = "RotateCamera";
 }

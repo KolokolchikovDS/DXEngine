@@ -157,19 +157,23 @@
 // ---------- Debug draw ----------
 #define DEBUG_SPHERE_SEGMENTS 32
 
-// ---------- SSAO (full-res, forward-applied to ambient) ----------
-#define SSAO_RADIUS 0.3f
-#define SSAO_INTENSITY 1.0f
-#define SSAO_POWER 0.6f
-#define SSAO_BIAS 0.02f
-#define SSAO_TAP_COUNT 12
-// Max per-tap screen offset (uv): at grazing angles the radius projects across
-// the whole screen and taps collapse onto clamped edge texels (white band).
-// Close geometry hits this clamp first, so it also bounds the near halo width.
-#define SSAO_MAX_TAP_OFFSET 0.03f
-
-// ---------- XeGTAO (backend selected with G, Ultra preset, 3 denoise passes) ----------
+// ---------- XeGTAO (Ultra preset, 3 soft denoise passes; heuristics below) ----------
+// World-space occlusion radius in meters; bigger reaches further but
+// exaggerates the depth-buffer heightfield mismatch on thin occluders.
 #define XEGTAO_RADIUS 0.5f
+// Companion heuristics, auto-tuned against ray-traced ground truth; the
+// vendor defaults are kept. Final power is the effect strength:
+// 1.0 = linear visibility, higher darkens mid-tones (vendor default 2.2).
+#define XEGTAO_RADIUS_MULTIPLIER 1.457f
+#define XEGTAO_FALLOFF_RANGE 0.615f
+#define XEGTAO_SAMPLE_DISTRIBUTION_POWER 2.0f
+#define XEGTAO_THIN_OCCLUDER_COMPENSATION 0.0f
+#define XEGTAO_FINAL_VALUE_POWER 1.0f
+// Lower samples coarser depth mips (less bandwidth, worse thin objects and
+// temporal stability); below ~3.15 there is no measurable speedup.
+#define XEGTAO_DEPTH_MIP_SAMPLING_OFFSET 3.3f
+// Edge-aware blur strength of the spatial denoiser (high disables it).
+#define XEGTAO_DENOISE_BLUR_BETA 1.2f
 
 // ---------- Light fixtures (emissive geometry -> point lights) ----------
 #define LIGHT_FIXTURE_THRESHOLD 2.5f

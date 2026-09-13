@@ -13,12 +13,12 @@ namespace gfx
 {
   namespace
   {
-    // XeGTAO and the legacy SSAO share the SsaoHistory target (via XegtaoResolve),
-    // so the lit draws and the debug views consume either backend unchanged.
-    // The chain runs on the final depth + normals, same slot as SsaoPass.
+    // XeGTAO writes the shared SsaoHistory target (via XegtaoResolve), so the
+    // lit draws and the debug views consume it unchanged. The chain runs on
+    // the final depth + normals after the late draws.
     bool xegtaoPassActive(const RenderFrameContext& context) noexcept
     {
-      if (!context.ssaoEnabled || !context.xegtaoEnabled)
+      if (!context.ssaoEnabled)
         return false;
       return context.renderMode == RENDER_MODE_LIT || context.renderMode == RENDER_MODE_NIGHT ||
           context.renderMode == RENDER_MODE_SSAO || context.renderMode == RENDER_MODE_NORMALS_RT;

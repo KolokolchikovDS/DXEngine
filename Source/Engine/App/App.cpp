@@ -89,10 +89,7 @@ namespace
     info.passTimesValid = renderer.passTimesValid();
     info.passTimesMs    = renderer.passTimesMs();
     info.upscalerName   = renderer.dlssModeName();
-    if (!ssaoSettings.enabled())
-      info.aoBackendName = "Off";
-    else
-      info.aoBackendName = ssaoSettings.useXegtao() ? "XeGTAO" : "Legacy";
+    info.aoBackendName = ssaoSettings.enabled() ? "On" : "Off";
     return info;
   }
 }
@@ -168,8 +165,7 @@ void app::CApplication::gameLoop()
       .gpuStatsEnabled    = m_debugOverlay.visible(),
       .debugPanelRect     = overlay.panelRect,
       .sun                = m_sun,
-      .ssaoEnabled        = m_ssaoSettings.enabled(),
-      .xegtaoEnabled      = m_ssaoSettings.useXegtao()};
+      .ssaoEnabled        = m_ssaoSettings.enabled()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -206,7 +202,6 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleDebug, VK_OEM_3);
   attachKeyboardAction(c_toggleUpscaler, 'U');
   attachKeyboardAction(c_toggleSsao, 'I');
-  attachKeyboardAction(c_toggleXegtao, 'G');
   attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
 

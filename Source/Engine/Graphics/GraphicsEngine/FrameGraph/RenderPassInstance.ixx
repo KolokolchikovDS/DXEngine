@@ -33,10 +33,7 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
-    Ssao,
-
-    // XeGTAO chain (runs instead of Ssao when the backend toggle is on,
-    // writes the shared SsaoHistory through XegtaoResolve).
+    // XeGTAO chain, writes the shared SsaoHistory through XegtaoResolve.
     XegtaoPrefilter,
     XegtaoMain,
     XegtaoDenoise,

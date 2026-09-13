@@ -9,7 +9,6 @@ import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
-import Engine.Graphics.SsaoPassRegistry;
 import Engine.Graphics.XegtaoPassRegistry;
 import Engine.Graphics.ShadowWavePassRegistry;
 import Engine.Graphics.SunShadowPassRegistry;
@@ -67,8 +66,6 @@ namespace gfx
     registerMeshletDrawLatePass(builder, frameGraph);
 
     // SSAO from the final depth + normals; the draws above sampled last frame's.
-    // XeGTAO is an alternative backend for the same slot (A/B toggle).
-    registerSsaoPass(builder, frameGraph);
     registerXegtaoPrefilterPass(builder, frameGraph);
     registerXegtaoMainPass(builder, frameGraph);
     registerXegtaoDenoisePass(builder, frameGraph);
