@@ -106,14 +106,14 @@ app::CApplication::CApplication()
   m_ecsScene.init();
   defaultInputRegistration();
 
-  m_sun = createDemoScene(m_ecsScene, m_assetManager).sun;
-
   m_pauseHandler  = createEventHandler(&getEventStorage().OnPauseApp, this, &CApplication::onAppPaused);
   m_resumeHandler = createEventHandler(&getEventStorage().OnResumeApp, this, &CApplication::onAppResumed);
 }
 
 std::optional<int32> app::CApplication::go()
 {
+  m_sun = createDemoScene(m_ecsScene, m_assetManager).sun;
+
   while (true)
   {
     if (const auto oEcode = wnd::CWindow::processMessages(); oEcode.has_value())
