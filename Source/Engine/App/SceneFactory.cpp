@@ -14,21 +14,16 @@ import Engine.Runtime.Assets.Manager;
 
 namespace
 {
-  void createLoadedScene(asset::CAssetManager& assets, ecs::CScene& scene, FStringView sceneName)
-  {
-    const auto* pLoadedScene = assets.loadScene(sceneName);
-    if (!pLoadedScene)
-    {
-      logWarning("Scene not found: ", sceneName);
-      return;
-    }
+  constexpr const char* c_demoSceneName = "bistro";
 
-    const auto createdIds = scene.instantiateScene(*pLoadedScene);
-    logInfo("Instantiated ", createdIds.size(), " entities from scene ", sceneName);
+  void createLoadedScene(ecs::CScene& scene, const core::LoadedScene& loadedScene)
+  {
+    const auto createdIds = scene.instantiateScene(loadedScene);
+    logInfo("Instantiated ", createdIds.size(), " entities from scene ", c_demoSceneName);
   }
 }
 
-app::SceneSetup app::createDemoScene(ecs::CScene& scene, asset::CAssetManager& assets)
+app::SceneSetup app::createSceneSetup(ecs::CScene& scene)
 {
   createMainCamera(scene);
 
@@ -36,9 +31,22 @@ app::SceneSetup app::createDemoScene(ecs::CScene& scene, asset::CAssetManager& a
   const auto sunDirection         = Vec3{SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z}.normalize();
   setup.sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};
   setup.sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
-
-  createLoadedScene(assets, scene, "bistro");
   return setup;
+}
+
+void app::beginDemoSceneLoad(asset::CAssetManager& assets)
+{
+  assets.beginLoadScene(c_demoSceneName);
+}
+
+bool app::pollDemoScene(ecs::CScene& scene, asset::CAssetManager& assets)
+{
+  const auto* pLoadedScene = assets.pollLoadScene();
+  if (!pLoadedScene)
+    return false;
+
+  createLoadedScene(scene, *pLoadedScene);
+  return true;
 }
 
 void app::createMainCamera(ecs::CScene& scene)

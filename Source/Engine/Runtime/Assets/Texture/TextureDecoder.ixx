@@ -36,9 +36,23 @@ namespace asset
     CTextureDecoder() { CoInitializeEx(nullptr, COINIT_MULTITHREADED); }
     ~CTextureDecoder() { CoUninitialize(); }
 
+    // Dispatchers run on worker threads: WIC needs a COM apartment on the calling thread too.
+    static bool initCallingThread();
+    static void releaseCallingThread();
+
     core::DecodedTextureData decode(const core::RawTextureData& raw, core::ETextureSemantic semantic) const;
   };
-  
+
+  bool CTextureDecoder::initCallingThread()
+  {
+    return SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED));
+  }
+
+  void CTextureDecoder::releaseCallingThread()
+  {
+    CoUninitialize();
+  }
+
   
   core::DecodedTextureData createDecodedTexture(const DirectX::ScratchImage& scratch, const core::RawTextureData& raw, DXGI_FORMAT format)
   {

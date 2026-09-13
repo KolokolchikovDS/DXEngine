@@ -20,6 +20,41 @@ const core::LoadedScene* asset::CAssetManager::loadScene(FStringView name)
   return m_sceneManager.loadScene(name);
 }
 
+void asset::CAssetManager::beginLoadScene(FStringView name)
+{
+  m_sceneManager.beginLoadScene(name);
+}
+
+void asset::CAssetManager::beginLoadMesh(FStringView name)
+{
+  m_sceneManager.beginLoadMesh(name);
+}
+
+const core::LoadedScene* asset::CAssetManager::pollLoadScene()
+{
+  return m_sceneManager.pollLoadScene();
+}
+
+const asset::CMeshAsset* asset::CAssetManager::pollLoadMesh()
+{
+  return m_sceneManager.pollLoadMesh();
+}
+
+void asset::CAssetManager::cancelLoad()
+{
+  m_sceneManager.cancelLoad();
+}
+
+bool asset::CAssetManager::loadInProgress() const
+{
+  return m_sceneManager.loadInProgress();
+}
+
+asset::SLoadProgress asset::CAssetManager::loadProgress() const
+{
+  return m_sceneManager.loadProgress();
+}
+
 const asset::CMeshAsset* asset::CAssetManager::mesh(FStringView name) const
 {
   return m_sceneManager.mesh(name);

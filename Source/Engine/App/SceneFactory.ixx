@@ -16,5 +16,13 @@ export namespace app
 
   export void createMainCamera(ecs::CScene& scene);
 
-  export SceneSetup createDemoScene(ecs::CScene& scene, asset::CAssetManager& assets);
+  // Camera and sun only: the demo scene itself is loaded asynchronously.
+  export SceneSetup createSceneSetup(ecs::CScene& scene);
+
+  // Starts the asynchronous load of the demo scene.
+  export void beginDemoSceneLoad(asset::CAssetManager& assets);
+
+  // Instantiates the demo scene as soon as its asynchronous load finished. Returns true on the frame the
+  // scene becomes available.
+  export bool pollDemoScene(ecs::CScene& scene, asset::CAssetManager& assets);
 }

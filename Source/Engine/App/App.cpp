@@ -112,7 +112,8 @@ app::CApplication::CApplication()
 
 std::optional<int32> app::CApplication::go()
 {
-  m_sun = createDemoScene(m_ecsScene, m_assetManager).sun;
+  m_sun = createSceneSetup(m_ecsScene).sun;
+  beginDemoSceneLoad(m_assetManager);
 
   while (true)
   {
@@ -123,6 +124,17 @@ std::optional<int32> app::CApplication::go()
     {
       std::this_thread::sleep_for(std::chrono::milliseconds(10));
       continue;
+    }
+
+    if (!m_sceneReady)
+    {
+      if (pollDemoScene(m_ecsScene, m_assetManager))
+      {
+        m_sceneReady = true;
+        logInfo("Rendered ", m_loadFrameCount, " frames while the demo scene was loading");
+      }
+      else
+        ++m_loadFrameCount;
     }
 
     gameLoop();

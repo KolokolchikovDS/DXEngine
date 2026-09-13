@@ -1,3 +1,6 @@
+module;
+#include <atomic>
+
 export module Engine.Runtime.Assets.SceneManager;
 export import Engine.Runtime.Assets.MeshAsset;
 import Engine.Runtime.Assets.PrimitiveCreationData;
@@ -26,28 +29,111 @@ namespace asset
     int32 globalIndex = -1;
   };
 
+  constexpr size_t c_materialTextureSlotCount = 5;
+
+  // Result of the CPU half of a load: no GPU object has been created yet.
+  struct SPreparedTexture
+  {
+    uint64 key{0};
+    core::DecodedTextureData decoded;
+  };
+
+  struct SPreparedMaterial
+  {
+    uint64 key{0};
+    core::RawMaterialData raw;
+    uint64 textureKeys[c_materialTextureSlotCount]{};
+    uint32 samplerFlags{0};
+  };
+
+  struct SPreparedScene
+  {
+    core::RawSceneData raw;
+    FVector<core::MeshletGeometry> geometries;
+    FVector<SPreparedTexture> textures;
+    FVector<SPreparedMaterial> materials;
+    FVector<Vec4> lightFixtures;
+    size_t meshletCount{0};
+    size_t textureDecodeCount{0};
+    size_t textureDecodeBytes{0};
+    double textureDecodeMs{0.0};
+    double prepareMs{0.0};
+  };
+
+  export enum class ELoadStage : uint8
+  {
+    None,
+    Parse,
+    Meshlets,
+    Textures,
+    Publish,
+    Done
+  };
+
+  export struct SLoadProgress
+  {
+    ELoadStage stage{ELoadStage::None};
+    size_t stageDone{0};
+    size_t stageTotal{0};
+    float fraction{0.0f};
+  };
+
+  export FStringView loadStageName(ELoadStage stage);
+
   export class CSceneManager
   {
   public:
     explicit CSceneManager(gfx::CRenderResourceManager&);
+    ~CSceneManager();
 
+    // Blocking: prepares and publishes on the calling thread.
     const CMeshAsset* loadMesh(FStringView name);
     const core::LoadedScene* loadScene(FStringView name);
+
+    // Non blocking: the CPU half runs on a worker thread, the GPU half is published by pollLoad* on the
+    // thread that owns the graphics device. pollLoad* returns the asset exactly once, after publishing.
+    void beginLoadScene(FStringView name);
+    void beginLoadMesh(FStringView name);
+    const core::LoadedScene* pollLoadScene();
+    const CMeshAsset* pollLoadMesh();
+    void cancelLoad();
+    bool loadInProgress() const;
+    SLoadProgress loadProgress() const;
 
     const CMeshAsset* mesh(FStringView name) const;
     const core::LoadedScene* scene(FStringView name) const;
 
   private:
-    core::CGpuTextureId resolveTexture(
-        const core::RawSceneData& raw,
-        int32 imageIndex,
-        core::ETextureSemantic semantic);
+    enum class ELoadKind : uint8
+    {
+      None,
+      Scene,
+      Mesh
+    };
 
-    core::CMaterialId createMaterial(
-        const core::RawSceneData& raw,
-        const core::RawMaterialData& material);
+    enum class ELoadState : uint8
+    {
+      Idle,
+      Preparing,
+      Prepared
+    };
+
+    void startLoad(FStringView name, ELoadKind kind);
+    void prepareThreadProc();
+    void prepareScene(FStringView name, bool meshOnly, SPreparedScene& prepared, std::atomic<bool>& cancel) const;
+    void setProgress(ELoadStage stage, size_t done, size_t total, float fraction) const;
+
+    core::CGpuTextureId publishTexture(const SPreparedTexture& texture);
+    core::CMaterialId publishMaterial(const SPreparedMaterial& material);
+    core::CGpuTextureId textureFromKey(uint64 key) const;
+    const core::LoadedScene* publishScene(FStringView name, SPreparedScene& prepared);
+    const CMeshAsset* publishMesh(FStringView name, SPreparedScene& prepared);
 
     Matrix computeWorldTransform(const core::RawSceneData& raw, int32 nodeIndex) const;
+
+    // Worker thread, cancellation flag and the prepared scene live in the implementation unit: including
+    // <thread> in a module interface breaks MSVC with an unrecoverable module import error.
+    struct SAsyncLoad;
 
 
     gfx::CRenderResourceManager& m_gfxResourceManager;
@@ -60,8 +146,6 @@ namespace asset
     CAssetCache<FString, FUniquePtr<core::LoadedScene>> m_scenes;
     FHashFlatMap<core::CMaterialId, MaterialData> m_materials;
 
-    size_t m_decodedTextureCount = 0;
-    size_t m_decodedTextureBytes = 0;
-    double m_textureDecodeMs      = 0.0;
+    FUniquePtr<SAsyncLoad> m_asyncLoad;
   };
 }

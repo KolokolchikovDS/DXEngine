@@ -21,6 +21,16 @@ namespace asset
     const CMeshAsset*  loadMesh(FStringView name);
     const core::LoadedScene* loadScene(FStringView name);
 
+    // Non blocking load: the CPU half runs on a worker, pollLoad* publishes it on the render thread and
+    // returns the asset exactly once.
+    void beginLoadScene(FStringView name);
+    void beginLoadMesh(FStringView name);
+    const core::LoadedScene* pollLoadScene();
+    const CMeshAsset* pollLoadMesh();
+    void cancelLoad();
+    bool loadInProgress() const;
+    SLoadProgress loadProgress() const;
+
     const CMeshAsset*  mesh(FStringView name) const;
     const core::LoadedScene* scene(FStringView name) const;
     
