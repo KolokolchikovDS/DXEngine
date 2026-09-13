@@ -18,12 +18,16 @@ namespace gfx
     // Downsampled chain at QUALITY_HIGH with input normals:
     // prepare depths+mips, prepare normals, 4 x generate, 4 x blur (count 2
     // selects the Blur2 entry), bilateral smart upscale to full res.
+    // NOTE: the CACAO_* intermediates debug views need fresh data too, so the
+    // chain also runs in those modes (otherwise they show stale/clear).
     bool cacaoPassActive(const RenderFrameContext& context) noexcept
     {
       if (!context.ssaoEnabled || !context.cacaoEnabled)
         return false;
       return context.renderMode == RENDER_MODE_LIT || context.renderMode == RENDER_MODE_NIGHT ||
-          context.renderMode == RENDER_MODE_SSAO || context.renderMode == RENDER_MODE_NORMALS_RT;
+          context.renderMode == RENDER_MODE_SSAO || context.renderMode == RENDER_MODE_NORMALS_RT ||
+          context.renderMode == RENDER_MODE_CACAO_DEPTH || context.renderMode == RENDER_MODE_CACAO_NORMALS ||
+          context.renderMode == RENDER_MODE_CACAO_AO;
     }
 
     void dispatch2D(nvrhi::CommandListHandle cmdList, uint32 width, uint32 height, uint32 groupX, uint32 groupY)
