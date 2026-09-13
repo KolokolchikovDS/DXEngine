@@ -104,6 +104,8 @@ void transformAabb(float3 boxMin, float3 boxMax, float4x4 m, out float3 outMin, 
 // straddle, fully off-screen).
 bool projectBox(float3 aabbMinLocal, float3 aabbMaxLocal, float4x4 world, float4x4 view, float P00, float P11, out float4 aabb, out float depthBox)
 {
+  depthBox = 0.0f;
+  
   // Degenerate (unfilled) boxes keep the meshlet visible instead of testing garbage.
   if (all(aabbMinLocal == aabbMaxLocal))
     return false;

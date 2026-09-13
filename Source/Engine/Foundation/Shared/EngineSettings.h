@@ -160,18 +160,18 @@
 // ---------- XeGTAO (Ultra preset, 3 soft denoise passes; heuristics below) ----------
 // World-space occlusion radius in meters; bigger reaches further but
 // exaggerates the depth-buffer heightfield mismatch on thin occluders.
-#define XEGTAO_RADIUS 0.5f
+#define XEGTAO_RADIUS 3.0f
 // Companion heuristics, auto-tuned against ray-traced ground truth; the
 // vendor defaults are kept. Final power is the effect strength:
 // 1.0 = linear visibility, higher darkens mid-tones (vendor default 2.2).
 #define XEGTAO_RADIUS_MULTIPLIER 1.457f
 #define XEGTAO_FALLOFF_RANGE 0.615f
-#define XEGTAO_SAMPLE_DISTRIBUTION_POWER 2.0f
+#define XEGTAO_SAMPLE_DISTRIBUTION_POWER 2.5f
 #define XEGTAO_THIN_OCCLUDER_COMPENSATION 0.0f
 #define XEGTAO_FINAL_VALUE_POWER 1.0f
 // Lower samples coarser depth mips (less bandwidth, worse thin objects and
 // temporal stability); below ~3.15 there is no measurable speedup.
-#define XEGTAO_DEPTH_MIP_SAMPLING_OFFSET 3.3f
+#define XEGTAO_DEPTH_MIP_SAMPLING_OFFSET 3.15f
 // Edge-aware blur strength of the spatial denoiser (high disables it).
 #define XEGTAO_DENOISE_BLUR_BETA 1.2f
 
