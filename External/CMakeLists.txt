@@ -101,6 +101,10 @@ set(CDT_USE_AS_COMPILED_LIBRARY ON)
 add_subdirectory(CDT)
 set_target_properties(CDT PROPERTIES FOLDER "External/CDT")
 
+# ================ MikkTSpace ================
+add_subdirectory(mikktspace)
+set_target_properties(mikktspace PROPERTIES FOLDER "External/MikktSpace")
+
 # ================ fastgltf ================
 set(FASTGLTF_COMPILE_AS_CPP20 YES)
 set(FASTGLTF_ENABLE_CPP_MODULES NO)

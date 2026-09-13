@@ -8,6 +8,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.Renderer
     meshoptimizer
+    mikktspace
     CDT
     TBB::tbb
     fastgltf 

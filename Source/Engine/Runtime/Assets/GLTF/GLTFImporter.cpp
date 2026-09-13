@@ -3,6 +3,7 @@ module;
 #include <fastgltf/tools.hpp>
 #include <fastgltf/types.hpp>
 #include <meshoptimizer.h>
+#include <mikktspace.h>
 #include <Shared/SharedRenderTypes.h>
 #include <cassert>
 #include <cmath>
@@ -124,17 +125,32 @@ namespace
     return cornerNormals;
   }
 
-  void applyGeneratedNormals(core::RawMeshData& mesh, const FVector<Vec3>& cornerNormals)
+  uint16 encodeTangent(const Vec3& tangent)
+  {
+    const float tsum = std::abs(tangent.x()) + std::abs(tangent.y()) + std::abs(tangent.z());
+    if (tsum < 1e-6f)
+      return static_cast<uint16>(127u | (127u << 8u));
+
+    const float tu  = tangent.z() >= 0.0f ? tangent.x() / tsum
+                                          : (1.0f - std::abs(tangent.y() / tsum)) * (tangent.x() >= 0.0f ? 1.0f : -1.0f);
+    const float tv  = tangent.z() >= 0.0f ? tangent.y() / tsum
+                                          : (1.0f - std::abs(tangent.x() / tsum)) * (tangent.y() >= 0.0f ? 1.0f : -1.0f);
+    const auto encU = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
+    const auto encV = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
+    return static_cast<uint16>(encU | (encV << 8u));
+  }
+
+  void encodeTangentSign(uint32& normal, float sign)
+  {
+    normal = (normal & ~(1u << 30u)) | static_cast<uint32>(sign >= 0.0f ? 0u : 1u) << 30u;
+  }
+
+  // Attribute generation produces per-corner values, so the vertex buffer is rebuilt from the
+  // corners and the index buffer is remapped onto it. Shared vertices that end up with identical
+  // attributes collapse back into one.
+  void replaceVerticesFromCorners(core::RawMeshData& mesh, const FVector<core::RawMeshData::VertexType>& cornerVertices)
   {
     constexpr auto vertexSize = sizeof(core::RawMeshData::VertexType);
-
-    FVector<core::RawMeshData::VertexType> cornerVertices(mesh.indices.size());
-    for (size_t idx = 0; idx < mesh.indices.size(); ++idx)
-    {
-      auto vertex   = mesh.vertices[mesh.indices[idx]];
-      vertex.normal = (vertex.normal & (1u << 30u)) | encodeNormal(cornerNormals[idx]);
-      cornerVertices[idx] = vertex;
-    }
 
     FVector<uint32> remap(cornerVertices.size());
     const size_t uniqueCount = meshopt_generateVertexRemap(
@@ -148,6 +164,117 @@ namespace
       mesh.indices[idx] = remap[idx];
 
     mesh.vertices = std::move(uniqueVertices);
+  }
+
+  void applyGeneratedNormals(core::RawMeshData& mesh, const FVector<Vec3>& cornerNormals)
+  {
+    FVector<core::RawMeshData::VertexType> cornerVertices(mesh.indices.size());
+    for (size_t idx = 0; idx < mesh.indices.size(); ++idx)
+    {
+      auto vertex   = mesh.vertices[mesh.indices[idx]];
+      vertex.normal = (vertex.normal & (1u << 30u)) | encodeNormal(cornerNormals[idx]);
+      cornerVertices[idx] = vertex;
+    }
+
+    replaceVerticesFromCorners(mesh, cornerVertices);
+  }
+
+  struct MikkTangentData
+  {
+    const FVector<Vec3>* positions{};
+    const FVector<core::RawMeshData::VertexType>* vertices{};
+    const FVector<uint32>* indices{};
+    FVector<Vec3>* tangents{};
+    FVector<float>* signs{};
+  };
+
+  MikkTangentData& mikkData(const SMikkTSpaceContext* context)
+  {
+    return *static_cast<MikkTangentData*>(context->m_pUserData);
+  }
+
+  uint32 mikkVertexIndex(const SMikkTSpaceContext* context, int face, int vert)
+  {
+    return (*mikkData(context).indices)[static_cast<size_t>(face) * 3 + static_cast<size_t>(vert)];
+  }
+
+  int mikkGetNumFaces(const SMikkTSpaceContext* context)
+  {
+    return static_cast<int>(mikkData(context).indices->size() / 3);
+  }
+
+  int mikkGetNumVerticesOfFace(const SMikkTSpaceContext*, const int) { return 3; }
+
+  void mikkGetPosition(const SMikkTSpaceContext* context, float out[], const int face, const int vert)
+  {
+    const auto& position = (*mikkData(context).positions)[mikkVertexIndex(context, face, vert)];
+    out[0] = position.x();
+    out[1] = position.y();
+    out[2] = position.z();
+  }
+
+  void mikkGetNormal(const SMikkTSpaceContext* context, float out[], const int face, const int vert)
+  {
+    const auto& vertex = (*mikkData(context).vertices)[mikkVertexIndex(context, face, vert)];
+    out[0]             = static_cast<float>(static_cast<int>(vertex.normal & 1023) - 511) / 511.0f;
+    out[1]             = static_cast<float>(static_cast<int>((vertex.normal >> 10) & 1023) - 511) / 511.0f;
+    out[2]             = static_cast<float>(static_cast<int>((vertex.normal >> 20) & 1023) - 511) / 511.0f;
+  }
+
+  void mikkGetTexCoord(const SMikkTSpaceContext* context, float out[], const int face, const int vert)
+  {
+    const auto& vertex = (*mikkData(context).vertices)[mikkVertexIndex(context, face, vert)];
+    out[0]             = meshopt_dequantizeHalf(vertex.tu);
+    out[1]             = meshopt_dequantizeHalf(vertex.tv);
+  }
+
+  void mikkSetTSpaceBasic(
+      const SMikkTSpaceContext* context,
+      const float tangent[],
+      const float sign,
+      const int face,
+      const int vert)
+  {
+    const auto& data  = mikkData(context);
+    const auto corner = static_cast<size_t>(face) * 3 + static_cast<size_t>(vert);
+    (*data.tangents)[corner] = Vec3{tangent[0], tangent[1], tangent[2]};
+    (*data.signs)[corner]    = sign;
+  }
+
+  void applyGeneratedTangents(core::RawMeshData& mesh)
+  {
+    FVector<Vec3> positions(mesh.vertices.size());
+    for (size_t idx = 0; idx < mesh.vertices.size(); ++idx)
+      positions[idx] = Vec3{
+          meshopt_dequantizeHalf(mesh.vertices[idx].x),
+          meshopt_dequantizeHalf(mesh.vertices[idx].y),
+          meshopt_dequantizeHalf(mesh.vertices[idx].z)};
+
+    FVector<Vec3> tangents(mesh.indices.size(), Vec3{0.0f, 0.0f, 0.0f});
+    FVector<float> signs(mesh.indices.size(), 1.0f);
+
+    MikkTangentData data{&positions, &mesh.vertices, &mesh.indices, &tangents, &signs};
+    SMikkTSpaceInterface interface{
+        &mikkGetNumFaces, &mikkGetNumVerticesOfFace, &mikkGetPosition, &mikkGetNormal, &mikkGetTexCoord,
+        &mikkSetTSpaceBasic, nullptr};
+    const SMikkTSpaceContext context{&interface, &data};
+
+    if (genTangSpaceDefault(&context) == 0)
+    {
+      logError("Failed to generate tangent space");
+      return;
+    }
+
+    FVector<core::RawMeshData::VertexType> cornerVertices(mesh.indices.size());
+    for (size_t idx = 0; idx < mesh.indices.size(); ++idx)
+    {
+      auto vertex    = mesh.vertices[mesh.indices[idx]];
+      vertex.tangent = encodeTangent(tangents[idx]);
+      encodeTangentSign(vertex.normal, signs[idx]);
+      cornerVertices[idx] = vertex;
+    }
+
+    replaceVerticesFromCorners(mesh, cornerVertices);
   }
 
   constexpr size_t c_fingerprintWindowBytes = 4096;
@@ -482,39 +609,32 @@ namespace
               });
         });
 
+    bool tangentsLoaded = false;
     processAttribute(
         asset,
         primitive,
         "TANGENT",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
+          tangentsLoaded = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec4>(
               ass,
               acc,
               [&](fastgltf::math::fvec4 tang, std::size_t idx)
               {
-                const float tx   = tang.x(), ty = tang.y(), tz = tang.z();
-                const float tsum = std::abs(tx) + std::abs(ty) + std::abs(tz);
-                if (tsum < 1e-6f)
-                {
-                  result.vertices[idx].tangent = 127u | (127u << 8u);
-                  return;
-                }
-                const float tu               = tz >= 0.0f ? tx / tsum : (1.0f - std::abs(ty / tsum)) * (tx >= 0.0f ? 1.0f : -1.0f);
-                const float tv               = tz >= 0.0f ? ty / tsum : (1.0f - std::abs(tx / tsum)) * (ty >= 0.0f ? 1.0f : -1.0f);
-                const auto encU              = static_cast<uint32>(meshopt_quantizeSnorm(tu, 8) + 127) & 0xFFu;
-                const auto encV              = static_cast<uint32>(meshopt_quantizeSnorm(tv, 8) + 127) & 0xFFu;
-                result.vertices[idx].tangent = static_cast<uint16>(encU | (encV << 8u));
-                result.vertices[idx].normal  |= static_cast<uint32>(tang.w() >= 0.0f ? 0u : 1u) << 30u;
+                result.vertices[idx].tangent = encodeTangent(Vec3{tang.x(), tang.y(), tang.z()});
+                encodeTangentSign(result.vertices[idx].normal, tang.w());
               });
         });
 
+    bool texCoordsLoaded = false;
     processAttribute(
         asset,
         primitive,
         "TEXCOORD_0",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
+          texCoordsLoaded = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
@@ -543,6 +663,9 @@ namespace
 
     if (!normalsLoaded && positions.size() == result.vertices.size() && !result.indices.empty())
       applyGeneratedNormals(result, computeCornerNormals(positions, result.indices));
+
+    if (!tangentsLoaded && texCoordsLoaded && !result.indices.empty())
+      applyGeneratedTangents(result);
 
     if (primitive.findAttribute("COLOR_0") != primitive.attributes.end())
       logWarning("COLOR_0 vertex colors are not supported and will be ignored");
@@ -783,7 +906,8 @@ namespace
     for (const auto& mat : asset.materials)
       scene.materials.push_back(extractMaterial(asset, mat));
 
-    size_t generatedNormalCount = 0;
+    size_t generatedNormalCount  = 0;
+    size_t generatedTangentCount = 0;
     {
       const core::CScopedTimer timer{"gltf primitives"};
       for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
@@ -798,6 +922,8 @@ namespace
           }
           if (primitive.findAttribute("NORMAL") == primitive.attributes.end())
             ++generatedNormalCount;
+          if (primitive.findAttribute("TANGENT") == primitive.attributes.end())
+            ++generatedTangentCount;
 
           auto mesh = processPrimitive(asset, primitive, static_cast<int32>(meshIdx));
           if (mesh.vertices.empty() || mesh.indices.empty())
@@ -810,6 +936,8 @@ namespace
 
     if (generatedNormalCount > 0)
       logInfo("Generated normals for ", generatedNormalCount, " primitives without NORMAL");
+    if (generatedTangentCount > 0)
+      logInfo("Generated tangents for ", generatedTangentCount, " primitives without TANGENT");
 
     processNodes(asset, scene);
     filterNodesToScene(asset, scene, sceneRootNodes(asset));
