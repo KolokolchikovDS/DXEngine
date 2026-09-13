@@ -128,10 +128,21 @@ std::optional<int32> app::CApplication::go()
 
     if (!m_sceneReady)
     {
-      if (pollDemoScene(m_ecsScene, m_assetManager))
+      const auto pollStart = std::chrono::steady_clock::now();
+      const bool sceneReady = pollDemoScene(m_ecsScene, m_assetManager);
+      const double pollMs =
+          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pollStart).count();
+      m_worstLoadSliceMs = std::max(m_worstLoadSliceMs, static_cast<float>(pollMs));
+
+      if (sceneReady)
       {
         m_sceneReady = true;
-        logInfo("Rendered ", m_loadFrameCount, " frames while the demo scene was loading");
+        logInfo(
+            "Rendered ",
+            m_loadFrameCount,
+            " frames while the demo scene was loading, worst upload slice ",
+            static_cast<double>(m_worstLoadSliceMs),
+            " ms");
       }
       else
         ++m_loadFrameCount;

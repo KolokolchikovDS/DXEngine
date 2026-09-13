@@ -25,11 +25,22 @@ import Engine.Foundation.StringUtils;
 namespace
 {
   // Share of the prepare phase per stage, taken from the [TIMER] profile of bistro.
-  constexpr float c_parseFraction         = 0.10f;
-  constexpr float c_meshletsFraction      = 0.40f;
-  constexpr float c_texturesFractionStart = 0.40f;
-  constexpr float c_texturesFractionEnd   = 0.95f;
-  constexpr float c_publishFraction       = 0.98f;
+  constexpr float c_parseFraction            = 0.05f;
+  constexpr float c_meshletsFraction         = 0.35f;
+  constexpr float c_texturesFractionStart    = 0.35f;
+  constexpr float c_texturesFractionEnd      = 0.80f;
+  constexpr float c_publishTexturesStart     = 0.80f;
+  constexpr float c_publishMaterialsFraction = 0.93f;
+  constexpr float c_publishGeometryFraction  = 0.96f;
+  constexpr float c_publishAssemblyFraction  = 0.99f;
+
+  // Upper bound for the GPU work a single publish slice is allowed to add to one frame.
+  constexpr double c_publishSliceMs = 6.0;
+
+  double elapsedMsSince(const std::chrono::steady_clock::time_point& start)
+  {
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  }
 
   struct TextureSlotDesc
   {
@@ -144,6 +155,28 @@ namespace
 }
 
 
+struct asset::CSceneManager::SPublishState
+{
+  enum class EStep : uint8
+  {
+    Textures,
+    Materials,
+    Geometry,
+    Done
+  };
+
+  EStep step             = EStep::Textures;
+  size_t cursor          = 0;
+  size_t publishedBytes  = 0;
+  size_t totalBytes      = 0;
+  size_t slices          = 0;
+  double textureMs       = 0.0;
+  double materialMs      = 0.0;
+  double geometryMs      = 0.0;
+  double assemblyMs      = 0.0;
+  FVector<core::CGpuMeshId> meshIds;
+};
+
 struct asset::CSceneManager::SAsyncLoad
 {
   std::mutex mutex;
@@ -152,6 +185,7 @@ struct asset::CSceneManager::SAsyncLoad
   ELoadKind kind   = ELoadKind::None;
   FString name;
   SPreparedScene prepared;
+  SPublishState publish;
   std::atomic<bool> cancelRequested{false};
   std::thread worker;
 };
@@ -180,7 +214,9 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
 
   SPreparedScene prepared;
   std::atomic<bool> cancel{false};
+  const auto prepareStart = std::chrono::steady_clock::now();
   prepareScene(name, true, prepared, cancel);
+  prepared.prepareMs = elapsedMsSince(prepareStart);
   if (prepared.geometries.empty())
     return nullptr;
 
@@ -319,31 +355,38 @@ void asset::CSceneManager::prepareScene(
 
 const asset::CMeshAsset* asset::CSceneManager::publishMesh(FStringView name, SPreparedScene& prepared)
 {
-  m_gfxResourceManager.beginAssetUpload();
+  SPublishState state;
+  beginPublish(state, prepared);
+  while (!publishSlice(state, prepared))
+  {
+  }
 
-  for (const auto& texture : prepared.textures)
-    publishTexture(texture);
+  return assembleMesh(name, prepared, state);
+}
+
+const asset::CMeshAsset* asset::CSceneManager::assembleMesh(
+    FStringView name,
+    SPreparedScene& prepared,
+    SPublishState& state)
+{
+  const core::CScopedTimer assemblyTimer{"mesh assembly"};
 
   FVector<CMeshPart> parts;
   parts.reserve(prepared.geometries.size());
-  for (auto& geometry : prepared.geometries)
+  for (size_t idx = 0; idx < prepared.geometries.size(); ++idx)
   {
+    const auto& geometry = prepared.geometries[idx];
+
     CMeshPart part;
-    part.bounds = geometry.meshBounds;
-    if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(prepared.materials.size()))
-    {
-      const auto materialId = publishMaterial(prepared.materials[static_cast<size_t>(geometry.materialIdx)]);
-      part.materialId       = materialId;
-      geometry.materialIdx  = m_materials.at(materialId).globalIndex;
-    }
+    part.bounds    = geometry.meshBounds;
+    part.gpuMeshId = idx < state.meshIds.size() ? state.meshIds[idx] : core::CGpuMeshId::invalid();
+    if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(prepared.materialIds.size()))
+      part.materialId = prepared.materialIds[static_cast<size_t>(geometry.materialIdx)];
     parts.push_back(std::move(part));
   }
 
-  const auto meshIds = m_gfxResourceManager.allocateMeshes(prepared.geometries);
-  m_gfxResourceManager.flushAssetUpload();
-
-  for (size_t idx = 0; idx < meshIds.size(); ++idx)
-    parts[idx].gpuMeshId = meshIds[idx];
+  state.assemblyMs = assemblyTimer.elapsedMs();
+  logPublishSummary(name, state, prepared);
 
   auto meshAsset = std::make_unique<CMeshAsset>(FString{name}, std::move(parts));
   return m_meshes.emplace(FString{name}, std::move(meshAsset))->get();
@@ -364,7 +407,9 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 
   SPreparedScene prepared;
   std::atomic<bool> cancel{false};
+  const auto prepareStart = std::chrono::steady_clock::now();
   prepareScene(name, false, prepared, cancel);
+  prepared.prepareMs = elapsedMsSince(prepareStart);
   if (!prepared.raw.valid || prepared.geometries.empty())
     return nullptr;
 
@@ -373,47 +418,169 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
 
 const core::LoadedScene* asset::CSceneManager::publishScene(FStringView name, SPreparedScene& prepared)
 {
-  const core::CScopedTimer publishTimer{"scene publish"};
-  setProgress(ELoadStage::Publish, 0, 0, c_publishFraction);
-
-  auto loadedScene = std::make_unique<core::LoadedScene>();
-  loadedScene->lightFixtures = std::move(prepared.lightFixtures);
-
-  m_gfxResourceManager.beginAssetUpload();
-
-  for (const auto& texture : prepared.textures)
-    publishTexture(texture);
-
-  loadedScene->materials.reserve(prepared.materials.size());
-  FVector<int32> globalMaterialIndices;
-  globalMaterialIndices.reserve(prepared.materials.size());
+  SPublishState state;
+  beginPublish(state, prepared);
+  while (!publishSlice(state, prepared))
   {
-    const core::CScopedTimer timer{"scene materials"};
-    for (const auto& material : prepared.materials)
-    {
-      const auto id = publishMaterial(material);
-      loadedScene->materials.push_back(id);
-      globalMaterialIndices.push_back(m_materials.at(id).globalIndex);
-    }
   }
 
-  loadedScene->meshes.reserve(prepared.geometries.size());
-  loadedScene->meshBounds.reserve(prepared.geometries.size());
-  FVector<int32> globalMaterialIndicesPerGeometry;
-  globalMaterialIndicesPerGeometry.reserve(prepared.geometries.size());
+  return assembleScene(name, prepared, state);
+}
+
+void asset::CSceneManager::beginPublish(SPublishState& state, SPreparedScene& prepared)
+{
+  state = SPublishState{};
+  prepared.materialIds.clear();
+  for (const auto& texture : prepared.textures)
+    state.totalBytes += texture.decoded.pixels.size();
+}
+
+bool asset::CSceneManager::publishSlice(SPublishState& state, SPreparedScene& prepared)
+{
+  const auto sliceStart = std::chrono::steady_clock::now();
+  m_gfxResourceManager.beginAssetUpload();
+  ++state.slices;
+
+  auto sliceFull = false;
+  while (!sliceFull)
+  {
+    if (state.step == SPublishState::EStep::Textures)
+    {
+      if (state.cursor >= prepared.textures.size())
+      {
+        state.step   = SPublishState::EStep::Materials;
+        state.cursor = 0;
+        continue;
+      }
+
+      const auto& texture = prepared.textures[state.cursor];
+      state.textureMs += measureMs([&] { publishTexture(texture); });
+      state.publishedBytes += texture.decoded.pixels.size();
+      ++state.cursor;
+
+      const float byteFraction = state.totalBytes > 0
+                                     ? static_cast<float>(state.publishedBytes) / static_cast<float>(state.totalBytes)
+                                     : 1.0f;
+      setProgress(
+          ELoadStage::Publish,
+          state.publishedBytes,
+          state.totalBytes,
+          c_publishTexturesStart + (c_publishMaterialsFraction - c_publishTexturesStart) * byteFraction);
+      sliceFull = elapsedMsSince(sliceStart) >= c_publishSliceMs;
+      continue;
+    }
+
+    if (state.step == SPublishState::EStep::Materials)
+    {
+      if (state.cursor >= prepared.materials.size())
+      {
+        setProgress(
+            ELoadStage::Publish,
+            prepared.materials.size(),
+            prepared.materials.size(),
+            c_publishMaterialsFraction);
+        state.step   = SPublishState::EStep::Geometry;
+        state.cursor = 0;
+        continue;
+      }
+
+      const auto materialIndex = state.cursor;
+      state.materialMs += measureMs([&] { prepared.materialIds.push_back(publishMaterial(prepared.materials[materialIndex])); });
+      ++state.cursor;
+
+      const float materialFraction = prepared.materials.empty()
+                                         ? 1.0f
+                                         : static_cast<float>(state.cursor) / static_cast<float>(prepared.materials.size());
+      setProgress(
+          ELoadStage::Publish,
+          state.cursor,
+          prepared.materials.size(),
+          c_publishMaterialsFraction + (c_publishGeometryFraction - c_publishMaterialsFraction) * materialFraction);
+      sliceFull = elapsedMsSince(sliceStart) >= c_publishSliceMs;
+      continue;
+    }
+
+    // Geometry stays in one slice: it is bounded (~150 ms for bistro) and profits from the batched,
+    // buffer reserving upload path.
+    state.geometryMs += measureMs([&] { finishPublishGeometry(state, prepared); });
+    setProgress(ELoadStage::Publish, prepared.geometries.size(), prepared.geometries.size(), c_publishGeometryFraction);
+    state.step = SPublishState::EStep::Done;
+    sliceFull  = true;
+  }
+
+  m_gfxResourceManager.flushAssetUpload();
+  return state.step == SPublishState::EStep::Done;
+}
+
+bool asset::CSceneManager::finishPublishGeometry(SPublishState& state, SPreparedScene& prepared)
+{
+  FVector<int32> globalMaterialIndices;
+  globalMaterialIndices.reserve(prepared.materialIds.size());
+  for (const auto materialId : prepared.materialIds)
+    globalMaterialIndices.push_back(m_materials.at(materialId).globalIndex);
+
   for (auto& geometry : prepared.geometries)
   {
     if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
       geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
-    globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
-    loadedScene->meshBounds.push_back(geometry.meshBounds);
   }
 
+  state.meshIds = m_gfxResourceManager.allocateMeshes(prepared.geometries);
+  return true;
+}
+
+void asset::CSceneManager::logPublishSummary(FStringView name, SPublishState& state, const SPreparedScene& prepared) const
+{
+  logInfo(
+      "[LOAD] ",
+      name,
+      ": ",
+      prepared.prepareMs,
+      " ms prepare + ",
+      state.textureMs + state.materialMs + state.geometryMs + state.assemblyMs,
+      " ms publish (textures ",
+      state.textureMs,
+      ", materials ",
+      state.materialMs,
+      ", geometry ",
+      state.geometryMs,
+      ", assembly ",
+      state.assemblyMs,
+      " in ",
+      state.slices,
+      " slices) | meshlets ",
+      prepared.meshletCount,
+      " | textures ",
+      prepared.textureDecodeCount,
+      " (",
+      static_cast<double>(prepared.textureDecodeBytes) / (1024.0 * 1024.0),
+      " MB) in ",
+      prepared.textureDecodeMs,
+      " ms | meshes ",
+      prepared.geometries.size(),
+      " | materials ",
+      prepared.materials.size());
+}
+
+const core::LoadedScene* asset::CSceneManager::assembleScene(
+    FStringView name,
+    SPreparedScene& prepared,
+    SPublishState& state)
+{
+  const core::CScopedTimer assemblyTimer{"scene assembly"};
+
+  auto loadedScene = std::make_unique<core::LoadedScene>();
+  loadedScene->lightFixtures = std::move(prepared.lightFixtures);
+  loadedScene->materials     = prepared.materialIds;
+  loadedScene->meshes        = state.meshIds;
+
+  loadedScene->meshBounds.reserve(prepared.geometries.size());
+  FVector<int32> globalMaterialIndicesPerGeometry;
+  globalMaterialIndicesPerGeometry.reserve(prepared.geometries.size());
+  for (const auto& geometry : prepared.geometries)
   {
-    const core::CScopedTimer timer{"scene mesh upload"};
-    const auto meshIds = m_gfxResourceManager.allocateMeshes(prepared.geometries);
-    m_gfxResourceManager.flushAssetUpload();
-    loadedScene->meshes.insert(loadedScene->meshes.end(), meshIds.begin(), meshIds.end());
+    globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
+    loadedScene->meshBounds.push_back(geometry.meshBounds);
   }
 
   int32 maxMeshIndex = -1;
@@ -473,19 +640,9 @@ const core::LoadedScene* asset::CSceneManager::publishScene(FStringView name, SP
   loadedScene->lights  = std::move(prepared.raw.lights);
   loadedScene->valid   = true;
 
-  setProgress(ELoadStage::Done, prepared.materials.size(), prepared.materials.size(), 1.0f);
-
-  logInfo(utils::formatToFstring(
-      "[LOAD] {}: {} ms prepare + {} ms publish | meshlets {} | textures {} ({} MB) in {} ms | meshes {} | materials {}",
-      name,
-      prepared.prepareMs,
-      publishTimer.elapsedMs(),
-      prepared.meshletCount,
-      prepared.textureDecodeCount,
-      static_cast<double>(prepared.textureDecodeBytes) / (1024.0 * 1024.0),
-      prepared.textureDecodeMs,
-      prepared.geometries.size(),
-      prepared.materials.size()));
+  state.assemblyMs = assemblyTimer.elapsedMs();
+  setProgress(ELoadStage::Done, 1, 1, 1.0f);
+  logPublishSummary(name, state, prepared);
 
   return m_scenes.emplace(FString{name}, std::move(loadedScene))->get();
 }
@@ -712,36 +869,82 @@ const core::LoadedScene* asset::CSceneManager::pollLoadScene()
 {
   {
     const std::lock_guard lock{m_asyncLoad->mutex};
-    if (m_asyncLoad->state != ELoadState::Prepared || m_asyncLoad->kind != ELoadKind::Scene)
+    if (m_asyncLoad->state == ELoadState::Prepared)
+    {
+      if (!m_asyncLoad->prepared.raw.valid || m_asyncLoad->prepared.geometries.empty())
+      {
+        m_asyncLoad->state = ELoadState::Idle;
+        m_asyncLoad->kind  = ELoadKind::None;
+        return nullptr;
+      }
+
+      m_asyncLoad->state = ELoadState::Publishing;
+      beginPublish(m_asyncLoad->publish, m_asyncLoad->prepared);
+    }
+    else if (m_asyncLoad->state != ELoadState::Publishing)
       return nullptr;
-    m_asyncLoad->state = ELoadState::Idle;
-    m_asyncLoad->kind  = ELoadKind::None;
+
+    if (m_asyncLoad->cancelRequested.load())
+    {
+      m_asyncLoad->state    = ELoadState::Idle;
+      m_asyncLoad->kind     = ELoadKind::None;
+      m_asyncLoad->prepared = SPreparedScene{};
+      return nullptr;
+    }
   }
 
   if (m_asyncLoad->worker.joinable())
     m_asyncLoad->worker.join();
 
-  if (!m_asyncLoad->prepared.raw.valid || m_asyncLoad->prepared.geometries.empty())
+  if (!publishSlice(m_asyncLoad->publish, m_asyncLoad->prepared))
     return nullptr;
 
-  return publishScene(m_asyncLoad->name, m_asyncLoad->prepared);
+  const auto* pScene = assembleScene(m_asyncLoad->name, m_asyncLoad->prepared, m_asyncLoad->publish);
+
+  const std::lock_guard lock{m_asyncLoad->mutex};
+  m_asyncLoad->state = ELoadState::Idle;
+  m_asyncLoad->kind  = ELoadKind::None;
+  return pScene;
 }
 
 const asset::CMeshAsset* asset::CSceneManager::pollLoadMesh()
 {
   {
     const std::lock_guard lock{m_asyncLoad->mutex};
-    if (m_asyncLoad->state != ELoadState::Prepared || m_asyncLoad->kind != ELoadKind::Mesh)
+    if (m_asyncLoad->state == ELoadState::Prepared)
+    {
+      if (!m_asyncLoad->prepared.raw.valid || m_asyncLoad->prepared.geometries.empty())
+      {
+        m_asyncLoad->state = ELoadState::Idle;
+        m_asyncLoad->kind  = ELoadKind::None;
+        return nullptr;
+      }
+
+      m_asyncLoad->state = ELoadState::Publishing;
+      beginPublish(m_asyncLoad->publish, m_asyncLoad->prepared);
+    }
+    else if (m_asyncLoad->state != ELoadState::Publishing)
       return nullptr;
-    m_asyncLoad->state = ELoadState::Idle;
-    m_asyncLoad->kind  = ELoadKind::None;
+
+    if (m_asyncLoad->cancelRequested.load())
+    {
+      m_asyncLoad->state    = ELoadState::Idle;
+      m_asyncLoad->kind     = ELoadKind::None;
+      m_asyncLoad->prepared = SPreparedScene{};
+      return nullptr;
+    }
   }
 
   if (m_asyncLoad->worker.joinable())
     m_asyncLoad->worker.join();
 
-  if (!m_asyncLoad->prepared.raw.valid || m_asyncLoad->prepared.geometries.empty())
+  if (!publishSlice(m_asyncLoad->publish, m_asyncLoad->prepared))
     return nullptr;
 
-  return publishMesh(m_asyncLoad->name, m_asyncLoad->prepared);
+  const auto* pMesh = assembleMesh(m_asyncLoad->name, m_asyncLoad->prepared, m_asyncLoad->publish);
+
+  const std::lock_guard lock{m_asyncLoad->mutex};
+  m_asyncLoad->state = ELoadState::Idle;
+  m_asyncLoad->kind  = ELoadKind::None;
+  return pMesh;
 }

@@ -52,6 +52,7 @@ namespace asset
     FVector<core::MeshletGeometry> geometries;
     FVector<SPreparedTexture> textures;
     FVector<SPreparedMaterial> materials;
+    FVector<core::CMaterialId> materialIds;
     FVector<Vec4> lightFixtures;
     size_t meshletCount{0};
     size_t textureDecodeCount{0};
@@ -69,7 +70,6 @@ namespace asset
     Publish,
     Done
   };
-
   export struct SLoadProgress
   {
     ELoadStage stage{ELoadStage::None};
@@ -115,7 +115,8 @@ namespace asset
     {
       Idle,
       Preparing,
-      Prepared
+      Prepared,
+      Publishing
     };
 
     void startLoad(FStringView name, ELoadKind kind);
@@ -123,9 +124,19 @@ namespace asset
     void prepareScene(FStringView name, bool meshOnly, SPreparedScene& prepared, std::atomic<bool>& cancel) const;
     void setProgress(ELoadStage stage, size_t done, size_t total, float fraction) const;
 
+    // Publishing is sliced so a single frame never uploads more than c_publishSliceMs worth of assets.
+    struct SPublishState;
+
+    void beginPublish(SPublishState& state, SPreparedScene& prepared);
+    bool publishSlice(SPublishState& state, SPreparedScene& prepared);
+    bool finishPublishGeometry(SPublishState& state, SPreparedScene& prepared);
+    void logPublishSummary(FStringView name, SPublishState& state, const SPreparedScene& prepared) const;
+
     core::CGpuTextureId publishTexture(const SPreparedTexture& texture);
     core::CMaterialId publishMaterial(const SPreparedMaterial& material);
     core::CGpuTextureId textureFromKey(uint64 key) const;
+    const core::LoadedScene* assembleScene(FStringView name, SPreparedScene& prepared, SPublishState& state);
+    const CMeshAsset* assembleMesh(FStringView name, SPreparedScene& prepared, SPublishState& state);
     const core::LoadedScene* publishScene(FStringView name, SPreparedScene& prepared);
     const CMeshAsset* publishMesh(FStringView name, SPreparedScene& prepared);
 

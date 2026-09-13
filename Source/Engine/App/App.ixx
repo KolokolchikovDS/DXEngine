@@ -45,8 +45,9 @@ namespace app
     bool m_appPaused = false;
     SunData m_sun{};
 
-    bool m_sceneReady      = false;
+    bool m_sceneReady = false;
     uint64 m_loadFrameCount = 0;
+    float m_worstLoadSliceMs = 0.0f;
 
     EventHandler<> m_pauseHandler;
     EventHandler<> m_resumeHandler;
