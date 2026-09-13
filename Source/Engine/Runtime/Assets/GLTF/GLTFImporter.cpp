@@ -12,6 +12,7 @@ module Engine.Runtime.Assets.GLTFImporter;
 import Engine.Foundation.Logger;
 import Engine.Foundation.FileSystem;
 import Engine.Foundation.Math;
+import Engine.Foundation.ScopedTimer;
 
 
 namespace
@@ -645,9 +646,12 @@ namespace
   {
     core::RawSceneData scene;
 
-    scene.images.reserve(asset.images.size());
-    for (const auto& image : asset.images)
-      scene.images.push_back(extractImage(asset, image, baseDir));
+    {
+      const core::CScopedTimer timer{"gltf images"};
+      scene.images.reserve(asset.images.size());
+      for (const auto& image : asset.images)
+        scene.images.push_back(extractImage(asset, image, baseDir));
+    }
 
     processSamplers(asset, scene);
 
@@ -655,17 +659,20 @@ namespace
     for (const auto& mat : asset.materials)
       scene.materials.push_back(extractMaterial(asset, mat));
 
-    for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
     {
-      for (const auto& primitive : asset.meshes[meshIdx].primitives)
+      const core::CScopedTimer timer{"gltf primitives"};
+      for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
       {
-        // The meshlet pipeline only draws triangle lists; points/lines/fans/strips are skipped.
-        if (primitive.type != fastgltf::PrimitiveType::Triangles)
+        for (const auto& primitive : asset.meshes[meshIdx].primitives)
         {
-          logWarning("Skipping non-triangle primitive (type ", static_cast<int>(primitive.type), ") in mesh ", meshIdx);
-          continue;
+          // The meshlet pipeline only draws triangle lists; points/lines/fans/strips are skipped.
+          if (primitive.type != fastgltf::PrimitiveType::Triangles)
+          {
+            logWarning("Skipping non-triangle primitive (type ", static_cast<int>(primitive.type), ") in mesh ", meshIdx);
+            continue;
+          }
+          scene.meshes.push_back(processPrimitive(asset, primitive, static_cast<int32>(meshIdx)));
         }
-        scene.meshes.push_back(processPrimitive(asset, primitive, static_cast<int32>(meshIdx)));
       }
     }
 
@@ -736,6 +743,8 @@ core::RawSceneData asset::loadGltfScene(FStringView name)
 
   logInfo("Loading gltf from: ", path.string());
 
+  const core::CScopedTimer loadTimer{"gltf load"};
+
   fastgltf::Parser parser{static_cast<fastgltf::Extensions>(~0U)};
   auto data = fastgltf::GltfDataBuffer::FromPath(path);
   if (data.error() != fastgltf::Error::None)
@@ -744,17 +753,22 @@ core::RawSceneData asset::loadGltfScene(FStringView name)
     return {};
   }
 
-  auto asset = parser.loadGltf(
-      data.get(),
-      path.parent_path(),
-      fastgltf::Options::LoadExternalBuffers |
-      fastgltf::Options::DecomposeNodeMatrices | fastgltf::Options::GenerateMeshIndices);
+  const auto parseOptions = fastgltf::Options::LoadExternalBuffers | fastgltf::Options::DecomposeNodeMatrices |
+                            fastgltf::Options::GenerateMeshIndices;
 
+  const auto parseAsset = [&]() -> decltype(parser.loadGltf(data.get(), path.parent_path(), parseOptions))
+  {
+    const core::CScopedTimer parseTimer{"gltf parse"};
+    return parser.loadGltf(data.get(), path.parent_path(), parseOptions);
+  };
+
+  auto asset = parseAsset();
   if (asset.error() != fastgltf::Error::None)
   {
     logError(fastgltf::getErrorMessage(asset.error()));
     return {};
   }
 
+  const core::CScopedTimer processTimer{"gltf process"};
   return processAsset(asset.get(), path.parent_path());
 }

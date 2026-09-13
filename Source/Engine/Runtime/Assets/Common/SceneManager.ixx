@@ -59,5 +59,9 @@ namespace asset
     CAssetCache<FString, FUniquePtr<CMeshAsset>> m_meshes;
     CAssetCache<FString, FUniquePtr<core::LoadedScene>> m_scenes;
     FHashFlatMap<core::CMaterialId, MaterialData> m_materials;
+
+    size_t m_decodedTextureCount = 0;
+    size_t m_decodedTextureBytes = 0;
+    double m_textureDecodeMs      = 0.0;
   };
 }

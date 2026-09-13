@@ -5,6 +5,7 @@ module;
 #include <algorithm>
 #include <utility>
 #include <bit>
+#include <chrono>
 
 module Engine.Runtime.Assets.SceneManager;
 import Engine.Runtime.Assets.MeshAsset;
@@ -14,10 +15,20 @@ import Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
+import Engine.Foundation.ScopedTimer;
+import Engine.Foundation.StringUtils;
 
 
 namespace
 {
+  template <typename TFunc>
+  double measureMs(TFunc&& func)
+  {
+    const auto start = std::chrono::steady_clock::now();
+    func();
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
+  }
+
   uint64 textureHash(const core::RawTextureData& image)
   {
     uint64 hash = 1469598103934665603ull;
@@ -142,6 +153,8 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
   if (const auto* existing = mesh(name))
     return existing;
 
+  const core::CScopedTimer loadTimer{"mesh load"};
+
   auto raw = loadGltfScene(name);
   if (!raw.valid)
   {
@@ -193,6 +206,11 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   if (const auto* existing = scene(name))
     return existing;
 
+  const core::CScopedTimer loadTimer{"scene load"};
+  m_decodedTextureCount = 0;
+  m_decodedTextureBytes = 0;
+  m_textureDecodeMs     = 0.0;
+
   auto raw = loadGltfScene(name);
   if (!raw.valid)
   {
@@ -200,7 +218,11 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
     return nullptr;
   }
 
-  auto geometries = buildMeshlets(raw.meshes);
+  FVector<core::MeshletGeometry> geometries;
+  {
+    const core::CScopedTimer timer{"scene meshlets"};
+    geometries = buildMeshlets(raw.meshes);
+  }
 
   auto loadedScene = std::make_unique<core::LoadedScene>();
 
@@ -234,24 +256,32 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   loadedScene->materials.reserve(raw.materials.size());
   FVector<int32> globalMaterialIndices;
   globalMaterialIndices.reserve(raw.materials.size());
-  for (const auto& material : raw.materials)
   {
-    const auto id = createMaterial(raw, material);
-    loadedScene->materials.push_back(id);
-    globalMaterialIndices.push_back(m_materials.at(id).globalIndex);
+    const core::CScopedTimer timer{"scene materials"};
+    for (const auto& material : raw.materials)
+    {
+      const auto id = createMaterial(raw, material);
+      loadedScene->materials.push_back(id);
+      globalMaterialIndices.push_back(m_materials.at(id).globalIndex);
+    }
   }
 
   loadedScene->meshes.reserve(geometries.size());
   loadedScene->meshBounds.reserve(geometries.size());
   FVector<int32> globalMaterialIndicesPerGeometry;
   globalMaterialIndicesPerGeometry.reserve(geometries.size());
-  for (auto& geometry : geometries)
+  size_t meshletCount = 0;
   {
-    if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
-      geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
-    globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
-    loadedScene->meshBounds.push_back(geometry.meshBounds);
-    loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
+    const core::CScopedTimer timer{"scene mesh upload"};
+    for (auto& geometry : geometries)
+    {
+      if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
+        geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
+      globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
+      loadedScene->meshBounds.push_back(geometry.meshBounds);
+      meshletCount += geometry.meshlets.size();
+      loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
+    }
   }
 
   int32 maxMeshIndex = -1;
@@ -311,6 +341,17 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   loadedScene->lights  = std::move(raw.lights);
   loadedScene->valid   = true;
 
+  logInfo(utils::formatToFstring(
+      "[LOAD] {}: {} ms | meshlets {} | textures {} ({} MB) in {} ms | meshes {} | materials {}",
+      name,
+      loadTimer.elapsedMs(),
+      meshletCount,
+      m_decodedTextureCount,
+      static_cast<double>(m_decodedTextureBytes) / (1024.0 * 1024.0),
+      m_textureDecodeMs,
+      geometries.size(),
+      raw.materials.size()));
+
   return m_scenes.emplace(FString{name}, std::move(loadedScene))->get();
 }
 
@@ -327,9 +368,13 @@ core::CGpuTextureId asset::CSceneManager::resolveTexture(
   if (auto it = m_textureCache.find(key); it != m_textureCache.end())
     return it->second;
 
-  const auto decoded = m_textureDecoder.decode(image, semantic);
+  core::DecodedTextureData decoded;
+  m_textureDecodeMs += measureMs([&] { decoded = m_textureDecoder.decode(image, semantic); });
   if (!decoded.valid)
     return core::CGpuTextureId::invalid();
+
+  ++m_decodedTextureCount;
+  m_decodedTextureBytes += decoded.pixels.size();
 
   const auto id = m_gfxResourceManager.allocateTexture(decoded);
   m_textureCache.emplace(key, id);
