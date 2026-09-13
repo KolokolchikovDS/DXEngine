@@ -25,8 +25,12 @@ namespace gfx
 
     void allocateFont(core::GpuFontData font);
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo);
+    FVector<core::CGpuMeshId> allocateMeshes(FVector<core::MeshletGeometry>& geometries);
     core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture);
     int32 allocateMaterial(const GpuMaterialData& material);
+
+    void beginUpload();
+    void flushUpload();
 
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const;
     uint32 textureDescriptorIndex(core::CGpuTextureId id) const;
@@ -45,10 +49,16 @@ namespace gfx
       uint32 descriptorIndex = 0;
     };
 
+    nvrhi::CommandListHandle acquireCommandList(bool& ownsList);
+    void submitCommandList(nvrhi::CommandListHandle cmdList);
+    core::CGpuMeshId allocateMeshOnList(nvrhi::CommandListHandle cmdList, core::MeshletGeometry meshletGeo);
+    void reserveGeometryBuffers(nvrhi::CommandListHandle cmdList, const FVector<core::MeshletGeometry>& geometries);
+
     nvrhi::DeviceHandle m_device;
     CBufferManager& m_bufferManager;
     CBindlessTextureArray m_bindlessTextures;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
     FHashFlatMap<core::CGpuTextureId, TextureSlot> m_textures;
+    nvrhi::CommandListHandle m_uploadList;
   };
 }

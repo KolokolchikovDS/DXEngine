@@ -104,6 +104,42 @@ void gfx::CGpuAssetAllocator::allocateFont(core::GpuFontData font)
   m_device->executeCommandList(cmdList);
 }
 
+void gfx::CGpuAssetAllocator::beginUpload()
+{
+  if (m_uploadList)
+    return;
+
+  m_uploadList = m_device->createCommandList();
+  m_uploadList->open();
+}
+
+void gfx::CGpuAssetAllocator::flushUpload()
+{
+  if (!m_uploadList)
+    return;
+
+  m_uploadList->close();
+  m_device->executeCommandList(m_uploadList);
+  m_uploadList = nullptr;
+}
+
+nvrhi::CommandListHandle gfx::CGpuAssetAllocator::acquireCommandList(bool& ownsList)
+{
+  if (m_uploadList)
+    return m_uploadList;
+
+  auto cmdList = m_device->createCommandList();
+  cmdList->open();
+  ownsList = true;
+  return cmdList;
+}
+
+void gfx::CGpuAssetAllocator::submitCommandList(nvrhi::CommandListHandle cmdList)
+{
+  cmdList->close();
+  m_device->executeCommandList(cmdList);
+}
+
 core::CGpuTextureId gfx::CGpuAssetAllocator::allocateTexture(const core::DecodedTextureData& texture)
 {
   if (!texture.valid || texture.pixels.empty())
@@ -133,8 +169,8 @@ core::CGpuTextureId gfx::CGpuAssetAllocator::allocateTexture(const core::Decoded
   auto handle = m_device->createTexture(desc);
   CHECK_MSG(handle, "Failed to create texture: " + texture.debugName)
 
-  auto cmdList = m_device->createCommandList();
-  cmdList->open();
+  auto ownsList = false;
+  auto cmdList  = acquireCommandList(ownsList);
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
@@ -156,8 +192,9 @@ core::CGpuTextureId gfx::CGpuAssetAllocator::allocateTexture(const core::Decoded
 
     cmdList->setPermanentTextureState(handle, nvrhi::ResourceStates::ShaderResource);
   }
-  cmdList->close();
-  m_device->executeCommandList(cmdList);
+
+  if (ownsList)
+    submitCommandList(cmdList);
 
   auto id = core::CGpuTextureId{};
   const auto idx = m_bindlessTextures.allocate(handle);
@@ -169,19 +206,81 @@ int32 gfx::CGpuAssetAllocator::allocateMaterial(const GpuMaterialData& material)
 {
   auto& materials = m_bufferManager.buffer(EBufferInstance::Materials);
 
-  auto cmdList = m_device->createCommandList();
-  cmdList->open();
+  auto ownsList = false;
+  auto cmdList  = acquireCommandList(ownsList);
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
     materials.appendData(cmdList, &material, 1);
   }
-  cmdList->close();
-  m_device->executeCommandList(cmdList);
+
+  if (ownsList)
+    submitCommandList(cmdList);
 
   return static_cast<int32>(materials.count()) - 1;
 }
 
 core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMesh(core::MeshletGeometry meshletGeo)
+{
+  auto ownsList      = false;
+  const auto cmdList = acquireCommandList(ownsList);
+
+  const auto meshId = allocateMeshOnList(cmdList, std::move(meshletGeo));
+
+  if (ownsList)
+    submitCommandList(cmdList);
+
+  return meshId;
+}
+
+FVector<core::CGpuMeshId> gfx::CGpuAssetAllocator::allocateMeshes(FVector<core::MeshletGeometry>& geometries)
+{
+  auto ownsList      = false;
+  const auto cmdList = acquireCommandList(ownsList);
+
+  reserveGeometryBuffers(cmdList, geometries);
+
+  FVector<core::CGpuMeshId> meshIds;
+  meshIds.reserve(geometries.size());
+  for (auto& geometry : geometries)
+    meshIds.push_back(allocateMeshOnList(cmdList, std::move(geometry)));
+
+  if (ownsList)
+    submitCommandList(cmdList);
+
+  return meshIds;
+}
+
+void gfx::CGpuAssetAllocator::reserveGeometryBuffers(nvrhi::CommandListHandle cmdList, const FVector<core::MeshletGeometry>& geometries)
+{
+  size_t vertexCount   = 0;
+  size_t meshletCount  = 0;
+  size_t triangleCount = 0;
+  size_t lodCount      = 0;
+
+  for (const auto& geometry : geometries)
+  {
+    vertexCount += geometry.vertexPos.size();
+    meshletCount += geometry.meshlets.size();
+    triangleCount += geometry.meshletTriangleIndices.size();
+    lodCount += geometry.lods.size();
+  }
+
+  auto& vertexPositions  = m_bufferManager.buffer(EBufferInstance::MeshletVertexPositions);
+  auto& vertexAttributes = m_bufferManager.buffer(EBufferInstance::MeshletVertexAttributes);
+  auto& meshlets         = m_bufferManager.buffer(EBufferInstance::Meshlets);
+  auto& meshletBounds    = m_bufferManager.buffer(EBufferInstance::MeshletBounds);
+  auto& triangles        = m_bufferManager.buffer(EBufferInstance::MeshletTriangles);
+  auto& lods             = m_bufferManager.buffer(EBufferInstance::MeshletLods);
+
+  vertexPositions.reserve(cmdList, vertexPositions.count() + vertexCount);
+  vertexAttributes.reserve(cmdList, vertexAttributes.count() + vertexCount);
+  meshlets.reserve(cmdList, meshlets.count() + meshletCount);
+  meshletBounds.reserve(cmdList, meshletBounds.count() + meshletCount);
+  triangles.reserve(cmdList, triangles.count() + triangleCount);
+  lods.reserve(cmdList, lods.count() + lodCount);
+}
+
+core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListHandle cmdList, core::MeshletGeometry meshletGeo)
 {
   auto& vertexPositions  = m_bufferManager.buffer(EBufferInstance::MeshletVertexPositions);
   auto& vertexAttributes = m_bufferManager.buffer(EBufferInstance::MeshletVertexAttributes);
@@ -204,9 +303,6 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMesh(core::MeshletGeometry mes
   for (auto& lod : meshletGeo.lods)
     lod.meshletOffset += globalMeshletBase;
 
-  auto cmdList = m_device->createCommandList();
-  cmdList->open();
-
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
 
@@ -217,9 +313,6 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMesh(core::MeshletGeometry mes
     meshletBounds.appendData(cmdList, meshletGeo.meshletBounds.data(), meshletGeo.meshletBounds.size());
     lods.appendData(cmdList, meshletGeo.lods.data(), meshletGeo.lods.size());
   }
-
-  cmdList->close();
-  m_device->executeCommandList(cmdList);
 
   MeshRenderItem res;
   res.lodBufferOffset   = globalLodsBase;

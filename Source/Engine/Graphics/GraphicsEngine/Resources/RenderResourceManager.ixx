@@ -59,8 +59,12 @@ namespace gfx
 
     void allocateFont(core::GpuFontData font) { m_assetAllocator.allocateFont(std::move(font)); }
     core::CGpuMeshId allocateMesh(core::MeshletGeometry meshletGeo) { return m_assetAllocator.allocateMesh(std::move(meshletGeo)); }
+    FVector<core::CGpuMeshId> allocateMeshes(FVector<core::MeshletGeometry>& geometries) { return m_assetAllocator.allocateMeshes(geometries); }
     core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture) { return m_assetAllocator.allocateTexture(texture); }
     int32 allocateMaterial(const GpuMaterialData& material) { return m_assetAllocator.allocateMaterial(material); }
+
+    void beginAssetUpload() { m_assetAllocator.beginUpload(); }
+    void flushAssetUpload() { m_assetAllocator.flushUpload(); }
 
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;

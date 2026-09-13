@@ -169,6 +169,8 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
     return nullptr;
   }
 
+  m_gfxResourceManager.beginAssetUpload();
+
   FVector<CMeshPart> parts;
   parts.reserve(geometries.size());
   for (auto& geometry : geometries)
@@ -181,9 +183,14 @@ const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)
       part.materialId       = materialId;
       geometry.materialIdx  = m_materials.at(materialId).globalIndex;
     }
-    part.gpuMeshId = m_gfxResourceManager.allocateMesh(std::move(geometry));
     parts.push_back(std::move(part));
   }
+
+  const auto meshIds = m_gfxResourceManager.allocateMeshes(geometries);
+  m_gfxResourceManager.flushAssetUpload();
+
+  for (size_t idx = 0; idx < meshIds.size(); ++idx)
+    parts[idx].gpuMeshId = meshIds[idx];
 
   auto meshAsset = std::make_unique<CMeshAsset>(FString{name}, std::move(parts));
   return m_meshes.emplace(FString{name}, std::move(meshAsset))->get();
@@ -247,6 +254,8 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   for (size_t candidateIdx = MAX_LIGHTS; candidateIdx < fixtureCandidates.size(); ++candidateIdx)
     loadedScene->lightFixtures[fixtureCandidates[candidateIdx].second] = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
 
+  m_gfxResourceManager.beginAssetUpload();
+
   loadedScene->materials.reserve(raw.materials.size());
   FVector<int32> globalMaterialIndices;
   globalMaterialIndices.reserve(raw.materials.size());
@@ -265,17 +274,20 @@ const core::LoadedScene* asset::CSceneManager::loadScene(FStringView name)
   FVector<int32> globalMaterialIndicesPerGeometry;
   globalMaterialIndicesPerGeometry.reserve(geometries.size());
   size_t meshletCount = 0;
+  for (auto& geometry : geometries)
+  {
+    if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
+      geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
+    globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
+    loadedScene->meshBounds.push_back(geometry.meshBounds);
+    meshletCount += geometry.meshlets.size();
+  }
+
   {
     const core::CScopedTimer timer{"scene mesh upload"};
-    for (auto& geometry : geometries)
-    {
-      if (geometry.materialIdx >= 0 && geometry.materialIdx < static_cast<int32>(globalMaterialIndices.size()))
-        geometry.materialIdx = globalMaterialIndices[static_cast<size_t>(geometry.materialIdx)];
-      globalMaterialIndicesPerGeometry.push_back(geometry.materialIdx);
-      loadedScene->meshBounds.push_back(geometry.meshBounds);
-      meshletCount += geometry.meshlets.size();
-      loadedScene->meshes.push_back(m_gfxResourceManager.allocateMesh(std::move(geometry)));
-    }
+    const auto meshIds = m_gfxResourceManager.allocateMeshes(geometries);
+    m_gfxResourceManager.flushAssetUpload();
+    loadedScene->meshes.insert(loadedScene->meshes.end(), meshIds.begin(), meshIds.end());
   }
 
   int32 maxMeshIndex = -1;
