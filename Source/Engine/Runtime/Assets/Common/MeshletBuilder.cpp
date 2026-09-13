@@ -7,6 +7,10 @@ module;
 #include <optional>
 #include <cmath>
 #include <utility>
+#pragma warning(push, 0)
+#include <oneapi/tbb/blocked_range.h>
+#include <oneapi/tbb/parallel_for.h>
+#pragma warning(pop)
 module Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Math;
@@ -483,9 +487,18 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
 FVector<core::MeshletGeometry> asset::buildMeshlets(FVector<core::RawMeshData>& meshes)
 {
-  FVector<core::MeshletGeometry> res;
-  res.reserve(meshes.size());
-  for (auto& mesh : meshes)
-    res.push_back(buildMeshlets(mesh));
-  return res;
+  FVector<core::MeshletGeometry> geometries(meshes.size());
+
+#pragma warning(push)
+#pragma warning(disable : 4365)
+  tbb::parallel_for(
+      tbb::blocked_range<size_t>(0, meshes.size()),
+      [&](const tbb::blocked_range<size_t>& range)
+      {
+        for (size_t idx = range.begin(); idx != range.end(); ++idx)
+          geometries[idx] = buildMeshlets(meshes[idx]);
+      });
+#pragma warning(pop)
+
+  return geometries;
 }
