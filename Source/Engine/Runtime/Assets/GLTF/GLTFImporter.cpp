@@ -310,6 +310,15 @@ namespace
     return hash;
   }
 
+  void clearTextureSlots(core::RawMaterialData& material)
+  {
+    material.baseColor         = core::TextureSlot{};
+    material.metallicRoughness = core::TextureSlot{};
+    material.normal            = core::TextureSlot{};
+    material.occlusion         = core::TextureSlot{};
+    material.emissive          = core::TextureSlot{};
+  }
+
   core::EImageEncoding detectEncodingFromBytes(const FVector<std::byte>& bytes)
   {
     if (bytes.size() >= 8)
@@ -549,10 +558,18 @@ namespace
     return result;
   }
 
+  struct PrimitiveStats
+  {
+    bool hasTexCoords{false};
+    bool generatedNormals{false};
+    bool generatedTangents{false};
+  };
+
   core::RawMeshData processPrimitive(
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive,
-      int32 meshIndex)
+      int32 meshIndex,
+      PrimitiveStats& stats)
   {
     core::RawMeshData result;
     result.meshIndex = meshIndex;
@@ -634,7 +651,8 @@ namespace
         "TEXCOORD_0",
         [&](const fastgltf::Asset& ass, const fastgltf::Accessor& acc)
         {
-          texCoordsLoaded = true;
+          texCoordsLoaded    = true;
+          stats.hasTexCoords = true;
           fastgltf::iterateAccessorWithIndex<fastgltf::math::fvec2>(
               ass,
               acc,
@@ -662,10 +680,16 @@ namespace
         });
 
     if (!normalsLoaded && positions.size() == result.vertices.size() && !result.indices.empty())
+    {
       applyGeneratedNormals(result, computeCornerNormals(positions, result.indices));
+      stats.generatedNormals = true;
+    }
 
     if (!tangentsLoaded && texCoordsLoaded && !result.indices.empty())
+    {
       applyGeneratedTangents(result);
+      stats.generatedTangents = true;
+    }
 
     if (primitive.findAttribute("COLOR_0") != primitive.attributes.end())
       logWarning("COLOR_0 vertex colors are not supported and will be ignored");
@@ -908,6 +932,8 @@ namespace
 
     size_t generatedNormalCount  = 0;
     size_t generatedTangentCount = 0;
+    size_t disabledTextureCount  = 0;
+    FVector<int32> materialVariants(scene.materials.size(), -1);
     {
       const core::CScopedTimer timer{"gltf primitives"};
       for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
@@ -920,14 +946,27 @@ namespace
             logWarning("Skipping non-triangle primitive (type ", static_cast<int>(primitive.type), ") in mesh ", meshIdx);
             continue;
           }
-          if (primitive.findAttribute("NORMAL") == primitive.attributes.end())
-            ++generatedNormalCount;
-          if (primitive.findAttribute("TANGENT") == primitive.attributes.end())
-            ++generatedTangentCount;
-
-          auto mesh = processPrimitive(asset, primitive, static_cast<int32>(meshIdx));
+          PrimitiveStats stats;
+          auto mesh = processPrimitive(asset, primitive, static_cast<int32>(meshIdx), stats);
           if (mesh.vertices.empty() || mesh.indices.empty())
             continue;
+
+          generatedNormalCount += stats.generatedNormals ? 1 : 0;
+          generatedTangentCount += stats.generatedTangents ? 1 : 0;
+
+          if (!stats.hasTexCoords && mesh.materialIdx >= 0 && static_cast<size_t>(mesh.materialIdx) < materialVariants.size())
+          {
+            auto& variantIndex = materialVariants[static_cast<size_t>(mesh.materialIdx)];
+            if (variantIndex < 0)
+            {
+              auto variant = scene.materials[static_cast<size_t>(mesh.materialIdx)];
+              clearTextureSlots(variant);
+              variantIndex = static_cast<int32>(scene.materials.size());
+              scene.materials.push_back(std::move(variant));
+              ++disabledTextureCount;
+            }
+            mesh.materialIdx = variantIndex;
+          }
 
           scene.meshes.push_back(std::move(mesh));
         }
@@ -938,6 +977,8 @@ namespace
       logInfo("Generated normals for ", generatedNormalCount, " primitives without NORMAL");
     if (generatedTangentCount > 0)
       logInfo("Generated tangents for ", generatedTangentCount, " primitives without TANGENT");
+    if (disabledTextureCount > 0)
+      logInfo("Disabled textures for ", disabledTextureCount, " materials used by primitives without TEXCOORD_0");
 
     processNodes(asset, scene);
     filterNodesToScene(asset, scene, sceneRootNodes(asset));
