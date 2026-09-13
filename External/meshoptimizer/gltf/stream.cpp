@@ -582,9 +582,11 @@ StreamFormat writeVertexStream(std::string& bin, const Stream& stream, const Qua
 			return writeVertexStreamRaw(bin, stream, cgltf_type_vec3, 3);
 
 		// expand the encoded range to ensure it covers [0..1) interval
+		// for unit length vectors, SharedComponent results in a slightly smaller encoding vs Clamped
+		// for morph deltas, we could use SharedComponent but it may preserve noisy small inputs redundantly
 		if (settings.nrm_float)
 			return writeVertexStreamFloat(bin, stream, cgltf_type_vec3, 3, settings.compress && filters, settings.nrm_bits,
-			    (settings.compressmore || stream.target) ? meshopt_EncodeExpSharedComponent : meshopt_EncodeExpClamped);
+			    settings.compressmore && stream.target == 0 ? meshopt_EncodeExpSharedComponent : meshopt_EncodeExpClamped);
 
 		bool oct = filters && settings.compressmore && stream.target == 0;
 		int bits = settings.nrm_bits;
@@ -683,7 +685,8 @@ StreamFormat writeVertexStream(std::string& bin, const Stream& stream, const Qua
 		unsigned int maxj = 0;
 
 		for (size_t i = 0; i < stream.data.size(); ++i)
-			maxj = std::max(maxj, unsigned(stream.data[i].f[0]));
+			for (int k = 0; k < 4; ++k)
+				maxj = std::max(maxj, unsigned(int(stream.data[i].f[k])));
 
 		assert(maxj <= 65535);
 
@@ -731,7 +734,7 @@ StreamFormat writeVertexStream(std::string& bin, const Stream& stream, const Qua
 		unsigned int maxv = 0;
 
 		for (size_t i = 0; i < stream.data.size(); ++i)
-			maxv = std::max(maxv, unsigned(stream.data[i].f[0]));
+			maxv = std::max(maxv, unsigned(int(stream.data[i].f[0])));
 
 		// exp encoding uses a signed mantissa with only 23 significant bits; input glTF encoding may encode indices losslessly up to 2^24
 		if (maxv >= (1 << 23))
