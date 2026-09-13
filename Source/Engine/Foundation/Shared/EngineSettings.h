@@ -168,7 +168,7 @@
 // Close geometry hits this clamp first, so it also bounds the near halo width.
 #define SSAO_MAX_TAP_OFFSET 0.03f
 
-// ---------- XeGTAO (backend selected with G, Medium preset, 2 denoise passes) ----------
+// ---------- XeGTAO (backend selected with G, Ultra preset, 3 denoise passes) ----------
 #define XEGTAO_RADIUS 0.5f
 
 // ---------- Light fixtures (emissive geometry -> point lights) ----------

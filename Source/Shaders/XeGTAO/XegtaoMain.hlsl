@@ -13,7 +13,7 @@ SamplerState g_pointClamp : register(s0);
 RWTexture2D<uint> g_outWorkingAO : register(u0);
 RWTexture2D<unorm float> g_outWorkingEdges : register(u1);
 
-// Medium preset (2 slices x 2 steps); dispatch (width + 7) / 8, (height + 7) / 8.
+// Ultra preset (9 slices x 3 steps); dispatch (width + 7) / 8, (height + 7) / 8.
 [numthreads(8, 8, 1)]
 void CS(uint3 dtid : SV_DispatchThreadID)
 {
@@ -26,7 +26,7 @@ void CS(uint3 dtid : SV_DispatchThreadID)
     return;
 
   XeGTAO_MainPass(
-      pixCoord, 2, 2,
+      pixCoord, 9, 3,
       (lpfloat2)xegtaoSpatioTemporalNoise(pixCoord),
       (lpfloat3)xegtaoLoadNormal(g_srcNormals, int2(pixCoord)),
       g_consts, g_srcWorkingDepth, g_pointClamp,

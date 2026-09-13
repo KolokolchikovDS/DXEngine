@@ -85,7 +85,8 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
     desc.keepInitialState = true;
     textureInserter(instance, textureCreator(desc));
   };
-  // Packed AO terms (uint = visibility * 1.5 * 255, no bent normals).
+  // Packed AO terms (R8 uint; intermediates hold visibility / 1.5, the last
+  // denoise pass divides out the packing scale so the final is visibility).
   makeXegtaoFlatDesc(ETextureInstance::XegtaoAO, "XegtaoAO", nvrhi::Format::R8_UINT);
   makeXegtaoFlatDesc(ETextureInstance::XegtaoAOPong, "XegtaoAOPong", nvrhi::Format::R8_UINT);
   // Packed depth edges for the denoiser.

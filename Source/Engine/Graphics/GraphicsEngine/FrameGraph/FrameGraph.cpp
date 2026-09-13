@@ -52,6 +52,7 @@ namespace gfx
         case ERenderPassInstance::XegtaoPrefilter:
         case ERenderPassInstance::XegtaoMain:
         case ERenderPassInstance::XegtaoDenoise:
+        case ERenderPassInstance::XegtaoDenoise2:
         case ERenderPassInstance::XegtaoDenoiseLast:
         case ERenderPassInstance::XegtaoResolve:         return "XEGTAO";
         case ERenderPassInstance::HzbBuildUpdate:       return "HzbBuild";

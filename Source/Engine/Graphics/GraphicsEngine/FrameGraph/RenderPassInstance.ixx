@@ -40,6 +40,7 @@ namespace gfx
     XegtaoPrefilter,
     XegtaoMain,
     XegtaoDenoise,
+    XegtaoDenoise2,
     XegtaoDenoiseLast,
     XegtaoResolve,
 

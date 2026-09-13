@@ -72,6 +72,7 @@ namespace gfx
     registerXegtaoPrefilterPass(builder, frameGraph);
     registerXegtaoMainPass(builder, frameGraph);
     registerXegtaoDenoisePass(builder, frameGraph);
+    registerXegtaoDenoise2Pass(builder, frameGraph);
     registerXegtaoDenoiseLastPass(builder, frameGraph);
     registerXegtaoResolvePass(builder, frameGraph);
 

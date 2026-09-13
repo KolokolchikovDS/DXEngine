@@ -109,16 +109,41 @@ namespace gfx
     frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
   }
 
+  export void registerXegtaoDenoise2Pass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    constexpr auto renderPassInstance = ERenderPassInstance::XegtaoDenoise2;
+
+    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "XegtaoDenoise2"};
+    passDesc.addResource(constantBufferDesc(EBufferInstance::XegtaoConstants))
+            .addResource(textureSrvDesc(ETextureInstance::XegtaoAOPong))
+            .addResource(textureSrvDesc(ETextureInstance::XegtaoEdges))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp))
+            .addResource(textureUavDesc(ETextureInstance::XegtaoAO));
+
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    {
+      if (!xegtaoPassActive(context))
+        return;
+      cmdList->setComputeState(createComputeState(pass));
+
+      // Two horizontal pixels per thread.
+      const auto fbInfo = context.pFrameBuffer->getFramebufferInfo();
+      dispatch2D(cmdList, (static_cast<uint32>(fbInfo.width) + 1) / 2, static_cast<uint32>(fbInfo.height), 8, 8);
+    };
+
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
+  }
+
   export void registerXegtaoDenoiseLastPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
     constexpr auto renderPassInstance = ERenderPassInstance::XegtaoDenoiseLast;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "XegtaoDenoiseLast"};
     passDesc.addResource(constantBufferDesc(EBufferInstance::XegtaoConstants))
-            .addResource(textureSrvDesc(ETextureInstance::XegtaoAOPong))
+            .addResource(textureSrvDesc(ETextureInstance::XegtaoAO))
             .addResource(textureSrvDesc(ETextureInstance::XegtaoEdges))
             .addResource(samplerDesc(ESamplerInstance::PointClamp))
-            .addResource(textureUavDesc(ETextureInstance::XegtaoAO));
+            .addResource(textureUavDesc(ETextureInstance::XegtaoAOPong));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
@@ -138,7 +163,7 @@ namespace gfx
     constexpr auto renderPassInstance = ERenderPassInstance::XegtaoResolve;
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "XegtaoResolve"};
-    passDesc.addResource(textureSrvDesc(ETextureInstance::XegtaoAO))
+    passDesc.addResource(textureSrvDesc(ETextureInstance::XegtaoAOPong))
             .addResource(textureUavDesc(ETextureInstance::SsaoHistory));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
