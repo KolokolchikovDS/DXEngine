@@ -40,7 +40,6 @@ export namespace gfx
     bool gpuStatsEnabled = false;
     bool ssaoEnabled = true;
     bool xegtaoEnabled = false;
-    bool cacaoEnabled = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;

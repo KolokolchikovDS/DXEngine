@@ -11,7 +11,6 @@ import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
 import Engine.Graphics.SsaoPassRegistry;
 import Engine.Graphics.XegtaoPassRegistry;
-import Engine.Graphics.CacaoPassRegistry;
 import Engine.Graphics.ShadowWavePassRegistry;
 import Engine.Graphics.SunShadowPassRegistry;
 import Engine.Graphics.LocalShadowPassRegistry;
@@ -75,13 +74,6 @@ namespace gfx
     registerXegtaoDenoisePass(builder, frameGraph);
     registerXegtaoDenoiseLastPass(builder, frameGraph);
     registerXegtaoResolvePass(builder, frameGraph);
-
-    // FidelityFX-CACAO chain (third backend, same SsaoHistory slot).
-    registerCacaoPrepareDepthsPass(builder, frameGraph);
-    registerCacaoPrepareNormalsPass(builder, frameGraph);
-    registerCacaoGeneratePasses(builder, frameGraph);
-    registerCacaoBlurPasses(builder, frameGraph);
-    registerCacaoUpscalePass(builder, frameGraph);
 
     // Culling preview only: render the full visible set from the culling camera into the depth
     // buffer so the HZB update build matches the frozen camera instead of the render camera.

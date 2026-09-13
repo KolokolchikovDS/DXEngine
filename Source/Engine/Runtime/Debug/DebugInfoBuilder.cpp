@@ -274,15 +274,6 @@ namespace debug
       case RENDER_MODE_NORMALS_RT:
         m_rowText = U"N - Normals RT";
         break;
-      case RENDER_MODE_CACAO_DEPTH:
-        m_rowText = U"J - CACAO Depth";
-        break;
-      case RENDER_MODE_CACAO_NORMALS:
-        m_rowText = U"K - CACAO Normals";
-        break;
-      case RENDER_MODE_CACAO_AO:
-        m_rowText = U"L - CACAO AO";
-        break;
       default:
         m_rowText = U"?";
         break;

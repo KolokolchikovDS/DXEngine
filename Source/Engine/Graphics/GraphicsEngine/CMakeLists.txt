@@ -14,8 +14,6 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     nvrhi
     Streamline
     TBB::tbb
-    ffx_cacao
-    ffx_cacao_math
 ) 
 
 target_include_directories(${TARGET_NAME} PRIVATE

@@ -171,13 +171,6 @@
 // ---------- XeGTAO (backend selected with G, Medium preset, 2 denoise passes) ----------
 #define XEGTAO_RADIUS 0.5f
 
-// ---------- FidelityFX-CACAO (backend selected with G, HIGH, downsampled) ----------
-// World-space occlusion radius; quality/blur/counts are fixed in CacaoPass.
-#define CACAO_RADIUS 0.5f
-// Effect strength linear multiplier and pow, applied in the generate pass.
-#define CACAO_SHADOW_MULTIPLIER 1.0f
-#define CACAO_SHADOW_POWER 1.5f
-
 // ---------- Light fixtures (emissive geometry -> point lights) ----------
 #define LIGHT_FIXTURE_THRESHOLD 2.5f
 #define LIGHT_FIXTURE_INTENSITY_SCALE 0.5f

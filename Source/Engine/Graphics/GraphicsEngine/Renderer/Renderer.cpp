@@ -111,7 +111,6 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
   context.xegtaoEnabled          = renderInfo.xegtaoEnabled;
-  context.cacaoEnabled           = renderInfo.cacaoEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 
   auto pDevice   = m_deviceManager.rhiDevice();

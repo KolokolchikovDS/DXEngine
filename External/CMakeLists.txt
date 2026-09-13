@@ -159,9 +159,6 @@ set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
 # ================ XeGTAO ================
 add_subdirectory(XeGTAO)
 
-# ================ FidelityFX-CACAO ================
-add_subdirectory(FidelityFX-CACAO)
-
 # NOTE: External/FidelityFX-SDK is vendored files-only (no library target);
 # wire per-effect targets on demand (see its README.md).
 

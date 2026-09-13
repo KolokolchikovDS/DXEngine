@@ -10,9 +10,6 @@ Texture2D<float2> g_motionVectorsTexture : register(t1);
 Texture2D<float4> g_upscaledColorTexture : register(t2);
 Texture2D<float4> g_sceneNormalsTexture : register(t3);
 Texture2D<float> g_ssaoHistoryTexture : register(t4);
-Texture2DArray<float> g_cacaoDepthTexture : register(t5);
-Texture2DArray<float4> g_cacaoNormalsTexture : register(t6);
-Texture2DArray<float2> g_cacaoAOPingTexture : register(t7);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -61,14 +58,12 @@ float4 PS(PixelIn input) : SV_Target
   }
 
   // SSAO history debug view: raw occlusion factor as grayscale.
-  // Debug-only contrast stretch (pow 4): the legacy backend's correct output
-  // lives in 0.85-1.0 and reads as plain white without it; the shading path
-  // uses the raw value. CACAO's raw range is wider, so it is shown unstretched.
+  // Debug-only contrast stretch (pow 4): correct output lives in 0.85-1.0 and
+  // reads as plain white without it; the shading path uses the raw value.
   if (g_frameData.renderMode == RENDER_MODE_SSAO)
   {
     float ssao = g_ssaoHistoryTexture.Sample(g_linearSampler, input.uv);
-    if (g_frameData.aoBackend != AO_BACKEND_CACAO)
-      ssao = pow(saturate(ssao), 4.0f);
+    ssao = pow(saturate(ssao), 4.0f);
     return float4(ssao, ssao, ssao, 1.0f);
   }
 
@@ -77,44 +72,6 @@ float4 PS(PixelIn input) : SV_Target
   {
     float3 packedNormal = g_sceneNormalsTexture.Sample(g_linearSampler, input.uv).rgb;
     return float4(packedNormal, 1.0f);
-  }
-
-  // Temporary CACAO bring-up views (slice 0 of the deinterleaved intermediates).
-  if (g_frameData.renderMode == RENDER_MODE_CACAO_DEPTH)
-  {
-    uint depthWidth  = 0;
-    uint depthHeight = 0;
-    uint depthSlices = 0;
-    g_cacaoDepthTexture.GetDimensions(depthWidth, depthHeight, depthSlices);
-    uint2 depthPixel = min(uint2(input.uv * float2(depthWidth, depthHeight)), uint2(depthWidth, depthHeight) - 1);
-    float viewZ      = g_cacaoDepthTexture.Load(int4(depthPixel, 0, 0)).x;
-    // NaN (broken prepare) reads as red; otherwise brighter = closer.
-    if (!(viewZ >= 0.0f))
-      return float4(1.0f, 0.0f, 0.0f, 1.0f);
-    float depthViz = saturate(1.0f - log2(1.0f + viewZ) / 7.0f);
-    return float4(depthViz, depthViz, depthViz, 1.0f);
-  }
-
-  if (g_frameData.renderMode == RENDER_MODE_CACAO_NORMALS)
-  {
-    uint normalWidth  = 0;
-    uint normalHeight = 0;
-    uint normalSlices = 0;
-    g_cacaoNormalsTexture.GetDimensions(normalWidth, normalHeight, normalSlices);
-    uint2 normalPixel = min(uint2(input.uv * float2(normalWidth, normalHeight)), uint2(normalWidth, normalHeight) - 1);
-    float3 cacaoNormal = g_cacaoNormalsTexture.Load(int4(normalPixel, 0, 0)).xyz;
-    return float4(cacaoNormal * 0.5f + 0.5f, 1.0f);
-  }
-
-  if (g_frameData.renderMode == RENDER_MODE_CACAO_AO)
-  {
-    uint aoWidth  = 0;
-    uint aoHeight = 0;
-    uint aoSlices = 0;
-    g_cacaoAOPingTexture.GetDimensions(aoWidth, aoHeight, aoSlices);
-    uint2 aoPixel = min(uint2(input.uv * float2(aoWidth, aoHeight)), uint2(aoWidth, aoHeight) - 1);
-    float cacaoAO = g_cacaoAOPingTexture.Load(int4(aoPixel, 0, 0)).x;
-    return float4(cacaoAO, cacaoAO, cacaoAO, 1.0f);
   }
 
   float4 sceneColor;

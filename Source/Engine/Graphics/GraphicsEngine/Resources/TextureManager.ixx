@@ -43,16 +43,6 @@ namespace gfx
     XegtaoAOPong,
     XegtaoEdges,
 
-    // FidelityFX-CACAO working set (derived sizes, see resizeRenderTextures):
-    // deinterleaved depth pyramid, normals, ping/pong AO and unread dummies
-    // (importance map + load counter are bound but unused below HIGHEST).
-    CacaoDepth,
-    CacaoNormals,
-    CacaoAOPing,
-    CacaoAOPong,
-    CacaoImportance,
-    CacaoLoadCounter,
-
     // Fixed-size sun shadow depth map, rendered by SunShadowPass and sampled
     // by the scene passes within the same frame.
     SunShadowMap,
@@ -113,25 +103,6 @@ namespace gfx
         if (texture.width() != renderWidth || texture.height() != renderHeight)
           texture.resize(renderWidth, renderHeight);
       }
-      // CACAO works on derived sizes (quarter deinterleaved buffers, eighth
-      // importance dummy, single-pixel load counter dummy).
-      const auto quarterWidth  = (renderWidth + 3) / 4;
-      const auto quarterHeight = (renderHeight + 3) / 4;
-      for (const auto instance : {ETextureInstance::CacaoDepth, ETextureInstance::CacaoNormals,
-                                  ETextureInstance::CacaoAOPing, ETextureInstance::CacaoAOPong})
-      {
-        auto& texture = m_textures.at(instance);
-        if (texture.width() != quarterWidth || texture.height() != quarterHeight)
-          texture.resize(quarterWidth, quarterHeight);
-      }
-      auto resizeExact = [&](ETextureInstance instance, uint32 width, uint32 height)
-      {
-        auto& texture = m_textures.at(instance);
-        if (texture.width() != width || texture.height() != height)
-          texture.resize(width, height);
-      };
-      resizeExact(ETextureInstance::CacaoImportance, (quarterWidth + 1) / 2, (quarterHeight + 1) / 2);
-      resizeExact(ETextureInstance::CacaoLoadCounter, 1, 1);
     }
 
     size_t totalMemoryBytes() const

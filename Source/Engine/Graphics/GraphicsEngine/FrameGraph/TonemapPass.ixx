@@ -21,9 +21,6 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::UpscaledColor))
             .addResource(textureSrvDesc(ETextureInstance::SceneNormals))
             .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
-            .addResource(textureSrvDesc(ETextureInstance::CacaoDepth))
-            .addResource(textureSrvDesc(ETextureInstance::CacaoNormals))
-            .addResource(textureSrvDesc(ETextureInstance::CacaoAOPing))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(constantBufferDesc(EBufferInstance::FrameData));
 

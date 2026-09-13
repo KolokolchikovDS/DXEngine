@@ -43,19 +43,6 @@ namespace gfx
     XegtaoDenoiseLast,
     XegtaoResolve,
 
-    // FidelityFX-CACAO chain (third backend, same SsaoHistory slot).
-    CacaoPrepareDepths,
-    CacaoPrepareNormals,
-    CacaoGenerate0,
-    CacaoGenerate1,
-    CacaoGenerate2,
-    CacaoGenerate3,
-    CacaoBlur0,
-    CacaoBlur1,
-    CacaoBlur2,
-    CacaoBlur3,
-    CacaoUpscale,
-
     HzbBuildUpdate,
     MeshletCullUpdate,
 

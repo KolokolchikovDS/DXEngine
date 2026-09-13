@@ -1,3 +1,0 @@
-[submodule "libs/cauldron"]
-	path = sample/libs/cauldron
-	url = ../../GPUOpen-LibrariesAndSDKs/Cauldron.git

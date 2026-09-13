@@ -111,17 +111,7 @@ namespace
           case EResourceType::Texture:
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
-            {
-              auto textureHandle = resources.textureHandle(resourceDesc.texture);
-              if (resourceDesc.mipSlice == c_allMips && resourceDesc.arraySlice == c_allSlices)
-                return nvrhi::BindingSetItem::Texture_SRV(slots.srv++, textureHandle);
-              const nvrhi::TextureSubresourceSet subresources{
-                  resourceDesc.mipSlice == c_allMips ? 0 : resourceDesc.mipSlice,
-                  resourceDesc.mipSlice == c_allMips ? nvrhi::TextureSubresourceSet::AllMipLevels : 1,
-                  resourceDesc.arraySlice == c_allSlices ? 0 : resourceDesc.arraySlice,
-                  resourceDesc.arraySlice == c_allSlices ? nvrhi::TextureSubresourceSet::AllArraySlices : 1};
-              return nvrhi::BindingSetItem::Texture_SRV(slots.srv++, textureHandle, nvrhi::Format::UNKNOWN, subresources);
-            }
+              return nvrhi::BindingSetItem::Texture_SRV(slots.srv++, resources.textureHandle(resourceDesc.texture));
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_SRV(slots.srv++);
             else
@@ -162,14 +152,10 @@ namespace
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
             {
               auto textureHandle = resources.textureHandle(resourceDesc.texture);
-              if (resourceDesc.mipSlice == c_allMips && resourceDesc.arraySlice == c_allSlices)
+              if (resourceDesc.mipSlice == c_allMips)
                 return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle);
-              const nvrhi::TextureSubresourceSet subresources{
-                  resourceDesc.mipSlice == c_allMips ? 0 : resourceDesc.mipSlice,
-                  resourceDesc.mipSlice == c_allMips ? nvrhi::TextureSubresourceSet::AllMipLevels : 1,
-                  resourceDesc.arraySlice == c_allSlices ? 0 : resourceDesc.arraySlice,
-                  resourceDesc.arraySlice == c_allSlices ? nvrhi::TextureSubresourceSet::AllArraySlices : 1};
-              return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle, nvrhi::Format::UNKNOWN, subresources);
+              const nvrhi::TextureSubresourceSet mipSlice{resourceDesc.mipSlice, 1, 0, 1};
+              return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle, nvrhi::Format::UNKNOWN, mipSlice);
             }
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_UAV(slots.uav++);

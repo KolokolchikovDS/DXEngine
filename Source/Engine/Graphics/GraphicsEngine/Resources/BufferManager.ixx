@@ -62,14 +62,6 @@ namespace gfx
 
     // XeGTAO parameters (small constant buffer, refreshed every frame).
     XegtaoConstants,
-
-    // FidelityFX-CACAO parameters: base constants plus per-pass variants
-    // (PassIndex/pattern matrices differ per generate/blur pass).
-    CacaoConstants,
-    CacaoConstantsPass0,
-    CacaoConstantsPass1,
-    CacaoConstantsPass2,
-    CacaoConstantsPass3,
   };
 
   // CPU mirror of XeGTAO GTAOConstants (External/XeGTAO/XeGTAO.h): 7 x 8-byte
