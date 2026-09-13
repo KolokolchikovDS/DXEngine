@@ -181,9 +181,7 @@ export namespace utils
   template <typename... Args>
   FString formatToFstring(std::format_string<Args...> fmt, Args&&... args)
   {
-    char buffer[256];
-    auto result = std::format_to_n(buffer, sizeof(buffer) - 1, fmt, std::forward<Args>(args)...);
-    *result.out = '\0';
-    return FString(buffer);
+    auto result = std::format(fmt, std::forward<Args>(args)...);
+    return FString{result};
   }
 }
