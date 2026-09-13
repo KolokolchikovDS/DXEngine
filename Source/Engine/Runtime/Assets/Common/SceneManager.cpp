@@ -762,6 +762,10 @@ FStringView asset::loadStageName(ELoadStage stage)
       return "publish";
     case ELoadStage::Done:
       return "done";
+    case ELoadStage::Failed:
+      return "failed";
+    case ELoadStage::Cancelled:
+      return "cancelled";
   }
   return "idle";
 }
@@ -840,8 +844,15 @@ void asset::CSceneManager::prepareThreadProc()
     const std::lock_guard lock{m_asyncLoad->mutex};
     if (m_asyncLoad->cancelRequested.load())
     {
-      m_asyncLoad->state = ELoadState::Idle;
-      m_asyncLoad->kind  = ELoadKind::None;
+      m_asyncLoad->state          = ELoadState::Idle;
+      m_asyncLoad->kind           = ELoadKind::None;
+      m_asyncLoad->progress.stage = ELoadStage::Cancelled;
+    }
+    else if (!prepared.raw.valid || prepared.geometries.empty())
+    {
+      m_asyncLoad->state          = ELoadState::Idle;
+      m_asyncLoad->kind           = ELoadKind::None;
+      m_asyncLoad->progress.stage = ELoadStage::Failed;
     }
     else
     {
@@ -861,6 +872,9 @@ void asset::CSceneManager::cancelLoad()
     m_asyncLoad->worker.join();
 
   const std::lock_guard lock{m_asyncLoad->mutex};
+  if (m_asyncLoad->state != ELoadState::Idle)
+    m_asyncLoad->progress.stage = ELoadStage::Cancelled;
+
   m_asyncLoad->state = ELoadState::Idle;
   m_asyncLoad->kind  = ELoadKind::None;
 }

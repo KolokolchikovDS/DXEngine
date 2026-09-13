@@ -2,6 +2,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 export module Engine.App.SceneFactory;
 
+import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
 
 import Engine.Runtime.Assets.Manager;
@@ -13,6 +14,8 @@ export namespace app
   {
     SunData sun;
   };
+
+  export FStringView demoSceneName();
 
   export void createMainCamera(ecs::CScene& scene);
 

@@ -27,4 +27,5 @@ export
   constexpr auto c_toggleCulling           = "ToggleCulling";
   constexpr auto c_toggleSsao              = "ToggleSsao";
   constexpr auto c_rotateCamera            = "RotateCamera";
+  constexpr auto c_cancelLoad              = "CancelLoad";
 }

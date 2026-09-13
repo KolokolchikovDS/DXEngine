@@ -39,6 +39,11 @@ void app::beginDemoSceneLoad(asset::CAssetManager& assets)
   assets.beginLoadScene(c_demoSceneName);
 }
 
+FStringView app::demoSceneName()
+{
+  return c_demoSceneName;
+}
+
 bool app::pollDemoScene(ecs::CScene& scene, asset::CAssetManager& assets)
 {
   const auto* pLoadedScene = assets.pollLoadScene();

@@ -1,9 +1,12 @@
 module;
 #include <Shared/SharedRenderTypes.h>
 #include <optional>
+#include <chrono>
 export module Engine.App;
 import Engine.App.Timer;
 import Engine.App.DebugOverlay;
+import Engine.App.LoadingScreen;
+import Engine.App.SceneFactory;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
 import Engine.App.UpscalerSettings;
@@ -48,6 +51,7 @@ namespace app
     bool m_sceneReady = false;
     uint64 m_loadFrameCount = 0;
     float m_worstLoadSliceMs = 0.0f;
+    std::chrono::steady_clock::time_point m_loadStartTime{};
 
     EventHandler<> m_pauseHandler;
     EventHandler<> m_resumeHandler;
@@ -62,6 +66,7 @@ namespace app
     debug::CDebugDrawManager m_debugDraw;
 
     CDebugOverlay m_debugOverlay;
+    CLoadingScreen m_loadingScreen;
     CCullingSettings m_cullingSettings;
     CRenderMode m_renderMode;
     CUpscalerSettings m_upscalerSettings;

@@ -8,6 +8,7 @@ module;
 module Engine.App;
 
 import Engine.App.DebugOverlay;
+import Engine.App.LoadingScreen;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
 import Engine.App.SceneFactory;
@@ -44,6 +45,25 @@ import <chrono>;
 
 namespace
 {
+  // The loading screen replaces the debug overlay while a scene is loading, or after a load ended early.
+  bool isLoadingScreenVisible(const asset::SLoadProgress& progress)
+  {
+    switch (progress.stage)
+    {
+      case asset::ELoadStage::Parse:
+      case asset::ELoadStage::Meshlets:
+      case asset::ELoadStage::Textures:
+      case asset::ELoadStage::Publish:
+      case asset::ELoadStage::Failed:
+      case asset::ELoadStage::Cancelled:
+        return true;
+      case asset::ELoadStage::None:
+      case asset::ELoadStage::Done:
+        return false;
+    }
+    return false;
+  }
+
   core::DebugInfoData buildDebugInfoData(
       const ecs::CScene& scene, const gfx::CRenderer& renderer, const app::CSsaoSettings& ssaoSettings)
   {
@@ -100,7 +120,8 @@ app::CApplication::CApplication()
     m_renderer{m_window.getHwnd(), m_window.windowWidth(), m_window.windowHeight(), m_window.isFullScreen()},
     m_assetManager{m_renderer.resourceManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
-    m_debugOverlay{m_assetManager.fontManager(), core::DebugInfoData{.passNames = m_renderer.passNames()}}
+    m_debugOverlay{m_assetManager.fontManager(), core::DebugInfoData{.passNames = m_renderer.passNames()}},
+    m_loadingScreen{m_assetManager.fontData(asset::c_defaultFont)}
 {
   m_renderer.init();
   m_ecsScene.init();
@@ -114,6 +135,7 @@ std::optional<int32> app::CApplication::go()
 {
   m_sun = createSceneSetup(m_ecsScene).sun;
   beginDemoSceneLoad(m_assetManager);
+  m_loadStartTime = std::chrono::steady_clock::now();
 
   while (true)
   {
@@ -128,7 +150,13 @@ std::optional<int32> app::CApplication::go()
 
     if (!m_sceneReady)
     {
-      const auto pollStart = std::chrono::steady_clock::now();
+      if (m_assetManager.loadInProgress())
+      {
+        if (const auto* pCancel = m_input.keyboardAction(c_cancelLoad); pCancel && pCancel->isTriggered())
+          m_assetManager.cancelLoad();
+      }
+
+      const auto pollStart  = std::chrono::steady_clock::now();
       const bool sceneReady = pollDemoScene(m_ecsScene, m_assetManager);
       const double pollMs =
           std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pollStart).count();
@@ -143,6 +171,12 @@ std::optional<int32> app::CApplication::go()
             " frames while the demo scene was loading, worst upload slice ",
             static_cast<double>(m_worstLoadSliceMs),
             " ms");
+      }
+      else if (const auto stage = m_assetManager.loadProgress().stage;
+               stage == asset::ELoadStage::Failed || stage == asset::ELoadStage::Cancelled)
+      {
+        m_sceneReady = true;
+        logInfo("Demo scene load finished early, last stage: ", asset::loadStageName(stage));
       }
       else
         ++m_loadFrameCount;
@@ -174,19 +208,32 @@ void app::CApplication::gameLoop()
   const auto overlay      = m_debugOverlay.compose(buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings), oTimerResult, m_renderMode.value());
   const auto cullingFlags = m_cullingSettings.finalizeFlags(m_debugOverlay.visible());
 
+  FVector<core::CharacterRenderPayload> uiCharacters = overlay.characters;
+  Vec4 uiPanelRect                                   = overlay.panelRect;
+
+  const auto loadProgress = m_assetManager.loadProgress();
+  if (isLoadingScreenVisible(loadProgress))
+  {
+    const auto elapsedMs =
+        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - m_loadStartTime).count();
+    auto loading = m_loadingScreen.compose(loadProgress, demoSceneName(), elapsedMs);
+    uiCharacters = std::move(loading.characters);
+    uiPanelRect  = loading.panelRect;
+  }
+
   const auto& renderQueue = m_ecsScene.renderQueue();
   core::RenderPayload renderInfo{
       .camera             = m_ecsScene.cameraData(),
       .cullingCamera      = m_ecsScene.cullingCameraData(),
       .instanceTransforms = renderQueue.instanceTransforms(),
       .batches            = renderQueue.batches(),
-      .characters         = overlay.characters,
+      .characters         = std::move(uiCharacters),
       .debugLines         = m_debugDraw.debugRenderQueue(),
       .lights             = m_ecsScene.lights(),
       .renderMode         = m_renderMode.value(),
       .cullingFlags       = cullingFlags,
       .gpuStatsEnabled    = m_debugOverlay.visible(),
-      .debugPanelRect     = overlay.panelRect,
+      .debugPanelRect     = uiPanelRect,
       .sun                = m_sun,
       .ssaoEnabled        = m_ssaoSettings.enabled()};
   m_timer.startGpuDrawing();
@@ -227,6 +274,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleSsao, 'I');
   attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
+  attachKeyboardAction(c_cancelLoad, VK_ESCAPE);
 
   input::CMouseAction rotateCamera{c_rotateCamera, input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction(c_rotateCamera, std::move(rotateCamera));

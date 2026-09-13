@@ -68,7 +68,9 @@ namespace asset
     Meshlets,
     Textures,
     Publish,
-    Done
+    Done,
+    Failed,
+    Cancelled
   };
   export struct SLoadProgress
   {
