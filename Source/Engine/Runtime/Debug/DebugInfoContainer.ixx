@@ -75,6 +75,13 @@ namespace debug
       m_debugStrings[rowIndex].setDynamicPart(newDynamicPart);
     }
 
+    void setRowStaticPart(size_t rowIndex, const FU32String& newStaticPart)
+    {
+      if (rowIndex >= m_debugStrings.size())
+        return;
+      m_debugStrings[rowIndex].setStaticPart(newStaticPart);
+    }
+
     size_t rowIndex(const FU32String& staticPart) const
     {
       if (auto it = m_stringIndexes.find(staticPart); it != m_stringIndexes.end())

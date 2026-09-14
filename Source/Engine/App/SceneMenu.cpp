@@ -29,10 +29,10 @@ void app::CSceneMenu::setScenes(FVector<FString> scenes)
 
   FVector<debug::CDebugRawString> rows;
   rows.reserve(m_scenes.size() + 1);
-  rows.push_back(debug::CDebugRawString{U"select scene:", U"up/down + enter"});
+  rows.push_back(debug::CDebugRawString{U"select scene:", U""});
   for (const auto& scene : m_scenes)
   {
-    FU32String name;
+    FU32String name{U"  "};
     text::appendU32Ascii(name, scene);
     rows.push_back(debug::CDebugRawString{std::move(name), U""});
   }
@@ -111,5 +111,9 @@ app::SceneMenuContent app::CSceneMenu::compose() const
 void app::CSceneMenu::refreshMarkers()
 {
   for (size_t idx = 0; idx < m_scenes.size(); ++idx)
-    m_container.setRowDynamicPart(idx + 1, idx == m_selected ? U">" : U"");
+  {
+    FU32String marked{idx == m_selected ? U"> " : U"  "};
+    text::appendU32Ascii(marked, m_scenes[idx]);
+    m_container.setRowStaticPart(idx + 1, marked);
+  }
 }
