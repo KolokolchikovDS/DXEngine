@@ -77,6 +77,7 @@ namespace ecs
     const Vec3& cameraRotationDegrees() const noexcept { return m_cameraRotationDegrees; }
 
     void setMainCamera(core::EntityId id) noexcept { m_mainCamera = id; }
+    core::EntityId mainCamera() const noexcept { return m_mainCamera; }
 
     void setCpuCullingEnabled(bool enabled) noexcept { m_cpuCullingEnabled = enabled; }
     bool cpuCullingEnabled() const noexcept { return m_cpuCullingEnabled; }

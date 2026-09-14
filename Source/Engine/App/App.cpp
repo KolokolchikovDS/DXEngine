@@ -21,6 +21,8 @@ import Engine.Foundation.CpuProfiler;
 import Engine.Runtime.Assets.Manager;
 
 import Engine.Runtime.Gameplay.Ecs.Scene;
+import Engine.Runtime.Gameplay.Ecs.Component;
+import Engine.Runtime.Gameplay.Ecs.World;
 
 import Engine.Runtime.Input.Export;
 import Engine.Runtime.Input.System;
@@ -38,6 +40,7 @@ import Engine.Graphics.RenderResourceManager;
 import <optional>;
 import <memory>;
 import <cassert>;
+import <cmath>;
 import <string>;
 import <format>;
 import <thread>;
@@ -155,13 +158,11 @@ std::optional<int32> app::CApplication::go()
       m_sceneMenu.handleInput(m_input);
       if (m_sceneMenu.consumeConfirm() && !m_sceneMenu.empty())
       {
-        m_activeScene      = FString{m_sceneMenu.selected()};
-        m_sceneEntities.clear();
-        beginSceneLoad(m_assetManager, m_activeScene);
-        m_loadStartTime    = std::chrono::steady_clock::now();
-        m_loadFrameCount   = 0;
-        m_worstLoadSliceMs = 0.0f;
-        m_flow             = EAppFlow::Loading;
+        const FString picked{m_sceneMenu.selected()};
+        if (picked == m_activeScene && !m_sceneEntities.empty())
+          m_flow = EAppFlow::Running;
+        else
+          beginSceneSwitch(picked);
       }
     }
     else if (m_flow == EAppFlow::Loading)
@@ -180,6 +181,7 @@ std::optional<int32> app::CApplication::go()
       if (oCreated.has_value())
       {
         m_sceneEntities = std::move(*oCreated);
+        frameCameraOnScene();
         logInfo(
             "Rendered ",
             m_loadFrameCount,
@@ -194,14 +196,100 @@ std::optional<int32> app::CApplication::go()
                stage == asset::ELoadStage::Failed || stage == asset::ELoadStage::Cancelled)
       {
         logInfo("Scene load finished early: ", m_activeScene, ", last stage: ", asset::loadStageName(stage));
+        m_sceneMenu.selectPreferred(m_activeScene);
         m_flow = EAppFlow::Menu;
       }
       else
         ++m_loadFrameCount;
     }
+    else if (m_flow == EAppFlow::Running)
+    {
+      if (const auto* pMenu = m_input.keyboardAction(c_cancelLoad); pMenu && m_escToggle.poll(pMenu->isTriggered()))
+      {
+        m_sceneMenu.selectPreferred(m_activeScene);
+        m_flow = EAppFlow::Menu;
+      }
+    }
 
     gameLoop();
   }
+}
+
+void app::CApplication::beginSceneSwitch(const FString& name)
+{
+  for (const auto id : m_sceneEntities)
+    m_ecsScene.world().remove(id);
+  m_sceneEntities.clear();
+
+  m_assetManager.cancelLoad();
+  m_activeScene      = name;
+  beginSceneLoad(m_assetManager, m_activeScene);
+  m_loadStartTime    = std::chrono::steady_clock::now();
+  m_loadFrameCount   = 0;
+  m_worstLoadSliceMs = 0.0f;
+  m_flow             = EAppFlow::Loading;
+}
+
+void app::CApplication::frameCameraOnScene()
+{
+  constexpr float pi           = 3.14159265358979323846f;
+  constexpr float frameMargin  = 1.25f;
+  constexpr float minAspect    = 0.01f;
+  constexpr float minHalfAngle = 1e-4f;
+
+  if (m_sceneEntities.empty())
+    return;
+
+  auto& world = m_ecsScene.world();
+  FVector<Vec4> worldSpheres;
+  worldSpheres.reserve(m_sceneEntities.size());
+  for (const auto id : m_sceneEntities)
+  {
+    const auto* pPosition = world.getComponent<ecs::PositionComp>(id);
+    const auto* pRotation = world.getComponent<ecs::RotationComp>(id);
+    const auto* pRender   = world.getComponent<ecs::RenderComp>(id);
+    if (!pPosition || !pRotation || !pRender)
+      continue;
+
+    const auto objectMatrix = math::createWorldMatrixTRS(pPosition->position, pRotation->rotation, pRender->scale);
+    const auto centerWorld  = Vec4{pRender->sphere.x(), pRender->sphere.y(), pRender->sphere.z(), 1.0f} * objectMatrix;
+    const float maxScale    = std::max(pRender->scale.x(), std::max(pRender->scale.y(), pRender->scale.z()));
+    worldSpheres.push_back(Vec4{centerWorld.x(), centerWorld.y(), centerWorld.z(), pRender->sphere.w() * maxScale});
+  }
+  if (worldSpheres.empty())
+    return;
+
+  const Vec4 bounds = core::boundsFromSpheres(worldSpheres);
+  if (bounds.w() <= 0.0f)
+    return;
+  const Vec3 center{bounds.x(), bounds.y(), bounds.z()};
+
+  const auto cameraId = m_ecsScene.mainCamera();
+  auto* pCamPosition  = world.getComponent<ecs::PositionComp>(cameraId);
+  auto* pCamRotation  = world.getComponent<ecs::RotationComp>(cameraId);
+  auto* pCamLens      = world.getComponent<ecs::PerspectiveCameraComp>(cameraId);
+  if (!pCamPosition || !pCamRotation || !pCamLens)
+  {
+    logError("Failed to frame camera on scene: main camera not found");
+    return;
+  }
+
+  auto viewDir = math::rotatedForwardVec(pCamRotation->rotation);
+  if (viewDir.lengthSq() < 1e-6f)
+    viewDir = Vec3{0.0f, 0.0f, 1.0f};
+  viewDir = viewDir.normalize();
+
+  const float verticalHalf   = pCamLens->verticalFov * (pi / 360.0f);
+  const float horizontalHalf = std::atan(std::tan(verticalHalf) * std::max(pCamLens->viewportAspect, minAspect));
+  const float fitHalf        = std::min(verticalHalf, horizontalHalf);
+  const float distance       = bounds.w() / std::max(std::tan(fitHalf), minHalfAngle) * frameMargin;
+
+  pCamPosition->position  = center - viewDir * distance;
+  const float requiredFar = distance + bounds.w() * 2.0f;
+  if (pCamLens->zFar < requiredFar)
+    pCamLens->zFar = requiredFar;
+
+  logInfo("Framed camera on scene ", m_activeScene, ": radius ", bounds.w(), ", distance ", distance);
 }
 
 void app::CApplication::gameLoop()

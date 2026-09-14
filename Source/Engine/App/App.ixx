@@ -8,6 +8,7 @@ import Engine.App.DebugOverlay;
 import Engine.App.LoadingScreen;
 import Engine.App.SceneFactory;
 import Engine.App.SceneMenu;
+import Engine.App.ToggleButton;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
 import Engine.App.UpscalerSettings;
@@ -51,6 +52,8 @@ namespace app
   private:
     void gameLoop();
     void defaultInputRegistration();
+    void beginSceneSwitch(const FString& name);
+    void frameCameraOnScene();
     void onAppPaused() { m_appPaused = true; }
     void onAppResumed() { m_appPaused = false; }
 
@@ -79,6 +82,7 @@ namespace app
     CDebugOverlay m_debugOverlay;
     CLoadingScreen m_loadingScreen;
     CSceneMenu m_sceneMenu;
+    CToggleButton m_escToggle;
     CCullingSettings m_cullingSettings;
     CRenderMode m_renderMode;
     CUpscalerSettings m_upscalerSettings;
