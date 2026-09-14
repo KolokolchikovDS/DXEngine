@@ -65,6 +65,11 @@ const core::LoadedScene* asset::CAssetManager::scene(FStringView name) const
   return m_sceneManager.scene(name);
 }
 
+FVector<FString> asset::CAssetManager::availableScenes() const
+{
+  return m_sceneManager.availableScenes();
+}
+
 void asset::CAssetManager::loadFont(const FString& fontName)
 {
   m_fontManager.loadFont(fontName);

@@ -28,4 +28,7 @@ export
   constexpr auto c_toggleSsao              = "ToggleSsao";
   constexpr auto c_rotateCamera            = "RotateCamera";
   constexpr auto c_cancelLoad              = "CancelLoad";
+  constexpr auto c_sceneMenuUp              = "SceneMenuUp";
+  constexpr auto c_sceneMenuDown            = "SceneMenuDown";
+  constexpr auto c_sceneMenuConfirm         = "SceneMenuConfirm";
 }

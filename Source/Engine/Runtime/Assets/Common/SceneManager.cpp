@@ -7,6 +7,7 @@ module;
 #include <bit>
 #include <chrono>
 #include <atomic>
+#include <filesystem>
 #include <mutex>
 #include <thread>
 
@@ -18,6 +19,7 @@ import Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.Logger;
 import Engine.Foundation.Math;
+import Engine.Foundation.FileSystem;
 import Engine.Foundation.ScopedTimer;
 import Engine.Foundation.StringUtils;
 
@@ -152,6 +154,25 @@ namespace
       flags |= MATERIAL_FLAG_SAMPLER_CLAMP;
     return flags;
   }
+
+  bool directoryHasSceneFile(const std::filesystem::path& dir)
+  {
+    std::error_code iterError;
+    std::filesystem::directory_iterator current{dir, iterError};
+    const std::filesystem::directory_iterator end;
+    while (!iterError && current != end)
+    {
+      std::error_code entryError;
+      if (current->is_regular_file(entryError) && !entryError)
+      {
+        const auto extension = current->path().extension().string();
+        if (extension == ".glb" || extension == ".gltf")
+          return true;
+      }
+      current.increment(iterError);
+    }
+    return false;
+  }
 }
 
 
@@ -203,6 +224,38 @@ const asset::CMeshAsset* asset::CSceneManager::mesh(FStringView name) const
 {
   auto pMesh = m_meshes.get(FString{name});
   return pMesh ? pMesh->get() : nullptr;
+}
+
+FVector<FString> asset::CSceneManager::availableScenes() const
+{
+  FVector<FString> scenes;
+  const auto scenesDir = core::getDirectoryWithExecutable() / "Resources" / "Scenes";
+
+  std::error_code iterError;
+  std::filesystem::directory_iterator current{scenesDir, iterError};
+  const std::filesystem::directory_iterator end;
+  if (iterError)
+  {
+    logError("Scenes folder not found: ", scenesDir.string());
+    return scenes;
+  }
+
+  while (!iterError && current != end)
+  {
+    std::error_code entryError;
+    const bool isSceneDir = current->is_directory(entryError) && !entryError && directoryHasSceneFile(current->path());
+    if (isSceneDir)
+    {
+      const auto folderName = current->path().filename().string();
+      scenes.push_back(FString{FStringView{folderName}});
+    }
+    current.increment(iterError);
+  }
+
+  std::sort(scenes.begin(), scenes.end());
+  if (scenes.empty())
+    logError("No scenes found in: ", scenesDir.string());
+  return scenes;
 }
 
 const asset::CMeshAsset* asset::CSceneManager::loadMesh(FStringView name)

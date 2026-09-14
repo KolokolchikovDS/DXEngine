@@ -7,6 +7,7 @@ import Engine.App.Timer;
 import Engine.App.DebugOverlay;
 import Engine.App.LoadingScreen;
 import Engine.App.SceneFactory;
+import Engine.App.SceneMenu;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
 import Engine.App.UpscalerSettings;
@@ -15,6 +16,7 @@ import Engine.App.SsaoSettings;
 import Engine.Platform.Window.WindowApp;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.EntityId;
 import Engine.Foundation.RenderTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.Math;
@@ -32,6 +34,13 @@ import Engine.Runtime.Debug.DrawManager;
 
 namespace app
 {
+  enum class EAppFlow : uint8
+  {
+    Menu,
+    Loading,
+    Running
+  };
+
   export class CApplication
   {
   public:
@@ -48,7 +57,9 @@ namespace app
     bool m_appPaused = false;
     SunData m_sun{};
 
-    bool m_sceneReady = false;
+    EAppFlow m_flow = EAppFlow::Menu;
+    FString m_activeScene;
+    FVector<core::EntityId> m_sceneEntities;
     uint64 m_loadFrameCount = 0;
     float m_worstLoadSliceMs = 0.0f;
     std::chrono::steady_clock::time_point m_loadStartTime{};
@@ -67,6 +78,7 @@ namespace app
 
     CDebugOverlay m_debugOverlay;
     CLoadingScreen m_loadingScreen;
+    CSceneMenu m_sceneMenu;
     CCullingSettings m_cullingSettings;
     CRenderMode m_renderMode;
     CUpscalerSettings m_upscalerSettings;

@@ -33,6 +33,7 @@ namespace asset
 
     const CMeshAsset*  mesh(FStringView name) const;
     const core::LoadedScene* scene(FStringView name) const;
+    FVector<FString> availableScenes() const;
     
     void loadFont(const FString& fontName);
     void loadAllFonts();

@@ -121,7 +121,8 @@ app::CApplication::CApplication()
     m_assetManager{m_renderer.resourceManager()},
     m_ecsScene{core::WindowDimensions{.width = m_window.windowWidth(), .height = m_window.windowHeight()}, m_input},
     m_debugOverlay{m_assetManager.fontManager(), core::DebugInfoData{.passNames = m_renderer.passNames()}},
-    m_loadingScreen{m_assetManager.fontData(asset::c_defaultFont)}
+    m_loadingScreen{m_assetManager.fontData(asset::c_defaultFont)},
+    m_sceneMenu{m_assetManager.fontData(asset::c_defaultFont)}
 {
   m_renderer.init();
   m_ecsScene.init();
@@ -134,8 +135,9 @@ app::CApplication::CApplication()
 std::optional<int32> app::CApplication::go()
 {
   m_sun = createSceneSetup(m_ecsScene).sun;
-  beginDemoSceneLoad(m_assetManager);
-  m_loadStartTime = std::chrono::steady_clock::now();
+  m_sceneMenu.setScenes(m_assetManager.availableScenes());
+  m_sceneMenu.selectPreferred(demoSceneName());
+  m_flow = EAppFlow::Menu;
 
   while (true)
   {
@@ -148,7 +150,21 @@ std::optional<int32> app::CApplication::go()
       continue;
     }
 
-    if (!m_sceneReady)
+    if (m_flow == EAppFlow::Menu)
+    {
+      m_sceneMenu.handleInput(m_input);
+      if (m_sceneMenu.consumeConfirm() && !m_sceneMenu.empty())
+      {
+        m_activeScene      = FString{m_sceneMenu.selected()};
+        m_sceneEntities.clear();
+        beginSceneLoad(m_assetManager, m_activeScene);
+        m_loadStartTime    = std::chrono::steady_clock::now();
+        m_loadFrameCount   = 0;
+        m_worstLoadSliceMs = 0.0f;
+        m_flow             = EAppFlow::Loading;
+      }
+    }
+    else if (m_flow == EAppFlow::Loading)
     {
       if (m_assetManager.loadInProgress())
       {
@@ -156,27 +172,29 @@ std::optional<int32> app::CApplication::go()
           m_assetManager.cancelLoad();
       }
 
-      const auto pollStart  = std::chrono::steady_clock::now();
-      const bool sceneReady = pollDemoScene(m_ecsScene, m_assetManager);
-      const double pollMs =
-          std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pollStart).count();
-      m_worstLoadSliceMs = std::max(m_worstLoadSliceMs, static_cast<float>(pollMs));
+      const auto pollStart = std::chrono::steady_clock::now();
+      auto oCreated        = pollSceneLoad(m_ecsScene, m_assetManager, m_activeScene);
+      const double pollMs  = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - pollStart).count();
+      m_worstLoadSliceMs   = std::max(m_worstLoadSliceMs, static_cast<float>(pollMs));
 
-      if (sceneReady)
+      if (oCreated.has_value())
       {
-        m_sceneReady = true;
+        m_sceneEntities = std::move(*oCreated);
         logInfo(
             "Rendered ",
             m_loadFrameCount,
-            " frames while the demo scene was loading, worst upload slice ",
+            " frames while scene ",
+            m_activeScene,
+            " was loading, worst upload slice ",
             static_cast<double>(m_worstLoadSliceMs),
             " ms");
+        m_flow = EAppFlow::Running;
       }
       else if (const auto stage = m_assetManager.loadProgress().stage;
                stage == asset::ELoadStage::Failed || stage == asset::ELoadStage::Cancelled)
       {
-        m_sceneReady = true;
-        logInfo("Demo scene load finished early, last stage: ", asset::loadStageName(stage));
+        logInfo("Scene load finished early: ", m_activeScene, ", last stage: ", asset::loadStageName(stage));
+        m_flow = EAppFlow::Menu;
       }
       else
         ++m_loadFrameCount;
@@ -212,11 +230,17 @@ void app::CApplication::gameLoop()
   Vec4 uiPanelRect                                   = overlay.panelRect;
 
   const auto loadProgress = m_assetManager.loadProgress();
-  if (isLoadingScreenVisible(loadProgress))
+  if (m_flow == EAppFlow::Menu)
+  {
+    auto menu      = m_sceneMenu.compose();
+    uiCharacters   = std::move(menu.characters);
+    uiPanelRect    = menu.panelRect;
+  }
+  else if (isLoadingScreenVisible(loadProgress))
   {
     const auto elapsedMs =
         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - m_loadStartTime).count();
-    auto loading = m_loadingScreen.compose(loadProgress, demoSceneName(), elapsedMs);
+    auto loading = m_loadingScreen.compose(loadProgress, m_activeScene, elapsedMs);
     uiCharacters = std::move(loading.characters);
     uiPanelRect  = loading.panelRect;
   }
@@ -275,6 +299,9 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
   attachKeyboardAction(c_cancelLoad, VK_ESCAPE);
+  attachKeyboardAction(c_sceneMenuUp, VK_UP);
+  attachKeyboardAction(c_sceneMenuDown, VK_DOWN);
+  attachKeyboardAction(c_sceneMenuConfirm, VK_RETURN);
 
   input::CMouseAction rotateCamera{c_rotateCamera, input::EMouseInputType::RightButtonClick};
   m_input.attachMouseAction(c_rotateCamera, std::move(rotateCamera));

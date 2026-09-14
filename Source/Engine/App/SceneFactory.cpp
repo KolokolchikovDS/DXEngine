@@ -1,5 +1,6 @@
 module;
 #include <Shared/SharedRenderTypes.h>
+#include <optional>
 #include <string_view>
 module Engine.App.SceneFactory;
 
@@ -16,10 +17,11 @@ namespace
 {
   constexpr const char* c_demoSceneName = "bistro";
 
-  void createLoadedScene(ecs::CScene& scene, const core::LoadedScene& loadedScene)
+  FVector<core::EntityId> createLoadedScene(ecs::CScene& scene, const core::LoadedScene& loadedScene, FStringView name)
   {
-    const auto createdIds = scene.instantiateScene(loadedScene);
-    logInfo("Instantiated ", createdIds.size(), " entities from scene ", c_demoSceneName);
+    auto createdIds = scene.instantiateScene(loadedScene);
+    logInfo("Instantiated ", createdIds.size(), " entities from scene ", name);
+    return createdIds;
   }
 }
 
@@ -34,9 +36,9 @@ app::SceneSetup app::createSceneSetup(ecs::CScene& scene)
   return setup;
 }
 
-void app::beginDemoSceneLoad(asset::CAssetManager& assets)
+void app::beginSceneLoad(asset::CAssetManager& assets, FStringView name)
 {
-  assets.beginLoadScene(c_demoSceneName);
+  assets.beginLoadScene(name);
 }
 
 FStringView app::demoSceneName()
@@ -44,14 +46,16 @@ FStringView app::demoSceneName()
   return c_demoSceneName;
 }
 
-bool app::pollDemoScene(ecs::CScene& scene, asset::CAssetManager& assets)
+std::optional<FVector<core::EntityId>> app::pollSceneLoad(
+    ecs::CScene& scene,
+    asset::CAssetManager& assets,
+    FStringView name)
 {
   const auto* pLoadedScene = assets.pollLoadScene();
   if (!pLoadedScene)
-    return false;
+    return std::nullopt;
 
-  createLoadedScene(scene, *pLoadedScene);
-  return true;
+  return createLoadedScene(scene, *pLoadedScene, name);
 }
 
 void app::createMainCamera(ecs::CScene& scene)
