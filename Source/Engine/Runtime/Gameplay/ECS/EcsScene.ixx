@@ -107,8 +107,11 @@ namespace ecs
 
     FVector<core::EntityId> instantiateScene(const core::LoadedScene& scene)
     {
+      m_sceneFacing = scene.dominantFacing;
       return m_factory.instantiateScene(scene);
     }
+
+    const Vec3& sceneFacing() const noexcept { return m_sceneFacing; }
 
     const ecs::CRenderQueue& renderQueue() const noexcept
     {
@@ -153,5 +156,6 @@ namespace ecs
     Vec3 m_cameraRotationDegrees{};
     FVector<LightData> m_lights;
     CSceneFactory m_factory;
+    Vec3 m_sceneFacing{};
   };
 }

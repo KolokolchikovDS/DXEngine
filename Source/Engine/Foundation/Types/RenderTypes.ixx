@@ -262,6 +262,8 @@ export namespace core
     FVector<SceneNode> nodes;
     FVector<RawCamera> cameras;
     FVector<RawLight> lights;
+    // Horizontal area-weighted front direction for initial camera framing; zero when undefined.
+    Vec3 dominantFacing{};
     bool valid = false;
   };
 

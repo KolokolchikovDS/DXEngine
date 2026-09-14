@@ -1,6 +1,7 @@
 module;
 #include <Core/CheckMacros.h>
 #include <Shared/SharedRenderTypes.h>
+#include <meshoptimizer.h>
 #include <memory>
 #include <algorithm>
 #include <utility>
@@ -153,6 +154,33 @@ namespace
     if (sampler->wrapS == core::ESamplerWrap::Clamp && sampler->wrapT == core::ESamplerWrap::Clamp)
       flags |= MATERIAL_FLAG_SAMPLER_CLAMP;
     return flags;
+  }
+
+  Vec3 dequantizedPosition(const RawVertex& vertex)
+  {
+    return Vec3{meshopt_dequantizeHalf(vertex.x), meshopt_dequantizeHalf(vertex.y), meshopt_dequantizeHalf(vertex.z)};
+  }
+
+  void accumulateNodeFacing(
+      const core::RawSceneData& raw,
+      const core::MeshRange& range,
+      const Matrix& worldTransform,
+      Vec3& facingSum)
+  {
+    const auto worldRotation = math::decomposeWorldMatrix(worldTransform).rotation;
+    const auto lastPart      = range.firstMesh + range.meshCount;
+    for (uint32 partIdx = range.firstMesh; partIdx < lastPart && partIdx < raw.meshes.size(); ++partIdx)
+    {
+      const auto& mesh = raw.meshes[partIdx];
+      for (size_t idx = 0; idx + 2 < mesh.indices.size(); idx += 3)
+      {
+        const auto vertexA = dequantizedPosition(mesh.vertices[mesh.indices[idx]]);
+        const auto vertexB = dequantizedPosition(mesh.vertices[mesh.indices[idx + 1]]);
+        const auto vertexC = dequantizedPosition(mesh.vertices[mesh.indices[idx + 2]]);
+        const auto worldNormal = ((vertexB - vertexA).cross(vertexC - vertexA)).rotateSIMD(worldRotation);
+        facingSum += Vec3{worldNormal.x(), 0.0f, worldNormal.z()};
+      }
+    }
   }
 
   bool directoryHasSceneFile(const std::filesystem::path& dir)
@@ -665,6 +693,7 @@ const core::LoadedScene* asset::CSceneManager::assembleScene(
   }
 
   loadedScene->nodes.reserve(prepared.raw.nodes.size());
+  Vec3 facingSum{0.0f, 0.0f, 0.0f};
   for (int32 idx = 0; idx < static_cast<int32>(prepared.raw.nodes.size()); ++idx)
   {
     const auto& rawNode = prepared.raw.nodes[static_cast<size_t>(idx)];
@@ -683,11 +712,16 @@ const core::LoadedScene* asset::CSceneManager::assembleScene(
       {
         node.materialIndex = globalMaterialIndicesPerGeometry[range.firstMesh];
         node.bounds        = core::boundsFromSpheres(loadedScene->meshBounds, range.firstMesh, range.meshCount);
+        accumulateNodeFacing(prepared.raw, range, node.worldTransform, facingSum);
       }
     }
 
     loadedScene->nodes.push_back(std::move(node));
   }
+
+  const Vec3 horizontalFacing{facingSum.x(), 0.0f, facingSum.z()};
+  if (horizontalFacing.lengthSq() > 1e-6f)
+    loadedScene->dominantFacing = horizontalFacing.normalize();
 
   loadedScene->cameras = std::move(prepared.raw.cameras);
   loadedScene->lights  = std::move(prepared.raw.lights);

@@ -274,10 +274,22 @@ void app::CApplication::frameCameraOnScene()
     return;
   }
 
-  auto viewDir = math::rotatedForwardVec(pCamRotation->rotation);
-  if (viewDir.lengthSq() < 1e-6f)
-    viewDir = Vec3{0.0f, 0.0f, 1.0f};
-  viewDir = viewDir.normalize();
+  const Vec3 authoredFacing{m_ecsScene.sceneFacing().x(), 0.0f, m_ecsScene.sceneFacing().z()};
+  Vec3 viewDir;
+  if (authoredFacing.lengthSq() > 1e-6f)
+  {
+    // The camera stands where the fronts point and looks back at the scene.
+    viewDir                                = Vec3{-authoredFacing.x(), 0.0f, -authoredFacing.z()}.normalize();
+    const float yawDegrees                 = std::atan2(viewDir.x(), viewDir.z()) * (180.0f / pi);
+    pCamRotation->rotation                 = Quat{Rot{0.0f, yawDegrees, 0.0f}};
+  }
+  else
+  {
+    viewDir = math::rotatedForwardVec(pCamRotation->rotation);
+    if (viewDir.lengthSq() < 1e-6f)
+      viewDir = Vec3{0.0f, 0.0f, 1.0f};
+    viewDir = viewDir.normalize();
+  }
 
   const float verticalHalf   = pCamLens->verticalFov * (pi / 360.0f);
   const float horizontalHalf = std::atan(std::tan(verticalHalf) * std::max(pCamLens->viewportAspect, minAspect));
