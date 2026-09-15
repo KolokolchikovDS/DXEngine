@@ -104,6 +104,8 @@ namespace
     hashTextureSlot(mix, material.normal);
     hashTextureSlot(mix, material.occlusion);
     hashTextureSlot(mix, material.emissive);
+    hashTextureSlot(mix, material.specular);
+    hashTextureSlot(mix, material.specularColor);
     mix(std::bit_cast<uint32>(material.baseColorFactor.x()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.y()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.z()));
@@ -145,7 +147,8 @@ namespace
     // One sampler per material: the baseColor slot wins, others fall back in texture order.
     // MirroredRepeat has no GPU counterpart here and maps to Repeat.
     const core::TextureSlot* slots[] = {
-        &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive};
+        &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive,
+        &material.specular, &material.specularColor};
     const core::RawSamplerData* sampler = nullptr;
     for (const auto* slot : slots)
     {
@@ -408,7 +411,9 @@ void asset::CSceneManager::prepareScene(
         {material.metallicRoughness, material.hasSpecGloss ? core::ETextureSemantic::SpecGloss : core::ETextureSemantic::MetallicRoughness},
         {material.normal, core::ETextureSemantic::Normal},
         {material.occlusion, core::ETextureSemantic::Occlusion},
-        {material.emissive, core::ETextureSemantic::Emissive}};
+        {material.emissive, core::ETextureSemantic::Emissive},
+        {material.specular, core::ETextureSemantic::Specular},
+        {material.specularColor, core::ETextureSemantic::SpecularColor}};
 
     SPreparedMaterial preparedMaterial;
     preparedMaterial.raw          = material;
@@ -784,6 +789,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   data.normal            = textureFromKey(material.textureKeys[2]);
   data.occlusion         = textureFromKey(material.textureKeys[3]);
   data.emissive          = textureFromKey(material.textureKeys[4]);
+  data.specular          = textureFromKey(material.textureKeys[5]);
+  data.specularColor     = textureFromKey(material.textureKeys[6]);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
@@ -791,6 +798,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.normalTextureIndex             = m_gfxResourceManager.textureDescriptorIndex(data.normal);
   gpu.occlusionTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.occlusion);
   gpu.emissiveTextureIndex           = m_gfxResourceManager.textureDescriptorIndex(data.emissive);
+  gpu.specularTextureIndex           = m_gfxResourceManager.textureDescriptorIndex(data.specular);
+  gpu.specularColorTextureIndex      = m_gfxResourceManager.textureDescriptorIndex(data.specularColor);
   gpu.flags                          = material.samplerFlags;
   if (material.raw.baseColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
@@ -802,6 +811,10 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
     gpu.flags |= MATERIAL_FLAG_HAS_OCCLUSION;
   if (material.raw.emissive.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_EMISSIVE;
+  if (material.raw.specular.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_SPECULAR;
+  if (material.raw.specularColor.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_SPECULAR_COLOR;
   if (material.raw.hasSpecGloss)
     gpu.flags |= MATERIAL_FLAG_SPEC_GLOSS;
   if (material.raw.doubleSided)
@@ -831,6 +844,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.normalTransform             = makeGpuUvTransform(material.raw.normal);
   gpu.occlusionTransform          = makeGpuUvTransform(material.raw.occlusion);
   gpu.emissiveTransform           = makeGpuUvTransform(material.raw.emissive);
+  gpu.specularTransform           = makeGpuUvTransform(material.raw.specular);
+  gpu.specularColorTransform      = makeGpuUvTransform(material.raw.specularColor);
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 

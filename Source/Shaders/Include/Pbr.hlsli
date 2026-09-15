@@ -30,15 +30,18 @@ float calcLocalShadowFactor(
 
 // Перевод baseColor/metalness/roughness в albedo и F0.
 // Диэлектрический F0 выводится из IOR (0.04 при 1.5) и масштабируется
-// факторами KHR_materials_specular; металлы отражают базовым цветом.
-PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample)
+// факторами и текстурами KHR_materials_specular; металлы отражают базовым цветом.
+PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample, float specular, float3 specularColor)
 {
   const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
 
   float roughness = material.metallicRoughnessFactor.y;
   float metalness = material.metallicRoughnessFactor.x;
   float iorF0 = pow(saturate((material.ior - 1.0f) / (material.ior + 1.0f)), 2.0f);
-  float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * material.specularColorFactor.a;
+  // KHR_materials_specular: strength = factor (specularColorFactor.a) * specular texture alpha,
+  // F0 color = factor (rgb) * specular color texture (sRGB decoded).
+  float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * specularColor
+      * material.specularColorFactor.a * specular;
 
   if (hasMR)
   {

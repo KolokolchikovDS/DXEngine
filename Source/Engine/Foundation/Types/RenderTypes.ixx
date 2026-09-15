@@ -82,7 +82,9 @@ export namespace core
     Normal,
     MetallicRoughness,
     SpecGloss,
-    Occlusion
+    Occlusion,
+    Specular,      // KHR_materials_specular strength, alpha channel, linear
+    SpecularColor  // KHR_materials_specular F0 color, sRGB
   };
 
   struct DecodedTextureData
@@ -152,6 +154,8 @@ export namespace core
     TextureSlot normal;
     TextureSlot occlusion;
     TextureSlot emissive;
+    TextureSlot specular;
+    TextureSlot specularColor;
 
     Vec4 baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
     float metallicFactor{1.0f};

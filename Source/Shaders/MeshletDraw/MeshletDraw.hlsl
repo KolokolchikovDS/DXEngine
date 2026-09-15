@@ -400,7 +400,24 @@ PSOutput PS(PixelInput input)
                         ? sampleMaterialTexture(material.metallicRoughnessTextureIndex, mrUv, material.flags)
                         : float4(0.0f, 0.0f, 0.0f, 0.0f);
 
-  const PbrMaterial pbrMaterial = resolvePbrMaterial(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample);
+  // KHR_materials_specular: the strength texture carries its value in the alpha channel, the
+  // optional F0 color texture in rgb. Untextured slots leave the factors as they are.
+  float specularStrength = 1.0f;
+  if (material.flags & MATERIAL_FLAG_HAS_SPECULAR)
+  {
+    float2 specularUv = resolveMaterialUv(input.uv, input.uv1, material.specularTransform);
+    specularStrength  = sampleMaterialTexture(material.specularTextureIndex, specularUv, material.flags).a;
+  }
+
+  float3 specularColor = 1.0f;
+  if (material.flags & MATERIAL_FLAG_HAS_SPECULAR_COLOR)
+  {
+    float2 specularColorUv = resolveMaterialUv(input.uv, input.uv1, material.specularColorTransform);
+    specularColor          = sampleMaterialTexture(material.specularColorTextureIndex, specularColorUv, material.flags).rgb;
+  }
+
+  const PbrMaterial pbrMaterial =
+      resolvePbrMaterial(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {

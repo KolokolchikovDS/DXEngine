@@ -19,12 +19,16 @@ namespace asset
         case core::ETextureSemantic::BaseColor:
         case core::ETextureSemantic::Emissive:
         case core::ETextureSemantic::SpecGloss:
+        case core::ETextureSemantic::SpecularColor:
           return DXGI_FORMAT_BC7_UNORM_SRGB;
         case core::ETextureSemantic::Normal:
         case core::ETextureSemantic::MetallicRoughness:
           return DXGI_FORMAT_BC5_UNORM;
         case core::ETextureSemantic::Occlusion:
           return DXGI_FORMAT_BC4_UNORM;
+        // BC7 keeps the alpha channel: the specular strength lives there.
+        case core::ETextureSemantic::Specular:
+          return DXGI_FORMAT_BC7_UNORM;
       }
       return DXGI_FORMAT_UNKNOWN;
     }
@@ -158,7 +162,7 @@ namespace asset
     }
 
     if (semantic == core::ETextureSemantic::BaseColor || semantic == core::ETextureSemantic::Emissive ||
-      semantic == core::ETextureSemantic::SpecGloss)
+      semantic == core::ETextureSemantic::SpecGloss || semantic == core::ETextureSemantic::SpecularColor)
     {
       const auto sRGBFormat = DirectX::MakeSRGB(finalFormat);
       if (sRGBFormat != finalFormat)

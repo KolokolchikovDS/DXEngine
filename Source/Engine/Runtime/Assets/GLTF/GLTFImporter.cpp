@@ -325,6 +325,8 @@ namespace
     material.normal            = core::TextureSlot{};
     material.occlusion         = core::TextureSlot{};
     material.emissive          = core::TextureSlot{};
+    material.specular          = core::TextureSlot{};
+    material.specularColor     = core::TextureSlot{};
   }
 
   bool matchesSignature(const std::byte* data, std::initializer_list<uint8> signature)
@@ -530,8 +532,10 @@ namespace
       result.specularFactor      = mat.specular->specularFactor;
       result.specularColorFactor = {mat.specular->specularColorFactor[0], mat.specular->specularColorFactor[1],
                                     mat.specular->specularColorFactor[2]};
-      if (mat.specular->specularTexture.has_value() || mat.specular->specularColorTexture.has_value())
-        logWarning("KHR_materials_specular textures are not supported, using factors only: ", result.debugName);
+      if (mat.specular->specularTexture.has_value())
+        fillTextureSlot(result.specular, *mat.specular->specularTexture, asset, result.debugName);
+      if (mat.specular->specularColorTexture.has_value())
+        fillTextureSlot(result.specularColor, *mat.specular->specularColorTexture, asset, result.debugName);
     }
 
     if (mat.specularGlossiness)

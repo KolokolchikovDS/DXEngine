@@ -358,6 +358,8 @@ enum
   MATERIAL_FLAG_UNLIT = 1 << 9,
   MATERIAL_FLAG_SAMPLER_POINT = 1 << 10,
   MATERIAL_FLAG_SAMPLER_CLAMP = 1 << 11,
+  MATERIAL_FLAG_HAS_SPECULAR = 1 << 12,
+  MATERIAL_FLAG_HAS_SPECULAR_COLOR = 1 << 13,
 };
 
 // Which half of the visible meshlet list a draw pass consumes: the rasterizer backface cull
@@ -386,6 +388,8 @@ struct GpuMaterialData
   UINT32 normalTextureIndex;
   UINT32 occlusionTextureIndex;
   UINT32 emissiveTextureIndex;
+  UINT32 specularTextureIndex;     // KHR_materials_specular strength, alpha channel
+  UINT32 specularColorTextureIndex; // KHR_materials_specular F0 color, sRGB
   UINT32 flags;
   FLOAT4 baseColorFactor;
   FLOAT4 emissiveFactor;
@@ -405,4 +409,6 @@ struct GpuMaterialData
   GpuUvTransform normalTransform;
   GpuUvTransform occlusionTransform;
   GpuUvTransform emissiveTransform;
+  GpuUvTransform specularTransform;
+  GpuUvTransform specularColorTransform;
 };
