@@ -53,14 +53,16 @@
 // ---------- Environment map (image-based lighting) ----------
 // Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
 // Resources folder; the first one is the default. Empty string keeps the procedural sky.
-// Poly Haven HDRIs (CC0, dl.polyhaven.org): an outdoor sky, or a studio with visible
-// lamps that matches the Khronos glTF sample environments.
-#define ENVIRONMENT_ASSET "Environments/kloppenheim_06_puresky_1k.hdr"
-#define ENVIRONMENT_ASSET_STUDIO "Environments/studio_small_03_1k.hdr"
+// Poly Haven HDRIs (CC0, dl.polyhaven.org): a landscape with a partly cloudy sky, or a
+// studio with visible lamps that matches the Khronos glTF sample environments. Avoid the
+// "*_puresky" captures here: their lower hemisphere is a mirrored, ground-less placeholder
+// that reads as a washed out glare when it ends up behind the scene.
+#define ENVIRONMENT_ASSET "Environments/kloofendal_48d_partly_cloudy_2k.hdr"
+#define ENVIRONMENT_ASSET_STUDIO "Environments/studio_small_03_2k.hdr"
 
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.
-#define ENVIRONMENT_CUBE_SIZE 256
+#define ENVIRONMENT_CUBE_SIZE 512
 #define ENVIRONMENT_CUBE_MIPS 7
 #define ENVIRONMENT_IRRADIANCE_SIZE 32
 #define ENVIRONMENT_PREFILTER_SAMPLES 128
