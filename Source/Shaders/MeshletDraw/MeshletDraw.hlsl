@@ -9,6 +9,7 @@
 cbuffer PushConstants : register(b0)
 {
   uint g_drawListIndex;
+  uint g_materialClass; // MATERIAL_CLASS_* : which side of the list this dispatch draws
 };
 
 cbuffer ConstantBuffer : register(b1)
@@ -247,7 +248,16 @@ void MS(
   else
     meshletRi = g_transparentMeshletRenderItems[clampedMeshletIdx];
 
-  uint2 vertexTriangleCount = calcVertexTriangleCount(meshletRi.packedCounts, isValidMeshlet);
+  GpuMaterialData material = g_materials[meshletRi.materialIndex];
+  bool msDoubleSided       = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0;
+
+  // The opaque list is dispatched once per material class: single-sided geometry draws with the
+  // hardware backface cull, two-sided materials with the cull-free pipeline. Each dispatch emits
+  // only its own class, so the union is the whole list.
+  const bool materialClassMatches = (g_materialClass == MATERIAL_CLASS_ALL) ||
+                                    (msDoubleSided == (g_materialClass == MATERIAL_CLASS_DOUBLE_SIDED));
+
+  uint2 vertexTriangleCount = calcVertexTriangleCount(meshletRi.packedCounts, isValidMeshlet && materialClassMatches);
   uint vertexCount = vertexTriangleCount.x;
   uint triangleCount = vertexTriangleCount.y;
   
@@ -256,14 +266,12 @@ void MS(
   float4x4 instanceMvp = g_visibleInstanceMatrices[meshletRi.instanceIdx].mvp;
   float4x4 world       = g_visibleInstanceMatrices[meshletRi.instanceIdx].world;
 
-  uint materialIndex = meshletRi.materialIndex;
-  GpuMaterialData material = g_materials[materialIndex];
-  bool msDoubleSided = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0;
-
   // A negative determinant mirrors the instance (glTF negative scale), which inverts the projected
   // winding: emitting those triangles reversed keeps the software cull, the rasterizer cull and
   // SV_IsFrontFace consistent with the instance's face orientation.
   const bool mirroredInstance = determinant((float3x3)world) < 0.0f;
+
+  uint materialIndex = meshletRi.materialIndex;
 
   [flatten] if (gtid < vertexCount)
   {

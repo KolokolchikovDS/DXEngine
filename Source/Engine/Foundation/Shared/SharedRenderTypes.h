@@ -360,6 +360,15 @@ enum
   MATERIAL_FLAG_SAMPLER_CLAMP = 1 << 11,
 };
 
+// Which half of the visible meshlet list a draw pass consumes: the rasterizer backface cull
+// needs two-sided materials in a cull-free pipeline, so the list is drawn once per class.
+enum
+{
+  MATERIAL_CLASS_SINGLE_SIDED = 0,
+  MATERIAL_CLASS_DOUBLE_SIDED = 1,
+  MATERIAL_CLASS_ALL = 2,
+};
+
 // Per-texture UV mapping from glTF: effective texCoord channel plus the
 // KHR_texture_transform (offset/scale/rotation, spec order: offset + R * S * uv).
 struct GpuUvTransform

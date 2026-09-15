@@ -25,7 +25,7 @@ namespace gfx
               .setWireframeVariant(true)
               .setDoubleSidedVariant(true)
               .setRendersToScene(true)
-              .addResource(pushConstantsDesc(sizeof(uint32)))
+              .addResource(pushConstantsDesc(sizeof(uint32) * 2))
               .addResource(constantBufferDesc(EBufferInstance::FrameData))
               .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexPositions))
               .addResource(rawBufferSrvDesc(EBufferInstance::MeshletVertexAttributes))
@@ -99,9 +99,27 @@ namespace gfx
         constexpr uint32 opaqueDrawListIndex      = 0;
         constexpr uint32 transparentDrawListIndex = 1;
 
-        cmdList->setMeshletState(buildState(opaquePipeline));
-        cmdList->setPushConstants(&opaqueDrawListIndex, sizeof(uint32));
-        cmdList->dispatchMeshIndirect(0, 1);
+        const auto drawMeshlets = [&](nvrhi::MeshletPipelineHandle pipeline, uint32 drawListIndex, uint32 materialClass)
+        {
+          cmdList->setMeshletState(buildState(pipeline));
+          const uint32 pushConstants[2] = {drawListIndex, materialClass};
+          cmdList->setPushConstants(pushConstants, sizeof(pushConstants));
+          cmdList->dispatchMeshIndirect(drawListIndex * sizeof(DispatchIndirectArgs), 1);
+        };
+
+        if (preview || isWireframe)
+        {
+          // Both debug views draw everything: the preview shows both faces of every material,
+          // the wireframe draws every edge, so both skip the per-class split below.
+          drawMeshlets(opaquePipeline, opaqueDrawListIndex, MATERIAL_CLASS_ALL);
+        }
+        else
+        {
+          // The rasterizer culls backfaces of single-sided geometry, so two-sided materials are
+          // drawn from a separate dispatch through the cull-free pipeline (see MeshletDraw.hlsl).
+          drawMeshlets(pass.meshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_SINGLE_SIDED);
+          drawMeshlets(pass.doubleSidedMeshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_DOUBLE_SIDED);
+        }
 
         // The early pass draws opaque only. Transparents accumulate across both phases
         // (see ResetCounters) and are drawn once by the late pass after all opaque:
@@ -111,15 +129,14 @@ namespace gfx
         if (clearAttachments)
           return;
 
-        cmdList->setMeshletState(buildState(transparentPipeline));
-        cmdList->setPushConstants(&transparentDrawListIndex, sizeof(uint32));
-        cmdList->dispatchMeshIndirect(sizeof(DispatchIndirectArgs), 1);
+        drawMeshlets(transparentPipeline, transparentDrawListIndex, MATERIAL_CLASS_ALL);
       };
 
-      // Backface rejection is done in software per triangle (cullPrimitive) so the
-      // per-material doubleSided flag can be honored; the rasterizer cull stays off.
+      // Single-sided meshlets are culled by hardware backface culling; the per-material
+      // doubleSided flag is honored by routing those materials through the cull-free variant,
+      // and degenerate/near-plane primitives stay with the software cull in the mesh shader.
       nvrhi::RenderState baseState;
-      baseState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+      baseState.rasterState.cullMode = nvrhi::RasterCullMode::Back;
 
       frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), baseState));
     }
