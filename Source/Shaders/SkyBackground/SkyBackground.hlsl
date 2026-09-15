@@ -4,13 +4,18 @@
 #include <Include/Utils.hlsli>
 #include <Include/Environment.hlsli>
 
-cbuffer ConstantBuffer : register(b0)
+cbuffer PushConstants : register(b0)
+{
+  uint g_environmentSourceIndex;
+}
+
+cbuffer ConstantBuffer : register(b1)
 {
   FrameData g_frameData;
 }
 
-TextureCube<float4> g_environmentRadiance : register(t0);
-SamplerState g_linearClampSampler : register(s0);
+Texture2D g_textures[] : register(t0, space1);
+SamplerState g_linearWrapSampler : register(s0);
 
 struct SkyOutput
 {
@@ -40,9 +45,11 @@ float4 PS(SkyOutput input) : SV_TARGET
   if (g_frameData.renderMode != RENDER_MODE_LIT || g_frameData.environmentEnabled == 0)
     discard;
 
+  // Sampled straight from the equirectangular source: the baked cube would blur the
+  // background down to its face resolution, which is far below the screen detail.
   const float3 cameraPosition = g_frameData.renderCameraPosition.xyz;
-  const float3 direction      = normalize(input.farCorner - cameraPosition);
-  const float3 color          = g_environmentRadiance.SampleLevel(g_linearClampSampler, rotateEnvironmentDirection(direction), 0.0f).rgb;
+  const float3 direction      = rotateEnvironmentDirection(normalize(input.farCorner - cameraPosition));
+  const float3 color          = g_textures[g_environmentSourceIndex].SampleLevel(g_linearWrapSampler, equirectUv(direction), 0.0f).rgb;
 
   return float4(color * ENVIRONMENT_SKY_INTENSITY, 1.0f);
 }

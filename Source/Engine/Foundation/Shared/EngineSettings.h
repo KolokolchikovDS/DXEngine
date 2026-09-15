@@ -57,7 +57,7 @@
 // studio with visible lamps that matches the Khronos glTF sample environments. Avoid the
 // "*_puresky" captures here: their lower hemisphere is a mirrored, ground-less placeholder
 // that reads as a washed out glare when it ends up behind the scene.
-#define ENVIRONMENT_ASSET "Environments/kloofendal_48d_partly_cloudy_2k.hdr"
+#define ENVIRONMENT_ASSET "Environments/sky_clouds_sun_8k.hdr"
 #define ENVIRONMENT_ASSET_STUDIO "Environments/studio_small_03_2k.hdr"
 
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is

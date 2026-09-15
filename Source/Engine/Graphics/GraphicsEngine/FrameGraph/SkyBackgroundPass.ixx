@@ -14,13 +14,19 @@ namespace gfx
   {
     CRenderPassDesc passDesc{ERenderPassInstance::SkyBackground, ERenderPassType::Graphics, "SkyBackground"};
     passDesc.setRendersToScene(true)
+            .setUseBindlessTextures(true)
+            .addResource(pushConstantsDesc(sizeof(uint32)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
-            .addResource(textureSrvDesc(ETextureInstance::EnvironmentRadiance))
-            .addResource(samplerDesc(ESamplerInstance::LinearClamp));
+            .addResource(samplerDesc(ESamplerInstance::LinearWrap));
 
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      cmdList->setGraphicsState(createGraphicsState(pass, context.pFrameBuffer));
+      const uint32 sourceIndex = context.environmentSourceIndex;
+
+      auto state = createGraphicsState(pass, context.pFrameBuffer);
+      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
+      cmdList->setGraphicsState(state);
+      cmdList->setPushConstants(&sourceIndex, sizeof(uint32));
 
       nvrhi::DrawArguments args;
       args.vertexCount = 3;
