@@ -108,6 +108,10 @@ namespace asset
     const core::LoadedScene* scene(FStringView name) const;
     FVector<FString> availableScenes() const;
 
+    // Equirectangular source of the environment map, path relative to the deployed Resources
+    // folder. Returns an invalid id when the file is missing or cannot be decoded.
+    core::CGpuTextureId loadEnvironmentTexture(FStringView relativePath);
+
   private:
     enum class ELoadKind : uint8
     {

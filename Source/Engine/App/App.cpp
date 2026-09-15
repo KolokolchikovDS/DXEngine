@@ -1,6 +1,7 @@
 module;
 #include <Core/CheckMacros.h>
 #include <Core/KeyCode.h>
+#include <Shared/EngineSettings.h>
 #include <Shared/SharedRenderTypes.h>
 #include <algorithm>
 #include <cmath>
@@ -128,6 +129,7 @@ app::CApplication::CApplication()
     m_sceneMenu{m_assetManager.fontData(asset::c_defaultFont)}
 {
   m_renderer.init();
+  m_renderer.setEnvironmentTexture(m_assetManager.loadEnvironmentTexture(ENVIRONMENT_ASSET));
   m_ecsScene.init();
   defaultInputRegistration();
 

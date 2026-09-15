@@ -10,6 +10,7 @@ import Engine.Graphics.RenderResourceManager;
 
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.IdsExport;
 
 namespace asset
 {
@@ -34,6 +35,8 @@ namespace asset
     const CMeshAsset*  mesh(FStringView name) const;
     const core::LoadedScene* scene(FStringView name) const;
     FVector<FString> availableScenes() const;
+
+    core::CGpuTextureId loadEnvironmentTexture(FStringView relativePath) { return m_sceneManager.loadEnvironmentTexture(relativePath); }
     
     void loadFont(const FString& fontName);
     void loadAllFonts();

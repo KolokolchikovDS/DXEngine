@@ -29,6 +29,10 @@ namespace asset
         // BC7 keeps the alpha channel: the specular strength lives there.
         case core::ETextureSemantic::Specular:
           return DXGI_FORMAT_BC7_UNORM;
+        // The environment feeds the GPU prefilter and stays uncompressed: block compression
+        // would clamp the HDR range and the equirect source is sampled at its base level.
+        case core::ETextureSemantic::Environment:
+          return DXGI_FORMAT_UNKNOWN;
       }
       return DXGI_FORMAT_UNKNOWN;
     }
@@ -119,7 +123,8 @@ namespace asset
       return {};
     }
 
-    if (raw.encoding != core::EImageEncoding::DDS && scratch.GetMetadata().mipLevels == 1)
+    if (raw.encoding != core::EImageEncoding::DDS && semantic != core::ETextureSemantic::Environment &&
+        scratch.GetMetadata().mipLevels == 1)
     {
       DirectX::ScratchImage mipChain;
       const auto mipResult = DirectX::GenerateMipMaps(scratch.GetImages()[0], DirectX::TEX_FILTER_LINEAR, 0, mipChain);
@@ -161,7 +166,29 @@ namespace asset
       }
     }
 
-    if (semantic == core::ETextureSemantic::BaseColor || semantic == core::ETextureSemantic::Emissive ||
+    if (semantic == core::ETextureSemantic::Environment)
+    {
+      // HDR sources are linear: shrink them to half floats so the upload stays small.
+      if (isHdr && finalFormat == DXGI_FORMAT_R32G32B32A32_FLOAT)
+      {
+        DirectX::ScratchImage converted;
+        const auto convertResult = DirectX::Convert(
+            scratch.GetImages(), scratch.GetImageCount(), scratch.GetMetadata(),
+            DXGI_FORMAT_R16G16B16A16_FLOAT, DirectX::TEX_FILTER_DEFAULT, 0.0f, converted);
+        if (SUCCEEDED(convertResult))
+        {
+          scratch     = std::move(converted);
+          finalFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
+        }
+        else
+          logWarning("Failed to convert environment texture to half floats: ", raw.debugName);
+      }
+      // LDR equirect data comes sRGB-encoded from the file: tag the format instead of
+      // converting the pixels, sampling then decodes to linear in hardware.
+      else if (DirectX::MakeSRGB(finalFormat) != finalFormat)
+        finalFormat = DirectX::MakeSRGB(finalFormat);
+    }
+    else if (semantic == core::ETextureSemantic::BaseColor || semantic == core::ETextureSemantic::Emissive ||
       semantic == core::ETextureSemantic::SpecGloss || semantic == core::ETextureSemantic::SpecularColor)
     {
       const auto sRGBFormat = DirectX::MakeSRGB(finalFormat);

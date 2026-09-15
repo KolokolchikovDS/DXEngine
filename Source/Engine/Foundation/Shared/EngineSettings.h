@@ -50,6 +50,11 @@
 #define IBL_SPECULAR_INTENSITY 1.0f
 #define IBL_SUN_DISK_INTENSITY_SCALE 0.25f
 
+// ---------- Environment map (image-based lighting) ----------
+// Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
+// Resources folder. Empty string keeps the procedural sky.
+#define ENVIRONMENT_ASSET "Skybox/skybox_basic_sky/textures/Scene_-_Root_diffuse.jpeg"
+
 // ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048
 #define SHADOW_DISTANCE 400.0f

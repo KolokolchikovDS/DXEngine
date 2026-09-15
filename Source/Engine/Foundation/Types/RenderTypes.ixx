@@ -84,7 +84,8 @@ export namespace core
     SpecGloss,
     Occlusion,
     Specular,      // KHR_materials_specular strength, alpha channel, linear
-    SpecularColor  // KHR_materials_specular F0 color, sRGB
+    SpecularColor, // KHR_materials_specular F0 color, sRGB
+    Environment    // equirectangular environment map for image-based lighting, linear, uncompressed
   };
 
   struct DecodedTextureData
