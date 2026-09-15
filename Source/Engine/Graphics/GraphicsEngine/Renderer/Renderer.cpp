@@ -76,6 +76,7 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   m_renderResources.setUpscalerState(jitterOffset, upscalerAllowed, outputResolution);
 
   beginFrame();
+  m_renderResources.setEnvironmentEnabled(m_environmentTexture != core::CGpuTextureId::invalid());
   m_renderResources.updateResources(renderInfo, m_frameManager.sceneFramebufferInfo());
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);

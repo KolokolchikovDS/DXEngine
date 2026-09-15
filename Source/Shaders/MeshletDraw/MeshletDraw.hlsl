@@ -4,6 +4,7 @@
 
 #define ML_NAMESPACE
 #include "Include/ml.hlsli"
+#define PBR_ENVIRONMENT
 #include "Include/Pbr.hlsli"
 
 cbuffer PushConstants : register(b0)
@@ -37,6 +38,8 @@ Texture2D g_textures[] : register(t0, space1);
 Texture2D<float> g_sunShadowMap : register(t8);
 Texture2D<float> g_localShadowAtlas : register(t9);
 Texture2D<float> g_ssaoHistory : register(t10);
+TextureCube<float4> g_environmentRadiance : register(t11);
+TextureCube<float4> g_environmentIrradiance : register(t12);
 
 struct MeshOutput
 {
@@ -454,7 +457,13 @@ PSOutput PS(PixelInput input)
 
   output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
 
-  float3 ambient = calcAmbientIbl(pbrMaterial, shadingNormal, viewDir, ao, g_frameData.sun);
+  float3 ambient;
+#ifdef PBR_ENVIRONMENT
+  if (g_frameData.environmentEnabled != 0)
+    ambient = calcEnvironmentIbl(pbrMaterial, shadingNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
+  else
+#endif
+    ambient = calcAmbientIbl(pbrMaterial, shadingNormal, viewDir, ao, g_frameData.sun);
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
   float sunShadowFactor = calcSunShadowFactor(
       input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);

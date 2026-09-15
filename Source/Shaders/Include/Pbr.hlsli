@@ -346,9 +346,46 @@ float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearR
 
 // Полный image-based ambient: диффуз от irradiance плюс зеркальный от префильтра.
 // AO действует на обе части; металлы получают ambient через F0 (albedo у них ноль).
+#ifdef PBR_ENVIRONMENT
+// Baked environment cubemaps: the irradiance cube holds the cosine convolution (E / PI), the
+// radiance chain one prefiltered level per roughness step. The caller owns the bindings.
+float3 rotateEnvironmentDirection(float3 direction)
+{
+  const float angle  = radians(ENVIRONMENT_ROTATION_DEGREES);
+  const float sine   = sin(angle);
+  const float cosine = cos(angle);
+  return float3(direction.x * cosine - direction.z * sine, direction.y, direction.x * sine + direction.z * cosine);
+}
+
+float3 sampleEnvironmentSpecular(TextureCube<float4> radiance, SamplerState linearClamp, float3 reflectDir, float linearRoughness)
+{
+  const float mip = saturate(linearRoughness) * float(ENVIRONMENT_CUBE_MIPS - 1);
+  return radiance.SampleLevel(linearClamp, rotateEnvironmentDirection(reflectDir), mip).rgb;
+}
+
+float3 sampleEnvironmentIrradiance(TextureCube<float4> irradiance, SamplerState linearClamp, float3 normal)
+{
+  return irradiance.SampleLevel(linearClamp, rotateEnvironmentDirection(normal), 0.0f).rgb;
+}
+
+float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 viewDir, float ao,
+                          TextureCube<float4> radiance, TextureCube<float4> irradiance, SamplerState linearClamp)
+{
+  const float viewAngleCos = saturate(dot(normal, viewDir));
+
+  const float3 diffuseIbl = material.albedo * sampleEnvironmentIrradiance(irradiance, linearClamp, normal) * ENVIRONMENT_DIFFUSE_INTENSITY;
+
+  const float3 reflectDir  = normalize(reflect(-viewDir, normal));
+  const float3 prefiltered = sampleEnvironmentSpecular(radiance, linearClamp, reflectDir, material.linearRoughness) * ENVIRONMENT_SPECULAR_INTENSITY;
+  const float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
+
+  return (diffuseIbl + specularIbl) * ao;
+}
+#endif
+
 float3 calcAmbientIbl(PbrMaterial material, float3 normal, float3 viewDir, float ao, SunData sun)
 {
-  float viewAngleCos = saturate(dot(normal, viewDir));
+  const float viewAngleCos = saturate(dot(normal, viewDir));
 
   float3 diffuseIbl = material.albedo * sampleDiffuseIrradiance(normal, sun);
 

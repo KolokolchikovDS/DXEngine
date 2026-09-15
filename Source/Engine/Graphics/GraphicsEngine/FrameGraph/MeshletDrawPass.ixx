@@ -38,6 +38,8 @@ namespace gfx
               .addResource(textureSrvDesc(ETextureInstance::SunShadowMap))
               .addResource(textureSrvDesc(ETextureInstance::LocalShadowAtlas))
               .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
+              .addResource(textureSrvDesc(ETextureInstance::EnvironmentRadiance))
+              .addResource(textureSrvDesc(ETextureInstance::EnvironmentIrradiance))
               .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(samplerDesc(ESamplerInstance::PointWrap))

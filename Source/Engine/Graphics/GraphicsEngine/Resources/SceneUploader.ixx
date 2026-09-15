@@ -29,6 +29,8 @@ namespace gfx
       m_outputResolution = outputResolution;
     }
 
+    void setEnvironmentEnabled(bool enabled) noexcept { m_environmentEnabled = enabled; }
+
     Vec2 jitterOffset() const noexcept { return m_jitterOffset; }
     bool upscalerEnabled() const noexcept { return m_upscalerEnabled; }
     const Matrix& prevRenderViewProj() const noexcept { return m_prevRenderViewProj; }
@@ -52,7 +54,8 @@ namespace gfx
     uint32 m_maxVisibleMeshlets = 0;
     Matrix m_prevRenderViewProj; // identity until the second rendered frame
     Vec2 m_jitterOffset;
-    bool m_upscalerEnabled = false;
+    bool m_upscalerEnabled  = false;
+    bool m_environmentEnabled = false;
     Vec2 m_outputResolution;
     FVector<nvrhi::CommandListHandle> m_commandLists;
   };

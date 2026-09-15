@@ -54,6 +54,8 @@ namespace gfx
       m_uploader.setUpscalerState(jitterOffset, enabled, outputResolution);
     }
 
+    void setEnvironmentEnabled(bool enabled) { m_uploader.setEnvironmentEnabled(enabled); }
+
     Vec2 currentJitterOffset() const { return m_uploader.jitterOffset(); }
     const Matrix& prevRenderViewProj() const { return m_uploader.prevRenderViewProj(); }
 

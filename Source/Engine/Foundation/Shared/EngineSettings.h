@@ -62,6 +62,12 @@
 #define ENVIRONMENT_IRRADIANCE_SIZE 32
 #define ENVIRONMENT_PREFILTER_SAMPLES 128
 
+// Lighting response of the baked environment: the diffuse term uses the irradiance cube,
+// the specular one the prefiltered radiance chain.
+#define ENVIRONMENT_DIFFUSE_INTENSITY 1.0f
+#define ENVIRONMENT_SPECULAR_INTENSITY 1.0f
+#define ENVIRONMENT_ROTATION_DEGREES 0.0f
+
 // ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048
 #define SHADOW_DISTANCE 400.0f

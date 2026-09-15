@@ -202,7 +202,7 @@ struct FrameData
   LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
   UINT32 localShadowCasterCount;
   UINT32 ssaoEnabled; // 0 = skip SSAO sampling (history goes stale but unused)
-  float padding7_0;
+  UINT32 environmentEnabled; // 0 keeps the procedural sky, 1 samples the baked cubemaps
   float padding7_1;
 };
 
