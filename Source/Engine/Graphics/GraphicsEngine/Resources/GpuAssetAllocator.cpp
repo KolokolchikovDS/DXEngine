@@ -18,11 +18,16 @@ import Engine.Foundation.Logger;
 
 constexpr size_t c_bindlessTextureCapacity = 256;
 
+// Hard limit of the material texture table, baked into the bindless layout at creation:
+// the table itself starts at c_bindlessTextureCapacity and grows on demand up to this.
+// Large scenes (bistro publishes 332 textures) need the growth path to actually work.
+constexpr size_t c_bindlessTextureMaxCapacity = 4096;
+
 
 gfx::CGpuAssetAllocator::CGpuAssetAllocator(nvrhi::DeviceHandle device, CBufferManager& bufferManager)
   : m_device{device},
     m_bufferManager{bufferManager},
-    m_bindlessTextures{m_device, c_bindlessTextureCapacity, "AssetTextures"}
+    m_bindlessTextures{m_device, c_bindlessTextureCapacity, c_bindlessTextureMaxCapacity, "AssetTextures"}
 {
   auto cmdList = m_device->createCommandList();
   cmdList->open();

@@ -14,7 +14,7 @@ namespace gfx
   public:
     CBindlessTextureArray() = default;
 
-    explicit CBindlessTextureArray(nvrhi::DeviceHandle device, uint32 initialCapacity, const FString& debugName);
+    explicit CBindlessTextureArray(nvrhi::DeviceHandle device, uint32 initialCapacity, uint32 maxCapacity, const FString& debugName);
 
     uint32 allocate(nvrhi::TextureHandle texture);
     uint32 count() const noexcept { return static_cast<uint32>(m_textures.size()); }
@@ -28,19 +28,23 @@ namespace gfx
 
     nvrhi::DeviceHandle m_device;
     uint32 m_capacity = 0;
+    uint32 m_maxCapacity = 0;
     nvrhi::BindingLayoutHandle m_bindlessLayout;
     nvrhi::DescriptorTableHandle m_descriptorTable;
     FVector<nvrhi::TextureHandle> m_textures;
   };
 
-  CBindlessTextureArray::CBindlessTextureArray(nvrhi::DeviceHandle device, uint32 initialCapacity, const FString& debugName)
+  CBindlessTextureArray::CBindlessTextureArray(nvrhi::DeviceHandle device, uint32 initialCapacity, uint32 maxCapacity, const FString& debugName)
     : m_device{device},
-      m_capacity{initialCapacity}
+      m_capacity{initialCapacity},
+      m_maxCapacity{maxCapacity}
   {
+    CHECK_MSG(maxCapacity >= initialCapacity, "Bindless texture capacity exceeds its maximum")
+
     auto desc = nvrhi::BindlessLayoutDesc{}
                 .setVisibility(nvrhi::ShaderType::All)
                 .addRegisterSpace(nvrhi::BindingLayoutItem::Texture_SRV(1))
-                .setMaxCapacity(initialCapacity);
+                .setMaxCapacity(maxCapacity);
     m_bindlessLayout = m_device->createBindlessLayout(desc);
     CHECK_MSG(m_bindlessLayout, "Failed to create bindless layout: " + debugName)
 
@@ -67,6 +71,8 @@ namespace gfx
   {
     auto newCapacity = std::max(neededCapacity, m_capacity * 2);
     newCapacity      = std::max(newCapacity, 16u);
+
+    CHECK_MSG(newCapacity <= m_maxCapacity, "Material texture table is full: raise the bindless capacity")
 
     m_device->resizeDescriptorTable(m_descriptorTable, newCapacity, true);
     m_capacity = newCapacity;
