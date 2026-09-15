@@ -155,14 +155,19 @@ def write_preview(path, rgb, exposure=1.0):
     print('preview:', path, width, 'x', height)
 
 
-source, output = sys.argv[1], sys.argv[2]
-preview = sys.argv[3] if len(sys.argv) > 3 else None
+def main():
+    source, output = sys.argv[1], sys.argv[2]
+    preview = sys.argv[3] if len(sys.argv) > 3 else None
 
-width, height, rgbe = read_hdr(source)
-print('source:', source, width, 'x', height)
-rgb = decode_rgbe(rgbe)
-result = build_groundless(rgb)
-write_hdr_flat(output, encode_rgbe(result))
-print('wrote:', output)
-if preview:
-    write_preview(preview, result, 1.0)
+    width, height, rgbe = read_hdr(source)
+    print('source:', source, width, 'x', height)
+    rgb = decode_rgbe(rgbe)
+    result = build_groundless(rgb)
+    write_hdr_flat(output, encode_rgbe(result))
+    print('wrote:', output)
+    if preview:
+        write_preview(preview, result, 1.0)
+
+
+if __name__ == '__main__':
+    main()
