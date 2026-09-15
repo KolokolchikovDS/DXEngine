@@ -15,3 +15,6 @@ build/
 .vs/
 .idea/
 *.pdb
+# Python tooling cache
+__pycache__/
+*.pyc
