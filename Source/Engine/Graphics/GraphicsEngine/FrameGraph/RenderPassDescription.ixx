@@ -60,6 +60,7 @@ export namespace gfx
     ETextureInstance texture   = ETextureInstance::Undefined;
     ESamplerInstance sampler   = ESamplerInstance::Undefined;
     uint32 mipSlice            = c_allMips;
+    uint32 arraySlices         = 1;
   };
 
   class CRenderPassDesc
@@ -175,10 +176,11 @@ export namespace gfx
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture, .texture = texture};
   }
 
-  constexpr ResourceDesc textureUavMipDesc(ETextureInstance texture, uint32 mipSlice)
+  constexpr ResourceDesc textureUavMipDesc(ETextureInstance texture, uint32 mipSlice, uint32 arraySlices = 1)
   {
     ResourceDesc desc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture, .texture = texture};
-    desc.mipSlice = mipSlice;
+    desc.mipSlice    = mipSlice;
+    desc.arraySlices = arraySlices;
     return desc;
   }
 

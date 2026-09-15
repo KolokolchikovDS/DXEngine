@@ -59,6 +59,12 @@ namespace gfx
     // export color + motion, and pipelines require matching attachments.
     LocalShadowDummy0,
     LocalShadowDummy1,
+
+    // Environment map baked from the equirectangular source: the base cube holds mip 0 only,
+    // the radiance chain is prefiltered per roughness level, the irradiance cube the diffuse term.
+    EnvironmentBase,
+    EnvironmentRadiance,
+    EnvironmentIrradiance,
   };
 
   export class CTextureManager

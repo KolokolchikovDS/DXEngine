@@ -21,7 +21,12 @@ namespace gfx
       nvrhi::BindingLayoutHandle,
       const CRenderPassDesc&);
 
-  export nvrhi::ComputePipelineHandle createComputePipeline(nvrhi::DeviceHandle, nvrhi::BindingLayoutHandle, const CRenderPassDesc&, CShaderFactory&);
+  export nvrhi::ComputePipelineHandle createComputePipeline(
+      nvrhi::DeviceHandle,
+      nvrhi::BindingLayoutHandle,
+      const CRenderPassDesc&,
+      CShaderFactory&,
+      nvrhi::BindingLayoutHandle bindlessLayout = nullptr);
 
   export nvrhi::MeshletPipelineHandle createMeshletPipeline(
       nvrhi::DeviceHandle,

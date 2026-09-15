@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include "Shared/SharedRenderTypes.h"
+#include "Shared/EngineSettings.h"
 #include <Core/CheckMacros.h>
 module Engine.Graphics.TextureManager;
 
@@ -91,6 +92,32 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   makeXegtaoFlatDesc(ETextureInstance::XegtaoAOPong, "XegtaoAOPong", nvrhi::Format::R8_UINT);
   // Packed depth edges for the denoiser.
   makeXegtaoFlatDesc(ETextureInstance::XegtaoEdges, "XegtaoEdges", nvrhi::Format::R8_UNORM);
+
+  // Environment map baked from the equirectangular source. Half floats keep the HDR
+  // range of the source; the radiance chain carries one mip per roughness level.
+  auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.dimension        = nvrhi::TextureDimension::TextureCube;
+    desc.width            = size;
+    desc.height           = size;
+    desc.arraySize        = 6;
+    desc.mipLevels        = mips;
+    desc.format           = nvrhi::Format::RGBA16_FLOAT;
+    desc.debugName        = name;
+    desc.isRenderTarget   = false;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    return desc;
+  };
+  textureInserter(ETextureInstance::EnvironmentBase,
+                  textureCreator(makeEnvironmentCubeDesc("EnvironmentBase", ENVIRONMENT_CUBE_SIZE, 1)));
+  textureInserter(ETextureInstance::EnvironmentRadiance,
+                  textureCreator(makeEnvironmentCubeDesc("EnvironmentRadiance", ENVIRONMENT_CUBE_SIZE, ENVIRONMENT_CUBE_MIPS)));
+  textureInserter(ETextureInstance::EnvironmentIrradiance,
+                  textureCreator(makeEnvironmentCubeDesc("EnvironmentIrradiance", ENVIRONMENT_IRRADIANCE_SIZE, 1)));
 
   auto sunShadowDesc = nvrhi::TextureDesc{};
   sunShadowDesc.width            = SHADOW_MAP_SIZE;

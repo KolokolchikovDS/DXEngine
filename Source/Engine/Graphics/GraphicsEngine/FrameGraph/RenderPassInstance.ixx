@@ -6,6 +6,9 @@ namespace gfx
   {
     Undefined,
 
+    // One-shot bake of the environment cubemaps; runs before everything that samples them.
+    EnvironmentBake,
+
     // Brute-force shadow wave (scratch buffers, consumed by the shadow depth passes).
     InstanceCullShadow,
     MeshletCullArgsShadow,

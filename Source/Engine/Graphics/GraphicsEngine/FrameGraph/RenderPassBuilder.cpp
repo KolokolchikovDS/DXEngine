@@ -43,7 +43,7 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     case ERenderPassType::None:
       break;
     case ERenderPassType::Compute:
-      pipeline = createComputePipeline(m_device, bindingLayout, passDesc, m_shaderFactory);
+      pipeline = createComputePipeline(m_device, bindingLayout, passDesc, m_shaderFactory, bindlessLayout);
       break;
     case ERenderPassType::Meshlet:
       pipeline = createMeshletPipeline(m_device, bindingLayout, passDesc, fbInfo, std::move(renderState), m_shaderFactory, bindlessLayout);

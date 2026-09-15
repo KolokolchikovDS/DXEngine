@@ -39,6 +39,10 @@ export namespace gfx
     uint32 cullingFlags = 0;
     bool gpuStatsEnabled = false;
     bool ssaoEnabled = true;
+    // Set on the frames in which the environment cubemaps still have to be baked from the
+    // equirectangular source; the bake passes early out once it is done.
+    bool environmentBakePending = false;
+    uint32 environmentSourceIndex = 0;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;

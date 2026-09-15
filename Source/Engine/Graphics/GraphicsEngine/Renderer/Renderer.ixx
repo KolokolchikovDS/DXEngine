@@ -39,7 +39,11 @@ namespace gfx
     void onWindowSizeChanged(int32 width, int32 height);
 
     // Equirectangular source of the environment map; invalid keeps the procedural sky.
-    void setEnvironmentTexture(core::CGpuTextureId texture) { m_environmentTexture = texture; }
+    void setEnvironmentTexture(core::CGpuTextureId texture)
+    {
+      m_environmentTexture     = texture;
+      m_environmentBakePending = texture != core::CGpuTextureId::invalid();
+    }
     core::CGpuTextureId environmentTexture() const noexcept { return m_environmentTexture; }
 
     void setUpscalerMode(EDlssMode mode);
@@ -61,5 +65,6 @@ namespace gfx
     EventHandler<int32, int32> m_windowsResizedEvent;
     size_t m_frameIndex = 0;
     core::CGpuTextureId m_environmentTexture = core::CGpuTextureId::invalid();
+    bool m_environmentBakePending = false;
   };
 }

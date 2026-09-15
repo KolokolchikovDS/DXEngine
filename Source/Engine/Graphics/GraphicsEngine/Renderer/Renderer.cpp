@@ -101,6 +101,11 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.renderProj          = renderInfo.camera.proj;
   context.prevRenderViewProj  = m_renderResources.prevRenderViewProj();
 
+  context.environmentBakePending = m_environmentBakePending;
+  context.environmentSourceIndex = m_environmentTexture != core::CGpuTextureId::invalid()
+                                       ? m_renderResources.textureDescriptorIndex(m_environmentTexture)
+                                       : 0;
+
   context.counts.instanceCount   = renderInfo.instanceTransforms.size();
   context.counts.glyphCount      = renderInfo.characters.size();
   context.counts.glyphGroups     = m_renderResources.textGroupCount();
@@ -122,6 +127,10 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
     dx12::ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, dx12::c_gpuColor};
     m_frameGraph.render(cmdList, context);
   }
+
+  // The bake passes are registered unconditionally and early out on the flag, so a frame that
+  // saw it set is the frame that baked the cubemaps.
+  m_environmentBakePending = false;
 
   cmdList->close();
   pDevice->executeCommandList(cmdList);

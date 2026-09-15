@@ -55,6 +55,13 @@
 // Resources folder. Empty string keeps the procedural sky.
 #define ENVIRONMENT_ASSET "Skybox/skybox_basic_sky/textures/Scene_-_Root_diffuse.jpeg"
 
+// Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
+// prefiltered per roughness level and the irradiance cube stores the cosine convolution.
+#define ENVIRONMENT_CUBE_SIZE 256
+#define ENVIRONMENT_CUBE_MIPS 7
+#define ENVIRONMENT_IRRADIANCE_SIZE 32
+#define ENVIRONMENT_PREFILTER_SAMPLES 128
+
 // ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048
 #define SHADOW_DISTANCE 400.0f

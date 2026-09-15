@@ -4,6 +4,7 @@ import Engine.Graphics.FrameGraph;
 import Engine.Graphics.RenderPassBuilder;
 import Engine.Graphics.DLSS;
 
+import Engine.Graphics.EnvironmentBakePassRegistry;
 import Engine.Graphics.InstanceCullPassRegistry;
 import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
@@ -30,6 +31,9 @@ namespace gfx
 {
   export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager)
   {
+    // Environment first: the scene draws below sample the baked cubemaps.
+    registerEnvironmentBakePass(builder, frameGraph);
+
     // Shadow wave first: brute-force shadow-LOD set over CPU-kept instances while
     // the culling buffers are scratch. The shadow depth passes below consume it;
     // the early wave clears and overwrites everything afterwards.

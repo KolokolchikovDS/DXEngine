@@ -154,7 +154,7 @@ namespace
               auto textureHandle = resources.textureHandle(resourceDesc.texture);
               if (resourceDesc.mipSlice == c_allMips)
                 return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle);
-              const nvrhi::TextureSubresourceSet mipSlice{resourceDesc.mipSlice, 1, 0, 1};
+              const nvrhi::TextureSubresourceSet mipSlice{resourceDesc.mipSlice, 1, 0, resourceDesc.arraySlices};
               return nvrhi::BindingSetItem::Texture_UAV(slots.uav++, textureHandle, nvrhi::Format::UNKNOWN, mipSlice);
             }
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
@@ -255,11 +255,15 @@ nvrhi::ComputePipelineHandle gfx::createComputePipeline(
     nvrhi::DeviceHandle device,
     nvrhi::BindingLayoutHandle layout,
     const CRenderPassDesc& desc,
-    CShaderFactory& shaderFactory)
+    CShaderFactory& shaderFactory,
+    nvrhi::BindingLayoutHandle bindlessLayout)
 {
   auto psoDesc = nvrhi::ComputePipelineDesc{}
                  .setComputeShader(createShader(shaderFactory, desc.shaderName(), nvrhi::ShaderType::Compute))
                  .addBindingLayout(layout);
+
+  if (bindlessLayout)
+    psoDesc.addBindingLayout(bindlessLayout);
 
   auto result = device->createComputePipeline(psoDesc);
   CHECK(result != nullptr)
