@@ -1,10 +1,15 @@
-"""Builds a ground-less equirectangular sky from a Poly Haven HDRI.
+"""Builds a ground-less equirectangular sky, either from a Poly Haven HDRI or from an LDR
+panorama (jpg/png).
 
-The upper hemisphere (clouds, sun) stays untouched; everything below the horizon is
-replaced by the sky colour sampled just above it, column by column, with a soft blend
-across the horizon and a slight darkening towards the nadir.
+HDR sources: the upper hemisphere (clouds, sun) stays untouched, everything below the
+horizon is replaced by a flat sky blue sampled from the saturated sky pixels.
 
-Usage: python generate_sky_environment.py <source.hdr> <output.hdr> [preview.png]
+LDR sources: the image is mirrored (many skybox captures are a sky reflected in water),
+so the bright blue half is flipped to the top; the picture is de-blocked, upscaled with
+Lanczos, given a mild unsharp mask and its highlights are lifted above 1.0 so the sun
+behaves like a real light source in reflections.
+
+Usage: python generate_sky_environment.py <source> <output.hdr> [preview.png] [upscale] [hdrMax]
 """
 
 import struct
@@ -72,6 +77,33 @@ def encode_rgbe(rgb):
     rgbe[..., :3] = np.clip(rgb * scale[..., None], 0.0, 255.0).astype(np.uint8)
     rgbe[..., 3] = np.where(maximum < 1e-32, 0, exponent + 128).astype(np.uint8)
     return rgbe
+
+
+def load_ldr(path, upscale=2, liftThreshold=0.85, hdrMax=30.0):
+    """LDR panorama -> cleaned, upscaled, highlight-lifted linear image with the sky on top."""
+    from PIL import Image, ImageFilter
+
+    image = Image.open(path).convert('RGB')
+    width, height = image.size
+
+    # These captures are usually a sky mirrored in water: the bright half is the sky.
+    image = image.transpose(Image.FLIP_TOP_BOTTOM)
+
+    if upscale > 1:
+        # Kill JPEG blocking before upscaling, then put the cloud edges back with an unsharp mask.
+        image = image.filter(ImageFilter.GaussianBlur(radius=0.6))
+        image = image.resize((width * upscale, height * upscale), Image.LANCZOS)
+        image = image.filter(ImageFilter.UnsharpMask(radius=2.0, percent=60, threshold=2))
+
+    rgb = np.asarray(image).astype(np.float32) / 255.0
+
+    # sRGB is only the storage curve here: undo it so the arithmetic happens in linear light.
+    rgb = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+
+    # Lift the highlights above 1.0 so the sun is a real light source instead of flat white.
+    peak = rgb.max(axis=-1, keepdims=True)
+    ramp = np.clip((peak - liftThreshold) / max(1e-4, 1.0 - liftThreshold), 0.0, 1.0) ** 2
+    return rgb * (1.0 + (hdrMax - 1.0) * ramp)
 
 
 def build_groundless(rgb, horizonFraction=0.5, blendFraction=0.045, nadirDarkening=0.08):
@@ -158,10 +190,16 @@ def write_preview(path, rgb, exposure=1.0):
 def main():
     source, output = sys.argv[1], sys.argv[2]
     preview = sys.argv[3] if len(sys.argv) > 3 else None
+    upscale = int(sys.argv[4]) if len(sys.argv) > 4 else 2
+    hdrMax = float(sys.argv[5]) if len(sys.argv) > 5 else 30.0
 
-    width, height, rgbe = read_hdr(source)
-    print('source:', source, width, 'x', height)
-    rgb = decode_rgbe(rgbe)
+    if source.lower().endswith(('.hdr', '.rgbe')):
+        width, height, rgbe = read_hdr(source)
+        print('source:', source, width, 'x', height)
+        rgb = decode_rgbe(rgbe)
+    else:
+        rgb = load_ldr(source, upscale=upscale, hdrMax=hdrMax)
+        print('source:', source, rgb.shape[1], 'x', rgb.shape[0], '(ldr, upscaled and lifted)')
     result = build_groundless(rgb)
     write_hdr_flat(output, encode_rgbe(result))
     print('wrote:', output)

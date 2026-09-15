@@ -53,11 +53,16 @@
 // ---------- Environment map (image-based lighting) ----------
 // Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
 // Resources folder; the first one is the default. Empty string keeps the procedural sky.
-// Poly Haven HDRIs (CC0, dl.polyhaven.org): a landscape with a partly cloudy sky, or a
-// studio with visible lamps that matches the Khronos glTF sample environments. Avoid the
-// "*_puresky" captures here: their lower hemisphere is a mirrored, ground-less placeholder
-// that reads as a washed out glare when it ends up behind the scene.
-#define ENVIRONMENT_ASSET "Environments/sky_clouds_sun_8k.hdr"
+// Built by Resources/Tools/generate_sky_environment.py, which also documents how the sources
+// are turned into a ground-less sky (mirrored water captures get flipped, de-blocked,
+// upscaled, highlight-lifted, and their lower hemisphere becomes a flat sky blue).
+//   sky_user_sunset_8k   - from the Sketchfab "Basic Sky" skybox the user supplied
+//                          (CC-BY-4.0, author Paul, see Resources/Assets/Skybox), default
+//   studio_small_03_2k   - studio with visible lamps, matches the Khronos sample look
+//   venice_sunset_2k     - warm sunset over water (Poly Haven, CC0, dl.polyhaven.org)
+// Avoid Poly Haven's "*_puresky" captures: they have no ground and their mirrored lower
+// hemisphere reads as a washed out glare behind a scene.
+#define ENVIRONMENT_ASSET "Environments/sky_user_sunset_8k.hdr"
 #define ENVIRONMENT_ASSET_STUDIO "Environments/studio_small_03_2k.hdr"
 
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
