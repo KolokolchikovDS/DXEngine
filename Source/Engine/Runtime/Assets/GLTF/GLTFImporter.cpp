@@ -617,6 +617,46 @@ namespace
     bool hasMorphTargets{false};
   };
 
+  // glTF is right-handed (an asset's front faces +Z, cameras look down -Z); the engine renders
+  // left-handed (+Z forward). Importing the data as-is would view the world mirrored, so every
+  // position and direction is mirrored through the XY plane here.
+  Vec3 toLeftHandedSpace(const Vec3& vector)
+  {
+    return Vec3{vector.x(), vector.y(), -vector.z()};
+  }
+
+  Vec3 toLeftHandedSpace(const fastgltf::math::fvec3& vector)
+  {
+    return Vec3{vector.x(), vector.y(), -vector.z()};
+  }
+
+  Vec3 toLeftHandedSpace(const fastgltf::math::fvec4& vector)
+  {
+    return Vec3{vector.x(), vector.y(), -vector.z()};
+  }
+
+  Quat toLeftHandedSpace(const Quat& rotation)
+  {
+    return Quat{-rotation.x(), -rotation.y(), rotation.z(), rotation.w()};
+  }
+
+  Quat toLeftHandedSpace(const fastgltf::math::fquat& rotation)
+  {
+    return Quat{-rotation.x(), -rotation.y(), rotation.z(), rotation.w()};
+  }
+
+  // The mirror inverts the orientation of every triangle; reversing the winding keeps front
+  // faces front for the renderer's culling and facing tests.
+  void reverseTriangleWinding(FVector<uint32>& indices)
+  {
+    for (size_t idx = 0; idx + 2 < indices.size(); idx += 3)
+    {
+      const auto third    = indices[idx + 2];
+      indices[idx + 2]    = indices[idx + 1];
+      indices[idx + 1]    = third;
+    }
+  }
+
   core::RawMeshData processPrimitive(
       const fastgltf::Asset& asset,
       const fastgltf::Primitive& primitive,
@@ -633,6 +673,7 @@ namespace
       const auto& accessor = asset.accessors[primitive.indicesAccessor.value()];
       result.indices.resize(accessor.count);
       fastgltf::copyFromAccessor<uint32>(asset, accessor, result.indices.data());
+      reverseTriangleWinding(result.indices);
     }
 
     const bool hasPositions = tryProcessAttribute(
@@ -648,10 +689,11 @@ namespace
               acc,
               [&](fastgltf::math::fvec3 pos, std::size_t idx)
               {
-                positions[idx]         = Vec3{pos.x(), pos.y(), pos.z()};
-                result.vertices[idx].x = meshopt_quantizeHalf(pos.x());
-                result.vertices[idx].y = meshopt_quantizeHalf(pos.y());
-                result.vertices[idx].z = meshopt_quantizeHalf(pos.z());
+                const auto position    = toLeftHandedSpace(pos);
+                positions[idx]         = position;
+                result.vertices[idx].x = meshopt_quantizeHalf(position.x());
+                result.vertices[idx].y = meshopt_quantizeHalf(position.y());
+                result.vertices[idx].z = meshopt_quantizeHalf(position.z());
               });
         });
 
@@ -672,7 +714,7 @@ namespace
               acc,
               [&](fastgltf::math::fvec3 norm, std::size_t idx)
               {
-                result.vertices[idx].normal = encodeNormal(Vec3{norm.x(), norm.y(), norm.z()});
+                result.vertices[idx].normal = encodeNormal(toLeftHandedSpace(norm));
               });
         });
 
@@ -687,8 +729,9 @@ namespace
               acc,
               [&](fastgltf::math::fvec4 tang, std::size_t idx)
               {
-                result.vertices[idx].tangent = encodeTangent(Vec3{tang.x(), tang.y(), tang.z()});
-                encodeTangentSign(result.vertices[idx].normal, tang.w());
+                result.vertices[idx].tangent = encodeTangent(toLeftHandedSpace(tang));
+                // A mirrored tangent frame flips the bitangent sign (B = cross(N, T) * w).
+                encodeTangentSign(result.vertices[idx].normal, -tang.w());
               });
         });
 
@@ -752,7 +795,7 @@ namespace
               const Vec3 translation{trs.translation[0], trs.translation[1], trs.translation[2]};
               const Quat rotation{trs.rotation[0], trs.rotation[1], trs.rotation[2], trs.rotation[3]};
               const Vec3 scale{trs.scale[0], trs.scale[1], trs.scale[2]};
-              res = createWorldMatrixTRS(translation, rotation, scale);
+              res = createWorldMatrixTRS(toLeftHandedSpace(translation), toLeftHandedSpace(rotation), scale);
             },
 
             [&](const fastgltf::math::fmat4x4& matrix)
@@ -762,10 +805,10 @@ namespace
               fastgltf::math::fvec3 translation;
               fastgltf::math::decomposeTransformMatrix(matrix, scale, rotation, translation);
 
-              const Vec3 t{translation[0], translation[1], translation[2]};
-              const Quat r{rotation[0], rotation[1], rotation[2], rotation[3]};
-              const Vec3 s{scale[0], scale[1], scale[2]};
-              res = createWorldMatrixTRS(t, r, s);
+              res = createWorldMatrixTRS(
+                  toLeftHandedSpace(translation),
+                  toLeftHandedSpace(rotation),
+                  Vec3{scale[0], scale[1], scale[2]});
             }},
         node.transform);
 
