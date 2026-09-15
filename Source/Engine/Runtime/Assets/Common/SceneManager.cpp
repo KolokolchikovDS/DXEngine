@@ -77,6 +77,20 @@ namespace
     mix(slot.hasTransform ? 1u : 0u);
   }
 
+  // The material cache is session-wide, so the key must cover the texture content as well: the
+  // raw slots only carry per-scene image indices, and two scenes whose materials share the same
+  // parameters would otherwise reuse one material and sample the other scene's textures.
+  uint64 materialCacheKey(uint64 parametersHash, const uint64* textureKeys)
+  {
+    uint64 hash = parametersHash;
+    for (size_t idx = 0; idx < asset::c_materialTextureSlotCount; ++idx)
+    {
+      hash ^= textureKeys[idx];
+      hash *= 1099511628211ull;
+    }
+    return hash;
+  }
+
   uint64 materialHash(const core::RawMaterialData& material)
   {
     uint64 hash = 1469598103934665603ull;
@@ -397,7 +411,6 @@ void asset::CSceneManager::prepareScene(
         {material.emissive, core::ETextureSemantic::Emissive}};
 
     SPreparedMaterial preparedMaterial;
-    preparedMaterial.key          = materialHash(material);
     preparedMaterial.raw          = material;
     preparedMaterial.samplerFlags = resolveSamplerFlags(prepared.raw, material);
 
@@ -430,6 +443,7 @@ void asset::CSceneManager::prepareScene(
       prepared.textures.push_back(std::move(preparedTexture));
     }
 
+    preparedMaterial.key = materialCacheKey(materialHash(material), preparedMaterial.textureKeys);
     prepared.materials.push_back(std::move(preparedMaterial));
   }
 }
