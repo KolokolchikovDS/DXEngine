@@ -52,8 +52,11 @@
 
 // ---------- Environment map (image-based lighting) ----------
 // Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
-// Resources folder. Empty string keeps the procedural sky.
-#define ENVIRONMENT_ASSET "Skybox/skybox_basic_sky/textures/Scene_-_Root_diffuse.jpeg"
+// Resources folder; the first one is the default. Empty string keeps the procedural sky.
+// Poly Haven HDRIs (CC0, dl.polyhaven.org): an outdoor sky, or a studio with visible
+// lamps that matches the Khronos glTF sample environments.
+#define ENVIRONMENT_ASSET "Environments/kloppenheim_06_puresky_1k.hdr"
+#define ENVIRONMENT_ASSET_STUDIO "Environments/studio_small_03_1k.hdr"
 
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.
@@ -67,6 +70,7 @@
 #define ENVIRONMENT_DIFFUSE_INTENSITY 1.0f
 #define ENVIRONMENT_SPECULAR_INTENSITY 1.0f
 #define ENVIRONMENT_ROTATION_DEGREES 0.0f
+#define ENVIRONMENT_SKY_INTENSITY 1.0f
 
 // ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048

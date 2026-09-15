@@ -38,6 +38,7 @@ namespace gfx
         case ERenderPassInstance::MeshletDrawArgs:      return "MeshletDrawArgs";
         case ERenderPassInstance::MeshletDraw:           return "MeshletDraw";
         case ERenderPassInstance::SunShadow:            return "SunShadow";
+        case ERenderPassInstance::SkyBackground:        return "SkyBackground";
         case ERenderPassInstance::SpotShadow:           return "SpotShadow";
         case ERenderPassInstance::PointShadow:          return "PointShadow";
         case ERenderPassInstance::CullingDepth:         return "CullingDepth";

@@ -21,6 +21,9 @@ namespace gfx
     MeshletDrawArgs,
     MeshletDraw,
 
+    // Far plane background of the lit view, drawn once the opaque early pass has cleared.
+    SkyBackground,
+
     SunShadow,
 
     SpotShadow,

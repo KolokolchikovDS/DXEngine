@@ -5,6 +5,7 @@ import Engine.Graphics.RenderPassBuilder;
 import Engine.Graphics.DLSS;
 
 import Engine.Graphics.EnvironmentBakePassRegistry;
+import Engine.Graphics.SkyBackgroundPassRegistry;
 import Engine.Graphics.InstanceCullPassRegistry;
 import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
@@ -54,6 +55,10 @@ namespace gfx
     registerMeshletCullPass(builder, frameGraph);
     registerMeshletDrawArgsPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
+
+    // Background: fills what the early opaque pass left empty, before the late pass adds
+    // its geometry and the transparents blend over it.
+    registerSkyBackgroundPass(builder, frameGraph);
 
     // Build the hierarchical depth buffer from the early render's depth.
     registerHzbBuildPass(builder, frameGraph);

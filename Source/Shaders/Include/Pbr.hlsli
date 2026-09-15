@@ -347,16 +347,10 @@ float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearR
 // Полный image-based ambient: диффуз от irradiance плюс зеркальный от префильтра.
 // AO действует на обе части; металлы получают ambient через F0 (albedo у них ноль).
 #ifdef PBR_ENVIRONMENT
+#include <Include/Environment.hlsli>
+
 // Baked environment cubemaps: the irradiance cube holds the cosine convolution (E / PI), the
 // radiance chain one prefiltered level per roughness step. The caller owns the bindings.
-float3 rotateEnvironmentDirection(float3 direction)
-{
-  const float angle  = radians(ENVIRONMENT_ROTATION_DEGREES);
-  const float sine   = sin(angle);
-  const float cosine = cos(angle);
-  return float3(direction.x * cosine - direction.z * sine, direction.y, direction.x * sine + direction.z * cosine);
-}
-
 float3 sampleEnvironmentSpecular(TextureCube<float4> radiance, SamplerState linearClamp, float3 reflectDir, float linearRoughness)
 {
   const float mip = saturate(linearRoughness) * float(ENVIRONMENT_CUBE_MIPS - 1);

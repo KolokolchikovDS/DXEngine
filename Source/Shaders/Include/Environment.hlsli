@@ -5,6 +5,8 @@
 #ifndef ENVIRONMENT_HLSLI
 #define ENVIRONMENT_HLSLI
 
+#include "EngineSettings.h"
+
 static const float c_pi = 3.14159265358979323846f;
 
 // faceUv is in [0, 1] with the origin at the upper-left corner of the face.
@@ -28,6 +30,15 @@ float3 cubeFaceDirection(uint face, float2 faceUv)
     direction = float3(-x, y, -1.0f);
 
   return normalize(direction);
+}
+
+// Yaw rotation of a world space direction, shared by every consumer of the baked cubemaps.
+float3 rotateEnvironmentDirection(float3 direction)
+{
+  const float angle  = radians(ENVIRONMENT_ROTATION_DEGREES);
+  const float sine   = sin(angle);
+  const float cosine = cos(angle);
+  return float3(direction.x * cosine - direction.z * sine, direction.y, direction.x * sine + direction.z * cosine);
 }
 
 // Equirectangular source lookup: u wraps around the pole axis, v runs from the zenith down.
