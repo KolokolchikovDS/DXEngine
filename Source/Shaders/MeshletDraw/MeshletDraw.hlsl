@@ -260,6 +260,11 @@ void MS(
   GpuMaterialData material = g_materials[materialIndex];
   bool msDoubleSided = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0;
 
+  // A negative determinant mirrors the instance (glTF negative scale), which inverts the projected
+  // winding: emitting those triangles reversed keeps the software cull, the rasterizer cull and
+  // SV_IsFrontFace consistent with the instance's face orientation.
+  const bool mirroredInstance = determinant((float3x3)world) < 0.0f;
+
   [flatten] if (gtid < vertexCount)
   {
     float3 vPosL   = loadVertexLocalPos(meshletRi.vertexOffset + gtid);
@@ -286,7 +291,10 @@ void MS(
   {
     uint triangleIndex = meshletRi.triangleOffset + gtid;
     uint3 unpackedTri  = unpackTriangle(g_meshletTriangles[triangleIndex]);
-    
+
+    if (mirroredInstance)
+      unpackedTri = unpackedTri.xzy;
+
     triangles[gtid]       = unpackedTri;
     primitives[gtid].cull = cullPrimitive(unpackedTri, msDoubleSided);
   }
