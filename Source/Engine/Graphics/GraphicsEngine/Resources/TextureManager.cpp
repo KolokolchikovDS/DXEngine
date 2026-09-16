@@ -93,6 +93,28 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   // Packed depth edges for the denoiser.
   makeXegtaoFlatDesc(ETextureInstance::XegtaoEdges, "XegtaoEdges", nvrhi::Format::R8_UNORM);
 
+  // Procedural atmosphere lookup tables. Both hold smooth transfer functions that are sampled
+  // bilinearly, so half floats carry them; they are built on the GPU (see AtmospherePass) and
+  // never come from an asset.
+  auto makeAtmosphereLutDesc = [](const char* name, uint32 width, uint32 height)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.width            = width;
+    desc.height           = height;
+    desc.format           = nvrhi::Format::RGBA16_FLOAT;
+    desc.debugName        = name;
+    desc.isRenderTarget   = false;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    return desc;
+  };
+  textureInserter(ETextureInstance::AtmosphereTransmittance,
+                  textureCreator(makeAtmosphereLutDesc("AtmosphereTransmittance", ATMOSPHERE_TRANSMITTANCE_LUT_WIDTH, ATMOSPHERE_TRANSMITTANCE_LUT_HEIGHT)));
+  textureInserter(ETextureInstance::AtmosphereMultiScattering,
+                  textureCreator(makeAtmosphereLutDesc("AtmosphereMultiScattering", ATMOSPHERE_MULTI_SCATTERING_LUT_SIZE, ATMOSPHERE_MULTI_SCATTERING_LUT_SIZE)));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)

@@ -65,6 +65,12 @@ namespace gfx
     EnvironmentBase,
     EnvironmentRadiance,
     EnvironmentIrradiance,
+
+    // Procedural atmosphere lookup tables (see the atmosphere passes): the transmittance table
+    // is indexed by (height, view zenith cosine), the multiple scattering table by (sun zenith
+    // cosine, altitude).
+    AtmosphereTransmittance,
+    AtmosphereMultiScattering,
   };
 
   export class CTextureManager

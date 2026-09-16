@@ -5,6 +5,7 @@ import Engine.Graphics.RenderPassBuilder;
 import Engine.Graphics.DLSS;
 
 import Engine.Graphics.EnvironmentBakePassRegistry;
+import Engine.Graphics.AtmospherePassRegistry;
 import Engine.Graphics.SkyBackgroundPassRegistry;
 import Engine.Graphics.InstanceCullPassRegistry;
 import Engine.Graphics.MeshletCullArgsPassRegistry;
@@ -32,6 +33,10 @@ namespace gfx
 {
   export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager)
   {
+    // Atmosphere lookup tables first: the sky background, the environment bake and anything
+    // else that reads the sky sample them.
+    registerAtmospherePasses(builder, frameGraph);
+
     // Environment first: the scene draws below sample the baked cubemaps.
     registerEnvironmentBakePass(builder, frameGraph);
 

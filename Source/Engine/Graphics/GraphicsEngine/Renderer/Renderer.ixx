@@ -66,5 +66,8 @@ namespace gfx
     size_t m_frameIndex = 0;
     core::CGpuTextureId m_environmentTexture = core::CGpuTextureId::invalid();
     bool m_environmentBakePending = false;
+    // The atmosphere lookup tables depend on the atmosphere parameters alone, so they are built
+    // on the first frame and only rebuilt when those change.
+    bool m_atmosphereLutsPending = true;
   };
 }

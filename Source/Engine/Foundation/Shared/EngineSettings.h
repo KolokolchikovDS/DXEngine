@@ -50,6 +50,57 @@
 #define IBL_SPECULAR_INTENSITY 1.0f
 #define IBL_SUN_DISK_INTENSITY_SCALE 0.25f
 
+// ---------- Atmosphere (procedural sky) ----------
+// Physically based scattering in the style of Hillaire's "A Scalable and Production Ready Sky
+// and Atmosphere Rendering Technique" (EGSR 2020, the model behind the UE5 Sky Atmosphere):
+// Rayleigh, Mie and ozone scattering integrated into small lookup tables that are rebuilt on
+// the GPU, so nothing about the sky comes from an asset and it stays dynamic.
+//
+// Distances are kilometers and scattering coefficients are 1/km; the Earth values below are the
+// Bruneton 2017 ones used by the reference implementation of that paper.
+#define ATMOSPHERE_BOTTOM_RADIUS_KM 6360.0f
+#define ATMOSPHERE_TOP_RADIUS_KM 6460.0f
+#define ATMOSPHERE_RAYLEIGH_SCALE_HEIGHT_KM 8.0f
+#define ATMOSPHERE_RAYLEIGH_SCATTERING_R 0.005802f
+#define ATMOSPHERE_RAYLEIGH_SCATTERING_G 0.013558f
+#define ATMOSPHERE_RAYLEIGH_SCATTERING_B 0.033100f
+#define ATMOSPHERE_MIE_SCALE_HEIGHT_KM 1.2f
+#define ATMOSPHERE_MIE_SCATTERING 0.003996f
+#define ATMOSPHERE_MIE_ABSORPTION 0.000444f
+#define ATMOSPHERE_MIE_PHASE_G 0.8f
+// Ozone only absorbs. Its tent shaped layer is what turns the zenith violet at dawn and dusk.
+#define ATMOSPHERE_OZONE_ABSORPTION_R 0.000650f
+#define ATMOSPHERE_OZONE_ABSORPTION_G 0.001881f
+#define ATMOSPHERE_OZONE_ABSORPTION_B 0.000085f
+#define ATMOSPHERE_OZONE_CENTER_KM 25.0f
+#define ATMOSPHERE_OZONE_WIDTH_KM 15.0f
+#define ATMOSPHERE_GROUND_ALBEDO 0.3f
+// Rays are never marched further than this (the atmosphere itself is 100 km thick).
+#define ATMOSPHERE_MAX_DISTANCE_KM 1000.0f
+// Lookup tables are built for points this far above the ground: a ray tangent to the surface
+// has no path at all, and the taller atmosphere degeneracies are what breaks the tables.
+#define ATMOSPHERE_PLANET_RADIUS_OFFSET_KM 0.01f
+// Position of the sample inside its march segment: 0.3 matches the reference and keeps the
+// ground bounce stable at low sun.
+#define ATMOSPHERE_SAMPLE_SEGMENT 0.3f
+
+// Transmittance table: 256x64 texels of (height, view zenith cosine), sun independent, built
+// once. 40 samples are the reference budget; energy loss becomes visible below ~10.
+#define ATMOSPHERE_TRANSMITTANCE_LUT_WIDTH 256
+#define ATMOSPHERE_TRANSMITTANCE_LUT_HEIGHT 64
+#define ATMOSPHERE_TRANSMITTANCE_SAMPLES 40
+// Multiple scattering table: 32x32 texels of (sun zenith cosine, altitude), rebuilt whenever
+// the sun moves. The sphere integral uses 8x8 = 64 directions of 20 samples each.
+#define ATMOSPHERE_MULTI_SCATTERING_LUT_SIZE 32
+#define ATMOSPHERE_MULTI_SCATTERING_SAMPLES 20
+#define ATMOSPHERE_MULTI_SCATTERING_SQRT_DIRECTIONS 8
+// The higher scattering orders are summed as a geometric series 1/(1-r), which only converges
+// for r < 1; Earth stays far below this clamp, denser atmospheres saturate instead of exploding.
+#define ATMOSPHERE_MULTI_SCATTERING_SERIES_CLAMP 0.9f
+// Energy of the multiple scattering approximation: 1 is the full series, 0 disables it (the sky
+// then turns too dark and yellow near the horizon).
+#define ATMOSPHERE_MULTI_SCATTERING_SCALE 1.0f
+
 // ---------- Environment map (image-based lighting) ----------
 // Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
 // Resources folder; the first one is the default. Empty string keeps the procedural sky.

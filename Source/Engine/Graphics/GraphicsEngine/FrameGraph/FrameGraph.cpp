@@ -28,6 +28,8 @@ namespace gfx
       switch (passInstance)
       {
         case ERenderPassInstance::EnvironmentBake:      return "EnvironmentBake";
+        // Both atmosphere tables collapse into one stats row (times are summed).
+        case ERenderPassInstance::AtmosphereLuts:       return "Atmosphere";
         case ERenderPassInstance::InstanceCullShadow:   return "InstanceCull";
         case ERenderPassInstance::MeshletCullArgsShadow: return "MeshletCullArgs";
         case ERenderPassInstance::MeshletCullShadow:    return "MeshletCull";

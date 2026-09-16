@@ -9,6 +9,10 @@ namespace gfx
     // One-shot bake of the environment cubemaps; runs before everything that samples them.
     EnvironmentBake,
 
+    // Procedural atmosphere lookup tables (transmittance then multiple scattering); both are
+    // built before anything that reads the sky.
+    AtmosphereLuts,
+
     // Brute-force shadow wave (scratch buffers, consumed by the shadow depth passes).
     InstanceCullShadow,
     MeshletCullArgsShadow,

@@ -106,6 +106,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.environmentSourceIndex = m_environmentTexture != core::CGpuTextureId::invalid()
                                        ? m_renderResources.textureDescriptorIndex(m_environmentTexture)
                                        : 0;
+  context.atmosphereLutsPending = m_atmosphereLutsPending;
 
   context.counts.instanceCount   = renderInfo.instanceTransforms.size();
   context.counts.glyphCount      = renderInfo.characters.size();
@@ -132,6 +133,9 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   // The bake passes are registered unconditionally and early out on the flag, so a frame that
   // saw it set is the frame that baked the cubemaps.
   m_environmentBakePending = false;
+  // Same for the atmosphere tables, with the difference that they depend on the atmosphere
+  // parameters alone and therefore outlive every later frame.
+  m_atmosphereLutsPending = false;
 
   cmdList->close();
   pDevice->executeCommandList(cmdList);

@@ -42,6 +42,9 @@ export namespace gfx
     // Set on the frames in which the environment cubemaps still have to be baked from the
     // equirectangular source; the bake passes early out once it is done.
     bool environmentBakePending = false;
+    // Set while the atmosphere lookup tables still have to be built. They depend on the
+    // atmosphere parameters only (not on the sun), so this is a one shot per run.
+    bool atmosphereLutsPending = false;
     uint32 environmentSourceIndex = 0;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
