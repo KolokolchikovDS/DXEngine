@@ -479,6 +479,43 @@ SingleScatteringResult integrateScatteredLuminance(
   return result;
 }
 
+// Aerial perspective froxel grid: the in-scattered light and transmittance between the camera
+// and every depth, indexed by the screen position of the ray and its distance. Slices are
+// distributed quadratically, so the grid is dense close to the camera and coarse toward its far
+// end - the shortest slice of the default setup is a few meters, the longest 16 km.
+float aerialPerspectiveDistanceToSliceUv(float distanceKm)
+{
+  return sqrt(saturate(distanceKm / ATMOSPHERE_AERIAL_PERSPECTIVE_DISTANCE_KM));
+}
+
+float aerialPerspectiveSliceUvToDistance(float sliceUv)
+{
+  return sliceUv * sliceUv * ATMOSPHERE_AERIAL_PERSPECTIVE_DISTANCE_KM;
+}
+
+// View space depth of a pixel from the depth buffer, for the left handed perspective camera the
+// engine builds (createPerspectiveFovLH, the far plane lands on 1).
+float viewDepthFromBuffer(float depth, float nearPlane, float farPlane)
+{
+  return nearPlane * farPlane / max(farPlane - depth * (farPlane - nearPlane), 1e-6f);
+}
+
+// Far plane world position of a screen position, from the corners every camera exposes.
+float3 farPlanePosition(CameraData camera, float2 uv)
+{
+  const float3 topLeft     = camera.frustum.corners[4].xyz;
+  const float3 bottomLeft  = camera.frustum.corners[5].xyz;
+  const float3 bottomRight = camera.frustum.corners[6].xyz;
+  const float3 topRight    = camera.frustum.corners[7].xyz;
+  return lerp(lerp(topLeft, topRight, uv.x), lerp(bottomLeft, bottomRight, uv.x), uv.y);
+}
+
+float3 sunDirectionFromFrame(FrameData frameData)
+{
+  // The frame stores the direction the light travels, the atmosphere wants the one toward it.
+  return normalize(-frameData.sun.directionAndIntensity.xyz);
+}
+
 // Radiance of the sun disk that integrates to the given illuminance, reddened by the atmosphere
 // on its way to the camera. It is composited after the sky-view lookup because the table cannot
 // hold a feature this small.

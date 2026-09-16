@@ -79,6 +79,10 @@ namespace gfx
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
 
+    // Aerial perspective over the finished scene (opaque and transparent), before the upscaler
+    // and the tonemap turn it into pixels.
+    registerAtmosphereFogPass(builder, frameGraph);
+
     // SSAO from the final depth + normals; the draws above sampled last frame's.
     registerXegtaoPrefilterPass(builder, frameGraph);
     registerXegtaoMainPass(builder, frameGraph);

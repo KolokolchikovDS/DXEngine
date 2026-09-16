@@ -93,6 +93,27 @@ namespace gfx
 
       frameGraph.addPass(ERenderPassInstance::AtmosphereLuts, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
     }
+
+    // Aerial perspective volume: rebuilt every frame because it follows the camera. One thread per
+    // froxel, and the march stops at the froxel's own depth, so the near slices are almost free.
+    void registerAerialPerspectivePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+    {
+      CRenderPassDesc passDesc{ERenderPassInstance::AtmosphereLuts, ERenderPassType::Compute, "AtmosphereAerialPerspective"};
+      passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereMultiScattering))
+              .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+              .addResource(textureUavDesc(ETextureInstance::AtmosphereAerialPerspective));
+
+      PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
+      {
+        constexpr uint32 groups = (ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE + c_groupSize - 1) / c_groupSize;
+        cmdList->setComputeState(createComputeState(pass));
+        cmdList->dispatch(groups, groups, ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE);
+      };
+
+      frameGraph.addPass(ERenderPassInstance::AtmosphereLuts, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
+    }
   }
 
   export void registerAtmospherePasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
@@ -100,5 +121,46 @@ namespace gfx
     registerTransmittancePass(builder, frameGraph);
     registerMultiScatteringPass(builder, frameGraph);
     registerSkyViewPass(builder, frameGraph);
+    registerAerialPerspectivePass(builder, frameGraph);
+  }
+
+  // Aerial perspective over the lit scene. It runs late, once every opaque and transparent draw
+  // has landed, and composites scene * transmittance + in-scattered light through the blend unit.
+  export void registerAtmosphereFogPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    CRenderPassDesc passDesc{ERenderPassInstance::AtmosphereFog, ERenderPassType::Graphics, "AtmosphereFog"};
+    passDesc.setRendersToScene(true)
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(textureSrvDesc(ETextureInstance::AtmosphereAerialPerspective))
+            .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp));
+
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    {
+      auto state = createGraphicsState(pass, context.pFrameBuffer);
+      cmdList->setGraphicsState(state);
+
+      nvrhi::DrawArguments args;
+      args.vertexCount = 3;
+      cmdList->draw(args);
+    };
+
+    nvrhi::RenderState renderState{};
+    renderState.rasterState.cullMode               = nvrhi::RasterCullMode::None;
+    // The pass covers every pixel and reads the depth buffer itself, so the pipeline does not
+    // test or write depth.
+    renderState.depthStencilState.depthTestEnable  = false;
+    renderState.depthStencilState.depthWriteEnable = false;
+    // out.rgb + scene * out.a: the fog shader writes the in-scattered light into the color and the
+    // transmittance into alpha, which the blend applies to what the scene target holds.
+    renderState.blendState.targets[0].blendEnable    = true;
+    renderState.blendState.targets[0].srcBlend       = nvrhi::BlendFactor::One;
+    renderState.blendState.targets[0].destBlend      = nvrhi::BlendFactor::SrcAlpha;
+    // The scene target's alpha marks background pixels for the tonemap, so it is left alone.
+    renderState.blendState.targets[0].srcBlendAlpha  = nvrhi::BlendFactor::Zero;
+    renderState.blendState.targets[0].destBlendAlpha = nvrhi::BlendFactor::One;
+
+    frameGraph.addPass(ERenderPassInstance::AtmosphereFog, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), std::move(renderState)));
   }
 }

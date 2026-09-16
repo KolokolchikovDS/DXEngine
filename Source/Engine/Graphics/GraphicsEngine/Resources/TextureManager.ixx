@@ -74,6 +74,10 @@ namespace gfx
 
     // Per frame sky of the current camera and sun, looked up by the background pass.
     AtmosphereSkyView,
+
+    // Aerial perspective volume: in-scattered light and transmittance per froxel of the view
+    // frustum, sampled by the fog pass with the screen position and the scene depth.
+    AtmosphereAerialPerspective,
   };
 
   export class CTextureManager

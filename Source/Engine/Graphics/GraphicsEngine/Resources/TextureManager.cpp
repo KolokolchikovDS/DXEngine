@@ -117,6 +117,14 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   textureInserter(ETextureInstance::AtmosphereSkyView,
                   textureCreator(makeAtmosphereLutDesc("AtmosphereSkyView", ATMOSPHERE_SKY_VIEW_LUT_WIDTH, ATMOSPHERE_SKY_VIEW_LUT_HEIGHT)));
 
+  // Aerial perspective volume: a small screen space grid times a quadratically spaced depth
+  // range. It holds a transmittance, so the initial content is the identity.
+  auto atmosphereVolumeDesc = makeAtmosphereLutDesc("AtmosphereAerialPerspective", ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE, ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE);
+  atmosphereVolumeDesc.dimension  = nvrhi::TextureDimension::Texture3D;
+  atmosphereVolumeDesc.depth      = ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE;
+  atmosphereVolumeDesc.clearValue = nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f);
+  textureInserter(ETextureInstance::AtmosphereAerialPerspective, textureCreator(atmosphereVolumeDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)

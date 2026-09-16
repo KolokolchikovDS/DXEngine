@@ -43,6 +43,9 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
+    // Aerial perspective over everything the scene drew (opaque and transparent alike).
+    AtmosphereFog,
+
     // XeGTAO chain, writes the shared SsaoHistory through XegtaoResolve.
     XegtaoPrefilter,
     XegtaoMain,

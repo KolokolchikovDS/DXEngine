@@ -89,6 +89,8 @@ SKY_VIEW_WIDTH = int(S["ATMOSPHERE_SKY_VIEW_LUT_WIDTH"])
 SKY_VIEW_HEIGHT = int(S["ATMOSPHERE_SKY_VIEW_LUT_HEIGHT"])
 MARCH_MIN_SAMPLES = int(S["ATMOSPHERE_MARCH_MIN_SAMPLES"])
 MARCH_MAX_SAMPLES = int(S["ATMOSPHERE_MARCH_MAX_SAMPLES"])
+AERIAL_SLICES = int(S["ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE"])
+AERIAL_DISTANCE_KM = S["ATMOSPHERE_AERIAL_PERSPECTIVE_DISTANCE_KM"]
 
 PI = math.pi
 
@@ -288,9 +290,12 @@ def integrate_scattered_luminance(
     multi_scattering: np.ndarray | None = None,
     samples: int = MULTI_SCATTERING_SAMPLES,
     variable_samples: bool = False,
+    max_distance: float | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
   """Returns (in-scattered luminance, f_ms numerator, transmittance along the ray)."""
   total = march_distance(planet_position, ray_direction)
+  if max_distance is not None:
+    total = np.minimum(total, max_distance)
   shape = planet_position.shape[:-1]
 
   step_count = samples
@@ -433,6 +438,42 @@ def build_sky_view_lut(
   return luminance
 
 
+# ------------------------------------------------------------ aerial perspective ----------
+
+
+def froxel_distance_km(slice_index: int, distance_km: float = AERIAL_DISTANCE_KM, slices: int = AERIAL_SLICES) -> float:
+  """Distance of a froxel: the slices are distributed quadratically, this inverts the build."""
+  return ((slice_index + 0.5) / slices) ** 2 * distance_km
+
+
+def aerial_perspective_probe(
+    transmittance: np.ndarray,
+    multi_scattering: np.ndarray,
+    camera_altitude_km: float,
+    direction: np.ndarray,
+    sun: np.ndarray,
+    slice_indices: tuple[int, ...],
+) -> list[tuple[float, np.ndarray, float]]:
+  """(distance, in-scattered luminance, transmittance) up to the given froxel slices."""
+  position = np.array([0.0, camera_altitude_km + BOTTOM_RADIUS, 0.0])
+  results = []
+  for slice_index in slice_indices:
+    distance = froxel_distance_km(slice_index)
+    luminance, _, throughput = integrate_scattered_luminance(
+        position,
+        direction,
+        sun,
+        transmittance,
+        isotropic_phases=False,
+        ground_bounce=False,
+        multi_scattering=multi_scattering,
+        samples=max(1, (slice_index + 1) * 2),
+        max_distance=distance,
+    )
+    results.append((distance, luminance, float(np.mean(throughput))))
+  return results
+
+
 # ---------------------------------------------------------------------- main --------------
 
 
@@ -440,6 +481,7 @@ def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--sky", action="store_true", help="also print sky radiance probes")
   parser.add_argument("--sky-view", action="store_true", help="also print the sky view table probes")
+  parser.add_argument("--aerial", action="store_true", help="also print aerial perspective froxel probes")
   arguments = parser.parse_args()
 
   transmittance = build_transmittance_lut()
@@ -482,11 +524,12 @@ def main() -> None:
       )
       print(f"  {elevation_degrees:5.1f} deg elevation: {np.round(luminance[0], 6)}")
 
+  # The engine's default sun (EngineSettings), seen from the default camera altitude.
+  travel = np.array([SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z])
+  travel /= np.linalg.norm(travel)
+  sun_zenith_cos_default = -travel[1]
+
   if arguments.sky_view:
-    # The engine's default sun (EngineSettings) seen from the default camera altitude.
-    travel = np.array([SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z])
-    travel /= np.linalg.norm(travel)
-    sun_zenith_cos_default = -travel[1]
     sky_view = build_sky_view_lut(transmittance, multi_scattering, CAMERA_ALTITUDE_KM, sun_zenith_cos_default)
     print(f"sky view table {SKY_VIEW_WIDTH}x{SKY_VIEW_HEIGHT}")
     print(f"  camera {CAMERA_ALTITUDE_KM} km up, sun zenith cos {sun_zenith_cos_default:.4f}")
@@ -498,6 +541,27 @@ def main() -> None:
         ("ground", SKY_VIEW_WIDTH // 2, SKY_VIEW_HEIGHT - 1),
     ):
       print(f"  {name:14s} [{x:3d},{y:3d}]: {np.round(sky_view[x, y], 6)}")
+
+  if arguments.aerial:
+    # The centered screen ray of the default camera, seen through the four directions a yaw of
+    # CAMERA_START_YAW_DEGREES can mean (the engine's rotation handedness picks one of them).
+    yaw = math.radians(FULL_SETTINGS["CAMERA_START_YAW_DEGREES"])
+    # The sun has to keep its real azimuth relative to the view, otherwise the Mie peak lands in
+    # the wrong place and the in-scatter is off by tens of percent.
+    sun = -travel
+    print(f"sun direction (toward it) {np.round(sun, 4)}, view yaw {FULL_SETTINGS['CAMERA_START_YAW_DEGREES']} deg")
+    for label, horizontal in (
+        ("+sin/+cos (lh, y up)", np.array([math.sin(yaw), 0.0, math.cos(yaw)])),
+        ("+sin/-cos (rh, y up)", np.array([math.sin(yaw), 0.0, -math.cos(yaw)])),
+        ("-sin/+cos", np.array([-math.sin(yaw), 0.0, math.cos(yaw)])),
+        ("-sin/-cos", np.array([-math.sin(yaw), 0.0, -math.cos(yaw)])),
+    ):
+      probes = aerial_perspective_probe(
+          transmittance, multi_scattering, CAMERA_ALTITUDE_KM, horizontal, sun, (0, 5, 16, 31)
+      )
+      print(f"aerial perspective, camera {CAMERA_ALTITUDE_KM} km up, direction {label}")
+      for distance, luminance, transmittance_value in probes:
+        print(f"  {distance * 1000.0:9.1f} m: in-scatter {np.round(luminance, 6)} T {transmittance_value:.5f}")
 
 
 if __name__ == "__main__":

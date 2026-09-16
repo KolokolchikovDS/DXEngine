@@ -113,6 +113,12 @@
 // reach much further into the atmosphere and need the budget, short ones waste it.
 #define ATMOSPHERE_MARCH_MIN_SAMPLES 4
 #define ATMOSPHERE_MARCH_MAX_SAMPLES 14
+// Aerial perspective: a froxel grid over the view frustum holding the in-scattered light and
+// transmittance between the camera and every depth, applied to opaque geometry as a post pass.
+// The slices are distributed quadratically, so the short range that our scenes cover keeps its
+// precision while the far tail still reaches well past the last building.
+#define ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE 32
+#define ATMOSPHERE_AERIAL_PERSPECTIVE_DISTANCE_KM 16.0f
 // Angular radius of the sun disk in degrees (the real sun is 0.2678; the reference uses the
 // same value).
 #define ATMOSPHERE_SUN_ANGULAR_RADIUS_DEGREES 0.2678f
