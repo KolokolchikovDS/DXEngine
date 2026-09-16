@@ -47,9 +47,11 @@ FULL_SETTINGS = {}
 _full_text = find_settings().read_text(encoding="utf-8", errors="ignore")
 for _name, _raw in re.findall(r"#define\s+([A-Z0-9_]+)\s+(-?[\w.]+f?)", _full_text):
   FULL_SETTINGS[_name] = float(_raw.rstrip("f"))
-SUN_DIRECTION_X = FULL_SETTINGS["SUN_DIRECTION_X"]
-SUN_DIRECTION_Y = FULL_SETTINGS["SUN_DIRECTION_Y"]
-SUN_DIRECTION_Z = FULL_SETTINGS["SUN_DIRECTION_Z"]
+SUNRISE_HOUR = FULL_SETTINGS["SUN_SUNRISE_HOUR"]
+SUNSET_HOUR = FULL_SETTINGS["SUN_SUNSET_HOUR"]
+MAX_ELEVATION_DEGREES = FULL_SETTINGS["SUN_MAX_ELEVATION_DEGREES"]
+RISE_AZIMUTH_DEGREES = FULL_SETTINGS["SUN_RISE_AZIMUTH_DEGREES"]
+LUMA_WEIGHTS = np.array([0.2126, 0.7152, 0.0722])
 CAMERA_ALTITUDE_KM = FULL_SETTINGS["CAMERA_START_POS_Y"] * 0.001
 
 BOTTOM_RADIUS = S["ATMOSPHERE_BOTTOM_RADIUS_KM"]
@@ -567,12 +569,40 @@ def environment_irradiance(
 # ---------------------------------------------------------------------- main --------------
 
 
+
+def sun_path(hours: float) -> tuple:
+  """Mirror of atmosphere::sunPosition in AtmosphereModel.ixx."""
+  day_length = max(SUNSET_HOUR - SUNRISE_HOUR, 0.001)
+  fraction = (hours - SUNRISE_HOUR) / day_length
+  elevation = MAX_ELEVATION_DEGREES * math.sin(math.pi * fraction)
+  azimuth = RISE_AZIMUTH_DEGREES + 180.0 * fraction
+  return elevation, azimuth
+
+
+def print_sun_report(transmittance: np.ndarray) -> None:
+  """The directional light the CPU model hands to the rest of the engine, per hour of the day."""
+  print("sun light (transmittance toward the sun from the ground)")
+  for hours in (6.0, 8.0, 10.0, 12.0, 14.8, 16.0, 18.0, 20.0):
+    elevation, azimuth = sun_path(hours)
+    mu = math.sin(math.radians(elevation))
+    # The table is indexed by absolute height, and the engine's ground sits an offset above the
+    # bottom radius (a march starting exactly on the sphere would graze it for its whole length).
+    trans = sample_transmittance_lut(transmittance, BOTTOM_RADIUS + S["ATMOSPHERE_PLANET_RADIUS_OFFSET_KM"], mu) \
+        if mu > 0.0 else np.zeros(3)
+    luminance = float(np.dot(trans, LUMA_WEIGHTS))
+    intensity = FULL_SETTINGS["SUN_INTENSITY"] * luminance
+    color = trans / luminance if luminance > 1e-6 else np.ones(3)
+    print(f"  hour {hours:5.1f}  elevation {elevation:7.2f}  transmittance {np.round(trans, 4)}  "
+          f"intensity {intensity:.4f}  color {np.round(color, 4)}")
+
+
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--sky", action="store_true", help="also print sky radiance probes")
   parser.add_argument("--sky-view", action="store_true", help="also print the sky view table probes")
   parser.add_argument("--aerial", action="store_true", help="also print aerial perspective froxel probes")
   parser.add_argument("--irradiance", action="store_true", help="also print the environment irradiance probes")
+  parser.add_argument("--sun", action="store_true", help="also print the directional light per hour of the day")
   arguments = parser.parse_args()
 
   transmittance = build_transmittance_lut()
@@ -617,8 +647,11 @@ def main() -> None:
 
   # The engine's default sun (EngineSettings), seen from the default camera altitude: the world
   # space direction toward it, and the zenith angle the lookup tables are parameterised by.
-  travel = np.array([SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z])
-  travel /= np.linalg.norm(travel)
+  elevation, azimuth = sun_path(FULL_SETTINGS["SUN_TIME_OF_DAY_HOURS"])
+  print(f"sun {FULL_SETTINGS['SUN_TIME_OF_DAY_HOURS']:.1f} h: elevation {elevation:.2f} deg, azimuth {azimuth:.2f} deg")
+  travel = -np.array([math.cos(math.radians(elevation)) * math.sin(math.radians(azimuth)),
+                      math.sin(math.radians(elevation)),
+                      math.cos(math.radians(elevation)) * math.cos(math.radians(azimuth))])
   sun = -travel
   sun_zenith_cos_default = float(sun[1])
 
@@ -654,6 +687,9 @@ def main() -> None:
       print(f"aerial perspective, camera {CAMERA_ALTITUDE_KM} km up, direction {label}")
       for distance, luminance, transmittance_value in probes:
         print(f"  {distance * 1000.0:9.1f} m: in-scatter {np.round(luminance, 6)} T {transmittance_value:.5f}")
+
+  if arguments.sun:
+    print_sun_report(transmittance)
 
   if arguments.irradiance:
     # The environment cube stores E/pi, so this is what the diffuse ambient of the scene sees.

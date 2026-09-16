@@ -4,6 +4,7 @@ module;
 #include <string_view>
 module Engine.App.SceneFactory;
 
+import Engine.Foundation.AtmosphereModel;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
@@ -25,14 +26,18 @@ namespace
   }
 }
 
+SunData app::sunLight(float timeOfDayHours)
+{
+  const auto position = atmosphere::sunPosition(timeOfDayHours);
+  return atmosphere::sunLight(position, SUN_INTENSITY);
+}
+
 app::SceneSetup app::createSceneSetup(ecs::CScene& scene)
 {
   createMainCamera(scene);
 
   SceneSetup setup;
-  const auto sunDirection         = Vec3{SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z}.normalize();
-  setup.sun.directionAndIntensity = Vec4{sunDirection.x(), sunDirection.y(), sunDirection.z(), SUN_INTENSITY};
-  setup.sun.colorAndPadding       = Vec4{SUN_COLOR_R, SUN_COLOR_G, SUN_COLOR_B, 0.0f};
+  setup.sun = app::sunLight(SUN_TIME_OF_DAY_HOURS);
   return setup;
 }
 

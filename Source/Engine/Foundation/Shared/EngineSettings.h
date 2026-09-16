@@ -30,13 +30,25 @@
 #define CAMERA_MOUSE_SENSITIVITY 12.0f
 
 // ---------- Lighting ----------
-#define SUN_DIRECTION_X 0.3f
-#define SUN_DIRECTION_Y -0.8f
-#define SUN_DIRECTION_Z 0.75f
+// The sun follows a simple analytic day: it rises at SUN_RISE_AZIMUTH_DEGREES, peaks at
+// SUN_MAX_ELEVATION_DEGREES halfway between sunrise and sunset and sets 180 degrees around.
+// SUN_TIME_OF_DAY_HOURS picks the moment and SUN_TIME_SPEED_HOURS_PER_SECOND advances it (0.01
+// is a day in about seven minutes); the azimuth is measured from +Z toward +X, the same way the
+// camera yaw is.
+#define SUN_TIME_OF_DAY_HOURS 14.8f
+#define SUN_TIME_SPEED_HOURS_PER_SECOND 0.0f
+#define SUN_SUNRISE_HOUR 6.0f
+#define SUN_SUNSET_HOUR 18.0f
+#define SUN_MAX_ELEVATION_DEGREES 60.0f
+#define SUN_RISE_AZIMUTH_DEGREES 69.8f
+
+// Illuminance of the sun above the atmosphere, in the engine's lighting units. The atmosphere
+// takes its part on the way down, so what arrives on the ground is this times the atmospheric
+// transmittance toward the sun.
 #define SUN_INTENSITY 4.5f
 #define SUN_COLOR_R 1.0f
-#define SUN_COLOR_G 0.95f
-#define SUN_COLOR_B 0.9f
+#define SUN_COLOR_G 1.0f
+#define SUN_COLOR_B 1.0f
 #define SKY_AMBIENT_GROUND_R 0.25f
 #define SKY_AMBIENT_GROUND_G 0.25f
 #define SKY_AMBIENT_GROUND_B 0.26f

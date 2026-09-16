@@ -138,7 +138,8 @@ app::CApplication::CApplication()
 
 std::optional<int32> app::CApplication::go()
 {
-  m_sun = createSceneSetup(m_ecsScene).sun;
+  m_timeOfDayHours = SUN_TIME_OF_DAY_HOURS;
+  m_sun            = createSceneSetup(m_ecsScene).sun;
   m_sceneMenu.setScenes(m_assetManager.availableScenes());
   m_sceneMenu.selectPreferred(demoSceneName());
   m_flow = EAppFlow::Menu;
@@ -311,6 +312,12 @@ void app::CApplication::gameLoop()
 
   m_timer.startFrame();
   const auto dt = static_cast<float>(m_timer.getDeltaTime());
+
+  m_timeOfDayHours += SUN_TIME_SPEED_HOURS_PER_SECOND * dt;
+
+  // The sun is the only source of light the sky, the environment and the shadows share, so
+  // refreshing it here is the whole of the time of day: everything else follows from FrameData.
+  m_sun = sunLight(m_timeOfDayHours);
 
   m_input.update();
   m_renderMode.handleInput(m_input);

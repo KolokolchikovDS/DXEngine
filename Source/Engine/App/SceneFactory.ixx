@@ -24,6 +24,10 @@ export namespace app
   // Camera and sun only: the scene itself is loaded asynchronously after the menu selection.
   export SceneSetup createSceneSetup(ecs::CScene& scene);
 
+  // Light of the sun at the given hour of the analytic day: direction from the sun path, colour
+  // and strength from the atmosphere.
+  export SunData sunLight(float timeOfDayHours);
+
   // Starts the asynchronous load of the named scene.
   export void beginSceneLoad(asset::CAssetManager& assets, FStringView name);
 

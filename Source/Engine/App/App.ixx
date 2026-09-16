@@ -59,6 +59,7 @@ namespace app
 
     bool m_appPaused = false;
     SunData m_sun{};
+    float m_timeOfDayHours = 0.0f;
 
     EAppFlow m_flow = EAppFlow::Menu;
     FString m_activeScene;
