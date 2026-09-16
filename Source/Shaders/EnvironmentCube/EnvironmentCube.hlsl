@@ -20,8 +20,8 @@ RWTexture2DArray<float4> g_environmentBase : register(u0);
 RWTexture2DArray<float4> g_environmentRadiance : register(u1);
 
 // The environment is the sky itself: the same tables the background pass samples, evaluated per
-// cube texel. The sky-view table already holds every scattering order, and the sun disk and the
-// planet's ground are added here because the table resolves neither.
+// cube texel. The sky-view table already holds every scattering order and the lit ground below
+// the horizon; only the sun disk has to be added, because no table resolves it.
 [numthreads(8, 8, 1)]
 void CS(uint3 dtid : SV_DispatchThreadID)
 {
@@ -41,26 +41,12 @@ void CS(uint3 dtid : SV_DispatchThreadID)
   const float3 sunDirection   = sunDirectionFromFrame(g_frameData);
   const float illuminance     = SUN_INTENSITY * ATMOSPHERE_SKY_INTENSITY;
 
-  // Below the horizon the environment is the planet's ground, which reflects the sky it sees:
-  // the mirrored direction is what a diffuse surface under a uniform sky returns.
-  const float3 skyDirection = direction.y >= 0.0f ? direction : float3(direction.x, -direction.y, direction.z);
-
-  const float2 skyViewUv = skyViewLutUv(atmosphere, planetPosition, skyDirection, sunDirection);
+  const float2 skyViewUv = skyViewLutUv(atmosphere, planetPosition, direction, sunDirection);
   float3 radiance = g_atmosphereSkyView.SampleLevel(g_linearClampSampler, skyViewUv, 0.0f).rgb * illuminance;
 
   // The disk is composited after the table lookup in the background pass and has to be added
-  // here too, or mirrors would reflect a sunless sky.
+  // here too, or mirrors would reflect a sunless sky. It vanishes below the horizon on its own.
   radiance += sunDiskLuminance(atmosphere, planetPosition, direction, sunDirection, illuminance, g_atmosphereTransmittance, g_linearClampSampler);
-
-  if (direction.y < 0.0f)
-  {
-    const float viewHeight = length(planetPosition);
-    const float3 transmittanceToSun = sampleTransmittanceLut(g_atmosphereTransmittance, g_linearClampSampler, atmosphere, viewHeight, sunDirection.y);
-    const float groundSunAmount     = saturate(sunDirection.y);
-
-    radiance *= atmosphere.groundAlbedo;
-    radiance += atmosphere.groundAlbedo / c_atmospherePi * illuminance * groundSunAmount * transmittanceToSun;
-  }
 
   g_environmentBase[dtid] = float4(radiance, 1.0f);
   g_environmentRadiance[dtid] = float4(radiance, 1.0f);

@@ -53,11 +53,13 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     return;
   }
 
+  // The ground bounce is on: below the horizon the table has to hold the lit planet, which is
+  // what the background and the environment bake both read down there.
   const SingleScatteringResult sample = integrateScatteredLuminance(rayOrigin,
                                                                    rayDirection,
                                                                    tableSunDirection,
                                                                    atmosphere,
-                                                                   false,
+                                                                   true,
                                                                    true,
                                                                    true,
                                                                    0,
