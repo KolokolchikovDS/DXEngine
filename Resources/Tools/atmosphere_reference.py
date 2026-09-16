@@ -1,0 +1,388 @@
+"""Independent CPU reference for the DXEngine atmosphere model.
+
+Mirrors Source/Shaders/Include/Atmosphere.hlsli in numpy: the same lookup table
+parameterisation, the same ray marching and the same multiple scattering approximation, so the
+GPU tables and the rendered sky can be checked against numbers that come from a completely
+different implementation. Constants are parsed from EngineSettings.h, so the two cannot drift.
+
+Usage:
+  python atmosphere_reference.py           # transmittance / multiple scattering probes
+  python atmosphere_reference.py --sky     # + sky radiance probes
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import re
+from pathlib import Path
+
+import numpy as np
+
+SETTINGS_RELATIVE = Path("Source/Engine/Foundation/Shared/EngineSettings.h")
+
+
+def find_settings() -> Path:
+  start = Path(__file__).resolve().parent
+  for parent in (start, *start.parents):
+    candidate = parent / SETTINGS_RELATIVE
+    if candidate.is_file():
+      return candidate
+  raise FileNotFoundError(f"{SETTINGS_RELATIVE} not found above {start}")
+
+
+def load_settings(path: Path) -> dict[str, float]:
+  text = path.read_text(encoding="utf-8", errors="ignore")
+  values: dict[str, float] = {}
+  for name, raw in re.findall(r"#define\s+([A-Z0-9_]+)\s+(-?[\w.]+f?)", text):
+    if name.startswith("ATMOSPHERE_"):
+      values[name] = float(raw.rstrip("f"))
+  return values
+
+
+S = load_settings(find_settings())
+
+BOTTOM_RADIUS = S["ATMOSPHERE_BOTTOM_RADIUS_KM"]
+TOP_RADIUS = S["ATMOSPHERE_TOP_RADIUS_KM"]
+RAYLEIGH_SCALE_HEIGHT = S["ATMOSPHERE_RAYLEIGH_SCALE_HEIGHT_KM"]
+RAYLEIGH_SCATTERING = np.array([
+    S["ATMOSPHERE_RAYLEIGH_SCATTERING_R"],
+    S["ATMOSPHERE_RAYLEIGH_SCATTERING_G"],
+    S["ATMOSPHERE_RAYLEIGH_SCATTERING_B"],
+])
+MIE_SCALE_HEIGHT = S["ATMOSPHERE_MIE_SCALE_HEIGHT_KM"]
+MIE_SCATTERING = S["ATMOSPHERE_MIE_SCATTERING"]
+MIE_ABSORPTION = S["ATMOSPHERE_MIE_ABSORPTION"]
+MIE_PHASE_G = S["ATMOSPHERE_MIE_PHASE_G"]
+OZONE_ABSORPTION = np.array([
+    S["ATMOSPHERE_OZONE_ABSORPTION_R"],
+    S["ATMOSPHERE_OZONE_ABSORPTION_G"],
+    S["ATMOSPHERE_OZONE_ABSORPTION_B"],
+])
+OZONE_CENTER = S["ATMOSPHERE_OZONE_CENTER_KM"]
+OZONE_WIDTH = S["ATMOSPHERE_OZONE_WIDTH_KM"]
+GROUND_ALBEDO = S["ATMOSPHERE_GROUND_ALBEDO"]
+MAX_DISTANCE = S["ATMOSPHERE_MAX_DISTANCE_KM"]
+PLANET_RADIUS_OFFSET = S["ATMOSPHERE_PLANET_RADIUS_OFFSET_KM"]
+SAMPLE_SEGMENT = S["ATMOSPHERE_SAMPLE_SEGMENT"]
+
+TRANSMITTANCE_WIDTH = int(S["ATMOSPHERE_TRANSMITTANCE_LUT_WIDTH"])
+TRANSMITTANCE_HEIGHT = int(S["ATMOSPHERE_TRANSMITTANCE_LUT_HEIGHT"])
+TRANSMITTANCE_SAMPLES = int(S["ATMOSPHERE_TRANSMITTANCE_SAMPLES"])
+MULTI_SCATTERING_SIZE = int(S["ATMOSPHERE_MULTI_SCATTERING_LUT_SIZE"])
+MULTI_SCATTERING_SAMPLES = int(S["ATMOSPHERE_MULTI_SCATTERING_SAMPLES"])
+MULTI_SCATTERING_SQRT_DIRECTIONS = int(S["ATMOSPHERE_MULTI_SCATTERING_SQRT_DIRECTIONS"])
+MULTI_SCATTERING_DIRECTIONS = MULTI_SCATTERING_SQRT_DIRECTIONS * MULTI_SCATTERING_SQRT_DIRECTIONS
+MULTI_SCATTERING_CLAMP = S["ATMOSPHERE_MULTI_SCATTERING_SERIES_CLAMP"]
+MULTI_SCATTERING_SCALE = S["ATMOSPHERE_MULTI_SCATTERING_SCALE"]
+
+PI = math.pi
+
+
+# --------------------------------------------------------------------- medium -------------
+
+
+def sample_medium(altitude: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+  """(rayleigh scattering, mie scattering, extinction) at the given altitudes in km."""
+  rayleigh_density = np.exp(-altitude / RAYLEIGH_SCALE_HEIGHT)[..., None]
+  mie_density = np.exp(-altitude / MIE_SCALE_HEIGHT)[..., None]
+  ozone_density = np.clip(1.0 - np.abs(altitude - OZONE_CENTER) / OZONE_WIDTH, 0.0, 1.0)[..., None]
+
+  rayleigh_scattering = rayleigh_density * RAYLEIGH_SCATTERING
+  mie_scattering = mie_density * MIE_SCATTERING
+  extinction = rayleigh_scattering + mie_scattering + mie_density * MIE_ABSORPTION + ozone_density * OZONE_ABSORPTION
+  return rayleigh_scattering, mie_scattering, extinction
+
+
+def ray_sphere_nearest(origin: np.ndarray, direction: np.ndarray, radius: float) -> np.ndarray:
+  """Distance to the nearest intersection with a sphere centred at the origin, -1 when missed."""
+  b = 2.0 * np.sum(direction * origin, axis=-1)
+  c = np.sum(origin * origin, axis=-1) - radius * radius
+  discriminant = b * b - 4.0 * c
+  root = np.sqrt(np.maximum(discriminant, 0.0))
+  near = (-b - root) / 2.0
+  far = (-b + root) / 2.0
+  hits = (near >= 0.0) | (far >= 0.0)
+  nearest = np.where(hits, np.where(near < 0.0, np.maximum(far, 0.0), np.maximum(near, 0.0)), -1.0)
+  return np.where(discriminant < 0.0, -1.0, nearest)
+
+
+def march_distance(origin: np.ndarray, direction: np.ndarray) -> np.ndarray:
+  ground = ray_sphere_nearest(origin, direction, BOTTOM_RADIUS)
+  atmosphere = ray_sphere_nearest(origin, direction, TOP_RADIUS)
+  clipped = np.where(ground >= 0.0, np.minimum(ground, atmosphere), atmosphere)
+  return np.minimum(np.where(atmosphere < 0.0, 0.0, clipped), MAX_DISTANCE)
+
+
+# ---------------------------------------------------------------- lookup tables -----------
+
+
+def lut_transmittance_to_uv(view_height: np.ndarray, view_zenith_cos: np.ndarray) -> np.ndarray:
+  atmosphere_height = math.sqrt(TOP_RADIUS * TOP_RADIUS - BOTTOM_RADIUS * BOTTOM_RADIUS)
+  radius = np.sqrt(np.maximum(view_height * view_height - BOTTOM_RADIUS * BOTTOM_RADIUS, 0.0))
+  discriminant = view_height * view_height * (view_zenith_cos * view_zenith_cos - 1.0) + TOP_RADIUS * TOP_RADIUS
+  distance_to_top = np.maximum(-view_height * view_zenith_cos + np.sqrt(np.maximum(discriminant, 0.0)), 0.0)
+  distance_min = TOP_RADIUS - view_height
+  distance_max = radius + atmosphere_height
+  x = (distance_to_top - distance_min) / (distance_max - distance_min)
+  return np.stack([x, radius / atmosphere_height], axis=-1)
+
+
+def uv_to_lut_transmittance(uv: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+  atmosphere_height = math.sqrt(TOP_RADIUS * TOP_RADIUS - BOTTOM_RADIUS * BOTTOM_RADIUS)
+  radius = atmosphere_height * uv[..., 1]
+  view_height = np.sqrt(radius * radius + BOTTOM_RADIUS * BOTTOM_RADIUS)
+  distance_min = TOP_RADIUS - view_height
+  distance_max = radius + atmosphere_height
+  distance = distance_min + uv[..., 0] * (distance_max - distance_min)
+  view_zenith_cos = (atmosphere_height**2 - radius * radius - distance * distance) / (2.0 * view_height * distance)
+  return view_height, np.clip(view_zenith_cos, -1.0, 1.0)
+
+
+def integrate_optical_depth(planet_position: np.ndarray, ray_direction: np.ndarray, samples: int) -> np.ndarray:
+  total = march_distance(planet_position, ray_direction)
+  optical_depth = np.zeros(planet_position.shape[:-1] + (3,))
+  previous = np.zeros(planet_position.shape[:-1])
+  for step in range(samples):
+    distance = total * (step + SAMPLE_SEGMENT) / samples
+    step_length = distance - previous
+    previous = distance
+    position = planet_position + distance[..., None] * ray_direction
+    radius = np.linalg.norm(position, axis=-1)
+    _, _, extinction = sample_medium(radius - BOTTOM_RADIUS)
+    optical_depth += extinction * step_length[..., None]
+  return optical_depth
+
+
+def bilinear(lut: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+  """Bilinear sample of a (width, height) table, values outside [0,1] clamped to the border."""
+  u = np.clip(u, 0.0, 1.0) * (lut.shape[0] - 1)
+  v = np.clip(v, 0.0, 1.0) * (lut.shape[1] - 1)
+  u0, v0 = np.floor(u).astype(int), np.floor(v).astype(int)
+  u1, v1 = np.minimum(u0 + 1, lut.shape[0] - 1), np.minimum(v0 + 1, lut.shape[1] - 1)
+  fu, fv = (u - u0)[..., None], (v - v0)[..., None]
+  return (lut[u0, v0] * (1 - fu) + lut[u1, v0] * fu) * (1 - fv) + (lut[u0, v1] * (1 - fu) + lut[u1, v1] * fu) * fv
+
+
+def sample_transmittance_lut(lut: np.ndarray, view_height: np.ndarray, view_zenith_cos: np.ndarray) -> np.ndarray:
+  uv = lut_transmittance_to_uv(view_height, view_zenith_cos)
+  return bilinear(lut, uv[..., 0], uv[..., 1])
+
+
+def build_transmittance_lut() -> np.ndarray:
+  grid = np.stack(
+      np.meshgrid(np.arange(TRANSMITTANCE_WIDTH), np.arange(TRANSMITTANCE_HEIGHT), indexing="ij"), axis=-1
+  ).astype(float)
+  uv = (grid + 0.5) / np.array([TRANSMITTANCE_WIDTH, TRANSMITTANCE_HEIGHT])
+  view_height, view_zenith_cos = uv_to_lut_transmittance(uv)
+
+  position = np.zeros(uv.shape[:-1] + (3,))
+  position[..., 1] = view_height
+  direction = np.zeros_like(position)
+  direction[..., 0] = np.sqrt(np.maximum(1.0 - view_zenith_cos * view_zenith_cos, 0.0))
+  direction[..., 1] = view_zenith_cos
+
+  return np.exp(-integrate_optical_depth(position, direction, TRANSMITTANCE_SAMPLES))
+
+
+def from_unit_to_sub_uvs(u: np.ndarray, resolution: int) -> np.ndarray:
+  return (u + 0.5 / resolution) * (resolution / (resolution + 1.0))
+
+
+def from_sub_uvs_to_unit(u: np.ndarray, resolution: int) -> np.ndarray:
+  return (u - 0.5 / resolution) * (resolution / (resolution - 1.0))
+
+
+def sample_multiple_scattering(lut: np.ndarray, altitude: np.ndarray, sun_zenith_cos: np.ndarray) -> np.ndarray:
+  u = from_unit_to_sub_uvs(np.clip(sun_zenith_cos * 0.5 + 0.5, 0.0, 1.0), MULTI_SCATTERING_SIZE)
+  v = from_unit_to_sub_uvs(np.clip(altitude / (TOP_RADIUS - BOTTOM_RADIUS), 0.0, 1.0), MULTI_SCATTERING_SIZE)
+  return bilinear(lut, u, v)
+
+
+def build_multiple_scattering_lut(transmittance: np.ndarray) -> np.ndarray:
+  grid = np.stack(
+      np.meshgrid(np.arange(MULTI_SCATTERING_SIZE), np.arange(MULTI_SCATTERING_SIZE), indexing="ij"), axis=-1
+  ).astype(float)
+  texel_uv = (grid + 0.5) / MULTI_SCATTERING_SIZE
+  uv = np.stack(
+      [
+        from_sub_uvs_to_unit(texel_uv[..., 0], MULTI_SCATTERING_SIZE),
+        from_sub_uvs_to_unit(texel_uv[..., 1], MULTI_SCATTERING_SIZE),
+      ],
+      axis=-1,
+  )
+
+  sun_zenith_cos = uv[..., 0] * 2.0 - 1.0
+  view_height = BOTTOM_RADIUS + np.clip(uv[..., 1] + PLANET_RADIUS_OFFSET, 0.0, 1.0) * (
+      TOP_RADIUS - BOTTOM_RADIUS - PLANET_RADIUS_OFFSET
+  )
+
+  position = np.zeros(grid.shape[:-1] + (3,))
+  position[..., 1] = view_height
+  sun_direction = np.zeros_like(position)
+  sun_direction[..., 0] = np.sqrt(np.maximum(1.0 - sun_zenith_cos * sun_zenith_cos, 0.0))
+  sun_direction[..., 1] = sun_zenith_cos
+
+  weight = 4.0 * PI / MULTI_SCATTERING_DIRECTIONS
+  luminance = np.zeros(grid.shape[:-1] + (3,))
+  multi_scattering_as_one = np.zeros_like(luminance)
+
+  for azimuth_step in range(MULTI_SCATTERING_SQRT_DIRECTIONS):
+    for elevation_step in range(MULTI_SCATTERING_SQRT_DIRECTIONS):
+      azimuth = 2.0 * PI * (azimuth_step + 0.5) / MULTI_SCATTERING_SQRT_DIRECTIONS
+      elevation_cos = 1.0 - 2.0 * (elevation_step + 0.5) / MULTI_SCATTERING_SQRT_DIRECTIONS
+      elevation_sin = math.sqrt(max(0.0, 1.0 - elevation_cos * elevation_cos))
+
+      direction = np.zeros_like(position)
+      direction[..., 0] = elevation_sin * math.cos(azimuth)
+      direction[..., 1] = elevation_cos
+      direction[..., 2] = elevation_sin * math.sin(azimuth)
+
+      sample_luminance, sample_multi, _ = integrate_scattered_luminance(
+          position, direction, sun_direction, transmittance, isotropic_phases=True, ground_bounce=True
+      )
+      luminance += sample_luminance * weight
+      multi_scattering_as_one += sample_multi * weight
+
+  multi_scattering_as_one *= 1.0 / (4.0 * PI)
+  second_order = luminance * (1.0 / (4.0 * PI))
+  series = 1.0 / (1.0 - np.minimum(multi_scattering_as_one, MULTI_SCATTERING_CLAMP))
+  return second_order * series * MULTI_SCATTERING_SCALE
+
+
+# ---------------------------------------------------------------- scattering --------------
+
+
+def rayleigh_phase(cos_theta: np.ndarray) -> np.ndarray:
+  return (3.0 / (16.0 * PI)) * (1.0 + cos_theta * cos_theta)
+
+
+def cornette_shanks_mie_phase(cos_theta: np.ndarray) -> np.ndarray:
+  g = MIE_PHASE_G
+  scale = 3.0 / (8.0 * PI) * (1.0 - g * g) / (2.0 + g * g)
+  denominator = np.maximum(1.0 + g * g - 2.0 * g * cos_theta, 1e-4)
+  return scale * (1.0 + cos_theta * cos_theta) / denominator**1.5
+
+
+def integrate_scattered_luminance(
+    planet_position: np.ndarray,
+    ray_direction: np.ndarray,
+    sun_direction: np.ndarray,
+    transmittance: np.ndarray,
+    isotropic_phases: bool,
+    ground_bounce: bool,
+    multi_scattering: np.ndarray | None = None,
+    samples: int = MULTI_SCATTERING_SAMPLES,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+  """Returns (in-scattered luminance, f_ms numerator, transmittance along the ray)."""
+  total = march_distance(planet_position, ray_direction)
+  shape = planet_position.shape[:-1]
+
+  cos_theta = np.sum(sun_direction * ray_direction, axis=-1)
+  if isotropic_phases:
+    mie_phase_value = np.full(shape, 1.0 / (4.0 * PI))
+    rayleigh_phase_value = np.full(shape, 1.0 / (4.0 * PI))
+  else:
+    mie_phase_value = cornette_shanks_mie_phase(cos_theta)
+    rayleigh_phase_value = rayleigh_phase(cos_theta)
+
+  luminance = np.zeros(shape + (3,))
+  multi_as_one = np.zeros(shape + (3,))
+  throughput = np.ones(shape + (3,))
+  previous = np.zeros(shape)
+
+  for step in range(samples):
+    distance = total * (step + SAMPLE_SEGMENT) / samples
+    step_length = distance - previous
+    previous = distance
+
+    sample_position = planet_position + distance[..., None] * ray_direction
+    sample_radius = np.linalg.norm(sample_position, axis=-1)
+    rayleigh_scattering, mie_scattering, extinction = sample_medium(sample_radius - BOTTOM_RADIUS)
+    sample_transmittance = np.exp(-extinction * step_length[..., None])
+
+    up = sample_position / sample_radius[..., None]
+    sun_zenith_cos = np.sum(sun_direction * up, axis=-1)
+    transmittance_to_sun = sample_transmittance_lut(transmittance, sample_radius, sun_zenith_cos)
+    planet_shadow = np.where(ray_sphere_nearest(sample_position, sun_direction, BOTTOM_RADIUS) >= 0.0, 0.0, 1.0)
+
+    multi_scattered = np.zeros(shape + (3,))
+    if multi_scattering is not None:
+      multi_scattered = sample_multiple_scattering(multi_scattering, sample_radius - BOTTOM_RADIUS, sun_zenith_cos)
+
+    phase_times_scattering = rayleigh_scattering * rayleigh_phase_value[..., None] + mie_scattering * mie_phase_value[
+        ..., None
+    ]
+    in_scattered = planet_shadow[..., None] * transmittance_to_sun * phase_times_scattering + multi_scattered * (
+        rayleigh_scattering + mie_scattering
+    )
+
+    luminance += throughput * (in_scattered - in_scattered * sample_transmittance) / extinction
+    multi_as_one += throughput * ((rayleigh_scattering + mie_scattering) * (1.0 - sample_transmittance)) / extinction
+    throughput *= sample_transmittance
+
+  if ground_bounce:
+    ground = ray_sphere_nearest(planet_position, ray_direction, BOTTOM_RADIUS)
+    hit = ((ground > 0.0) & (ground <= total))[..., None]
+    ground_position = planet_position + np.maximum(ground, 0.0)[..., None] * ray_direction
+    ground_radius = np.linalg.norm(ground_position, axis=-1)
+    ground_up = ground_position / np.maximum(ground_radius, 1e-6)[..., None]
+    ground_sun_zenith_cos = np.sum(sun_direction * ground_up, axis=-1)
+    transmittance_to_sun = sample_transmittance_lut(transmittance, ground_radius, ground_sun_zenith_cos)
+    sun_amount = np.clip(np.sum(ground_up * sun_direction, axis=-1), 0.0, 1.0)
+    luminance += hit * transmittance_to_sun * throughput * sun_amount[..., None] * GROUND_ALBEDO / PI
+
+  return luminance, multi_as_one, throughput
+
+
+# ---------------------------------------------------------------------- main --------------
+
+
+def main() -> None:
+  parser = argparse.ArgumentParser(description=__doc__)
+  parser.add_argument("--sky", action="store_true", help="also print sky radiance probes")
+  arguments = parser.parse_args()
+
+  transmittance = build_transmittance_lut()
+  print(f"transmittance LUT {TRANSMITTANCE_WIDTH}x{TRANSMITTANCE_HEIGHT} (x = view zenith, y = height)")
+  print(f"  zenith, sea level    : {np.round(transmittance[0, 0], 4)}")
+  print(f"  45 deg, sea level    : {np.round(transmittance[TRANSMITTANCE_WIDTH // 2, 0], 4)}")
+  print(f"  horizon, sea level   : {np.round(transmittance[TRANSMITTANCE_WIDTH - 1, 0], 4)}")
+  print(f"  zenith, 50 km        : {np.round(transmittance[0, TRANSMITTANCE_HEIGHT // 2], 4)}")
+
+  multi_scattering = build_multiple_scattering_lut(transmittance)
+  print(f"multiple scattering LUT {MULTI_SCATTERING_SIZE}x{MULTI_SCATTERING_SIZE} (x = sun zenith, y = altitude)")
+  sun_probes = (
+      ("up", MULTI_SCATTERING_SIZE - 1),
+      ("30 deg", int(MULTI_SCATTERING_SIZE * 0.933)),
+      ("horizon", MULTI_SCATTERING_SIZE // 2),
+  )
+  for name, column in sun_probes:
+    print(f"  sun {name:8s}, ground : {np.round(multi_scattering[column, 0], 6)}")
+  up_20km = multi_scattering[MULTI_SCATTERING_SIZE - 1, MULTI_SCATTERING_SIZE // 5]
+  print(f"  sun up, 20 km        : {np.round(up_20km, 6)}")
+  print(f"  min / max            : {multi_scattering.min():.3e} / {multi_scattering.max():.3e}")
+
+  if arguments.sky:
+    position = np.array([0.0, BOTTOM_RADIUS + 0.002, 0.0])
+    sun_zenith = math.radians(60.0)
+    sun = np.array([math.sin(sun_zenith), math.cos(sun_zenith), 0.0])
+    print("sky radiance, camera 2 m up, sun 30 degrees high, sun azimuth = view azimuth")
+    for elevation_degrees in (90.0, 45.0, 10.0, 2.0):
+      elevation = math.radians(elevation_degrees)
+      direction = np.array([math.cos(elevation), math.sin(elevation), 0.0])
+      luminance, _, _ = integrate_scattered_luminance(
+          position,
+          direction,
+          sun,
+          transmittance,
+          isotropic_phases=False,
+          ground_bounce=False,
+          multi_scattering=multi_scattering,
+          samples=64,
+      )
+      print(f"  {elevation_degrees:5.1f} deg elevation: {np.round(luminance[0], 6)}")
+
+
+if __name__ == "__main__":
+  main()
