@@ -4,6 +4,10 @@ module;
 #include <meshoptimizer.h>
 #include <memory>
 #include <algorithm>
+// FString allocates through TBB, and sorting a container of them needs the allocator's
+// comparison operators: without this include the debug STL fails inside _Pocs with
+// "binary '==': no operator found ... _Alloc = tbb::detail::d1::scalable_allocator<char>".
+#include <oneapi/tbb/scalable_allocator.h>
 #include <utility>
 #include <bit>
 #include <chrono>
