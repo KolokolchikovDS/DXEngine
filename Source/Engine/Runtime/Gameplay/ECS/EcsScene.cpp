@@ -17,30 +17,38 @@ import Engine.Runtime.Assets.MeshAsset;
 
 namespace
 {
-  FrustumData createFrustumData(const Matrix& camViewProj, Vec3 cameraPos, Vec3 cameraDir, float farClip)
+  FrustumData createFrustumData(const Matrix& proj, Vec3 cameraPos, Vec3 cameraDir, Vec3 cameraUp, float farClip)
   {
     core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
 
     FrustumData res{};
 
-    const auto invVP = camViewProj.inverse();
-
-    const float m22 = camViewProj.row2().m128_f32[2];
-    const float m32 = camViewProj.row3().m128_f32[2];
+    // The corners are built from the camera basis instead of unprojecting the clip space through
+    // the inverted view projection. At the engine's near to far ratio the inverse loses several
+    // digits, so the far corners used to land hundreds of units off - differently on every camera
+    // orientation. The sky builds its rays from those corners, so it wobbled while the meshes,
+    // which transform with the view projection directly, stayed still.
+    const float m22 = proj.row2().m128_f32[2];
+    const float m32 = proj.row3().m128_f32[2];
     const float zn  = -m32 / m22;
     const float zf  = m22 * zn / (m22 - 1.0f);
 
-    Vec3 corners[8];
-    const Vec4 clipSpaceCorners[8] = {
-        Vec4{-zn,  zn, 0.0f, zn}, Vec4{-zn, -zn, 0.0f, zn}, Vec4{zn, -zn, 0.0f, zn}, Vec4{zn,  zn, 0.0f, zn},
-        Vec4{-zf,  zf, zf, zf}, Vec4{-zf, -zf, zf, zf}, Vec4{zf, -zf, zf, zf}, Vec4{zf,  zf, zf, zf},
-    };
+    const float tanHalfX = 1.0f / proj.row0().m128_f32[0];
+    const float tanHalfY = 1.0f / proj.row1().m128_f32[1];
 
-    for (int idx = 0; idx < 8; ++idx)
+    const auto forward = cameraDir.normalize();
+    const auto up      = cameraUp.normalize();
+    const auto right   = up.crossSIMD(forward).normalize();
+
+    Vec3 corners[8];
+    for (int idx = 0; idx < 4; ++idx)
     {
-      auto point4  = clipSpaceCorners[idx] * invVP;
-      float invW   = 1.0f / point4.w();
-      corners[idx] = Vec3(point4.x() * invW, point4.y() * invW, point4.z() * invW);
+      const float offsetX = (idx < 2) ? -1.0f : 1.0f;
+      const float offsetY = (idx == 0 || idx == 3) ? 1.0f : -1.0f;
+      const auto direction = forward + right * (offsetX * tanHalfX) + up * (offsetY * tanHalfY);
+
+      corners[idx]     = cameraPos + direction * zn;
+      corners[idx + 4] = cameraPos + direction * zf;
     }
 
     const auto& nTL = corners[0];
@@ -359,14 +367,21 @@ void ecs::CScene::updateFrameConstants()
   // Shadow keep volume: same view truncated to SHADOW_DISTANCE (radius padded
   // at test time); feeds the shadow map with behind-camera and off-edge casters.
   const auto keepProjRow = math::createPerspectiveFovLH(pCamera->verticalFov, aspectRatio, nearClip, SHADOW_DISTANCE);
-  m_shadowKeepFrustum =
-      ::createFrustumData(viewRow * keepProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), SHADOW_DISTANCE);
+  m_shadowKeepFrustum = ::createFrustumData(keepProjRow,
+                                            pPosition->position,
+                                            math::rotatedForwardVec(pRotation->rotation),
+                                            math::rotatedUpVec(pRotation->rotation),
+                                            SHADOW_DISTANCE);
 
   m_cameraPosition       = pPosition->position;
   const auto rotationDegrees = math::rotatedForwardVec(pRotation->rotation).toRotator();
   m_cameraRotationDegrees    = Vec3{rotationDegrees.pitch(), rotationDegrees.yaw(), rotationDegrees.roll()};
 
-  m_cameraData.frustum  = ::createFrustumData(viewProjRow, pPosition->position, math::rotatedForwardVec(pRotation->rotation), farClip);
+  m_cameraData.frustum  = ::createFrustumData(projRow,
+                                              pPosition->position,
+                                              math::rotatedForwardVec(pRotation->rotation),
+                                              math::rotatedUpVec(pRotation->rotation),
+                                              farClip);
   m_cameraData.view     = viewRow.transpose();
   m_cameraData.proj     = projRow.transpose();
   m_cameraData.viewProj = viewProjRow.transpose();
@@ -377,7 +392,11 @@ void ecs::CScene::updateFrameConstants()
     const auto cullingViewRow  = math::createLookAtMatrix(m_frozenCullingPosition, frozenForward, math::rotatedUpVec(m_frozenCullingRotation).normalize());
     const auto cullingViewProj = cullingViewRow * projRow;
 
-    m_cullingCameraData.frustum  = ::createFrustumData(cullingViewProj, m_frozenCullingPosition, frozenForward, farClip);
+    m_cullingCameraData.frustum  = ::createFrustumData(projRow,
+                                                       m_frozenCullingPosition,
+                                                       frozenForward,
+                                                       math::rotatedUpVec(m_frozenCullingRotation),
+                                                       farClip);
     m_cullingCameraData.view     = cullingViewRow.transpose();
     m_cullingCameraData.proj     = projRow.transpose();
     m_cullingCameraData.viewProj = cullingViewProj.transpose();

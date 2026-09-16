@@ -505,9 +505,11 @@ float3 farPlanePosition(CameraData camera, float2 uv)
 {
   const float3 topLeft     = camera.frustum.corners[4].xyz;
   const float3 bottomLeft  = camera.frustum.corners[5].xyz;
-  const float3 bottomRight = camera.frustum.corners[6].xyz;
   const float3 topRight    = camera.frustum.corners[7].xyz;
-  return lerp(lerp(topLeft, topRight, uv.x), lerp(bottomLeft, bottomRight, uv.x), uv.y);
+  // Affine in the screen uv, and therefore exactly what the rasterizer reproduces from the vertex
+  // attributes: the four far corners form a parallelogram, so the bilinear form is equivalent but
+  // any skew in them would survive it and bend the rays.
+  return topLeft + (topRight - topLeft) * uv.x + (bottomLeft - topLeft) * uv.y;
 }
 
 float3 sunDirectionFromFrame(FrameData frameData)
