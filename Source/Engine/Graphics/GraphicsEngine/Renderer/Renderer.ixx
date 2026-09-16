@@ -14,6 +14,7 @@ import Engine.Graphics.DLSS;
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
 import Engine.Foundation.IdsExport;
+import Engine.Foundation.Math;
 import Engine.Foundation.RenderTypes;
 
 namespace gfx
@@ -38,14 +39,6 @@ namespace gfx
     
     void onWindowSizeChanged(int32 width, int32 height);
 
-    // Equirectangular source of the environment map; invalid keeps the procedural sky.
-    void setEnvironmentTexture(core::CGpuTextureId texture)
-    {
-      m_environmentTexture     = texture;
-      m_environmentBakePending = texture != core::CGpuTextureId::invalid();
-    }
-    core::CGpuTextureId environmentTexture() const noexcept { return m_environmentTexture; }
-
     void setUpscalerMode(EDlssMode mode);
     EDlssMode dlssMode() const { return m_dlssManager.mode(); }
     const char* dlssModeName() const { return m_dlssManager.modeName(); }
@@ -64,8 +57,11 @@ namespace gfx
     
     EventHandler<int32, int32> m_windowsResizedEvent;
     size_t m_frameIndex = 0;
-    core::CGpuTextureId m_environmentTexture = core::CGpuTextureId::invalid();
-    bool m_environmentBakePending = false;
+    // The environment cubemaps are the sky, so they are baked on the first frame and again
+    // whenever the sun moved far enough for the reflections to fall out of step with it.
+    bool m_environmentBakePending = true;
+    bool m_environmentBaked       = false;
+    Vec3 m_bakedSunDirection{};
     // The atmosphere lookup tables depend on the atmosphere parameters alone, so they are built
     // on the first frame and only rebuilt when those change.
     bool m_atmosphereLutsPending = true;

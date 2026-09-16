@@ -359,7 +359,8 @@ void gfx::CSceneUploader::updateResources(
     frameData.renderMode            = renderInfo.renderMode;
     frameData.maxVisibleMeshlets    = m_maxVisibleMeshlets;
     frameData.cullingFlags          = renderInfo.cullingFlags;
-    frameData.environmentEnabled    = m_environmentEnabled ? 1u : 0u;
+    // The environment cubemaps are baked from the sky, so image based lighting is always on.
+    frameData.environmentEnabled    = 1u;
     frameData.hzbResolution         = Vec2{static_cast<float>(hzbWidth), static_cast<float>(hzbHeight)};
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;

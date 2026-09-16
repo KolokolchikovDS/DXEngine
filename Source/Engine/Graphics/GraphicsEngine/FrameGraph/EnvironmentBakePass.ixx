@@ -44,30 +44,31 @@ namespace gfx
       cmdList->dispatch(groups, groups, 6);
     }
 
-    // Equirectangular source -> base cube (mip 0) + radiance level 0.
+    // Sky tables -> base cube (mip 0) + radiance level 0.
     void registerEnvironmentCubePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
     {
       CRenderPassDesc passDesc{ERenderPassInstance::EnvironmentBake, ERenderPassType::Compute, "EnvironmentCube"};
-      passDesc.addResource(pushConstantsDesc(sizeof(uint32)))
+      passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereSkyView))
+              .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(textureUavMipDesc(ETextureInstance::EnvironmentBase, 0, 6))
-              .addResource(textureUavMipDesc(ETextureInstance::EnvironmentRadiance, 0, 6))
-              .addResource(samplerDesc(ESamplerInstance::LinearWrap))
-              .setUseBindlessTextures(true);
+              .addResource(textureUavMipDesc(ETextureInstance::EnvironmentRadiance, 0, 6));
 
       PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
       {
         if (!bakePending(context))
           return;
 
-        const uint32 sourceIndex = context.environmentSourceIndex;
-        const uint32 faceSize    = cubeFaceSize(pass, ETextureInstance::EnvironmentBase);
-        logInfo("Baking environment cubemaps: source descriptor ", sourceIndex, ", ", faceSize, " px faces, ",
+        const uint32 faceSize = cubeFaceSize(pass, ETextureInstance::EnvironmentBase);
+        logInfo("Baking environment cubemaps: procedural sky, ", faceSize, " px faces, ",
                 ENVIRONMENT_CUBE_MIPS, " radiance mips, ", ENVIRONMENT_PREFILTER_SAMPLES, " prefilter samples");
-        dispatchFaces(pass, cmdList, faceSize, &sourceIndex, sizeof(uint32));
+        dispatchFaces(pass, cmdList, faceSize, nullptr, 0);
       };
 
       frameGraph.addPass(ERenderPassInstance::EnvironmentBake, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
     }
+
 
     // One pass per radiance mip: GGX importance sampling of the base cube at that roughness.
     void registerEnvironmentPrefilterPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)

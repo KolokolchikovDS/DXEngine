@@ -119,6 +119,10 @@
 // precision while the far tail still reaches well past the last building.
 #define ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE 32
 #define ATMOSPHERE_AERIAL_PERSPECTIVE_DISTANCE_KM 16.0f
+// The environment cubemaps are baked from the sky, so they follow the sun: moving it by more
+// than this many degrees arms a re-bake. The prefilter chain is the expensive part, so the slack
+// buys a lot of frames while a moving sun still keeps the reflections in step.
+#define ATMOSPHERE_ENVIRONMENT_BAKE_DEGREES 1.0f
 // Angular radius of the sun disk in degrees (the real sun is 0.2678; the reference uses the
 // same value).
 #define ATMOSPHERE_SUN_ANGULAR_RADIUS_DEGREES 0.2678f

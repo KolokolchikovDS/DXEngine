@@ -129,7 +129,6 @@ app::CApplication::CApplication()
     m_sceneMenu{m_assetManager.fontData(asset::c_defaultFont)}
 {
   m_renderer.init();
-  m_renderer.setEnvironmentTexture(m_assetManager.loadEnvironmentTexture(ENVIRONMENT_ASSET));
   m_ecsScene.init();
   defaultInputRegistration();
 

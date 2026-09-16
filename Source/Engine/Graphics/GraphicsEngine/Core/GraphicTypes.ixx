@@ -45,7 +45,6 @@ export namespace gfx
     // Set while the atmosphere lookup tables still have to be built. They depend on the
     // atmosphere parameters only (not on the sun), so this is a one shot per run.
     bool atmosphereLutsPending = false;
-    uint32 environmentSourceIndex = 0;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;

@@ -474,6 +474,96 @@ def aerial_perspective_probe(
   return results
 
 
+# ---------------------------------------------------------------- environment -------------
+
+
+_SKY_VIEW_CACHE: dict[tuple[float, float], np.ndarray] = {}
+
+
+def build_sky_view_lut_cache(
+    transmittance_lut: np.ndarray, multi_scattering_lut: np.ndarray, camera_altitude_km: float, sun: np.ndarray
+) -> np.ndarray:
+  """The table only depends on the altitude and the sun's zenith angle; building it is the slow
+  part, so probes that walk many directions share one."""
+  key = (round(camera_altitude_km, 6), round(float(np.arcsin(np.clip(sun[1], -1.0, 1.0))), 6))
+  if key not in _SKY_VIEW_CACHE:
+    _SKY_VIEW_CACHE[key] = build_sky_view_lut(
+        transmittance_lut, multi_scattering_lut, camera_altitude_km, float(np.clip(sun[1], -1.0, 1.0))
+    )
+  return _SKY_VIEW_CACHE[key]
+
+
+def sample_sky_view_table(
+    sky_view: np.ndarray, camera_altitude_km: float, direction: np.ndarray, sun: np.ndarray
+) -> np.ndarray:
+  """Evaluate the table for a world space direction, the way SkyBackground.hlsl does. `sun` only
+  fixes the azimuth the table was built for and is used to rebuild the light on the fly."""
+  up = np.array([0.0, 1.0, 0.0])
+  view_zenith_cos = float(np.dot(direction, up))
+
+  side = np.cross(up, direction)
+  side_length = float(np.linalg.norm(side))
+  side = side / side_length if side_length > 1e-5 else np.array([1.0, 0.0, 0.0])
+  forward = np.cross(side, up)
+  light_on_plane = np.array([float(np.dot(sun, forward)), float(np.dot(sun, side))])
+  light_view_cos = float(light_on_plane[0] / max(np.linalg.norm(light_on_plane), 1e-5))
+
+  view_height = camera_altitude_km + BOTTOM_RADIUS
+  horizon_distance = math.sqrt(max(0.0, view_height * view_height - BOTTOM_RADIUS * BOTTOM_RADIUS))
+  horizon_angle = math.acos(horizon_distance / view_height)
+  horizon_zenith_angle = PI - horizon_angle
+
+  intersects_ground = direction[1] < 0.0
+  if not intersects_ground:
+    coord = math.acos(max(-1.0, min(1.0, view_zenith_cos))) / horizon_zenith_angle
+    coord = 1.0 - math.sqrt(1.0 - coord)
+    v = coord * 0.5
+  else:
+    coord = (math.acos(max(-1.0, min(1.0, view_zenith_cos))) - horizon_zenith_angle) / horizon_angle
+    v = math.sqrt(coord) * 0.5 + 0.5
+
+  u = math.sqrt(-light_view_cos * 0.5 + 0.5)
+  u = from_unit_to_sub_uvs(np.array(u), SKY_VIEW_WIDTH)
+  v = from_unit_to_sub_uvs(np.array(v), SKY_VIEW_HEIGHT)
+  return bilinear(sky_view, np.array(float(u)), np.array(float(v)))
+
+
+def environment_irradiance(
+    transmittance_lut: np.ndarray,
+    multi_scattering_lut: np.ndarray,
+    camera_altitude_km: float,
+    sun: np.ndarray,
+    normal: np.ndarray,
+    samples_per_axis: int = 64,
+) -> np.ndarray:
+  """Cosine convolution E/pi of the sky around a normal, in engine units (the engine's sun intensity)."""
+  sky_view = build_sky_view_lut_cache(transmittance_lut, multi_scattering_lut, camera_altitude_km, sun)
+
+  up = normal / np.linalg.norm(normal)
+  tangent = np.array([0.0, 0.0, 1.0]) if abs(up[0]) > 0.9 else np.array([1.0, 0.0, 0.0])
+  tangent = tangent - up * float(np.dot(tangent, up))
+  tangent /= np.linalg.norm(tangent)
+  bitangent = np.cross(up, tangent)
+
+  axis = np.arange(samples_per_axis) + 0.5
+  u1, u2 = np.meshgrid(axis / samples_per_axis, axis / samples_per_axis, indexing="ij")
+  cos_theta = np.sqrt(1.0 - u1)
+  sin_theta = np.sqrt(u1)
+  phi = 2.0 * PI * u2
+
+  directions = (
+      sin_theta[..., None] * np.cos(phi)[..., None] * tangent
+      + sin_theta[..., None] * np.sin(phi)[..., None] * bitangent
+      + cos_theta[..., None] * up
+  )
+  radiance = np.zeros(directions.shape[:-1] + (3,))
+  for index in range(directions.shape[0]):
+    for other in range(directions.shape[1]):
+      radiance[index, other] = sample_sky_view_table(sky_view, camera_altitude_km, directions[index, other], sun)
+  # Cosine weighted sampling: E/pi is the mean of the radiance samples.
+  return radiance.reshape(-1, 3).mean(axis=0) * FULL_SETTINGS["SUN_INTENSITY"] * S["ATMOSPHERE_SKY_INTENSITY"]
+
+
 # ---------------------------------------------------------------------- main --------------
 
 
@@ -482,6 +572,7 @@ def main() -> None:
   parser.add_argument("--sky", action="store_true", help="also print sky radiance probes")
   parser.add_argument("--sky-view", action="store_true", help="also print the sky view table probes")
   parser.add_argument("--aerial", action="store_true", help="also print aerial perspective froxel probes")
+  parser.add_argument("--irradiance", action="store_true", help="also print the environment irradiance probes")
   arguments = parser.parse_args()
 
   transmittance = build_transmittance_lut()
@@ -524,10 +615,12 @@ def main() -> None:
       )
       print(f"  {elevation_degrees:5.1f} deg elevation: {np.round(luminance[0], 6)}")
 
-  # The engine's default sun (EngineSettings), seen from the default camera altitude.
+  # The engine's default sun (EngineSettings), seen from the default camera altitude: the world
+  # space direction toward it, and the zenith angle the lookup tables are parameterised by.
   travel = np.array([SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z])
   travel /= np.linalg.norm(travel)
-  sun_zenith_cos_default = -travel[1]
+  sun = -travel
+  sun_zenith_cos_default = float(sun[1])
 
   if arguments.sky_view:
     sky_view = build_sky_view_lut(transmittance, multi_scattering, CAMERA_ALTITUDE_KM, sun_zenith_cos_default)
@@ -548,7 +641,6 @@ def main() -> None:
     yaw = math.radians(FULL_SETTINGS["CAMERA_START_YAW_DEGREES"])
     # The sun has to keep its real azimuth relative to the view, otherwise the Mie peak lands in
     # the wrong place and the in-scatter is off by tens of percent.
-    sun = -travel
     print(f"sun direction (toward it) {np.round(sun, 4)}, view yaw {FULL_SETTINGS['CAMERA_START_YAW_DEGREES']} deg")
     for label, horizontal in (
         ("+sin/+cos (lh, y up)", np.array([math.sin(yaw), 0.0, math.cos(yaw)])),
@@ -562,6 +654,25 @@ def main() -> None:
       print(f"aerial perspective, camera {CAMERA_ALTITUDE_KM} km up, direction {label}")
       for distance, luminance, transmittance_value in probes:
         print(f"  {distance * 1000.0:9.1f} m: in-scatter {np.round(luminance, 6)} T {transmittance_value:.5f}")
+
+  if arguments.irradiance:
+    # The environment cube stores E/pi, so this is what the diffuse ambient of the scene sees.
+    print("environment irradiance (engine units, E/pi)")
+    probes = (
+        ("up", np.array([0.0, 1.0, 0.0])),
+        ("+x", np.array([1.0, 0.0, 0.0])),
+        ("down", np.array([0.0, -1.0, 0.0])),
+    )
+    for axis_name, normal in probes:
+      value = environment_irradiance(transmittance, multi_scattering, CAMERA_ALTITUDE_KM, sun, normal)
+      print(f"  normal {axis_name:4s}: {np.round(value, 5)}")
+    # The probes are in engine units, so the ratio has to undo the same scale they were
+    # converted with (sun intensity times the sky intensity knob).
+    illuminance_scale = FULL_SETTINGS["SUN_INTENSITY"] * S["ATMOSPHERE_SKY_INTENSITY"]
+    up_normal = np.array([0.0, 1.0, 0.0])
+    up_value = environment_irradiance(transmittance, multi_scattering, CAMERA_ALTITUDE_KM, sun, up_normal)
+    diffuse = float(np.mean(up_value)) / illuminance_scale * PI
+    print(f"  sky irradiance / sun horizontal illuminance: {diffuse / sun[1]:.3f}")
 
 
 if __name__ == "__main__":

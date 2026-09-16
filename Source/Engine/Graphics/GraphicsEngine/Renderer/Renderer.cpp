@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
+#include <cmath>
 module Engine.Graphics.Renderer;
 
 import Engine.Graphics.RHI.DX12.FrameManager;
@@ -76,7 +77,6 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   m_renderResources.setUpscalerState(jitterOffset, upscalerAllowed, outputResolution);
 
   beginFrame();
-  m_renderResources.setEnvironmentEnabled(m_environmentTexture != core::CGpuTextureId::invalid());
   m_renderResources.updateResources(renderInfo, m_frameManager.sceneFramebufferInfo());
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
@@ -103,10 +103,19 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.prevRenderViewProj  = m_renderResources.prevRenderViewProj();
 
   context.environmentBakePending = m_environmentBakePending;
-  context.environmentSourceIndex = m_environmentTexture != core::CGpuTextureId::invalid()
-                                       ? m_renderResources.textureDescriptorIndex(m_environmentTexture)
-                                       : 0;
-  context.atmosphereLutsPending = m_atmosphereLutsPending;
+  context.atmosphereLutsPending  = m_atmosphereLutsPending;
+
+  // The environment is baked from the sky, so a moved sun has to arm a new bake: the reflections
+  // would otherwise keep showing the sky of the day before.
+  const Vec4 sunTravelDirection = renderInfo.sun.directionAndIntensity;
+  const Vec3 sunDirection       = Vec3{sunTravelDirection.x(), sunTravelDirection.y(), sunTravelDirection.z()}.normalize();
+  if (!m_environmentBakePending && m_environmentBaked)
+  {
+    constexpr float c_radiansPerDegree      = 3.14159265358979323846f / 180.0f;
+    const float bakeSunCosine               = std::cos(ATMOSPHERE_ENVIRONMENT_BAKE_DEGREES * c_radiansPerDegree);
+    if (sunDirection.dot(m_bakedSunDirection) < bakeSunCosine)
+      m_environmentBakePending = true;
+  }
 
   context.counts.instanceCount   = renderInfo.instanceTransforms.size();
   context.counts.glyphCount      = renderInfo.characters.size();
@@ -132,7 +141,13 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
 
   // The bake passes are registered unconditionally and early out on the flag, so a frame that
   // saw it set is the frame that baked the cubemaps.
-  m_environmentBakePending = false;
+  if (m_environmentBakePending)
+  {
+    m_environmentBakePending = false;
+    m_environmentBaked       = true;
+    m_bakedSunDirection      = Vec3{renderInfo.sun.directionAndIntensity.x(), renderInfo.sun.directionAndIntensity.y(),
+                                    renderInfo.sun.directionAndIntensity.z()}.normalize();
+  }
   // Same for the atmosphere tables, with the difference that they depend on the atmosphere
   // parameters alone and therefore outlive every later frame.
   m_atmosphereLutsPending = false;
