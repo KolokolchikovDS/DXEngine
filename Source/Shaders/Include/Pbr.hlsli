@@ -5,7 +5,7 @@
 // Порядок подключения в .hlsl: SharedRenderTypes.h, SharedConstants.h, Utils.hlsli,
 // затем ml.hlsli с определённым ML_NAMESPACE, затем этот файл.
 // Зависимости: GpuMaterialData/SunData/LightData, MAX_LIGHTS, LIGHT_TYPE_SPOT,
-// RENDER_MODE_NIGHT, настройки IBL_* из EngineSettings.h, ml::BRDF из ml.hlsli.
+// RENDER_MODE_NIGHT, the ENVIRONMENT_* settings from EngineSettings.h, ml::BRDF from ml.hlsli.
 // Глобальные буферы не используются: данные кадра передаются параметрами,
 // сэмплирование текстур остаётся в .hlsl (там же ветвления по флагам материала).
 
@@ -304,39 +304,6 @@ float calcLocalShadowFactor(
   return 1.0f;
 }
 
-// Диффузная irradiance процедурного неба: градиент земля/небо + засветка со стороны солнца.
-float3 sampleDiffuseIrradiance(float3 normal, SunData sun)
-{
-  const float3 groundColor = float3(SKY_AMBIENT_GROUND_R, SKY_AMBIENT_GROUND_G, SKY_AMBIENT_GROUND_B);
-  const float3 skyColor    = float3(SKY_AMBIENT_SKY_R, SKY_AMBIENT_SKY_G, SKY_AMBIENT_SKY_B);
-
-  float3 sunDir  = calcSunDirection(sun);
-  float3 skyAmb  = lerp(groundColor, skyColor, saturate(normal.y));
-  float sunSide  = SUN_AMBIENT_SCALE * saturate(dot(normal, sunDir));
-
-  return (skyAmb + sun.colorAndPadding.xyz * sunSide) * IBL_DIFFUSE_INTENSITY;
-}
-
-// Процедурный префильтр окружения: гладкая поверхность отражает резкое небо
-// и диск солнца, шероховатая — размытое среднее. Заглушка под SampleLevel кубемапы.
-float3 sampleSpecularPrefilter(float3 reflectDir, float linearRoughness, SunData sun)
-{
-  const float3 groundColor = float3(SKY_AMBIENT_GROUND_R, SKY_AMBIENT_GROUND_G, SKY_AMBIENT_GROUND_B);
-  const float3 skyColor    = float3(SKY_AMBIENT_SKY_R, SKY_AMBIENT_SKY_G, SKY_AMBIENT_SKY_B);
-
-  float3 sharpSky = lerp(groundColor, skyColor, saturate(reflectDir.y));
-
-  float3 sunDir   = calcSunDirection(sun);
-  float sunAmount = saturate(dot(reflectDir, sunDir));
-  float gloss     = lerp(800.0f, 16.0f, saturate(linearRoughness));
-  float3 sunDisk  = sun.colorAndPadding.xyz * (sun.directionAndIntensity.w * IBL_SUN_DISK_INTENSITY_SCALE) * pow(sunAmount, gloss);
-
-  float3 sharpEnv   = sharpSky + sunDisk;
-  float3 averageEnv = (groundColor + skyColor) * 0.5f;
-
-  return lerp(sharpEnv, averageEnv, saturate(linearRoughness)) * IBL_SPECULAR_INTENSITY;
-}
-
 // Split-sum для окружения (аналитический BRDF-LUT): масштабирует отражение
 // по F0, углу и шероховатости. Реализация — ml::BRDF::EnvironmentTerm.
 float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearRoughness)
@@ -346,20 +313,17 @@ float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearR
 
 // Полный image-based ambient: диффуз от irradiance плюс зеркальный от префильтра.
 // AO действует на обе части; металлы получают ambient через F0 (albedo у них ноль).
-#ifdef PBR_ENVIRONMENT
-#include <Include/Environment.hlsli>
-
 // Baked environment cubemaps: the irradiance cube holds the cosine convolution (E / PI), the
 // radiance chain one prefiltered level per roughness step. The caller owns the bindings.
 float3 sampleEnvironmentSpecular(TextureCube<float4> radiance, SamplerState linearClamp, float3 reflectDir, float linearRoughness)
 {
   const float mip = saturate(linearRoughness) * float(ENVIRONMENT_CUBE_MIPS - 1);
-  return radiance.SampleLevel(linearClamp, rotateEnvironmentDirection(reflectDir), mip).rgb;
+  return radiance.SampleLevel(linearClamp, reflectDir, mip).rgb;
 }
 
 float3 sampleEnvironmentIrradiance(TextureCube<float4> irradiance, SamplerState linearClamp, float3 normal)
 {
-  return irradiance.SampleLevel(linearClamp, rotateEnvironmentDirection(normal), 0.0f).rgb;
+  return irradiance.SampleLevel(linearClamp, normal, 0.0f).rgb;
 }
 
 float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 viewDir, float ao,
@@ -372,20 +336,6 @@ float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 viewDir, f
   const float3 reflectDir  = normalize(reflect(-viewDir, normal));
   const float3 prefiltered = sampleEnvironmentSpecular(radiance, linearClamp, reflectDir, material.linearRoughness) * ENVIRONMENT_SPECULAR_INTENSITY;
   const float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
-
-  return (diffuseIbl + specularIbl) * ao;
-}
-#endif
-
-float3 calcAmbientIbl(PbrMaterial material, float3 normal, float3 viewDir, float ao, SunData sun)
-{
-  const float viewAngleCos = saturate(dot(normal, viewDir));
-
-  float3 diffuseIbl = material.albedo * sampleDiffuseIrradiance(normal, sun);
-
-  float3 reflectDir  = normalize(reflect(-viewDir, normal));
-  float3 prefiltered = sampleSpecularPrefilter(reflectDir, material.linearRoughness, sun);
-  float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
 
   return (diffuseIbl + specularIbl) * ao;
 }

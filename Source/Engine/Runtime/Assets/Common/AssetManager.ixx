@@ -36,7 +36,6 @@ namespace asset
     const core::LoadedScene* scene(FStringView name) const;
     FVector<FString> availableScenes() const;
 
-    core::CGpuTextureId loadEnvironmentTexture(FStringView relativePath) { return m_sceneManager.loadEnvironmentTexture(relativePath); }
     
     void loadFont(const FString& fontName);
     void loadAllFonts();

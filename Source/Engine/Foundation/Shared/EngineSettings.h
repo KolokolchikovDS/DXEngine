@@ -49,19 +49,6 @@
 #define SUN_COLOR_R 1.0f
 #define SUN_COLOR_G 1.0f
 #define SUN_COLOR_B 1.0f
-#define SKY_AMBIENT_GROUND_R 0.25f
-#define SKY_AMBIENT_GROUND_G 0.25f
-#define SKY_AMBIENT_GROUND_B 0.26f
-#define SKY_AMBIENT_SKY_R 0.25f
-#define SKY_AMBIENT_SKY_G 0.28f
-#define SKY_AMBIENT_SKY_B 0.36f
-#define SUN_AMBIENT_SCALE 0.15f
-
-// ---------- Image-based lighting (procedural) ----------
-#define IBL_DIFFUSE_INTENSITY 1.0f
-#define IBL_SPECULAR_INTENSITY 1.0f
-#define IBL_SUN_DISK_INTENSITY_SCALE 0.25f
-
 // ---------- Atmosphere (procedural sky) ----------
 // Physically based scattering in the style of Hillaire's "A Scalable and Production Ready Sky
 // and Atmosphere Rendering Technique" (EGSR 2020, the model behind the UE5 Sky Atmosphere):
@@ -144,21 +131,6 @@
 // against; the reference implementation's own output sits in the same range.
 #define ATMOSPHERE_SKY_INTENSITY 2.0f
 
-// ---------- Environment map (image-based lighting) ----------
-// Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
-// Resources folder; the first one is the default. Empty string keeps the procedural sky.
-// Built by Resources/Tools/generate_sky_environment.py, which also documents how the sources
-// are turned into a ground-less sky (mirrored water captures get flipped, de-blocked,
-// upscaled, highlight-lifted, and their lower hemisphere becomes a flat sky blue).
-//   sky_user_sunset_8k   - from the Sketchfab "Basic Sky" skybox the user supplied
-//                          (CC-BY-4.0, author Paul, see Resources/Assets/Skybox), default
-//   studio_small_03_2k   - studio with visible lamps, matches the Khronos sample look
-//   venice_sunset_2k     - warm sunset over water (Poly Haven, CC0, dl.polyhaven.org)
-// Avoid Poly Haven's "*_puresky" captures: they have no ground and their mirrored lower
-// hemisphere reads as a washed out glare behind a scene.
-#define ENVIRONMENT_ASSET "Environments/sky_user_sunset_8k.hdr"
-#define ENVIRONMENT_ASSET_STUDIO "Environments/studio_small_03_2k.hdr"
-
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.
 #define ENVIRONMENT_CUBE_SIZE 512
@@ -170,8 +142,6 @@
 // the specular one the prefiltered radiance chain.
 #define ENVIRONMENT_DIFFUSE_INTENSITY 1.0f
 #define ENVIRONMENT_SPECULAR_INTENSITY 1.0f
-#define ENVIRONMENT_ROTATION_DEGREES 0.0f
-#define ENVIRONMENT_SKY_INTENSITY 1.0f
 
 // ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048

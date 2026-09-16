@@ -4,7 +4,6 @@
 
 #define ML_NAMESPACE
 #include "Include/ml.hlsli"
-#define PBR_ENVIRONMENT
 #include "Include/Pbr.hlsli"
 
 cbuffer PushConstants : register(b0)
@@ -457,13 +456,8 @@ PSOutput PS(PixelInput input)
 
   output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
 
-  float3 ambient;
-#ifdef PBR_ENVIRONMENT
-  if (g_frameData.environmentEnabled != 0)
-    ambient = calcEnvironmentIbl(pbrMaterial, shadingNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
-  else
-#endif
-    ambient = calcAmbientIbl(pbrMaterial, shadingNormal, viewDir, ao, g_frameData.sun);
+  const float3 ambient =
+      calcEnvironmentIbl(pbrMaterial, shadingNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
   float sunShadowFactor = calcSunShadowFactor(
       input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);

@@ -780,33 +780,6 @@ core::CGpuTextureId asset::CSceneManager::textureFromKey(uint64 key) const
   return it != m_textureCache.end() ? it->second : core::CGpuTextureId::invalid();
 }
 
-core::CGpuTextureId asset::CSceneManager::loadEnvironmentTexture(FStringView relativePath)
-{
-  const auto path = core::getDirectoryWithExecutable() / "Resources" / std::filesystem::path(relativePath);
-  auto blob       = core::readFile(path);
-  if (!blob)
-  {
-    logError("Failed to read environment texture: ", path.string());
-    return core::CGpuTextureId::invalid();
-  }
-
-  core::RawTextureData raw;
-  raw.encodedBytes = blob->toVector();
-  raw.encoding     = encodingForPath(path);
-  raw.debugName    = FString{relativePath};
-
-  const auto decoded = m_textureDecoder.decode(raw, core::ETextureSemantic::Environment);
-  if (!decoded.valid)
-    return core::CGpuTextureId::invalid();
-
-  m_gfxResourceManager.beginAssetUpload();
-  const auto id = m_gfxResourceManager.allocateTexture(decoded);
-  m_gfxResourceManager.flushAssetUpload();
-
-  logInfo("Environment texture: ", relativePath, " ", decoded.width, "x", decoded.height);
-  return id;
-}
-
 core::CGpuTextureId asset::CSceneManager::publishTexture(const SPreparedTexture& texture)
 {
   if (auto it = m_textureCache.find(texture.key); it != m_textureCache.end())
