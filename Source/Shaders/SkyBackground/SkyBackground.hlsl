@@ -21,19 +21,22 @@ struct SkyOutput
   float3 farCorner : TEXCOORD0;
 };
 
-// Fullscreen triangle at the far plane. Frustum corners: 4 = top-left, 5 = bottom-left,
-// 6 = bottom-right, 7 = top-right; the far plane is planar, so interpolating the world
-// space corners gives the exact direction for every pixel.
+// Fullscreen triangle at the far plane. Its vertices sit at the clip positions (-1,-1), (3,-1)
+// and (-1,3): two of them are off screen, so their far plane point has to come from the same
+// bilinear plane function the aerial perspective uses. Handing the corner of the screen edge to
+// an off screen vertex instead stretches the whole frustum across the screen - the sky then
+// shows a rotated, zoomed version of itself.
 SkyOutput VS(uint vertexId : SV_VertexID)
 {
   const float2 uv   = float2((vertexId << 1) & 2, vertexId & 2);
   const float2 clip = uv * 2.0f - 1.0f;
 
-  const uint cornerIndex = vertexId == 0 ? 5u : (vertexId == 1 ? 6u : 4u);
+  // Screen space uv of this vertex (the screen y grows downwards, the frustum corners do not).
+  const float2 screenUv = float2(clip.x * 0.5f + 0.5f, 0.5f - clip.y * 0.5f);
 
   SkyOutput output;
   output.position  = float4(clip, 1.0f, 1.0f);
-  output.farCorner = g_frameData.renderCamera.frustum.corners[cornerIndex].xyz;
+  output.farCorner = farPlanePosition(g_frameData.renderCamera, screenUv);
   return output;
 }
 
