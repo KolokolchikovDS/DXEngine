@@ -71,6 +71,9 @@ namespace gfx
     // cosine, altitude).
     AtmosphereTransmittance,
     AtmosphereMultiScattering,
+
+    // Per frame sky of the current camera and sun, looked up by the background pass.
+    AtmosphereSkyView,
   };
 
   export class CTextureManager

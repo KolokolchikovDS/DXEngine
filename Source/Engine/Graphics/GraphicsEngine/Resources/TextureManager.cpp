@@ -114,6 +114,8 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
                   textureCreator(makeAtmosphereLutDesc("AtmosphereTransmittance", ATMOSPHERE_TRANSMITTANCE_LUT_WIDTH, ATMOSPHERE_TRANSMITTANCE_LUT_HEIGHT)));
   textureInserter(ETextureInstance::AtmosphereMultiScattering,
                   textureCreator(makeAtmosphereLutDesc("AtmosphereMultiScattering", ATMOSPHERE_MULTI_SCATTERING_LUT_SIZE, ATMOSPHERE_MULTI_SCATTERING_LUT_SIZE)));
+  textureInserter(ETextureInstance::AtmosphereSkyView,
+                  textureCreator(makeAtmosphereLutDesc("AtmosphereSkyView", ATMOSPHERE_SKY_VIEW_LUT_WIDTH, ATMOSPHERE_SKY_VIEW_LUT_HEIGHT)));
 
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.

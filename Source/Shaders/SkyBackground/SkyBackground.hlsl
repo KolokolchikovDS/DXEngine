@@ -1,21 +1,19 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
 #include "EngineSettings.h"
-#include <Include/Utils.hlsli>
-#include <Include/Environment.hlsli>
 
-cbuffer PushConstants : register(b0)
-{
-  uint g_environmentSourceIndex;
-}
+// The background only looks the tables up, so it does not need the multiple scattering input.
+#define ATMOSPHERE_NO_MULTIPLE_SCATTERING
+#include <Include/Atmosphere.hlsli>
 
-cbuffer ConstantBuffer : register(b1)
+cbuffer ConstantBuffer : register(b0)
 {
   FrameData g_frameData;
 }
 
-Texture2D g_textures[] : register(t0, space1);
-SamplerState g_linearWrapSampler : register(s0);
+Texture2D<float4> g_atmosphereTransmittance : register(t0);
+Texture2D<float4> g_atmosphereSkyView : register(t1);
+SamplerState g_linearClampSampler : register(s0);
 
 struct SkyOutput
 {
@@ -42,14 +40,33 @@ SkyOutput VS(uint vertexId : SV_VertexID)
 float4 PS(SkyOutput input) : SV_TARGET
 {
   // Debug views and the night look keep the flat background they had before.
-  if (g_frameData.renderMode != RENDER_MODE_LIT || g_frameData.environmentEnabled == 0)
+  if (g_frameData.renderMode != RENDER_MODE_LIT)
     discard;
 
-  // Sampled straight from the equirectangular source: the baked cube would blur the
-  // background down to its face resolution, which is far below the screen detail.
   const float3 cameraPosition = g_frameData.renderCameraPosition.xyz;
-  const float3 direction      = rotateEnvironmentDirection(normalize(input.farCorner - cameraPosition));
-  const float3 color          = g_textures[g_environmentSourceIndex].SampleLevel(g_linearWrapSampler, equirectUv(direction), 0.0f).rgb;
+  const float3 rayDirection   = normalize(input.farCorner - cameraPosition);
+  const float3 sunDirection   = normalize(-g_frameData.sun.directionAndIntensity.xyz);
+  const float3 planetPosition = worldToPlanetPosition(cameraPosition);
 
-  return float4(color * ENVIRONMENT_SKY_INTENSITY, 1.0f);
+  const AtmosphereParameters atmosphere = atmosphereParameters();
+
+  // The sky table already holds every scattering order the approximation models, so the
+  // background is a lookup plus the sun disk the table cannot resolve.
+  const float2 skyViewUv   = skyViewLutUv(atmosphere, planetPosition, rayDirection, sunDirection);
+  const float3 skyRadiance = g_atmosphereSkyView.SampleLevel(g_linearClampSampler, skyViewUv, 0.0f).rgb;
+
+  // The tables are transfer functions per unit of sun illuminance, so this is what turns them
+  // into radiance the tonemap can work with.
+  const float illuminance = SUN_INTENSITY * ATMOSPHERE_SKY_INTENSITY;
+
+  float3 color = skyRadiance * illuminance;
+  color += sunDiskLuminance(atmosphere,
+                            planetPosition,
+                            rayDirection,
+                            sunDirection,
+                            illuminance,
+                            g_atmosphereTransmittance,
+                            g_linearClampSampler);
+
+  return float4(color, 1.0f);
 }

@@ -14,19 +14,17 @@ namespace gfx
   {
     CRenderPassDesc passDesc{ERenderPassInstance::SkyBackground, ERenderPassType::Graphics, "SkyBackground"};
     passDesc.setRendersToScene(true)
-            .setUseBindlessTextures(true)
-            .addResource(pushConstantsDesc(sizeof(uint32)))
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
-            .addResource(samplerDesc(ESamplerInstance::LinearWrap));
+            .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
+            .addResource(textureSrvDesc(ETextureInstance::AtmosphereSkyView))
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp));
 
+    // The sky is physical now: no asset is sampled, the tables the atmosphere passes built hold
+    // every scattering order and the sun disk is composited on top of the lookup.
     PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      const uint32 sourceIndex = context.environmentSourceIndex;
-
       auto state = createGraphicsState(pass, context.pFrameBuffer);
-      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
       cmdList->setGraphicsState(state);
-      cmdList->setPushConstants(&sourceIndex, sizeof(uint32));
 
       nvrhi::DrawArguments args;
       args.vertexCount = 3;

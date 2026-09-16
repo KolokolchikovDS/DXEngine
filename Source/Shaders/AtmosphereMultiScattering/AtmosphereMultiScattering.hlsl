@@ -1,6 +1,9 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
 #include "EngineSettings.h"
+
+// This shader builds the multiple scattering table, so it marches without it (see the header).
+#define ATMOSPHERE_NO_MULTIPLE_SCATTERING
 #include <Include/Atmosphere.hlsli>
 
 Texture2D<float4> g_atmosphereTransmittance : register(t0);
@@ -56,6 +59,7 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
                                                                         sunDirection,
                                                                         atmosphere,
                                                                         true,
+                                                                        false,
                                                                         false,
                                                                         ATMOSPHERE_MULTI_SCATTERING_SAMPLES,
                                                                         ATMOSPHERE_MAX_DISTANCE_KM,

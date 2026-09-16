@@ -42,6 +42,16 @@ def load_settings(path: Path) -> dict[str, float]:
 
 S = load_settings(find_settings())
 
+# EngineSettings values the frame probes need (world space, meters).
+FULL_SETTINGS = {}
+_full_text = find_settings().read_text(encoding="utf-8", errors="ignore")
+for _name, _raw in re.findall(r"#define\s+([A-Z0-9_]+)\s+(-?[\w.]+f?)", _full_text):
+  FULL_SETTINGS[_name] = float(_raw.rstrip("f"))
+SUN_DIRECTION_X = FULL_SETTINGS["SUN_DIRECTION_X"]
+SUN_DIRECTION_Y = FULL_SETTINGS["SUN_DIRECTION_Y"]
+SUN_DIRECTION_Z = FULL_SETTINGS["SUN_DIRECTION_Z"]
+CAMERA_ALTITUDE_KM = FULL_SETTINGS["CAMERA_START_POS_Y"] * 0.001
+
 BOTTOM_RADIUS = S["ATMOSPHERE_BOTTOM_RADIUS_KM"]
 TOP_RADIUS = S["ATMOSPHERE_TOP_RADIUS_KM"]
 RAYLEIGH_SCALE_HEIGHT = S["ATMOSPHERE_RAYLEIGH_SCALE_HEIGHT_KM"]
@@ -75,6 +85,10 @@ MULTI_SCATTERING_SQRT_DIRECTIONS = int(S["ATMOSPHERE_MULTI_SCATTERING_SQRT_DIREC
 MULTI_SCATTERING_DIRECTIONS = MULTI_SCATTERING_SQRT_DIRECTIONS * MULTI_SCATTERING_SQRT_DIRECTIONS
 MULTI_SCATTERING_CLAMP = S["ATMOSPHERE_MULTI_SCATTERING_SERIES_CLAMP"]
 MULTI_SCATTERING_SCALE = S["ATMOSPHERE_MULTI_SCATTERING_SCALE"]
+SKY_VIEW_WIDTH = int(S["ATMOSPHERE_SKY_VIEW_LUT_WIDTH"])
+SKY_VIEW_HEIGHT = int(S["ATMOSPHERE_SKY_VIEW_LUT_HEIGHT"])
+MARCH_MIN_SAMPLES = int(S["ATMOSPHERE_MARCH_MIN_SAMPLES"])
+MARCH_MAX_SAMPLES = int(S["ATMOSPHERE_MARCH_MAX_SAMPLES"])
 
 PI = math.pi
 
@@ -273,10 +287,20 @@ def integrate_scattered_luminance(
     ground_bounce: bool,
     multi_scattering: np.ndarray | None = None,
     samples: int = MULTI_SCATTERING_SAMPLES,
+    variable_samples: bool = False,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
   """Returns (in-scattered luminance, f_ms numerator, transmittance along the ray)."""
   total = march_distance(planet_position, ray_direction)
   shape = planet_position.shape[:-1]
+
+  step_count = samples
+  variable_steps = float(samples)
+  covered = total
+  if variable_samples:
+    sample_limit = MARCH_MIN_SAMPLES + (MARCH_MAX_SAMPLES - MARCH_MIN_SAMPLES) * np.clip(total * 0.01, 0.0, 1.0)
+    variable_steps = np.floor(sample_limit)
+    covered = total * variable_steps / sample_limit
+    step_count = int(np.max(variable_steps))
 
   cos_theta = np.sum(sun_direction * ray_direction, axis=-1)
   if isotropic_phases:
@@ -291,9 +315,19 @@ def integrate_scattered_luminance(
   throughput = np.ones(shape + (3,))
   previous = np.zeros(shape)
 
-  for step in range(samples):
-    distance = total * (step + SAMPLE_SEGMENT) / samples
-    step_length = distance - previous
+  for step in range(step_count):
+    if variable_samples:
+      # Rays with fewer steps have already finished; zeroing their step length leaves the rest of
+      # their state untouched, exactly like leaving the loop early.
+      active = np.where(step < variable_steps, 1.0, 0.0)
+      step_start = (step / variable_steps) ** 2 * covered
+      step_end = (step + 1) / variable_steps
+      step_end = np.where(step_end * step_end > 1.0, total, step_end * step_end * covered)
+      distance = step_start + (step_end - step_start) * SAMPLE_SEGMENT
+      step_length = (step_end - step_start) * active
+    else:
+      distance = total * (step + SAMPLE_SEGMENT) / step_count
+      step_length = distance - previous
     previous = distance
 
     sample_position = planet_position + distance[..., None] * ray_direction
@@ -335,12 +369,77 @@ def integrate_scattered_luminance(
   return luminance, multi_as_one, throughput
 
 
+# ---------------------------------------------------------------- sky view table -----------
+
+
+def uv_to_sky_view_lut_params(
+    view_height: float, uv: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+  """Texel coordinate -> (view zenith cosine, cosine to the sun on the horizontal plane)."""
+  u = from_sub_uvs_to_unit(uv[..., 0], SKY_VIEW_WIDTH)
+  v = from_sub_uvs_to_unit(uv[..., 1], SKY_VIEW_HEIGHT)
+
+  horizon_distance = math.sqrt(max(0.0, view_height * view_height - BOTTOM_RADIUS * BOTTOM_RADIUS))
+  horizon_angle = math.acos(horizon_distance / view_height)
+  horizon_zenith_angle = PI - horizon_angle
+
+  sky = v < 0.5
+  upper_coord = 1.0 - 2.0 * v
+  upper_coord = 1.0 - upper_coord * upper_coord
+  lower_coord = (2.0 * v - 1.0) ** 2
+  view_zenith_cos = np.where(
+      sky,
+      np.cos(horizon_zenith_angle * upper_coord),
+      np.cos(horizon_zenith_angle + horizon_angle * lower_coord),
+  )
+
+  light_coord = u * u
+  light_view_cos = -(light_coord * 2.0 - 1.0)
+  return view_zenith_cos, light_view_cos
+
+
+def build_sky_view_lut(
+    transmittance: np.ndarray, multi_scattering: np.ndarray, camera_altitude_km: float, sun_zenith_cos: float
+) -> np.ndarray:
+  """The per frame sky table the background pass samples, for one camera altitude and sun."""
+  texels = np.stack(
+      np.meshgrid(np.arange(SKY_VIEW_WIDTH), np.arange(SKY_VIEW_HEIGHT), indexing="ij"), axis=-1
+  ).astype(float)
+  texel_uv = (texels + 0.5) / [SKY_VIEW_WIDTH, SKY_VIEW_HEIGHT]
+  view_zenith_cos, light_view_cos = uv_to_sky_view_lut_params(camera_altitude_km + BOTTOM_RADIUS, texel_uv)
+
+  # Rays in the table's own frame: up along +Y, sun in the X-Y plane.
+  view_zenith_sin = np.sqrt(np.maximum(1.0 - view_zenith_cos * view_zenith_cos, 0.0))
+  light_view_sin = np.sqrt(np.maximum(1.0 - light_view_cos * light_view_cos, 0.0))
+  direction = np.stack([view_zenith_sin * light_view_cos, view_zenith_cos, view_zenith_sin * light_view_sin], axis=-1)
+
+  position = np.zeros((SKY_VIEW_WIDTH, SKY_VIEW_HEIGHT, 3))
+  position[..., 1] = camera_altitude_km + BOTTOM_RADIUS
+  sun = np.zeros_like(position)
+  sun[..., 0] = math.sqrt(max(0.0, 1.0 - sun_zenith_cos * sun_zenith_cos))
+  sun[..., 1] = sun_zenith_cos
+
+  luminance, _, _ = integrate_scattered_luminance(
+      position,
+      direction,
+      sun,
+      transmittance,
+      isotropic_phases=False,
+      ground_bounce=False,
+      multi_scattering=multi_scattering,
+      samples=MULTI_SCATTERING_SAMPLES,
+      variable_samples=True,
+  )
+  return luminance
+
+
 # ---------------------------------------------------------------------- main --------------
 
 
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--sky", action="store_true", help="also print sky radiance probes")
+  parser.add_argument("--sky-view", action="store_true", help="also print the sky view table probes")
   arguments = parser.parse_args()
 
   transmittance = build_transmittance_lut()
@@ -382,6 +481,23 @@ def main() -> None:
           samples=64,
       )
       print(f"  {elevation_degrees:5.1f} deg elevation: {np.round(luminance[0], 6)}")
+
+  if arguments.sky_view:
+    # The engine's default sun (EngineSettings) seen from the default camera altitude.
+    travel = np.array([SUN_DIRECTION_X, SUN_DIRECTION_Y, SUN_DIRECTION_Z])
+    travel /= np.linalg.norm(travel)
+    sun_zenith_cos_default = -travel[1]
+    sky_view = build_sky_view_lut(transmittance, multi_scattering, CAMERA_ALTITUDE_KM, sun_zenith_cos_default)
+    print(f"sky view table {SKY_VIEW_WIDTH}x{SKY_VIEW_HEIGHT}")
+    print(f"  camera {CAMERA_ALTITUDE_KM} km up, sun zenith cos {sun_zenith_cos_default:.4f}")
+    for name, x, y in (
+        ("zenith", 0, 0),
+        ("above horizon", SKY_VIEW_WIDTH // 2, SKY_VIEW_HEIGHT // 2 - 4),
+        ("horizon", SKY_VIEW_WIDTH // 2, SKY_VIEW_HEIGHT // 2 - 1),
+        ("toward sun", SKY_VIEW_WIDTH - 1, SKY_VIEW_HEIGHT // 2 - 1),
+        ("ground", SKY_VIEW_WIDTH // 2, SKY_VIEW_HEIGHT - 1),
+    ):
+      print(f"  {name:14s} [{x:3d},{y:3d}]: {np.round(sky_view[x, y], 6)}")
 
 
 if __name__ == "__main__":

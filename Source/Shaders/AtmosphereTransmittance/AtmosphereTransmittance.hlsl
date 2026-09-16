@@ -1,6 +1,10 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
 #include "EngineSettings.h"
+
+// Only the optical depth matters here, so the atmosphere include drops the multiple scattering
+// input (see the header).
+#define ATMOSPHERE_NO_MULTIPLE_SCATTERING
 #include <Include/Atmosphere.hlsli>
 
 RWTexture2D<float4> g_atmosphereTransmittance : register(u0);

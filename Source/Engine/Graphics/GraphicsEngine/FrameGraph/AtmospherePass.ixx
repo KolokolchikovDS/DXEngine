@@ -72,11 +72,33 @@ namespace gfx
 
       frameGraph.addPass(ERenderPassInstance::AtmosphereLuts, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
     }
+
+    // Per frame sky table: the distant sky as seen from the current camera altitude and sun. The
+    // background pass samples it per pixel, so unlike the two tables above it is rebuilt every
+    // frame - the camera and the sun both move.
+    void registerSkyViewPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+    {
+      CRenderPassDesc passDesc{ERenderPassInstance::AtmosphereLuts, ERenderPassType::Compute, "AtmosphereSkyView"};
+      passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereMultiScattering))
+              .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+              .addResource(textureUavDesc(ETextureInstance::AtmosphereSkyView));
+
+      PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
+      {
+        cmdList->setComputeState(createComputeState(pass));
+        cmdList->dispatch(groupCount(ATMOSPHERE_SKY_VIEW_LUT_WIDTH), groupCount(ATMOSPHERE_SKY_VIEW_LUT_HEIGHT), 1);
+      };
+
+      frameGraph.addPass(ERenderPassInstance::AtmosphereLuts, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
+    }
   }
 
   export void registerAtmospherePasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
     registerTransmittancePass(builder, frameGraph);
     registerMultiScatteringPass(builder, frameGraph);
+    registerSkyViewPass(builder, frameGraph);
   }
 }

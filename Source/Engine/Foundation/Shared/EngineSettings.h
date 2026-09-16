@@ -75,6 +75,9 @@
 #define ATMOSPHERE_OZONE_CENTER_KM 25.0f
 #define ATMOSPHERE_OZONE_WIDTH_KM 15.0f
 #define ATMOSPHERE_GROUND_ALBEDO 0.3f
+// World space is in meters with the ground plane at y = 0, while the model works in planet
+// centric kilometers: positions cross that boundary through worldToPlanetPosition.
+#define ATMOSPHERE_WORLD_TO_KM 0.001f
 // Rays are never marched further than this (the atmosphere itself is 100 km thick).
 #define ATMOSPHERE_MAX_DISTANCE_KM 1000.0f
 // Lookup tables are built for points this far above the ground: a ray tangent to the surface
@@ -100,6 +103,24 @@
 // Energy of the multiple scattering approximation: 1 is the full series, 0 disables it (the sky
 // then turns too dark and yellow near the horizon).
 #define ATMOSPHERE_MULTI_SCATTERING_SCALE 1.0f
+// Sky-view table: the distant sky for the current camera altitude and sun, rebuilt every frame
+// from the two tables above. The non linear latitude parameterisation spends its texels near the
+// horizon, where the gradients are, and the sun disk is composited after the lookup because the
+// table is far too coarse to hold it.
+#define ATMOSPHERE_SKY_VIEW_LUT_WIDTH 192
+#define ATMOSPHERE_SKY_VIEW_LUT_HEIGHT 108
+// Marches over the screen space tables lerp their sample count by the ray length: long rays
+// reach much further into the atmosphere and need the budget, short ones waste it.
+#define ATMOSPHERE_MARCH_MIN_SAMPLES 4
+#define ATMOSPHERE_MARCH_MAX_SAMPLES 14
+// Angular radius of the sun disk in degrees (the real sun is 0.2678; the reference uses the
+// same value).
+#define ATMOSPHERE_SUN_ANGULAR_RADIUS_DEGREES 0.2678f
+// The scattering tables are transfer functions per unit of sun illuminance, so the sky radiance
+// is this scale times SUN_INTENSITY. 2.0 puts the zenith at about a tenth of a sunlit white
+// surface, which is the photometric ratio of a clear sky and what the tables were validated
+// against; the reference implementation's own output sits in the same range.
+#define ATMOSPHERE_SKY_INTENSITY 2.0f
 
 // ---------- Environment map (image-based lighting) ----------
 // Equirectangular (2:1) source used instead of the procedural sky, relative to the deployed
