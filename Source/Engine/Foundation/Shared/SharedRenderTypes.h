@@ -371,6 +371,7 @@ enum
   MATERIAL_FLAG_HAS_CLEARCOAT_NORMAL = 1 << 19,
   MATERIAL_FLAG_HAS_SHEEN_COLOR = 1 << 20,
   MATERIAL_FLAG_HAS_SHEEN_ROUGHNESS = 1 << 21,
+  MATERIAL_FLAG_HAS_ANISOTROPY = 1 << 22,
 };
 
 // Which half of the visible meshlet list a draw pass consumes: the rasterizer backface cull
@@ -408,12 +409,16 @@ struct GpuMaterialData
   UINT32 clearcoatNormalTextureIndex;    // KHR_materials_clearcoat normal map
   UINT32 sheenColorTextureIndex;     // KHR_materials_sheen colour, rgb, sRGB
   UINT32 sheenRoughnessTextureIndex; // KHR_materials_sheen roughness, alpha channel
+  UINT32 anisotropyTextureIndex;     // KHR_materials_anisotropy direction (rg) and strength (b)
   UINT32 flags;
   UINT32 padding0;
   UINT32 padding1;
   UINT32 padding2;
   UINT32 padding3;
   UINT32 padding4;
+  UINT32 padding5;
+  UINT32 padding6;
+  UINT32 padding7;
   FLOAT4 baseColorFactor;
   FLOAT4 emissiveFactor;
   FLOAT2 metallicRoughnessFactor;
@@ -430,6 +435,7 @@ struct GpuMaterialData
   float clearcoatRoughnessFactor; // KHR_materials_clearcoat
   float clearcoatNormalScale;     // KHR_materials_clearcoat normal map scale
   FLOAT4 sheenFactors; // rgb = sheenColorFactor, w = sheenRoughnessFactor (KHR_materials_sheen)
+  FLOAT4 anisotropyParams; // x = anisotropyStrength, y = anisotropyRotation (KHR_materials_anisotropy)
   GpuUvTransform baseColorTransform;
   GpuUvTransform metallicRoughnessTransform;
   GpuUvTransform normalTransform;
@@ -444,11 +450,12 @@ struct GpuMaterialData
   GpuUvTransform clearcoatNormalTransform;
   GpuUvTransform sheenColorTransform;
   GpuUvTransform sheenRoughnessTransform;
+  GpuUvTransform anisotropyTransform;
 };
 
 #ifdef __cplusplus
 // Structured buffer element: C++ and HLSL both pack it tightly (the materials buffer is a
 // StructuredBuffer, so no cbuffer-style 16 byte padding is involved), which means the element size
 // has to be pinned - a mismatch would shift every material behind the first one.
-static_assert(sizeof(GpuMaterialData) == 544, "GpuMaterialData must stay 544 bytes to match the HLSL StructuredBuffer stride");
+static_assert(sizeof(GpuMaterialData) == 600, "GpuMaterialData must stay 600 bytes to match the HLSL StructuredBuffer stride");
 #endif

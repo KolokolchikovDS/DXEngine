@@ -23,6 +23,9 @@ struct PbrMaterial
   float clearcoatRoughness; // шероховатость коата
   float3 sheenColor;        // KHR_materials_sheen: цвет слоя ворса (0 = слой выключен)
   float sheenRoughness;     // шероховатость ворса
+  float anisotropy;         // KHR_materials_anisotropy: сила (0 = изотропно)
+  float3 anisotropicTangent;   // ось растяжения блика в мире
+  float3 anisotropicBitangent; // и перпендикуляр к ней в плоскости поверхности
 };
 
 // Прямые объявления: поиск кастера используется раньше определения.
@@ -42,7 +45,8 @@ float calcLocalShadowFactor(
 // transmission (KHR_materials_transmission) переносит часть диффуза в прошедший свет: металлы
 // поглощают его целиком, поэтому доля ещё раз умножается на (1 - metalness).
 PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample, float specular, float3 specularColor,
-                               float transmission, float clearcoat, float clearcoatRoughness, float3 sheenColor, float sheenRoughness)
+                               float transmission, float clearcoat, float clearcoatRoughness, float3 sheenColor, float sheenRoughness,
+                               float anisotropy, float3 anisotropicTangent, float3 anisotropicBitangent)
 {
   const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
 
@@ -82,6 +86,9 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   params.clearcoatRoughness = saturate(clearcoatRoughness);
   params.sheenColor         = max(sheenColor, 0.0f);
   params.sheenRoughness     = saturate(sheenRoughness);
+  params.anisotropy          = saturate(anisotropy);
+  params.anisotropicTangent  = anisotropicTangent;
+  params.anisotropicBitangent = anisotropicBitangent;
   return params;
 }
 
@@ -175,6 +182,42 @@ float calcClearcoatFresnel(float3 normal, float3 viewDir)
   return coatF0 + (1.0f - coatF0) * pow(1.0f - saturate(dot(normal, viewDir)), 5.0f);
 }
 
+// ---------- KHR_materials_anisotropy ----------
+// Тот же GGX, но с разными at/ab по двум осям касательной плоскости: блик вытягивается вдоль оси
+// анизотропии. Формулы D и V и замена средней шероховатости — из раздела Implementation Notes спеки;
+// f90 = 1, как и у изотропного пути (у нас нет KHR_materials_specular с f90).
+float3 calcAnisotropicSpecular(PbrMaterial material, float3 normal, float3 lightDir, float3 viewDir)
+{
+  const float3 halfVector = normalize(lightDir + viewDir);
+  const float nDotL = saturate(dot(normal, lightDir));
+  const float nDotV = saturate(dot(normal, viewDir)) + 1.0e-5f;
+  const float nDotH = saturate(dot(normal, halfVector));
+  const float vDotH = saturate(dot(viewDir, halfVector));
+
+  const float at = max(material.linearRoughness * (1.0f + material.anisotropy), 1.0e-3f);
+  const float ab = max(material.linearRoughness * (1.0f - material.anisotropy), 1.0e-3f);
+
+  const float3 anisotropyTangent = material.anisotropicTangent;
+  const float3 anisotropyBitangent = material.anisotropicBitangent;
+  const float tDotH = dot(anisotropyTangent, halfVector);
+  const float bDotH = dot(anisotropyBitangent, halfVector);
+  const float tDotV = dot(anisotropyTangent, viewDir);
+  const float bDotV = dot(anisotropyBitangent, viewDir);
+  const float tDotL = dot(anisotropyTangent, lightDir);
+  const float bDotL = dot(anisotropyBitangent, lightDir);
+
+  const float a2 = at * ab;
+  const float3 distributionVector = float3(ab * tDotH, at * bDotH, a2 * nDotH);
+  const float w2 = a2 / max(dot(distributionVector, distributionVector), 1.0e-8f);
+  const float distribution = a2 * w2 * w2 / 3.14159265f;
+
+  const float ggxV = nDotL * length(float3(at * tDotV, ab * bDotV, nDotV));
+  const float ggxL = nDotV * length(float3(at * tDotL, ab * bDotL, nDotL));
+  const float visibility = min(0.5f / max(ggxV + ggxL, 1.0e-6f), 1.0f);
+
+  return ml::BRDF::FresnelTerm(material.rf0, vDotH) * visibility * distribution * nDotL;
+}
+
 // Отклик поверхности на один источник: база (диффуз плюс зеркало) под ослаблением коатом плюс
 // зеркальный отклик самого коата со своей шероховатостью и своей нормалью.
 // У коата нет диффузной части, поэтому coatDiffuse не используется.
@@ -184,6 +227,8 @@ void evaluatePbrLayers(PbrMaterial material, float3 normal, float3 coatNormal, f
   float3 baseDiffuse;
   float3 baseSpecular;
   ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, baseDiffuse, baseSpecular);
+  if (material.anisotropy > 0.0f)
+    baseSpecular = calcAnisotropicSpecular(material, normal, lightDir, viewDir);
 
   // KHR_materials_sheen: слой ворса добавляет свой отклик, а база под ним гаснет на долю унесённой
   // энергии (albedo-scaling из спеки). Нулевой sheenColor отключает слой целиком.
@@ -479,7 +524,18 @@ float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 coatNormal
 
   const float3 diffuseIbl = material.albedo * sampleEnvironmentIrradiance(irradiance, linearClamp, normal) * ENVIRONMENT_DIFFUSE_INTENSITY;
 
-  const float3 reflectDir  = normalize(reflect(-viewDir, normal));
+  // KHR_materials_anisotropy: зеркало окружения сэмплится вдоль «изогнутой» нормали — блик
+  // вытягивается вдоль оси анизотропии (рекомендация спеки), мип берётся по шероховатости материала.
+  float3 reflectionNormal = normal;
+  if (material.anisotropy > 0.0f)
+  {
+    float3 bentNormal = normalize(cross(material.anisotropicBitangent, viewDir));
+    const float bend = pow(1.0f - material.anisotropy * (1.0f - material.linearRoughness), 4.0f);
+    bentNormal = normalize(lerp(bentNormal, normal, bend));
+    reflectionNormal = normalize(lerp(normalize(reflect(-viewDir, bentNormal)), bentNormal, material.linearRoughness * material.linearRoughness));
+  }
+
+  const float3 reflectDir  = normalize(reflect(-viewDir, reflectionNormal));
   const float3 prefiltered = sampleEnvironmentSpecular(radiance, linearClamp, reflectDir, material.linearRoughness) * ENVIRONMENT_SPECULAR_INTENSITY;
   const float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
 

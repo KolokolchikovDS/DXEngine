@@ -581,7 +581,13 @@ namespace
     if (mat.iridescence)
       logWarning("KHR_materials_iridescence is not supported and will be ignored: ", result.debugName);
     if (mat.anisotropy)
-      logWarning("KHR_materials_anisotropy is not supported and will be ignored: ", result.debugName);
+    {
+      const auto& anisotropy = *mat.anisotropy;
+      result.anisotropyStrength = anisotropy.anisotropyStrength;
+      result.anisotropyRotation = anisotropy.anisotropyRotation;
+      if (anisotropy.anisotropyTexture.has_value())
+        fillTextureSlot(result.anisotropy, *anisotropy.anisotropyTexture, asset, result.debugName);
+    }
     if (mat.dispersion != 0.0f)
       logWarning("KHR_materials_dispersion is not supported and will be ignored: ", result.debugName);
     if (mat.diffuseTransmission)

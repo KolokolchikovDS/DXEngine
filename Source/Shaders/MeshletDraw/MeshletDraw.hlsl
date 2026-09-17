@@ -488,9 +488,30 @@ PSOutput PS(PixelInput input)
     sheenRoughness          = sheenRoughness * sampleMaterialTexture(material.sheenRoughnessTextureIndex, sheenRoughnessUv, material.flags).a;
   }
 
+  // KHR_materials_anisotropy: ось растяжения блика и его сила. Направление по умолчанию — касательная,
+  // карта задаёт своё в rg ([-1,1]), поворот из фактора применяется поверх обоих, синий канал карты
+  // масштабирует силу (раздел Implementation Notes спеки).
+  float  anisotropyStrength = material.anisotropyParams.x;
+  float2 anisotropyDirection = float2(1.0f, 0.0f);
+  if (material.flags & MATERIAL_FLAG_HAS_ANISOTROPY)
+  {
+    float2 anisotropyUv = resolveMaterialUv(input.uv, input.uv1, material.anisotropyTransform);
+    float3 anisotropyTexel = sampleMaterialTexture(material.anisotropyTextureIndex, anisotropyUv, material.flags).rgb;
+    anisotropyDirection = normalize(anisotropyTexel.rg * 2.0f - 1.0f);
+    anisotropyStrength = anisotropyStrength * anisotropyTexel.b;
+  }
+  const float2 anisotropyRotation = float2(cos(material.anisotropyParams.y), sin(material.anisotropyParams.y));
+  anisotropyDirection = float2(anisotropyRotation.x * anisotropyDirection.x - anisotropyRotation.y * anisotropyDirection.y,
+                               anisotropyRotation.y * anisotropyDirection.x + anisotropyRotation.x * anisotropyDirection.y);
+
+  const float3 anisotropyBaseTangent   = normalize(input.tangentW);
+  const float3 anisotropyBaseBitangent = normalize(cross(shadingNormal, anisotropyBaseTangent)) * input.tangentSign;
+  const float3 anisotropyTangent = normalize(anisotropyBaseTangent * anisotropyDirection.x + anisotropyBaseBitangent * anisotropyDirection.y);
+  const float3 anisotropyBitangent = normalize(cross(shadingNormal, anisotropyTangent));
+
   const PbrMaterial pbrMaterial = resolvePbrMaterial(
       material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission,
-      clearcoat, clearcoatRoughness, sheenColor, sheenRoughness);
+      clearcoat, clearcoatRoughness, sheenColor, sheenRoughness, anisotropyStrength, anisotropyTangent, anisotropyBitangent);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {

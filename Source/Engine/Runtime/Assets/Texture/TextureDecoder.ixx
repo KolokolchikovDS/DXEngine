@@ -45,6 +45,10 @@ namespace asset
           return DXGI_FORMAT_BC7_UNORM_SRGB;
         case core::ETextureSemantic::SheenRoughness:
           return DXGI_FORMAT_BC7_UNORM;
+        // Anisotropy packs a tangent space direction into red and green and the strength into blue:
+        // every channel carries data, and all of it is linear.
+        case core::ETextureSemantic::Anisotropy:
+          return DXGI_FORMAT_BC7_UNORM;
       }
       return DXGI_FORMAT_UNKNOWN;
     }

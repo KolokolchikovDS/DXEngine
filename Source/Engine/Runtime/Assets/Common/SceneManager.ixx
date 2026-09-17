@@ -35,10 +35,11 @@ namespace asset
     core::CGpuTextureId clearcoatNormal    = core::CGpuTextureId::invalid();
     core::CGpuTextureId sheenColor         = core::CGpuTextureId::invalid();
     core::CGpuTextureId sheenRoughness     = core::CGpuTextureId::invalid();
+    core::CGpuTextureId anisotropy         = core::CGpuTextureId::invalid();
     int32 globalIndex = -1;
   };
 
-  constexpr size_t c_materialTextureSlotCount = 14;
+  constexpr size_t c_materialTextureSlotCount = 15;
 
   // Result of the CPU half of a load: no GPU object has been created yet.
   struct SPreparedTexture

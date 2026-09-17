@@ -91,6 +91,7 @@ export namespace core
     ClearcoatRoughness, // KHR_materials_clearcoat roughness, green channel, linear
     SheenColor,         // KHR_materials_sheen color, rgb, sRGB
     SheenRoughness,     // KHR_materials_sheen roughness, alpha channel, linear
+    Anisotropy,         // KHR_materials_anisotropy direction (rg) and strength (b), linear
   };
 
   struct DecodedTextureData
@@ -169,6 +170,7 @@ export namespace core
     TextureSlot clearcoatNormal;
     TextureSlot sheenColor;
     TextureSlot sheenRoughness;
+    TextureSlot anisotropy;
 
     Vec4 baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
     float metallicFactor{1.0f};
@@ -210,6 +212,12 @@ export namespace core
     // disables the whole layer (the spec's own rule), so the factors alone carry the feature.
     Vec3 sheenColorFactor{0.0f, 0.0f, 0.0f};
     float sheenRoughnessFactor{0.0f};
+
+    // KHR_materials_anisotropy: strength and the direction (radians, counter-clockwise from the tangent)
+    // in which the specular elongates. The optional texture's red and green carry a direction in [-1, 1]
+    // tangent space that the rotation is applied to, its blue scales the strength.
+    float anisotropyStrength{0.0f};
+    float anisotropyRotation{0.0f};
 
     FString debugName;
   };

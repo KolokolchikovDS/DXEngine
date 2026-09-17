@@ -181,6 +181,8 @@ namespace
     mix(std::bit_cast<uint32>(material.sheenColorFactor.y()));
     mix(std::bit_cast<uint32>(material.sheenColorFactor.z()));
     mix(std::bit_cast<uint32>(material.sheenRoughnessFactor));
+    mix(std::bit_cast<uint32>(material.anisotropyStrength));
+    mix(std::bit_cast<uint32>(material.anisotropyRotation));
     return hash;
   }
 
@@ -202,7 +204,7 @@ namespace
         &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive,
         &material.specular, &material.specularColor, &material.transmission, &material.thickness,
         &material.clearcoat, &material.clearcoatRoughness, &material.clearcoatNormal,
-        &material.sheenColor, &material.sheenRoughness};
+        &material.sheenColor, &material.sheenRoughness, &material.anisotropy};
     const core::RawSamplerData* sampler = nullptr;
     for (const auto* slot : slots)
     {
@@ -473,7 +475,8 @@ void asset::CSceneManager::prepareScene(
         {material.clearcoatRoughness, core::ETextureSemantic::ClearcoatRoughness},
         {material.clearcoatNormal, core::ETextureSemantic::Normal},
         {material.sheenColor, core::ETextureSemantic::SheenColor},
-        {material.sheenRoughness, core::ETextureSemantic::SheenRoughness}};
+        {material.sheenRoughness, core::ETextureSemantic::SheenRoughness},
+        {material.anisotropy, core::ETextureSemantic::Anisotropy}};
 
     SPreparedMaterial preparedMaterial;
     preparedMaterial.raw          = material;
@@ -880,6 +883,7 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   data.clearcoatNormal    = textureFromKey(material.textureKeys[11]);
   data.sheenColor         = textureFromKey(material.textureKeys[12]);
   data.sheenRoughness     = textureFromKey(material.textureKeys[13]);
+  data.anisotropy         = textureFromKey(material.textureKeys[14]);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
@@ -896,6 +900,7 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatNormalTextureIndex    = m_gfxResourceManager.textureDescriptorIndex(data.clearcoatNormal);
   gpu.sheenColorTextureIndex         = m_gfxResourceManager.textureDescriptorIndex(data.sheenColor);
   gpu.sheenRoughnessTextureIndex     = m_gfxResourceManager.textureDescriptorIndex(data.sheenRoughness);
+  gpu.anisotropyTextureIndex         = m_gfxResourceManager.textureDescriptorIndex(data.anisotropy);
   gpu.flags                          = material.samplerFlags;
   if (material.raw.baseColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
@@ -925,6 +930,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
     gpu.flags |= MATERIAL_FLAG_HAS_SHEEN_COLOR;
   if (material.raw.sheenRoughness.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_SHEEN_ROUGHNESS;
+  if (material.raw.anisotropy.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_ANISOTROPY;
   // The factor gates the extension (the texture only modulates it), and the draw list follows the
   // flag: a transmissive material is drawn with the transparents to read the frame behind it.
   if (material.raw.transmissionFactor > 0.0f)
@@ -958,6 +965,7 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatNormalScale     = material.raw.clearcoatNormalScale;
   gpu.sheenFactors             = Vec4{material.raw.sheenColorFactor.x(), material.raw.sheenColorFactor.y(),
                                       material.raw.sheenColorFactor.z(), material.raw.sheenRoughnessFactor};
+  gpu.anisotropyParams         = Vec4{material.raw.anisotropyStrength, material.raw.anisotropyRotation, 0.0f, 0.0f};
   gpu.padding0                = 0u;
   gpu.padding1                = 0u;
   gpu.padding2                = 0u;
@@ -975,6 +983,7 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatNormalTransform    = makeGpuUvTransform(material.raw.clearcoatNormal);
   gpu.sheenColorTransform         = makeGpuUvTransform(material.raw.sheenColor);
   gpu.sheenRoughnessTransform     = makeGpuUvTransform(material.raw.sheenRoughness);
+  gpu.anisotropyTransform         = makeGpuUvTransform(material.raw.anisotropy);
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 
