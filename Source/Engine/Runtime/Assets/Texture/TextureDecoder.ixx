@@ -22,8 +22,10 @@ namespace asset
         case core::ETextureSemantic::SpecularColor:
           return DXGI_FORMAT_BC7_UNORM_SRGB;
         case core::ETextureSemantic::Normal:
-        case core::ETextureSemantic::MetallicRoughness:
           return DXGI_FORMAT_BC5_UNORM;
+        // glTF пакует metallic в B, roughness в G: BC5 хранит только R,G и выбросил бы metallic.
+        case core::ETextureSemantic::MetallicRoughness:
+          return DXGI_FORMAT_BC7_UNORM;
         case core::ETextureSemantic::Occlusion:
           return DXGI_FORMAT_BC4_UNORM;
         // BC7 keeps the alpha channel: the specular strength lives there.
