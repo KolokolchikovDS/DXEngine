@@ -52,27 +52,21 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * specularColor
       * material.specularColorFactor.a * specular;
 
-  if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
+  if (hasMR)
   {
-    // KHR_materials_pbrSpecularGlossiness задаёт BRDF-входы напрямую (спека, раздел Specular-Glossiness):
-    // F0 = specular, alpha = (1 - glossiness)^2. Фактор и текстура перемножаются, а без текстуры компонента
-    // считается равной единице — отсутствие карты не должно обнулять F0 (раньше терялся сам фактор, и
-    // материал рисовался диэлектриком 0.04).
-    const float4 specGlossSample = hasMR ? mrSample : float4(1.0f, 1.0f, 1.0f, 1.0f);
-    dielectricRf0 = material.specGlossFactors.rgb * specGlossSample.rgb;
-    roughness     = 1.0f - saturate(material.specGlossFactors.a * specGlossSample.a);
-    metalness     = 0.0f;
-  }
-  else if (hasMR)
-  {
-    roughness = mrSample.g * material.metallicRoughnessFactor.y;
-    metalness = mrSample.b * material.metallicRoughnessFactor.x;
+    if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
+    {
+      dielectricRf0 = mrSample.rgb;
+      roughness     = 1.0f - mrSample.a;
+    }
+    else
+    {
+      roughness = mrSample.g * material.metallicRoughnessFactor.y;
+      metalness = mrSample.b * material.metallicRoughnessFactor.x;
+    }
   }
 
   PbrMaterial params;
-  // Спековское cdiff = diffuse * (1 - max(F0)) здесь сознательно не применяется: spec-карты старых
-  // ассетов (bistro) — это интенсивность блика, а не физический F0, и ослабление диффуза превращает
-  // каменные столбы в зеркала. Референсные рендеры таких ассетов тоже оставляют диффуз нетронутым.
   const float3 surfaceColor = baseColor * saturate(1.0f - metalness);
   params.transmitted     = surfaceColor;
   params.transmission    = transmission * saturate(1.0f - metalness);
@@ -367,15 +361,10 @@ float calcLocalShadowFactor(
 }
 
 // Split-sum для окружения (аналитический BRDF-LUT): масштабирует отражение
-// по F0, углу и шероховатости. Реализация — ml::BRDF::EnvironmentTerm_Rtg
-// ("Ray Tracing Gems", глава 32): она выведена под GGX VNDF и аппроксимацию
-// Шлика, то есть под ту же модель, что и наш префильтр (importanceSampleGgx).
-// Ross-вариант библиотеки на скользящих углах завышает примерно вдвое (для
-// roughness 0.25, F0 0.04: 0.75 против 0.41), и это давало белые кромки по
-// силуэтам и рёбрам: единственный свет там — отражение неба по Френелю.
+// по F0, углу и шероховатости. Реализация — ml::BRDF::EnvironmentTerm.
 float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearRoughness)
 {
-  return ml::BRDF::EnvironmentTerm_Rtg(rf0, viewAngleCos, linearRoughness) * ml::BRDF::FresnelTerm_Shadowing(rf0);
+  return ml::BRDF::EnvironmentTerm(rf0, viewAngleCos, linearRoughness);
 }
 
 // Полный image-based ambient: диффуз от irradiance плюс зеркальный от префильтра.

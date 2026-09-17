@@ -50,13 +50,9 @@ void CS(uint3 dtid : SV_DispatchThreadID)
   // every rough mip. So the base stays sunless; the punctual sun path lights those lobes instead.
   g_environmentBase[dtid] = float4(skyRadiance, 1.0f);
 
-  // The disk is composited after the table lookup in the background pass and has to be added to the
-  // sharp mirror level too, or mirrors would reflect a sunless sky. Widened: a disk three texels across
-  // on a 512 px face leaves every near mirror surface with a hard, blocky reflection of the sun, while
-  // the glow spreads it over a few degrees at the same energy. The sharp glint stays with the analytic
-  // sun highlight. It vanishes below the horizon on its own.
-  const float3 sunDisk = sunDiskLuminance(
-      atmosphere, planetPosition, direction, sunDirection, illuminance, g_atmosphereTransmittance, g_linearClampSampler,
-      ENVIRONMENT_SUN_GLOW_WIDEN);
+  // The disk is composited after the table lookup in the background pass and has to be added
+  // to the sharp mirror level too, or mirrors would reflect a sunless sky. It vanishes below
+  // the horizon on its own.
+  const float3 sunDisk = sunDiskLuminance(atmosphere, planetPosition, direction, sunDirection, illuminance, g_atmosphereTransmittance, g_linearClampSampler);
   g_environmentRadiance[dtid] = float4(skyRadiance + sunDisk, 1.0f);
 }

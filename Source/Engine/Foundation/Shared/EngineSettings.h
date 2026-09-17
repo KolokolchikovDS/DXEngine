@@ -205,13 +205,6 @@
 // leaves the screen.
 #define TRANSMISSION_BACKGROUND_MIPS 6
 
-// ---------- Environment bake ----------
-// The mirror level of the radiance cube carries the sun as a widened glow instead of a disk: at 512 px
-// per face the disk is about three texels across, so every near mirror surface (a coat with a low
-// roughness in particular) reflects it as a hard blocky streak. The glow keeps the energy - a wider
-// solid angle lowers the radiance by the same factor - while the sharp glint stays with the analytic sun.
-#define ENVIRONMENT_SUN_GLOW_WIDEN 4.0f
-
 // ---------- Debug overlay ----------
 #define DEBUG_TEXT_COLOR_R 0.0f
 #define DEBUG_TEXT_COLOR_G 0.0f
