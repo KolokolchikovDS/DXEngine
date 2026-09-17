@@ -58,9 +58,12 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   }
 
   PbrMaterial params;
-  params.albedo          = baseColor * saturate(1.0f - metalness);
-  params.rf0             = lerp(dielectricRf0, baseColor, metalness);
-  params.linearRoughness = sqrt(saturate(roughness));
+  params.albedo = baseColor * saturate(1.0f - metalness);
+  params.rf0    = lerp(dielectricRf0, baseColor, metalness);
+  // ml::BRDF ждет perceptual roughness напрямую (см. ml.hlsli: "linearRoughness = sqrt(roughness-alpha)"),
+  // а glTF roughness уже perceptual — без дополнительного sqrt. Иначе гладкие поверхности
+  // становятся шершавыми и семплируют слишком блюрный мип IBL.
+  params.linearRoughness = saturate(roughness);
   return params;
 }
 
