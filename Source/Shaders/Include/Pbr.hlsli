@@ -81,6 +81,20 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   return params;
 }
 
+// Specular anti-aliasing: у блика тоньше пикселя нет внутри ни одного сэмпла, поэтому он превращается в
+// резкую алиасящую белую линию — на гребнях рельефа из карты нормалей, по силуэтам, на почти зеркальном
+// коате. Экранный разброс нормали внутри пикселя расширяет шероховатость ровно на его след
+// (0.25 * (|dNdx|^2 + |dNdy|^2)), сверху разброс ограничен, чтобы не замылить настоящую грань.
+// Приём из Filament (normalFiltering). normal — уже итоговая затеняющая нормаль слоя.
+float calcFilteredRoughness(float roughness, float3 normal)
+{
+  const float3 normalDx = ddx(normal);
+  const float3 normalDy = ddy(normal);
+  const float variance  = 0.25f * (dot(normalDx, normalDx) + dot(normalDy, normalDy));
+
+  return saturate(roughness + min(2.0f * variance, SPECULAR_AA_MAX_ROUGHNESS_ADD));
+}
+
 // Коат (KHR_materials_clearcoat) — диэлектрический слой с фиксированным F0 0.04 над базой:
 // часть света он отражает сам (френель по углу взгляда), остаток пропускает дальше, поэтому база
 // затеняется множителем (1 - F * clearcoat).

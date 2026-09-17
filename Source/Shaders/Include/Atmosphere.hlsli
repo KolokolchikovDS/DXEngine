@@ -521,6 +521,8 @@ float3 sunDirectionFromFrame(FrameData frameData)
 // Radiance of the sun disk that integrates to the given illuminance, reddened by the atmosphere
 // on its way to the camera. It is composited after the sky-view lookup because the table cannot
 // hold a feature this small.
+// The disk is a step function of the angular radius: widening it (angularRadiusScale > 1) turns it into
+// a glow of the same energy, because a larger solid angle lowers the radiance by the same factor.
 float3 sunDiskLuminance(
     AtmosphereParameters atmosphere,
     float3 planetPosition,
@@ -528,9 +530,10 @@ float3 sunDiskLuminance(
     float3 sunDirection,
     float sunIlluminance,
     Texture2D<float4> transmittanceLut,
-    SamplerState linearClamp)
+    SamplerState linearClamp,
+    float angularRadiusScale = 1.0f)
 {
-  const float angularRadiusCos = cos(radians(ATMOSPHERE_SUN_ANGULAR_RADIUS_DEGREES));
+  const float angularRadiusCos = cos(radians(ATMOSPHERE_SUN_ANGULAR_RADIUS_DEGREES) * angularRadiusScale);
   if (dot(rayDirection, sunDirection) < angularRadiusCos)
     return 0.0f;
   if (raySphereIntersectNearest(planetPosition, rayDirection, float3(0.0f, 0.0f, 0.0f), atmosphere.bottomRadius) >= 0.0f)

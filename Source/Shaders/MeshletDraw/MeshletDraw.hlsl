@@ -473,7 +473,7 @@ PSOutput PS(PixelInput input)
     coatNormal               = applyNormalMap(coatNormal, input.tangentW, input.tangentSign, clearcoatTexel, material.clearcoatNormalScale);
   }
 
-  const PbrMaterial pbrMaterial = resolvePbrMaterial(
+  PbrMaterial pbrMaterial = resolvePbrMaterial(
       material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission,
       clearcoat, clearcoatRoughness);
 
@@ -483,6 +483,11 @@ PSOutput PS(PixelInput input)
     float3 normalTexel = sampleMaterialTexture(material.normalTextureIndex, normalUv, material.flags).xyz;
     shadingNormal      = applyNormalMap(shadingNormal, input.tangentW, input.tangentSign, normalTexel, material.normalScale);
   }
+
+  // Оба слоя считаются по своим итоговым затеняющим нормалям, поэтому anti-aliasing применяется
+  // после карты нормалей базы и после карты нормалей коата.
+  pbrMaterial.linearRoughness    = calcFilteredRoughness(pbrMaterial.linearRoughness, shadingNormal);
+  pbrMaterial.clearcoatRoughness = calcFilteredRoughness(pbrMaterial.clearcoatRoughness, coatNormal);
 
   float3 viewDir = computeViewDirection(g_frameData.renderCameraPosition.xyz, input.posW);
 
