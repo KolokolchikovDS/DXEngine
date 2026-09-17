@@ -551,6 +551,10 @@ namespace
       result.metallicRoughness = makeTextureSlot(specGloss.specularGlossinessTexture, asset);
       result.metallicFactor    = 0.0f;
       result.roughnessFactor   = 1.0f - specGloss.glossinessFactor;
+      // The specular and glossiness factors scale their texture components, which default to 1.0:
+      // they are the material's F0 and glossiness on their own when the texture is absent.
+      result.specGlossSpecularFactor   = {specGloss.specularFactor[0], specGloss.specularFactor[1], specGloss.specularFactor[2]};
+      result.specGlossGlossinessFactor = specGloss.glossinessFactor;
     }
 
     if (mat.normalTexture.has_value())

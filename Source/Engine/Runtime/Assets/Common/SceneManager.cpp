@@ -175,6 +175,10 @@ namespace
     mix(std::bit_cast<uint32>(material.clearcoatFactor));
     mix(std::bit_cast<uint32>(material.clearcoatRoughnessFactor));
     mix(std::bit_cast<uint32>(material.clearcoatNormalScale));
+    mix(std::bit_cast<uint32>(material.specGlossSpecularFactor.x()));
+    mix(std::bit_cast<uint32>(material.specGlossSpecularFactor.y()));
+    mix(std::bit_cast<uint32>(material.specGlossSpecularFactor.z()));
+    mix(std::bit_cast<uint32>(material.specGlossGlossinessFactor));
     return hash;
   }
 
@@ -939,6 +943,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatFactor          = material.raw.clearcoatFactor;
   gpu.clearcoatRoughnessFactor = material.raw.clearcoatRoughnessFactor;
   gpu.clearcoatNormalScale     = material.raw.clearcoatNormalScale;
+  gpu.specGlossFactors         = Vec4{material.raw.specGlossSpecularFactor.x(), material.raw.specGlossSpecularFactor.y(),
+                                      material.raw.specGlossSpecularFactor.z(), material.raw.specGlossGlossinessFactor};
   gpu.padding0                = 0u;
   gpu.padding1                = 0u;
   gpu.padding2                = 0u;

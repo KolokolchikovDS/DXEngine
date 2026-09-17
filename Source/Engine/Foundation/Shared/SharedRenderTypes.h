@@ -423,6 +423,7 @@ struct GpuMaterialData
   float clearcoatFactor;          // KHR_materials_clearcoat, scales the coat layer
   float clearcoatRoughnessFactor; // KHR_materials_clearcoat
   float clearcoatNormalScale;     // KHR_materials_clearcoat normal map scale
+  FLOAT4 specGlossFactors; // rgb = specularFactor (F0), w = glossinessFactor (KHR_materials_pbrSpecularGlossiness)
   GpuUvTransform baseColorTransform;
   GpuUvTransform metallicRoughnessTransform;
   GpuUvTransform normalTransform;
@@ -441,5 +442,5 @@ struct GpuMaterialData
 // Structured buffer element: C++ and HLSL both pack it tightly (the materials buffer is a
 // StructuredBuffer, so no cbuffer-style 16 byte padding is involved), which means the element size
 // has to be pinned - a mismatch would shift every material behind the first one.
-static_assert(sizeof(GpuMaterialData) == 464, "GpuMaterialData must stay 464 bytes to match the HLSL StructuredBuffer stride");
+static_assert(sizeof(GpuMaterialData) == 480, "GpuMaterialData must stay 480 bytes to match the HLSL StructuredBuffer stride");
 #endif

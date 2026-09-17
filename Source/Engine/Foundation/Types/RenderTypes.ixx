@@ -201,6 +201,13 @@ export namespace core
     float clearcoatRoughnessFactor{0.0f};
     float clearcoatNormalScale{1.0f};
 
+    // KHR_materials_pbrSpecularGlossiness (superseded, but whole assets still ship with it): the BRDF
+    // inputs are F0 = specular, alpha = (1 - glossiness)^2 and a diffuse scaled by (1 - max(specular)).
+    // Both properties multiply their texture (which defaults to 1.0 when absent), so the factors have to
+    // survive the import even for materials without the specular-glossiness texture.
+    Vec3 specGlossSpecularFactor{1.0f, 1.0f, 1.0f};
+    float specGlossGlossinessFactor{1.0f};
+
     FString debugName;
   };
 
