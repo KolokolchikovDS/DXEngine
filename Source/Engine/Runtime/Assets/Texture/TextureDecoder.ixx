@@ -31,6 +31,11 @@ namespace asset
         // BC7 keeps the alpha channel: the specular strength lives there.
         case core::ETextureSemantic::Specular:
           return DXGI_FORMAT_BC7_UNORM;
+        // Single channel maps: transmission reads R, thickness reads G, so the two channel format
+        // keeps the green channel of the thickness map (R would be the unused one).
+        case core::ETextureSemantic::Transmission:
+        case core::ETextureSemantic::Thickness:
+          return DXGI_FORMAT_BC5_UNORM;
       }
       return DXGI_FORMAT_UNKNOWN;
     }

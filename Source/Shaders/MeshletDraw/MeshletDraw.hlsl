@@ -420,8 +420,24 @@ PSOutput PS(PixelInput input)
     specularColor          = sampleMaterialTexture(material.specularColorTextureIndex, specularColorUv, material.flags).rgb;
   }
 
-  const PbrMaterial pbrMaterial =
-      resolvePbrMaterial(material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor);
+  // KHR_materials_transmission (red channel) and KHR_materials_volume (green channel): the factors
+  // scale the sampled values, a material without the maps keeps its factor alone.
+  float transmission = material.transmissionFactor;
+  if (material.flags & MATERIAL_FLAG_HAS_TRANSMISSION)
+  {
+    float2 transmissionUv = resolveMaterialUv(input.uv, input.uv1, material.transmissionTransform);
+    transmission          = saturate(transmission * sampleMaterialTexture(material.transmissionTextureIndex, transmissionUv, material.flags).r);
+  }
+
+  float thickness = material.thicknessFactor;
+  if (material.flags & MATERIAL_FLAG_HAS_THICKNESS)
+  {
+    float2 thicknessUv = resolveMaterialUv(input.uv, input.uv1, material.thicknessTransform);
+    thickness          = thickness * sampleMaterialTexture(material.thicknessTextureIndex, thicknessUv, material.flags).g;
+  }
+
+  const PbrMaterial pbrMaterial = resolvePbrMaterial(
+      material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {
@@ -458,8 +474,15 @@ PSOutput PS(PixelInput input)
 
   output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
 
-  const float3 ambient =
+  float3 ambient =
       calcEnvironmentIbl(pbrMaterial, shadingNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
+
+  // KHR_materials_transmission: the surface answers part of the light with what the environment shows
+  // through it instead of a diffuse reflection (the diffuse part is already scaled down by the same
+  // amount in resolvePbrMaterial).
+  if (pbrMaterial.transmission > 0.0f)
+    ambient += calcTransmittedEnvironment(
+        pbrMaterial, material, shadingNormal, viewDir, thickness, g_environmentRadiance, g_linearClampSampler);
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
   float sunShadowFactor = calcSunShadowFactor(
       input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);

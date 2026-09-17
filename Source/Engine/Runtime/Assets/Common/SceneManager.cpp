@@ -138,6 +138,8 @@ namespace
     hashTextureSlot(mix, material.emissive);
     hashTextureSlot(mix, material.specular);
     hashTextureSlot(mix, material.specularColor);
+    hashTextureSlot(mix, material.transmission);
+    hashTextureSlot(mix, material.thickness);
     mix(std::bit_cast<uint32>(material.baseColorFactor.x()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.y()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.z()));
@@ -161,6 +163,12 @@ namespace
     mix(std::bit_cast<uint32>(material.specularColorFactor.y()));
     mix(std::bit_cast<uint32>(material.specularColorFactor.z()));
     mix(std::bit_cast<uint32>(material.ior));
+    mix(std::bit_cast<uint32>(material.transmissionFactor));
+    mix(std::bit_cast<uint32>(material.thicknessFactor));
+    mix(std::bit_cast<uint32>(material.attenuationColor.x()));
+    mix(std::bit_cast<uint32>(material.attenuationColor.y()));
+    mix(std::bit_cast<uint32>(material.attenuationColor.z()));
+    mix(std::bit_cast<uint32>(material.attenuationDistance));
     return hash;
   }
 
@@ -180,7 +188,7 @@ namespace
     // MirroredRepeat has no GPU counterpart here and maps to Repeat.
     const core::TextureSlot* slots[] = {
         &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive,
-        &material.specular, &material.specularColor};
+        &material.specular, &material.specularColor, &material.transmission, &material.thickness};
     const core::RawSamplerData* sampler = nullptr;
     for (const auto* slot : slots)
     {
@@ -444,7 +452,9 @@ void asset::CSceneManager::prepareScene(
         {material.occlusion, core::ETextureSemantic::Occlusion},
         {material.emissive, core::ETextureSemantic::Emissive},
         {material.specular, core::ETextureSemantic::Specular},
-        {material.specularColor, core::ETextureSemantic::SpecularColor}};
+        {material.specularColor, core::ETextureSemantic::SpecularColor},
+        {material.transmission, core::ETextureSemantic::Transmission},
+        {material.thickness, core::ETextureSemantic::Thickness}};
 
     SPreparedMaterial preparedMaterial;
     preparedMaterial.raw          = material;
@@ -844,6 +854,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   data.emissive          = textureFromKey(material.textureKeys[4]);
   data.specular          = textureFromKey(material.textureKeys[5]);
   data.specularColor     = textureFromKey(material.textureKeys[6]);
+  data.transmission      = textureFromKey(material.textureKeys[7]);
+  data.thickness         = textureFromKey(material.textureKeys[8]);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
@@ -853,6 +865,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.emissiveTextureIndex           = m_gfxResourceManager.textureDescriptorIndex(data.emissive);
   gpu.specularTextureIndex           = m_gfxResourceManager.textureDescriptorIndex(data.specular);
   gpu.specularColorTextureIndex      = m_gfxResourceManager.textureDescriptorIndex(data.specularColor);
+  gpu.transmissionTextureIndex       = m_gfxResourceManager.textureDescriptorIndex(data.transmission);
+  gpu.thicknessTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.thickness);
   gpu.flags                          = material.samplerFlags;
   if (material.raw.baseColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
@@ -868,6 +882,10 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
     gpu.flags |= MATERIAL_FLAG_HAS_SPECULAR;
   if (material.raw.specularColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_SPECULAR_COLOR;
+  if (material.raw.transmission.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_TRANSMISSION;
+  if (material.raw.thickness.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_THICKNESS;
   if (material.raw.hasSpecGloss)
     gpu.flags |= MATERIAL_FLAG_SPEC_GLOSS;
   if (material.raw.doubleSided)
@@ -885,13 +903,18 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.normalScale             = material.raw.normalScale;
   gpu.occlusionStrength       = material.raw.occlusionStrength;
   gpu.emissiveStrength        = material.raw.emissiveStrength;
-  gpu.padding0                = 0.0f;
+  gpu.transmissionFactor      = material.raw.transmissionFactor;
+  gpu.thicknessFactor         = material.raw.thicknessFactor;
+  gpu.attenuationParams       = Vec4{material.raw.attenuationColor.x(), material.raw.attenuationColor.y(),
+                                     material.raw.attenuationColor.z(), material.raw.attenuationDistance};
   gpu.specularColorFactor     = Vec4{material.raw.specularColorFactor.x(), material.raw.specularColorFactor.y(),
                                      material.raw.specularColorFactor.z(), material.raw.specularFactor};
   gpu.ior                     = material.raw.ior;
-  gpu.padding1                = 0.0f;
+  gpu.padding0                = 0u;
+  gpu.padding1                = 0u;
   gpu.padding2                = 0.0f;
   gpu.padding3                = 0.0f;
+  gpu.padding4                = 0.0f;
   gpu.baseColorTransform          = makeGpuUvTransform(material.raw.baseColor);
   gpu.metallicRoughnessTransform  = makeGpuUvTransform(material.raw.metallicRoughness);
   gpu.normalTransform             = makeGpuUvTransform(material.raw.normal);
@@ -899,6 +922,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.emissiveTransform           = makeGpuUvTransform(material.raw.emissive);
   gpu.specularTransform           = makeGpuUvTransform(material.raw.specular);
   gpu.specularColorTransform      = makeGpuUvTransform(material.raw.specularColor);
+  gpu.transmissionTransform       = makeGpuUvTransform(material.raw.transmission);
+  gpu.thicknessTransform          = makeGpuUvTransform(material.raw.thickness);
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 

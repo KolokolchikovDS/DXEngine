@@ -85,6 +85,8 @@ export namespace core
     Occlusion,
     Specular,      // KHR_materials_specular strength, alpha channel, linear
     SpecularColor, // KHR_materials_specular F0 color, sRGB
+    Transmission,  // KHR_materials_transmission factor, red channel, linear
+    Thickness,     // KHR_materials_volume thickness, green channel, linear
   };
 
   struct DecodedTextureData
@@ -156,6 +158,8 @@ export namespace core
     TextureSlot emissive;
     TextureSlot specular;
     TextureSlot specularColor;
+    TextureSlot transmission;
+    TextureSlot thickness;
 
     Vec4 baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
     float metallicFactor{1.0f};
@@ -175,6 +179,15 @@ export namespace core
     float specularFactor{1.0f};
     Vec3 specularColorFactor{1.0f, 1.0f, 1.0f};
     float ior{1.5f};
+
+    // KHR_materials_transmission: how much of the light that enters the surface is transmitted instead
+    // of diffusely re-emitted. KHR_materials_volume: a non-zero thickness turns the surface into a
+    // volume boundary whose interior absorbs by attenuationColor over attenuationDistance
+    // (3e38 stands in for the spec's +Infinity, which absorbs nothing).
+    float transmissionFactor{0.0f};
+    float thicknessFactor{0.0f};
+    Vec3 attenuationColor{1.0f, 1.0f, 1.0f};
+    float attenuationDistance{3.0e38f};
 
     FString debugName;
   };

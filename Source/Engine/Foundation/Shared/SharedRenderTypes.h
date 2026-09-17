@@ -360,6 +360,8 @@ enum
   MATERIAL_FLAG_SAMPLER_CLAMP = 1 << 11,
   MATERIAL_FLAG_HAS_SPECULAR = 1 << 12,
   MATERIAL_FLAG_HAS_SPECULAR_COLOR = 1 << 13,
+  MATERIAL_FLAG_HAS_TRANSMISSION = 1 << 14,
+  MATERIAL_FLAG_HAS_THICKNESS = 1 << 15,
 };
 
 // Which half of the visible meshlet list a draw pass consumes: the rasterizer backface cull
@@ -390,7 +392,11 @@ struct GpuMaterialData
   UINT32 emissiveTextureIndex;
   UINT32 specularTextureIndex;     // KHR_materials_specular strength, alpha channel
   UINT32 specularColorTextureIndex; // KHR_materials_specular F0 color, sRGB
+  UINT32 transmissionTextureIndex; // KHR_materials_transmission factor, red channel
+  UINT32 thicknessTextureIndex;    // KHR_materials_volume thickness, green channel
   UINT32 flags;
+  UINT32 padding0;
+  UINT32 padding1;
   FLOAT4 baseColorFactor;
   FLOAT4 emissiveFactor;
   FLOAT2 metallicRoughnessFactor;
@@ -398,12 +404,14 @@ struct GpuMaterialData
   float normalScale;
   float occlusionStrength;
   float emissiveStrength;
-  float padding0;
+  float transmissionFactor;  // KHR_materials_transmission
+  float thicknessFactor;     // KHR_materials_volume, 0 = thin-walled
+  FLOAT4 attenuationParams;  // rgb = attenuationColor, w = attenuationDistance (KHR_materials_volume)
   FLOAT4 specularColorFactor; // rgb = specular color, w = specular factor (KHR_materials_specular)
   float ior; // index of refraction (KHR_materials_ior), drives the dielectric F0
-  float padding1;
   float padding2;
   float padding3;
+  float padding4;
   GpuUvTransform baseColorTransform;
   GpuUvTransform metallicRoughnessTransform;
   GpuUvTransform normalTransform;
@@ -411,4 +419,13 @@ struct GpuMaterialData
   GpuUvTransform emissiveTransform;
   GpuUvTransform specularTransform;
   GpuUvTransform specularColorTransform;
+  GpuUvTransform transmissionTransform;
+  GpuUvTransform thicknessTransform;
 };
+
+#ifdef __cplusplus
+// Structured buffer element: C++ and HLSL both pack it tightly (the materials buffer is a
+// StructuredBuffer, so no cbuffer-style 16 byte padding is involved), which means the element size
+// has to be pinned - a mismatch would shift every material behind the first one.
+static_assert(sizeof(GpuMaterialData) == 376, "GpuMaterialData must stay 376 bytes to match the HLSL StructuredBuffer stride");
+#endif

@@ -10,11 +10,15 @@
 // сэмплирование текстур остаётся в .hlsl (там же ветвления по флагам материала).
 
 // Материал в форме для BRDF: диффузный цвет и F0 вместо baseColor/metalness.
+// transmitted — цвет, которым тонируется прошедший сквозь поверхность свет
+// (KHR_materials_transmission), transmission — его доля; из альбедо диффуза эта доля уже вычтена.
 struct PbrMaterial
 {
   float3 albedo;
+  float3 transmitted;
   float3 rf0;
   float linearRoughness;
+  float transmission;
 };
 
 // Прямые объявления: поиск кастера используется раньше определения.
@@ -31,7 +35,10 @@ float calcLocalShadowFactor(
 // Перевод baseColor/metalness/roughness в albedo и F0.
 // Диэлектрический F0 выводится из IOR (0.04 при 1.5) и масштабируется
 // факторами и текстурами KHR_materials_specular; металлы отражают базовым цветом.
-PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample, float specular, float3 specularColor)
+// transmission (KHR_materials_transmission) переносит часть диффуза в прошедший свет: металлы
+// поглощают его целиком, поэтому доля ещё раз умножается на (1 - metalness).
+PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample, float specular, float3 specularColor,
+                               float transmission)
 {
   const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
 
@@ -58,8 +65,11 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   }
 
   PbrMaterial params;
-  params.albedo = baseColor * saturate(1.0f - metalness);
-  params.rf0    = lerp(dielectricRf0, baseColor, metalness);
+  const float3 surfaceColor = baseColor * saturate(1.0f - metalness);
+  params.transmitted     = surfaceColor;
+  params.transmission    = transmission * saturate(1.0f - metalness);
+  params.albedo          = surfaceColor * (1.0f - params.transmission);
+  params.rf0             = lerp(dielectricRf0, baseColor, metalness);
   // ml::BRDF ждет perceptual roughness напрямую (см. ml.hlsli: "linearRoughness = sqrt(roughness-alpha)"),
   // а glTF roughness уже perceptual — без дополнительного sqrt. Иначе гладкие поверхности
   // становятся шершавыми и семплируют слишком блюрный мип IBL.
@@ -341,6 +351,46 @@ float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 viewDir, f
   const float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
 
   return (diffuseIbl + specularIbl) * ao;
+}
+
+// Направление, вдоль которого видно то, что за поверхностью: тонкостенный материал (толщина 0)
+// макроскопически не преломляет, у объёмного луч входит в среду по закону Снелла (полное
+// внутреннее отражение возвращает зеркальное направление).
+float3 transmittedDirection(float3 normal, float3 viewDir, float ior, bool volumetric)
+{
+  if (!volumetric)
+    return -viewDir;
+
+  const float3 refracted = refract(-viewDir, normal, 1.0f / max(ior, 1e-3f));
+  return dot(refracted, refracted) > 0.0f ? refracted : reflect(-viewDir, normal);
+}
+
+// Поглощение в объёме по закону Бера-Ламберта: T = c^(x/d), то есть attenuationDistance — путь,
+// на котором свет становится attenuationColor (KHR_materials_volume). Огромное значение в distance
+// (так в движке записан спековский +Infinity) не поглощает ничего.
+float3 volumeTransmittance(float3 attenuationColor, float attenuationDistance, float thickness)
+{
+  return pow(saturate(attenuationColor), thickness / max(attenuationDistance, 1.0e-4f));
+}
+
+// KHR_materials_transmission + KHR_materials_volume: свет окружения, прошедший сквозь поверхность.
+// Без pass-а преломления он берётся только из окружения: размывается шероховатостью (микрофасетки
+// преломляют под разными углами), тонируется baseColor и гасится объёмом. Вес — прошедшая доля
+// энергии (1 - F), поэтому на скользящих углах видно отражение, а не «дыру» в поверхности.
+float3 calcTransmittedEnvironment(
+    PbrMaterial material, GpuMaterialData data, float3 normal, float3 viewDir, float thickness,
+    TextureCube<float4> radiance, SamplerState linearClamp)
+{
+  const bool volumetric  = thickness > 0.0f;
+  const float3 direction = transmittedDirection(normal, viewDir, data.ior, volumetric);
+  const float3 transmittance = volumetric
+      ? volumeTransmittance(data.attenuationParams.rgb, data.attenuationParams.w, thickness)
+      : 1.0f;
+
+  const float3 fresnel     = material.rf0 + (1.0f - material.rf0) * pow(1.0f - saturate(dot(normal, viewDir)), 5.0f);
+  const float3 transmitted = sampleEnvironmentSpecular(radiance, linearClamp, normalize(direction), material.linearRoughness);
+
+  return transmitted * material.transmitted * transmittance * material.transmission * (1.0f - fresnel);
 }
 
 // Направление взгляда от поверхности к камере.

@@ -28,10 +28,12 @@ namespace asset
     core::CGpuTextureId emissive          = core::CGpuTextureId::invalid();
     core::CGpuTextureId specular          = core::CGpuTextureId::invalid();
     core::CGpuTextureId specularColor     = core::CGpuTextureId::invalid();
+    core::CGpuTextureId transmission      = core::CGpuTextureId::invalid();
+    core::CGpuTextureId thickness         = core::CGpuTextureId::invalid();
     int32 globalIndex = -1;
   };
 
-  constexpr size_t c_materialTextureSlotCount = 7;
+  constexpr size_t c_materialTextureSlotCount = 9;
 
   // Result of the CPU half of a load: no GPU object has been created yet.
   struct SPreparedTexture

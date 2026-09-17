@@ -576,12 +576,34 @@ namespace
       logWarning("KHR_materials_iridescence is not supported and will be ignored: ", result.debugName);
     if (mat.anisotropy)
       logWarning("KHR_materials_anisotropy is not supported and will be ignored: ", result.debugName);
-    if (mat.volume)
-      logWarning("KHR_materials_volume is not supported and will be ignored: ", result.debugName);
+    if (mat.dispersion != 0.0f)
+      logWarning("KHR_materials_dispersion is not supported and will be ignored: ", result.debugName);
     if (mat.diffuseTransmission)
       logWarning("KHR_materials_diffuse_transmission is not supported and will be ignored: ", result.debugName);
     if (mat.packedNormalMetallicRoughnessTexture.has_value() || mat.packedOcclusionRoughnessMetallicTextures)
       logWarning("MSFT packing extensions are not supported and will be ignored: ", result.debugName);
+
+    // KHR_materials_transmission: the transmissive layer is shaded (the environment is sampled through
+    // the surface), so the material stays opaque unless it uses alpha as coverage of its own.
+    if (mat.transmission)
+    {
+      result.transmissionFactor = mat.transmission->transmissionFactor;
+      if (mat.transmission->transmissionTexture.has_value())
+        fillTextureSlot(result.transmission, *mat.transmission->transmissionTexture, asset, result.debugName);
+    }
+
+    // KHR_materials_volume: a non-zero thickness turns the surface into a volume boundary that
+    // refracts and absorbs; the spec's +Infinity attenuation distance absorbs nothing and stays at
+    // the default.
+    if (mat.volume)
+    {
+      result.thicknessFactor  = mat.volume->thicknessFactor;
+      result.attenuationColor = {mat.volume->attenuationColor[0], mat.volume->attenuationColor[1], mat.volume->attenuationColor[2]};
+      if (std::isfinite(mat.volume->attenuationDistance))
+        result.attenuationDistance = mat.volume->attenuationDistance;
+      if (mat.volume->thicknessTexture.has_value())
+        fillTextureSlot(result.thickness, *mat.volume->thicknessTexture, asset, result.debugName);
+    }
 
     switch (mat.alphaMode)
     {
@@ -589,22 +611,9 @@ namespace
       case fastgltf::AlphaMode::Blend: result.alphaMode = core::EAlphaMode::Blend; break;
       default: break;
     }
-    if (result.alphaMode == core::EAlphaMode::Opaque)
-    {
-      if (mat.transmission && mat.transmission->transmissionFactor > 0.0f)
-      {
-        // No refraction pass exists: transmissive surfaces fall back to plain alpha
-        // blending driven by the transmission factor (textures are not evaluated).
-        if (mat.transmission->transmissionTexture.has_value())
-          logWarning("KHR_materials_transmission texture is not supported, using the factor only: ", result.debugName);
-        result.alphaMode           = core::EAlphaMode::Blend;
-        result.baseColorFactor.w() = 1.0f - mat.transmission->transmissionFactor;
-      }
-      else if (result.baseColorFactor.w() < 1.0f)
-      {
-        result.alphaMode = core::EAlphaMode::Blend;
-      }
-    }
+    if (result.alphaMode == core::EAlphaMode::Opaque && result.baseColorFactor.w() < 1.0f)
+      result.alphaMode = core::EAlphaMode::Blend;
+
     result.alphaCutoff = mat.alphaCutoff;
 
     return result;
