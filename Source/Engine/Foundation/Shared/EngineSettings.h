@@ -19,12 +19,15 @@
 
 // ---------- Camera ----------
 #define CAMERA_START_POS_X -30.0f
-#define CAMERA_START_POS_Y 5.0f
+#define CAMERA_START_POS_Y 8.0f
 #define CAMERA_START_POS_Z 5.0f
 #define CAMERA_START_YAW_DEGREES 70.0f
 #define CAMERA_FOV_DEGREES 60.0f
 #define CAMERA_Z_NEAR 0.01f
 #define CAMERA_Z_FAR 10000.0f
+// Share of the scene radius the camera is raised above the scene centre when a scene is framed: a camera
+// sitting exactly at the centre height ends up below the terrain in scenes whose bounds are low.
+#define CAMERA_FRAME_ELEVATION 0.35f
 #define CAMERA_MOVE_SPEED 10.0f
 #define CAMERA_ACCELERATION_MULTIPLIER 10.0f
 #define CAMERA_MOUSE_SENSITIVITY 12.0f

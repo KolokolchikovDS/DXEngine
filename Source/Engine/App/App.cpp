@@ -281,13 +281,13 @@ void app::CApplication::frameCameraOnScene()
   if (authoredFacing.lengthSq() > 1e-6f)
   {
     // The camera stands where the fronts point and looks back at the scene.
-    viewDir                                = Vec3{-authoredFacing.x(), 0.0f, -authoredFacing.z()}.normalize();
-    const float yawDegrees                 = std::atan2(viewDir.x(), viewDir.z()) * (180.0f / pi);
-    pCamRotation->rotation                 = Quat{Rot{0.0f, yawDegrees, 0.0f}};
+    viewDir = Vec3{-authoredFacing.x(), 0.0f, -authoredFacing.z()}.normalize();
   }
   else
   {
-    viewDir = math::rotatedForwardVec(pCamRotation->rotation);
+    // Only the yaw of the current rotation is kept: the placement is horizontal, the aim below sets the pitch.
+    const auto forward = math::rotatedForwardVec(pCamRotation->rotation);
+    viewDir            = Vec3{forward.x(), 0.0f, forward.z()};
     if (viewDir.lengthSq() < 1e-6f)
       viewDir = Vec3{0.0f, 0.0f, 1.0f};
     viewDir = viewDir.normalize();
@@ -298,12 +298,32 @@ void app::CApplication::frameCameraOnScene()
   const float fitHalf        = std::min(verticalHalf, horizontalHalf);
   const float distance       = bounds.w() / std::max(std::tan(fitHalf), minHalfAngle) * frameMargin;
 
-  pCamPosition->position  = center - viewDir * distance;
+  // Stand a little above the scene centre and aim back at it: a camera sitting exactly at the centre
+  // height ends up below the terrain in scenes whose bounds are low.
+  const Vec3  cameraPosition = center - viewDir * distance + Vec3{0.0f, bounds.w() * CAMERA_FRAME_ELEVATION, 0.0f};
+  const auto  aimRotation    = (center - cameraPosition).normalize().toRotator();
+
+  pCamPosition->position = cameraPosition;
+  // A rotator pitch is negative when the camera looks up, while toRotator() reports the pitch of a
+  // direction: the sign flips on the way in.
+  pCamRotation->rotation = Quat{Rot{-aimRotation.pitch(), aimRotation.yaw(), 0.0f}};
+
   const float requiredFar = distance + bounds.w() * 2.0f;
   if (pCamLens->zFar < requiredFar)
     pCamLens->zFar = requiredFar;
 
-  logInfo("Framed camera on scene ", m_activeScene, ": radius ", bounds.w(), ", distance ", distance);
+  logInfo(
+      "Framed camera on scene ",
+      m_activeScene,
+      ": radius ",
+      bounds.w(),
+      ", distance ",
+      distance,
+      ", height ",
+      pCamPosition->position.y(),
+      " (centre ",
+      center.y(),
+      ")");
 }
 
 void app::CApplication::gameLoop()
