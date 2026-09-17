@@ -473,9 +473,24 @@ PSOutput PS(PixelInput input)
     coatNormal               = applyNormalMap(coatNormal, input.tangentW, input.tangentSign, clearcoatTexel, material.clearcoatNormalScale);
   }
 
+  // KHR_materials_sheen: цвет ворса (sRGB, rgb своей карты) и шероховатость (альфа своей карты).
+  // Нулевой sheenColorFactor выключает слой целиком — это правило спеки, поэтому карты не обязательны.
+  float3 sheenColor     = material.sheenFactors.rgb;
+  float  sheenRoughness = material.sheenFactors.a;
+  if (material.flags & MATERIAL_FLAG_HAS_SHEEN_COLOR)
+  {
+    float2 sheenColorUv = resolveMaterialUv(input.uv, input.uv1, material.sheenColorTransform);
+    sheenColor          = sheenColor * sampleMaterialTexture(material.sheenColorTextureIndex, sheenColorUv, material.flags).rgb;
+  }
+  if (material.flags & MATERIAL_FLAG_HAS_SHEEN_ROUGHNESS)
+  {
+    float2 sheenRoughnessUv = resolveMaterialUv(input.uv, input.uv1, material.sheenRoughnessTransform);
+    sheenRoughness          = sheenRoughness * sampleMaterialTexture(material.sheenRoughnessTextureIndex, sheenRoughnessUv, material.flags).a;
+  }
+
   const PbrMaterial pbrMaterial = resolvePbrMaterial(
       material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission,
-      clearcoat, clearcoatRoughness);
+      clearcoat, clearcoatRoughness, sheenColor, sheenRoughness);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {

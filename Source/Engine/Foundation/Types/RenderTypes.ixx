@@ -89,6 +89,8 @@ export namespace core
     Thickness,     // KHR_materials_volume thickness, green channel, linear
     Clearcoat,          // KHR_materials_clearcoat intensity, red channel, linear
     ClearcoatRoughness, // KHR_materials_clearcoat roughness, green channel, linear
+    SheenColor,         // KHR_materials_sheen color, rgb, sRGB
+    SheenRoughness,     // KHR_materials_sheen roughness, alpha channel, linear
   };
 
   struct DecodedTextureData
@@ -165,6 +167,8 @@ export namespace core
     TextureSlot clearcoat;
     TextureSlot clearcoatRoughness;
     TextureSlot clearcoatNormal;
+    TextureSlot sheenColor;
+    TextureSlot sheenRoughness;
 
     Vec4 baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
     float metallicFactor{1.0f};
@@ -200,6 +204,12 @@ export namespace core
     float clearcoatFactor{0.0f};
     float clearcoatRoughnessFactor{0.0f};
     float clearcoatNormalScale{1.0f};
+
+    // KHR_materials_sheen: a cloth layer over the base. sheenColor = sheenColorFactor * sRGB sheen color
+    // texture, sheenRoughness = sheenRoughnessFactor * the roughness texture's alpha. A zero colour
+    // disables the whole layer (the spec's own rule), so the factors alone carry the feature.
+    Vec3 sheenColorFactor{0.0f, 0.0f, 0.0f};
+    float sheenRoughnessFactor{0.0f};
 
     FString debugName;
   };

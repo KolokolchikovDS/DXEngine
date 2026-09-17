@@ -143,6 +143,8 @@ namespace
     hashTextureSlot(mix, material.clearcoat);
     hashTextureSlot(mix, material.clearcoatRoughness);
     hashTextureSlot(mix, material.clearcoatNormal);
+    hashTextureSlot(mix, material.sheenColor);
+    hashTextureSlot(mix, material.sheenRoughness);
     mix(std::bit_cast<uint32>(material.baseColorFactor.x()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.y()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.z()));
@@ -175,6 +177,10 @@ namespace
     mix(std::bit_cast<uint32>(material.clearcoatFactor));
     mix(std::bit_cast<uint32>(material.clearcoatRoughnessFactor));
     mix(std::bit_cast<uint32>(material.clearcoatNormalScale));
+    mix(std::bit_cast<uint32>(material.sheenColorFactor.x()));
+    mix(std::bit_cast<uint32>(material.sheenColorFactor.y()));
+    mix(std::bit_cast<uint32>(material.sheenColorFactor.z()));
+    mix(std::bit_cast<uint32>(material.sheenRoughnessFactor));
     return hash;
   }
 
@@ -195,7 +201,8 @@ namespace
     const core::TextureSlot* slots[] = {
         &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive,
         &material.specular, &material.specularColor, &material.transmission, &material.thickness,
-        &material.clearcoat, &material.clearcoatRoughness, &material.clearcoatNormal};
+        &material.clearcoat, &material.clearcoatRoughness, &material.clearcoatNormal,
+        &material.sheenColor, &material.sheenRoughness};
     const core::RawSamplerData* sampler = nullptr;
     for (const auto* slot : slots)
     {
@@ -464,7 +471,9 @@ void asset::CSceneManager::prepareScene(
         {material.thickness, core::ETextureSemantic::Thickness},
         {material.clearcoat, core::ETextureSemantic::Clearcoat},
         {material.clearcoatRoughness, core::ETextureSemantic::ClearcoatRoughness},
-        {material.clearcoatNormal, core::ETextureSemantic::Normal}};
+        {material.clearcoatNormal, core::ETextureSemantic::Normal},
+        {material.sheenColor, core::ETextureSemantic::SheenColor},
+        {material.sheenRoughness, core::ETextureSemantic::SheenRoughness}};
 
     SPreparedMaterial preparedMaterial;
     preparedMaterial.raw          = material;
@@ -869,6 +878,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   data.clearcoat          = textureFromKey(material.textureKeys[9]);
   data.clearcoatRoughness = textureFromKey(material.textureKeys[10]);
   data.clearcoatNormal    = textureFromKey(material.textureKeys[11]);
+  data.sheenColor         = textureFromKey(material.textureKeys[12]);
+  data.sheenRoughness     = textureFromKey(material.textureKeys[13]);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
@@ -883,6 +894,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.clearcoat);
   gpu.clearcoatRoughnessTextureIndex = m_gfxResourceManager.textureDescriptorIndex(data.clearcoatRoughness);
   gpu.clearcoatNormalTextureIndex    = m_gfxResourceManager.textureDescriptorIndex(data.clearcoatNormal);
+  gpu.sheenColorTextureIndex         = m_gfxResourceManager.textureDescriptorIndex(data.sheenColor);
+  gpu.sheenRoughnessTextureIndex     = m_gfxResourceManager.textureDescriptorIndex(data.sheenRoughness);
   gpu.flags                          = material.samplerFlags;
   if (material.raw.baseColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
@@ -908,6 +921,10 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
     gpu.flags |= MATERIAL_FLAG_HAS_CLEARCOAT_ROUGHNESS;
   if (material.raw.clearcoatNormal.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_CLEARCOAT_NORMAL;
+  if (material.raw.sheenColor.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_SHEEN_COLOR;
+  if (material.raw.sheenRoughness.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_SHEEN_ROUGHNESS;
   // The factor gates the extension (the texture only modulates it), and the draw list follows the
   // flag: a transmissive material is drawn with the transparents to read the frame behind it.
   if (material.raw.transmissionFactor > 0.0f)
@@ -939,6 +956,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatFactor          = material.raw.clearcoatFactor;
   gpu.clearcoatRoughnessFactor = material.raw.clearcoatRoughnessFactor;
   gpu.clearcoatNormalScale     = material.raw.clearcoatNormalScale;
+  gpu.sheenFactors             = Vec4{material.raw.sheenColorFactor.x(), material.raw.sheenColorFactor.y(),
+                                      material.raw.sheenColorFactor.z(), material.raw.sheenRoughnessFactor};
   gpu.padding0                = 0u;
   gpu.padding1                = 0u;
   gpu.padding2                = 0u;
@@ -954,6 +973,8 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.clearcoatTransform          = makeGpuUvTransform(material.raw.clearcoat);
   gpu.clearcoatRoughnessTransform = makeGpuUvTransform(material.raw.clearcoatRoughness);
   gpu.clearcoatNormalTransform    = makeGpuUvTransform(material.raw.clearcoatNormal);
+  gpu.sheenColorTransform         = makeGpuUvTransform(material.raw.sheenColor);
+  gpu.sheenRoughnessTransform     = makeGpuUvTransform(material.raw.sheenRoughness);
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 

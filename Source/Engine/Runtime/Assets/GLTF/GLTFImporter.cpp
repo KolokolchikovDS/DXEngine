@@ -569,7 +569,15 @@ namespace
                              mat.emissiveFactor[2], 0.0f};
 
     if (mat.sheen)
-      logWarning("KHR_materials_sheen is not supported and will be ignored: ", result.debugName);
+    {
+      const auto& sheen = *mat.sheen;
+      result.sheenColorFactor     = {sheen.sheenColorFactor[0], sheen.sheenColorFactor[1], sheen.sheenColorFactor[2]};
+      result.sheenRoughnessFactor = sheen.sheenRoughnessFactor;
+      if (sheen.sheenColorTexture.has_value())
+        fillTextureSlot(result.sheenColor, *sheen.sheenColorTexture, asset, result.debugName);
+      if (sheen.sheenRoughnessTexture.has_value())
+        fillTextureSlot(result.sheenRoughness, *sheen.sheenRoughnessTexture, asset, result.debugName);
+    }
     if (mat.iridescence)
       logWarning("KHR_materials_iridescence is not supported and will be ignored: ", result.debugName);
     if (mat.anisotropy)

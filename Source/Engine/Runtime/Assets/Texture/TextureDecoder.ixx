@@ -39,6 +39,12 @@ namespace asset
         case core::ETextureSemantic::Clearcoat:
         case core::ETextureSemantic::ClearcoatRoughness:
           return DXGI_FORMAT_BC5_UNORM;
+        // Sheen colour is sRGB like the other colour maps; its roughness lives in the alpha channel of
+        // its own map, so that one needs a format that keeps alpha.
+        case core::ETextureSemantic::SheenColor:
+          return DXGI_FORMAT_BC7_UNORM_SRGB;
+        case core::ETextureSemantic::SheenRoughness:
+          return DXGI_FORMAT_BC7_UNORM;
       }
       return DXGI_FORMAT_UNKNOWN;
     }

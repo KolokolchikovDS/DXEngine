@@ -21,6 +21,8 @@ struct PbrMaterial
   float transmission;
   float clearcoat;          // KHR_materials_clearcoat: доля коата поверх базы
   float clearcoatRoughness; // шероховатость коата
+  float3 sheenColor;        // KHR_materials_sheen: цвет слоя ворса (0 = слой выключен)
+  float sheenRoughness;     // шероховатость ворса
 };
 
 // Прямые объявления: поиск кастера используется раньше определения.
@@ -40,7 +42,7 @@ float calcLocalShadowFactor(
 // transmission (KHR_materials_transmission) переносит часть диффуза в прошедший свет: металлы
 // поглощают его целиком, поэтому доля ещё раз умножается на (1 - metalness).
 PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample, float specular, float3 specularColor,
-                               float transmission, float clearcoat, float clearcoatRoughness)
+                               float transmission, float clearcoat, float clearcoatRoughness, float3 sheenColor, float sheenRoughness)
 {
   const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
 
@@ -78,7 +80,90 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   params.linearRoughness = saturate(roughness);
   params.clearcoat          = saturate(clearcoat);
   params.clearcoatRoughness = saturate(clearcoatRoughness);
+  params.sheenColor         = max(sheenColor, 0.0f);
+  params.sheenRoughness     = saturate(sheenRoughness);
   return params;
+}
+
+// ---------- KHR_materials_sheen (слой ворса) ----------
+// Ткань/бархат: узкие цилиндры вдоль нормали, свет от них даёт «пушок» на скользящих углах.
+// Распределение и видимость — Charlie (Conty и Kulla), ровно как в разделе Implementation Notes
+// спеки: r = sheenRoughness^2 и полиномы lambda.
+
+float sheenDistributionCharlie(float nDotH, float alphaG)
+{
+  const float invR   = 1.0f / max(alphaG, 1.0e-6f);
+  const float cos2h  = nDotH * nDotH;
+  const float sin2h  = max(1.0f - cos2h, 0.0f);
+
+  return (2.0f + invR) * pow(sin2h, invR * 0.5f) / (2.0f * 3.14159265f);
+}
+
+float sheenLambdaCharlie(float cosTheta, float alphaG)
+{
+  const float oneMinusAlphaSq = (1.0f - alphaG) * (1.0f - alphaG);
+  const float a = lerp(21.5473f, 25.3245f, oneMinusAlphaSq);
+  const float b = lerp(3.82987f, 3.32435f, oneMinusAlphaSq);
+  const float c = lerp(0.19823f, 0.16801f, oneMinusAlphaSq);
+  const float d = lerp(-1.97760f, -1.27393f, oneMinusAlphaSq);
+  const float e = lerp(-4.32054f, -4.85967f, oneMinusAlphaSq);
+
+  return a / (1.0f + b * pow(cosTheta, c)) + d * cosTheta + e;
+}
+
+// Направленное альбедо слоя E(NoV, sheenRoughness): интеграл D * Vis * (N.L) по полусфере. Посчитан
+// численно по формулам выше и зашит таблицей — он нужен для albedo-scaling базы (спека), иначе слой
+// добавляет энергию. Строки — sheenRoughness 0.1/0.3/0.5/0.7/1.0, столбцы — NoV 0..1.
+static const float c_sheenAlbedo[5][12] =
+{
+  { 1.909f, 1.058f, 0.556f, 0.163f, 0.047f, 0.013f, 0.003f, 0.001f, 0.000f, 0.000f, 0.000f, 0.000f },
+  { 0.876f, 0.744f, 0.577f, 0.353f, 0.216f, 0.130f, 0.076f, 0.042f, 0.022f, 0.010f, 0.004f, 0.001f },
+  { 0.693f, 0.679f, 0.566f, 0.420f, 0.321f, 0.247f, 0.188f, 0.142f, 0.105f, 0.074f, 0.049f, 0.027f },
+  { 0.782f, 0.758f, 0.664f, 0.536f, 0.443f, 0.368f, 0.305f, 0.252f, 0.209f, 0.171f, 0.137f, 0.106f },
+  { 0.896f, 0.827f, 0.720f, 0.584f, 0.491f, 0.417f, 0.356f, 0.306f, 0.264f, 0.228f, 0.194f, 0.163f },
+};
+
+float sheenDirectionalAlbedo(float nDotV, float sheenRoughness)
+{
+  const float x = saturate(nDotV) * 11.0f;
+  const float y = saturate((max(sheenRoughness, 0.1f) - 0.1f) / 0.9f) * 4.0f;
+  const int   x0 = min((int)x, 10);
+  const int   y0 = min((int)y, 3);
+  const float fx = x - (float)x0;
+  const float fy = y - (float)y0;
+
+  const float top    = lerp(c_sheenAlbedo[y0][x0], c_sheenAlbedo[y0][x0 + 1], fx);
+  const float bottom = lerp(c_sheenAlbedo[y0 + 1][x0], c_sheenAlbedo[y0 + 1][x0 + 1], fx);
+
+  return saturate(lerp(top, bottom, fy));
+}
+
+float sheenMaxComponent(float3 color)
+{
+  return max(color.x, max(color.y, color.z));
+}
+
+// Отклик слоя ворса на один источник: sheenColor * D * Vis. Ненулевой цвет — условие работы слоя
+// (правило спеки), поэтому нулевой sheenColor даёт ровно ноль и весь дальнейший код пропускается.
+float3 evaluateSheenBrdf(PbrMaterial material, float3 normal, float3 lightDir, float3 viewDir)
+{
+  if (sheenMaxComponent(material.sheenColor) <= 0.0f)
+    return 0.0f;
+
+  const float alphaG = material.sheenRoughness * material.sheenRoughness;
+  const float3 halfVector = normalize(lightDir + viewDir);
+  const float nDotL = saturate(dot(normal, lightDir));
+  const float nDotV = saturate(dot(normal, viewDir)) + 1.0e-5f;
+  const float nDotH = saturate(dot(normal, halfVector));
+
+  const float distribution = sheenDistributionCharlie(nDotH, alphaG);
+  const float lambdaV = abs(nDotV) < 0.5f ? exp(sheenLambdaCharlie(nDotV, alphaG))
+                                           : exp(2.0f * sheenLambdaCharlie(0.5f, alphaG) - sheenLambdaCharlie(1.0f - nDotV, alphaG));
+  const float lambdaL = abs(nDotL) < 0.5f ? exp(sheenLambdaCharlie(nDotL, alphaG))
+                                           : exp(2.0f * sheenLambdaCharlie(0.5f, alphaG) - sheenLambdaCharlie(1.0f - nDotL, alphaG));
+  const float visibility = 1.0f / max((1.0f + lambdaV + lambdaL) * (4.0f * max(nDotV, 1.0e-5f) * max(nDotL, 1.0e-5f)), 1.0e-6f);
+
+  return material.sheenColor * distribution * visibility * nDotL;
 }
 
 // Коат (KHR_materials_clearcoat) — диэлектрический слой с фиксированным F0 0.04 над базой:
@@ -100,21 +185,26 @@ void evaluatePbrLayers(PbrMaterial material, float3 normal, float3 coatNormal, f
   float3 baseSpecular;
   ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, baseDiffuse, baseSpecular);
 
+  // KHR_materials_sheen: слой ворса добавляет свой отклик, а база под ним гаснет на долю унесённой
+  // энергии (albedo-scaling из спеки). Нулевой sheenColor отключает слой целиком.
+  const float sheenAlbedo = sheenDirectionalAlbedo(saturate(dot(normal, viewDir)), material.sheenRoughness);
+  const float sheenScale  = 1.0f - sheenMaxComponent(material.sheenColor) * sheenAlbedo;
+
+  diffuse  = baseDiffuse * sheenScale;
+  specular = baseSpecular * sheenScale + evaluateSheenBrdf(material, normal, lightDir, viewDir);
+
   if (material.clearcoat <= 0.0f)
-  {
-    diffuse  = baseDiffuse;
-    specular = baseSpecular;
     return;
-  }
 
   const float3 coatF0 = 0.04f;
   float3 coatDiffuse;
   float3 coatSpecular;
   ml::BRDF::DirectLighting(coatNormal, lightDir, viewDir, coatF0, material.clearcoatRoughness, coatDiffuse, coatSpecular);
 
+  // Коат лежит поверх ворса, значит гасит и его (спека: clearcoat поверх sheen).
   const float3 attenuation = 1.0f - calcClearcoatFresnel(normal, viewDir) * material.clearcoat;
-  diffuse  = baseDiffuse * attenuation;
-  specular = baseSpecular * attenuation + coatSpecular * material.clearcoat;
+  diffuse  = diffuse * attenuation;
+  specular = specular * attenuation + coatSpecular * material.clearcoat;
 }
 
 // Направление на солнце: в SunData хранится направление распространения света.
@@ -393,10 +483,18 @@ float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 coatNormal
   const float3 prefiltered = sampleEnvironmentSpecular(radiance, linearClamp, reflectDir, material.linearRoughness) * ENVIRONMENT_SPECULAR_INTENSITY;
   const float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
 
-  if (material.clearcoat <= 0.0f)
-    return (diffuseIbl + specularIbl) * ao;
+  // KHR_materials_sheen: слой ворса отражает окружение своей шероховатостью; его вклад — направленное
+  // альбедо E на префильтрованное окружение, а база под ним гаснет на ту же долю энергии.
+  const float  sheenAlbedo = sheenDirectionalAlbedo(viewAngleCos, material.sheenRoughness);
+  const float  sheenScale  = 1.0f - sheenMaxComponent(material.sheenColor) * sheenAlbedo;
+  const float3 sheenIbl    = material.sheenColor * sheenAlbedo
+                             * sampleEnvironmentSpecular(radiance, linearClamp, reflectDir, material.sheenRoughness)
+                             * ENVIRONMENT_SPECULAR_INTENSITY;
 
-  // Коат отражает окружение своей шероховатостью и своей нормалью и ослабляет базу под собой.
+  if (material.clearcoat <= 0.0f)
+    return ((diffuseIbl + specularIbl) * sheenScale + sheenIbl) * ao;
+
+  // Коат отражает окружение своей шероховатостью и своей нормалью и ослабляет всё под собой.
   // AO относится к базовому слою, коат лежит над ним и затенению не подвержен.
   const float3 coatF0 = 0.04f;
 
@@ -409,7 +507,7 @@ float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 coatNormal
 
   const float3 attenuation = 1.0f - calcClearcoatFresnel(normal, viewDir) * material.clearcoat;
 
-  return (diffuseIbl + specularIbl) * attenuation * ao + coatIbl;
+  return (diffuseIbl + specularIbl) * sheenScale * attenuation * ao + sheenIbl * attenuation + coatIbl;
 }
 
 // Направление, вдоль которого видно то, что за поверхностью: тонкостенный материал (толщина 0)
