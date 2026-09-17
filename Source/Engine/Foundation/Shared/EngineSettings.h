@@ -199,10 +199,11 @@
 #define BLOOM_RESOLUTION_DIVISOR 2
 
 // ---------- Refraction (KHR_materials_transmission) ----------
-// The transmitted image is read from a copy of the frame with a four tap blur whose radius grows with
-// the material roughness (microfacets refract in different directions); the environment cubemap only
-// stands in where the refracted ray leaves the screen.
-#define TRANSMISSION_BLUR_TEXELS 24.0f
+// The transmitted image comes from a mip chain of the frame copy: the material roughness picks the
+// level, so a rough surface refracts a blurred image (microfacets bend the light in different
+// directions) instead of a sharp one. The environment cubemap only stands in where the refracted ray
+// leaves the screen.
+#define TRANSMISSION_BACKGROUND_MIPS 6
 
 // ---------- Debug overlay ----------
 #define DEBUG_TEXT_COLOR_R 0.0f

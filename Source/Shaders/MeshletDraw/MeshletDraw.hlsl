@@ -52,6 +52,7 @@ struct MeshOutput
   float3 tangentW : TEXCOORD5;
   float tangentSign : TEXCOORD6;
   float2 uv1 : TEXCOORD7;
+  float instanceScale : TEXCOORD8;
 };
 
 float4 sampleMaterialTexture(uint textureIndex, float2 uv, uint materialFlags)
@@ -86,6 +87,7 @@ struct PixelInput
   float3 tangentW : TEXCOORD5;
   float tangentSign : TEXCOORD6;
   float2 uv1 : TEXCOORD7;
+  float instanceScale : TEXCOORD8;
   bool isFrontFace : SV_IsFrontFace;
 };
 
@@ -252,7 +254,12 @@ void MS(
     meshletRi = g_transparentMeshletRenderItems[clampedMeshletIdx];
 
   GpuMaterialData material = g_materials[meshletRi.materialIndex];
-  bool msDoubleSided       = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0;
+
+  // A transmissive surface is a single thin interface: both of its sides fall into the same blended
+  // pixel, and the far one would refract as if the light entered the material from behind, so it is
+  // rejected by the software backface cull whatever the material's doubleSided flag says.
+  bool msDoubleSided = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0 &&
+                       (material.flags & MATERIAL_FLAG_TRANSMISSIVE) == 0;
 
   // The opaque list is dispatched once per material class: single-sided geometry draws with the
   // hardware backface cull, two-sided materials with the cull-free pipeline. Each dispatch emits
@@ -274,6 +281,10 @@ void MS(
   // SV_IsFrontFace consistent with the instance's face orientation.
   const bool mirroredInstance = determinant((float3x3)world) < 0.0f;
 
+  // KHR_materials_volume specifies the thickness in the mesh's coordinate space, so the instance
+  // scale turns it into the world space path the refracted ray travels inside the material.
+  const float instanceScale = length(world[0].xyz);
+
   uint materialIndex = meshletRi.materialIndex;
 
   [flatten] if (gtid < vertexCount)
@@ -292,6 +303,7 @@ void MS(
     vertices[gtid].debugColor    = debugColor(meshletRi.vertexOffset);
     vertices[gtid].tangentW      = normalize(mul(loadVertexTangent(meshletRi.vertexOffset + gtid), (float3x3)world));
     vertices[gtid].tangentSign   = tangentSign(meshletRi.vertexOffset + gtid);
+    vertices[gtid].instanceScale = instanceScale;
   }
 
   // The vertex positions above are produced by other lanes of the same mesh workgroup;
@@ -484,8 +496,9 @@ PSOutput PS(PixelInput input)
   // leaves the volume; outside the screen the environment cubemap stands in for it.
   if (pbrMaterial.transmission > 0.0f)
   {
-    const float3 direction = transmittedDirection(shadingNormal, viewDir, material.ior, thickness > 0.0f);
-    const float4 exitClip  = mul(float4(input.posW + direction * thickness, 1.0f), g_frameData.renderCamera.viewProj);
+    const float  worldThickness = thickness * input.instanceScale;
+    const float3 direction      = transmittedDirection(shadingNormal, viewDir, material.ior, worldThickness > 0.0f);
+    const float4 exitClip       = mul(float4(input.posW + direction * worldThickness, 1.0f), g_frameData.renderCamera.viewProj);
 
     float2 backgroundUv     = float2(0.0f, 0.0f);
     float  backgroundWeight = 0.0f;
@@ -495,22 +508,14 @@ PSOutput PS(PixelInput input)
       backgroundWeight = (all(backgroundUv >= 0.0f) && all(backgroundUv <= 1.0f)) ? 1.0f : 0.0f;
     }
 
-    // Microfacets refract in different directions, so roughness blurs the transmitted image: four taps
-    // around the exit point, the radius growing with the material roughness.
-    uint copyWidth  = 0;
-    uint copyHeight = 0;
-    g_sceneColorCopy.GetDimensions(copyWidth, copyHeight);
-    const float2 blur = (pbrMaterial.linearRoughness * TRANSMISSION_BLUR_TEXELS) / float2(copyWidth, copyHeight);
-
-    const float2 sampleUv = saturate(backgroundUv);
-    const float3 background = 0.25f
-                              * (g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(-1.0f, 1.0f) * blur, 0.0f).rgb
-                                 + g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(1.0f, 1.0f) * blur, 0.0f).rgb
-                                 + g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(-1.0f, -1.0f) * blur, 0.0f).rgb
-                                 + g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(1.0f, -1.0f) * blur, 0.0f).rgb);
+    // Microfacets refract in different directions, so roughness blurs the transmitted image: the
+    // roughness picks a level of the copy's mip chain, as the reference viewer blurs the background it
+    // refracts.
+    const float  backgroundMip = pbrMaterial.linearRoughness * (TRANSMISSION_BACKGROUND_MIPS - 1);
+    const float3 background    = g_sceneColorCopy.SampleLevel(g_linearClampSampler, saturate(backgroundUv), backgroundMip).rgb;
 
     ambient += calcTransmittedEnvironment(
-        pbrMaterial, material, shadingNormal, viewDir, thickness, background, backgroundWeight,
+        pbrMaterial, material, shadingNormal, viewDir, worldThickness, background, backgroundWeight,
         g_environmentRadiance, g_linearClampSampler);
   }
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;

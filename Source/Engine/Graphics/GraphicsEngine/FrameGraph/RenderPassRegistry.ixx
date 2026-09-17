@@ -84,6 +84,7 @@ namespace gfx
     // The transmissive materials read what is behind them from the frame as it is after all opaque
     // geometry, so the copy lands between the opaque phases and the transparent list.
     registerSceneColorCopyPass(builder, frameGraph);
+    registerSceneColorCopyDownsamplePasses(builder, frameGraph);
     registerMeshletDrawTransparentPass(builder, frameGraph);
 
     // Aerial perspective over the finished scene (opaque and transparent), before the upscaler

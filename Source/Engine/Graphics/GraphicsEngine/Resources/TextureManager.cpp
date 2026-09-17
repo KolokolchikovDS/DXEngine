@@ -149,9 +149,11 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   textureInserter(ETextureInstance::BloomUp, textureCreator(makeBloomDesc("BloomUp", bloomWidth, bloomHeight)));
 
   // Copy of the opaque frame for the transmissive materials (render-sized, see resizeRenderTextures).
+  // The mip chain is the roughness blur of the transmitted image.
   auto sceneColorCopyDesc = nvrhi::TextureDesc{};
   sceneColorCopyDesc.width            = static_cast<uint32>(window.width);
   sceneColorCopyDesc.height           = static_cast<uint32>(window.height);
+  sceneColorCopyDesc.mipLevels        = TRANSMISSION_BACKGROUND_MIPS;
   sceneColorCopyDesc.format           = nvrhi::Format::RGBA16_FLOAT;
   sceneColorCopyDesc.debugName        = "SceneColorCopy";
   sceneColorCopyDesc.isRenderTarget   = false;
