@@ -51,22 +51,17 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   // F0 color = factor (rgb) * specular color texture (sRGB decoded).
   float3 dielectricRf0 = iorF0 * material.specularColorFactor.rgb * specularColor
       * material.specularColorFactor.a * specular;
-  // Доля энергии, остающаяся диффузу. У металлического spec-gloss (specular = 1) диффуза нет вовсе.
-  float diffuseScale = 1.0f;
 
   if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
   {
     // KHR_materials_pbrSpecularGlossiness задаёт BRDF-входы напрямую (спека, раздел Specular-Glossiness):
-    // F0 = specular, alpha = (1 - glossiness)^2, cdiff = diffuse * (1 - max(specular)). Фактор и текстура
-    // перемножаются, а без текстуры компонента считается равной единице — поэтому отсутствие карты не
-    // должно обнулять F0 (раньше терялся сам фактор, и материал рисовался диэлектриком 0.04).
+    // F0 = specular, alpha = (1 - glossiness)^2. Фактор и текстура перемножаются, а без текстуры компонента
+    // считается равной единице — отсутствие карты не должно обнулять F0 (раньше терялся сам фактор, и
+    // материал рисовался диэлектриком 0.04).
     const float4 specGlossSample = hasMR ? mrSample : float4(1.0f, 1.0f, 1.0f, 1.0f);
-    const float3 specularGlossinessF0 = material.specGlossFactors.rgb * specGlossSample.rgb;
-
-    dielectricRf0 = specularGlossinessF0;
+    dielectricRf0 = material.specGlossFactors.rgb * specGlossSample.rgb;
     roughness     = 1.0f - saturate(material.specGlossFactors.a * specGlossSample.a);
     metalness     = 0.0f;
-    diffuseScale  = 1.0f - max(specularGlossinessF0.r, max(specularGlossinessF0.g, specularGlossinessF0.b));
   }
   else if (hasMR)
   {
@@ -75,7 +70,10 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   }
 
   PbrMaterial params;
-  const float3 surfaceColor = baseColor * saturate(1.0f - metalness) * diffuseScale;
+  // Спековское cdiff = diffuse * (1 - max(F0)) здесь сознательно не применяется: spec-карты старых
+  // ассетов (bistro) — это интенсивность блика, а не физический F0, и ослабление диффуза превращает
+  // каменные столбы в зеркала. Референсные рендеры таких ассетов тоже оставляют диффуз нетронутым.
+  const float3 surfaceColor = baseColor * saturate(1.0f - metalness);
   params.transmitted     = surfaceColor;
   params.transmission    = transmission * saturate(1.0f - metalness);
   params.albedo          = surfaceColor * (1.0f - params.transmission);
