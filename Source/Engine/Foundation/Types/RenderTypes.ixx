@@ -87,6 +87,8 @@ export namespace core
     SpecularColor, // KHR_materials_specular F0 color, sRGB
     Transmission,  // KHR_materials_transmission factor, red channel, linear
     Thickness,     // KHR_materials_volume thickness, green channel, linear
+    Clearcoat,          // KHR_materials_clearcoat intensity, red channel, linear
+    ClearcoatRoughness, // KHR_materials_clearcoat roughness, green channel, linear
   };
 
   struct DecodedTextureData
@@ -160,6 +162,9 @@ export namespace core
     TextureSlot specularColor;
     TextureSlot transmission;
     TextureSlot thickness;
+    TextureSlot clearcoat;
+    TextureSlot clearcoatRoughness;
+    TextureSlot clearcoatNormal;
 
     Vec4 baseColorFactor{1.0f, 1.0f, 1.0f, 1.0f};
     float metallicFactor{1.0f};
@@ -188,6 +193,13 @@ export namespace core
     float thicknessFactor{0.0f};
     Vec3 attenuationColor{1.0f, 1.0f, 1.0f};
     float attenuationDistance{3.0e38f};
+
+    // KHR_materials_clearcoat: a dielectric coat with a fixed F0 of 0.04 lying over the base material.
+    // The intensity and roughness maps are separate images (red and green channels respectively), and
+    // the coat may carry its own normal map with its own scale.
+    float clearcoatFactor{0.0f};
+    float clearcoatRoughnessFactor{0.0f};
+    float clearcoatNormalScale{1.0f};
 
     FString debugName;
   };

@@ -140,6 +140,9 @@ namespace
     hashTextureSlot(mix, material.specularColor);
     hashTextureSlot(mix, material.transmission);
     hashTextureSlot(mix, material.thickness);
+    hashTextureSlot(mix, material.clearcoat);
+    hashTextureSlot(mix, material.clearcoatRoughness);
+    hashTextureSlot(mix, material.clearcoatNormal);
     mix(std::bit_cast<uint32>(material.baseColorFactor.x()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.y()));
     mix(std::bit_cast<uint32>(material.baseColorFactor.z()));
@@ -169,6 +172,9 @@ namespace
     mix(std::bit_cast<uint32>(material.attenuationColor.y()));
     mix(std::bit_cast<uint32>(material.attenuationColor.z()));
     mix(std::bit_cast<uint32>(material.attenuationDistance));
+    mix(std::bit_cast<uint32>(material.clearcoatFactor));
+    mix(std::bit_cast<uint32>(material.clearcoatRoughnessFactor));
+    mix(std::bit_cast<uint32>(material.clearcoatNormalScale));
     return hash;
   }
 
@@ -188,7 +194,8 @@ namespace
     // MirroredRepeat has no GPU counterpart here and maps to Repeat.
     const core::TextureSlot* slots[] = {
         &material.baseColor, &material.metallicRoughness, &material.normal, &material.occlusion, &material.emissive,
-        &material.specular, &material.specularColor, &material.transmission, &material.thickness};
+        &material.specular, &material.specularColor, &material.transmission, &material.thickness,
+        &material.clearcoat, &material.clearcoatRoughness, &material.clearcoatNormal};
     const core::RawSamplerData* sampler = nullptr;
     for (const auto* slot : slots)
     {
@@ -454,7 +461,10 @@ void asset::CSceneManager::prepareScene(
         {material.specular, core::ETextureSemantic::Specular},
         {material.specularColor, core::ETextureSemantic::SpecularColor},
         {material.transmission, core::ETextureSemantic::Transmission},
-        {material.thickness, core::ETextureSemantic::Thickness}};
+        {material.thickness, core::ETextureSemantic::Thickness},
+        {material.clearcoat, core::ETextureSemantic::Clearcoat},
+        {material.clearcoatRoughness, core::ETextureSemantic::ClearcoatRoughness},
+        {material.clearcoatNormal, core::ETextureSemantic::Normal}};
 
     SPreparedMaterial preparedMaterial;
     preparedMaterial.raw          = material;
@@ -856,6 +866,9 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   data.specularColor     = textureFromKey(material.textureKeys[6]);
   data.transmission      = textureFromKey(material.textureKeys[7]);
   data.thickness         = textureFromKey(material.textureKeys[8]);
+  data.clearcoat          = textureFromKey(material.textureKeys[9]);
+  data.clearcoatRoughness = textureFromKey(material.textureKeys[10]);
+  data.clearcoatNormal    = textureFromKey(material.textureKeys[11]);
 
   GpuMaterialData gpu{};
   gpu.baseColorTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.baseColor);
@@ -867,6 +880,9 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.specularColorTextureIndex      = m_gfxResourceManager.textureDescriptorIndex(data.specularColor);
   gpu.transmissionTextureIndex       = m_gfxResourceManager.textureDescriptorIndex(data.transmission);
   gpu.thicknessTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.thickness);
+  gpu.clearcoatTextureIndex          = m_gfxResourceManager.textureDescriptorIndex(data.clearcoat);
+  gpu.clearcoatRoughnessTextureIndex = m_gfxResourceManager.textureDescriptorIndex(data.clearcoatRoughness);
+  gpu.clearcoatNormalTextureIndex    = m_gfxResourceManager.textureDescriptorIndex(data.clearcoatNormal);
   gpu.flags                          = material.samplerFlags;
   if (material.raw.baseColor.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_BASE_COLOR;
@@ -886,6 +902,12 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
     gpu.flags |= MATERIAL_FLAG_HAS_TRANSMISSION;
   if (material.raw.thickness.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_THICKNESS;
+  if (material.raw.clearcoat.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_CLEARCOAT;
+  if (material.raw.clearcoatRoughness.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_CLEARCOAT_ROUGHNESS;
+  if (material.raw.clearcoatNormal.imageIndex >= 0)
+    gpu.flags |= MATERIAL_FLAG_HAS_CLEARCOAT_NORMAL;
   // The factor gates the extension (the texture only modulates it), and the draw list follows the
   // flag: a transmissive material is drawn with the transparents to read the frame behind it.
   if (material.raw.transmissionFactor > 0.0f)
@@ -914,11 +936,12 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.specularColorFactor     = Vec4{material.raw.specularColorFactor.x(), material.raw.specularColorFactor.y(),
                                      material.raw.specularColorFactor.z(), material.raw.specularFactor};
   gpu.ior                     = material.raw.ior;
+  gpu.clearcoatFactor          = material.raw.clearcoatFactor;
+  gpu.clearcoatRoughnessFactor = material.raw.clearcoatRoughnessFactor;
+  gpu.clearcoatNormalScale     = material.raw.clearcoatNormalScale;
   gpu.padding0                = 0u;
   gpu.padding1                = 0u;
-  gpu.padding2                = 0.0f;
-  gpu.padding3                = 0.0f;
-  gpu.padding4                = 0.0f;
+  gpu.padding2                = 0u;
   gpu.baseColorTransform          = makeGpuUvTransform(material.raw.baseColor);
   gpu.metallicRoughnessTransform  = makeGpuUvTransform(material.raw.metallicRoughness);
   gpu.normalTransform             = makeGpuUvTransform(material.raw.normal);
@@ -928,6 +951,9 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
   gpu.specularColorTransform      = makeGpuUvTransform(material.raw.specularColor);
   gpu.transmissionTransform       = makeGpuUvTransform(material.raw.transmission);
   gpu.thicknessTransform          = makeGpuUvTransform(material.raw.thickness);
+  gpu.clearcoatTransform          = makeGpuUvTransform(material.raw.clearcoat);
+  gpu.clearcoatRoughnessTransform = makeGpuUvTransform(material.raw.clearcoatRoughness);
+  gpu.clearcoatNormalTransform    = makeGpuUvTransform(material.raw.clearcoatNormal);
 
   data.globalIndex = m_gfxResourceManager.allocateMaterial(gpu);
 

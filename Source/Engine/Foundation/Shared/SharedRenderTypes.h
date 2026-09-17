@@ -366,6 +366,9 @@ enum
   // after the opaque geometry to read what is behind it, so the culling routes it to the
   // transparent list while its alpha stays 1.
   MATERIAL_FLAG_TRANSMISSIVE = 1 << 16,
+  MATERIAL_FLAG_HAS_CLEARCOAT = 1 << 17,
+  MATERIAL_FLAG_HAS_CLEARCOAT_ROUGHNESS = 1 << 18,
+  MATERIAL_FLAG_HAS_CLEARCOAT_NORMAL = 1 << 19,
 };
 
 // Which half of the visible meshlet list a draw pass consumes: the rasterizer backface cull
@@ -398,9 +401,13 @@ struct GpuMaterialData
   UINT32 specularColorTextureIndex; // KHR_materials_specular F0 color, sRGB
   UINT32 transmissionTextureIndex; // KHR_materials_transmission factor, red channel
   UINT32 thicknessTextureIndex;    // KHR_materials_volume thickness, green channel
+  UINT32 clearcoatTextureIndex;          // KHR_materials_clearcoat intensity, red channel
+  UINT32 clearcoatRoughnessTextureIndex; // KHR_materials_clearcoat roughness, green channel
+  UINT32 clearcoatNormalTextureIndex;    // KHR_materials_clearcoat normal map
   UINT32 flags;
   UINT32 padding0;
   UINT32 padding1;
+  UINT32 padding2;
   FLOAT4 baseColorFactor;
   FLOAT4 emissiveFactor;
   FLOAT2 metallicRoughnessFactor;
@@ -413,9 +420,9 @@ struct GpuMaterialData
   FLOAT4 attenuationParams;  // rgb = attenuationColor, w = attenuationDistance (KHR_materials_volume)
   FLOAT4 specularColorFactor; // rgb = specular color, w = specular factor (KHR_materials_specular)
   float ior; // index of refraction (KHR_materials_ior), drives the dielectric F0
-  float padding2;
-  float padding3;
-  float padding4;
+  float clearcoatFactor;          // KHR_materials_clearcoat, scales the coat layer
+  float clearcoatRoughnessFactor; // KHR_materials_clearcoat
+  float clearcoatNormalScale;     // KHR_materials_clearcoat normal map scale
   GpuUvTransform baseColorTransform;
   GpuUvTransform metallicRoughnessTransform;
   GpuUvTransform normalTransform;
@@ -425,11 +432,14 @@ struct GpuMaterialData
   GpuUvTransform specularColorTransform;
   GpuUvTransform transmissionTransform;
   GpuUvTransform thicknessTransform;
+  GpuUvTransform clearcoatTransform;
+  GpuUvTransform clearcoatRoughnessTransform;
+  GpuUvTransform clearcoatNormalTransform;
 };
 
 #ifdef __cplusplus
 // Structured buffer element: C++ and HLSL both pack it tightly (the materials buffer is a
 // StructuredBuffer, so no cbuffer-style 16 byte padding is involved), which means the element size
 // has to be pinned - a mismatch would shift every material behind the first one.
-static_assert(sizeof(GpuMaterialData) == 376, "GpuMaterialData must stay 376 bytes to match the HLSL StructuredBuffer stride");
+static_assert(sizeof(GpuMaterialData) == 464, "GpuMaterialData must stay 464 bytes to match the HLSL StructuredBuffer stride");
 #endif

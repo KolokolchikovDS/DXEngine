@@ -30,10 +30,13 @@ namespace asset
     core::CGpuTextureId specularColor     = core::CGpuTextureId::invalid();
     core::CGpuTextureId transmission      = core::CGpuTextureId::invalid();
     core::CGpuTextureId thickness         = core::CGpuTextureId::invalid();
+    core::CGpuTextureId clearcoat          = core::CGpuTextureId::invalid();
+    core::CGpuTextureId clearcoatRoughness = core::CGpuTextureId::invalid();
+    core::CGpuTextureId clearcoatNormal    = core::CGpuTextureId::invalid();
     int32 globalIndex = -1;
   };
 
-  constexpr size_t c_materialTextureSlotCount = 9;
+  constexpr size_t c_materialTextureSlotCount = 12;
 
   // Result of the CPU half of a load: no GPU object has been created yet.
   struct SPreparedTexture

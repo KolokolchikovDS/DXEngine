@@ -449,8 +449,33 @@ PSOutput PS(PixelInput input)
     thickness          = thickness * sampleMaterialTexture(material.thicknessTextureIndex, thicknessUv, material.flags).g;
   }
 
+  // KHR_materials_clearcoat: интенсивность коата (красный канал) и его шероховатость (зелёный) приходят
+  // двумя картами, у коата может быть своя карта нормалей. Нормаль коата строится от геометрической
+  // нормали независимо от карты базы, поэтому считается здесь — до наложения карты базы.
+  float clearcoat          = material.clearcoatFactor;
+  float clearcoatRoughness = material.clearcoatRoughnessFactor;
+  float3 coatNormal        = shadingNormal;
+  if (material.flags & MATERIAL_FLAG_HAS_CLEARCOAT)
+  {
+    float2 clearcoatUv = resolveMaterialUv(input.uv, input.uv1, material.clearcoatTransform);
+    clearcoat = saturate(clearcoat * sampleMaterialTexture(material.clearcoatTextureIndex, clearcoatUv, material.flags).r);
+  }
+  if (material.flags & MATERIAL_FLAG_HAS_CLEARCOAT_ROUGHNESS)
+  {
+    float2 clearcoatRoughnessUv = resolveMaterialUv(input.uv, input.uv1, material.clearcoatRoughnessTransform);
+    clearcoatRoughness = saturate(
+        clearcoatRoughness * sampleMaterialTexture(material.clearcoatRoughnessTextureIndex, clearcoatRoughnessUv, material.flags).g);
+  }
+  if (material.flags & MATERIAL_FLAG_HAS_CLEARCOAT_NORMAL)
+  {
+    float2 clearcoatNormalUv = resolveMaterialUv(input.uv, input.uv1, material.clearcoatNormalTransform);
+    float3 clearcoatTexel    = sampleMaterialTexture(material.clearcoatNormalTextureIndex, clearcoatNormalUv, material.flags).xyz;
+    coatNormal               = applyNormalMap(coatNormal, input.tangentW, input.tangentSign, clearcoatTexel, material.clearcoatNormalScale);
+  }
+
   const PbrMaterial pbrMaterial = resolvePbrMaterial(
-      material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission);
+      material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission,
+      clearcoat, clearcoatRoughness);
 
   if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
   {
@@ -488,7 +513,7 @@ PSOutput PS(PixelInput input)
   output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
 
   float3 ambient =
-      calcEnvironmentIbl(pbrMaterial, shadingNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
+      calcEnvironmentIbl(pbrMaterial, shadingNormal, coatNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
 
   // KHR_materials_transmission: the surface answers part of the light with what it transmits instead of
   // a diffuse reflection (the diffuse part is already scaled down by the same amount in
@@ -522,7 +547,7 @@ PSOutput PS(PixelInput input)
   float sunShadowFactor = calcSunShadowFactor(
       input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
   float3 direct = calcDirectLighting(
-      pbrMaterial, shadingNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
+      pbrMaterial, shadingNormal, coatNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
       sunShadowFactor, g_frameData.localShadowCasters, g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
 
   output.color = composeShadedColor(direct, ambient, emissive, alpha);

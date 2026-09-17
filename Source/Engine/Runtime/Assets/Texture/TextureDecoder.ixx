@@ -35,6 +35,9 @@ namespace asset
         // keeps the green channel of the thickness map (R would be the unused one).
         case core::ETextureSemantic::Transmission:
         case core::ETextureSemantic::Thickness:
+        // Same for the coat: intensity in red, roughness in green.
+        case core::ETextureSemantic::Clearcoat:
+        case core::ETextureSemantic::ClearcoatRoughness:
           return DXGI_FORMAT_BC5_UNORM;
       }
       return DXGI_FORMAT_UNKNOWN;

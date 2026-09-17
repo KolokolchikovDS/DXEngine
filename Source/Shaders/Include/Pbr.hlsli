@@ -19,6 +19,8 @@ struct PbrMaterial
   float3 rf0;
   float linearRoughness;
   float transmission;
+  float clearcoat;          // KHR_materials_clearcoat: доля коата поверх базы
+  float clearcoatRoughness; // шероховатость коата
 };
 
 // Прямые объявления: поиск кастера используется раньше определения.
@@ -38,7 +40,7 @@ float calcLocalShadowFactor(
 // transmission (KHR_materials_transmission) переносит часть диффуза в прошедший свет: металлы
 // поглощают его целиком, поэтому доля ещё раз умножается на (1 - metalness).
 PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float4 mrSample, float specular, float3 specularColor,
-                               float transmission)
+                               float transmission, float clearcoat, float clearcoatRoughness)
 {
   const bool hasMR = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS) != 0;
 
@@ -74,7 +76,45 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   // а glTF roughness уже perceptual — без дополнительного sqrt. Иначе гладкие поверхности
   // становятся шершавыми и семплируют слишком блюрный мип IBL.
   params.linearRoughness = saturate(roughness);
+  params.clearcoat          = saturate(clearcoat);
+  params.clearcoatRoughness = saturate(clearcoatRoughness);
   return params;
+}
+
+// Коат (KHR_materials_clearcoat) — диэлектрический слой с фиксированным F0 0.04 над базой:
+// часть света он отражает сам (френель по углу взгляда), остаток пропускает дальше, поэтому база
+// затеняется множителем (1 - F * clearcoat).
+float calcClearcoatFresnel(float3 normal, float3 viewDir)
+{
+  const float coatF0 = 0.04f;
+  return coatF0 + (1.0f - coatF0) * pow(1.0f - saturate(dot(normal, viewDir)), 5.0f);
+}
+
+// Отклик поверхности на один источник: база (диффуз плюс зеркало) под ослаблением коатом плюс
+// зеркальный отклик самого коата со своей шероховатостью и своей нормалью.
+// У коата нет диффузной части, поэтому coatDiffuse не используется.
+void evaluatePbrLayers(PbrMaterial material, float3 normal, float3 coatNormal, float3 lightDir, float3 viewDir,
+                       out float3 diffuse, out float3 specular)
+{
+  float3 baseDiffuse;
+  float3 baseSpecular;
+  ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, baseDiffuse, baseSpecular);
+
+  if (material.clearcoat <= 0.0f)
+  {
+    diffuse  = baseDiffuse;
+    specular = baseSpecular;
+    return;
+  }
+
+  const float3 coatF0 = 0.04f;
+  float3 coatDiffuse;
+  float3 coatSpecular;
+  ml::BRDF::DirectLighting(coatNormal, lightDir, viewDir, coatF0, material.clearcoatRoughness, coatDiffuse, coatSpecular);
+
+  const float3 attenuation = 1.0f - calcClearcoatFresnel(normal, viewDir) * material.clearcoat;
+  diffuse  = baseDiffuse * attenuation;
+  specular = baseSpecular * attenuation + coatSpecular * material.clearcoat;
 }
 
 // Направление на солнце: в SunData хранится направление распространения света.
@@ -85,13 +125,13 @@ float3 calcSunDirection(SunData sun)
 
 // Прямой свет солнца (направленный источник, без затухания).
 // Тени — множителем видимости из shadow map (1 = освещено).
-float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunData sun, float sunShadowFactor)
+float3 calcSunDirect(PbrMaterial material, float3 normal, float3 coatNormal, float3 viewDir, SunData sun, float sunShadowFactor)
 {
   float3 lightDir = calcSunDirection(sun);
 
   float3 cDiff;
   float3 cSpec;
-  ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, cDiff, cSpec);
+  evaluatePbrLayers(material, normal, coatNormal, lightDir, viewDir, cDiff, cSpec);
 
   return (cDiff * material.albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w * sunShadowFactor;
 }
@@ -102,6 +142,7 @@ float3 calcSunDirect(PbrMaterial material, float3 normal, float3 viewDir, SunDat
 float3 calcSinglePunctualDirect(
     PbrMaterial material,
     float3 normal,
+    float3 coatNormal,
     float3 viewDir,
     float3 posW,
     LightData light,
@@ -128,7 +169,7 @@ float3 calcSinglePunctualDirect(
 
   float3 cDiff;
   float3 cSpec;
-  ml::BRDF::DirectLighting(normal, lightDir, viewDir, material.rf0, material.linearRoughness, cDiff, cSpec);
+  evaluatePbrLayers(material, normal, coatNormal, lightDir, viewDir, cDiff, cSpec);
 
   float shadow = calcLocalShadowFactor(lightIndex, posW, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
   return (cDiff * material.albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten * shadow;
@@ -138,6 +179,7 @@ float3 calcSinglePunctualDirect(
 float3 calcLocalDirect(
     PbrMaterial material,
     float3 normal,
+    float3 coatNormal,
     float3 viewDir,
     float3 posW,
     LightData lights[MAX_LIGHTS],
@@ -151,8 +193,8 @@ float3 calcLocalDirect(
   for (uint lightIndex = 0; lightIndex < lightCount; ++lightIndex)
   {
     color += calcSinglePunctualDirect(
-        material, normal, viewDir, posW, lights[lightIndex], lightIndex, localCasters, localCasterCount, localShadowAtlas,
-        shadowSampler);
+        material, normal, coatNormal, viewDir, posW, lights[lightIndex], lightIndex, localCasters, localCasterCount,
+        localShadowAtlas, shadowSampler);
   }
   return color;
 }
@@ -161,6 +203,7 @@ float3 calcLocalDirect(
 float3 calcDirectLighting(
     PbrMaterial material,
     float3 normal,
+    float3 coatNormal,
     float3 viewDir,
     float3 posW,
     SunData sun,
@@ -174,8 +217,8 @@ float3 calcDirectLighting(
     SamplerComparisonState shadowSampler)
 {
   if (renderMode == RENDER_MODE_NIGHT)
-    return calcLocalDirect(material, normal, viewDir, posW, lights, lightCount, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
-  return calcSunDirect(material, normal, viewDir, sun, sunShadowFactor);
+    return calcLocalDirect(material, normal, coatNormal, viewDir, posW, lights, lightCount, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
+  return calcSunDirect(material, normal, coatNormal, viewDir, sun, sunShadowFactor);
 }
 
 // One cascade tile: normal-biased project, PCF 3x3.
@@ -339,7 +382,7 @@ float3 sampleEnvironmentIrradiance(TextureCube<float4> irradiance, SamplerState 
   return irradiance.SampleLevel(linearClamp, normal, 0.0f).rgb;
 }
 
-float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 viewDir, float ao,
+float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 coatNormal, float3 viewDir, float ao,
                           TextureCube<float4> radiance, TextureCube<float4> irradiance, SamplerState linearClamp)
 {
   const float viewAngleCos = saturate(dot(normal, viewDir));
@@ -350,7 +393,23 @@ float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 viewDir, f
   const float3 prefiltered = sampleEnvironmentSpecular(radiance, linearClamp, reflectDir, material.linearRoughness) * ENVIRONMENT_SPECULAR_INTENSITY;
   const float3 specularIbl = prefiltered * evaluateEnvironmentSplitSum(material.rf0, viewAngleCos, material.linearRoughness);
 
-  return (diffuseIbl + specularIbl) * ao;
+  if (material.clearcoat <= 0.0f)
+    return (diffuseIbl + specularIbl) * ao;
+
+  // Коат отражает окружение своей шероховатостью и своей нормалью и ослабляет базу под собой.
+  // AO относится к базовому слою, коат лежит над ним и затенению не подвержен.
+  const float3 coatF0 = 0.04f;
+
+  const float3 coatReflectDir = normalize(reflect(-viewDir, coatNormal));
+  const float3 coatPrefiltered = sampleEnvironmentSpecular(radiance, linearClamp, coatReflectDir, material.clearcoatRoughness)
+                                 * ENVIRONMENT_SPECULAR_INTENSITY;
+  const float3 coatIbl = coatPrefiltered
+                         * evaluateEnvironmentSplitSum(coatF0, saturate(dot(coatNormal, viewDir)), material.clearcoatRoughness)
+                         * material.clearcoat;
+
+  const float3 attenuation = 1.0f - calcClearcoatFresnel(normal, viewDir) * material.clearcoat;
+
+  return (diffuseIbl + specularIbl) * attenuation * ao + coatIbl;
 }
 
 // Направление, вдоль которого видно то, что за поверхностью: тонкостенный материал (толщина 0)

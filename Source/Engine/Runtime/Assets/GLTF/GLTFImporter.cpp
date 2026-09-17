@@ -568,8 +568,6 @@ namespace
     result.emissiveFactor = {mat.emissiveFactor[0], mat.emissiveFactor[1],
                              mat.emissiveFactor[2], 0.0f};
 
-    if (mat.clearcoat)
-      logWarning("KHR_materials_clearcoat is not supported and will be ignored: ", result.debugName);
     if (mat.sheen)
       logWarning("KHR_materials_sheen is not supported and will be ignored: ", result.debugName);
     if (mat.iridescence)
@@ -603,6 +601,24 @@ namespace
         result.attenuationDistance = mat.volume->attenuationDistance;
       if (mat.volume->thicknessTexture.has_value())
         fillTextureSlot(result.thickness, *mat.volume->thicknessTexture, asset, result.debugName);
+    }
+
+    // KHR_materials_clearcoat: a dielectric coat (fixed F0 of 0.04) over the base material. Intensity
+    // and roughness come as separate images reading the red and green channels, the coat may carry its
+    // own normal map.
+    if (mat.clearcoat)
+    {
+      result.clearcoatFactor          = mat.clearcoat->clearcoatFactor;
+      result.clearcoatRoughnessFactor = mat.clearcoat->clearcoatRoughnessFactor;
+      if (mat.clearcoat->clearcoatTexture.has_value())
+        fillTextureSlot(result.clearcoat, *mat.clearcoat->clearcoatTexture, asset, result.debugName);
+      if (mat.clearcoat->clearcoatRoughnessTexture.has_value())
+        fillTextureSlot(result.clearcoatRoughness, *mat.clearcoat->clearcoatRoughnessTexture, asset, result.debugName);
+      if (mat.clearcoat->clearcoatNormalTexture.has_value())
+      {
+        fillTextureSlot(result.clearcoatNormal, *mat.clearcoat->clearcoatNormalTexture, asset, result.debugName);
+        result.clearcoatNormalScale = mat.clearcoat->clearcoatNormalTexture->scale;
+      }
     }
 
     switch (mat.alphaMode)
