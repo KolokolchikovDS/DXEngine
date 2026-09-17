@@ -141,8 +141,10 @@ namespace asset
     {
       DirectX::ScratchImage compressed;
       auto compressFlags = DirectX::TEX_COMPRESS_DEFAULT | DirectX::TEX_COMPRESS_PARALLEL;
+      if (targetFormat == DXGI_FORMAT_BC7_UNORM || targetFormat == DXGI_FORMAT_BC7_UNORM_SRGB)
+        compressFlags |= DirectX::TEX_COMPRESS_BC7_QUICK;
       if (targetFormat == DXGI_FORMAT_BC7_UNORM_SRGB)
-        compressFlags |= DirectX::TEX_COMPRESS_BC7_QUICK | DirectX::TEX_COMPRESS_SRGB;
+        compressFlags |= DirectX::TEX_COMPRESS_SRGB;
 
       const auto compressResult = DirectX::Compress(
           scratch.GetImages(),
