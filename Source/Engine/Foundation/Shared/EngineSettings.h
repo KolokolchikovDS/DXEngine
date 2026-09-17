@@ -187,13 +187,15 @@
 // leaves the glow to emissive materials and the sun disk.
 #define BLOOM_THRESHOLD 3.0f
 #define BLOOM_SOFT_KNEE 0.5f
-// Bistro's emissive fixtures reach 40..100 units, so the pyramid is scaled down hard; the scatter
-// factor is the per level decay that makes the halo fade with distance from its source.
-#define BLOOM_INTENSITY 0.08f
+// A saturated sensor: the sun disk is about 1e5, four orders above an emissive fixture, so without a
+// cap every level of the pyramid saturates and its glare swallows the screen. The cap keeps bright
+// sources comparable without touching their colour, and BLOOM_INTENSITY is then the shared gain.
+#define BLOOM_MAX_SOURCE 12.0f
+#define BLOOM_INTENSITY 0.35f
+// Reach of the glow: the coarsest level spans BLOOM_MIPS halvings of the render size, so the halo stays
+// within a few dozen pixels of its source. BLOOM_SCATTER is the per level decay that makes it fade.
+#define BLOOM_MIPS 4
 #define BLOOM_SCATTER 0.75f
-// Pyramid levels: 0 is the bright pass, the smallest level is the render size shifted down that many
-// times; the accumulation texture carries one extra level for the scatter step.
-#define BLOOM_MIPS 6
 #define BLOOM_RESOLUTION_DIVISOR 2
 
 // ---------- Debug overlay ----------

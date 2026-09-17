@@ -24,6 +24,15 @@ float luminanceWeight(float3 color)
   return 1.0f / (dot(color, float3(0.2126f, 0.7152f, 0.0722f)) + 1e-4f);
 }
 
+// Sensor saturation: the sun disk carries orders of magnitude more radiance than an emissive surface,
+// and unclamped it saturates every level of the pyramid and turns its glare into a wash. Scaling the
+// whole colour keeps a coloured source's hue.
+float3 clampSource(float3 color)
+{
+  const float peak = max(color.r, max(color.g, color.b));
+  return color * min(1.0f, BLOOM_MAX_SOURCE / max(peak, 1e-5f));
+}
+
 [numthreads(8, 8, 1)]
 void CS(uint3 dtid : SV_DispatchThreadID)
 {
@@ -48,7 +57,7 @@ void CS(uint3 dtid : SV_DispatchThreadID)
     for (uint tapX = 0; tapX < 2; ++tapX)
     {
       const float2 offset    = (float2(tapX, tapY) - 0.5f) * texel;
-      const float3 tap       = applyBrightThreshold(g_sceneColor.Sample(g_linearClampSampler, uv + offset).rgb);
+      const float3 tap       = clampSource(applyBrightThreshold(g_sceneColor.Sample(g_linearClampSampler, uv + offset).rgb));
       const float  tapWeight = luminanceWeight(tap);
       color += tap * tapWeight;
       weight += tapWeight;
