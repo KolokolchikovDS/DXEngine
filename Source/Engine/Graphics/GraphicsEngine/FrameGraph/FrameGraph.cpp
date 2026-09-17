@@ -61,6 +61,7 @@ namespace gfx
         case ERenderPassInstance::XegtaoResolve:         return "XEGTAO";
         case ERenderPassInstance::HzbBuildUpdate:       return "HzbBuild";
         case ERenderPassInstance::MeshletCullUpdate:    return "MeshletCull Update";
+        case ERenderPassInstance::Bloom:                return "Bloom";
         case ERenderPassInstance::FrustumDebug:         return "FrustumDebug";
         case ERenderPassInstance::ScreenSpaceText:      return "ScreenSpaceText";
         case ERenderPassInstance::Composite:            return "Composite";

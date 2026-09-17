@@ -1,5 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include "Shared/EngineSettings.h"
+#include <algorithm>
 export module Engine.Graphics.TextureManager;
 
 import Engine.Graphics.Texture;
@@ -78,6 +80,11 @@ namespace gfx
     // Aerial perspective volume: in-scattered light and transmittance per froxel of the view
     // frustum, sampled by the fog pass with the screen position and the scene depth.
     AtmosphereAerialPerspective,
+
+    // Bloom pyramid, render size divided by BLOOM_RESOLUTION_DIVISOR: the down chain holds the bright
+    // pass and its downsamples, the up chain the accumulation the tonemap adds to the scene color.
+    BloomDown,
+    BloomUp,
   };
 
   export class CTextureManager
@@ -121,6 +128,16 @@ namespace gfx
         auto& texture = m_textures.at(instance);
         if (texture.width() != renderWidth || texture.height() != renderHeight)
           texture.resize(renderWidth, renderHeight);
+      }
+
+      // Bloom follows the render size through its divisor; the mip count stays fixed.
+      const uint32 bloomWidth  = std::max(1u, renderWidth / BLOOM_RESOLUTION_DIVISOR);
+      const uint32 bloomHeight = std::max(1u, renderHeight / BLOOM_RESOLUTION_DIVISOR);
+      for (const auto instance : {ETextureInstance::BloomDown, ETextureInstance::BloomUp})
+      {
+        auto& texture = m_textures.at(instance);
+        if (texture.width() != bloomWidth || texture.height() != bloomHeight)
+          texture.resize(bloomWidth, bloomHeight);
       }
     }
 

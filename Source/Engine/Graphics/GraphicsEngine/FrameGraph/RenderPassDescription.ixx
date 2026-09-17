@@ -171,6 +171,15 @@ export namespace gfx
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture, .texture = texture};
   }
 
+  // Single mip view: the pyramid passes read one level and write another, so no mip is bound as a
+  // shader resource and an unordered access view at the same time.
+  constexpr ResourceDesc textureSrvMipDesc(ETextureInstance texture, uint32 mipSlice)
+  {
+    ResourceDesc desc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture, .texture = texture};
+    desc.mipSlice = mipSlice;
+    return desc;
+  }
+
   constexpr ResourceDesc textureUavDesc(ETextureInstance texture)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::UnorderedAccess, .type = EResourceType::Texture, .texture = texture};

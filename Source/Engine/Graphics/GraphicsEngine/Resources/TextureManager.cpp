@@ -3,6 +3,7 @@ module;
 #include "Shared/SharedRenderTypes.h"
 #include "Shared/EngineSettings.h"
 #include <Core/CheckMacros.h>
+#include <algorithm>
 module Engine.Graphics.TextureManager;
 
 
@@ -124,6 +125,28 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   atmosphereVolumeDesc.depth      = ATMOSPHERE_AERIAL_PERSPECTIVE_SIZE;
   atmosphereVolumeDesc.clearValue = nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f);
   textureInserter(ETextureInstance::AtmosphereAerialPerspective, textureCreator(atmosphereVolumeDesc));
+
+  // Bloom pyramid. Both chains carry BLOOM_MIPS + 1 levels: the down chain keeps the bright pass and
+  // its downsamples, the up chain accumulates them plus the smallest level the down chain ends in.
+  auto makeBloomDesc = [](const char* name, uint32 width, uint32 height)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.width            = width;
+    desc.height           = height;
+    desc.mipLevels        = BLOOM_MIPS + 1;
+    desc.format           = nvrhi::Format::RGBA16_FLOAT;
+    desc.debugName        = name;
+    desc.isRenderTarget   = false;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    return desc;
+  };
+  const uint32 bloomWidth  = std::max(1u, static_cast<uint32>(window.width) / BLOOM_RESOLUTION_DIVISOR);
+  const uint32 bloomHeight = std::max(1u, static_cast<uint32>(window.height) / BLOOM_RESOLUTION_DIVISOR);
+  textureInserter(ETextureInstance::BloomDown, textureCreator(makeBloomDesc("BloomDown", bloomWidth, bloomHeight)));
+  textureInserter(ETextureInstance::BloomUp, textureCreator(makeBloomDesc("BloomUp", bloomWidth, bloomHeight)));
 
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.

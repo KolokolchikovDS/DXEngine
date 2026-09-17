@@ -24,6 +24,7 @@ import Engine.Graphics.InstanceCullLatePassRegistry;
 import Engine.Graphics.MeshletCullLatePassRegistry;
 import Engine.Graphics.MeshletCullUpdatePassRegistry;
 import Engine.Graphics.DebugDrawPassRegistry;
+import Engine.Graphics.BloomPassRegistry;
 import Engine.Graphics.TonemapPassRegistry;
 import Engine.Graphics.DlssUpscalePassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
@@ -105,6 +106,11 @@ namespace gfx
     registerFrustumDebugPass(builder, frameGraph);
 
     registerDebugDrawPass(builder, frameGraph);
+
+    // Bloom over the finished HDR scene: the emissive and other above-one pixels glow, and the
+    // tonemap adds the pyramid before the exposure curve.
+    registerBloomPasses(builder, frameGraph);
+
     registerDlssUpscalePass(builder, frameGraph, dlssManager);
     registerTonemapPass(builder, frameGraph);
     registerScreenSpaceTextPass(builder, frameGraph);

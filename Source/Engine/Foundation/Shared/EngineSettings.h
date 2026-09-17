@@ -180,6 +180,22 @@
 // ---------- Exposure ----------
 #define TONEMAP_EXPOSURE 1.0f
 
+// ---------- Bloom ----------
+// Bright pass of the HDR scene color plus a down/up pyramid of that result; the tonemap adds it
+// before the exposure curve. A sunlit white surface sits at about 3 scene units (SUN_INTENSITY times
+// the transmittance) and the sky far below it, so the threshold keeps the diffuse range out and
+// leaves the glow to emissive materials and the sun disk.
+#define BLOOM_THRESHOLD 3.0f
+#define BLOOM_SOFT_KNEE 0.5f
+// Bistro's emissive fixtures reach 40..100 units, so the pyramid is scaled down hard; the scatter
+// factor is the per level decay that makes the halo fade with distance from its source.
+#define BLOOM_INTENSITY 0.08f
+#define BLOOM_SCATTER 0.75f
+// Pyramid levels: 0 is the bright pass, the smallest level is the render size shifted down that many
+// times; the accumulation texture carries one extra level for the scatter step.
+#define BLOOM_MIPS 6
+#define BLOOM_RESOLUTION_DIVISOR 2
+
 // ---------- Debug overlay ----------
 #define DEBUG_TEXT_COLOR_R 0.0f
 #define DEBUG_TEXT_COLOR_G 0.0f

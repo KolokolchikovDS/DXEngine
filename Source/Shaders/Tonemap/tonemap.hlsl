@@ -10,6 +10,7 @@ Texture2D<float2> g_motionVectorsTexture : register(t1);
 Texture2D<float4> g_upscaledColorTexture : register(t2);
 Texture2D<float4> g_sceneNormalsTexture : register(t3);
 Texture2D<float> g_ssaoHistoryTexture : register(t4);
+Texture2D<float4> g_bloomTexture : register(t5);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -95,6 +96,10 @@ float4 PS(PixelIn input) : SV_Target
     // The background clears with a zero alpha and stays display white.
     if (sceneColor.a <= 0.0f)
       return float4(1.0f, 1.0f, 1.0f, 1.0f);
+
+    // The bloom pyramid joins the scene before the curve, so its own above-one range is tonemapped
+    // along with what it surrounds.
+    sceneColor.rgb += g_bloomTexture.SampleLevel(g_linearSampler, input.uv, 0.0f).rgb * BLOOM_INTENSITY;
     sceneColor.rgb = applyTonemap(sceneColor.rgb * TONEMAP_EXPOSURE);
   }
 

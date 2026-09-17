@@ -57,6 +57,9 @@ namespace gfx
     HzbBuildUpdate,
     MeshletCullUpdate,
 
+    // Bloom pyramid over the finished HDR scene color, added by the tonemap.
+    Bloom,
+
     FrustumDebug,
     ScreenSpaceText,
     Composite,
