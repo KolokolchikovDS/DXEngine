@@ -495,7 +495,20 @@ PSOutput PS(PixelInput input)
       backgroundWeight = (all(backgroundUv >= 0.0f) && all(backgroundUv <= 1.0f)) ? 1.0f : 0.0f;
     }
 
-    const float3 background = g_sceneColorCopy.SampleLevel(g_linearClampSampler, saturate(backgroundUv), 0.0f).rgb;
+    // Microfacets refract in different directions, so roughness blurs the transmitted image: four taps
+    // around the exit point, the radius growing with the material roughness.
+    uint copyWidth  = 0;
+    uint copyHeight = 0;
+    g_sceneColorCopy.GetDimensions(copyWidth, copyHeight);
+    const float2 blur = (pbrMaterial.linearRoughness * TRANSMISSION_BLUR_TEXELS) / float2(copyWidth, copyHeight);
+
+    const float2 sampleUv = saturate(backgroundUv);
+    const float3 background = 0.25f
+                              * (g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(-1.0f, 1.0f) * blur, 0.0f).rgb
+                                 + g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(1.0f, 1.0f) * blur, 0.0f).rgb
+                                 + g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(-1.0f, -1.0f) * blur, 0.0f).rgb
+                                 + g_sceneColorCopy.SampleLevel(g_linearClampSampler, sampleUv + float2(1.0f, -1.0f) * blur, 0.0f).rgb);
+
     ambient += calcTransmittedEnvironment(
         pbrMaterial, material, shadingNormal, viewDir, thickness, background, backgroundWeight,
         g_environmentRadiance, g_linearClampSampler);

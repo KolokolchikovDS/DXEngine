@@ -198,6 +198,12 @@
 #define BLOOM_SCATTER 0.75f
 #define BLOOM_RESOLUTION_DIVISOR 2
 
+// ---------- Refraction (KHR_materials_transmission) ----------
+// The transmitted image is read from a copy of the frame with a four tap blur whose radius grows with
+// the material roughness (microfacets refract in different directions); the environment cubemap only
+// stands in where the refracted ray leaves the screen.
+#define TRANSMISSION_BLUR_TEXELS 24.0f
+
 // ---------- Debug overlay ----------
 #define DEBUG_TEXT_COLOR_R 0.0f
 #define DEBUG_TEXT_COLOR_G 0.0f
