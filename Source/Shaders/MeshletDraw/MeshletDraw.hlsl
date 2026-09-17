@@ -381,13 +381,15 @@ PSOutput PS(PixelInput input)
 
   float alpha = computeMaterialAlpha(material, baseColorSample.a);
 
-  float3 emissive = 0.0f;
+  // glTF: a material without an emissive texture emits white, so the factor and the strength act
+  // on their own (the flag only tells whether there is a texture to sample).
+  float3 emissiveTexel = 1.0f;
   if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
   {
-    float2 emissiveUv   = resolveMaterialUv(input.uv, input.uv1, material.emissiveTransform);
-    float3 emissiveTexel = sampleMaterialTexture(material.emissiveTextureIndex, emissiveUv, material.flags).rgb;
-    emissive             = computeEmissive(emissiveTexel, material.emissiveFactor.rgb, material.emissiveStrength);
+    float2 emissiveUv = resolveMaterialUv(input.uv, input.uv1, material.emissiveTransform);
+    emissiveTexel     = sampleMaterialTexture(material.emissiveTextureIndex, emissiveUv, material.flags).rgb;
   }
+  const float3 emissive = computeEmissive(emissiveTexel, material.emissiveFactor.rgb, material.emissiveStrength);
 
   // KHR_materials_unlit: base color (+ emissive) with no lighting, AO, or normal mapping.
   if (material.flags & MATERIAL_FLAG_UNLIT)
