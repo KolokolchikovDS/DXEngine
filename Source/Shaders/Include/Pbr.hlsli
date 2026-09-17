@@ -52,8 +52,9 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
     }
     else
     {
+      // BC5 keeps two channels: the decoder stores the metalness in R and the roughness in G.
       roughness = mrSample.g * material.metallicRoughnessFactor.y;
-      metalness = mrSample.b * material.metallicRoughnessFactor.x;
+      metalness = mrSample.r * material.metallicRoughnessFactor.x;
     }
   }
 
