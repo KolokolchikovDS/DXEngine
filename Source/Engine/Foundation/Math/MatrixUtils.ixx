@@ -37,6 +37,13 @@ export namespace math
         DirectX::XMVectorGetW(m.row2())};
   }
 
+  [[nodiscard]] CVector<float, 3> transformPoint(const CMatrix& m, const CVector<float, 3>& point) noexcept
+  {
+    using namespace DirectX;
+    const XMVECTOR transformed = XMVector3TransformCoord(point.toSIMD(), m.toSIMD());
+    return CVector<float, 3>{XMVectorGetX(transformed), XMVectorGetY(transformed), XMVectorGetZ(transformed)};
+  }
+
   [[nodiscard]] CMatrix createTranslationMatrix(const CVector<float, 3>& offset) noexcept
   {
     return CMatrix{DirectX::XMMatrixTranslation(offset.x(), offset.y(), offset.z())};

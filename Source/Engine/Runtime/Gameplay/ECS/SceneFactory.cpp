@@ -110,6 +110,12 @@ FVector<core::EntityId> ecs::CSceneFactory::instantiateScene(const core::LoadedS
           const auto& fixture = scene.lightFixtures[partIdx];
           if (fixture.w() > 0.0f)
           {
+            // The placement lives in the node transform while the vertices stay in local space, so the
+            // emissive geometry can sit far away from the node origin: the fixture light follows the
+            // part's bounds instead of the node position.
+            const auto& bounds       = scene.meshBounds[partIdx];
+            const auto lightPosition = math::transformPoint(node.worldTransform, Vec3{bounds.x(), bounds.y(), bounds.z()});
+
             LightComp light{};
             light.type           = LIGHT_TYPE_POINT;
             light.color          = Vec3{fixture.x(), fixture.y(), fixture.z()};
@@ -117,7 +123,7 @@ FVector<core::EntityId> ecs::CSceneFactory::instantiateScene(const core::LoadedS
             light.range          = c_fixtureLightRange;
             light.innerConeAngle = 0.0f;
             light.outerConeAngle = 0.0f;
-            createdIds.push_back(addLightEntity(decomposition.position, decomposition.rotation, light));
+            createdIds.push_back(addLightEntity(lightPosition, decomposition.rotation, light));
           }
         }
       }
