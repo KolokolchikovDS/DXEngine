@@ -21,7 +21,8 @@ RWTexture2DArray<float4> g_environmentRadiance : register(u1);
 
 // The environment is the sky itself: the same tables the background pass samples, evaluated per
 // cube texel. The sky-view table already holds every scattering order and the lit ground below
-// the horizon; only the sun disk has to be added, because no table resolves it.
+// the horizon. The base cube stays sunless on purpose (see below); only the sharp mirror level
+// gets the sun disk composited in, because no table resolves it.
 [numthreads(8, 8, 1)]
 void CS(uint3 dtid : SV_DispatchThreadID)
 {
@@ -42,12 +43,16 @@ void CS(uint3 dtid : SV_DispatchThreadID)
   const float illuminance     = SUN_INTENSITY * ATMOSPHERE_SKY_INTENSITY;
 
   const float2 skyViewUv = skyViewLutUv(atmosphere, planetPosition, direction, sunDirection);
-  float3 radiance = g_atmosphereSkyView.SampleLevel(g_linearClampSampler, skyViewUv, 0.0f).rgb * illuminance;
+  const float3 skyRadiance = g_atmosphereSkyView.SampleLevel(g_linearClampSampler, skyViewUv, 0.0f).rgb * illuminance;
+
+  // The base cube feeds the 128-tap GGX prefilter and the coarse irradiance integration, neither
+  // of which can resolve the ~1e5x brighter sun disk: rare hits would bake sparse fireflies into
+  // every rough mip. So the base stays sunless; the punctual sun path lights those lobes instead.
+  g_environmentBase[dtid] = float4(skyRadiance, 1.0f);
 
   // The disk is composited after the table lookup in the background pass and has to be added
-  // here too, or mirrors would reflect a sunless sky. It vanishes below the horizon on its own.
-  radiance += sunDiskLuminance(atmosphere, planetPosition, direction, sunDirection, illuminance, g_atmosphereTransmittance, g_linearClampSampler);
-
-  g_environmentBase[dtid] = float4(radiance, 1.0f);
-  g_environmentRadiance[dtid] = float4(radiance, 1.0f);
+  // to the sharp mirror level too, or mirrors would reflect a sunless sky. It vanishes below
+  // the horizon on its own.
+  const float3 sunDisk = sunDiskLuminance(atmosphere, planetPosition, direction, sunDirection, illuminance, g_atmosphereTransmittance, g_linearClampSampler);
+  g_environmentRadiance[dtid] = float4(skyRadiance + sunDisk, 1.0f);
 }

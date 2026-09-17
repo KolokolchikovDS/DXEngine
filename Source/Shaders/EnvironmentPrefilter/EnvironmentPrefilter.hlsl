@@ -26,6 +26,9 @@ void CS(uint3 dtid : SV_DispatchThreadID)
 
   const float roughness = float(g_prefilterMip) / float(ENVIRONMENT_CUBE_MIPS - 1);
 
+  // The source base cube is sunless by construction (EnvironmentCube): with only
+  // ENVIRONMENT_PREFILTER_SAMPLES taps the ~1e5x sun disk would bake fireflies here.
+
   const float2 faceUv = (float2(dtid.xy) + 0.5f) / float2(width, height);
   const float3 normal = cubeFaceDirection(dtid.z, faceUv);
 
