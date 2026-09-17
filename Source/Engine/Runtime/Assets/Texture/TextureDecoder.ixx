@@ -23,10 +23,9 @@ namespace asset
           return DXGI_FORMAT_BC7_UNORM_SRGB;
         case core::ETextureSemantic::Normal:
           return DXGI_FORMAT_BC5_UNORM;
-        // glTF packs the metalness into B and the roughness into G, so the decoder moves the metalness
-        // into R before compressing: BC5 keeps two channels and would drop it.
+        // glTF пакует metallic в B, roughness в G: BC5 хранит только R,G и выбросил бы metallic.
         case core::ETextureSemantic::MetallicRoughness:
-          return DXGI_FORMAT_BC5_UNORM;
+          return DXGI_FORMAT_BC7_UNORM;
         case core::ETextureSemantic::Occlusion:
           return DXGI_FORMAT_BC4_UNORM;
         // BC7 keeps the alpha channel: the specular strength lives there.
@@ -34,30 +33,6 @@ namespace asset
           return DXGI_FORMAT_BC7_UNORM;
       }
       return DXGI_FORMAT_UNKNOWN;
-    }
-
-    // The shader reads the metalness from R, so the source's B channel has to move there. Only the two
-    // 8 bit layouts the image loaders produce are accepted: in B8G8R8A8 the metalness is already the
-    // first byte, in R8G8B8A8 it is the third one.
-    void moveMetallicToRed(DirectX::ScratchImage& image)
-    {
-      const auto format = image.GetMetadata().format;
-      if (format == DXGI_FORMAT_B8G8R8A8_UNORM || format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB)
-        return;
-
-      if (format != DXGI_FORMAT_R8G8B8A8_UNORM && format != DXGI_FORMAT_R8G8B8A8_UNORM_SRGB)
-      {
-        logWarning("Unexpected metallic-roughness layout, the metalness channel stays in place");
-        return;
-      }
-
-      for (size_t imageIdx = 0; imageIdx < image.GetImageCount(); ++imageIdx)
-      {
-        const auto& paintedImage = image.GetImages()[imageIdx];
-        auto* pixels             = paintedImage.pixels;
-        for (size_t pixelIdx = 0; pixelIdx < paintedImage.width * paintedImage.height; ++pixelIdx)
-          pixels[pixelIdx * 4] = pixels[pixelIdx * 4 + 2];
-      }
     }
   }
 
@@ -162,27 +137,6 @@ namespace asset
     const auto targetFormat = targetFormatFor(semantic);
     // HDR sources are float data: block compression would clamp the range, so they stay uncompressed.
     const bool isHdr = raw.encoding == core::EImageEncoding::HDR;
-
-    if (semantic == core::ETextureSemantic::MetallicRoughness && !isHdr)
-    {
-      // A compressed source cannot carry the glTF channel layout: expand it so the same swizzle and block
-      // compression below applies to every metallic-roughness texture.
-      if (DirectX::IsCompressed(finalFormat) && finalFormat != DXGI_FORMAT_BC5_UNORM)
-      {
-        DirectX::ScratchImage expanded;
-        if (FAILED(DirectX::Decompress(
-                scratch.GetImages(), scratch.GetImageCount(), scratch.GetMetadata(), DXGI_FORMAT_R8G8B8A8_UNORM, expanded)))
-        {
-          logError("Failed to expand the metallic-roughness texture: ", raw.debugName);
-          return {};
-        }
-        scratch     = std::move(expanded);
-        finalFormat = scratch.GetMetadata().format;
-      }
-
-      moveMetallicToRed(scratch);
-    }
-
     if (!isHdr && !DirectX::IsCompressed(finalFormat) && targetFormat != DXGI_FORMAT_UNKNOWN)
     {
       DirectX::ScratchImage compressed;
