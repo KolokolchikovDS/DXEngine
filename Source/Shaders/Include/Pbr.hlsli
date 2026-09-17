@@ -373,12 +373,14 @@ float3 volumeTransmittance(float3 attenuationColor, float attenuationDistance, f
   return pow(saturate(attenuationColor), thickness / max(attenuationDistance, 1.0e-4f));
 }
 
-// KHR_materials_transmission + KHR_materials_volume: свет окружения, прошедший сквозь поверхность.
-// Без pass-а преломления он берётся только из окружения: размывается шероховатостью (микрофасетки
-// преломляют под разными углами), тонируется baseColor и гасится объёмом. Вес — прошедшая доля
-// энергии (1 - F), поэтому на скользящих углах видно отражение, а не «дыру» в поверхности.
+// KHR_materials_transmission + KHR_materials_volume: свет, прошедший сквозь поверхность. Берётся из
+// копии кадра там, где преломлённый луч выходит из объёма (background, backgroundWeight = 0 за
+// пределами экрана — тогда работает куб окружения, размытый шероховатостью микрофасеток).
+// Тонируется baseColor, гасится объёмом, вес — прошедшая доля энергии (1 - F), поэтому на скользящих
+// углах видно отражение, а не «дыру» в поверхности.
 float3 calcTransmittedEnvironment(
     PbrMaterial material, GpuMaterialData data, float3 normal, float3 viewDir, float thickness,
+    float3 background, float backgroundWeight,
     TextureCube<float4> radiance, SamplerState linearClamp)
 {
   const bool volumetric  = thickness > 0.0f;
@@ -387,8 +389,10 @@ float3 calcTransmittedEnvironment(
       ? volumeTransmittance(data.attenuationParams.rgb, data.attenuationParams.w, thickness)
       : 1.0f;
 
-  const float3 fresnel     = material.rf0 + (1.0f - material.rf0) * pow(1.0f - saturate(dot(normal, viewDir)), 5.0f);
-  const float3 transmitted = sampleEnvironmentSpecular(radiance, linearClamp, normalize(direction), material.linearRoughness);
+  const float3 environment = sampleEnvironmentSpecular(radiance, linearClamp, normalize(direction), material.linearRoughness);
+  const float3 transmitted = lerp(environment, background, saturate(backgroundWeight));
+
+  const float3 fresnel = material.rf0 + (1.0f - material.rf0) * pow(1.0f - saturate(dot(normal, viewDir)), 5.0f);
 
   return transmitted * material.transmitted * transmittance * material.transmission * (1.0f - fresnel);
 }

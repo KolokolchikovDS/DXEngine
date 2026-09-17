@@ -362,6 +362,10 @@ enum
   MATERIAL_FLAG_HAS_SPECULAR_COLOR = 1 << 13,
   MATERIAL_FLAG_HAS_TRANSMISSION = 1 << 14,
   MATERIAL_FLAG_HAS_THICKNESS = 1 << 15,
+  // Transmissive (KHR_materials_transmission), but not alpha blended: the material has to be drawn
+  // after the opaque geometry to read what is behind it, so the culling routes it to the
+  // transparent list while its alpha stays 1.
+  MATERIAL_FLAG_TRANSMISSIVE = 1 << 16,
 };
 
 // Which half of the visible meshlet list a draw pass consumes: the rasterizer backface cull

@@ -148,6 +148,19 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   textureInserter(ETextureInstance::BloomDown, textureCreator(makeBloomDesc("BloomDown", bloomWidth, bloomHeight)));
   textureInserter(ETextureInstance::BloomUp, textureCreator(makeBloomDesc("BloomUp", bloomWidth, bloomHeight)));
 
+  // Copy of the opaque frame for the transmissive materials (render-sized, see resizeRenderTextures).
+  auto sceneColorCopyDesc = nvrhi::TextureDesc{};
+  sceneColorCopyDesc.width            = static_cast<uint32>(window.width);
+  sceneColorCopyDesc.height           = static_cast<uint32>(window.height);
+  sceneColorCopyDesc.format           = nvrhi::Format::RGBA16_FLOAT;
+  sceneColorCopyDesc.debugName        = "SceneColorCopy";
+  sceneColorCopyDesc.isRenderTarget   = false;
+  sceneColorCopyDesc.isUAV            = true;
+  sceneColorCopyDesc.clearValue       = nvrhi::Color(0.0f);
+  sceneColorCopyDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  sceneColorCopyDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::SceneColorCopy, textureCreator(sceneColorCopyDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)

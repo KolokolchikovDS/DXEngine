@@ -14,11 +14,21 @@ namespace gfx
 {
   namespace
   {
+    // Which part of the frame a draw pass owns: the early opaque phase clears the frame and draws the
+    // early set, the late one adds what the fresh HZB revealed, and the transparent list is drawn last
+    // - after the scene color copy that the transmissive materials read (KHR_materials_transmission).
+    enum class EMeshletDrawPhase
+    {
+      EarlyOpaque,
+      LateOpaque,
+      Transparent,
+    };
+
     void buildMeshletDrawPass(
         ERenderPassInstance renderPassInstance,
         const CRenderPassBuilder& builder,
         CFrameGraph& frameGraph,
-        bool clearAttachments)
+        EMeshletDrawPhase phase)
     {
       CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw"};
       passDesc.setUseBindlessTextures(true)
@@ -40,6 +50,7 @@ namespace gfx
               .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
               .addResource(textureSrvDesc(ETextureInstance::EnvironmentRadiance))
               .addResource(textureSrvDesc(ETextureInstance::EnvironmentIrradiance))
+              .addResource(textureSrvDesc(ETextureInstance::SceneColorCopy))
               .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(samplerDesc(ESamplerInstance::PointWrap))
@@ -53,7 +64,7 @@ namespace gfx
       transparentState.depthStencilState.depthWriteEnable    = false;
       passDesc.setExtraMeshletPipeline("MeshletDraw", transparentState);
 
-      PassExecuteFunction execFunc = [clearAttachments](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+      PassExecuteFunction execFunc = [phase](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
       {
         const bool preview = (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
 
@@ -62,7 +73,7 @@ namespace gfx
         // so the empty sky stays pure white like the old LDR clear.
         const nvrhi::Color clearColor{1.0f, 1.0f, 1.0f, 0.0f};
 
-        if (clearAttachments)
+        if (phase == EMeshletDrawPhase::EarlyOpaque)
         {
           // Early pass: in the culling preview it is skipped; the dedicated camera-1 depth pass
           // (CullingDepth) renders the early set from the culling camera to seed the HZB.
@@ -73,7 +84,7 @@ namespace gfx
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
           nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
         }
-        else if (preview)
+        else if (phase == EMeshletDrawPhase::LateOpaque && preview)
         {
           // Late pass in the preview mode re-clears the frame because the early pass did not run.
           nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
@@ -109,6 +120,15 @@ namespace gfx
           cmdList->dispatchMeshIndirect(drawListIndex * sizeof(DispatchIndirectArgs), 1);
         };
 
+        if (phase == EMeshletDrawPhase::Transparent)
+        {
+          // The transparent list is drawn once, after every opaque phase: alpha blending is
+          // order-dependent, an early-blended transparent would be overwritten by the late opaque
+          // pass, and the transmissive materials among them read the scene color copy.
+          drawMeshlets(transparentPipeline, transparentDrawListIndex, MATERIAL_CLASS_ALL);
+          return;
+        }
+
         if (preview || isWireframe)
         {
           // Both debug views draw everything: the preview shows both faces of every material,
@@ -122,16 +142,6 @@ namespace gfx
           drawMeshlets(pass.meshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_SINGLE_SIDED);
           drawMeshlets(pass.doubleSidedMeshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_DOUBLE_SIDED);
         }
-
-        // The early pass draws opaque only. Transparents accumulate across both phases
-        // (see ResetCounters) and are drawn once by the late pass after all opaque:
-        // alpha blending is order-dependent, and an early-blended transparent would be
-        // overwritten by the late opaque pass wherever the depth test passes.
-        // The late pass (clearAttachments == false) always draws both lists.
-        if (clearAttachments)
-          return;
-
-        drawMeshlets(transparentPipeline, transparentDrawListIndex, MATERIAL_CLASS_ALL);
       };
 
       // Single-sided meshlets are culled by hardware backface culling; the per-material
@@ -146,11 +156,16 @@ namespace gfx
 
   export void registerMeshletDrawPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
-    buildMeshletDrawPass(ERenderPassInstance::MeshletDraw, builder, frameGraph, true);
+    buildMeshletDrawPass(ERenderPassInstance::MeshletDraw, builder, frameGraph, EMeshletDrawPhase::EarlyOpaque);
   }
 
   export void registerMeshletDrawLatePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
-    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawLate, builder, frameGraph, false);
+    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawLate, builder, frameGraph, EMeshletDrawPhase::LateOpaque);
+  }
+
+  export void registerMeshletDrawTransparentPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawTransparent, builder, frameGraph, EMeshletDrawPhase::Transparent);
   }
 }

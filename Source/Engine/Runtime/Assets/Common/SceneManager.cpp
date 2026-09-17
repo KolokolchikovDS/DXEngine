@@ -886,6 +886,10 @@ core::CMaterialId asset::CSceneManager::publishMaterial(const SPreparedMaterial&
     gpu.flags |= MATERIAL_FLAG_HAS_TRANSMISSION;
   if (material.raw.thickness.imageIndex >= 0)
     gpu.flags |= MATERIAL_FLAG_HAS_THICKNESS;
+  // The factor gates the extension (the texture only modulates it), and the draw list follows the
+  // flag: a transmissive material is drawn with the transparents to read the frame behind it.
+  if (material.raw.transmissionFactor > 0.0f)
+    gpu.flags |= MATERIAL_FLAG_TRANSMISSIVE;
   if (material.raw.hasSpecGloss)
     gpu.flags |= MATERIAL_FLAG_SPEC_GLOSS;
   if (material.raw.doubleSided)

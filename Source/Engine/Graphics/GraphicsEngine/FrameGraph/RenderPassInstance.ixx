@@ -43,6 +43,12 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
+    // The transparent list, drawn after the scene color copy the transmissive materials sample.
+    MeshletDrawTransparent,
+
+    // Snapshot of the opaque frame for the transmissive materials.
+    SceneColorCopy,
+
     // Aerial perspective over everything the scene drew (opaque and transparent alike).
     AtmosphereFog,
 

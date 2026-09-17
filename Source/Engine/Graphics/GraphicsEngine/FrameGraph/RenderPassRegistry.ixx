@@ -12,6 +12,7 @@ import Engine.Graphics.MeshletCullArgsPassRegistry;
 import Engine.Graphics.MeshletCullPassRegistry;
 import Engine.Graphics.MeshletDrawArgsPassRegistry;
 import Engine.Graphics.MeshletDrawPassRegistry;
+import Engine.Graphics.SceneColorCopyPassRegistry;
 import Engine.Graphics.XegtaoPassRegistry;
 import Engine.Graphics.ShadowWavePassRegistry;
 import Engine.Graphics.SunShadowPassRegistry;
@@ -79,6 +80,11 @@ namespace gfx
     registerMeshletCullLatePass(builder, frameGraph);
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
+
+    // The transmissive materials read what is behind them from the frame as it is after all opaque
+    // geometry, so the copy lands between the opaque phases and the transparent list.
+    registerSceneColorCopyPass(builder, frameGraph);
+    registerMeshletDrawTransparentPass(builder, frameGraph);
 
     // Aerial perspective over the finished scene (opaque and transparent), before the upscaler
     // and the tonemap turn it into pixels.

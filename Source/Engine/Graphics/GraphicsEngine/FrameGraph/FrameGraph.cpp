@@ -52,6 +52,8 @@ namespace gfx
         case ERenderPassInstance::MeshletCullLate:      return "MeshletCull Late";
         case ERenderPassInstance::MeshletDrawArgsLate:  return "MeshletDrawArgs Late";
         case ERenderPassInstance::MeshletDrawLate:      return "MeshletDraw Late";
+        case ERenderPassInstance::MeshletDrawTransparent: return "MeshletDraw Transparent";
+        case ERenderPassInstance::SceneColorCopy:       return "SceneColorCopy";
         // The XeGTAO chain collapses into one stats row (times are summed).
         case ERenderPassInstance::XegtaoPrefilter:
         case ERenderPassInstance::XegtaoMain:

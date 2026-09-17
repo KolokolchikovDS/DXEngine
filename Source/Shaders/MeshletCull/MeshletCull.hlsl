@@ -239,7 +239,9 @@ void CS(uint dtid : SV_DispatchThreadID)
         g_frameCounters.InterlockedAdd(CULLED_SUBPIXEL_MESHLETS_COUNTER_OFFSET, 1);
     }
 
-    isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
+    // Alpha blended and transmissive materials share the list: both are drawn after the opaque
+    // geometry, the blends for the ordering, the transmissive ones to read the frame behind them.
+    isTransparent = (g_materials[candidate.materialIndex].flags & (MATERIAL_FLAG_TRANSPARENT | MATERIAL_FLAG_TRANSMISSIVE)) != 0;
 
     const bool instanceVisPrev = readVisibilityBit(g_instanceVisibilityPrev, candidate.sourceInstanceIdx);
     const bool meshletVisPrev  = readVisibilityBit(g_meshletVisibilityPrev, candidate.globalMeshletIdx);
@@ -335,7 +337,7 @@ void CS(uint dtid : SV_DispatchThreadID)
     }
     }
 
-    isTransparent = (g_materials[candidate.materialIndex].flags & MATERIAL_FLAG_TRANSPARENT) != 0;
+    isTransparent = (g_materials[candidate.materialIndex].flags & (MATERIAL_FLAG_TRANSPARENT | MATERIAL_FLAG_TRANSMISSIVE)) != 0;
   }
 
   bool transparentVisible = visible && isTransparent;

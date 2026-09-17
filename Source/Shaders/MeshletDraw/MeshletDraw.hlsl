@@ -39,6 +39,7 @@ Texture2D<float> g_localShadowAtlas : register(t9);
 Texture2D<float> g_ssaoHistory : register(t10);
 TextureCube<float4> g_environmentRadiance : register(t11);
 TextureCube<float4> g_environmentIrradiance : register(t12);
+Texture2D<float4> g_sceneColorCopy : register(t13);
 
 struct MeshOutput
 {
@@ -477,12 +478,28 @@ PSOutput PS(PixelInput input)
   float3 ambient =
       calcEnvironmentIbl(pbrMaterial, shadingNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
 
-  // KHR_materials_transmission: the surface answers part of the light with what the environment shows
-  // through it instead of a diffuse reflection (the diffuse part is already scaled down by the same
-  // amount in resolvePbrMaterial).
+  // KHR_materials_transmission: the surface answers part of the light with what it transmits instead of
+  // a diffuse reflection (the diffuse part is already scaled down by the same amount in
+  // resolvePbrMaterial). The transmitted light comes from the frame copy, read where the refracted ray
+  // leaves the volume; outside the screen the environment cubemap stands in for it.
   if (pbrMaterial.transmission > 0.0f)
+  {
+    const float3 direction = transmittedDirection(shadingNormal, viewDir, material.ior, thickness > 0.0f);
+    const float4 exitClip  = mul(float4(input.posW + direction * thickness, 1.0f), g_frameData.renderCamera.viewProj);
+
+    float2 backgroundUv     = float2(0.0f, 0.0f);
+    float  backgroundWeight = 0.0f;
+    if (exitClip.w > 0.0f)
+    {
+      backgroundUv     = float2(exitClip.x / exitClip.w * 0.5f + 0.5f, 0.5f - exitClip.y / exitClip.w * 0.5f);
+      backgroundWeight = (all(backgroundUv >= 0.0f) && all(backgroundUv <= 1.0f)) ? 1.0f : 0.0f;
+    }
+
+    const float3 background = g_sceneColorCopy.SampleLevel(g_linearClampSampler, saturate(backgroundUv), 0.0f).rgb;
     ambient += calcTransmittedEnvironment(
-        pbrMaterial, material, shadingNormal, viewDir, thickness, g_environmentRadiance, g_linearClampSampler);
+        pbrMaterial, material, shadingNormal, viewDir, thickness, background, backgroundWeight,
+        g_environmentRadiance, g_linearClampSampler);
+  }
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
   float sunShadowFactor = calcSunShadowFactor(
       input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);

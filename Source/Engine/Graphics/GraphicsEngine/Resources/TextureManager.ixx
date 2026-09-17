@@ -85,6 +85,10 @@ namespace gfx
     // pass and its downsamples, the up chain the accumulation the tonemap adds to the scene color.
     BloomDown,
     BloomUp,
+
+    // Copy of the opaque frame, taken before the transparent list is drawn: transmissive materials
+    // read what is behind them from it (KHR_materials_transmission without a refraction pass).
+    SceneColorCopy,
   };
 
   export class CTextureManager
@@ -139,6 +143,11 @@ namespace gfx
         if (texture.width() != bloomWidth || texture.height() != bloomHeight)
           texture.resize(bloomWidth, bloomHeight);
       }
+
+      // The refraction source covers the whole frame: transmissive materials sample it by screen uv.
+      auto& sceneColorCopy = m_textures.at(ETextureInstance::SceneColorCopy);
+      if (sceneColorCopy.width() != renderWidth || sceneColorCopy.height() != renderHeight)
+        sceneColorCopy.resize(renderWidth, renderHeight);
     }
 
     size_t totalMemoryBytes() const
