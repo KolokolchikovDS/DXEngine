@@ -8,6 +8,10 @@ module;
 // comparison operators: without this include the debug STL fails inside _Pocs with
 // "binary '==': no operator found ... _Alloc = tbb::detail::d1::scalable_allocator<char>".
 #include <oneapi/tbb/scalable_allocator.h>
+#pragma warning(push, 0)
+#include <oneapi/tbb/blocked_range.h>
+#include <oneapi/tbb/parallel_for.h>
+#pragma warning(pop)
 #include <utility>
 #include <bit>
 #include <chrono>
@@ -70,6 +74,13 @@ namespace
   {
     const core::TextureSlot& slot;
     core::ETextureSemantic semantic;
+  };
+
+  // One decode job per texture that survived the content-key deduplication, in discovery order.
+  struct STextureDecode
+  {
+    const core::RawTextureData* image{nullptr};
+    core::ETextureSemantic semantic{core::ETextureSemantic::BaseColor};
   };
 
   template <typename TFunc>
@@ -411,6 +422,8 @@ void asset::CSceneManager::prepareScene(
   const float materialScale  = 1.0f / static_cast<float>(std::max<size_t>(materialCount, 1));
   prepared.materials.reserve(materialCount);
   FHashFlatMap<uint64, size_t> decodedTextures;
+  FVector<STextureDecode> decodes;
+  decodes.reserve(prepared.raw.images.size());
 
   for (size_t materialIdx = 0; materialIdx < materialCount; ++materialIdx)
   {
@@ -453,21 +466,43 @@ void asset::CSceneManager::prepareScene(
       if (decodedTextures.find(key) != decodedTextures.end())
         continue;
 
-      SPreparedTexture preparedTexture;
-      preparedTexture.key = key;
-      prepared.textureDecodeMs += measureMs([&] { preparedTexture.decoded = m_textureDecoder.decode(image, slots[slot].semantic); });
-      if (preparedTexture.decoded.valid)
-      {
-        ++prepared.textureDecodeCount;
-        prepared.textureDecodeBytes += preparedTexture.decoded.pixels.size();
-      }
-
       decodedTextures.emplace(key, prepared.textures.size());
-      prepared.textures.push_back(std::move(preparedTexture));
+      prepared.textures.push_back(SPreparedTexture{.key = key});
+      decodes.push_back(STextureDecode{.image = &image, .semantic = slots[slot].semantic});
     }
 
     preparedMaterial.key = materialCacheKey(materialHash(material), preparedMaterial.textureKeys);
     prepared.materials.push_back(std::move(preparedMaterial));
+  }
+
+  // Decoding is pure CPU work on independent buffers: run the whole batch across the pool instead of
+  // one texture at a time. DirectXTex parallelises the block compression of a single texture itself.
+#pragma warning(push)
+#pragma warning(disable : 4365)
+  prepared.textureDecodeMs = measureMs(
+      [&]
+      {
+        tbb::parallel_for(
+            tbb::blocked_range<size_t>(0, decodes.size()),
+            [&](const tbb::blocked_range<size_t>& range)
+            {
+              // WIC decodes through COM, so every pool thread needs an apartment of its own.
+              const bool comInitialized = CTextureDecoder::initCallingThread();
+              for (size_t idx = range.begin(); idx != range.end(); ++idx)
+                prepared.textures[idx].decoded = m_textureDecoder.decode(*decodes[idx].image, decodes[idx].semantic);
+              if (comInitialized)
+                CTextureDecoder::releaseCallingThread();
+            });
+      });
+#pragma warning(pop)
+
+  for (const auto& texture : prepared.textures)
+  {
+    if (!texture.decoded.valid)
+      continue;
+
+    ++prepared.textureDecodeCount;
+    prepared.textureDecodeBytes += texture.decoded.pixels.size();
   }
 }
 
