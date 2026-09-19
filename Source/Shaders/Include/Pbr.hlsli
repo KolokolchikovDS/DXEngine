@@ -92,6 +92,25 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
   return params;
 }
 
+// Toksvig specular anti-aliasing (Toksvig/St-Amour 2005, Kaplanyan 2016): a pixel footprint covers
+// a range of normals, so the NDF lobe must be at least as wide as that range. Without this a
+// one-pixel curvature step (cylinder limb, hard wall edge) turns into a hard 1px fresnel rim,
+// because the split-sum and the distribution term see NdotV jump 0.3 -> 0.05 across one pixel.
+// The variance comes from the screen-space normal derivatives; with zero variance this is
+// the identity. Each lobe filters against the normal it actually shades with.
+float filterRoughnessToksvig(float perceptualRoughness, float3 normal)
+{
+  const float3 normalDx = ddx(normal);
+  const float3 normalDy = ddy(normal);
+  const float variance  = max(dot(normalDx, normalDx), dot(normalDy, normalDy));
+
+  // ml::BRDF takes perceptual roughness and squares it internally (alpha = roughness^2), so the
+  // filtering happens in alpha space: filteredAlpha = sqrt(alpha^2 + variance), back to perceptual.
+  const float alpha         = perceptualRoughness * perceptualRoughness;
+  const float filteredAlpha = sqrt(alpha * alpha + variance);
+  return sqrt(saturate(filteredAlpha));
+}
+
 // ---------- KHR_materials_sheen (слой ворса) ----------
 // Ткань/бархат: узкие цилиндры вдоль нормали, свет от них даёт «пушок» на скользящих углах.
 // Распределение и видимость — Charlie (Conty и Kulla), ровно как в разделе Implementation Notes

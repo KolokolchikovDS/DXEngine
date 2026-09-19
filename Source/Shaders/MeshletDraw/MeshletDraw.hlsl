@@ -509,7 +509,7 @@ PSOutput PS(PixelInput input)
   const float3 anisotropyTangent = normalize(anisotropyBaseTangent * anisotropyDirection.x + anisotropyBaseBitangent * anisotropyDirection.y);
   const float3 anisotropyBitangent = normalize(cross(shadingNormal, anisotropyTangent));
 
-  const PbrMaterial pbrMaterial = resolvePbrMaterial(
+  const PbrMaterial basePbrMaterial = resolvePbrMaterial(
       material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission,
       clearcoat, clearcoatRoughness, sheenColor, sheenRoughness, anisotropyStrength, anisotropyTangent, anisotropyBitangent);
 
@@ -519,6 +519,14 @@ PSOutput PS(PixelInput input)
     float3 normalTexel = sampleMaterialTexture(material.normalTextureIndex, normalUv, material.flags).xyz;
     shadingNormal      = applyNormalMap(shadingNormal, input.tangentW, input.tangentSign, normalTexel, material.normalScale);
   }
+
+  // Toksvig specular AA: widen the NDF lobes by the pixel-footprint normal variance, otherwise a
+  // curved silhouette aliases into a hard 1px fresnel rim. Each lobe filters against the normal it
+  // actually shades with; on flat surfaces the variance is zero and this is the identity.
+  PbrMaterial pbrMaterial            = basePbrMaterial;
+  pbrMaterial.linearRoughness        = filterRoughnessToksvig(basePbrMaterial.linearRoughness, shadingNormal);
+  pbrMaterial.clearcoatRoughness     = filterRoughnessToksvig(basePbrMaterial.clearcoatRoughness, coatNormal);
+  pbrMaterial.sheenRoughness         = filterRoughnessToksvig(basePbrMaterial.sheenRoughness, shadingNormal);
 
   float3 viewDir = computeViewDirection(g_frameData.renderCameraPosition.xyz, input.posW);
 
