@@ -189,8 +189,8 @@
 // of white at the horizon. The contribution ramps down between these two distances and the march
 // does not run past the second one at all - by then the haze between the camera and the layer
 // covers everything anyway.
-#define CLOUDS_FADE_DISTANCE_KM 40.0f
-#define CLOUDS_MAX_DISTANCE_KM 80.0f
+#define CLOUDS_FADE_DISTANCE_KM 25.0f
+#define CLOUDS_MAX_DISTANCE_KM 45.0f
 // March budget: steps of the view ray and of the light march reaching into the sun, plus the
 // transmittance below which the remaining steps cannot contribute anything.
 #define CLOUDS_STEPS 64
