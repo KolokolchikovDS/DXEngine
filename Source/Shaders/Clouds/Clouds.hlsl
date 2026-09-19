@@ -97,8 +97,8 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     sceneDistance            = viewDepth / max(dot(rayDirection, viewForward), 1e-3f) * ATMOSPHERE_WORLD_TO_KM;
   }
 
-  const CloudResources resources{g_cloudNoiseShape, g_cloudNoiseDetail, g_cloudWeatherMap,
-                                 g_atmosphereTransmittance, g_linearWrapSampler, g_linearClampSampler};
+  const CloudResources resources = {g_cloudNoiseShape, g_cloudNoiseDetail, g_cloudWeatherMap,
+                                    g_atmosphereTransmittance, g_linearWrapSampler, g_linearClampSampler};
 
   float layerMidDistance = 0.0f;
   float4 current = cloudRayMarch(resources,

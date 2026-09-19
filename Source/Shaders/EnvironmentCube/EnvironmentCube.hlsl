@@ -54,8 +54,8 @@ void CS(uint3 dtid : SV_DispatchThreadID)
   // The same composite the background pass makes, on the same terms: the layer takes what it covers
   // out of the sky and adds what it scatters back. The bake has no history to blend against, so the
   // march starts dead centre in its first step instead of dithering.
-  const CloudResources resources{g_cloudNoiseShape, g_cloudNoiseDetail, g_cloudWeatherMap,
-                                 g_atmosphereTransmittance, g_linearWrapSampler, g_linearClampSampler};
+  const CloudResources resources = {g_cloudNoiseShape, g_cloudNoiseDetail, g_cloudWeatherMap,
+                                    g_atmosphereTransmittance, g_linearWrapSampler, g_linearClampSampler};
   float layerMidDistance = 0.0f;
   const float4 clouds = cloudRayMarch(resources,
                                       planetPosition,
