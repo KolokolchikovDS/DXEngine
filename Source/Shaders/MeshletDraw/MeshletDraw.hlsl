@@ -40,6 +40,7 @@ Texture2D<float> g_ssaoHistory : register(t10);
 TextureCube<float4> g_environmentRadiance : register(t11);
 TextureCube<float4> g_environmentIrradiance : register(t12);
 Texture2D<float4> g_sceneColorCopy : register(t13);
+StructuredBuffer<float> g_hzbPrev : register(t14);
 
 struct MeshOutput
 {
@@ -538,8 +539,11 @@ PSOutput PS(PixelInput input)
     ao                     = computeOcclusion(occlusionTexel, material.occlusionStrength);
   }
 
-  // Previous frame's SSAO (one frame lag, like the HZB): bilinear is the only filtering (full-res target).
-  // Sampled with motion reprojection: without it thin close geometry swims a full halo width per frame.
+  // Previous frame's SSAO (one frame lag, like the HZB), sampled with motion reprojection:
+  // without it thin close geometry swims a full halo width per frame. The history tap is bilinear,
+  // so at a silhouette it straddles the previous frame's foreground and background and bleeds the
+  // background's ao = 1 onto the edge (a white fringe). Validate against last frame's HZB (level 0
+  // is full-res reversed depth, larger = closer) and fall back to unoccluded on a depth mismatch.
   float ssaoFactor = 1.0f;
   if (g_frameData.ssaoEnabled != 0)
   {
@@ -549,7 +553,23 @@ PSOutput PS(PixelInput input)
       float2 prevNdc = prevClip.xy / prevClip.w;
       float2 prevUv  = float2(prevNdc.x * 0.5f + 0.5f, 0.5f - prevNdc.y * 0.5f);
       if (all(prevUv >= 0.0f) && all(prevUv <= 1.0f))
-        ssaoFactor = g_ssaoHistory.Sample(g_linearClampSampler, prevUv);
+      {
+        const float2 hzbSize   = g_frameData.hzbResolution;
+        const uint2 hzbTexel   = min(uint2(prevUv * hzbSize), uint2(hzbSize) - uint2(1, 1));
+        const float prevDepth  = 1.0f - g_hzbPrev[hzbTexel.y * uint(hzbSize.x) + hzbTexel.x];
+
+        float4 curClip     = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.viewProj);
+        const float curDepth = curClip.z / max(curClip.w, 1e-6f);
+
+        // Metric comparison in view space: the NDC encoding compresses distance, so a fixed NDC
+        // epsilon would be hair-trigger far away and blind up close. 5 cm + 5 % absorbs
+        // reprojection jitter on the same surface; a foreground/background mix at a silhouette
+        // misses by meters.
+        const float prevViewDepth = viewDepthFromGBuffer(prevDepth, CAMERA_Z_NEAR, CAMERA_Z_FAR);
+        const float curViewDepth  = viewDepthFromGBuffer(saturate(curDepth), CAMERA_Z_NEAR, CAMERA_Z_FAR);
+        if (abs(prevViewDepth - curViewDepth) <= max(0.05f, 0.05f * curViewDepth))
+          ssaoFactor = g_ssaoHistory.Sample(g_linearClampSampler, prevUv);
+      }
     }
   }
   ao = applySsao(ao, ssaoFactor);

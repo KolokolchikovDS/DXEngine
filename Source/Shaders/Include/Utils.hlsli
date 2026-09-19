@@ -37,6 +37,15 @@ float4 packViewNormal(float3 normalW, float4x4 viewMatrix)
   return float4(normalV * 0.5f + 0.5f, 1.0f);
 }
 
+// Linear view depth (meters) from a [0, 1] depth buffer tap, for the left handed perspective
+// camera the engine builds (createPerspectiveFovLH, the far plane lands on 1). Same formula as
+// viewDepthFromBuffer in Atmosphere.hlsli, kept here so the lit passes can validate history
+// reprojections without pulling the whole atmosphere model in.
+float viewDepthFromGBuffer(float depth, float nearPlane, float farPlane)
+{
+  return nearPlane * farPlane / max(farPlane - depth * (farPlane - nearPlane), 1e-6f);
+}
+
 float4x4 buildWorldMatrix(float3 position, float4 rotation, float3 scale)
 {
   float x = rotation.x;
