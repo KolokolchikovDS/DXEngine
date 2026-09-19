@@ -13,12 +13,14 @@ cbuffer ConstantBuffer : register(b0)
 
 Texture2D<float4> g_atmosphereTransmittance : register(t0);
 Texture2D<float4> g_atmosphereSkyView : register(t1);
+Texture2D<float4> g_clouds : register(t2);
 SamplerState g_linearClampSampler : register(s0);
 
 struct SkyOutput
 {
   float4 position : SV_POSITION;
   float3 farCorner : TEXCOORD0;
+  float2 uv : TEXCOORD1;
 };
 
 // Fullscreen triangle at the far plane. Its vertices sit at the clip positions (-1,-1), (3,-1)
@@ -37,6 +39,7 @@ SkyOutput VS(uint vertexId : SV_VertexID)
   SkyOutput output;
   output.position  = float4(clip, 1.0f, 1.0f);
   output.farCorner = farPlanePosition(g_frameData.renderCamera, screenUv);
+  output.uv        = screenUv;
   return output;
 }
 
@@ -70,6 +73,13 @@ float4 PS(SkyOutput input) : SV_TARGET
                             illuminance,
                             g_atmosphereTransmittance,
                             g_linearClampSampler);
+
+  // The cloud march ran before this pass: it holds the light the clouds scatter toward the camera
+  // in rgb and, in alpha, what they leave of everything behind them. The composite is then the
+  // physical one - the sky, dimmed by the clouds, plus the light they scattered on the way to the
+  // eye - and where the ray met no cloud at all the buffer is the identity.
+  const float4 clouds = g_clouds.SampleLevel(g_linearClampSampler, input.uv, 0.0f);
+  color = color * clouds.a + clouds.rgb;
 
   return float4(color, 1.0f);
 }

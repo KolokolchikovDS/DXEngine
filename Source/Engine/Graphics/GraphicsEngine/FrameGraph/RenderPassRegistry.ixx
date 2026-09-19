@@ -68,6 +68,10 @@ namespace gfx
     registerMeshletDrawArgsPass(builder, frameGraph);
     registerMeshletDrawPass(builder, frameGraph);
 
+    // The cloud march reads the depth of the early opaque pass and the sky background composites
+    // its result, so it lands between the two.
+    registerCloudsPass(builder, frameGraph);
+
     // Background: fills what the early opaque pass left empty, before the late pass adds
     // its geometry and the transparents blend over it.
     registerSkyBackgroundPass(builder, frameGraph);

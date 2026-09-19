@@ -17,6 +17,10 @@ namespace gfx
     // before anything that samples the cloud field.
     CloudNoise,
 
+    // The march over the cloud layer: the light the clouds scatter and what they leave of what is
+    // behind them, before the background composites it.
+    Clouds,
+
     // Brute-force shadow wave (scratch buffers, consumed by the shadow depth passes).
     InstanceCullShadow,
     MeshletCullArgsShadow,

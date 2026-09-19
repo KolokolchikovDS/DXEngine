@@ -91,6 +91,10 @@ namespace gfx
     // variation, all raw noise fields that the march shapes into the density of the layer.
     CloudWeatherMap,
 
+    // Cloud buffer of the march, render size divided by CLOUDS_RESOLUTION_DIVISOR: rgb carries the
+    // light the clouds scatter toward the camera, alpha what they leave of everything behind them.
+    CloudsColor,
+
     // Bloom pyramid, render size divided by BLOOM_RESOLUTION_DIVISOR: the down chain holds the bright
     // pass and its downsamples, the up chain the accumulation the tonemap adds to the scene color.
     BloomDown,
@@ -158,6 +162,13 @@ namespace gfx
       auto& sceneColorCopy = m_textures.at(ETextureInstance::SceneColorCopy);
       if (sceneColorCopy.width() != renderWidth || sceneColorCopy.height() != renderHeight)
         sceneColorCopy.resize(renderWidth, renderHeight);
+
+      // The cloud march works in render size through its divisor; the sky background upsamples it.
+      const uint32 cloudsWidth  = std::max(1u, renderWidth / CLOUDS_RESOLUTION_DIVISOR);
+      const uint32 cloudsHeight = std::max(1u, renderHeight / CLOUDS_RESOLUTION_DIVISOR);
+      auto& cloudsColor = m_textures.at(ETextureInstance::CloudsColor);
+      if (cloudsColor.width() != cloudsWidth || cloudsColor.height() != cloudsHeight)
+        cloudsColor.resize(cloudsWidth, cloudsHeight);
     }
 
     size_t totalMemoryBytes() const

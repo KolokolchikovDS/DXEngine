@@ -136,13 +136,82 @@
 
 // ---------- Clouds ----------
 // The cloud field is procedural: three textures are generated once on the GPU at startup (see
-// CloudNoisePass) and tile over world space - a base shape noise whose red channel is the
-// Perlin-Worley base and whose green, blue and alpha channels are Worley fbm octaves (the height
-// profile of a cloud picks between them), a detail noise that erodes the cloud edges at a much
+// CloudsPass) and tile over world space - a base shape noise whose red channel is the gradient
+// noise (the mass of a cloud) and whose green, blue and alpha channels are cell noise octaves (the
+// billows, eroded into it by the march), a detail noise that frays the cloud edges at a much
 // higher frequency, and a weather map holding the coverage and the cloud type.
 #define CLOUDS_NOISE_SHAPE_SIZE 128
 #define CLOUDS_NOISE_DETAIL_SIZE 32
 #define CLOUDS_WEATHER_MAP_SIZE 512
+
+// The layer the clouds live in, kilometers above the ground. It is crossed in planet centric
+// space, so the deck bends with the planet the way the atmosphere does.
+#define CLOUDS_LAYER_BOTTOM_KM 1.6f
+#define CLOUDS_LAYER_TOP_KM 4.0f
+
+// World size of one tile of the generated fields, kilometers: the base shape carves the billows,
+// the detail noise frays their edges at a much smaller tile, the weather map holds the gaps
+// between whole cloud fields. The shape tile has to stay a few times the height of the layer, so
+// that a billow has a foot, a body and a top instead of being a column of one density.
+#define CLOUDS_SHAPE_TILE_KM 10.0f
+#define CLOUDS_DETAIL_TILE_KM 1.2f
+#define CLOUDS_WEATHER_TILE_KM 160.0f
+
+// Sky fraction: the coverage field of the weather map is stretched over this share of the sky, and
+// CLOUDS_COVERAGE_SPAN is how far above that threshold the field has to rise before the sky is
+// fully covered.
+#define CLOUDS_COVERAGE 0.60f
+#define CLOUDS_COVERAGE_SPAN 0.20f
+// Weight of the cell noise when it erodes the gradient noise into billows. At full weight the cell
+// noise eats the soft edges of the gradient field away and the sky is left with holes that no
+// coverage can fill.
+#define CLOUDS_SHAPE_EROSION 0.6f
+// How much of the layer's height the dense part of a cloud fills, by cloud type: a stratus deck is
+// a thin sheet low in the layer, a cumulus reaches most of the way up. The density fades in and
+// out over CLOUDS_PROFILE_FADE of the layer's height.
+#define CLOUDS_PROFILE_TOP_STRATUS 0.5f
+#define CLOUDS_PROFILE_TOP_CUMULUS 0.95f
+#define CLOUDS_PROFILE_FADE 0.3f
+// The cell noise octaves of the base shape blend over this many height fractions, which is what
+// makes a billow wide at its foot and narrow at its top.
+#define CLOUDS_SHAPE_HEIGHT_BLEND 2.0f
+// Erosion of the cloud edges by the detail noise (1 erodes a billow edge away completely), and the
+// share of the coverage the fine variation of the weather map takes away at its darkest.
+#define CLOUDS_DETAIL_STRENGTH 0.2f
+#define CLOUDS_VARIATION_FLOOR 0.4f
+
+// Extinction of the medium at full density, per kilometer: the density the noise fields carry is a
+// relative one, so this is what turns it into an optical depth that a few hundred meters of cloud
+// are opaque through.
+#define CLOUDS_EXTINCTION 6.0f
+// March budget: steps of the view ray and of the light march reaching into the sun, plus the
+// transmittance below which the remaining steps cannot contribute anything.
+#define CLOUDS_STEPS 64
+#define CLOUDS_LIGHT_STEPS 6
+#define CLOUDS_TRANSMITTANCE_EPSILON 0.01f
+// The march is the most expensive pass in the frame, so it covers the render size divided by this
+// and the sky background upsamples its result.
+#define CLOUDS_RESOLUTION_DIVISOR 2
+
+// Phase function of the droplets: two Henyey-Greenstein lobes for the forward and the back
+// scattering, blended, and the share of an isotropic phase mixed into the result - a cloud is not
+// a mirror, and a purely forward lobe leaves the side facing away from the sun black.
+#define CLOUDS_PHASE_FORWARD_G 0.8f
+#define CLOUDS_PHASE_BACK_G -0.15f
+#define CLOUDS_PHASE_ISOTROPIC 0.5f
+// Powder: the light that scatters back out of the face it entered has shorter paths inside the
+// medium than the light that crosses it, which is what keeps a thin edge from reading as a solid
+// block. The scale is in units of the (normalised) density, the strength blends the term in.
+#define CLOUDS_POWDER_SCALE 3.0f
+#define CLOUDS_POWDER_STRENGTH 1.0f
+// Ambient light of a cloud: the multiple scattering table of the atmosphere at the sample's
+// altitude stands in for the light a cloud gathers from the sky and from its own neighbourhood.
+// The cloud's own light transport - a transport table of the cloud medium - is the follow-up this
+// stands in for.
+#define CLOUDS_AMBIENT 3.0f
+// Samples of the atmosphere between the camera and the layer: its transmittance dims and tints the
+// cloud the way the aerial perspective dims the geometry behind it.
+#define CLOUDS_AIR_TRANSMITTANCE_SAMPLES 8
 
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.

@@ -33,6 +33,7 @@ namespace gfx
         case ERenderPassInstance::AtmosphereFog:        return "Atmosphere";
         // Likewise the cloud generation passes and the march over them.
         case ERenderPassInstance::CloudNoise:           return "Clouds";
+        case ERenderPassInstance::Clouds:               return "Clouds";
         case ERenderPassInstance::InstanceCullShadow:   return "InstanceCull";
         case ERenderPassInstance::MeshletCullArgsShadow: return "MeshletCullArgs";
         case ERenderPassInstance::MeshletCullShadow:    return "MeshletCull";

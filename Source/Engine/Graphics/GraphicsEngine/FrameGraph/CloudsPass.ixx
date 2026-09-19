@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/EngineSettings.h>
+#include <Core/CheckMacros.h>
 export module Engine.Graphics.CloudsPassRegistry;
 
 import Engine.Graphics.RenderPassCommon;
@@ -13,9 +14,10 @@ namespace gfx
 {
   namespace
   {
-    // Group sizes of the generation shaders.
+    // Group sizes of the generation shaders and of the march.
     constexpr uint32 c_noiseGroupSize   = 4;
     constexpr uint32 c_weatherGroupSize = 8;
+    constexpr uint32 c_marchGroupSize   = 8;
 
     constexpr uint32 groupCount(uint32 size, uint32 groupSize)
     {
@@ -87,5 +89,38 @@ namespace gfx
 
       frameGraph.addPass(ERenderPassInstance::CloudNoise, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
     }
+  }
+
+  // The march over the layer the camera looks at, one thread per pixel of the cloud buffer. It runs
+  // after the early opaque pass - whose depth cuts the ray off at the geometry - and before the sky
+  // background, which composites what it leaves behind.
+  export void registerCloudsPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    // t0 transmittance, t1 multiple scattering (which Atmosphere.hlsli declares on its own), then
+    // the depth, the three generated cloud fields and the samplers, in the order the shader has them.
+    CRenderPassDesc passDesc{ERenderPassInstance::Clouds, ERenderPassType::Compute, "Clouds"};
+    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
+            .addResource(textureSrvDesc(ETextureInstance::AtmosphereMultiScattering))
+            .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+            .addResource(textureSrvDesc(ETextureInstance::CloudNoiseShape))
+            .addResource(textureSrvDesc(ETextureInstance::CloudNoiseDetail))
+            .addResource(textureSrvDesc(ETextureInstance::CloudWeatherMap))
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp))
+            .addResource(samplerDesc(ESamplerInstance::LinearWrap))
+            .addResource(textureUavDesc(ETextureInstance::CloudsColor));
+
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
+    {
+      const auto texture = pass.resourceManager().textureHandle(ETextureInstance::CloudsColor);
+      CHECK(texture != nullptr)
+      const auto& desc = texture->getDesc();
+
+      cmdList->setComputeState(createComputeState(pass));
+      cmdList->dispatch(groupCount(desc.width, c_marchGroupSize), groupCount(desc.height, c_marchGroupSize), 1);
+    };
+
+    frameGraph.addPass(ERenderPassInstance::Clouds, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
   }
 }

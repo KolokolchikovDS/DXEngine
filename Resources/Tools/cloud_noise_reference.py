@@ -1,13 +1,14 @@
-"""Independent CPU reference for the DXEngine procedural cloud noise.
+"""Independent CPU reference for the DXEngine procedural cloud noise and layer.
 
-Mirrors Source/Shaders/Include/Clouds.hlsli and the three generation shaders in numpy: the same
-integer hash, the same wrapping lattice, the same octave weights, so the generated textures can be
-checked against numbers that come from a completely different implementation. The noise
-frequencies are parsed from the shaders themselves and the texture sizes from EngineSettings.h,
-so the two cannot drift.
+Mirrors Source/Shaders/Include/Clouds.hlsli and the generation shaders in numpy: the same integer
+hash, the same wrapping lattice, the same octave weights, so the generated textures and the density
+the march walks through can be checked against numbers that come from a completely different
+implementation. The noise frequencies are parsed from the shaders themselves and the layer, the
+coverage and the extinction from EngineSettings.h, so the two cannot drift.
 
 Usage:
   python cloud_noise_reference.py                    # statistics and tiling checks
+  python cloud_noise_reference.py --layer            # vertical columns through the cloud layer
   python cloud_noise_reference.py --image out.png    # + one slice of each generated field
 """
 
@@ -144,16 +145,15 @@ def perlin_fbm(position: np.ndarray, frequency: int, octaves: int) -> np.ndarray
   return np.clip(value + np.float32(0.5), np.float32(0.0), np.float32(1.0))
 
 
-def perlin_worley(position: np.ndarray, frequency: int) -> np.ndarray:
-  gradient = perlin_fbm(position, frequency, 4)
-  cells = worley_fbm(position, frequency)
-  return np.clip((gradient - cells) / np.maximum(np.float32(1.0) - cells, np.float32(1e-4)), np.float32(0.0), np.float32(1.0))
+def base_shape(gradient: np.ndarray, cells: np.ndarray) -> np.ndarray:
+  eroded = cells * np.float32(SETTINGS["CLOUDS_SHAPE_EROSION"])
+  return np.clip((gradient - eroded) / np.maximum(np.float32(1.0) - eroded, np.float32(1e-4)), np.float32(0.0), np.float32(1.0))
 
 
 def shape_field(position: np.ndarray) -> np.ndarray:
   frequency = shader_constant("CloudNoiseShape.hlsl", "c_shapeFrequency")
   return np.stack(
-      [perlin_worley(position, frequency),
+      [perlin_fbm(position, frequency, 4),
        worley_fbm(position, frequency),
        worley_fbm(position, frequency * 2),
        worley_fbm(position, frequency * 4)],
@@ -180,7 +180,7 @@ def weather_field(position: np.ndarray) -> np.ndarray:
 
 
 FIELDS = {
-    "shape": (shape_field, ("r perlin-worley", "g cell fbm", "b cell fbm x2", "a cell fbm x4")),
+    "shape": (shape_field, ("r gradient fbm", "g cell fbm", "b cell fbm x2", "a cell fbm x4")),
     "detail": (detail_field, ("r cell fbm", "g cell fbm x2", "b cell fbm x4", "a -")),
     "weather": (weather_field, ("r coverage", "g cloud type", "b fine coverage", "a -")),
 }
@@ -189,6 +189,80 @@ FIELDS = {
 def random_positions(count: int, seed: int) -> np.ndarray:
   generator = np.random.default_rng(seed)
   return generator.random((count, 3), dtype=np.float32)
+
+
+def height_gradient(height_fraction: np.ndarray, type_field: np.ndarray) -> np.ndarray:
+  top = np.float32(SETTINGS["CLOUDS_PROFILE_TOP_STRATUS"]) + type_field * (
+      np.float32(SETTINGS["CLOUDS_PROFILE_TOP_CUMULUS"]) - np.float32(SETTINGS["CLOUDS_PROFILE_TOP_STRATUS"]))
+  fade = np.float32(SETTINGS["CLOUDS_PROFILE_FADE"])
+  fade_in = np.clip(height_fraction / fade, 0.0, 1.0)
+  fade_out = np.clip((height_fraction - (top - fade)) / fade, 0.0, 1.0)
+  return fade_in * fade_in * (3.0 - 2.0 * fade_in) * (1.0 - fade_out * fade_out * (3.0 - 2.0 * fade_out))
+
+
+def column_density(world_xz: np.ndarray, heights: np.ndarray, weather: np.ndarray) -> np.ndarray:
+  """Density of the layer along vertical columns, in [0, 1], without the detail erosion: the march
+  adds that on top of it and it only ever removes density. `weather` carries the columns of the
+  weather map the density is gated by (coverage, cloud type, fine variation)."""
+  columns = len(world_xz)
+  heights_km = SETTINGS["CLOUDS_LAYER_BOTTOM_KM"] + heights * (
+      SETTINGS["CLOUDS_LAYER_TOP_KM"] - SETTINGS["CLOUDS_LAYER_BOTTOM_KM"])
+
+  world = np.stack([
+      np.repeat(world_xz[:, 0], len(heights)),
+      np.tile(heights_km, columns).astype(np.float32),
+      np.repeat(world_xz[:, 1], len(heights)),
+  ], axis=1)
+
+  shape = shape_field(world / np.float32(SETTINGS["CLOUDS_SHAPE_TILE_KM"] * 1000.0))
+  height_fraction = np.tile(heights, columns).astype(np.float32)
+  type_field = np.repeat(weather[:, 1], len(heights))
+
+  # The cell octave the height asks for, eroded into the gradient noise of the red channel.
+  mid_blend = np.clip(height_fraction * SETTINGS["CLOUDS_SHAPE_HEIGHT_BLEND"], 0.0, 1.0)
+  high_blend = np.clip(height_fraction * SETTINGS["CLOUDS_SHAPE_HEIGHT_BLEND"] - 1.0, 0.0, 1.0)
+  cells = (np.float32(1.0) - mid_blend) * shape[:, 1] + mid_blend * (
+      (np.float32(1.0) - high_blend) * shape[:, 2] + high_blend * shape[:, 3])
+
+  coverage = np.clip((np.repeat(weather[:, 0], len(heights)) - (np.float32(1.0) - SETTINGS["CLOUDS_COVERAGE"])) /
+                     SETTINGS["CLOUDS_COVERAGE_SPAN"], 0.0, 1.0)
+  variation_floor = np.float32(SETTINGS["CLOUDS_VARIATION_FLOOR"])
+  coverage = coverage * (variation_floor + (np.float32(1.0) - variation_floor) * np.repeat(weather[:, 2], len(heights)))
+
+  density = base_shape(shape[:, 0], cells)
+  density = np.clip((density - (np.float32(1.0) - coverage)) / np.maximum(coverage, np.float32(1e-4)), 0.0, 1.0)
+  density = density * height_gradient(height_fraction, type_field)
+  return density.reshape(columns, len(heights))
+
+
+def report_layer(columns: int = 2048, steps: int = 64) -> None:
+  heights = (np.arange(steps, dtype=np.float32) + np.float32(0.5)) / np.float32(steps)
+  generator = np.random.default_rng(2024)
+  weather_tile_meters = np.float32(SETTINGS["CLOUDS_WEATHER_TILE_KM"] * 1000.0)
+  world_xz = generator.random((columns, 2), dtype=np.float32) * weather_tile_meters
+
+  # The weather map is indexed in tiles of the world, so its coordinates are the world ones over
+  # that tile; the shape noise is indexed in tiles of its own (CLOUDS_SHAPE_TILE_KM).
+  weather_uv = world_xz / weather_tile_meters
+  weather = weather_field(np.stack([weather_uv[:, 0], weather_uv[:, 1], np.full(columns, 0.5, dtype=np.float32)], axis=1))
+
+  thickness_km = SETTINGS["CLOUDS_LAYER_TOP_KM"] - SETTINGS["CLOUDS_LAYER_BOTTOM_KM"]
+  density = column_density(world_xz, heights, weather)
+  optical_depth = density.sum(axis=1) * np.float32(thickness_km / steps) * np.float32(SETTINGS["CLOUDS_EXTINCTION"])
+  transmittance = np.exp(-optical_depth)
+
+  print(f"layer {SETTINGS['CLOUDS_LAYER_BOTTOM_KM']:.1f} to {SETTINGS['CLOUDS_LAYER_TOP_KM']:.1f} km, "
+        f"coverage {SETTINGS['CLOUDS_COVERAGE']:.2f} over a span of {SETTINGS['CLOUDS_COVERAGE_SPAN']:.2f}, "
+        f"extinction {SETTINGS['CLOUDS_EXTINCTION']:.2f} /km,")
+  print(f"  overlay {SETTINGS['CLOUDS_NOISE_SHAPE_SIZE']:.0f}^3 shape, {SETTINGS['CLOUDS_NOISE_DETAIL_SIZE']:.0f}^3 detail, "
+        f"{SETTINGS['CLOUDS_WEATHER_MAP_SIZE']:.0f}^2 weather over a {SETTINGS['CLOUDS_SHAPE_TILE_KM']:.1f} / "
+        f"{SETTINGS['CLOUDS_DETAIL_TILE_KM']:.1f} / {SETTINGS['CLOUDS_WEATHER_TILE_KM']:.0f} km tile,")
+  print(f"  {columns} vertical columns x {steps} steps:")
+  print(f"  columns with any cloud   {(optical_depth > 0.1).mean() * 100:5.1f} %")
+  print(f"  columns that hide the sun {(optical_depth > 2.0).mean() * 100:5.1f} %  (optical depth above 2, transmittance below {np.exp(-2.0):.2f})")
+  print(f"  optical depth            mean {optical_depth.mean():.2f}  median {np.median(optical_depth):.2f}  "
+        f"p95 {np.percentile(optical_depth, 95):.2f}  max {optical_depth.max():.2f}")
+  print(f"  vertical transmittance   mean {transmittance.mean():.3f}  min {transmittance.min():.3f}")
 
 
 def report_statistics() -> None:
@@ -251,6 +325,7 @@ def main() -> None:
   parser.add_argument("--image", type=Path, help="write one slice of each generated field to this PNG")
   parser.add_argument("--size", type=int, default=256, help="slice resolution of --image")
   parser.add_argument("--depth", type=float, default=0.25, help="position of the slice on the third axis")
+  parser.add_argument("--layer", action="store_true", help="report vertical columns through the cloud layer")
   arguments = parser.parse_args()
 
   print(f"texture sizes: shape {SETTINGS['CLOUDS_NOISE_SHAPE_SIZE']:.0f}^3, "
@@ -258,6 +333,8 @@ def main() -> None:
         f"weather {SETTINGS['CLOUDS_WEATHER_MAP_SIZE']:.0f}^2")
   report_statistics()
   report_tiling()
+  if arguments.layer:
+    report_layer()
   if arguments.image:
     write_slices(arguments.image, arguments.size, np.float32(arguments.depth))
 

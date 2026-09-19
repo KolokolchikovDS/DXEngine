@@ -159,6 +159,20 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   cloudWeatherMapDesc.keepInitialState = true;
   textureInserter(ETextureInstance::CloudWeatherMap, textureCreator(cloudWeatherMapDesc));
 
+  // Cloud buffer of the march (render sized through its divisor, see resizeRenderTextures). Its
+  // initial content is "no clouds": nothing scattered and everything behind untouched.
+  auto cloudsColorDesc = nvrhi::TextureDesc{};
+  cloudsColorDesc.width            = std::max(1u, static_cast<uint32>(window.width) / CLOUDS_RESOLUTION_DIVISOR);
+  cloudsColorDesc.height           = std::max(1u, static_cast<uint32>(window.height) / CLOUDS_RESOLUTION_DIVISOR);
+  cloudsColorDesc.format           = nvrhi::Format::RGBA16_FLOAT;
+  cloudsColorDesc.debugName        = "CloudsColor";
+  cloudsColorDesc.isRenderTarget   = false;
+  cloudsColorDesc.isUAV            = true;
+  cloudsColorDesc.clearValue       = nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f);
+  cloudsColorDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  cloudsColorDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::CloudsColor, textureCreator(cloudsColorDesc));
+
   // Bloom pyramid. Both chains carry BLOOM_MIPS + 1 levels: the down chain keeps the bright pass and
   // its downsamples, the up chain accumulates them plus the smallest level the down chain ends in.
   auto makeBloomDesc = [](const char* name, uint32 width, uint32 height)

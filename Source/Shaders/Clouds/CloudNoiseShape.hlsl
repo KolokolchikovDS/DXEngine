@@ -1,8 +1,9 @@
 #include <Include/Clouds.hlsli>
 
-// Base shape cube of the cloud noise: the Perlin-Worley base in red and the cell noise fbm in
-// green, blue and alpha. The height profile of a cloud picks between those three channels, so the
-// whole vertical structure of a billow comes out of a single texture fetch.
+// Base shape cube of the cloud noise: the gradient noise in red, the cell noise fbm in green, blue
+// and alpha. The march carves the cell octaves into the gradient field to build a billow, and the
+// height of the sample picks which octave does the carving, so the whole vertical structure of a
+// cloud comes out of a single texture fetch.
 static const uint c_shapeFrequency = 4;
 
 RWTexture3D<float4> g_cloudNoiseShape : register(u0);
@@ -21,7 +22,7 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   const float3 position = (float3(dispatchThreadId) + 0.5f) / float(width);
 
   float4 noise;
-  noise.r = cloudPerlinWorley(position, c_shapeFrequency);
+  noise.r = cloudPerlinFbm(position, c_shapeFrequency, 4);
   noise.g = cloudWorleyFbm(position, c_shapeFrequency);
   noise.b = cloudWorleyFbm(position, c_shapeFrequency * 2);
   noise.a = cloudWorleyFbm(position, c_shapeFrequency * 4);
