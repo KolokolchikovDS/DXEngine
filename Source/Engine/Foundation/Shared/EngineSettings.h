@@ -199,6 +199,12 @@
 // The march is the most expensive pass in the frame, so it covers the render size divided by this
 // and the sky background upsamples its result.
 #define CLOUDS_RESOLUTION_DIVISOR 2
+// The march dithers its first step per pixel to trade banding for noise, and the cloud buffer keeps
+// the last frames around: CLOUDS_TEMPORAL_BLEND is the weight the new frame gets when the history
+// still describes the same cloud, and CLOUDS_TEMPORAL_REJECTION the transmittance difference at
+// which the history is dropped instead (a disocclusion, or a cloud that left the pixel).
+#define CLOUDS_TEMPORAL_BLEND 0.1f
+#define CLOUDS_TEMPORAL_REJECTION 0.15f
 
 // Phase function of the droplets: two Henyey-Greenstein lobes for the forward and the back
 // scattering, blended, and the share of an isotropic phase mixed into the result - a cloud is not

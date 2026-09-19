@@ -95,6 +95,10 @@ namespace gfx
     // light the clouds scatter toward the camera, alpha what they leave of everything behind them.
     CloudsColor,
 
+    // The same buffer as it stood at the end of the previous frame: the march blends the new frame
+    // into it, which is what averages the dithering of the march away.
+    CloudsHistory,
+
     // Bloom pyramid, render size divided by BLOOM_RESOLUTION_DIVISOR: the down chain holds the bright
     // pass and its downsamples, the up chain the accumulation the tonemap adds to the scene color.
     BloomDown,
@@ -164,11 +168,16 @@ namespace gfx
         sceneColorCopy.resize(renderWidth, renderHeight);
 
       // The cloud march works in render size through its divisor; the sky background upsamples it.
+      // The history it blends against is the same size, and the pass that copies one into the other
+      // runs before the sky background reads the result.
       const uint32 cloudsWidth  = std::max(1u, renderWidth / CLOUDS_RESOLUTION_DIVISOR);
       const uint32 cloudsHeight = std::max(1u, renderHeight / CLOUDS_RESOLUTION_DIVISOR);
-      auto& cloudsColor = m_textures.at(ETextureInstance::CloudsColor);
-      if (cloudsColor.width() != cloudsWidth || cloudsColor.height() != cloudsHeight)
-        cloudsColor.resize(cloudsWidth, cloudsHeight);
+      for (const auto instance : {ETextureInstance::CloudsColor, ETextureInstance::CloudsHistory})
+      {
+        auto& texture = m_textures.at(instance);
+        if (texture.width() != cloudsWidth || texture.height() != cloudsHeight)
+          texture.resize(cloudsWidth, cloudsHeight);
+      }
     }
 
     size_t totalMemoryBytes() const

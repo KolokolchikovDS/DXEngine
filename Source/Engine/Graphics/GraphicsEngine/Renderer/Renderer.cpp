@@ -63,6 +63,9 @@ void gfx::CRenderer::setUpscalerMode(EDlssMode mode)
   m_frameManager.setRenderSize(
       static_cast<int32>(m_dlssManager.renderWidth()),
       static_cast<int32>(m_dlssManager.renderHeight()));
+  // The render size drives the size of the accumulated cloud buffer: whatever it holds belongs to
+  // the size it was accumulated at. The window resize path comes through here as well.
+  m_cloudHistoryValid = false;
 }
 
 void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
@@ -105,6 +108,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.environmentBakePending = m_environmentBakePending;
   context.atmosphereLutsPending  = m_atmosphereLutsPending;
   context.cloudNoisePending      = m_cloudNoisePending;
+  context.cloudHistoryValid      = m_cloudHistoryValid;
 
   // The environment is baked from the sky, so a moved sun has to arm a new bake: the reflections
   // would otherwise keep showing the sky of the day before.
@@ -153,6 +157,8 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   // parameters alone and therefore outlive every later frame.
   m_atmosphereLutsPending = false;
   m_cloudNoisePending     = false;
+  // The frame that just ran is the first content the accumulated cloud buffer has.
+  m_cloudHistoryValid = true;
 
   cmdList->close();
   pDevice->executeCommandList(cmdList);

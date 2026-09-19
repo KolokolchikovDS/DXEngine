@@ -93,32 +93,60 @@ namespace gfx
 
   // The march over the layer the camera looks at, one thread per pixel of the cloud buffer. It runs
   // after the early opaque pass - whose depth cuts the ray off at the geometry - and before the sky
-  // background, which composites what it leaves behind.
+  // background, which composites what it leaves behind. What it writes is blended with the buffer
+  // the previous frames accumulated (CloudsHistory), and a pass right after it turns the result
+  // into the history of the next frame.
   export void registerCloudsPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
-    // t0 transmittance, t1 multiple scattering (which Atmosphere.hlsli declares on its own), then
-    // the depth, the three generated cloud fields and the samplers, in the order the shader has them.
+    // b0 the frame data, b1 the two numbers the march needs that are not in it: the frame index the
+    // dithering walks along and whether the accumulated buffer holds anything. t0 transmittance,
+    // t1 multiple scattering (which Atmosphere.hlsli declares on its own), then the depth, the three
+    // generated cloud fields, the history and the samplers, in the order the shader has them.
     CRenderPassDesc passDesc{ERenderPassInstance::Clouds, ERenderPassType::Compute, "Clouds"};
     passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(pushConstantsDesc(sizeof(uint32) * 2))
             .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
             .addResource(textureSrvDesc(ETextureInstance::AtmosphereMultiScattering))
             .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
             .addResource(textureSrvDesc(ETextureInstance::CloudNoiseShape))
             .addResource(textureSrvDesc(ETextureInstance::CloudNoiseDetail))
             .addResource(textureSrvDesc(ETextureInstance::CloudWeatherMap))
+            .addResource(textureSrvDesc(ETextureInstance::CloudsHistory))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(samplerDesc(ESamplerInstance::PointClamp))
             .addResource(samplerDesc(ESamplerInstance::LinearWrap))
             .addResource(textureUavDesc(ETextureInstance::CloudsColor));
 
-    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
       const auto texture = pass.resourceManager().textureHandle(ETextureInstance::CloudsColor);
       CHECK(texture != nullptr)
       const auto& desc = texture->getDesc();
 
+      const uint32 constants[2] = {static_cast<uint32>(context.counts.frameIndex), context.cloudHistoryValid ? 1u : 0u};
+
       cmdList->setComputeState(createComputeState(pass));
+      cmdList->setPushConstants(constants, sizeof(constants));
       cmdList->dispatch(groupCount(desc.width, c_marchGroupSize), groupCount(desc.height, c_marchGroupSize), 1);
+    };
+
+    frameGraph.addPass(ERenderPassInstance::Clouds, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
+  }
+
+  // The history the next frame blends against: a copy of what the march just resolved. A pixel whose
+  // ray met no cloud at all holds the identity, so a cloud that leaves the picture takes exactly one
+  // frame to leave the accumulation with it.
+  export void registerCloudsHistoryCopyPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    CRenderPassDesc passDesc{ERenderPassInstance::Clouds, ERenderPassType::None, "CloudsHistoryCopy"};
+
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
+    {
+      const auto resolved = pass.resourceManager().textureHandle(ETextureInstance::CloudsColor);
+      const auto history  = pass.resourceManager().textureHandle(ETextureInstance::CloudsHistory);
+      CHECK(resolved != nullptr && history != nullptr)
+
+      cmdList->copyTexture(history, nvrhi::TextureSlice{}, resolved, nvrhi::TextureSlice{});
     };
 
     frameGraph.addPass(ERenderPassInstance::Clouds, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));

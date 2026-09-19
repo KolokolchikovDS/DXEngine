@@ -48,6 +48,9 @@ export namespace gfx
     // Set while the procedural cloud textures still have to be generated. They hold noise and
     // weather, not an asset, so like the tables above this is a one shot per run.
     bool cloudNoisePending = false;
+    // False while the accumulated cloud buffer is empty (the first frame, and every frame after the
+    // render size changed): the march blends the new frame into it instead of accumulating.
+    bool cloudHistoryValid = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;

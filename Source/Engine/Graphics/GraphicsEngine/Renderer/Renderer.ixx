@@ -67,5 +67,7 @@ namespace gfx
     bool m_atmosphereLutsPending = true;
     // The cloud noise and the weather map are generated, not loaded: one shot on the first frame.
     bool m_cloudNoisePending = true;
+    // The accumulated cloud buffer needs a frame to fill, and the render size changing empties it.
+    bool m_cloudHistoryValid = false;
   };
 }

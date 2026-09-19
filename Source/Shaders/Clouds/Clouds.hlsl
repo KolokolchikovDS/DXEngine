@@ -10,6 +10,14 @@ cbuffer ConstantBuffer : register(b0)
   FrameData g_frameData;
 }
 
+// Two numbers the frame data does not carry: which frame this is (the dithering walks along with
+// it) and whether the accumulated buffer of the last frames holds anything worth blending in.
+cbuffer CloudPushConstants : register(b1)
+{
+  uint g_cloudFrameIndex;
+  uint g_cloudHistoryValid;
+}
+
 // Atmosphere.hlsli declares the multiple scattering table at t1 whenever a shader does not opt out
 // of it: the clouds read it as the ambient light of the medium, so that register stays its own.
 Texture2D<float4> g_atmosphereTransmittance : register(t0);
@@ -17,18 +25,20 @@ Texture2D<float> g_sceneDepth : register(t2);
 Texture3D<float4> g_cloudNoiseShape : register(t3);
 Texture3D<float4> g_cloudNoiseDetail : register(t4);
 Texture2D<float4> g_cloudWeatherMap : register(t5);
+Texture2D<float4> g_cloudsHistory : register(t6);
 SamplerState g_linearClampSampler : register(s0);
 SamplerState g_pointClampSampler : register(s1);
 SamplerState g_linearWrapSampler : register(s2);
 RWTexture2D<float4> g_cloudsColor : register(u0);
 
-// Two decorrelated values in [0, 1) per pixel from the R2 sequence: the offset of the march inside
-// its first step and a per pixel rotation for the light march. Low discrepancy rather than random,
-// so the dithering is even and stays put while the camera stands still.
-float2 cloudPixelNoise(uint2 pixel)
+// Offset of the march inside its first step, one value in [0, 1) per pixel. The golden ratio
+// conjugate is what makes the sequence low discrepancy - consecutive values spread evenly over the
+// step - and the pixel hash scatters the phase across the screen. It advances with the frame, so
+// the temporal accumulation can average the dithering away instead of freezing it into the picture.
+float cloudMarchOffset(uint2 pixel, uint frameIndex)
 {
-  const float2 r2Sequence = float2(0.75487766624669276005f, 0.56984029099805326591f);
-  return frac(r2Sequence * float(hash(pixel.x ^ (pixel.y << 16u)) & 0xFFFFu) + 0.5f);
+  const uint sequenceIndex = (hash(pixel.x ^ (pixel.y << 16u)) & 0x3FFu) + (frameIndex & 63u) * 1024u;
+  return frac(float(sequenceIndex) * 0.75487766624669276005f + 0.5f);
 }
 
 // Transmittance of the air between the camera and the layer: the medium the aerial perspective
@@ -55,10 +65,25 @@ float3 cloudAirTransmittance(float3 planetPosition, float3 rayDirection, float d
   return exp(-opticalDepth);
 }
 
+// Where this pixel's ray met the layer, projected with the previous frame's camera: a cloud has no
+// motion of its own, so the camera is the whole story of the reprojection.
+float2 cloudHistoryUv(float3 planetPosition, float3 rayDirection, float distanceKm)
+{
+  const float3 worldPosition = planetToWorldPosition(planetPosition + rayDirection * distanceKm);
+  const float4 previousClip  = mul(float4(worldPosition, 1.0f), g_frameData.prevRenderViewProj);
+  if (previousClip.w <= 0.0f)
+    return float2(-1.0f, -1.0f);
+
+  const float2 previousNdc = previousClip.xy / previousClip.w;
+  return float2(previousNdc.x * 0.5f + 0.5f, 0.5f - previousNdc.y * 0.5f);
+}
+
 // The cloud march. It runs over the render size divided by CLOUDS_RESOLUTION_DIVISOR - it is the
 // most expensive pass in the frame - and writes the light the clouds scatter toward the camera in
 // rgb together with, in alpha, the factor everything behind them is left with, so that the sky
-// background composites the two with a single multiply-add.
+// background composites the two with a single multiply-add. What it writes is blended with the
+// accumulated buffer of the last frames - the march dithers its first step per pixel, and averaging
+// that noise over a handful of frames is what turns the dithering into a smooth gradient.
 [numthreads(8, 8, 1)]
 void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
 {
@@ -69,7 +94,8 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     return;
 
   // Debug views and the night look keep the flat background they have without clouds, exactly like
-  // the sky background pass does.
+  // the sky background pass does. The history follows the identity, so a mode change clears it in
+  // the frame it happens.
   if (g_frameData.renderMode != RENDER_MODE_LIT)
   {
     g_cloudsColor[dispatchThreadId.xy] = float4(0.0f, 0.0f, 0.0f, 1.0f);
@@ -117,12 +143,11 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
                                          g_linearWrapSampler);
 
   const float stepLength   = (marchEnd - marchStart) / float(CLOUDS_STEPS);
-  const float2 pixelNoise  = cloudPixelNoise(dispatchThreadId.xy);
   const float phaseValue   = cloudPhaseValue(dot(rayDirection, sunDirection));
 
   float3 scattering   = 0.0f;
   float transmittance = 1.0f;
-  float distance      = marchStart + stepLength * pixelNoise.x;
+  float distance      = marchStart + stepLength * cloudMarchOffset(dispatchThreadId.xy, g_cloudFrameIndex);
 
   for (uint step = 0; step < CLOUDS_STEPS; ++step, distance += stepLength)
   {
@@ -179,9 +204,25 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
 
   // The air the ray crossed before the layer does not join in what the clouds scatter: it dims the
   // cloud light on its way to the eye and keeps its own share of what stands behind the layer.
-  const float3 airTransmittance       = cloudAirTransmittance(planetPosition, rayDirection, marchStart, atmosphere);
-  const float airTransmittanceScalar  = dot(airTransmittance, float3(1.0f / 3.0f, 1.0f / 3.0f, 1.0f / 3.0f));
+  const float3 airTransmittance      = cloudAirTransmittance(planetPosition, rayDirection, marchStart, atmosphere);
+  const float airTransmittanceScalar = dot(airTransmittance, float3(1.0f / 3.0f, 1.0f / 3.0f, 1.0f / 3.0f));
+  float4 current = float4(airTransmittance * scattering,
+                          1.0f - airTransmittanceScalar * (1.0f - transmittance));
 
-  g_cloudsColor[dispatchThreadId.xy] = float4(airTransmittance * scattering,
-                                              1.0f - airTransmittanceScalar * (1.0f - transmittance));
+  // Blend what this frame found with what the last frames accumulated, looked up where the ray met
+  // the layer back then. The transmittance is the depth of a cloud, so how far the two disagree is
+  // how much of the history came from a cloud that is no longer on this ray.
+  if (g_cloudHistoryValid != 0)
+  {
+    const float2 historyUv = cloudHistoryUv(planetPosition, rayDirection, 0.5f * (marchStart + marchEnd));
+    if (all(historyUv >= 0.0f) && all(historyUv <= 1.0f))
+    {
+      const float4 history      = g_cloudsHistory.SampleLevel(g_linearClampSampler, historyUv, 0.0f);
+      const float agreement     = 1.0f - saturate(abs(history.a - current.a) / CLOUDS_TEMPORAL_REJECTION);
+      const float currentWeight = lerp(1.0f, CLOUDS_TEMPORAL_BLEND, agreement);
+      current = lerp(history, current, currentWeight);
+    }
+  }
+
+  g_cloudsColor[dispatchThreadId.xy] = current;
 }
