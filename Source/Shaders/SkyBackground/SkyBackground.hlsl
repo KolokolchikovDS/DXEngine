@@ -46,18 +46,19 @@ SkyOutput VS(uint vertexId : SV_VertexID)
 }
 
 // One level of the editor grid: the lines of `spacing` metres. Their width is measured in the pixels
-// they land on, so they keep the same weight on screen at any distance, and both their edge and their
-// strength fade smoothly: a pixel that already covers a tenth of the spacing starts to dim the lines
-// it cannot resolve, and by the time it covers a whole spacing they are gone. That is what keeps a
-// grid this large from thickening into a solid band at the horizon, where one direction of the floor
-// is compressed to a few pixels and the other is not.
+// they land on, so they keep the same weight on screen at any distance, and the whole level fades by
+// whichever direction the pixels compress first.
 float gridLevel(float2 position, float spacing, float2 pixelFootprint)
 {
   const float2 toLine    = abs(frac(position / spacing - 0.5f) - 0.5f) * spacing;
   const float2 inPixels  = toLine / max(pixelFootprint, 1e-3f);
   const float2 coverage  = 1.0f - smoothstep(GROUND_GRID_LINE_PIXELS * 0.5f, GROUND_GRID_LINE_PIXELS * 1.5f, inPixels);
-  const float2 weight    = 1.0f - smoothstep(float2(0.0f, 0.0f), float2(spacing, spacing), pixelFootprint);
-  return max(coverage.x * weight.x, coverage.y * weight.y);
+
+  // Both directions fade together: across the view the floor compresses an order of magnitude slower
+  // than it does into it, so a level that keeps the lines running away from the camera lit past the
+  // point where the ones across them are gone turns the distance into a fan of lines to the horizon.
+  const float  fade = 1.0f - smoothstep(0.0f, 1.0f, max(pixelFootprint.x, pixelFootprint.y) / spacing);
+  return max(coverage.x, coverage.y) * fade;
 }
 
 float4 PS(SkyOutput input) : SV_TARGET
