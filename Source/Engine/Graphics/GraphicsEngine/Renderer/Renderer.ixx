@@ -65,5 +65,7 @@ namespace gfx
     // The atmosphere lookup tables depend on the atmosphere parameters alone, so they are built
     // on the first frame and only rebuilt when those change.
     bool m_atmosphereLutsPending = true;
+    // The cloud noise and the weather map are generated, not loaded: one shot on the first frame.
+    bool m_cloudNoisePending = true;
   };
 }

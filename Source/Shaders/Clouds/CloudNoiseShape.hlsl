@@ -1,0 +1,29 @@
+#include <Include/Clouds.hlsli>
+
+// Base shape cube of the cloud noise: the Perlin-Worley base in red and the cell noise fbm in
+// green, blue and alpha. The height profile of a cloud picks between those three channels, so the
+// whole vertical structure of a billow comes out of a single texture fetch.
+static const uint c_shapeFrequency = 4;
+
+RWTexture3D<float4> g_cloudNoiseShape : register(u0);
+
+[numthreads(4, 4, 4)]
+void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
+{
+  uint width  = 0;
+  uint height = 0;
+  uint depth  = 0;
+  g_cloudNoiseShape.GetDimensions(width, height, depth);
+  if (any(dispatchThreadId >= uint3(width, height, depth)))
+    return;
+
+  // Texel centres of the unit cube the noise is defined on.
+  const float3 position = (float3(dispatchThreadId) + 0.5f) / float(width);
+
+  float4 noise;
+  noise.r = cloudPerlinWorley(position, c_shapeFrequency);
+  noise.g = cloudWorleyFbm(position, c_shapeFrequency);
+  noise.b = cloudWorleyFbm(position, c_shapeFrequency * 2);
+  noise.a = cloudWorleyFbm(position, c_shapeFrequency * 4);
+  g_cloudNoiseShape[dispatchThreadId] = noise;
+}

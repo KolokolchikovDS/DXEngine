@@ -13,6 +13,10 @@ namespace gfx
     // built before anything that reads the sky.
     AtmosphereLuts,
 
+    // Procedurally generated cloud textures (base shape, detail noise, weather map); built once
+    // before anything that samples the cloud field.
+    CloudNoise,
+
     // Brute-force shadow wave (scratch buffers, consumed by the shadow depth passes).
     InstanceCullShadow,
     MeshletCullArgsShadow,

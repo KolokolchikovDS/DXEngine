@@ -6,6 +6,7 @@ import Engine.Graphics.DLSS;
 
 import Engine.Graphics.EnvironmentBakePassRegistry;
 import Engine.Graphics.AtmospherePassRegistry;
+import Engine.Graphics.CloudsPassRegistry;
 import Engine.Graphics.SkyBackgroundPassRegistry;
 import Engine.Graphics.InstanceCullPassRegistry;
 import Engine.Graphics.MeshletCullArgsPassRegistry;
@@ -38,6 +39,10 @@ namespace gfx
     // Atmosphere lookup tables first: the sky background, the environment bake and anything
     // else that reads the sky sample them.
     registerAtmospherePasses(builder, frameGraph);
+
+    // The cloud field is procedural noise and weather, generated the same way and just as
+    // unconditionally: the passes early out once the textures hold their content.
+    registerCloudNoisePasses(builder, frameGraph);
 
     // Environment first: the scene draws below sample the baked cubemaps.
     registerEnvironmentBakePass(builder, frameGraph);

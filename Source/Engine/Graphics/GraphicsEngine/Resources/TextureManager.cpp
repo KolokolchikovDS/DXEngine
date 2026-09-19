@@ -126,6 +126,39 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   atmosphereVolumeDesc.clearValue = nvrhi::Color(0.0f, 0.0f, 0.0f, 1.0f);
   textureInserter(ETextureInstance::AtmosphereAerialPerspective, textureCreator(atmosphereVolumeDesc));
 
+  // Cloud noise, generated once on the GPU like the atmosphere tables: three dimensional noises
+  // sampled with a wrapping address mode, so the field tiles over world space.
+  auto makeCloudNoiseDesc = [](const char* name, uint32 size)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.dimension        = nvrhi::TextureDimension::Texture3D;
+    desc.width            = size;
+    desc.height           = size;
+    desc.depth            = size;
+    desc.format           = nvrhi::Format::RGBA8_UNORM;
+    desc.debugName        = name;
+    desc.isRenderTarget   = false;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    return desc;
+  };
+  textureInserter(ETextureInstance::CloudNoiseShape, textureCreator(makeCloudNoiseDesc("CloudNoiseShape", CLOUDS_NOISE_SHAPE_SIZE)));
+  textureInserter(ETextureInstance::CloudNoiseDetail, textureCreator(makeCloudNoiseDesc("CloudNoiseDetail", CLOUDS_NOISE_DETAIL_SIZE)));
+
+  auto cloudWeatherMapDesc = nvrhi::TextureDesc{};
+  cloudWeatherMapDesc.width            = CLOUDS_WEATHER_MAP_SIZE;
+  cloudWeatherMapDesc.height           = CLOUDS_WEATHER_MAP_SIZE;
+  cloudWeatherMapDesc.format           = nvrhi::Format::RGBA8_UNORM;
+  cloudWeatherMapDesc.debugName        = "CloudWeatherMap";
+  cloudWeatherMapDesc.isRenderTarget   = false;
+  cloudWeatherMapDesc.isUAV            = true;
+  cloudWeatherMapDesc.clearValue       = nvrhi::Color(0.0f);
+  cloudWeatherMapDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  cloudWeatherMapDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::CloudWeatherMap, textureCreator(cloudWeatherMapDesc));
+
   // Bloom pyramid. Both chains carry BLOOM_MIPS + 1 levels: the down chain keeps the bright pass and
   // its downsamples, the up chain accumulates them plus the smallest level the down chain ends in.
   auto makeBloomDesc = [](const char* name, uint32 width, uint32 height)

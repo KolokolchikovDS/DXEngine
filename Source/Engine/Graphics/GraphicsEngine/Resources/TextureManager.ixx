@@ -81,6 +81,16 @@ namespace gfx
     // frustum, sampled by the fog pass with the screen position and the scene depth.
     AtmosphereAerialPerspective,
 
+    // Procedural cloud noise, generated once on the GPU (see CloudsPass): the shape cube holds the
+    // Perlin-Worley base noise in red and the Worley fbm octaves in green, blue and alpha, the
+    // detail cube the high frequency noise that erodes the cloud edges.
+    CloudNoiseShape,
+    CloudNoiseDetail,
+
+    // Procedural weather map: red is the coverage, green the cloud type and blue a finer coverage
+    // variation, all raw noise fields that the march shapes into the density of the layer.
+    CloudWeatherMap,
+
     // Bloom pyramid, render size divided by BLOOM_RESOLUTION_DIVISOR: the down chain holds the bright
     // pass and its downsamples, the up chain the accumulation the tonemap adds to the scene color.
     BloomDown,

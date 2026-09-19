@@ -104,6 +104,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
 
   context.environmentBakePending = m_environmentBakePending;
   context.atmosphereLutsPending  = m_atmosphereLutsPending;
+  context.cloudNoisePending      = m_cloudNoisePending;
 
   // The environment is baked from the sky, so a moved sun has to arm a new bake: the reflections
   // would otherwise keep showing the sky of the day before.
@@ -151,6 +152,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   // Same for the atmosphere tables, with the difference that they depend on the atmosphere
   // parameters alone and therefore outlive every later frame.
   m_atmosphereLutsPending = false;
+  m_cloudNoisePending     = false;
 
   cmdList->close();
   pDevice->executeCommandList(cmdList);

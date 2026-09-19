@@ -31,6 +31,8 @@ namespace gfx
         // Every atmosphere pass collapses into one stats row (times are summed).
         case ERenderPassInstance::AtmosphereLuts:       return "Atmosphere";
         case ERenderPassInstance::AtmosphereFog:        return "Atmosphere";
+        // Likewise the cloud generation passes and the march over them.
+        case ERenderPassInstance::CloudNoise:           return "Clouds";
         case ERenderPassInstance::InstanceCullShadow:   return "InstanceCull";
         case ERenderPassInstance::MeshletCullArgsShadow: return "MeshletCullArgs";
         case ERenderPassInstance::MeshletCullShadow:    return "MeshletCull";

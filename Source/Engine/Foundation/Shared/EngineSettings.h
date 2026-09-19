@@ -134,6 +134,16 @@
 // against; the reference implementation's own output sits in the same range.
 #define ATMOSPHERE_SKY_INTENSITY 2.0f
 
+// ---------- Clouds ----------
+// The cloud field is procedural: three textures are generated once on the GPU at startup (see
+// CloudNoisePass) and tile over world space - a base shape noise whose red channel is the
+// Perlin-Worley base and whose green, blue and alpha channels are Worley fbm octaves (the height
+// profile of a cloud picks between them), a detail noise that erodes the cloud edges at a much
+// higher frequency, and a weather map holding the coverage and the cloud type.
+#define CLOUDS_NOISE_SHAPE_SIZE 128
+#define CLOUDS_NOISE_DETAIL_SIZE 32
+#define CLOUDS_WEATHER_MAP_SIZE 512
+
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.
 #define ENVIRONMENT_CUBE_SIZE 512
