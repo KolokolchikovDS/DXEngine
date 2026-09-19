@@ -72,6 +72,12 @@ float4 PS(SkyOutput input) : SV_TARGET
   const float3 sunDirection   = normalize(-g_frameData.sun.directionAndIntensity.xyz);
   const float3 planetPosition = worldToPlanetPosition(cameraPosition);
 
+  // The floor is one sided. A camera that fell under the ground plane looks at the back of it, and
+  // the ground below the horizon is the ground the atmosphere draws there: leave the pixels of the
+  // lower hemisphere to the background instead of hanging a floor over the camera.
+  if (cameraPosition.y <= 0.0f && rayDirection.y <= 0.0f)
+    discard;
+
   const AtmosphereParameters atmosphere = atmosphereParameters();
 
   // The sky table already holds every scattering order the approximation models, so the

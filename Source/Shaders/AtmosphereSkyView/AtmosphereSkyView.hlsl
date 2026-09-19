@@ -28,7 +28,12 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   const AtmosphereParameters atmosphere = atmosphereParameters();
   const float2 uv                       = (float2(dispatchThreadId.xy) + 0.5f) / float2(width, height);
 
-  const float3 planetPosition = worldToPlanetPosition(g_frameData.renderCameraPosition.xyz);
+  // The table describes the sky of a camera at an altitude, and under the ground plane there is none:
+  // the ray geometry below the surface is inside out and turns the horizon and the ground with it.
+  // Clamping to the surface keeps the sky looking like a sky while the camera is under the floor.
+  const float cameraAltitude  = max(g_frameData.renderCameraPosition.y, ATMOSPHERE_PLANET_RADIUS_OFFSET_KM * 1000.0f);
+  const float3 planetPosition = worldToPlanetPosition(
+      float3(g_frameData.renderCameraPosition.x, cameraAltitude, g_frameData.renderCameraPosition.z));
   const float viewHeight      = length(planetPosition);
 
   const float3 sunDirection    = normalize(-g_frameData.sun.directionAndIntensity.xyz);
