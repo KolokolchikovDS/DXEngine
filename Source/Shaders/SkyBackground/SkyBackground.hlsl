@@ -45,23 +45,19 @@ SkyOutput VS(uint vertexId : SV_VertexID)
   return output;
 }
 
-// One level of the editor grid: the lines of `spacing` metres, one pixel wide whatever a pixel
-// covers on the floor. When a pixel grows to cover half the spacing the level starts to fade, so
-// the far lines dissolve into the haze instead of turning the whole distance into one solid line.
+// One level of the editor grid: the lines of `spacing` metres. Their width is measured in the pixels
+// they land on, so they keep the same weight on screen at any distance, and both their edge and their
+// strength fade smoothly: a pixel that already covers a tenth of the spacing starts to dim the lines
+// it cannot resolve, and by the time it covers a whole spacing they are gone. That is what keeps a
+// grid this large from thickening into a solid band at the horizon, where one direction of the floor
+// is compressed to a few pixels and the other is not.
 float gridLevel(float2 position, float spacing, float2 pixelFootprint)
 {
-  const float2 toLine   = abs(frac(position / spacing - 0.5f) - 0.5f) * spacing;
-  const float2 inPixels = toLine / max(pixelFootprint, 1e-3f);
-  const float fade      = 1.0f - smoothstep(0.5f, 1.0f, max(pixelFootprint.x, pixelFootprint.y) / spacing);
-  return (1.0f - saturate(min(inPixels.x, inPixels.y) - 1.0f)) * fade;
-}
-
-// A single line through the origin of one axis, `widthPixels` wide: the same pixel-sized trick, with
-// the footprint measured across the line.
-float axisLevel(float coordinate, float footprint, float widthPixels)
-{
-  const float inPixels = abs(coordinate) / max(footprint, 1e-3f);
-  return 1.0f - saturate(inPixels / max(widthPixels, 1e-3f));
+  const float2 toLine    = abs(frac(position / spacing - 0.5f) - 0.5f) * spacing;
+  const float2 inPixels  = toLine / max(pixelFootprint, 1e-3f);
+  const float2 coverage  = 1.0f - smoothstep(GROUND_GRID_LINE_PIXELS * 0.5f, GROUND_GRID_LINE_PIXELS * 1.5f, inPixels);
+  const float2 weight    = 1.0f - smoothstep(float2(0.0f, 0.0f), float2(spacing, spacing), pixelFootprint);
+  return max(coverage.x * weight.x, coverage.y * weight.y);
 }
 
 float4 PS(SkyOutput input) : SV_TARGET
@@ -124,12 +120,6 @@ float4 PS(SkyOutput input) : SV_TARGET
     const float minor = gridLevel(floorPosition.xz, GROUND_GRID_MINOR_METERS, pixelFootprint);
     const float major = gridLevel(floorPosition.xz, GROUND_GRID_MAJOR_METERS, pixelFootprint);
     color *= 1.0f - max(minor * 0.6f, major) * GROUND_GRID_LINE_DARKNESS;
-
-    // The two lines through the world origin, in an editor's axis colours: x red, z blue.
-    const float axisX = axisLevel(floorPosition.z, pixelFootprint.y, GROUND_GRID_AXIS_PIXELS);
-    const float axisZ = axisLevel(floorPosition.x, pixelFootprint.x, GROUND_GRID_AXIS_PIXELS);
-    color = lerp(color, float3(0.35f, 0.06f, 0.05f), axisX);
-    color = lerp(color, float3(0.05f, 0.09f, 0.35f), axisZ);
   }
 
   return float4(color, 1.0f);
