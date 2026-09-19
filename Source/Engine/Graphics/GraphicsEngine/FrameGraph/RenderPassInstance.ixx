@@ -21,6 +21,10 @@ namespace gfx
     // behind them, before the background composites it.
     Clouds,
 
+    // The shadow the layer casts on the ground, walked along the sun per world column, read by the
+    // scene shading.
+    CloudShadow,
+
     // Brute-force shadow wave (scratch buffers, consumed by the shadow depth passes).
     InstanceCullShadow,
     MeshletCullArgsShadow,

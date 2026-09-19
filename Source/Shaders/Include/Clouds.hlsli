@@ -299,7 +299,8 @@ float3 cloudSunTransmittance(CloudColumn column,
                              float3 sunDirection,
                              Texture3D<float4> shapeNoise,
                              Texture3D<float4> detailNoise,
-                             SamplerState linearWrap)
+                             SamplerState linearWrap,
+                             uint stepCount)
 {
   static const float c_opacityCutoff = 5.0f;
 
@@ -328,11 +329,11 @@ float3 cloudSunTransmittance(CloudColumn column,
                          layerFar))
     return 1.0f;
 
-  const float stepLength = max(layerFar, 0.0f) / float(CLOUDS_LIGHT_STEPS);
+  const float stepLength = max(layerFar, 0.0f) / float(stepCount);
 
   float opticalDepth = 0.0f;
   float3 position    = planetPosition;
-  for (uint step = 0; step < CLOUDS_LIGHT_STEPS; ++step)
+  for (uint step = 0; step < stepCount; ++step)
   {
     position += sunDirection * stepLength;
     opticalDepth += cloudDensity(column, cloudHeightFraction(position), planetToWorldPosition(position),
@@ -361,6 +362,24 @@ float cloudPhaseValue(float cosTheta)
   const float backward = cloudHenyeyGreenstein(cosTheta, CLOUDS_PHASE_BACK_G);
   const float isotropic = 1.0f / (4.0f * 3.14159265358979323846f);
   return lerp(lerp(forward, backward, 0.5f), isotropic, CLOUDS_PHASE_ISOTROPIC);
+}
+
+// What the sun light has left after the cloud layer at a point of the ground, looked up in the map
+// the cloud shadow pass filled: one texel of it is a column of the layer walked along the sun, so
+// the lookup is the world position itself. Outside the square the map covers, nothing is shadowed.
+float cloudLayerShadow(float3 worldPosition,
+                       Texture2D<float> shadowMap,
+                       SamplerState linearClamp,
+                       float2 mapCenter,
+                       float mapExtent)
+{
+  const float2 uv = (worldPosition.xz - mapCenter) / mapExtent + 0.5f;
+  if (any(uv < 0.0f) || any(uv > 1.0f))
+    return 1.0f;
+
+  // A shadow is not black: the share the layer scatters on comes from the sky around it, see
+  // CLOUDS_SHADOW_MIN_TRANSMITTANCE.
+  return lerp(CLOUDS_SHADOW_MIN_TRANSMITTANCE, 1.0f, shadowMap.SampleLevel(linearClamp, uv, 0.0f));
 }
 
 #endif

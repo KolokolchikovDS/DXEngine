@@ -5,6 +5,7 @@
 #define ML_NAMESPACE
 #include "Include/ml.hlsli"
 #include "Include/Pbr.hlsli"
+#include "Include/Clouds.hlsli"
 
 cbuffer PushConstants : register(b0)
 {
@@ -41,6 +42,7 @@ TextureCube<float4> g_environmentRadiance : register(t11);
 TextureCube<float4> g_environmentIrradiance : register(t12);
 Texture2D<float4> g_sceneColorCopy : register(t13);
 StructuredBuffer<float> g_hzbPrev : register(t14);
+Texture2D<float> g_cloudShadowMap : register(t15);
 
 struct MeshOutput
 {
@@ -610,6 +612,13 @@ PSOutput PS(PixelInput input)
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
   float sunShadowFactor = calcSunShadowFactor(
       input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
+  // The clouds take their share of the same sun: the map holds what the light has left after the
+  // layer on its way down to this spot of the ground (see the cloud shadow pass).
+  sunShadowFactor *= cloudLayerShadow(input.posW,
+                                      g_cloudShadowMap,
+                                      g_linearClampSampler,
+                                      float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
+                                      g_frameData.cloudShadowExtent);
   float3 direct = calcDirectLighting(
       pbrMaterial, shadingNormal, coatNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
       sunShadowFactor, g_frameData.localShadowCasters, g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);

@@ -181,6 +181,20 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   textureInserter(ETextureInstance::CloudsColor, textureCreator(makeCloudsBufferDesc("CloudsColor", cloudsWidth, cloudsHeight)));
   textureInserter(ETextureInstance::CloudsHistory, textureCreator(makeCloudsBufferDesc("CloudsHistory", cloudsWidth, cloudsHeight)));
 
+  // Cloud shadow map: world sized, not screen sized, and its content is a transmittance, so the
+  // initial content is the identity - a scene with no cloud in the way is lit.
+  auto cloudShadowMapDesc = nvrhi::TextureDesc{};
+  cloudShadowMapDesc.width            = CLOUDS_SHADOW_MAP_SIZE;
+  cloudShadowMapDesc.height           = CLOUDS_SHADOW_MAP_SIZE;
+  cloudShadowMapDesc.format           = nvrhi::Format::R16_FLOAT;
+  cloudShadowMapDesc.debugName        = "CloudShadowMap";
+  cloudShadowMapDesc.isRenderTarget   = false;
+  cloudShadowMapDesc.isUAV            = true;
+  cloudShadowMapDesc.clearValue       = nvrhi::Color(1.0f);
+  cloudShadowMapDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  cloudShadowMapDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::CloudShadowMap, textureCreator(cloudShadowMapDesc));
+
   // Bloom pyramid. Both chains carry BLOOM_MIPS + 1 levels: the down chain keeps the bright pass and
   // its downsamples, the up chain accumulates them plus the smallest level the down chain ends in.
   auto makeBloomDesc = [](const char* name, uint32 width, uint32 height)

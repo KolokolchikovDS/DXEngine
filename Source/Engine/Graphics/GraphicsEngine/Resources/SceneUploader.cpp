@@ -365,6 +365,11 @@ void gfx::CSceneUploader::updateResources(
     frameData.sun                   = renderInfo.sun;
     frameData.ssaoEnabled           = renderInfo.ssaoEnabled ? 1u : 0u;
     buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);
+    // The cloud shadow map follows the render camera: the square it covers is where the shadows on
+    // the ground are drawn, and the shading looks up its own spot of it.
+    frameData.cloudShadowCenterX = renderCamPos.x();
+    frameData.cloudShadowCenterZ = renderCamPos.z();
+    frameData.cloudShadowExtent  = CLOUDS_SHADOW_EXTENT_KM * 1000.0f;
     buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
     m_localShadowCasters.clear();
     for (uint32 slot = 0; slot < frameData.localShadowCasterCount; ++slot)

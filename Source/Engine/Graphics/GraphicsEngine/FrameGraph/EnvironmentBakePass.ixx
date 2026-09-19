@@ -50,8 +50,13 @@ namespace gfx
       CRenderPassDesc passDesc{ERenderPassInstance::EnvironmentBake, ERenderPassType::Compute, "EnvironmentCube"};
       passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
               .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
+              .addResource(textureSrvDesc(ETextureInstance::AtmosphereMultiScattering))
               .addResource(textureSrvDesc(ETextureInstance::AtmosphereSkyView))
+              .addResource(textureSrvDesc(ETextureInstance::CloudNoiseShape))
+              .addResource(textureSrvDesc(ETextureInstance::CloudNoiseDetail))
+              .addResource(textureSrvDesc(ETextureInstance::CloudWeatherMap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+              .addResource(samplerDesc(ESamplerInstance::LinearWrap))
               .addResource(textureUavMipDesc(ETextureInstance::EnvironmentBase, 0, 6))
               .addResource(textureUavMipDesc(ETextureInstance::EnvironmentRadiance, 0, 6));
 

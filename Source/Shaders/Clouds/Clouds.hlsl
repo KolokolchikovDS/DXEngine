@@ -3,6 +3,7 @@
 #include "EngineSettings.h"
 #include <Include/Atmosphere.hlsli>
 #include <Include/Clouds.hlsli>
+#include <Include/CloudsMarch.hlsli>
 #include <Include/Hash.hlsli>
 
 cbuffer ConstantBuffer : register(b0)
@@ -41,30 +42,6 @@ float cloudMarchOffset(uint2 pixel, uint frameIndex)
   return frac(float(sequenceIndex) * 0.75487766624669276005f + 0.5f);
 }
 
-// Transmittance of the air between the camera and the layer: the medium the aerial perspective
-// integrates, over the one segment the clouds care about. The samples are quadratic in distance,
-// which is where the haze lives - a grazing ray reaches the layer a hundred kilometers away, and
-// evenly spaced samples would step right over the dense air in front of the camera.
-float3 cloudAirTransmittance(float3 planetPosition, float3 rayDirection, float distanceKm, AtmosphereParameters atmosphere)
-{
-  if (distanceKm <= 0.0f)
-    return 1.0f;
-
-  float3 opticalDepth    = 0.0f;
-  float previousDistance = 0.0f;
-  for (uint sample = 0; sample < CLOUDS_AIR_TRANSMITTANCE_SAMPLES; ++sample)
-  {
-    const float endFraction = float(sample + 1) / float(CLOUDS_AIR_TRANSMITTANCE_SAMPLES);
-    const float endDistance = distanceKm * endFraction * endFraction;
-    const float stepLength  = endDistance - previousDistance;
-    const float sampleDistance = 0.5f * (previousDistance + endDistance);
-    previousDistance = endDistance;
-
-    opticalDepth += sampleMedium(planetPosition + rayDirection * sampleDistance, atmosphere).extinction * stepLength;
-  }
-  return exp(-opticalDepth);
-}
-
 // Where this pixel's ray met the layer, projected with the previous frame's camera: a cloud has no
 // motion of its own, so the camera is the whole story of the reprojection.
 float2 cloudHistoryUv(float3 planetPosition, float3 rayDirection, float distanceKm)
@@ -82,7 +59,7 @@ float2 cloudHistoryUv(float3 planetPosition, float3 rayDirection, float distance
 // most expensive pass in the frame - and writes the light the clouds scatter toward the camera in
 // rgb together with, in alpha, the factor everything behind them is left with, so that the sky
 // background composites the two with a single multiply-add. What it writes is blended with the
-// accumulated buffer of the last frames - the march dithers its first step per pixel, and averaging
+// accumulated buffer of the last frames: the march dithers its first step per pixel, and averaging
 // that noise over a handful of frames is what turns the dithering into a smooth gradient.
 [numthreads(8, 8, 1)]
 void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
@@ -109,17 +86,8 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   const float3 sunDirection   = sunDirectionFromFrame(g_frameData);
   const float3 planetPosition = worldToPlanetPosition(cameraPosition);
 
-  // The layer is a shell between two spheres, and the camera can sit below it, inside it or above
-  // it: the interval covers all three, and the march also stops at whatever the opaque passes drew.
-  float entryDistance = 0.0f;
-  float exitDistance  = 0.0f;
-  const bool layerHit = cloudLayerInterval(planetPosition,
-                                           rayDirection,
-                                           ATMOSPHERE_BOTTOM_RADIUS_KM + CLOUDS_LAYER_BOTTOM_KM,
-                                           ATMOSPHERE_BOTTOM_RADIUS_KM + CLOUDS_LAYER_TOP_KM,
-                                           entryDistance,
-                                           exitDistance);
-
+  // The march stops at whatever the opaque passes drew: the depth they left is the distance along
+  // this ray at which the layer can no longer be seen.
   const float depth = g_sceneDepth.SampleLevel(g_pointClampSampler, uv, 0.0f);
   float sceneDistance = 1e6f;
   if (depth < 1.0f)
@@ -129,92 +97,27 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     sceneDistance            = viewDepth / max(dot(rayDirection, viewForward), 1e-3f) * ATMOSPHERE_WORLD_TO_KM;
   }
 
-  const float marchStart = max(entryDistance, 0.0f);
-  const float marchEnd   = min(min(exitDistance, sceneDistance), CLOUDS_MAX_DISTANCE_KM);
-  if (!layerHit || marchEnd <= marchStart || marchStart >= CLOUDS_MAX_DISTANCE_KM)
-  {
-    g_cloudsColor[dispatchThreadId.xy] = float4(0.0f, 0.0f, 0.0f, 1.0f);
-    return;
-  }
+  const CloudResources resources{g_cloudNoiseShape, g_cloudNoiseDetail, g_cloudWeatherMap,
+                                 g_atmosphereTransmittance, g_linearWrapSampler, g_linearClampSampler};
 
-  const AtmosphereParameters atmosphere = atmosphereParameters();
-  const CloudColumn column = cloudColumn(planetToWorldPosition(planetPosition + rayDirection * marchStart),
-                                         g_cloudWeatherMap,
-                                         g_linearWrapSampler);
-
-  const float stepLength   = (marchEnd - marchStart) / float(CLOUDS_STEPS);
-  const float phaseValue   = cloudPhaseValue(dot(rayDirection, sunDirection));
-
-  float3 scattering   = 0.0f;
-  float transmittance = 1.0f;
-  float distance      = marchStart + stepLength * cloudMarchOffset(dispatchThreadId.xy, g_cloudFrameIndex);
-
-  for (uint step = 0; step < CLOUDS_STEPS; ++step, distance += stepLength)
-  {
-    if (transmittance < CLOUDS_TRANSMITTANCE_EPSILON)
-      break;
-
-    const float3 samplePosition = planetPosition + rayDirection * distance;
-    const float density = cloudDensity(column,
-                                       cloudHeightFraction(samplePosition),
-                                       planetToWorldPosition(samplePosition),
-                                       g_cloudNoiseShape,
-                                       g_cloudNoiseDetail,
-                                       g_linearWrapSampler,
-                                       true);
-    if (density <= 0.0f)
-      continue;
-
-    const float stepTransmittance = exp(-density * CLOUDS_EXTINCTION * stepLength);
-    if (stepTransmittance >= 1.0f)
-      continue;
-
-    // Sun light that reaches the sample: through the cloud itself (the light march) and through the
-    // atmosphere above it, which is the table the sky background reads as well - a low sun reddens
-    // a cloud the same way it reddens the sky.
-    const float sampleHeight      = length(samplePosition);
-    const float sunZenithCosAngle = dot(sunDirection, samplePosition / sampleHeight);
-    const float3 transmittanceToSun = sampleTransmittanceLut(g_atmosphereTransmittance, g_linearClampSampler,
-                                                             atmosphere, sampleHeight, sunZenithCosAngle);
-    const float3 sunLight = transmittanceToSun *
-                            cloudSunTransmittance(column, samplePosition, sunDirection, g_cloudNoiseShape,
-                                                  g_cloudNoiseDetail, g_linearWrapSampler) *
-                            SUN_INTENSITY;
-
-    // Light the medium gathers from the sky and from its own neighbourhood, instead of its own
-    // multiple scattering (see CLOUDS_AMBIENT).
-    const float3 ambient = sampleMultipleScattering(atmosphere, g_linearClampSampler, samplePosition, sunZenithCosAngle) *
-                           (SUN_INTENSITY * CLOUDS_AMBIENT);
-
-    // Powder: the light that scatters back out of the face it entered has shorter paths inside the
-    // medium than the light that crosses it, which keeps a thin edge from reading as a solid block.
-    const float powder = lerp(1.0f, 1.0f - exp(-density * CLOUDS_POWDER_SCALE), CLOUDS_POWDER_STRENGTH);
-
-    scattering += transmittance * (sunLight * phaseValue * powder + ambient) * (1.0f - stepTransmittance);
-    transmittance *= stepTransmittance;
-  }
-
-  // A ray that grazes the layer picks up a hundred kilometers of cloud along the way, and drawing
-  // what a deck that far away contributes in full leaves a wall of white at the horizon. The layer
-  // hands its share back to the sky as it recedes, and beyond CLOUDS_MAX_DISTANCE_KM the march does
-  // not run at all.
-  const float distanceFade = 1.0f - smoothstep(CLOUDS_FADE_DISTANCE_KM, CLOUDS_MAX_DISTANCE_KM, marchStart);
-  scattering *= distanceFade;
-  transmittance = lerp(1.0f, transmittance, distanceFade);
-
-  // The air the ray crossed before the layer does not join in what the clouds scatter: it dims the
-  // cloud light on its way to the eye and keeps its own share of what stands behind the layer.
-  const float3 airTransmittance      = cloudAirTransmittance(planetPosition, rayDirection, marchStart, atmosphere);
-  const float airTransmittanceScalar = dot(airTransmittance, float3(1.0f / 3.0f, 1.0f / 3.0f, 1.0f / 3.0f));
-  float4 current = float4(airTransmittance * scattering,
-                          1.0f - airTransmittanceScalar * (1.0f - transmittance));
+  float layerMidDistance = 0.0f;
+  float4 current = cloudRayMarch(resources,
+                                 planetPosition,
+                                 rayDirection,
+                                 sunDirection,
+                                 atmosphereParameters(),
+                                 sceneDistance,
+                                 CLOUDS_STEPS,
+                                 CLOUDS_LIGHT_STEPS,
+                                 cloudMarchOffset(dispatchThreadId.xy, g_cloudFrameIndex),
+                                 layerMidDistance);
 
   // Blend what this frame found with what the last frames accumulated, looked up where the ray met
   // the layer back then. The transmittance is the depth of a cloud, so how far the two disagree is
   // how much of the history came from a cloud that is no longer on this ray.
-  if (g_cloudHistoryValid != 0)
+  if (g_cloudHistoryValid != 0 && layerMidDistance > 0.0f)
   {
-    const float2 historyUv = cloudHistoryUv(planetPosition, rayDirection, 0.5f * (marchStart + marchEnd));
+    const float2 historyUv = cloudHistoryUv(planetPosition, rayDirection, layerMidDistance);
     if (all(historyUv >= 0.0f) && all(historyUv <= 1.0f))
     {
       const float4 history      = g_cloudsHistory.SampleLevel(g_linearClampSampler, historyUv, 0.0f);

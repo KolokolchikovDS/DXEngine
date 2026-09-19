@@ -99,6 +99,10 @@ namespace gfx
     // into it, which is what averages the dithering of the march away.
     CloudsHistory,
 
+    // What the sun light has left after the layer, one texel per column of the world square around
+    // the camera the cloud shadows are drawn in (see the cloud shadow pass).
+    CloudShadowMap,
+
     // Bloom pyramid, render size divided by BLOOM_RESOLUTION_DIVISOR: the down chain holds the bright
     // pass and its downsamples, the up chain the accumulation the tonemap adds to the scene color.
     BloomDown,

@@ -227,6 +227,25 @@
 // the way the aerial perspective dims the geometry behind it.
 #define CLOUDS_AIR_TRANSMITTANCE_SAMPLES 12
 
+// Cloud shadow: the sun light that reaches the ground loses what the layer takes out of it, and the
+// map holds that transmittance for the world square around the camera the shadows are drawn in. One
+// texel is a column of the layer walked along the sun, so the shading only has to look its own spot
+// up. CLOUDS_SHADOW_SAMPLES is the budget of that walk per texel.
+#define CLOUDS_SHADOW_MAP_SIZE 256
+#define CLOUDS_SHADOW_EXTENT_KM 10.0f
+#define CLOUDS_SHADOW_SAMPLES 16
+// The environment bake walks the same layer once per cube texel, which is what puts the clouds into
+// the reflections: what the base cube holds is what a mirror of the sky reflects. It runs when the
+// cubemaps are baked rather than every frame, and its budget is what keeps that bake affordable -
+// the march of the frame itself walks the layer far more finely (see CLOUDS_STEPS).
+#define CLOUDS_BAKE_STEPS 16
+#define CLOUDS_BAKE_LIGHT_STEPS 2
+
+// A cloud does not take the last of the light out of its shadow: what the layer scatters on arrives
+// from the sky around it, and this share keeps a shadowed patch from going black. The rest of the
+// ambient light comes from the sky itself, which the environment bake supplies.
+#define CLOUDS_SHADOW_MIN_TRANSMITTANCE 0.2f
+
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.
 #define ENVIRONMENT_CUBE_SIZE 512

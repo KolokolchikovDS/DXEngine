@@ -41,8 +41,10 @@ namespace gfx
     registerAtmospherePasses(builder, frameGraph);
 
     // The cloud field is procedural noise and weather, generated the same way and just as
-    // unconditionally: the passes early out once the textures hold their content.
+    // unconditionally: the passes early out once the textures hold their content. The shadow the
+    // layer casts on the ground follows right after, since it walks those very fields.
     registerCloudNoisePasses(builder, frameGraph);
+    registerCloudShadowPass(builder, frameGraph);
 
     // Environment first: the scene draws below sample the baked cubemaps.
     registerEnvironmentBakePass(builder, frameGraph);

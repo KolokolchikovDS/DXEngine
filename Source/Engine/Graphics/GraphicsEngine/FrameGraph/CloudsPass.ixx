@@ -14,9 +14,10 @@ namespace gfx
 {
   namespace
   {
-    // Group sizes of the generation shaders and of the march.
+    // Group sizes of the generation shaders, the shadow map and the march.
     constexpr uint32 c_noiseGroupSize   = 4;
     constexpr uint32 c_weatherGroupSize = 8;
+    constexpr uint32 c_shadowGroupSize  = 8;
     constexpr uint32 c_marchGroupSize   = 8;
 
     constexpr uint32 groupCount(uint32 size, uint32 groupSize)
@@ -89,6 +90,33 @@ namespace gfx
 
       frameGraph.addPass(ERenderPassInstance::CloudNoise, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
     }
+  }
+
+  // The shadow the layer casts on the ground: every texel of the map walks the layer along the sun
+  // from where the light enters it down to the ground of that spot, and what it writes is what the
+  // light has left. It runs every frame - the map follows the camera - and before anything that
+  // shades with it.
+  export void registerCloudShadowPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    CRenderPassDesc passDesc{ERenderPassInstance::CloudShadow, ERenderPassType::Compute, "CloudShadow"};
+    passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(textureSrvDesc(ETextureInstance::CloudNoiseShape))
+            .addResource(textureSrvDesc(ETextureInstance::CloudNoiseDetail))
+            .addResource(textureSrvDesc(ETextureInstance::CloudWeatherMap))
+            .addResource(samplerDesc(ESamplerInstance::LinearWrap))
+            .addResource(textureUavDesc(ETextureInstance::CloudShadowMap));
+
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
+    {
+      const auto texture = pass.resourceManager().textureHandle(ETextureInstance::CloudShadowMap);
+      CHECK(texture != nullptr)
+      const auto& desc = texture->getDesc();
+
+      cmdList->setComputeState(createComputeState(pass));
+      cmdList->dispatch(groupCount(desc.width, c_shadowGroupSize), groupCount(desc.height, c_shadowGroupSize), 1);
+    };
+
+    frameGraph.addPass(ERenderPassInstance::CloudShadow, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
   }
 
   // The march over the layer the camera looks at, one thread per pixel of the cloud buffer. It runs

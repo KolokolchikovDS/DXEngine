@@ -195,14 +195,15 @@ struct FrameData
   // NOTE: no scalar arrays (float[N]/uint[N]) in constant-buffer structs! HLSL
   // strides every cbuffer array element to 16 bytes while C++ packs tightly,
   // silently shifting all following fields. Use explicit scalar paddings.
-  float padding6_0;
-  float padding6_1;
+  // Cloud shadow map: the world square it covers, in meters, on the ground plane (y = 0).
+  float cloudShadowCenterX;
+  float cloudShadowCenterZ;
   // Reverse lookup (light -> caster) is a short uniform loop over casters in
   // the pixel shader: a scalar index array would pack differently in HLSL.
   LocalShadowCaster localShadowCasters[MAX_LOCAL_SHADOW_CASTERS];
   UINT32 localShadowCasterCount;
   UINT32 ssaoEnabled; // 0 = skip SSAO sampling (history goes stale but unused)
-  float padding7_0;
+  float cloudShadowExtent; // side of the cloud shadow map's square, in meters
   float padding7_1;
 };
 
