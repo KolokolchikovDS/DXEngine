@@ -184,6 +184,13 @@
 // relative one, so this is what turns it into an optical depth that a few hundred meters of cloud
 // are opaque through.
 #define CLOUDS_EXTINCTION 6.0f
+// The layer fades out with distance: a ray that grazes the top of it picks up a hundred kilometers
+// of cloud along the way, and drawing what a deck that far away contributes in full leaves a wall
+// of white at the horizon. The contribution ramps down between these two distances and the march
+// does not run past the second one at all - by then the haze between the camera and the layer
+// covers everything anyway.
+#define CLOUDS_FADE_DISTANCE_KM 40.0f
+#define CLOUDS_MAX_DISTANCE_KM 80.0f
 // March budget: steps of the view ray and of the light march reaching into the sun, plus the
 // transmittance below which the remaining steps cannot contribute anything.
 #define CLOUDS_STEPS 64
@@ -209,9 +216,10 @@
 // The cloud's own light transport - a transport table of the cloud medium - is the follow-up this
 // stands in for.
 #define CLOUDS_AMBIENT 3.0f
-// Samples of the atmosphere between the camera and the layer: its transmittance dims and tints the
-// cloud the way the aerial perspective dims the geometry behind it.
-#define CLOUDS_AIR_TRANSMITTANCE_SAMPLES 8
+// Samples of the atmosphere between the camera and the layer, distributed quadratically in distance
+// because that is where the haze of a grazing ray lives: its transmittance dims and tints the cloud
+// the way the aerial perspective dims the geometry behind it.
+#define CLOUDS_AIR_TRANSMITTANCE_SAMPLES 12
 
 // Cubemaps baked from the source: the base cube feeds the bake, the radiance chain is
 // prefiltered per roughness level and the irradiance cube stores the cosine convolution.

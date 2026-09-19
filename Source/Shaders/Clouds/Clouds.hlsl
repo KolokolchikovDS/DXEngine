@@ -32,18 +32,25 @@ float2 cloudPixelNoise(uint2 pixel)
 }
 
 // Transmittance of the air between the camera and the layer: the medium the aerial perspective
-// integrates, over the one segment the clouds care about.
+// integrates, over the one segment the clouds care about. The samples are quadratic in distance,
+// which is where the haze lives - a grazing ray reaches the layer a hundred kilometers away, and
+// evenly spaced samples would step right over the dense air in front of the camera.
 float3 cloudAirTransmittance(float3 planetPosition, float3 rayDirection, float distanceKm, AtmosphereParameters atmosphere)
 {
   if (distanceKm <= 0.0f)
     return 1.0f;
 
-  const float stepLength = distanceKm / float(CLOUDS_AIR_TRANSMITTANCE_SAMPLES);
   float3 opticalDepth    = 0.0f;
+  float previousDistance = 0.0f;
   for (uint sample = 0; sample < CLOUDS_AIR_TRANSMITTANCE_SAMPLES; ++sample)
   {
-    const float distance = (float(sample) + 0.5f) * stepLength;
-    opticalDepth += sampleMedium(planetPosition + rayDirection * distance, atmosphere).extinction * stepLength;
+    const float endFraction = float(sample + 1) / float(CLOUDS_AIR_TRANSMITTANCE_SAMPLES);
+    const float endDistance = distanceKm * endFraction * endFraction;
+    const float stepLength  = endDistance - previousDistance;
+    const float sampleDistance = 0.5f * (previousDistance + endDistance);
+    previousDistance = endDistance;
+
+    opticalDepth += sampleMedium(planetPosition + rayDirection * sampleDistance, atmosphere).extinction * stepLength;
   }
   return exp(-opticalDepth);
 }
@@ -97,8 +104,8 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   }
 
   const float marchStart = max(entryDistance, 0.0f);
-  const float marchEnd   = min(exitDistance, sceneDistance);
-  if (!layerHit || marchEnd <= marchStart)
+  const float marchEnd   = min(min(exitDistance, sceneDistance), CLOUDS_MAX_DISTANCE_KM);
+  if (!layerHit || marchEnd <= marchStart || marchStart >= CLOUDS_MAX_DISTANCE_KM)
   {
     g_cloudsColor[dispatchThreadId.xy] = float4(0.0f, 0.0f, 0.0f, 1.0f);
     return;
@@ -161,6 +168,14 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     scattering += transmittance * (sunLight * phaseValue * powder + ambient) * (1.0f - stepTransmittance);
     transmittance *= stepTransmittance;
   }
+
+  // A ray that grazes the layer picks up a hundred kilometers of cloud along the way, and drawing
+  // what a deck that far away contributes in full leaves a wall of white at the horizon. The layer
+  // hands its share back to the sky as it recedes, and beyond CLOUDS_MAX_DISTANCE_KM the march does
+  // not run at all.
+  const float distanceFade = 1.0f - smoothstep(CLOUDS_FADE_DISTANCE_KM, CLOUDS_MAX_DISTANCE_KM, marchStart);
+  scattering *= distanceFade;
+  transmittance = lerp(1.0f, transmittance, distanceFade);
 
   // The air the ray crossed before the layer does not join in what the clouds scatter: it dims the
   // cloud light on its way to the eye and keeps its own share of what stands behind the layer.
