@@ -374,12 +374,18 @@ float cloudLayerShadow(float3 worldPosition,
                        float mapExtent)
 {
   const float2 uv = (worldPosition.xz - mapCenter) / mapExtent + 0.5f;
-  if (any(uv < 0.0f) || any(uv > 1.0f))
+
+  // The map follows the camera, so its edge is a straight line across the world. Ease the shadow
+  // back to the sun over the last stretch of it rather than ending it with a visible step.
+  const float2 edgeDistance = min(uv, 1.0f - uv) * mapExtent;
+  const float edgeFade = saturate(min(edgeDistance.x, edgeDistance.y) / CLOUDS_SHADOW_EDGE_FADE_METERS);
+  if (edgeFade <= 0.0f)
     return 1.0f;
 
   // A shadow is not black: the share the layer scatters on comes from the sky around it, see
   // CLOUDS_SHADOW_MIN_TRANSMITTANCE.
-  return lerp(CLOUDS_SHADOW_MIN_TRANSMITTANCE, 1.0f, shadowMap.SampleLevel(linearClamp, uv, 0.0f));
+  const float shadowed = lerp(CLOUDS_SHADOW_MIN_TRANSMITTANCE, 1.0f, shadowMap.SampleLevel(linearClamp, saturate(uv), 0.0f));
+  return lerp(1.0f, shadowed, edgeFade);
 }
 
 #endif

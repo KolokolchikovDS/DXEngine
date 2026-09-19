@@ -234,6 +234,9 @@
 #define CLOUDS_SHADOW_MAP_SIZE 256
 #define CLOUDS_SHADOW_EXTENT_KM 10.0f
 #define CLOUDS_SHADOW_SAMPLES 16
+// The square the map covers travels with the camera, so its edge is a line across the world: the
+// shadow hands itself back to the sun over the last stretch of it instead of ending in a hard step.
+#define CLOUDS_SHADOW_EDGE_FADE_METERS 1000.0f
 // The environment bake walks the same layer once per cube texel, which is what puts the clouds into
 // the reflections: what the base cube holds is what a mirror of the sky reflects. It runs when the
 // cubemaps are baked rather than every frame, and its budget is what keeps that bake affordable -
