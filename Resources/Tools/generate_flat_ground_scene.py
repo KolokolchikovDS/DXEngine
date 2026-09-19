@@ -3,12 +3,16 @@
 The cloud layer's shadow is kilometres wide (the shape noise tiles at CLOUDS_SHAPE_TILE_KM), so a
 scene the size of the bistro sits inside a single patch of it and the shadow reads as a uniform
 dimming rather than as a shadow. This ground is SIZE_KM across - a few patches of the layer - and it
-fits in two more things at once:
+fits what frames and lights it:
 
-- the square the cloud shadow map covers (CLOUDS_SHADOW_EXTENT_KM), so every part of it shows what
-  the clouds above are doing;
-- the camera's far plane (CAMERA_Z_FAR, 10 km), so nothing of it is ever clipped away. Its corners
-  sit at sqrt(2) * SIZE_KM / 2 from the middle, which is what keeps it inside.
+- the ground sits at y = 0, which is the surface the atmosphere, the sun and the shadow map all call
+  the ground, so nothing about the scene has to be offset;
+- it stays small enough that the camera framing (`CApp::frameCameraOnScene`, which stands
+  `distance = radius / tan(halfFov) * 1.25` away) keeps it close: a bigger ground is framed from
+  proportionally further out, and the aerial perspective (ATMOSPHERE_AERIAL_PERSPECTIVE_DISTANCE_KM)
+  then washes it into the sky - which reads as "the ground is not there";
+- it fits inside the square the cloud shadow map covers (CLOUDS_SHADOW_EXTENT_KM), so every part of
+  it shows what the clouds above are doing.
 
 It is many tiles rather than one mesh because culling - and any bug in it - then takes out a piece of
 the ground instead of all of it, and each tile carries its own small bounds.
@@ -25,7 +29,7 @@ import json
 import struct
 from pathlib import Path
 
-SIZE_KM = 8.0
+SIZE_KM = 4.0
 TILES = 8
 CELLS_PER_TILE = 8
 BASE_COLOR = (0.45, 0.44, 0.42, 1.0)
