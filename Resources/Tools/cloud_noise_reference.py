@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import math
 import re
 from pathlib import Path
 
@@ -200,23 +201,17 @@ def height_gradient(height_fraction: np.ndarray, type_field: np.ndarray) -> np.n
   return fade_in * fade_in * (3.0 - 2.0 * fade_in) * (1.0 - fade_out * fade_out * (3.0 - 2.0 * fade_out))
 
 
-def column_density(world_xz: np.ndarray, heights: np.ndarray, weather: np.ndarray) -> np.ndarray:
-  """Density of the layer along vertical columns, in [0, 1], without the detail erosion: the march
-  adds that on top of it and it only ever removes density. `weather` carries the columns of the
-  weather map the density is gated by (coverage, cloud type, fine variation)."""
-  columns = len(world_xz)
-  heights_km = SETTINGS["CLOUDS_LAYER_BOTTOM_KM"] + heights * (
-      SETTINGS["CLOUDS_LAYER_TOP_KM"] - SETTINGS["CLOUDS_LAYER_BOTTOM_KM"])
-
-  world = np.stack([
-      np.repeat(world_xz[:, 0], len(heights)),
-      np.tile(heights_km, columns).astype(np.float32),
-      np.repeat(world_xz[:, 1], len(heights)),
-  ], axis=1)
-
+def density_at(world: np.ndarray, weather: np.ndarray) -> np.ndarray:
+  """Density of the layer at world positions (all three in metres, as the shader has them: x, the
+  altitude above the ground and z), the same chain the march runs and without the detail erosion that
+  only ever removes density. `weather` carries one (coverage, cloud type, fine variation) row per
+  position."""
   shape = shape_field(world / np.float32(SETTINGS["CLOUDS_SHAPE_TILE_KM"] * 1000.0))
-  height_fraction = np.tile(heights, columns).astype(np.float32)
-  type_field = np.repeat(weather[:, 1], len(heights))
+
+  bottom = np.float32(SETTINGS["CLOUDS_LAYER_BOTTOM_KM"] * 1000.0)
+  top = np.float32(SETTINGS["CLOUDS_LAYER_TOP_KM"] * 1000.0)
+  height_fraction = np.clip((world[:, 1] - bottom) / np.float32(top - bottom), 0.0, 1.0)
+  inside = ((world[:, 1] >= bottom) & (world[:, 1] <= top)).astype(np.float32)
 
   # The cell octave the height asks for, eroded into the gradient noise of the red channel.
   mid_blend = np.clip(height_fraction * SETTINGS["CLOUDS_SHAPE_HEIGHT_BLEND"], 0.0, 1.0)
@@ -224,15 +219,33 @@ def column_density(world_xz: np.ndarray, heights: np.ndarray, weather: np.ndarra
   cells = (np.float32(1.0) - mid_blend) * shape[:, 1] + mid_blend * (
       (np.float32(1.0) - high_blend) * shape[:, 2] + high_blend * shape[:, 3])
 
-  coverage = np.clip((np.repeat(weather[:, 0], len(heights)) - (np.float32(1.0) - SETTINGS["CLOUDS_COVERAGE"])) /
+  coverage = np.clip((weather[:, 0] - (np.float32(1.0) - SETTINGS["CLOUDS_COVERAGE"])) /
                      SETTINGS["CLOUDS_COVERAGE_SPAN"], 0.0, 1.0)
   variation_floor = np.float32(SETTINGS["CLOUDS_VARIATION_FLOOR"])
-  coverage = coverage * (variation_floor + (np.float32(1.0) - variation_floor) * np.repeat(weather[:, 2], len(heights)))
+  coverage = coverage * (variation_floor + (np.float32(1.0) - variation_floor) * weather[:, 2])
 
   density = base_shape(shape[:, 0], cells)
   density = np.clip((density - (np.float32(1.0) - coverage)) / np.maximum(coverage, np.float32(1e-4)), 0.0, 1.0)
-  density = density * height_gradient(height_fraction, type_field)
-  return density.reshape(columns, len(heights))
+  density = density * height_gradient(height_fraction, weather[:, 1])
+  return density * inside
+
+
+def column_density(world_xz: np.ndarray, heights: np.ndarray, weather: np.ndarray) -> np.ndarray:
+  """Density of the layer along vertical columns, in [0, 1], without the detail erosion: the march
+  adds that on top of it and it only ever removes density. `world_xz` is in metres, `heights` is the
+  fraction of the layer, and `weather` carries the columns of the weather map the density is gated by
+  (coverage, cloud type, fine variation)."""
+  columns = len(world_xz)
+  heights_m = (SETTINGS["CLOUDS_LAYER_BOTTOM_KM"] + heights * (
+      SETTINGS["CLOUDS_LAYER_TOP_KM"] - SETTINGS["CLOUDS_LAYER_BOTTOM_KM"])) * np.float32(1000.0)
+
+  world = np.stack([
+      np.repeat(world_xz[:, 0], len(heights)),
+      np.tile(heights_m, columns).astype(np.float32),
+      np.repeat(world_xz[:, 1], len(heights)),
+  ], axis=1)
+
+  return density_at(world, np.repeat(weather, len(heights), axis=0)).reshape(columns, len(heights))
 
 
 def report_layer(columns: int = 2048, steps: int = 64) -> None:
@@ -320,12 +333,104 @@ def write_slices(path: Path, size: int, depth: float) -> None:
   print(f"wrote {path}")
 
 
+def sun_path(hours: float) -> tuple:
+  """Mirror of app::sunLight's day (AtmosphereModel.ixx): the elevation peaks at
+  SUN_MAX_ELEVATION_DEGREES halfway between sunrise and sunset and the azimuth runs 180 degrees on
+  from SUN_RISE_AZIMUTH_DEGREES."""
+  day_length = max(SETTINGS["SUN_SUNSET_HOUR"] - SETTINGS["SUN_SUNRISE_HOUR"], 0.001)
+  fraction = (hours - SETTINGS["SUN_SUNRISE_HOUR"]) / day_length
+  return (SETTINGS["SUN_MAX_ELEVATION_DEGREES"] * math.sin(math.pi * fraction),
+          SETTINGS["SUN_RISE_AZIMUTH_DEGREES"] + 180.0 * fraction)
+
+
+def sun_direction(elevation_degrees: float, azimuth_degrees: float) -> np.ndarray:
+  """Unit vector toward the sun; the engine measures the azimuth from +Z toward +X."""
+  elevation = math.radians(elevation_degrees)
+  azimuth = math.radians(azimuth_degrees)
+  return np.array([
+      math.cos(elevation) * math.sin(azimuth),
+      math.sin(elevation),
+      math.cos(elevation) * math.cos(azimuth),
+  ], dtype=np.float64)
+
+
+def shadow_transmittance(hours: float, area_km: float, grid: int, steps: int,
+                         sun_elevation: float = None, sun_azimuth: float = None) -> tuple:
+  """What the cloud shadow map holds over a square of the world: the transmittance of the sun light
+  on its way down through the layer, one value per ground position, which is what the scene shading
+  multiplies the sun by. The ground is the engine's (altitude 0), the ray follows the sun from there
+  through the layer, and the walk is the one the shadow pass makes. Returns (values, elevation,
+  azimuth)."""
+  if sun_elevation is None or sun_azimuth is None:
+    sun_elevation, sun_azimuth = sun_path(hours)
+
+  direction = sun_direction(sun_elevation, sun_azimuth)
+  axis = ((np.arange(grid, dtype=np.float64) + 0.5) / grid * area_km * 1000.0) - area_km * 500.0
+  ground_x, ground_z = np.meshgrid(axis, axis)
+
+  if direction[1] <= 0.01:
+    return np.ones((grid, grid), dtype=np.float32), sun_elevation, sun_azimuth
+
+  bottom = SETTINGS["CLOUDS_LAYER_BOTTOM_KM"] * 1000.0
+  top = SETTINGS["CLOUDS_LAYER_TOP_KM"] * 1000.0
+  altitudes = bottom + (np.arange(steps, dtype=np.float64) + 0.5) / steps * (top - bottom)
+
+  # Every sample of every column at once: distance along the ray from the ground, then the position
+  # it lands on, in the metres the shader samples the fields with.
+  distance = altitudes / direction[1]
+  world = np.stack([
+      (ground_x.ravel()[None, :] + direction[0] * distance[:, None]).ravel(),
+      np.tile(altitudes, grid * grid),
+      (ground_z.ravel()[None, :] + direction[2] * distance[:, None]).ravel(),
+  ], axis=1)
+
+  weather_tile = np.float32(SETTINGS["CLOUDS_WEATHER_TILE_KM"] * 1000.0)
+  weather_uv = world[:, [0, 2]] / weather_tile
+  weather = weather_field(np.stack([weather_uv[:, 0], weather_uv[:, 1],
+                                    np.full(len(world), 0.5, dtype=np.float32)], axis=1))
+
+  step_length_km = (top - bottom) / steps / direction[1] / 1000.0
+  optical_depth = density_at(world, weather).reshape(steps, grid * grid).sum(axis=0) * np.float32(
+      step_length_km * SETTINGS["CLOUDS_EXTINCTION"])
+  return np.exp(-optical_depth).reshape(grid, grid).astype(np.float32), sun_elevation, sun_azimuth
+
+
+def report_shadow(hours: float, area_km: float, grid: int, steps: int, image: Path = None) -> None:
+  values, elevation, azimuth = shadow_transmittance(hours, area_km, grid, steps)
+  center = values[grid // 2, grid // 2]
+
+  print(f"cloud shadow at {hours:.1f} h  (sun {elevation:.1f} deg up, azimuth {azimuth:.1f} deg),")
+  print(f"  over a {area_km:g} km square of the ground, {grid}x{grid} positions, {steps} samples along the sun:")
+  print(f"  transmittance            mean {values.mean():.3f}  median {np.median(values):.3f}  "
+        f"min {values.min():.3f}  max {values.max():.3f}")
+  print(f"  positions in shadow      {(values < 1 - SETTINGS['CLOUDS_SHADOW_MIN_TRANSMITTANCE']).mean() * 100:5.1f} %  "
+        f"(the shading floors a fully shadowed one at {SETTINGS['CLOUDS_SHADOW_MIN_TRANSMITTANCE']:.2f})")
+  print(f"  at the middle (origin)   {center:.3f}  ->  the sun there is multiplied by "
+        f"{SETTINGS['CLOUDS_SHADOW_MIN_TRANSMITTANCE'] + (1 - SETTINGS['CLOUDS_SHADOW_MIN_TRANSMITTANCE']) * center:.3f}")
+  print(f"  the shadow map itself covers {SETTINGS['CLOUDS_SHADOW_EXTENT_KM']:g} km around the camera, "
+        f"{SETTINGS['CLOUDS_SHADOW_MAP_SIZE']:.0f}^2 texels")
+
+  if image:
+    from PIL import Image
+    Image.fromarray((np.clip(values, 0.0, 1.0) * 255.0).astype(np.uint8), mode="L").transpose(
+        Image.FLIP_TOP_BOTTOM).save(image)
+    print(f"wrote {image} (x to the right, z up, black = no sun through the layer)")
+
+
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--image", type=Path, help="write one slice of each generated field to this PNG")
   parser.add_argument("--size", type=int, default=256, help="slice resolution of --image")
   parser.add_argument("--depth", type=float, default=0.25, help="position of the slice on the third axis")
   parser.add_argument("--layer", action="store_true", help="report vertical columns through the cloud layer")
+  parser.add_argument("--shadow", action="store_true",
+                      help="report the cloud shadow over a square of the ground (what the shading reads)")
+  parser.add_argument("--shadow-image", type=Path, help="write the --shadow square to this PNG")
+  parser.add_argument("--sun-hours", type=float, default=SETTINGS["SUN_TIME_OF_DAY_HOURS"],
+                      help="time of day of --shadow (default: SUN_TIME_OF_DAY_HOURS)")
+  parser.add_argument("--area-km", type=float, default=4.0, help="size of the square --shadow covers")
+  parser.add_argument("--grid", type=int, default=128, help="resolution of the square --shadow covers")
+  parser.add_argument("--steps", type=int, default=32, help="samples along the sun per shadow position")
   arguments = parser.parse_args()
 
   print(f"texture sizes: shape {SETTINGS['CLOUDS_NOISE_SHAPE_SIZE']:.0f}^3, "
@@ -335,6 +440,9 @@ def main() -> None:
   report_tiling()
   if arguments.layer:
     report_layer()
+  if arguments.shadow:
+    report_shadow(arguments.sun_hours, arguments.area_km, arguments.grid, arguments.steps,
+                  arguments.shadow_image)
   if arguments.image:
     write_slices(arguments.image, arguments.size, np.float32(arguments.depth))
 
