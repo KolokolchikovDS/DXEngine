@@ -31,8 +31,9 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   if (any(dispatchThreadId.xy >= uint2(width, height)))
     return;
 
-  // Debug views and the night look: no shadow, like the clouds themselves.
-  if (g_frameData.renderMode != RENDER_MODE_LIT)
+  // Debug views and the night look: no shadow, like the clouds themselves. So is a frame in which
+  // the shading was told to ignore the layer's shadow.
+  if (g_frameData.renderMode != RENDER_MODE_LIT || g_frameData.cloudShadowsEnabled == 0)
   {
     g_cloudShadowMap[dispatchThreadId.xy] = 1.0f;
     return;

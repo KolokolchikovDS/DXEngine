@@ -12,6 +12,7 @@ import Engine.App.ToggleButton;
 import Engine.App.CullingSettings;
 import Engine.App.RenderMode;
 import Engine.App.UpscalerSettings;
+import Engine.App.CloudShadowSettings;
 import Engine.App.SsaoSettings;
 
 import Engine.Platform.Window.WindowApp;
@@ -88,5 +89,6 @@ namespace app
     CRenderMode m_renderMode;
     CUpscalerSettings m_upscalerSettings;
     CSsaoSettings m_ssaoSettings;
+    CCloudShadowSettings m_cloudShadowSettings;
   };
 }

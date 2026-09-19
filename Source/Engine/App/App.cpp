@@ -69,7 +69,8 @@ namespace
   }
 
   core::DebugInfoData buildDebugInfoData(
-      const ecs::CScene& scene, const gfx::CRenderer& renderer, const app::CSsaoSettings& ssaoSettings)
+      const ecs::CScene& scene, const gfx::CRenderer& renderer, const app::CSsaoSettings& ssaoSettings,
+      const app::CCloudShadowSettings& cloudShadowSettings)
   {
     core::DebugInfoData info{};
     info.entityCount           = static_cast<uint32>(scene.entityCount());
@@ -114,6 +115,7 @@ namespace
     info.passTimesMs    = renderer.passTimesMs();
     info.upscalerName   = renderer.dlssModeName();
     info.aoBackendName = ssaoSettings.enabled() ? "On" : "Off";
+    info.cloudShadowName = cloudShadowSettings.enabled() ? "On" : "Off";
     return info;
   }
 }
@@ -342,6 +344,7 @@ void app::CApplication::gameLoop()
   m_input.update();
   m_renderMode.handleInput(m_input);
   m_ssaoSettings.handleInput(m_input);
+  m_cloudShadowSettings.handleInput(m_input);
   m_upscalerSettings.handleInput(m_input);
   m_ecsScene.update(dt);
   m_debugDraw.update(dt);
@@ -351,7 +354,8 @@ void app::CApplication::gameLoop()
 
   const auto oTimerResult = m_timer.timerResult();
   m_renderer.setUpscalerMode(m_upscalerSettings.mode());
-  const auto overlay      = m_debugOverlay.compose(buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings), oTimerResult, m_renderMode.value());
+  const auto overlay      = m_debugOverlay.compose(
+      buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings), oTimerResult, m_renderMode.value());
   const auto cullingFlags = m_cullingSettings.finalizeFlags(m_debugOverlay.visible());
 
   FVector<core::CharacterRenderPayload> uiCharacters = overlay.characters;
@@ -387,7 +391,8 @@ void app::CApplication::gameLoop()
       .gpuStatsEnabled    = m_debugOverlay.visible(),
       .debugPanelRect     = uiPanelRect,
       .sun                = m_sun,
-      .ssaoEnabled        = m_ssaoSettings.enabled()};
+      .ssaoEnabled        = m_ssaoSettings.enabled(),
+      .cloudShadowsEnabled = m_cloudShadowSettings.enabled()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -424,6 +429,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleDebug, VK_OEM_3);
   attachKeyboardAction(c_toggleUpscaler, 'U');
   attachKeyboardAction(c_toggleSsao, 'I');
+  attachKeyboardAction(c_toggleCloudShadows, 'K');
   attachKeyboardAction(c_toggleDlaa, 'Y');
   attachKeyboardAction(c_toggleCulling, VK_TAB);
   attachKeyboardAction(c_cancelLoad, VK_ESCAPE);

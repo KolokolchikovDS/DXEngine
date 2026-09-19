@@ -336,6 +336,7 @@ export namespace core
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     SunData sun{};
     bool ssaoEnabled = true;
+    bool cloudShadowsEnabled = true;
   };
 
   struct DebugInfoData
@@ -379,5 +380,6 @@ export namespace core
 
     FString upscalerName; // "Off", "DLAA", "DLSS Quality", ...
     FString aoBackendName; // "On", "Off"
+    FString cloudShadowName; // "On", "Off"
   };
 }

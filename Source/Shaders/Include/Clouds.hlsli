@@ -371,8 +371,12 @@ float cloudLayerShadow(float3 worldPosition,
                        Texture2D<float> shadowMap,
                        SamplerState linearClamp,
                        float2 mapCenter,
-                       float mapExtent)
+                       float mapExtent,
+                       bool enabled)
 {
+  if (!enabled)
+    return 1.0f;
+
   const float2 uv = (worldPosition.xz - mapCenter) / mapExtent + 0.5f;
 
   // The map follows the camera, so its edge is a straight line across the world. Ease the shadow

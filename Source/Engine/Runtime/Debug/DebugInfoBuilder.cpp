@@ -89,6 +89,7 @@ namespace debug
         g_renderMode,
         g_upscaler,
         g_aoBackend,
+        g_cloudShadow,
         g_space1,
         g_headerMemory,
         g_cpuRam,
@@ -176,6 +177,7 @@ namespace debug
     m_rowIndices.renderMode          = m_textContainer.rowIndex(g_renderMode.staticPart);
     m_rowIndices.upscaler           = m_textContainer.rowIndex(g_upscaler.staticPart);
     m_rowIndices.aoBackend          = m_textContainer.rowIndex(g_aoBackend.staticPart);
+    m_rowIndices.cloudShadow        = m_textContainer.rowIndex(g_cloudShadow.staticPart);
 
     m_passRowIndices.reserve(m_passRowLabels.size());
     for (const auto& label : m_passRowLabels)
@@ -287,6 +289,10 @@ namespace debug
     m_rowText.clear();
     text::appendU32Ascii(m_rowText, info.aoBackendName);
     m_textContainer.setRowDynamicPart(m_rowIndices.aoBackend, m_rowText);
+
+    m_rowText.clear();
+    text::appendU32Ascii(m_rowText, info.cloudShadowName);
+    m_textContainer.setRowDynamicPart(m_rowIndices.cloudShadow, m_rowText);
 
     return m_textContainer.debugText();
   }

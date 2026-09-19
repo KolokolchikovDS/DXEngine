@@ -117,7 +117,8 @@ float4 PS(SkyOutput input) : SV_TARGET
                                           g_cloudShadowMap,
                                           g_linearClampSampler,
                                           float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
-                                          g_frameData.cloudShadowExtent);
+                                          g_frameData.cloudShadowExtent,
+                                          g_frameData.cloudShadowsEnabled != 0);
     color *= shadow;
 
     const float minor = gridLevel(floorPosition.xz, GROUND_GRID_MINOR_METERS, pixelFootprint);

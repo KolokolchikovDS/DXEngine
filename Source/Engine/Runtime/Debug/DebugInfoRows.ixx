@@ -30,6 +30,7 @@ export namespace debug
   export CDebugRawString g_renderMode{U"Render Mode: ", U""};
   export CDebugRawString g_upscaler{U"Upscaler: ", U""};
   export CDebugRawString g_aoBackend{U"SSAO: ", U""};
+  export CDebugRawString g_cloudShadow{U"Cloud shadows: ", U""};
   export CDebugRawString g_space1{U"", U""};
 
   // Memory

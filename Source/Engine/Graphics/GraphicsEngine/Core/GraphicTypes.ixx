@@ -39,6 +39,7 @@ export namespace gfx
     uint32 cullingFlags = 0;
     bool gpuStatsEnabled = false;
     bool ssaoEnabled = true;
+    bool cloudShadowsEnabled = true;
     // Set on the frames in which the environment cubemaps still have to be baked from the
     // equirectangular source; the bake passes early out once it is done.
     bool environmentBakePending = false;

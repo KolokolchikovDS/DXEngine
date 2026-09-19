@@ -618,7 +618,8 @@ PSOutput PS(PixelInput input)
                                       g_cloudShadowMap,
                                       g_linearClampSampler,
                                       float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
-                                      g_frameData.cloudShadowExtent);
+                                      g_frameData.cloudShadowExtent,
+                                      g_frameData.cloudShadowsEnabled != 0);
   float3 direct = calcDirectLighting(
       pbrMaterial, shadingNormal, coatNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
       sunShadowFactor, g_frameData.localShadowCasters, g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);

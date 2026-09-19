@@ -204,7 +204,7 @@ struct FrameData
   UINT32 localShadowCasterCount;
   UINT32 ssaoEnabled; // 0 = skip SSAO sampling (history goes stale but unused)
   float cloudShadowExtent; // side of the cloud shadow map's square, in meters
-  float padding7_1;
+  UINT32 cloudShadowsEnabled; // 0 = the sun ignores what the cloud layer takes out of it
 };
 
 // Layout guard: HLSL strides every cbuffer array element to 16 bytes while C++

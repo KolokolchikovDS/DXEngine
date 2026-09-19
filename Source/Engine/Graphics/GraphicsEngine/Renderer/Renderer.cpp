@@ -131,6 +131,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.cullingFlags           = renderInfo.cullingFlags;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
+  context.cloudShadowsEnabled    = renderInfo.cloudShadowsEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 
   auto pDevice   = m_deviceManager.rhiDevice();
