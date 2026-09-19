@@ -63,7 +63,11 @@ PbrMaterial resolvePbrMaterial(GpuMaterialData material, float3 baseColor, float
     if (material.flags & MATERIAL_FLAG_SPEC_GLOSS)
     {
       dielectricRf0 = mrSample.rgb;
-      roughness     = 1.0f - mrSample.a;
+      // KHR_materials_pbrSpecularGlossiness: glossiness is factor x texture. The importer stores
+      // 1 - glossinessFactor in metallicRoughnessFactor.y (the same slot that carries it alone on
+      // the no-texture path), so without this the textured material renders smoother than authored.
+      const float glossiness = saturate((1.0f - material.metallicRoughnessFactor.y) * mrSample.a);
+      roughness              = 1.0f - glossiness;
     }
     else
     {
@@ -515,10 +519,15 @@ float calcLocalShadowFactor(
 }
 
 // Split-sum для окружения (аналитический BRDF-LUT): масштабирует отражение
-// по F0, углу и шероховатости. Реализация — ml::BRDF::EnvironmentTerm.
+// по F0, углу и шероховатости. Реализация — ml::BRDF::EnvironmentTerm_Rtg
+// ("Ray Tracing Gems", глава 32): она выведена под GGX VNDF и аппроксимацию
+// Шлика, то есть под ту же модель, что и наш префильтр (importanceSampleGgx).
+// Ross-вариант библиотеки на скользящих углах завышает примерно вдвое (для
+// roughness 0.25, F0 0.04: 0.75 против 0.41), и это давало белые кромки по
+// силуэтам и рёбрам: единственный свет там — отражение неба по Френелю.
 float3 evaluateEnvironmentSplitSum(float3 rf0, float viewAngleCos, float linearRoughness)
 {
-  return ml::BRDF::EnvironmentTerm(rf0, viewAngleCos, linearRoughness);
+  return ml::BRDF::EnvironmentTerm_Rtg(rf0, viewAngleCos, linearRoughness) * ml::BRDF::FresnelTerm_Shadowing(rf0);
 }
 
 // Полный image-based ambient: диффуз от irradiance плюс зеркальный от префильтра.
