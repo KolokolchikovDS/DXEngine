@@ -91,6 +91,10 @@ namespace gfx
 
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const { return m_assetAllocator.meshletRenderItem(id); }
 
+    // Bottom level acceleration structure of an uploaded mesh; null when the device cannot trace
+    // rays or the mesh carries no triangle list.
+    nvrhi::rt::AccelStructHandle meshBlas(core::CGpuMeshId id) const { return m_assetAllocator.meshBlas(id); }
+
     size_t bufferMemoryBytes() const { return m_bufferManager.totalMemoryBytes(); }
     size_t transientBufferMemoryBytes() const { return m_bufferManager.transientMemoryBytes(); }
     size_t geometryBufferMemoryBytes() const { return m_bufferManager.geometryMemoryBytes(); }

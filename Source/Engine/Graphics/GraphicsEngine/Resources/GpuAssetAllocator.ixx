@@ -38,6 +38,10 @@ namespace gfx
     nvrhi::DescriptorTableHandle bindlessTextureTable() const;
     const MeshRenderItem& meshletRenderItem(core::CGpuMeshId id) const;
 
+    // Bottom level structure of an uploaded mesh, built from its ray tracing geometry. Null when the
+    // device cannot trace rays, and for meshes that carry no triangle list of their own.
+    nvrhi::rt::AccelStructHandle meshBlas(core::CGpuMeshId id) const;
+
     size_t textureMemoryBytes() const;
     size_t meshCount() const { return m_meshletRenderItems.size(); }
     size_t textureCount() const { return m_textures.size(); }
@@ -60,5 +64,7 @@ namespace gfx
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
     FHashFlatMap<core::CGpuTextureId, TextureSlot> m_textures;
     nvrhi::CommandListHandle m_uploadList;
+    bool m_rayTracingEnabled = false;
+    FHashFlatMap<core::CGpuMeshId, nvrhi::rt::AccelStructHandle> m_meshBlas;
   };
 }

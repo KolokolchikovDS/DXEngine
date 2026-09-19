@@ -28,6 +28,8 @@ namespace gfx
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "RtSmoke"};
     passDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(accelStructSrvDesc(EAccelStructInstance::SceneTlas))
+            .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp))
             .addResource(textureUavDesc(ETextureInstance::RtDebug));
 
     PassExecuteFunction execFunc = [&rtScene](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)

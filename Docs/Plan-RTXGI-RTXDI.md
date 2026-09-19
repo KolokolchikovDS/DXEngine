@@ -399,6 +399,10 @@ Debug overlay (путь, счётчики, тайминги), настройки
 
 * **Этап 0 — сделан** (коммит «add ray tracing foundation»): проверка tier/фич устройства, реестр
   acceleration structures в плумбинге пассов (`accelStructSrvDesc`, `EAccelStructInstance`),
-  `CRtScene` с отладочной геометрией (плоскость + 4 бокса), пасс `RtSmoke` с inline ray queries в
-  compute-шейдере, отладочный вид на клавише `R`.
-* Этапы 1–6 — ожидают.
+  пасс `RtSmoke` с inline ray queries в compute-шейдере, отладочный вид на клавише `R`.
+* **Этап 1 — сделан**: RT-геометрия из LOD0-мешлетов (`MeshletGeometry::rtVertices/rtIndices`,
+  позиция + UV0 в float32), буферы `RtVertexData`/`RtIndexData` со сборкой BLAS на каждый меш при
+  загрузке, TLAS сцены (`CRtScene::update`) из инстансов кадра, компаризон отладочного вида с
+  растровой глубиной (зелёный = совпало, жёлтый = луч видит то, что растр не рисовал, пурпурный =
+  растр нарисовал то, что луч не видит).
+* Этапы 2–6 — ожидают.

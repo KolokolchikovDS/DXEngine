@@ -28,6 +28,11 @@ namespace gfx
     MeshletLods,
     Materials,
 
+    // Ray tracing geometry (LOD0 triangle lists): float32 vertices with the first UV channel and
+    // 32 bit indices, both read by the acceleration structure builds.
+    RtVertexData,
+    RtIndexData,
+
     DebugLinesRenderQueue,
 
     GlyphVertices,

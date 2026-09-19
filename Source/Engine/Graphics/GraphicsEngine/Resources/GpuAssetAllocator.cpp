@@ -29,6 +29,8 @@ gfx::CGpuAssetAllocator::CGpuAssetAllocator(nvrhi::DeviceHandle device, CBufferM
     m_bufferManager{bufferManager},
     m_bindlessTextures{m_device, c_bindlessTextureCapacity, c_bindlessTextureMaxCapacity, "AssetTextures"}
 {
+  m_rayTracingEnabled = m_device->queryFeatureSupport(nvrhi::Feature::RayTracingAccelStruct);
+
   auto cmdList = m_device->createCommandList();
   cmdList->open();
   {
@@ -265,6 +267,8 @@ void gfx::CGpuAssetAllocator::reserveGeometryBuffers(nvrhi::CommandListHandle cm
   size_t meshletCount  = 0;
   size_t triangleCount = 0;
   size_t lodCount      = 0;
+  size_t rtVertexFloats = 0;
+  size_t rtIndexCount   = 0;
 
   for (const auto& geometry : geometries)
   {
@@ -272,6 +276,8 @@ void gfx::CGpuAssetAllocator::reserveGeometryBuffers(nvrhi::CommandListHandle cm
     meshletCount += geometry.meshlets.size();
     triangleCount += geometry.meshletTriangleIndices.size();
     lodCount += geometry.lods.size();
+    rtVertexFloats += geometry.rtVertices.size();
+    rtIndexCount += geometry.rtIndices.size();
   }
 
   auto& vertexPositions  = m_bufferManager.buffer(EBufferInstance::MeshletVertexPositions);
@@ -287,6 +293,14 @@ void gfx::CGpuAssetAllocator::reserveGeometryBuffers(nvrhi::CommandListHandle cm
   meshletBounds.reserve(cmdList, meshletBounds.count() + meshletCount);
   triangles.reserve(cmdList, triangles.count() + triangleCount);
   lods.reserve(cmdList, lods.count() + lodCount);
+
+  if (m_rayTracingEnabled)
+  {
+    auto& rtVertices = m_bufferManager.buffer(EBufferInstance::RtVertexData);
+    auto& rtIndices  = m_bufferManager.buffer(EBufferInstance::RtIndexData);
+    rtVertices.reserve(cmdList, rtVertices.count() + rtVertexFloats);
+    rtIndices.reserve(cmdList, rtIndices.count() + rtIndexCount);
+  }
 }
 
 core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListHandle cmdList, core::MeshletGeometry meshletGeo)
@@ -323,6 +337,46 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListH
     lods.appendData(cmdList, meshletGeo.lods.data(), meshletGeo.lods.size());
   }
 
+  // Ray tracing geometry of the mesh and the bottom level structure over it: the flat LOD0 triangle
+  // list is uploaded next to the meshlet data, and the structure is built right away, since the
+  // geometry it reads never changes after this.
+  nvrhi::rt::AccelStructHandle blas;
+  if (m_rayTracingEnabled && !meshletGeo.rtIndices.empty())
+  {
+    auto& rtVertices = m_bufferManager.buffer(EBufferInstance::RtVertexData);
+    auto& rtIndices  = m_bufferManager.buffer(EBufferInstance::RtIndexData);
+
+    const auto indexCount  = static_cast<uint32>(meshletGeo.rtIndices.size());
+    const auto vertexCount = static_cast<uint32>(meshletGeo.rtVertices.size() / RT_VERTEX_STRIDE_FLOATS);
+    // The build addresses the buffers in bytes, both of which collect the geometry of the whole
+    // scene: the mesh starts where the data of the meshes before it ended.
+    const auto vertexOffset = static_cast<uint64>(rtVertices.count()) * sizeof(float);
+    const auto indexOffset  = static_cast<uint64>(rtIndices.count()) * sizeof(uint32);
+
+    rtVertices.appendData(cmdList, meshletGeo.rtVertices.data(), meshletGeo.rtVertices.size());
+    rtIndices.appendData(cmdList, meshletGeo.rtIndices.data(), meshletGeo.rtIndices.size());
+
+    const auto geometry = nvrhi::rt::GeometryDesc{}
+                              .setTriangles(nvrhi::rt::GeometryTriangles{}
+                                                .setIndexBuffer(rtIndices.handle())
+                                                .setVertexBuffer(rtVertices.handle())
+                                                .setIndexFormat(nvrhi::Format::R32_UINT)
+                                                .setVertexFormat(nvrhi::Format::RGB32_FLOAT)
+                                                .setVertexStride(sizeof(float) * RT_VERTEX_STRIDE_FLOATS)
+                                                .setIndexOffset(indexOffset)
+                                                .setVertexOffset(vertexOffset)
+                                                .setIndexCount(indexCount)
+                                                .setVertexCount(vertexCount))
+                              .setFlags(nvrhi::rt::GeometryFlags::Opaque);
+
+    blas = m_device->createAccelStruct(nvrhi::rt::AccelStructDesc{}
+                                           .addBottomLevelGeometry(geometry)
+                                           .setBuildFlags(nvrhi::rt::AccelStructBuildFlags::PreferFastTrace)
+                                           .setDebugName("MeshBlas"));
+    CHECK_MSG(blas, "Failed to create the bottom level acceleration structure of a mesh");
+    cmdList->buildBottomLevelAccelStruct(blas, &geometry, 1, nvrhi::rt::AccelStructBuildFlags::PreferFastTrace);
+  }
+
   MeshRenderItem res;
   res.lodBufferOffset   = globalLodsBase;
   res.lodsCount         = static_cast<uint32>(meshletGeo.lods.size());
@@ -338,6 +392,8 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListH
 
   auto key = core::CGpuMeshId{};
   m_meshletRenderItems.emplace(key, std::move(res));
+  if (blas)
+    m_meshBlas.emplace(key, blas);
   return key;
 }
 
@@ -370,6 +426,13 @@ const gfx::MeshRenderItem& gfx::CGpuAssetAllocator::meshletRenderItem(core::CGpu
   if (auto it = m_meshletRenderItems.find(id); it != m_meshletRenderItems.end())
     return it->second;
   BROKEN_INVARIANT("Mesh id not found");
+}
+
+nvrhi::rt::AccelStructHandle gfx::CGpuAssetAllocator::meshBlas(core::CGpuMeshId id) const
+{
+  if (auto it = m_meshBlas.find(id); it != m_meshBlas.end())
+    return it->second;
+  return nullptr;
 }
 
 size_t gfx::CGpuAssetAllocator::textureMemoryBytes() const

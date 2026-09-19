@@ -3,40 +3,39 @@ module;
 export module Engine.Graphics.RtScene;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
+import Engine.Graphics.RenderResourceManager;
 
 namespace gfx
 {
-  // Owns the acceleration structures the ray tracing passes trace against, and the geometry buffers
-  // they are built from.
+  // Owns the acceleration structure the ray tracing passes trace against, and rebuilds it from the
+  // instances the frame submits.
   //
-  // The geometry it builds right now is the debug set of the ray tracing foundation: a ground plane
-  // and a few boxes, enough to see the whole path working on its own - geometry buffers, the
-  // bottom and the top level build, and inline ray queries in a compute shader - before the scene
-  // meshes join in. Replacing that set with the uploaded mesh geometry is what turns this class
-  // into the acceleration structure of the scene.
+  // The bottom level structures belong to the meshes they were built from (the asset allocator owns
+  // them); this class holds the top level structure and the per instance descriptors - which mesh,
+  // where, and which material - that the ray tracing shaders read back from a hit.
   export class CRtScene
   {
   public:
-    CRtScene() = default;
+    // Creates the top level structure with room for instanceCount instances if it does not have that
+    // room yet. Returns true when a structure was created, which is when the caller has to hand the
+    // new handle to the passes that bound the previous one.
+    bool ensureCapacity(nvrhi::DeviceHandle device, size_t instanceCount);
 
-    // Creates the geometry buffers and builds both levels of the hierarchy. The device has to
-    // support ray queries - that is what the caller checks before calling in.
-    void create(nvrhi::DeviceHandle device);
+    // Rebuilds the top level structure for this frame: one instance per render batch entry, with the
+    // bottom level structure of that batch's mesh and the transform the instance carries.
+    void update(nvrhi::CommandListHandle cmdList, const core::RenderPayload& payload, const CRenderResourceManager& resources);
 
     nvrhi::rt::AccelStructHandle tlas() const noexcept { return m_tlas; }
     bool valid() const noexcept { return m_tlas != nullptr; }
 
     uint32 instanceCount() const noexcept { return m_instanceCount; }
-    uint32 triangleCount() const noexcept { return m_triangleCount; }
+    size_t capacity() const noexcept { return m_capacity; }
 
   private:
-    void buildDebugGeometry(nvrhi::IDevice* device);
-
-    nvrhi::BufferHandle m_vertexBuffer;
-    nvrhi::BufferHandle m_indexBuffer;
-    nvrhi::rt::AccelStructHandle m_blas;
     nvrhi::rt::AccelStructHandle m_tlas;
+    FVector<nvrhi::rt::InstanceDesc> m_instances;
+    size_t m_capacity = 0;
     uint32 m_instanceCount = 0;
-    uint32 m_triangleCount = 0;
   };
 }

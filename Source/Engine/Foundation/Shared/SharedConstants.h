@@ -67,3 +67,8 @@
 #define MESHLET_VISIBILITY_UINTS 512 // 16 * 1024 meshlets, one bit each
 #define MAX_VISIBLE_INSTANCES 262144
 #define INSTANCE_VISIBILITY_UINTS (MAX_VISIBLE_INSTANCES / VISIBILITY_UINTS_PER_ENTRY)
+
+// Ray tracing vertex layout: position and the first UV channel in float32, five floats per vertex.
+// The acceleration structures reject the quantized half precision the meshlet pipeline stores, and
+// the UV channel is what an alpha tested hit needs to look its own texture up.
+#define RT_VERTEX_STRIDE_FLOATS 5

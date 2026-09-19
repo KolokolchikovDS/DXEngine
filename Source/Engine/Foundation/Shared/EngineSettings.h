@@ -436,3 +436,7 @@
 // before it found geometry, and this is the distance that maps to black: everything closer shows up
 // against the miss colour, which is what makes the view readable at a glance.
 #define RT_DEBUG_VIEW_DISTANCE 60.0f
+
+// Instances the top level acceleration structure of the scene is created for. A scene that submits
+// more rebuilds its structure, which replaces the handle the passes bound.
+#define RT_INITIAL_TOP_LEVEL_INSTANCES 8192

@@ -22,6 +22,16 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Logger;
 
 
+namespace
+{
+  // Render modes that trace rays, and therefore want the scene's acceleration structure rebuilt for
+  // the frame. The ray traced lighting path joins this list as its passes land.
+  bool usesRayTracing(uint32 renderMode)
+  {
+    return renderMode == RENDER_MODE_RT_DEBUG;
+  }
+}
+
 gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool startFullscreen)
   : m_frameManager{[&]
                    {
@@ -44,10 +54,10 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
   // the ray traced path hangs off that one question. The acceleration structure is registered
   // before the passes are built, since building a pass resolves its bindings right away.
   if (m_deviceManager.rhiDevice()->queryFeatureSupport(nvrhi::Feature::RayQuery))
-    m_rtScene.create(m_deviceManager.rhiDevice());
-
-  if (m_rtScene.valid())
+  {
+    m_rtScene.ensureCapacity(m_deviceManager.rhiDevice(), 0);
     m_renderResources.setAccelStruct(EAccelStructInstance::SceneTlas, m_rtScene.tlas());
+  }
 
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager, m_shaderFactory};
 
@@ -90,6 +100,13 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
 
   beginFrame();
   m_renderResources.updateResources(renderInfo, m_frameManager.sceneFramebufferInfo());
+
+  // The scene's acceleration structure has to cover the instances this frame submits before the
+  // passes bind it, so its room is settled before the binding sets are rebuilt. Growing it replaces
+  // the handle, which the rebuilt sets then pick up.
+  if (m_rtScene.ensureCapacity(m_deviceManager.rhiDevice(), renderInfo.instanceTransforms.size()))
+    m_renderResources.setAccelStruct(EAccelStructInstance::SceneTlas, m_rtScene.tlas());
+
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
 }
@@ -148,6 +165,11 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
 
   auto cmdList = pDevice->createCommandList();
   cmdList->open();
+
+  // The ray traced passes trace the instances of this frame, so the top level structure is rebuilt
+  // at the point the culling results for it exist. Only the render modes that trace rays ask for it.
+  if (m_rtScene.valid() && usesRayTracing(renderInfo.renderMode))
+    m_rtScene.update(cmdList, renderInfo, m_renderResources);
 
   {
     dx12::ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, dx12::c_gpuColor};

@@ -49,6 +49,11 @@ export namespace core
     FVector<MeshletBounds> meshletBounds;
     FVector<uint32> meshletTriangleIndices;
     FVector<MeshLod> lods;
+    // Ray tracing geometry of the same mesh: LOD0 as a flat triangle list over float32 vertices
+    // (position and the first UV channel, RT_VERTEX_STRIDE_FLOATS floats each). The meshlet data
+    // above is quantized and organized per meshlet, which the acceleration structures cannot read.
+    FVector<float> rtVertices;
+    FVector<uint32> rtIndices;
     Vec4 meshBounds;
     int32 materialIdx{-1};
     // Coarsest LOD whose tracked error fits the shadow bound (LOD0 always qualifies).

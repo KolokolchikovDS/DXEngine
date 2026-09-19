@@ -81,22 +81,21 @@ export namespace gfx
     return device->createBuffer(desc);
   }
 
-  // Geometry buffer of an acceleration structure: vertex or index data the ray tracing builds read.
-  // No automatic state tracking on purpose - the library transitions the buffer into the build
-  // input state itself, and a pinned initial state would keep it from doing that.
-  nvrhi::BufferHandle createRtGeometryBuffer(
+  // Geometry buffer of an acceleration structure: the vertex or index data a ray tracing build
+  // reads. The automatic state tracking pins it in the build input state - the state both the build
+  // and a shader that reads the raw data later need it in.
+  nvrhi::BufferHandle createRawRayTracingBuffer(
       nvrhi::DeviceHandle device,
       size_t count,
       size_t typeSize,
-      const FString& debugName,
-      bool isIndexBuffer)
+      const FString& debugName)
   {
     nvrhi::BufferDesc desc;
     desc.byteSize                = typeSize * count;
     desc.debugName               = debugName;
-    desc.isVertexBuffer          = !isIndexBuffer;
-    desc.isIndexBuffer           = isIndexBuffer;
+    desc.canHaveRawViews         = true;
     desc.isAccelStructBuildInput = true;
+    desc.enableAutomaticStateTracking(nvrhi::ResourceStates::AccelStructBuildInput);
     return device->createBuffer(desc);
   }
 

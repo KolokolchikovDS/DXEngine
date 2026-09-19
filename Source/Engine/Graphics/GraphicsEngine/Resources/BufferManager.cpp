@@ -18,6 +18,9 @@ constexpr size_t c_meshletsCapacity         = 16 * 1024;
 constexpr size_t c_meshletTrianglesCapacity = 48 * 1024;
 constexpr size_t c_lodsCapacity             = 1024;
 
+constexpr size_t c_rtVertexFloatsCapacity = 1024 * 1024;
+constexpr size_t c_rtIndexCountCapacity   = 1024 * 1024;
+
 constexpr size_t c_initialDebugLinesCapacity = 1024;
 constexpr size_t c_initialTransformCapacity   = 4096;
 constexpr size_t c_initialBatchesCapacity     = 64;
@@ -117,6 +120,16 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
   bufferInserter(
       EBufferInstance::MeshletLods,
       CBuffer{m_device, EBufferType::StructuredSrv, "Meshlet LODs", c_lodsCapacity, sizeof(MeshLod), 1});
+
+  // Ray tracing geometry, float32: the scene reserves the exact sizes it needs on load, so these are
+  // starting capacities only. One float per position or UV component, one uint per index.
+  bufferInserter(
+      EBufferInstance::RtVertexData,
+      CBuffer{m_device, EBufferType::RawRayTracingSrv, "Ray Tracing Vertices", c_rtVertexFloatsCapacity, sizeof(float), 1});
+
+  bufferInserter(
+      EBufferInstance::RtIndexData,
+      CBuffer{m_device, EBufferType::RawRayTracingSrv, "Ray Tracing Indices", c_rtIndexCountCapacity, sizeof(uint32), 1});
 
   bufferInserter(
       EBufferInstance::Materials,

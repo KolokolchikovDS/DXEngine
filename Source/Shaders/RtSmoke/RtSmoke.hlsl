@@ -1,7 +1,7 @@
 #include "SharedRenderTypes.h"
 
-// The camera helper that turns a screen position into a world space ray lives in the atmosphere
-// header; this shader only needs that part of it, not the multiple scattering input.
+// The camera helpers (far plane position of a screen ray, view depth from a depth buffer value) come
+// with the atmosphere header; this shader needs neither the sky nor the multiple scattering input.
 #define ATMOSPHERE_NO_MULTIPLE_SCATTERING
 #include <Include/Atmosphere.hlsli>
 
@@ -11,14 +11,20 @@ cbuffer ConstantBuffer : register(b0)
 }
 
 RaytracingAccelerationStructure g_sceneTlas : register(t0);
+Texture2D<float> g_sceneDepth : register(t1);
+SamplerState g_pointClampSampler : register(s0);
 RWTexture2D<float4> g_rtDebug : register(u0);
 
-// Debug view of the ray tracing foundation: one primary ray per pixel through the scene's
-// acceleration structure. A ray that found nothing keeps the miss colour, a hit is drawn in green -
-// brighter the closer it is - so that a glance tells geometry from the background and near from far.
-// The distance the ray travelled lands in alpha, which is what a comparison against the rasterized
-// depth reads.
-static const float3 c_missColor = float3(0.08f, 0.16f, 0.32f);
+// Debug view of the scene as the acceleration structure holds it: one primary ray per pixel,
+// compared against the depth the rasterizer wrote for that same pixel. Green is the two agreeing,
+// yellow that the ray found geometry here and the rasterizer drew none, magenta that the rasterizer
+// drew geometry the ray missed (or that the two disagree about how far it is), and blue that both
+// see empty space. Anything but green points at the side of the frame that does not match, which is
+// what makes this view the check of the ray tracing geometry.
+static const float3 c_skyColor     = float3(0.08f, 0.16f, 0.32f);
+static const float3 c_agreeColor   = float3(0.15f, 0.85f, 0.15f);
+static const float3 c_rayOnlyColor = float3(0.90f, 0.85f, 0.15f);
+static const float3 c_mismatchColor = float3(0.90f, 0.15f, 0.80f);
 
 [numthreads(8, 8, 1)]
 void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
@@ -43,13 +49,41 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   {
   }
 
-  if (query.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
+  const bool rayHitGeometry  = query.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
+  const float rayDistance    = rayHitGeometry ? query.CommittedRayT() : 0.0f;
+
+  const float depthSample      = g_sceneDepth.SampleLevel(g_pointClampSampler, uv, 0.0f);
+  const bool rasterHasGeometry = depthSample < 1.0f;
+
+  float3 color = c_skyColor;
+  if (rayHitGeometry && rasterHasGeometry)
   {
-    g_rtDebug[pixel] = float4(c_missColor, 0.0f);
-    return;
+    // The depth is a view space depth along the view direction while the ray reports the distance
+    // along its own direction, so the depth is stretched back out to a distance. The clip planes
+    // come from the projection matrix, which the frame carries transposed: element (row, column) of
+    // the camera's row major projection sits at proj[column][row].
+    const float m22 = g_frameData.renderCamera.proj[2][2];
+    const float m32 = g_frameData.renderCamera.proj[2][3];
+    const float nearPlane = -m32 / m22;
+    const float farPlane  = m22 * nearPlane / (m22 - 1.0f);
+
+    const float3 viewForward   = normalize(farPlanePosition(g_frameData.renderCamera, float2(0.5f, 0.5f)) - cameraPosition);
+    const float viewDepth      = viewDepthFromBuffer(depthSample, nearPlane, farPlane);
+    const float rasterDistance = viewDepth / max(dot(rayDirection, viewForward), 1e-3f);
+
+    // Both sides describe the same surface, so the distances have to agree; the tolerance absorbs
+    // the quantization of the instance transforms and the per pixel depth resolution.
+    const float tolerance = max(0.05f, rasterDistance * 0.01f);
+    color = abs(rayDistance - rasterDistance) <= tolerance ? c_agreeColor : c_mismatchColor;
+  }
+  else if (rayHitGeometry)
+  {
+    color = c_rayOnlyColor;
+  }
+  else if (rasterHasGeometry)
+  {
+    color = c_mismatchColor;
   }
 
-  const float distance = query.CommittedRayT();
-  const float proximity = saturate(1.0f - distance / RT_DEBUG_VIEW_DISTANCE);
-  g_rtDebug[pixel] = float4(float3(0.15f, 0.85f, 0.15f) * (0.1f + 0.9f * proximity), distance);
+  g_rtDebug[pixel] = float4(color, rayDistance);
 }

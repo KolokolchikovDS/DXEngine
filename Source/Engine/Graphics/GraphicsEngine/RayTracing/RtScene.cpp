@@ -1,122 +1,119 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <DirectXPackedVector.h>
+#include <Shared/SharedRenderTypes.h>
+#include <Shared/SharedConstants.h>
 #include <Core/CheckMacros.h>
+#include <algorithm>
+#include <cmath>
 module Engine.Graphics.RtScene;
 
-import Engine.Graphics.Utils;
+import Engine.Graphics.RenderResourceManager;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.RenderTypes;
+import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 
 namespace
 {
-  constexpr uint32 c_vertexStride = sizeof(float) * 3;
-
-  // Half extent of the ground plane of the debug set, meters: it has to reach past everything the
-  // default camera sees of the scene floor.
-  constexpr float c_groundHalfExtent = 60.0f;
-
-  uint32 appendVertex(FVector<float>& vertices, float x, float y, float z)
+  // Mirrors of the packed instance decode the culling shader does (decodeRotation and decodeScale in
+  // Include/Utils.hlsli): the render queue quantizes every instance on the way in, and the
+  // acceleration structure needs the world space transform of each of them on the CPU side.
+  math::CMatrix instanceWorldMatrix(const InstanceTransform& instance)
   {
-    const auto index = static_cast<uint32>(vertices.size() / 3);
-    vertices.push_back(x);
-    vertices.push_back(y);
-    vertices.push_back(z);
-    return index;
+    const float axisX = static_cast<float>(instance.rotX) / QUATERNION_COMPONENT_SCALE;
+    const float axisY = static_cast<float>(instance.rotY) / QUATERNION_COMPONENT_SCALE;
+    const float axisZ = static_cast<float>(instance.rotZ) / QUATERNION_COMPONENT_SCALE;
+    const float w     = std::sqrt(std::max(0.0f, 1.0f - (axisX * axisX + axisY * axisY + axisZ * axisZ)));
+
+    const auto rotation = Quat{axisX, axisY, axisZ, w};
+    const auto scale    = Vec3{DirectX::PackedVector::XMConvertHalfToFloat(instance.scaleX),
+                               DirectX::PackedVector::XMConvertHalfToFloat(instance.scaleY),
+                               DirectX::PackedVector::XMConvertHalfToFloat(instance.scaleZ)};
+
+    return math::createWorldMatrixTRS(instance.position, rotation, scale);
   }
 
-  void appendGroundPlane(FVector<float>& vertices, FVector<uint32>& indices)
+  // The engine keeps world matrices in the row vector convention (the translation sits in the last
+  // row), while a ray tracing instance transform is a 3x4 matrix with the translation in the last
+  // column: the linear part is transposed, the translation moves over.
+  void writeInstanceTransform(const math::CMatrix& world, nvrhi::rt::AffineTransform& transform)
   {
-    const uint32 first = appendVertex(vertices, -c_groundHalfExtent, 0.0f, -c_groundHalfExtent);
-    appendVertex(vertices, c_groundHalfExtent, 0.0f, -c_groundHalfExtent);
-    appendVertex(vertices, c_groundHalfExtent, 0.0f, c_groundHalfExtent);
-    appendVertex(vertices, -c_groundHalfExtent, 0.0f, c_groundHalfExtent);
+    DirectX::XMFLOAT4X4 elements;
+    DirectX::XMStoreFloat4x4(&elements, world.toSIMD());
 
-    indices.insert(indices.end(), {first + 0, first + 2, first + 1, first + 0, first + 3, first + 2});
-  }
-
-  // Box of the debug set: eight corners in xyz sign bit order, then two triangles per face. The
-  // winding does not matter - the debug instance is built with triangle culling disabled, the way
-  // two sided scene geometry will be.
-  void appendBox(FVector<float>& vertices, FVector<uint32>& indices, float centerX, float centerY, float centerZ, float halfX, float halfY, float halfZ)
-  {
-    const uint32 first = static_cast<uint32>(vertices.size() / 3);
-    for (uint32 corner = 0; corner < 8; ++corner)
+    for (uint32 row = 0; row < 3; ++row)
     {
-      const float offsetX = (corner & 1) != 0 ? halfX : -halfX;
-      const float offsetY = (corner & 2) != 0 ? halfY : -halfY;
-      const float offsetZ = (corner & 4) != 0 ? halfZ : -halfZ;
-      appendVertex(vertices, centerX + offsetX, centerY + offsetY, centerZ + offsetZ);
+      transform[row * 4 + 0] = elements.m[0][row];
+      transform[row * 4 + 1] = elements.m[1][row];
+      transform[row * 4 + 2] = elements.m[2][row];
+      transform[row * 4 + 3] = elements.m[3][row];
     }
-
-    constexpr uint32 c_boxTriangles[36] = {0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 0, 4, 6, 0, 6, 2,
-                                           1, 5, 7, 1, 7, 3, 0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3};
-    for (const uint32 corner : c_boxTriangles)
-      indices.push_back(first + corner);
   }
 }
 
-void gfx::CRtScene::create(nvrhi::DeviceHandle device)
+bool gfx::CRtScene::ensureCapacity(nvrhi::DeviceHandle device, size_t instanceCount)
 {
-  if (m_tlas)
+  if (m_tlas && instanceCount <= m_capacity)
+    return false;
+
+  const size_t capacity = std::max(instanceCount, static_cast<size_t>(RT_INITIAL_TOP_LEVEL_INSTANCES));
+
+  m_tlas = device->createAccelStruct(nvrhi::rt::AccelStructDesc{}
+                                         .setTopLevelMaxInstances(capacity)
+                                         .setBuildFlags(nvrhi::rt::AccelStructBuildFlags::PreferFastBuild)
+                                         .setDebugName("SceneTlas"));
+  CHECK_MSG(m_tlas, "Failed to create the top level acceleration structure of the scene")
+
+  m_capacity = capacity;
+  logInfo("Ray tracing scene: top level structure created for up to ", static_cast<uint64>(capacity), " instances");
+  return true;
+}
+
+void gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderPayload& payload, const CRenderResourceManager& resources)
+{
+  if (!m_tlas)
     return;
 
-  buildDebugGeometry(device.Get());
-}
+  m_instances.clear();
 
-void gfx::CRtScene::buildDebugGeometry(nvrhi::IDevice* device)
-{
-  FVector<float> vertices;
-  FVector<uint32> indices;
-  appendGroundPlane(vertices, indices);
-  appendBox(vertices, indices, 0.0f, 2.0f, 0.0f, 2.0f, 2.0f, 2.0f);
-  appendBox(vertices, indices, 8.0f, 1.0f, -6.0f, 1.0f, 1.0f, 1.0f);
-  appendBox(vertices, indices, -7.0f, 3.0f, 5.0f, 3.0f, 3.0f, 3.0f);
-  appendBox(vertices, indices, 14.0f, 6.0f, 3.0f, 1.0f, 6.0f, 1.0f);
+  for (uint32 batchIndex = 0; batchIndex < static_cast<uint32>(payload.batches.size()); ++batchIndex)
+  {
+    const auto& batch = payload.batches[batchIndex];
+    const auto blas   = resources.meshBlas(batch.meshId);
+    if (!blas)
+      continue;
 
-  m_vertexBuffer = createRtGeometryBuffer(device, vertices.size(), sizeof(float), "RtDebugSceneVertices", false);
-  m_indexBuffer  = createRtGeometryBuffer(device, indices.size(), sizeof(uint32), "RtDebugSceneIndices", true);
-  CHECK_MSG(m_vertexBuffer && m_indexBuffer, "Failed to create the ray tracing geometry buffers");
+    for (uint32 offset = 0; offset < batch.instanceCount; ++offset)
+    {
+      const auto instanceIndex = static_cast<size_t>(batch.firstInstance) + offset;
+      if (instanceIndex >= payload.instanceTransforms.size())
+        break;
 
-  const auto geometry = nvrhi::rt::GeometryDesc{}
-                            .setTriangles(nvrhi::rt::GeometryTriangles{}
-                                              .setIndexBuffer(m_indexBuffer)
-                                              .setVertexBuffer(m_vertexBuffer)
-                                              .setIndexFormat(nvrhi::Format::R32_UINT)
-                                              .setVertexFormat(nvrhi::Format::RGB32_FLOAT)
-                                              .setVertexStride(c_vertexStride)
-                                              .setIndexCount(static_cast<uint32>(indices.size()))
-                                              .setVertexCount(static_cast<uint32>(vertices.size() / 3)))
-                            .setFlags(nvrhi::rt::GeometryFlags::Opaque);
+      auto descriptor = nvrhi::rt::InstanceDesc{};
+      descriptor.setInstanceID(batchIndex);
+      descriptor.setInstanceMask(1);
+      descriptor.setBLAS(blas);
+      // Rays are not allowed to slip through geometry the way a rasterizer lets a back face through:
+      // whether a material is drawn two sided is a decision of the raster path, and the per instance
+      // material flags are not plumbed here yet.
+      descriptor.setFlags(nvrhi::rt::InstanceFlags::TriangleCullDisable);
+      writeInstanceTransform(instanceWorldMatrix(payload.instanceTransforms[instanceIndex]), descriptor.transform);
 
-  m_blas = device->createAccelStruct(nvrhi::rt::AccelStructDesc{}
-                                         .addBottomLevelGeometry(geometry)
-                                         .setBuildFlags(nvrhi::rt::AccelStructBuildFlags::PreferFastTrace)
-                                         .setDebugName("RtDebugSceneBlas"));
-  m_tlas = device->createAccelStruct(nvrhi::rt::AccelStructDesc{}
-                                         .setTopLevelMaxInstances(1)
-                                         .setBuildFlags(nvrhi::rt::AccelStructBuildFlags::PreferFastTrace)
-                                         .setDebugName("RtDebugSceneTlas"));
-  CHECK_MSG(m_blas && m_tlas, "Failed to create the ray tracing acceleration structures");
+      m_instances.push_back(descriptor);
+    }
+  }
 
-  const auto instance = nvrhi::rt::InstanceDesc{}
-                            .setInstanceID(0)
-                            .setInstanceMask(1)
-                            .setFlags(nvrhi::rt::InstanceFlags::TriangleCullDisable)
-                            .setBLAS(m_blas);
+  if (m_instances.size() > m_capacity)
+  {
+    logError("Ray tracing scene: the frame submitted ", static_cast<uint64>(m_instances.size()), " instances, more than the structure was created for");
+    m_instances.resize(m_capacity);
+  }
 
-  // The set is static, so it is uploaded and built once, before the first frame traces against it.
-  auto cmdList = device->createCommandList();
-  cmdList->open();
-  cmdList->writeBuffer(m_vertexBuffer, vertices.data(), vertices.size() * sizeof(float));
-  cmdList->writeBuffer(m_indexBuffer, indices.data(), indices.size() * sizeof(uint32));
-  cmdList->buildBottomLevelAccelStruct(m_blas, &geometry, 1, nvrhi::rt::AccelStructBuildFlags::PreferFastTrace);
-  cmdList->buildTopLevelAccelStruct(m_tlas, &instance, 1, nvrhi::rt::AccelStructBuildFlags::PreferFastTrace);
-  cmdList->close();
-  device->executeCommandList(cmdList);
-  device->waitForIdle();
+  m_instanceCount = static_cast<uint32>(m_instances.size());
+  if (m_instances.empty())
+    return;
 
-  m_instanceCount = 1;
-  m_triangleCount = static_cast<uint32>(indices.size() / 3);
-  logInfo("Ray tracing debug geometry: ", m_triangleCount, " triangles, ", m_instanceCount, " instance in the top level structure");
+  cmdList->buildTopLevelAccelStruct(m_tlas, m_instances.data(), m_instances.size(), nvrhi::rt::AccelStructBuildFlags::PreferFastBuild);
 }

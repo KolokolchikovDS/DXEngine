@@ -14,6 +14,7 @@ namespace gfx
     StructuredUav,
     RawSrv,
     RawUav,
+    RawRayTracingSrv,
     Constant,
     StructuredIndirectSrv,
     StructuredIndirectUav,
