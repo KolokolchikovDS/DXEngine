@@ -18,6 +18,7 @@ export
   constexpr auto c_renderModeMotionVectors = "RenderModeMotionVectors";
   constexpr auto c_renderModeSsao          = "RenderModeSsao";
   constexpr auto c_renderModeNormalsRt     = "RenderModeNormalsRt";
+  constexpr auto c_renderModeRtDebug       = "RenderModeRtDebug";
   constexpr auto c_toggleTextTest          = "ToggleTextTest";
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";

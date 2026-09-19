@@ -81,6 +81,7 @@ namespace
           case EResourceType::Sampler:
           case EResourceType::RawBuffer:
           case EResourceType::StructuredBuffer:
+          case EResourceType::AccelStruct:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Constant Buffers slot")
           default:
             NOT_IMPLEMENTED()
@@ -120,6 +121,15 @@ namespace
             }
             else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
               return nvrhi::BindingLayoutItem::Texture_SRV(slots.srv++);
+            else
+              NOT_IMPLEMENTED()
+          }
+          case EResourceType::AccelStruct:
+          {
+            if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
+              return nvrhi::BindingSetItem::RayTracingAccelStruct(slots.srv++, resources.accelStructHandle(resourceDesc.accelStruct));
+            else if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingLayoutItem>)
+              return nvrhi::BindingLayoutItem::RayTracingAccelStruct(slots.srv++);
             else
               NOT_IMPLEMENTED()
           }
@@ -171,6 +181,7 @@ namespace
           case EResourceType::Sampler:
           case EResourceType::ConstantBuffer:
           case EResourceType::PushConstants:
+          case EResourceType::AccelStruct:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Uav slot")
           default:
             NOT_IMPLEMENTED()
@@ -194,6 +205,7 @@ namespace
           case EResourceType::Texture:
           case EResourceType::ConstantBuffer:
           case EResourceType::PushConstants:
+          case EResourceType::AccelStruct:
             BROKEN_INVARIANT("These types of resources cannot be connected to the Sampler slot")
           default:
             NOT_IMPLEMENTED()

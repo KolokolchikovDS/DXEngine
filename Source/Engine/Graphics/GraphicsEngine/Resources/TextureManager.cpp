@@ -232,6 +232,20 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   sceneColorCopyDesc.keepInitialState = true;
   textureInserter(ETextureInstance::SceneColorCopy, textureCreator(sceneColorCopyDesc));
 
+  // Ray tracing debug view (render-sized, see resizeRenderTextures): what the traced rays of the
+  // frame found, in linear HDR - the tonemap presents it as it is while its debug mode is active.
+  auto rtDebugDesc = nvrhi::TextureDesc{};
+  rtDebugDesc.width            = static_cast<uint32>(window.width);
+  rtDebugDesc.height           = static_cast<uint32>(window.height);
+  rtDebugDesc.format           = nvrhi::Format::RGBA16_FLOAT;
+  rtDebugDesc.debugName        = "RtDebug";
+  rtDebugDesc.isRenderTarget   = false;
+  rtDebugDesc.isUAV            = true;
+  rtDebugDesc.clearValue       = nvrhi::Color(0.0f);
+  rtDebugDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  rtDebugDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::RtDebug, textureCreator(rtDebugDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)

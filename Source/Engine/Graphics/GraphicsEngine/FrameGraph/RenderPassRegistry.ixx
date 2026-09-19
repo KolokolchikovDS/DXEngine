@@ -31,10 +31,12 @@ import Engine.Graphics.TonemapPassRegistry;
 import Engine.Graphics.DlssUpscalePassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
+import Engine.Graphics.RtSmokePassRegistry;
+import Engine.Graphics.RtScene;
 
 namespace gfx
 {
-  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager)
+  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager, const CRtScene& rtScene)
   {
     // Atmosphere lookup tables first: the sky background, the environment bake and anything
     // else that reads the sky sample them.
@@ -130,6 +132,11 @@ namespace gfx
     // Bloom over the finished HDR scene: the emissive and other above-one pixels glow, and the
     // tonemap adds the pyramid before the exposure curve.
     registerBloomPasses(builder, frameGraph);
+
+    // Ray tracing debug view of the foundation: traces the scene's acceleration structures into its
+    // own target, which the tonemap presents on request.
+    if (rtScene.valid())
+      registerRtSmokePass(builder, frameGraph, rtScene);
 
     registerDlssUpscalePass(builder, frameGraph, dlssManager);
     registerTonemapPass(builder, frameGraph);

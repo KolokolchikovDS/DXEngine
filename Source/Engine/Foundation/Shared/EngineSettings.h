@@ -430,3 +430,9 @@
 #define LIGHT_FIXTURE_INTENSITY_SCALE 0.5f
 #define LIGHT_FIXTURE_MIN_INTENSITY 2.0f
 #define LIGHT_FIXTURE_MAX_INTENSITY 15.0f
+
+// ---------- Ray tracing ----------
+// The debug view of the ray tracing foundation colours a pixel by how far its primary ray travelled
+// before it found geometry, and this is the distance that maps to black: everything closer shows up
+// against the miss colour, which is what makes the view readable at a glance.
+#define RT_DEBUG_VIEW_DISTANCE 60.0f

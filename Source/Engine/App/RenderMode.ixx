@@ -11,7 +11,9 @@ export namespace app
   export class CRenderMode
   {
   public:
-    void handleInput(const input::CInputSystem& input);
+    // rayTracingAvailable gates the ray tracing debug views: on a device without inline ray queries
+    // they would present a target nothing writes to.
+    void handleInput(const input::CInputSystem& input, bool rayTracingAvailable);
 
     uint32 value() const noexcept { return m_renderMode; }
 

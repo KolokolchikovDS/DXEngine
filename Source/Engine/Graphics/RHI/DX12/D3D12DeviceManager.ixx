@@ -10,6 +10,7 @@ import Engine.Graphics.RHI.DX12.NativeQueue;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
+import Engine.Foundation.Logger;
 
 
 namespace dx12
@@ -26,6 +27,7 @@ namespace dx12
       deviceDesc.pDevice               = m_device.get();
       deviceDesc.pGraphicsCommandQueue = m_graphicsQueue.get();
       m_rhiDevice                      = nvrhi::d3d12::createDevice(deviceDesc);
+      logRayTracingFeatures();
 
 #if defined(_DEBUG)
       nvrhi::DeviceHandle nvrhiValidationLayer = nvrhi::validation::createValidationLayer(m_rhiDevice);
@@ -46,6 +48,19 @@ namespace dx12
     const CD3D12GraphicsQueue& graphicQueue() const { return m_graphicsQueue; }
 
   private:
+    void logRayTracingFeatures() const
+    {
+      const auto featureSupport = [this](nvrhi::Feature feature) { return m_rhiDevice->queryFeatureSupport(feature) ? "yes" : "no"; };
+      logInfo("Ray tracing support (NVRHI): acceleration structures = ",
+              featureSupport(nvrhi::Feature::RayTracingAccelStruct),
+              ", inline ray queries = ",
+              featureSupport(nvrhi::Feature::RayQuery),
+              ", ray tracing pipelines = ",
+              featureSupport(nvrhi::Feature::RayTracingPipeline));
+      if (!m_rhiDevice->queryFeatureSupport(nvrhi::Feature::RayQuery))
+        logWarning("Inline ray queries are not available: the ray traced lighting path will stay off.");
+    }
+
     CD3D12NativeFactory m_factory;
     CD3D12NativeDevice m_device;
     CD3D12GraphicsQueue m_graphicsQueue;

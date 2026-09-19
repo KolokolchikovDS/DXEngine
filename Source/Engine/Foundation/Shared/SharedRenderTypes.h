@@ -111,6 +111,7 @@ enum
   RENDER_MODE_MOTION_VECTORS = 10, // tonemap presents the motion vector buffer instead of the scene
   RENDER_MODE_SSAO = 11, // tonemap presents the SSAO history instead of the scene
   RENDER_MODE_NORMALS_RT = 12, // tonemap presents the normal render target instead of the scene
+  RENDER_MODE_RT_DEBUG = 13, // tonemap presents what the ray traced debug view found
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic

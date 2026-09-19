@@ -72,6 +72,7 @@ namespace gfx
         case ERenderPassInstance::ScreenSpaceText:      return "ScreenSpaceText";
         case ERenderPassInstance::Composite:            return "Composite";
         case ERenderPassInstance::DebugDraw:            return "DebugDraw";
+        case ERenderPassInstance::RtSmoke:              return "RtSmoke";
         case ERenderPassInstance::Tonemap:              return "Tonemap";
         case ERenderPassInstance::DlssUpscale:          return "DLSS Upscale";
         default:                                        return "?";

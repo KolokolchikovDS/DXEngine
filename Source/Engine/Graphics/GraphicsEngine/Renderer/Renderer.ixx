@@ -10,6 +10,7 @@ import Engine.Graphics.RHI.DX12.MemoryInfo;
 import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.DLSS;
+import Engine.Graphics.RtScene;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -43,6 +44,10 @@ namespace gfx
     EDlssMode dlssMode() const { return m_dlssManager.mode(); }
     const char* dlssModeName() const { return m_dlssManager.modeName(); }
 
+    // False on a device without inline ray queries: the ray traced path is not available there and
+    // the app keeps its debug views and toggles for it out of reach.
+    bool rayTracingAvailable() const { return m_rtScene.valid(); }
+
   private:
     void beginFrame();
     void drawFrame(const core::RenderPayload&);
@@ -52,6 +57,7 @@ namespace gfx
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
     CShaderFactory m_shaderFactory;
+    CRtScene m_rtScene;
     CRenderResourceManager m_renderResources;
     CFrameGraph m_frameGraph;
     

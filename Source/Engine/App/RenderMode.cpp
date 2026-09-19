@@ -5,7 +5,7 @@ module Engine.App.RenderMode;
 import Engine.Foundation.InputConstants;
 import Engine.Runtime.Input.System;
 
-void app::CRenderMode::handleInput(const input::CInputSystem& input)
+void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTracingAvailable)
 {
   if (input.keyboardAction(c_renderModeLit)->isTriggered())
     m_renderMode = RENDER_MODE_LIT;
@@ -25,4 +25,6 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input)
     m_renderMode = RENDER_MODE_SSAO;
   if (input.keyboardAction(c_renderModeNormalsRt)->isTriggered())
     m_renderMode = RENDER_MODE_NORMALS_RT;
+  if (rayTracingAvailable && input.keyboardAction(c_renderModeRtDebug)->isTriggered())
+    m_renderMode = RENDER_MODE_RT_DEBUG;
 }

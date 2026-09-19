@@ -11,6 +11,7 @@ Texture2D<float4> g_upscaledColorTexture : register(t2);
 Texture2D<float4> g_sceneNormalsTexture : register(t3);
 Texture2D<float> g_ssaoHistoryTexture : register(t4);
 Texture2D<float4> g_bloomTexture : register(t5);
+Texture2D<float4> g_rtDebugTexture : register(t6);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -73,6 +74,13 @@ float4 PS(PixelIn input) : SV_Target
   {
     float3 packedNormal = g_sceneNormalsTexture.Sample(g_linearSampler, input.uv).rgb;
     return float4(packedNormal, 1.0f);
+  }
+
+  // Ray tracing debug view: what the traced rays found, linear HDR and already display referred,
+  // so it goes through unchanged.
+  if (g_frameData.renderMode == RENDER_MODE_RT_DEBUG)
+  {
+    return float4(g_rtDebugTexture.Sample(g_linearSampler, input.uv).rgb, 1.0f);
   }
 
   float4 sceneColor;

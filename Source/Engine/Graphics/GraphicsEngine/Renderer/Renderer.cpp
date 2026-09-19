@@ -40,9 +40,18 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
     m_renderResources{m_deviceManager.rhiDevice(), m_frameManager},
     m_frameGraph{m_deviceManager.rhiDevice(), m_renderResources}
 {
+  // The ray tracing scene only exists where the device can trace inline rays; every other part of
+  // the ray traced path hangs off that one question. The acceleration structure is registered
+  // before the passes are built, since building a pass resolves its bindings right away.
+  if (m_deviceManager.rhiDevice()->queryFeatureSupport(nvrhi::Feature::RayQuery))
+    m_rtScene.create(m_deviceManager.rhiDevice());
+
+  if (m_rtScene.valid())
+    m_renderResources.setAccelStruct(EAccelStructInstance::SceneTlas, m_rtScene.tlas());
+
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager, m_shaderFactory};
 
-  registerRenderPasses(builder, m_frameGraph, m_dlssManager);
+  registerRenderPasses(builder, m_frameGraph, m_dlssManager, m_rtScene);
 
   m_dlssManager.setDevice(m_deviceManager.nativeDevice().get());
 }

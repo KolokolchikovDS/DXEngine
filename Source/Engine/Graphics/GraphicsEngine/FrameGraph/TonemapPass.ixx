@@ -22,6 +22,7 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::SceneNormals))
             .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
             .addResource(textureSrvDesc(ETextureInstance::BloomUp))
+            .addResource(textureSrvDesc(ETextureInstance::RtDebug))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(constantBufferDesc(EBufferInstance::FrameData));
 

@@ -83,6 +83,7 @@ namespace gfx
     Composite,
 
     DebugDraw,
+    RtSmoke,
     Tonemap,
     DlssUpscale,
   };

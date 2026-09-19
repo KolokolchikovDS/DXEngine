@@ -342,7 +342,7 @@ void app::CApplication::gameLoop()
   m_sun = sunLight(m_timeOfDayHours);
 
   m_input.update();
-  m_renderMode.handleInput(m_input);
+  m_renderMode.handleInput(m_input, m_renderer.rayTracingAvailable());
   m_ssaoSettings.handleInput(m_input);
   m_cloudShadowSettings.handleInput(m_input);
   m_upscalerSettings.handleInput(m_input);
@@ -423,6 +423,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeMotionVectors, '0');
   attachKeyboardAction(c_renderModeSsao, 'O');
   attachKeyboardAction(c_renderModeNormalsRt, 'N');
+  attachKeyboardAction(c_renderModeRtDebug, 'R');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

@@ -7,6 +7,7 @@ export module Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.Utils;
 export import Engine.Graphics.BufferManager;
 export import Engine.Graphics.TextureManager;
+export import Engine.Graphics.AccelStructManager;
 export import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.GpuAssetAllocator;
@@ -75,6 +76,14 @@ namespace gfx
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const { return m_assetAllocator.textureHandle(id); }
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
+    nvrhi::rt::AccelStructHandle accelStructHandle(EAccelStructInstance instance) const
+    {
+      return m_accelStructManager.handle(instance);
+    }
+    void setAccelStruct(EAccelStructInstance instance, nvrhi::rt::AccelStructHandle accelStruct)
+    {
+      m_accelStructManager.set(instance, std::move(accelStruct));
+    }
 
     uint32 textureDescriptorIndex(core::CGpuTextureId id) const { return m_assetAllocator.textureDescriptorIndex(id); }
     nvrhi::BindingLayoutHandle bindlessTextureLayout() const { return m_assetAllocator.bindlessTextureLayout(); }
@@ -116,6 +125,7 @@ namespace gfx
 
     CBufferManager m_bufferManager;
     CTextureManager m_textureManager;
+    CAccelStructManager m_accelStructManager;
     CSamplerCache m_samplers;
     CGpuAssetAllocator m_assetAllocator;
     CSceneUploader m_uploader;

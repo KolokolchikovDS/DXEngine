@@ -111,6 +111,10 @@ namespace gfx
     // Copy of the opaque frame, taken before the transparent list is drawn: transmissive materials
     // read what is behind them from it (KHR_materials_transmission without a refraction pass).
     SceneColorCopy,
+
+    // Ray tracing debug view: what the traced rays found, render sized. Written by the ray tracing
+    // passes and presented as it is by the tonemap while its debug mode is active.
+    RtDebug,
   };
 
   export class CTextureManager
@@ -170,6 +174,12 @@ namespace gfx
       auto& sceneColorCopy = m_textures.at(ETextureInstance::SceneColorCopy);
       if (sceneColorCopy.width() != renderWidth || sceneColorCopy.height() != renderHeight)
         sceneColorCopy.resize(renderWidth, renderHeight);
+
+      // The ray tracing debug view follows the render size as well; what it held belongs to the
+      // size it was traced at.
+      auto& rtDebug = m_textures.at(ETextureInstance::RtDebug);
+      if (rtDebug.width() != renderWidth || rtDebug.height() != renderHeight)
+        rtDebug.resize(renderWidth, renderHeight);
 
       // The cloud march works in render size through its divisor; the sky background upsamples it.
       // The history it blends against is the same size, and the pass that copies one into the other

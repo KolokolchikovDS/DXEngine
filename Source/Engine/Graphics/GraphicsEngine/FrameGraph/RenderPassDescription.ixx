@@ -45,6 +45,7 @@ export namespace gfx
     ConstantBuffer,
     PushConstants,
     Sampler,
+    AccelStruct,
   };
 
   // Mip slice selector for texture views: whole resource by default, a single
@@ -59,6 +60,7 @@ export namespace gfx
     EBufferInstance buffer     = EBufferInstance::Undefined;
     ETextureInstance texture   = ETextureInstance::Undefined;
     ESamplerInstance sampler   = ESamplerInstance::Undefined;
+    EAccelStructInstance accelStruct = EAccelStructInstance::Undefined;
     uint32 mipSlice            = c_allMips;
     uint32 arraySlices         = 1;
   };
@@ -196,5 +198,15 @@ export namespace gfx
   constexpr ResourceDesc samplerDesc(ESamplerInstance sampler)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::Sampler, .type = EResourceType::Sampler, .sampler = sampler};
+  }
+
+  // Ray tracing acceleration structure (inline ray queries read it in the shader like any other
+  // shader resource). Bound at the next free t slot.
+  constexpr ResourceDesc accelStructSrvDesc(EAccelStructInstance accelStruct)
+  {
+    return ResourceDesc{.size = 0,
+                        .slotType = EResourceSlotType::ShaderResource,
+                        .type = EResourceType::AccelStruct,
+                        .accelStruct = accelStruct};
   }
 }

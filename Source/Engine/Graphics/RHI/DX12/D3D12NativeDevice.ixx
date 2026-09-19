@@ -18,9 +18,32 @@ namespace dx12
     ID3D12Device4* get() { return m_pDevice.Get(); }
     const ID3D12Device4* get() const { return m_pDevice.Get(); }
 
+    D3D12_RAYTRACING_TIER raytracingTier() const { return m_raytracingTier; }
+
+    // Inline ray tracing (RayQuery in compute shaders, DXR 1.1) is what the ray traced lighting
+    // path traces its rays with: it needs no ray tracing pipeline state objects or shader tables.
+    bool inlineRaytracingSupported() const { return m_raytracingTier >= D3D12_RAYTRACING_TIER_1_1; }
+
   private:
     nvrhi::RefCountPtr<ID3D12Device4> m_pDevice;
+    D3D12_RAYTRACING_TIER m_raytracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
   };
+
+  namespace
+  {
+    const char* raytracingTierName(D3D12_RAYTRACING_TIER tier)
+    {
+      switch (tier)
+      {
+        case D3D12_RAYTRACING_TIER_NOT_SUPPORTED: return "not supported";
+        case D3D12_RAYTRACING_TIER_1_0: return "1.0";
+        case D3D12_RAYTRACING_TIER_1_1: return "1.1";
+        case D3D12_RAYTRACING_TIER_1_2: return "1.2";
+        default: return "unknown";
+      }
+    }
+  }
+
 
   
   CD3D12NativeDevice::CD3D12NativeDevice(IDXGIFactory4* pFactory)
@@ -68,6 +91,13 @@ namespace dx12
     m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS9, &featureData, sizeof(featureData));
     if (!featureData.MeshShaderPipelineStatsSupported)
       logError("MeshShaderPipelineStats is not supported");
+
+    D3D12_FEATURE_DATA_D3D12_OPTIONS5 options5 = {};
+    m_pDevice->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options5, sizeof(options5));
+    m_raytracingTier = options5.RaytracingTier;
+    logInfo("Ray tracing tier: ", raytracingTierName(m_raytracingTier));
+    if (!inlineRaytracingSupported())
+      logWarning("Inline ray tracing (DXR 1.1) is not available on this device: the ray traced lighting path stays off.");
 
 #if defined(_DEBUG)
     nvrhi::RefCountPtr<ID3D12InfoQueue> pInfoQueue = nullptr;

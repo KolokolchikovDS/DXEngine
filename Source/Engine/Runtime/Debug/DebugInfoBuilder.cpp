@@ -276,6 +276,9 @@ namespace debug
       case RENDER_MODE_NORMALS_RT:
         m_rowText = U"N - Normals RT";
         break;
+      case RENDER_MODE_RT_DEBUG:
+        m_rowText = U"R - Ray Tracing";
+        break;
       default:
         m_rowText = U"?";
         break;
