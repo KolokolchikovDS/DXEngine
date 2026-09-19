@@ -5,6 +5,7 @@
 // The background only looks the tables up, so it does not need the multiple scattering input.
 #define ATMOSPHERE_NO_MULTIPLE_SCATTERING
 #include <Include/Atmosphere.hlsli>
+#include <Include/Clouds.hlsli>
 
 cbuffer ConstantBuffer : register(b0)
 {
@@ -14,6 +15,7 @@ cbuffer ConstantBuffer : register(b0)
 Texture2D<float4> g_atmosphereTransmittance : register(t0);
 Texture2D<float4> g_atmosphereSkyView : register(t1);
 Texture2D<float4> g_clouds : register(t2);
+Texture2D<float> g_cloudShadowMap : register(t3);
 SamplerState g_linearClampSampler : register(s0);
 
 struct SkyOutput
@@ -41,6 +43,25 @@ SkyOutput VS(uint vertexId : SV_VertexID)
   output.farCorner = farPlanePosition(g_frameData.renderCamera, screenUv);
   output.uv        = screenUv;
   return output;
+}
+
+// One level of the editor grid: the lines of `spacing` metres, one pixel wide whatever a pixel
+// covers on the floor. When a pixel grows to cover half the spacing the level starts to fade, so
+// the far lines dissolve into the haze instead of turning the whole distance into one solid line.
+float gridLevel(float2 position, float spacing, float2 pixelFootprint)
+{
+  const float2 toLine   = abs(frac(position / spacing - 0.5f) - 0.5f) * spacing;
+  const float2 inPixels = toLine / max(pixelFootprint, 1e-3f);
+  const float fade      = 1.0f - smoothstep(0.5f, 1.0f, max(pixelFootprint.x, pixelFootprint.y) / spacing);
+  return (1.0f - saturate(min(inPixels.x, inPixels.y) - 1.0f)) * fade;
+}
+
+// A single line through the origin of one axis, `widthPixels` wide: the same pixel-sized trick, with
+// the footprint measured across the line.
+float axisLevel(float coordinate, float footprint, float widthPixels)
+{
+  const float inPixels = abs(coordinate) / max(footprint, 1e-3f);
+  return 1.0f - saturate(inPixels / max(widthPixels, 1e-3f));
 }
 
 float4 PS(SkyOutput input) : SV_TARGET
@@ -80,6 +101,35 @@ float4 PS(SkyOutput input) : SV_TARGET
   // eye - and where the ray met no cloud at all the buffer is the identity.
   const float4 clouds = g_clouds.SampleLevel(g_linearClampSampler, input.uv, 0.0f);
   color = color * clouds.a + clouds.rgb;
+
+  // The floor. Below the horizon the table holds the lit ground, which is where a scene stands: the
+  // ray's hit on the plane at y = 0 is where the light on it and the shadow over it are read from.
+  // It is drawn here rather than as geometry because it is the engine's own ground - every scene has
+  // it, nothing has to be offset and the grid gives the image its scale.
+  if (rayDirection.y < -1e-4f && cameraPosition.y > 0.0f)
+  {
+    const float  floorDistance  = -cameraPosition.y / rayDirection.y;
+    const float3 floorPosition  = cameraPosition + rayDirection * floorDistance;
+    const float2 pixelFootprint = fwidth(floorPosition.xz);
+
+    // What the cloud layer takes out of the sun over this spot: the scene shading reads the same map.
+    const float shadow = cloudLayerShadow(floorPosition,
+                                          g_cloudShadowMap,
+                                          g_linearClampSampler,
+                                          float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
+                                          g_frameData.cloudShadowExtent);
+    color *= shadow;
+
+    const float minor = gridLevel(floorPosition.xz, GROUND_GRID_MINOR_METERS, pixelFootprint);
+    const float major = gridLevel(floorPosition.xz, GROUND_GRID_MAJOR_METERS, pixelFootprint);
+    color *= 1.0f - max(minor * 0.6f, major) * GROUND_GRID_LINE_DARKNESS;
+
+    // The two lines through the world origin, in an editor's axis colours: x red, z blue.
+    const float axisX = axisLevel(floorPosition.z, pixelFootprint.y, GROUND_GRID_AXIS_PIXELS);
+    const float axisZ = axisLevel(floorPosition.x, pixelFootprint.x, GROUND_GRID_AXIS_PIXELS);
+    color = lerp(color, float3(0.35f, 0.06f, 0.05f), axisX);
+    color = lerp(color, float3(0.05f, 0.09f, 0.35f), axisZ);
+  }
 
   return float4(color, 1.0f);
 }

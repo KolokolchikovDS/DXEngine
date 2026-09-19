@@ -89,6 +89,17 @@
 // ground bounce stable at low sun.
 #define ATMOSPHERE_SAMPLE_SEGMENT 0.3f
 
+// The ground is the plane at y = 0, and where a scene draws no geometry of its own the background
+// draws it: the lit ground the sky table already holds, carrying an editor grid, so distances (and
+// what the cloud layer does to the light) can be read straight off the floor.
+#define GROUND_GRID_MINOR_METERS 10.0f
+#define GROUND_GRID_MAJOR_METERS 100.0f
+// How much of the floor's light a line takes away.
+#define GROUND_GRID_LINE_DARKNESS 0.5f
+// The lines through the world origin are drawn separately and in the editor's axis colours (x red,
+// z blue); this is their width in pixels, 0 to leave them out.
+#define GROUND_GRID_AXIS_PIXELS 1.5f
+
 // Transmittance table: 256x64 texels of (height, view zenith cosine), sun independent, built
 // once. 40 samples are the reference budget; energy loss becomes visible below ~10.
 #define ATMOSPHERE_TRANSMITTANCE_LUT_WIDTH 256

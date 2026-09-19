@@ -18,6 +18,7 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::AtmosphereTransmittance))
             .addResource(textureSrvDesc(ETextureInstance::AtmosphereSkyView))
             .addResource(textureSrvDesc(ETextureInstance::CloudsColor))
+            .addResource(textureSrvDesc(ETextureInstance::CloudShadowMap))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp));
 
     // The sky is physical now: no asset is sampled, the tables the atmosphere passes built hold
