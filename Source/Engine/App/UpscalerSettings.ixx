@@ -42,7 +42,9 @@ namespace app
   private:
     CToggleButton m_dlaaToggle;
     CToggleButton m_upscalerToggle;
-    bool m_dlaaEnabled       = false;
+    // The engine starts on DLAA: the frame is rendered at the display resolution and reconstructed,
+    // which is the sharpest the upscaler chain gets and the mode the other passes are tuned against.
+    bool m_dlaaEnabled       = true;
     gfx::EDlssMode m_mode    = gfx::EDlssMode::Off;
     size_t m_modeIndex       = 0;
   };
