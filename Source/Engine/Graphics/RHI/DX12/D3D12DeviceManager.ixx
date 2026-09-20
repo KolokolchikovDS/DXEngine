@@ -29,9 +29,9 @@ namespace dx12
       m_rhiDevice                      = nvrhi::d3d12::createDevice(deviceDesc);
       logRayTracingFeatures();
 
-      // The validation layer of NVRHI wraps the device in the configurations the rendering work is
-      // verified in: it checks the engine's use of the API, not the one of the backend underneath.
-#if defined(_DEBUG) || defined(ENGINE_CONFIG_RELWITHDEBINFO)
+      // The validation layer of NVRHI wraps the device in a Debug build only: it checks the engine's
+      // use of the API, not the one of the backend underneath, and costs a good part of the frame time.
+#if defined(_DEBUG)
       nvrhi::DeviceHandle nvrhiValidationLayer = nvrhi::validation::createValidationLayer(m_rhiDevice);
       m_rhiDevice                              = nvrhiValidationLayer;
 #endif
