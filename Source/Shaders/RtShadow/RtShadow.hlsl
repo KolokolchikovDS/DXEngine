@@ -94,7 +94,14 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
       const GpuMaterialData material       = g_materials[instanceData.materialIndex];
 
       bool occludes = true;
-      if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
+      // The raster cascades draw the opaque list only: the culling routes alpha blended and
+      // transmissive surfaces (window glass among them) past it, so they never shade the scene.
+      // The traced shadows have to agree with that, or every window turns into a solid caster.
+      if (material.flags & (MATERIAL_FLAG_TRANSPARENT | MATERIAL_FLAG_TRANSMISSIVE))
+      {
+        occludes = false;
+      }
+      else if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
       {
         // The ray tracing vertices carry positions and the first UV set: interpolate the hit's uv0
         // from the triangle the hit reports and compare the alpha at it with the same cutoff the
