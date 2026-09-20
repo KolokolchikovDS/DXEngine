@@ -44,6 +44,10 @@ Texture2D<float4> g_sceneColorCopy : register(t13);
 StructuredBuffer<float> g_hzbPrev : register(t14);
 Texture2D<float> g_cloudShadowMap : register(t15);
 
+// The shared surface evaluation reads the bindings above (materials, the texture table, the samplers,
+// the SSAO history and the HZB), so it is included once they are declared.
+#include "Include/Surface.hlsli"
+
 struct MeshOutput
 {
   float4 posH : SV_POSITION;
@@ -57,20 +61,6 @@ struct MeshOutput
   float2 uv1 : TEXCOORD7;
   float instanceScale : TEXCOORD8;
 };
-
-float4 sampleMaterialTexture(uint textureIndex, float2 uv, uint materialFlags)
-{
-  Texture2D tex = g_textures[textureIndex];
-  if (materialFlags & MATERIAL_FLAG_SAMPLER_POINT)
-  {
-    if (materialFlags & MATERIAL_FLAG_SAMPLER_CLAMP)
-      return tex.Sample(g_pointClampSampler, uv);
-    return tex.Sample(g_pointWrapSampler, uv);
-  }
-  if (materialFlags & MATERIAL_FLAG_SAMPLER_CLAMP)
-    return tex.Sample(g_linearClampSampler, uv);
-  return tex.Sample(g_linearSampler, uv);
-}
 
 struct PrimitiveOutput
 {
@@ -326,10 +316,10 @@ void MS(
   }
 }
 
+// Motion vectors compare the unjittered projections of the current and previous frames:
+// jitter is applied only at the rasterization stage and must not leak into the vectors.
 float2 calcMotionVector(float3 positionW)
 {
-  // Motion vectors compare the unjittered projections of the current and previous frames:
-  // jitter is applied only at the rasterization stage and must not leak into the vectors.
   float4 curClip  = mul(float4(positionW, 1.0f), g_frameData.renderCamera.viewProj);
   float4 prevClip = mul(float4(positionW, 1.0f), g_frameData.prevRenderViewProj);
 
@@ -343,6 +333,59 @@ float2 calcMotionVector(float3 positionW)
       (ndcPrev.x - ndcCur.x) * g_frameData.resolution.x * 0.5f,
       (ndcCur.y - ndcPrev.y) * g_frameData.resolution.y * 0.5f);
 }
+
+#ifdef RT_GBUFFER
+
+// G-buffer variant: the same geometry stage, a pixel stage that stores what the deferred shading pass
+// needs to evaluate the material again - both texture coordinate sets, the interpolated normal and
+// tangent, and the material index. The material itself is not resolved here: clearcoat, sheen,
+// anisotropy and the specular extensions all have to shade exactly as they do in the forward path, and
+// the only way to guarantee that is for both paths to run one implementation over one set of inputs.
+struct PSOutput
+{
+  float4 gbuffer0 : SV_TARGET0; // uv (base), uv1
+  float4 gbuffer1 : SV_TARGET1; // world normal (octahedral), world tangent (octahedral)
+  uint   gbuffer2 : SV_TARGET2; // material index, tangent sign, facing flag
+  float2 motionVector : SV_TARGET3;
+};
+
+float2 encodeOctahedral(float3 direction)
+{
+  const float3 normalized = normalize(direction);
+  const float  denominator = max(1.0f, abs(normalized.x) + abs(normalized.y) + abs(normalized.z));
+  float2 octahedral = normalized.xy / denominator;
+  if (normalized.z < 0.0f)
+    octahedral = (1.0f - abs(octahedral.yx)) * select(1.0f, -1.0f, octahedral >= 0.0f);
+  return octahedral * 0.5f + 0.5f;
+}
+
+PSOutput PS(PixelInput input)
+{
+  PSOutput output;
+  output.motionVector = 0.0f;
+
+  // The alpha mask is a rasterization decision: the forward path clips it before it shades, so the
+  // variant has to clip it before it stores a surface, or the deferred path would shade leaves.
+  GpuMaterialData material = g_materials[input.materialIndex];
+  float2 baseColorUv       = resolveMaterialUv(input.uv, input.uv1, material.baseColorTransform);
+  float4 baseColorSample   = sampleMaterialTexture(material.baseColorTextureIndex, baseColorUv, material.flags);
+  if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
+    clip(baseColorSample.a - material.alphaCutoff);
+
+  // The material index occupies the low 16 bits; the facing and tangent sign flags sit above it, so a
+  // 32-bit target carries the whole surface identity of the pixel.
+  output.gbuffer0 = float4(input.uv, input.uv1);
+  output.gbuffer1 = float4(encodeOctahedral(input.normalW), encodeOctahedral(input.tangentW));
+  output.gbuffer2 = input.materialIndex | (input.tangentSign > 0.0f ? 0u : 1u) << 16u | (input.isFrontFace ? 0u : 1u) << 17u;
+
+  if (g_frameData.renderMode == RENDER_MODE_MOTION_VECTORS || g_frameData.renderMode == RENDER_MODE_LIT ||
+      g_frameData.renderMode == RENDER_MODE_NIGHT)
+    output.motionVector = calcMotionVector(input.posW);
+
+  return output;
+}
+
+#else
 
 struct PSOutput
 {
@@ -387,208 +430,40 @@ PSOutput PS(PixelInput input)
       g_frameData.renderMode == RENDER_MODE_NIGHT)
     output.motionVector = calcMotionVector(input.posW);
 
-  GpuMaterialData material = g_materials[input.materialIndex];
+  SurfaceInputs surfaceInputs;
+  surfaceInputs.uv            = input.uv;
+  surfaceInputs.uv1           = input.uv1;
+  surfaceInputs.normalW       = input.normalW;
+  surfaceInputs.tangentW      = input.tangentW;
+  surfaceInputs.tangentSign   = input.tangentSign;
+  surfaceInputs.posW          = input.posW;
+  surfaceInputs.materialIndex = input.materialIndex;
+  surfaceInputs.instanceScale = input.instanceScale;
+  surfaceInputs.isFrontFace   = input.isFrontFace;
 
-  float2 baseColorUv = resolveMaterialUv(input.uv, input.uv1, material.baseColorTransform);
-  float4 baseColorSample = sampleMaterialTexture(material.baseColorTextureIndex, baseColorUv, material.flags);
-
-  if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
-    clip(baseColorSample.a - material.alphaCutoff);
-
-  float alpha = computeMaterialAlpha(material, baseColorSample.a);
-
-  // glTF: a material without an emissive texture emits white, so the factor and the strength act
-  // on their own (the flag only tells whether there is a texture to sample).
-  float3 emissiveTexel = 1.0f;
-  if (material.flags & MATERIAL_FLAG_HAS_EMISSIVE)
-  {
-    float2 emissiveUv = resolveMaterialUv(input.uv, input.uv1, material.emissiveTransform);
-    emissiveTexel     = sampleMaterialTexture(material.emissiveTextureIndex, emissiveUv, material.flags).rgb;
-  }
-  const float3 emissive = computeEmissive(emissiveTexel, material.emissiveFactor.rgb, material.emissiveStrength);
+  SurfaceData surface = loadSurface(surfaceInputs);
 
   // KHR_materials_unlit: base color (+ emissive) with no lighting, AO, or normal mapping.
-  if (material.flags & MATERIAL_FLAG_UNLIT)
+  if (surface.unlit)
   {
-    output.color  = composeUnlitColor(baseColorSample.rgb, material.baseColorFactor.rgb, emissive, alpha);
-    output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
+    output.color  = surface.unlitColor;
+    output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
     return output;
   }
 
-  float2 mrUv = resolveMaterialUv(input.uv, input.uv1, material.metallicRoughnessTransform);
-  float4 mrSample = (material.flags & MATERIAL_FLAG_HAS_METALLIC_ROUGHNESS)
-                        ? sampleMaterialTexture(material.metallicRoughnessTextureIndex, mrUv, material.flags)
-                        : float4(0.0f, 0.0f, 0.0f, 0.0f);
-
-  // KHR_materials_specular: the strength texture carries its value in the alpha channel, the
-  // optional F0 color texture in rgb. Untextured slots leave the factors as they are.
-  float specularStrength = 1.0f;
-  if (material.flags & MATERIAL_FLAG_HAS_SPECULAR)
-  {
-    float2 specularUv = resolveMaterialUv(input.uv, input.uv1, material.specularTransform);
-    specularStrength  = sampleMaterialTexture(material.specularTextureIndex, specularUv, material.flags).a;
-  }
-
-  float3 specularColor = 1.0f;
-  if (material.flags & MATERIAL_FLAG_HAS_SPECULAR_COLOR)
-  {
-    float2 specularColorUv = resolveMaterialUv(input.uv, input.uv1, material.specularColorTransform);
-    specularColor          = sampleMaterialTexture(material.specularColorTextureIndex, specularColorUv, material.flags).rgb;
-  }
-
-  // KHR_materials_transmission (red channel) and KHR_materials_volume (green channel): the factors
-  // scale the sampled values, a material without the maps keeps its factor alone.
-  float transmission = material.transmissionFactor;
-  if (material.flags & MATERIAL_FLAG_HAS_TRANSMISSION)
-  {
-    float2 transmissionUv = resolveMaterialUv(input.uv, input.uv1, material.transmissionTransform);
-    transmission          = saturate(transmission * sampleMaterialTexture(material.transmissionTextureIndex, transmissionUv, material.flags).r);
-  }
-
-  float thickness = material.thicknessFactor;
-  if (material.flags & MATERIAL_FLAG_HAS_THICKNESS)
-  {
-    float2 thicknessUv = resolveMaterialUv(input.uv, input.uv1, material.thicknessTransform);
-    thickness          = thickness * sampleMaterialTexture(material.thicknessTextureIndex, thicknessUv, material.flags).g;
-  }
-
-  // KHR_materials_clearcoat: интенсивность коата (красный канал) и его шероховатость (зелёный) приходят
-  // двумя картами, у коата может быть своя карта нормалей. Нормаль коата строится от геометрической
-  // нормали независимо от карты базы, поэтому считается здесь — до наложения карты базы.
-  float clearcoat          = material.clearcoatFactor;
-  float clearcoatRoughness = material.clearcoatRoughnessFactor;
-  float3 coatNormal        = shadingNormal;
-  if (material.flags & MATERIAL_FLAG_HAS_CLEARCOAT)
-  {
-    float2 clearcoatUv = resolveMaterialUv(input.uv, input.uv1, material.clearcoatTransform);
-    clearcoat = saturate(clearcoat * sampleMaterialTexture(material.clearcoatTextureIndex, clearcoatUv, material.flags).r);
-  }
-  if (material.flags & MATERIAL_FLAG_HAS_CLEARCOAT_ROUGHNESS)
-  {
-    float2 clearcoatRoughnessUv = resolveMaterialUv(input.uv, input.uv1, material.clearcoatRoughnessTransform);
-    clearcoatRoughness = saturate(
-        clearcoatRoughness * sampleMaterialTexture(material.clearcoatRoughnessTextureIndex, clearcoatRoughnessUv, material.flags).g);
-  }
-  if (material.flags & MATERIAL_FLAG_HAS_CLEARCOAT_NORMAL)
-  {
-    float2 clearcoatNormalUv = resolveMaterialUv(input.uv, input.uv1, material.clearcoatNormalTransform);
-    float3 clearcoatTexel    = sampleMaterialTexture(material.clearcoatNormalTextureIndex, clearcoatNormalUv, material.flags).xyz;
-    coatNormal               = applyNormalMap(coatNormal, input.tangentW, input.tangentSign, clearcoatTexel, material.clearcoatNormalScale);
-  }
-
-  // KHR_materials_sheen: цвет ворса (sRGB, rgb своей карты) и шероховатость (альфа своей карты).
-  // Нулевой sheenColorFactor выключает слой целиком — это правило спеки, поэтому карты не обязательны.
-  float3 sheenColor     = material.sheenFactors.rgb;
-  float  sheenRoughness = material.sheenFactors.a;
-  if (material.flags & MATERIAL_FLAG_HAS_SHEEN_COLOR)
-  {
-    float2 sheenColorUv = resolveMaterialUv(input.uv, input.uv1, material.sheenColorTransform);
-    sheenColor          = sheenColor * sampleMaterialTexture(material.sheenColorTextureIndex, sheenColorUv, material.flags).rgb;
-  }
-  if (material.flags & MATERIAL_FLAG_HAS_SHEEN_ROUGHNESS)
-  {
-    float2 sheenRoughnessUv = resolveMaterialUv(input.uv, input.uv1, material.sheenRoughnessTransform);
-    sheenRoughness          = sheenRoughness * sampleMaterialTexture(material.sheenRoughnessTextureIndex, sheenRoughnessUv, material.flags).a;
-  }
-
-  // KHR_materials_anisotropy: ось растяжения блика и его сила. Направление по умолчанию — касательная,
-  // карта задаёт своё в rg ([-1,1]), поворот из фактора применяется поверх обоих, синий канал карты
-  // масштабирует силу (раздел Implementation Notes спеки).
-  float  anisotropyStrength = material.anisotropyParams.x;
-  float2 anisotropyDirection = float2(1.0f, 0.0f);
-  if (material.flags & MATERIAL_FLAG_HAS_ANISOTROPY)
-  {
-    float2 anisotropyUv = resolveMaterialUv(input.uv, input.uv1, material.anisotropyTransform);
-    float3 anisotropyTexel = sampleMaterialTexture(material.anisotropyTextureIndex, anisotropyUv, material.flags).rgb;
-    anisotropyDirection = normalize(anisotropyTexel.rg * 2.0f - 1.0f);
-    anisotropyStrength = anisotropyStrength * anisotropyTexel.b;
-  }
-  const float2 anisotropyRotation = float2(cos(material.anisotropyParams.y), sin(material.anisotropyParams.y));
-  anisotropyDirection = float2(anisotropyRotation.x * anisotropyDirection.x - anisotropyRotation.y * anisotropyDirection.y,
-                               anisotropyRotation.y * anisotropyDirection.x + anisotropyRotation.x * anisotropyDirection.y);
-
-  const float3 anisotropyBaseTangent   = normalize(input.tangentW);
-  const float3 anisotropyBaseBitangent = normalize(cross(shadingNormal, anisotropyBaseTangent)) * input.tangentSign;
-  const float3 anisotropyTangent = normalize(anisotropyBaseTangent * anisotropyDirection.x + anisotropyBaseBitangent * anisotropyDirection.y);
-  const float3 anisotropyBitangent = normalize(cross(shadingNormal, anisotropyTangent));
-
-  const PbrMaterial basePbrMaterial = resolvePbrMaterial(
-      material, baseColorSample.rgb * material.baseColorFactor.rgb, mrSample, specularStrength, specularColor, transmission,
-      clearcoat, clearcoatRoughness, sheenColor, sheenRoughness, anisotropyStrength, anisotropyTangent, anisotropyBitangent);
-
-  if (material.flags & MATERIAL_FLAG_HAS_NORMAL)
-  {
-    float2 normalUv    = resolveMaterialUv(input.uv, input.uv1, material.normalTransform);
-    float3 normalTexel = sampleMaterialTexture(material.normalTextureIndex, normalUv, material.flags).xyz;
-    shadingNormal      = applyNormalMap(shadingNormal, input.tangentW, input.tangentSign, normalTexel, material.normalScale);
-  }
-
-  // Toksvig specular AA: widen the NDF lobes by the pixel-footprint normal variance, otherwise a
-  // curved silhouette aliases into a hard 1px fresnel rim. Each lobe filters against the normal it
-  // actually shades with; on flat surfaces the variance is zero and this is the identity.
-  PbrMaterial pbrMaterial            = basePbrMaterial;
-  pbrMaterial.linearRoughness        = filterRoughnessToksvig(basePbrMaterial.linearRoughness, shadingNormal);
-  pbrMaterial.clearcoatRoughness     = filterRoughnessToksvig(basePbrMaterial.clearcoatRoughness, coatNormal);
-  pbrMaterial.sheenRoughness         = filterRoughnessToksvig(basePbrMaterial.sheenRoughness, shadingNormal);
-
-  float3 viewDir = computeViewDirection(g_frameData.renderCameraPosition.xyz, input.posW);
-
-  float ao = 1.0f;
-  if (material.flags & MATERIAL_FLAG_HAS_OCCLUSION)
-  {
-    float2 occlusionUv     = resolveMaterialUv(input.uv, input.uv1, material.occlusionTransform);
-    float occlusionTexel   = sampleMaterialTexture(material.occlusionTextureIndex, occlusionUv, material.flags).r;
-    ao                     = computeOcclusion(occlusionTexel, material.occlusionStrength);
-  }
-
-  // Previous frame's SSAO (one frame lag, like the HZB), sampled with motion reprojection:
-  // without it thin close geometry swims a full halo width per frame. The history tap is bilinear,
-  // so at a silhouette it straddles the previous frame's foreground and background and bleeds the
-  // background's ao = 1 onto the edge (a white fringe). Validate against last frame's HZB (level 0
-  // is full-res reversed depth, larger = closer) and fall back to unoccluded on a depth mismatch.
-  float ssaoFactor = 1.0f;
-  if (g_frameData.ssaoEnabled != 0)
-  {
-    float4 prevClip = mul(float4(input.posW, 1.0f), g_frameData.prevRenderViewProj);
-    if (prevClip.w > 0.0f)
-    {
-      float2 prevNdc = prevClip.xy / prevClip.w;
-      float2 prevUv  = float2(prevNdc.x * 0.5f + 0.5f, 0.5f - prevNdc.y * 0.5f);
-      if (all(prevUv >= 0.0f) && all(prevUv <= 1.0f))
-      {
-        const float2 hzbSize   = g_frameData.hzbResolution;
-        const uint2 hzbTexel   = min(uint2(prevUv * hzbSize), uint2(hzbSize) - uint2(1, 1));
-        const float prevDepth  = 1.0f - g_hzbPrev[hzbTexel.y * uint(hzbSize.x) + hzbTexel.x];
-
-        float4 curClip     = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.viewProj);
-        const float curDepth = curClip.z / max(curClip.w, 1e-6f);
-
-        // Metric comparison in view space: the NDC encoding compresses distance, so a fixed NDC
-        // epsilon would be hair-trigger far away and blind up close. 5 cm + 5 % absorbs
-        // reprojection jitter on the same surface; a foreground/background mix at a silhouette
-        // misses by meters.
-        const float prevViewDepth = viewDepthFromGBuffer(prevDepth, CAMERA_Z_NEAR, CAMERA_Z_FAR);
-        const float curViewDepth  = viewDepthFromGBuffer(saturate(curDepth), CAMERA_Z_NEAR, CAMERA_Z_FAR);
-        if (abs(prevViewDepth - curViewDepth) <= max(0.05f, 0.05f * curViewDepth))
-          ssaoFactor = g_ssaoHistory.Sample(g_linearClampSampler, prevUv);
-      }
-    }
-  }
-  ao = applySsao(ao, ssaoFactor);
-
-  output.normal = packViewNormal(shadingNormal, g_frameData.renderCamera.view);
+  output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
 
   float3 ambient =
-      calcEnvironmentIbl(pbrMaterial, shadingNormal, coatNormal, viewDir, ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
+      calcEnvironmentIbl(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, surface.ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
 
   // KHR_materials_transmission: the surface answers part of the light with what it transmits instead of
   // a diffuse reflection (the diffuse part is already scaled down by the same amount in
   // resolvePbrMaterial). The transmitted light comes from the frame copy, read where the refracted ray
   // leaves the volume; outside the screen the environment cubemap stands in for it.
-  if (pbrMaterial.transmission > 0.0f)
+  if (surface.pbr.transmission > 0.0f)
   {
-    const float  worldThickness = thickness * input.instanceScale;
-    const float3 direction      = transmittedDirection(shadingNormal, viewDir, material.ior, worldThickness > 0.0f);
+    const float  worldThickness = surface.thickness * input.instanceScale;
+    const float3 direction      = transmittedDirection(surface.shadingNormal, surface.viewDir, surface.material.ior, worldThickness > 0.0f);
     const float4 exitClip       = mul(float4(input.posW + direction * worldThickness, 1.0f), g_frameData.renderCamera.viewProj);
 
     float2 backgroundUv     = float2(0.0f, 0.0f);
@@ -602,16 +477,17 @@ PSOutput PS(PixelInput input)
     // Microfacets refract in different directions, so roughness blurs the transmitted image: the
     // roughness picks a level of the copy's mip chain, as the reference viewer blurs the background it
     // refracts.
-    const float  backgroundMip = pbrMaterial.linearRoughness * (TRANSMISSION_BACKGROUND_MIPS - 1);
+    const float  backgroundMip = surface.pbr.linearRoughness * (TRANSMISSION_BACKGROUND_MIPS - 1);
     const float3 background    = g_sceneColorCopy.SampleLevel(g_linearClampSampler, saturate(backgroundUv), backgroundMip).rgb;
 
     ambient += calcTransmittedEnvironment(
-        pbrMaterial, material, shadingNormal, viewDir, worldThickness, background, backgroundWeight,
+        surface.pbr, surface.material, surface.shadingNormal, surface.viewDir, worldThickness, background, backgroundWeight,
         g_environmentRadiance, g_linearClampSampler);
   }
+
   float viewZ = mul(float4(input.posW, 1.0f), g_frameData.renderCamera.view).z;
   float sunShadowFactor = calcSunShadowFactor(
-      input.posW, shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
+      input.posW, surface.shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
   // The clouds take their share of the same sun: the map holds what the light has left after the
   // layer on its way down to this spot of the ground (see the cloud shadow pass).
   sunShadowFactor *= cloudLayerShadow(input.posW,
@@ -621,9 +497,12 @@ PSOutput PS(PixelInput input)
                                       g_frameData.cloudShadowExtent,
                                       g_frameData.cloudShadowsEnabled != 0);
   float3 direct = calcDirectLighting(
-      pbrMaterial, shadingNormal, coatNormal, viewDir, input.posW, g_frameData.sun, g_frameData.lights, g_frameData.lightCount, g_frameData.renderMode,
-      sunShadowFactor, g_frameData.localShadowCasters, g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
+      surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, input.posW, g_frameData.sun, g_frameData.lights,
+      g_frameData.lightCount, g_frameData.renderMode, sunShadowFactor, g_frameData.localShadowCasters,
+      g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
 
-  output.color = composeShadedColor(direct, ambient, emissive, alpha);
+  output.color = composeShadedColor(direct, ambient, surface.emissive, surface.alpha);
   return output;
 }
+
+#endif
