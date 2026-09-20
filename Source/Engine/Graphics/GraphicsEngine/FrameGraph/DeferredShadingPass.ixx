@@ -61,6 +61,10 @@ namespace gfx
         return;
 
       auto state = createGraphicsState(pass, context.pShadingFrameBuffer);
+      // The shared surface evaluation samples the material textures through the bindless table, so the
+      // draw has to bind it: without the set every texture sample reads a null descriptor and comes
+      // back as zero - the material evaluation then shades dielectric defaults or plain black.
+      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
       cmdList->setGraphicsState(state);
 
       nvrhi::DrawArguments drawArguments;
