@@ -254,7 +254,10 @@ float sampleRayTracedSunShadow(float3 positionW)
     return 1.0f;
 
   const float2 screenUv = float2(clip.x / clip.w * 0.5f + 0.5f, 0.5f - clip.y / clip.w * 0.5f);
-  return g_rtShadow.SampleLevel(g_pointClampSampler, saturate(screenUv), 0.0f);
+  // The traced factor is one ray per pixel and comes with a hard edge; the linear tap averages the
+  // 2x2 neighbourhood into it, which is what keeps the boundary from crawling with the camera. The
+  // real filtering (a denoiser over several surfaces) is the denoise stage's job.
+  return g_rtShadow.SampleLevel(g_linearClampSampler, saturate(screenUv), 0.0f);
 }
 
 // Shading of one surface: the environment, the transmitted part of a transmissive material, the sun
