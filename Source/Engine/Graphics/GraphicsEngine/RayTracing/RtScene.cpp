@@ -51,6 +51,34 @@ namespace
       transform[row * 4 + 3] = elements.m[3][row];
     }
   }
+
+  // Whether two instance lists describe the same instances, that is whether rebuilding the structure
+  // over them would produce the structure it already has.
+  bool sameInstances(const FVector<nvrhi::rt::InstanceDesc>& left, const FVector<nvrhi::rt::InstanceDesc>& right)
+  {
+    if (left.size() != right.size())
+      return false;
+
+    for (size_t index = 0; index < left.size(); ++index)
+    {
+      const auto& leftInstance  = left[index];
+      const auto& rightInstance = right[index];
+
+      if (leftInstance.bottomLevelAS != rightInstance.bottomLevelAS || leftInstance.instanceID != rightInstance.instanceID ||
+          leftInstance.instanceMask != rightInstance.instanceMask ||
+          leftInstance.instanceContributionToHitGroupIndex != rightInstance.instanceContributionToHitGroupIndex ||
+          leftInstance.flags != rightInstance.flags)
+        return false;
+
+      for (uint32 element = 0; element < 12; ++element)
+      {
+        if (leftInstance.transform[element] != rightInstance.transform[element])
+          return false;
+      }
+    }
+
+    return true;
+  }
 }
 
 bool gfx::CRtScene::ensureCapacity(nvrhi::DeviceHandle device, size_t instanceCount)
@@ -67,14 +95,17 @@ bool gfx::CRtScene::ensureCapacity(nvrhi::DeviceHandle device, size_t instanceCo
   CHECK_MSG(m_tlas, "Failed to create the top level acceleration structure of the scene")
 
   m_capacity = capacity;
+  // The new structure holds nothing yet, so the next update has to build it even when the instances
+  // are the ones the previous structure was already built from.
+  m_tlasInvalidated = true;
   logInfo("Ray tracing scene: top level structure created for up to ", static_cast<uint64>(capacity), " instances");
   return true;
 }
 
-void gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderPayload& payload, const CRenderResourceManager& resources)
+bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderPayload& payload, const CRenderResourceManager& resources)
 {
   if (!m_tlas)
-    return;
+    return false;
 
   m_instances.clear();
 
@@ -113,7 +144,17 @@ void gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
 
   m_instanceCount = static_cast<uint32>(m_instances.size());
   if (m_instances.empty())
-    return;
+    return false;
+
+  // Rebuilding the structure is a synchronization point against the frame's own work, so it is only
+  // built when the instances it holds changed: a scene that stands still keeps the structure it has,
+  // which is what lets the ray traced modes run without a stall per frame.
+  if (!m_tlasInvalidated && sameInstances(m_instances, m_previousInstances))
+    return false;
+
+  m_previousInstances = m_instances;
+  m_tlasInvalidated   = false;
 
   cmdList->buildTopLevelAccelStruct(m_tlas, m_instances.data(), m_instances.size(), nvrhi::rt::AccelStructBuildFlags::PreferFastBuild);
+  return true;
 }

@@ -75,5 +75,7 @@ namespace gfx
     bool m_cloudNoisePending = true;
     // The accumulated cloud buffer needs a frame to fill, and the render size changing empties it.
     bool m_cloudHistoryValid = false;
+    // Tracks the log line that reports the scene's mesh structures being complete after a load.
+    bool m_meshBlasComplete = true;
   };
 }

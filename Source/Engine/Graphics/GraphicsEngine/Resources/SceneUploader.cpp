@@ -9,6 +9,7 @@ module;
 module Engine.Graphics.SceneUploader;
 
 import Engine.Foundation.Constants;
+import Engine.Graphics.Utils;
 
 constexpr size_t c_instancedBatchReserve = 512;
 
@@ -275,7 +276,7 @@ gfx::CSceneUploader::CSceneUploader(nvrhi::DeviceHandle device, CBufferManager& 
 
   m_commandLists.reserve(core::c_numFlyFrames);
   for (size_t idx = 0; idx < core::c_numFlyFrames; ++idx)
-    m_commandLists.push_back(m_device->createCommandList());
+    m_commandLists.push_back(gfx::createCommandList(m_device));
 }
 
 void gfx::CSceneUploader::updateResources(

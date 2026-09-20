@@ -23,8 +23,10 @@ namespace gfx
     bool ensureCapacity(nvrhi::DeviceHandle device, size_t instanceCount);
 
     // Rebuilds the top level structure for this frame: one instance per render batch entry, with the
-    // bottom level structure of that batch's mesh and the transform the instance carries.
-    void update(nvrhi::CommandListHandle cmdList, const core::RenderPayload& payload, const CRenderResourceManager& resources);
+    // bottom level structure of that batch's mesh and the transform the instance carries. Returns true
+    // when the structure was built, which is when the caller has to serialize against the frame's own
+    // work: builds that overlapped it took the device down on this hardware.
+    [[nodiscard]] bool update(nvrhi::CommandListHandle cmdList, const core::RenderPayload& payload, const CRenderResourceManager& resources);
 
     nvrhi::rt::AccelStructHandle tlas() const noexcept { return m_tlas; }
     bool valid() const noexcept { return m_tlas != nullptr; }
@@ -35,7 +37,9 @@ namespace gfx
   private:
     nvrhi::rt::AccelStructHandle m_tlas;
     FVector<nvrhi::rt::InstanceDesc> m_instances;
+    FVector<nvrhi::rt::InstanceDesc> m_previousInstances;
     size_t m_capacity = 0;
     uint32 m_instanceCount = 0;
+    bool m_tlasInvalidated = false;
   };
 }

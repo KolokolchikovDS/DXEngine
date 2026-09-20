@@ -9,6 +9,7 @@ import Engine.Graphics.RHI.DX12.CreationParameters;
 import Engine.Graphics.RHI.DX12.NativeQueue;
 import Engine.Graphics.RHI.DX12.GpuProfiler;
 import Engine.Graphics.Core.Types;
+import Engine.Graphics.Utils;
 
 import Engine.Graphics.RenderPassBuilder;
 import Engine.Graphics.RenderPassDescription;
@@ -163,13 +164,41 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   auto pDevice   = m_deviceManager.rhiDevice();
   context.device = pDevice;
 
-  auto cmdList = pDevice->createCommandList();
+  auto cmdList = gfx::createCommandList(pDevice);
   cmdList->open();
 
   // The ray traced passes trace the instances of this frame, so the top level structure is rebuilt
   // at the point the culling results for it exist. Only the render modes that trace rays ask for it.
   if (m_rtScene.valid() && usesRayTracing(renderInfo.renderMode))
-    m_rtScene.update(cmdList, renderInfo, m_renderResources);
+  {
+    // The structures are built and rebuilt in a command list of their own, submitted ahead of the
+    // frame's own: the device went away when the builds shared a submission with the scene's
+    // rendering, and a submission that is nothing but acceleration structure work stays healthy.
+    auto rtList = gfx::createCommandList(pDevice);
+    rtList->open();
+
+    // A scene load hands over the ray tracing geometry of every mesh at once; the structures over it
+    // are built a few per frame, so their builds and scratch memory never pile up in one submission.
+    const size_t builtBlas   = m_renderResources.buildPendingMeshBlas(rtList, RT_MESH_BLAS_BUILDS_PER_FRAME);
+    const size_t pendingBlas = m_renderResources.pendingMeshBlas();
+    if (pendingBlas > 0)
+      m_meshBlasComplete = false;
+    else if (!m_meshBlasComplete)
+    {
+      m_meshBlasComplete = true;
+      logInfo("Ray tracing scene: every mesh of the scene has a bottom level structure");
+    }
+
+    const bool builtTlas = m_rtScene.update(rtList, renderInfo, m_renderResources);
+
+    rtList->close();
+    pDevice->executeCommandList(rtList);
+
+    // Structure builds must not overlap the rest of the GPU queue on this hardware: builds that ran
+    // next to the scene's own rendering removed the device. Frames that built nothing skip the wait.
+    if (builtBlas > 0 || builtTlas)
+      pDevice->waitForIdle();
+  }
 
   {
     dx12::ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, dx12::c_gpuColor};

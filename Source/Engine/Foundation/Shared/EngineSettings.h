@@ -440,3 +440,10 @@
 // Instances the top level acceleration structure of the scene is created for. A scene that submits
 // more rebuilds its structure, which replaces the handle the passes bound.
 #define RT_INITIAL_TOP_LEVEL_INSTANCES 8192
+
+// Bottom level structures a frame builds of the meshes whose ray tracing geometry arrived since the
+// last one. A scene load hands over all of its meshes at once, and building them all inside that one
+// submission piles up the acceleration structure builds, their scratch memory and the geometry
+// uploads of the whole scene at once - which is enough to lose the device. Spreading them over the
+// frames after the load keeps every submission small.
+#define RT_MESH_BLAS_BUILDS_PER_FRAME 24

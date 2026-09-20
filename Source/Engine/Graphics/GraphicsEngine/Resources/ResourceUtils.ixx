@@ -8,6 +8,16 @@ import Engine.Foundation.Logger;
 
 export namespace gfx
 {
+  // Command lists of this engine are independent of each other and several of them are recorded at the
+  // same time (the asset uploader keeps one open across a whole scene load while frames are recorded
+  // on their own lists). The default parameters of NVRHI mark every list as an immediate one, which
+  // the D3D12 backend ignores but its validation layer enforces by dropping the commands of the second
+  // list that is open, so the lists are created without that mode.
+  nvrhi::CommandListHandle createCommandList(nvrhi::DeviceHandle device)
+  {
+    return device->createCommandList(nvrhi::CommandListParameters{}.setEnableImmediateExecution(false));
+  }
+
   size_t textureMemoryBytes(const nvrhi::TextureDesc& desc)
   {
     const auto& fmtInfo = nvrhi::getFormatInfo(desc.format);

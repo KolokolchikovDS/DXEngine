@@ -42,6 +42,14 @@ namespace gfx
     // device cannot trace rays, and for meshes that carry no triangle list of their own.
     nvrhi::rt::AccelStructHandle meshBlas(core::CGpuMeshId id) const;
 
+    // Builds the bottom level structures of the meshes whose ray tracing geometry was uploaded but
+    // not built yet, at most budget of them; returns how many structures were built.
+    size_t buildPendingMeshBlas(nvrhi::CommandListHandle cmdList, size_t budget);
+
+    // How many meshes are still waiting for their bottom level structure, that is how far the scene
+    // is from having every mesh traceable.
+    size_t pendingMeshBlas() const noexcept { return m_pendingMeshBlas.size(); }
+
     size_t textureMemoryBytes() const;
     size_t meshCount() const { return m_meshletRenderItems.size(); }
     size_t textureCount() const { return m_textures.size(); }
@@ -66,5 +74,17 @@ namespace gfx
     nvrhi::CommandListHandle m_uploadList;
     bool m_rayTracingEnabled = false;
     FHashFlatMap<core::CGpuMeshId, nvrhi::rt::AccelStructHandle> m_meshBlas;
+
+    // Meshes whose ray tracing geometry has been uploaded, waiting for the frame that builds their
+    // bottom level structure (see buildPendingMeshBlas).
+    struct PendingMeshBlas
+    {
+      core::CGpuMeshId meshId;
+      uint64 vertexOffset = 0;
+      uint64 indexOffset  = 0;
+      uint32 vertexCount  = 0;
+      uint32 indexCount   = 0;
+    };
+    FVector<PendingMeshBlas> m_pendingMeshBlas;
   };
 }

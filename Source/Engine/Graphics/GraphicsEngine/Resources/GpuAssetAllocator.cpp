@@ -31,7 +31,7 @@ gfx::CGpuAssetAllocator::CGpuAssetAllocator(nvrhi::DeviceHandle device, CBufferM
 {
   m_rayTracingEnabled = m_device->queryFeatureSupport(nvrhi::Feature::RayTracingAccelStruct);
 
-  auto cmdList = m_device->createCommandList();
+  auto cmdList = createCommandList(m_device);
   cmdList->open();
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
@@ -94,7 +94,7 @@ void gfx::CGpuAssetAllocator::allocateFont(core::GpuFontData font)
   const auto verticesBase  = static_cast<uint32>(glyphVertexBuffer.count());
   const auto trianglesBase = static_cast<uint32>(glyphTriangleBuffer.count());
 
-  auto cmdList = m_device->createCommandList();
+  auto cmdList = createCommandList(m_device);
   cmdList->open();
   {
     dx12::ProfileGpuCmdList pf{cmdList, __FUNCTION__, dx12::c_gpuColor};
@@ -120,7 +120,7 @@ void gfx::CGpuAssetAllocator::beginUpload()
   if (m_uploadList)
     return;
 
-  m_uploadList = m_device->createCommandList();
+  m_uploadList = createCommandList(m_device);
   m_uploadList->open();
 }
 
@@ -139,7 +139,7 @@ nvrhi::CommandListHandle gfx::CGpuAssetAllocator::acquireCommandList(bool& ownsL
   if (m_uploadList)
     return m_uploadList;
 
-  auto cmdList = m_device->createCommandList();
+  auto cmdList = createCommandList(m_device);
   cmdList->open();
   ownsList = true;
   return cmdList;
@@ -316,6 +316,7 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListH
   const auto globalMeshletTrianglesBase = static_cast<uint32>(triangles.count());
   const auto globalMeshletBase          = static_cast<uint32>(meshlets.count());
   const auto globalLodsBase             = static_cast<uint32>(lods.count());
+  const auto meshKey                    = core::CGpuMeshId{};
 
   for (auto& meshlet : meshletGeo.meshlets)
   {
@@ -337,44 +338,27 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListH
     lods.appendData(cmdList, meshletGeo.lods.data(), meshletGeo.lods.size());
   }
 
-  // Ray tracing geometry of the mesh and the bottom level structure over it: the flat LOD0 triangle
-  // list is uploaded next to the meshlet data, and the structure is built right away, since the
-  // geometry it reads never changes after this.
-  nvrhi::rt::AccelStructHandle blas;
+  // Ray tracing geometry of the mesh is uploaded here, next to the meshlet data; the bottom level
+  // structure over it is built by a later frame (buildPendingMeshBlas), because a scene hands over
+  // all of its meshes in one submission and that is too much acceleration structure work at once.
   if (m_rayTracingEnabled && !meshletGeo.rtIndices.empty())
   {
     auto& rtVertices = m_bufferManager.buffer(EBufferInstance::RtVertexData);
     auto& rtIndices  = m_bufferManager.buffer(EBufferInstance::RtIndexData);
 
-    const auto indexCount  = static_cast<uint32>(meshletGeo.rtIndices.size());
-    const auto vertexCount = static_cast<uint32>(meshletGeo.rtVertices.size() / RT_VERTEX_STRIDE_FLOATS);
+    PendingMeshBlas pending;
+    pending.meshId      = meshKey;
+    pending.indexCount  = static_cast<uint32>(meshletGeo.rtIndices.size());
+    pending.vertexCount = static_cast<uint32>(meshletGeo.rtVertices.size() / RT_VERTEX_STRIDE_FLOATS);
     // The build addresses the buffers in bytes, both of which collect the geometry of the whole
     // scene: the mesh starts where the data of the meshes before it ended.
-    const auto vertexOffset = static_cast<uint64>(rtVertices.count()) * sizeof(float);
-    const auto indexOffset  = static_cast<uint64>(rtIndices.count()) * sizeof(uint32);
+    pending.vertexOffset = static_cast<uint64>(rtVertices.count()) * sizeof(float);
+    pending.indexOffset  = static_cast<uint64>(rtIndices.count()) * sizeof(uint32);
 
     rtVertices.appendData(cmdList, meshletGeo.rtVertices.data(), meshletGeo.rtVertices.size());
     rtIndices.appendData(cmdList, meshletGeo.rtIndices.data(), meshletGeo.rtIndices.size());
 
-    const auto geometry = nvrhi::rt::GeometryDesc{}
-                              .setTriangles(nvrhi::rt::GeometryTriangles{}
-                                                .setIndexBuffer(rtIndices.handle())
-                                                .setVertexBuffer(rtVertices.handle())
-                                                .setIndexFormat(nvrhi::Format::R32_UINT)
-                                                .setVertexFormat(nvrhi::Format::RGB32_FLOAT)
-                                                .setVertexStride(sizeof(float) * RT_VERTEX_STRIDE_FLOATS)
-                                                .setIndexOffset(indexOffset)
-                                                .setVertexOffset(vertexOffset)
-                                                .setIndexCount(indexCount)
-                                                .setVertexCount(vertexCount))
-                              .setFlags(nvrhi::rt::GeometryFlags::Opaque);
-
-    blas = m_device->createAccelStruct(nvrhi::rt::AccelStructDesc{}
-                                           .addBottomLevelGeometry(geometry)
-                                           .setBuildFlags(nvrhi::rt::AccelStructBuildFlags::PreferFastTrace)
-                                           .setDebugName("MeshBlas"));
-    CHECK_MSG(blas, "Failed to create the bottom level acceleration structure of a mesh");
-    cmdList->buildBottomLevelAccelStruct(blas, &geometry, 1, nvrhi::rt::AccelStructBuildFlags::PreferFastTrace);
+    m_pendingMeshBlas.push_back(pending);
   }
 
   MeshRenderItem res;
@@ -390,11 +374,8 @@ core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMeshOnList(nvrhi::CommandListH
   res.shadowLodOffset = globalLodsBase + shadowLodIndex;
   res.shadowLodCount  = meshletGeo.lods.empty() ? 0 : 1;
 
-  auto key = core::CGpuMeshId{};
-  m_meshletRenderItems.emplace(key, std::move(res));
-  if (blas)
-    m_meshBlas.emplace(key, blas);
-  return key;
+  m_meshletRenderItems.emplace(meshKey, std::move(res));
+  return meshKey;
 }
 
 nvrhi::TextureHandle gfx::CGpuAssetAllocator::textureHandle(core::CGpuTextureId id) const
@@ -433,6 +414,47 @@ nvrhi::rt::AccelStructHandle gfx::CGpuAssetAllocator::meshBlas(core::CGpuMeshId 
   if (auto it = m_meshBlas.find(id); it != m_meshBlas.end())
     return it->second;
   return nullptr;
+}
+
+size_t gfx::CGpuAssetAllocator::buildPendingMeshBlas(nvrhi::CommandListHandle cmdList, size_t budget)
+{
+  if (!m_rayTracingEnabled || budget == 0)
+    return 0;
+
+  auto& rtVertices = m_bufferManager.buffer(EBufferInstance::RtVertexData);
+  auto& rtIndices  = m_bufferManager.buffer(EBufferInstance::RtIndexData);
+
+  size_t built = 0;
+  while (built < budget && !m_pendingMeshBlas.empty())
+  {
+    const auto pending = m_pendingMeshBlas.back();
+    m_pendingMeshBlas.pop_back();
+
+    const auto geometry = nvrhi::rt::GeometryDesc{}
+                              .setTriangles(nvrhi::rt::GeometryTriangles{}
+                                                .setIndexBuffer(rtIndices.handle())
+                                                .setVertexBuffer(rtVertices.handle())
+                                                .setIndexFormat(nvrhi::Format::R32_UINT)
+                                                .setVertexFormat(nvrhi::Format::RGB32_FLOAT)
+                                                .setVertexStride(sizeof(float) * RT_VERTEX_STRIDE_FLOATS)
+                                                .setIndexOffset(pending.indexOffset)
+                                                .setVertexOffset(pending.vertexOffset)
+                                                .setIndexCount(pending.indexCount)
+                                                .setVertexCount(pending.vertexCount))
+                              .setFlags(nvrhi::rt::GeometryFlags::Opaque);
+
+    auto blas = m_device->createAccelStruct(nvrhi::rt::AccelStructDesc{}
+                                                .addBottomLevelGeometry(geometry)
+                                                .setBuildFlags(nvrhi::rt::AccelStructBuildFlags::PreferFastBuild)
+                                                .setDebugName("MeshBlas"));
+    CHECK_MSG(blas, "Failed to create the bottom level acceleration structure of a mesh");
+    cmdList->buildBottomLevelAccelStruct(blas, &geometry, 1, nvrhi::rt::AccelStructBuildFlags::PreferFastBuild);
+
+    m_meshBlas.emplace(pending.meshId, blas);
+    ++built;
+  }
+
+  return built;
 }
 
 size_t gfx::CGpuAssetAllocator::textureMemoryBytes() const

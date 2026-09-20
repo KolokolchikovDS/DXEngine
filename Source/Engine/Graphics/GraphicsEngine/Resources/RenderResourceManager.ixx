@@ -95,6 +95,16 @@ namespace gfx
     // rays or the mesh carries no triangle list.
     nvrhi::rt::AccelStructHandle meshBlas(core::CGpuMeshId id) const { return m_assetAllocator.meshBlas(id); }
 
+    // Builds the acceleration structures of the meshes whose ray tracing geometry arrived since the
+    // last frame (see CGpuAssetAllocator::buildPendingMeshBlas); returns how many were built.
+    size_t buildPendingMeshBlas(nvrhi::CommandListHandle cmdList, size_t budget)
+    {
+      return m_assetAllocator.buildPendingMeshBlas(cmdList, budget);
+    }
+
+    // Meshes that are still waiting for their bottom level structure.
+    size_t pendingMeshBlas() const noexcept { return m_assetAllocator.pendingMeshBlas(); }
+
     size_t bufferMemoryBytes() const { return m_bufferManager.totalMemoryBytes(); }
     size_t transientBufferMemoryBytes() const { return m_bufferManager.transientMemoryBytes(); }
     size_t geometryBufferMemoryBytes() const { return m_bufferManager.geometryMemoryBytes(); }
