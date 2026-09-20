@@ -98,6 +98,9 @@ SurfaceData loadSurface(SurfaceInputs input)
   float2 baseColorUv     = resolveMaterialUv(input.uv, input.uv1, material.baseColorTransform);
   float4 baseColorSample = sampleMaterialTexture(material.baseColorTextureIndex, baseColorUv, material.flags);
 
+  if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
+    clip(baseColorSample.a - material.alphaCutoff);
+
   surface.alpha = computeMaterialAlpha(material, baseColorSample.a);
 
   // glTF: a material without an emissive texture emits white, so the factor and the strength act
