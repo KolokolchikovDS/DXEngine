@@ -39,9 +39,14 @@ namespace gfx
     // Last uploaded local shadow casters (tile layout for the atlas passes).
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_localShadowCasters; }
 
+    // The RTXDI light buffer staging: the frame's lights in the polymorphic layout the resampling
+    // shaders sample (spheres and cones), plus the sun, filled next to the frame data.
+    const FVector<GpuRtLightInfo>& rtxdiLights() const noexcept { return m_rtxdiLights; }
+
   private:
     void buildTextGroupMap(const FVector<core::CharacterRenderPayload>& characters);
     void updateLocalInstancedBatches(const core::RenderPayload& renderInfo);
+    void buildRtxdiLightData(const core::RenderPayload& renderInfo);
 
     nvrhi::DeviceHandle m_device;
     CBufferManager& m_bufferManager;
@@ -50,6 +55,7 @@ namespace gfx
     FVector<InstancedBatch> m_instancedBatchesLocal;
     FVector<TextGroupMapping> m_textGroupMapLocal;
     FVector<LocalShadowCaster> m_localShadowCasters;
+    FVector<GpuRtLightInfo> m_rtxdiLights;
     uint32 m_maxVisibleMeshlets = 0;
     Matrix m_prevRenderViewProj; // identity until the second rendered frame
     Vec2 m_jitterOffset;

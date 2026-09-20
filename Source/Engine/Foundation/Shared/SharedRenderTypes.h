@@ -474,10 +474,11 @@ struct GpuRtInstanceData
 };
 
 // The polymorphic light types the RTXDI light buffer carries: the resampling passes sample a light by
-// its index and branch on this type.
+// its index and branch on this type. The sky does not enter the light buffer - its contribution stays
+// with the image based lighting the shading already applies, so it cannot be counted twice.
 #define RTXDI_LIGHT_TYPE_POINT       0u
-#define RTXDI_LIGHT_TYPE_DIRECTIONAL 1u
-#define RTXDI_LIGHT_TYPE_DOME        2u
+#define RTXDI_LIGHT_TYPE_SPOT        1u
+#define RTXDI_LIGHT_TYPE_DIRECTIONAL 2u
 
 // One element of the RTXDI light buffer, a polymorphic light. The buffer holds one element per light
 // per frame copy (the SDK convention that lets temporal resampling read the previous frame's lights),
@@ -485,13 +486,14 @@ struct GpuRtInstanceData
 // point the way the light travels, as the sun light in the frame data does.
 struct GpuRtLightInfo
 {
-  FLOAT4 positionAndRadius;  // xyz = point light centre, w = sphere radius
-  FLOAT4 directionAndType;   // xyz = direction the light travels, w = light type (RTXDI_LIGHT_TYPE_*)
+  FLOAT4 positionAndRadius;  // xyz = sphere centre, w = sphere radius
+  FLOAT4 directionAndType;   // xyz = direction the light travels (spot and directional), w = light type
   FLOAT4 colorAndPower;      // rgb = emitted radiance, w = scalar weight the importance sampling works from
+  FLOAT4 coneAngles;         // x = cosine of the inner cone, y = the outer one (spot); z, w unused
 };
 
 #ifdef __cplusplus
-static_assert(sizeof(GpuRtLightInfo) == 48, "GpuRtLightInfo must stay 48 bytes to match the HLSL StructuredBuffer stride");
+static_assert(sizeof(GpuRtLightInfo) == 64, "GpuRtLightInfo must stay 64 bytes to match the HLSL StructuredBuffer stride");
 #endif
 
 #ifdef __cplusplus

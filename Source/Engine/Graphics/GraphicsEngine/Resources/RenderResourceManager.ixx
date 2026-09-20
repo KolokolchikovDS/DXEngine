@@ -86,6 +86,7 @@ namespace gfx
       m_textureManager.refreshRtxdi(rtxdi);
     }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
+    const FVector<GpuRtLightInfo>& rtxdiLights() const noexcept { return m_uploader.rtxdiLights(); }
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const { return m_assetAllocator.textureHandle(id); }
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
     nvrhi::rt::AccelStructHandle accelStructHandle(EAccelStructInstance instance) const

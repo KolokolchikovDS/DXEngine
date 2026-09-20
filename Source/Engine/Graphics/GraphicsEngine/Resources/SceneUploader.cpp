@@ -384,6 +384,10 @@ void gfx::CSceneUploader::updateResources(
     for (uint32 idx = 0; idx < frameData.lightCount; ++idx)
       frameData.lights[idx] = renderInfo.lights[idx];
 
+    // The RTXDI light buffer staging rides along with the frame data: the same lights in the layout
+    // the resampling samples from.
+    buildRtxdiLightData(renderInfo);
+
     frameDataBuff.updateData(cmdList, frameIndex, &frameData, 1);
 
     // XeGTAO parameters live in their own constant buffer (same update point as
@@ -435,6 +439,46 @@ void gfx::CSceneUploader::updateResources(
 
   cmdList->close();
   m_device->executeCommandList(cmdList);
+}
+
+void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderInfo)
+{
+  m_rtxdiLights.clear();
+
+  // The engine lights are points or spots with a position and a finite power: the light buffer carries
+  // them as spheres and cones. The intensity scales the colour the sampling works with, and doubles as
+  // the light's scalar power for the importance weights.
+  const uint32 localLightCount = std::min(static_cast<uint32>(renderInfo.lights.size()), static_cast<uint32>(RTXDI_MAX_LOCAL_LIGHTS));
+  for (uint32 idx = 0; idx < localLightCount; ++idx)
+  {
+    const auto& light = renderInfo.lights[idx];
+    const float intensity = light.directionAndIntensity.w();
+    const bool isSpot = static_cast<uint32>(light.typeAndAngles.y()) == static_cast<uint32>(LIGHT_TYPE_SPOT);
+
+    GpuRtLightInfo gpuLight{};
+    gpuLight.positionAndRadius = Vec4{light.positionAndRange.x(), light.positionAndRange.y(), light.positionAndRange.z(),
+                                      RTXDI_SPHERE_LIGHT_RADIUS};
+    gpuLight.directionAndType  = Vec4{light.directionAndIntensity.x(), light.directionAndIntensity.y(), light.directionAndIntensity.z(),
+                                      isSpot ? static_cast<float>(RTXDI_LIGHT_TYPE_SPOT) : static_cast<float>(RTXDI_LIGHT_TYPE_POINT)};
+    gpuLight.colorAndPower     = Vec4{light.colorAndAngles.x() * intensity, light.colorAndAngles.y() * intensity,
+                                      light.colorAndAngles.z() * intensity, intensity};
+    // The engine stores the cone angles in radians, the sampling works with their cosines.
+    gpuLight.coneAngles = Vec4{std::cos(light.colorAndAngles.w()), std::cos(light.typeAndAngles.x()), 0.0f, 0.0f};
+    m_rtxdiLights.push_back(gpuLight);
+  }
+
+  // The sun closes the list: the light buffer's infinite region starts right behind the local pool.
+  const auto& sun = renderInfo.sun;
+  const float sunIntensity = sun.directionAndIntensity.w();
+
+  GpuRtLightInfo sunLight{};
+  sunLight.positionAndRadius = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
+  sunLight.directionAndType  = Vec4{sun.directionAndIntensity.x(), sun.directionAndIntensity.y(), sun.directionAndIntensity.z(),
+                                    static_cast<float>(RTXDI_LIGHT_TYPE_DIRECTIONAL)};
+  sunLight.colorAndPower     = Vec4{sun.colorAndPadding.x() * sunIntensity, sun.colorAndPadding.y() * sunIntensity,
+                                    sun.colorAndPadding.z() * sunIntensity, sunIntensity};
+  sunLight.coneAngles        = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
+  m_rtxdiLights.push_back(sunLight);
 }
 
 void gfx::CSceneUploader::buildTextGroupMap(const FVector<core::CharacterRenderPayload>& characters)
