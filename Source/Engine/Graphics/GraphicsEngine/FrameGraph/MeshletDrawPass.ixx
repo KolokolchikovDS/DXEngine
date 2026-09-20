@@ -8,6 +8,7 @@ import Engine.Graphics.RenderPassCommon;
 import Engine.Graphics.RenderPassUtils;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Logger;
 
 
 namespace gfx
@@ -160,8 +161,8 @@ namespace gfx
         {
           // The rasterizer culls backfaces of single-sided geometry, so two-sided materials are
           // drawn from a separate dispatch through the cull-free pipeline (see MeshletDraw.hlsl).
-          drawMeshlets(pass.meshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_SINGLE_SIDED);
-          drawMeshlets(pass.doubleSidedMeshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_DOUBLE_SIDED);
+          drawMeshlets(gBufferView ? pass.gBufferMeshletPipeline() : pass.meshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_SINGLE_SIDED);
+          drawMeshlets(gBufferView ? pass.gBufferDoubleSidedMeshletPipeline() : pass.doubleSidedMeshletPipeline(), opaqueDrawListIndex, MATERIAL_CLASS_DOUBLE_SIDED);
         }
       };
 
