@@ -59,16 +59,16 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   if (rayHitGeometry && rasterHasGeometry)
   {
     // The depth is a view space depth along the view direction while the ray reports the distance
-    // along its own direction, so the depth is stretched back out to a distance. The clip planes
-    // come from the projection matrix, which the frame carries transposed: element (row, column) of
-    // the camera's row major projection sits at proj[column][row].
-    const float m22 = g_frameData.renderCamera.proj[2][2];
-    const float m32 = g_frameData.renderCamera.proj[2][3];
-    const float nearPlane = -m32 / m22;
-    const float farPlane  = m22 * nearPlane / (m22 - 1.0f);
+    // along its own direction, so the depth is stretched back out to a distance. The projection maps a
+    // view depth to depth = A * (1 - near / viewDepth); the engine stores the camera's row major matrix
+    // transposed, and the shader loads it back transposed again, so the projection reaches the shader
+    // as it was built: A at proj[2][2] and -near * A at proj[3][2]. Solving for the view depth never
+    // names the far plane, whose term cancels to one in single precision.
+    const float projectionA = g_frameData.renderCamera.proj[2][2];
+    const float nearPlane   = -g_frameData.renderCamera.proj[3][2] / projectionA;
+    const float viewDepth   = nearPlane / max(1.0f - depthSample / projectionA, 1e-6f);
 
     const float3 viewForward   = normalize(farPlanePosition(g_frameData.renderCamera, float2(0.5f, 0.5f)) - cameraPosition);
-    const float viewDepth      = viewDepthFromBuffer(depthSample, nearPlane, farPlane);
     const float rasterDistance = viewDepth / max(dot(rayDirection, viewForward), 1e-3f);
 
     // Both sides describe the same surface, so the distances have to agree; the tolerance absorbs
