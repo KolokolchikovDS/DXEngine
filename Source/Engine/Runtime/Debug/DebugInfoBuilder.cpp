@@ -279,6 +279,15 @@ namespace debug
       case RENDER_MODE_RT_DEBUG:
         m_rowText = U"R - Ray Tracing";
         break;
+      case RENDER_MODE_GBUFFER_NORMAL:
+        m_rowText = U"G - G-buffer normals";
+        break;
+      case RENDER_MODE_GBUFFER_UV:
+        m_rowText = U"G - G-buffer UVs";
+        break;
+      case RENDER_MODE_GBUFFER_MATERIAL:
+        m_rowText = U"G - G-buffer materials";
+        break;
       default:
         m_rowText = U"?";
         break;

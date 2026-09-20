@@ -424,6 +424,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeSsao, 'O');
   attachKeyboardAction(c_renderModeNormalsRt, 'N');
   attachKeyboardAction(c_renderModeRtDebug, 'R');
+  attachKeyboardAction(c_renderModeGBuffer, 'G');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

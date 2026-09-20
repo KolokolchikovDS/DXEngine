@@ -36,6 +36,12 @@ namespace gfx
     return *this;
   }
 
+  CRenderPassDesc& CRenderPassDesc::setGBufferVariant(bool value) noexcept
+  {
+    m_gBufferVariant = value;
+    return *this;
+  }
+
   CRenderPassDesc& CRenderPassDesc::setDoubleSidedVariant(bool value) noexcept
   {
     m_doubleSidedVariant = value;

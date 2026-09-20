@@ -75,6 +75,9 @@ export namespace gfx
     CRenderPassDesc& setUseBindlessTextures(bool value) noexcept;
 
     CRenderPassDesc& setWireframeVariant(bool value) noexcept;
+    // Adds the two surface-writing variants of the meshlet draw ("MeshletGBuffer") and builds their
+    // pipelines against the G-buffer framebuffer; the pass picks between the pairs per frame.
+    CRenderPassDesc& setGBufferVariant(bool value) noexcept;
 
     CRenderPassDesc& setDoubleSidedVariant(bool value) noexcept;
 
@@ -99,6 +102,7 @@ export namespace gfx
     ERenderPassInstance passInstance() const noexcept { return m_passInstance; }
     bool useBindlessTextures() const noexcept { return m_useBindlessTextures; }
     bool wireframeVariant() const noexcept { return m_wireframeVariant; }
+    bool gBufferVariant() const noexcept { return m_gBufferVariant; }
     bool doubleSidedVariant() const noexcept { return m_doubleSidedVariant; }
     bool rendersToScene() const noexcept { return m_rendersToScene; }
     nvrhi::PrimitiveType primitiveType() const noexcept { return m_primitiveType; }
@@ -115,6 +119,7 @@ export namespace gfx
     FVector<ResourceDesc> m_resources;
     bool m_useBindlessTextures = false;
     bool m_wireframeVariant    = false;
+    bool m_gBufferVariant      = false;
     bool m_doubleSidedVariant  = false;
     bool m_rendersToScene = false;
     nvrhi::PrimitiveType m_primitiveType = nvrhi::PrimitiveType::TriangleList;

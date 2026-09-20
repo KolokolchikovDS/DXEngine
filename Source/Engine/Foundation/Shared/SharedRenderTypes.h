@@ -112,6 +112,12 @@ enum
   RENDER_MODE_SSAO = 11, // tonemap presents the SSAO history instead of the scene
   RENDER_MODE_NORMALS_RT = 12, // tonemap presents the normal render target instead of the scene
   RENDER_MODE_RT_DEBUG = 13, // tonemap presents what the ray traced debug view found
+  // G-buffer debug views: the geometry pass stores the surface inputs the deferred shading pass
+  // evaluates the material from, the resolve pass presents them. The three are contiguous so both the
+  // CPU and the shaders can test for the group with a range check.
+  RENDER_MODE_GBUFFER_NORMAL = 14,   // world normal and tangent (octahedral halves)
+  RENDER_MODE_GBUFFER_UV = 15,       // the two texture coordinate sets
+  RENDER_MODE_GBUFFER_MATERIAL = 16, // material index with the per pixel flags
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic

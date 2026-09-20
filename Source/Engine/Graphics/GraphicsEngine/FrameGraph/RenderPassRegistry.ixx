@@ -32,6 +32,7 @@ import Engine.Graphics.DlssUpscalePassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
 import Engine.Graphics.RtSmokePassRegistry;
+import Engine.Graphics.GBufferDebugPassRegistry;
 import Engine.Graphics.RtScene;
 
 namespace gfx
@@ -137,6 +138,10 @@ namespace gfx
     // own target, which the tonemap presents on request.
     if (rtScene.valid())
       registerRtSmokePass(builder, frameGraph, rtScene);
+
+    // G-buffer debug presentation: reads the surface targets the geometry pass writes, so it is
+    // registered next to the pass that fills them.
+    registerGBufferDebugPass(builder, frameGraph);
 
     registerDlssUpscalePass(builder, frameGraph, dlssManager);
     registerTonemapPass(builder, frameGraph);

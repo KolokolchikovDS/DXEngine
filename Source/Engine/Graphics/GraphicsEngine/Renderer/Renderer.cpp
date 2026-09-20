@@ -126,6 +126,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
 
   RenderFrameContext context;
   context.pFrameBuffer        = &m_frameManager.currentSceneFrameBuffer();
+  context.pGBufferFrameBuffer = &m_frameManager.currentSceneGBufferFrameBuffer();
   context.pPresentFrameBuffer = &m_frameManager.currentFrameBuffer();
   context.jitterOffset        = m_renderResources.currentJitterOffset();
   context.renderView          = renderInfo.camera.view;

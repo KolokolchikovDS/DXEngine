@@ -84,6 +84,9 @@ namespace gfx
 
     DebugDraw,
     RtSmoke,
+    // Debug presentation of the G-buffer's surface inputs, written by the geometry pass and resolved
+    // into the ray tracing debug target the tonemap already presents.
+    GBufferDebug,
     Tonemap,
     DlssUpscale,
   };

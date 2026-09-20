@@ -319,6 +319,32 @@ void CD3D12FrameManager::createRenderTargets()
     m_frameContexts[idx].depthTexture = m_nvrhiDevice->createTexture(depthDesc);
 
     assert(m_frameContexts[idx].depthTexture != nullptr);
+
+    // G-buffer: the surface inputs the deferred shading pass re-evaluates the material from. No clear
+    // value: a pixel is a surface only where the geometry pass wrote one, and the shading pass tells
+    // that apart by the depth.
+    const nvrhi::Format gBufferFormats[3] = {nvrhi::Format::RGBA16_FLOAT, nvrhi::Format::RGBA16_UNORM, nvrhi::Format::R32_UINT};
+    const char* gBufferNames[3]        = {"GBufferUV", "GBufferNormalTangent", "GBufferMaterial"};
+    for (uint32 gBufferIndex = 0; gBufferIndex < 3; ++gBufferIndex)
+    {
+      nvrhi::TextureDesc gBufferDesc;
+      gBufferDesc.width            = sceneWidth;
+      gBufferDesc.height           = sceneHeight;
+      gBufferDesc.sampleCount      = 1;
+      gBufferDesc.format           = gBufferFormats[gBufferIndex];
+      gBufferDesc.debugName        = gBufferNames[gBufferIndex];
+      gBufferDesc.isRenderTarget   = true;
+      gBufferDesc.isUAV            = false;
+      // Written as a render target by the geometry pass and read as an SRV by the shading and debug
+      // passes in the same frame: the backend tracks the transitions, so the initial state is reset
+      // at every frame instead of being kept across them.
+      gBufferDesc.initialState     = nvrhi::ResourceStates::RenderTarget;
+      gBufferDesc.keepInitialState = false;
+
+      m_frameContexts[idx].gBufferTextures[gBufferIndex] = m_nvrhiDevice->createTexture(gBufferDesc);
+
+      assert(m_frameContexts[idx].gBufferTextures[gBufferIndex] != nullptr);
+    }
   }
 
 logInfo("Created Render Targets");
@@ -343,6 +369,19 @@ for (uint32 idx = 0; idx < m_swapChainDesc.BufferCount; idx++)
 
     m_frameContexts[idx].sceneFramebuffer = m_nvrhiDevice->createFramebuffer(sceneFramebufferDesc);
     assert(m_frameContexts[idx].sceneFramebuffer != nullptr);
+
+    // The geometry pass binds this one instead of the scene framebuffer when the deferred path is
+    // active: same depth, the motion vectors, and the three surface targets - no scene color, no view
+    // space normals, both of which the shading pass produces from the surface instead.
+    auto gBufferFramebufferDesc = nvrhi::FramebufferDesc()
+                                      .addColorAttachment(m_frameContexts[idx].gBufferTextures[0])
+                                      .addColorAttachment(m_frameContexts[idx].gBufferTextures[1])
+                                      .addColorAttachment(m_frameContexts[idx].gBufferTextures[2])
+                                      .addColorAttachment(m_frameContexts[idx].sceneMotionVectorsTexture)
+                                      .setDepthAttachment(m_frameContexts[idx].depthTexture);
+
+    m_frameContexts[idx].sceneGBufferFramebuffer = m_nvrhiDevice->createFramebuffer(gBufferFramebufferDesc);
+    assert(m_frameContexts[idx].sceneGBufferFramebuffer != nullptr);
   }
   logInfo("Created FrameBuffers");
 }
@@ -355,6 +394,9 @@ void CD3D12FrameManager::releaseRenderTargets()
   {
     fc.framebuffer               = nullptr;
     fc.sceneFramebuffer          = nullptr;
+    fc.sceneGBufferFramebuffer   = nullptr;
+    for (auto& gBufferTexture : fc.gBufferTextures)
+      gBufferTexture = nullptr;
     fc.backbufferTexture         = nullptr;
     fc.upscaledColorTexture      = nullptr;
     fc.displayDepthTexture       = nullptr;
@@ -451,6 +493,11 @@ nvrhi::IFramebuffer& CD3D12FrameManager::framebuffer(size_t idx) const
 nvrhi::IFramebuffer& CD3D12FrameManager::sceneFramebuffer(size_t idx) const
 {
   return *m_frameContexts[idx].sceneFramebuffer.Get();
+}
+
+nvrhi::IFramebuffer& CD3D12FrameManager::sceneGBufferFramebuffer(size_t idx) const
+{
+  return *m_frameContexts[idx].sceneGBufferFramebuffer.Get();
 }
 
 FrameContext& CD3D12FrameManager::currentFrameContext()

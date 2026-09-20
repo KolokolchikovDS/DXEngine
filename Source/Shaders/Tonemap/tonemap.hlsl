@@ -76,9 +76,10 @@ float4 PS(PixelIn input) : SV_Target
     return float4(packedNormal, 1.0f);
   }
 
-  // Ray tracing debug view: what the traced rays found, linear HDR and already display referred,
-  // so it goes through unchanged.
-  if (g_frameData.renderMode == RENDER_MODE_RT_DEBUG)
+  // Ray tracing debug view and the G-buffer presentation: both are linear HDR and already display
+  // referred, so they go through unchanged.
+  if (g_frameData.renderMode == RENDER_MODE_RT_DEBUG ||
+      (g_frameData.renderMode >= RENDER_MODE_GBUFFER_NORMAL && g_frameData.renderMode <= RENDER_MODE_GBUFFER_MATERIAL))
   {
     return float4(g_rtDebugTexture.Sample(g_linearSampler, input.uv).rgb, 1.0f);
   }

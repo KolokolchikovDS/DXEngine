@@ -115,6 +115,13 @@ namespace gfx
     // Ray tracing debug view: what the traced rays found, render sized. Written by the ray tracing
     // passes and presented as it is by the tonemap while its debug mode is active.
     RtDebug,
+
+    // G-buffer surface inputs, render sized and owned by the frame manager (one set per frame in
+    // flight, like the scene color and depth they are written next to): both texture coordinate sets,
+    // the world normal and tangent, and the material index with its flags.
+    GBuffer0,
+    GBuffer1,
+    GBuffer2,
   };
 
   export class CTextureManager
@@ -218,6 +225,15 @@ namespace gfx
 
       if (instance == ETextureInstance::UpscaledColor)
         return m_frameManager.upscaledColorTexture(frameIndex);
+
+      if (instance == ETextureInstance::GBuffer0)
+        return m_frameManager.gBufferTexture(frameIndex, 0);
+
+      if (instance == ETextureInstance::GBuffer1)
+        return m_frameManager.gBufferTexture(frameIndex, 1);
+
+      if (instance == ETextureInstance::GBuffer2)
+        return m_frameManager.gBufferTexture(frameIndex, 2);
 
       auto& texture = m_textures.at(instance);
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;

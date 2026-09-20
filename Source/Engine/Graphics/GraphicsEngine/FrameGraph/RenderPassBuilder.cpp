@@ -100,5 +100,25 @@ gfx::CRenderPass gfx::CRenderPassBuilder::buildRenderPass(
     }
   }
 
-  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline, extraMeshletPipeline, doubleSidedMeshletPipeline, doubleSidedExtraMeshletPipeline};
+  // The surface-writing pair of the meshlet draw: same bindings and geometry stage, but the pipelines
+  // are built against the G-buffer framebuffer, whose attachments the pixel shader writes instead of
+  // the lit color.
+  nvrhi::MeshletPipelineHandle gBufferMeshletPipeline;
+  nvrhi::MeshletPipelineHandle gBufferDoubleSidedMeshletPipeline;
+  if (passDesc.gBufferVariant() && passDesc.type() == ERenderPassType::Meshlet)
+  {
+    CRenderPassDesc gBufferDesc{passDesc.passInstance(), ERenderPassType::Meshlet, "MeshletGBuffer"};
+    const auto& gBufferFbInfo = m_frameManager.sceneGBufferFramebufferInfo();
+
+    nvrhi::RenderState gBufferState;
+    gBufferState.rasterState.cullMode = nvrhi::RasterCullMode::Back;
+    gBufferMeshletPipeline = createMeshletPipeline(m_device, bindingLayout, gBufferDesc, gBufferFbInfo, gBufferState, m_shaderFactory, bindlessLayout);
+
+    nvrhi::RenderState gBufferDoubleSidedState;
+    gBufferDoubleSidedState.rasterState.cullMode = nvrhi::RasterCullMode::None;
+    gBufferDoubleSidedMeshletPipeline =
+        createMeshletPipeline(m_device, bindingLayout, gBufferDesc, gBufferFbInfo, gBufferDoubleSidedState, m_shaderFactory, bindlessLayout);
+  }
+
+  return CRenderPass{m_resourceManager, std::move(passDesc), bindingLayout, bindingSet, pipeline, std::move(executeFunction), wireframePipeline, extraMeshletPipeline, doubleSidedMeshletPipeline, doubleSidedExtraMeshletPipeline, gBufferMeshletPipeline, gBufferDoubleSidedMeshletPipeline};
 }

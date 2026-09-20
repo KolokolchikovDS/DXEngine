@@ -31,8 +31,12 @@ namespace dx12
     nvrhi::TextureHandle sceneMotionVectorsTexture;
     nvrhi::TextureHandle sceneNormalsTexture; // view-space normals for SSAO (packed xyz * 0.5 + 0.5)
     nvrhi::TextureHandle depthTexture;
+    // Surface inputs the deferred shading pass evaluates the material from: both texture coordinate
+    // sets, the world normal and tangent (octahedral), and the material index with its flags.
+    nvrhi::TextureHandle gBufferTextures[3];
     nvrhi::FramebufferHandle framebuffer{};
     nvrhi::FramebufferHandle sceneFramebuffer{};
+    nvrhi::FramebufferHandle sceneGBufferFramebuffer{};
   };
 
   
@@ -60,6 +64,13 @@ namespace dx12
 
     const nvrhi::FramebufferInfoEx& sceneFramebufferInfo() const { return currentSceneFrameBuffer().getFramebufferInfo(); }
 
+    // The G-buffer framebuffer carries the same depth as the scene one (the geometry pass writes one
+    // depth for both paths) plus the motion vectors and the three surface targets.
+    nvrhi::IFramebuffer& currentSceneGBufferFrameBuffer() { return sceneGBufferFramebuffer(m_currentBufferIndex); }
+    const nvrhi::IFramebuffer& currentSceneGBufferFrameBuffer() const { return sceneGBufferFramebuffer(m_currentBufferIndex); }
+
+    const nvrhi::FramebufferInfoEx& sceneGBufferFramebufferInfo() const { return currentSceneGBufferFrameBuffer().getFramebufferInfo(); }
+
     int32 displayWidth() const { return m_backBufferParams.backBufferWidth; }
     int32 displayHeight() const { return m_backBufferParams.backBufferHeight; }
     int32 renderWidth() const { return m_renderWidth; }
@@ -79,6 +90,7 @@ namespace dx12
     nvrhi::TextureHandle sceneMotionVectorsTexture(size_t idx) const { return m_frameContexts[idx].sceneMotionVectorsTexture; }
     nvrhi::TextureHandle sceneNormalsTexture(size_t idx) const { return m_frameContexts[idx].sceneNormalsTexture; }
     nvrhi::TextureHandle upscaledColorTexture(size_t idx) const { return m_frameContexts[idx].upscaledColorTexture; }
+    nvrhi::TextureHandle gBufferTexture(size_t idx, size_t index) const { return m_frameContexts[idx].gBufferTextures[index]; }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
@@ -92,6 +104,7 @@ namespace dx12
 
     nvrhi::IFramebuffer& framebuffer(size_t index) const;
     nvrhi::IFramebuffer& sceneFramebuffer(size_t index) const;
+    nvrhi::IFramebuffer& sceneGBufferFramebuffer(size_t index) const;
     FrameContext& currentFrameContext();
     FrameContext& frameContext(size_t index);
 

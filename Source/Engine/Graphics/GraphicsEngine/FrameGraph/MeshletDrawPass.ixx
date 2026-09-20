@@ -28,12 +28,14 @@ namespace gfx
         ERenderPassInstance renderPassInstance,
         const CRenderPassBuilder& builder,
         CFrameGraph& frameGraph,
-        EMeshletDrawPhase phase)
+        EMeshletDrawPhase phase,
+        bool gBufferVariant)
     {
       CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Meshlet, "MeshletDraw"};
       passDesc.setUseBindlessTextures(true)
               .setWireframeVariant(true)
               .setDoubleSidedVariant(true)
+              .setGBufferVariant(gBufferVariant)
               .setRendersToScene(true)
               .addResource(pushConstantsDesc(sizeof(uint32) * 2))
               .addResource(constantBufferDesc(EBufferInstance::FrameData))
@@ -70,6 +72,13 @@ namespace gfx
       {
         const bool preview = (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
 
+        // The G-buffer debug views tell the pass to store surface inputs instead of shading: the
+        // transparent list keeps shading (it blends over the lit frame) and so do the debug views of
+        // the forward path.
+        const bool gBufferView = context.renderMode >= RENDER_MODE_GBUFFER_NORMAL && context.renderMode <= RENDER_MODE_GBUFFER_MATERIAL &&
+                                 phase != EMeshletDrawPhase::Transparent;
+        auto* pFrameBuffer = gBufferView ? context.pGBufferFrameBuffer : context.pFrameBuffer;
+
         // The scene background clears to opaque white with a zero alpha. The tonemap pass keeps
         // the zero-alpha background as display white and tonemaps everything that was drawn,
         // so the empty sky stays pure white like the old LDR clear.
@@ -81,32 +90,42 @@ namespace gfx
           // (CullingDepth) renders the early set from the culling camera to seed the HZB.
           if (preview)
             return;
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 1, nvrhi::Color(0.0f));
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
-          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
+          if (gBufferView)
+          {
+            // The G-buffer holds no clear value on purpose: a pixel is a surface only where this pass
+            // wrote one, and the shading pass tells that apart by the depth.
+            nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 3, nvrhi::Color(0.0f));
+          }
+          else
+          {
+            nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 0, clearColor);
+            nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 1, nvrhi::Color(0.0f));
+            nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
+          }
+          nvrhi::utils::ClearDepthStencilAttachment(cmdList, pFrameBuffer, 1.0f, 0);
         }
         else if (phase == EMeshletDrawPhase::LateOpaque && preview)
         {
           // Late pass in the preview mode re-clears the frame because the early pass did not run.
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 0, clearColor);
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 1, nvrhi::Color(0.0f));
-          nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
-          nvrhi::utils::ClearDepthStencilAttachment(cmdList, context.pFrameBuffer, 1.0f, 0);
+          nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 0, clearColor);
+          nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 1, nvrhi::Color(0.0f));
+          nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
+          nvrhi::utils::ClearDepthStencilAttachment(cmdList, pFrameBuffer, 1.0f, 0);
         }
 
-        const auto buildState = [&pass, &context](nvrhi::MeshletPipelineHandle pipeline)
+        const auto buildState = [&pass, &context, pFrameBuffer](nvrhi::MeshletPipelineHandle pipeline)
         {
-          auto state = createMeshletState(pass, context.pFrameBuffer, pipeline);
+          auto state = createMeshletState(pass, pFrameBuffer, pipeline);
           state.indirectParams = pass.resourceManager().bufferHandle(EBufferInstance::MeshletDrawArgs);
           state.addBindingSet(pass.resourceManager().bindlessTextureTable());
           return state;
         };
 
         const auto isWireframe = context.renderMode == RENDER_MODE_WIREFRAME;
-        const auto opaquePipeline = preview
-                                        ? (isWireframe ? pass.wireframeMeshletPipeline() : pass.doubleSidedMeshletPipeline())
-                                        : (isWireframe ? pass.wireframeMeshletPipeline() : pass.meshletPipeline());
+        const auto opaquePipeline = preview       ? (isWireframe ? pass.wireframeMeshletPipeline() : pass.doubleSidedMeshletPipeline())
+                                    : isWireframe ? pass.wireframeMeshletPipeline()
+                                    : gBufferView ? pass.gBufferMeshletPipeline()
+                                                  : pass.meshletPipeline();
         const auto transparentPipeline = preview
                                              ? (isWireframe ? pass.wireframeMeshletPipeline() : pass.doubleSidedExtraMeshletPipeline())
                                              : (isWireframe ? pass.wireframeMeshletPipeline() : pass.extraMeshletPipeline());
@@ -158,16 +177,17 @@ namespace gfx
 
   export void registerMeshletDrawPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
-    buildMeshletDrawPass(ERenderPassInstance::MeshletDraw, builder, frameGraph, EMeshletDrawPhase::EarlyOpaque);
+    buildMeshletDrawPass(ERenderPassInstance::MeshletDraw, builder, frameGraph, EMeshletDrawPhase::EarlyOpaque, true);
   }
 
   export void registerMeshletDrawLatePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
-    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawLate, builder, frameGraph, EMeshletDrawPhase::LateOpaque);
+    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawLate, builder, frameGraph, EMeshletDrawPhase::LateOpaque, true);
   }
 
   export void registerMeshletDrawTransparentPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
   {
-    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawTransparent, builder, frameGraph, EMeshletDrawPhase::Transparent);
+    // The transparent list blends over the lit frame, so it always shades and never stores surfaces.
+    buildMeshletDrawPass(ERenderPassInstance::MeshletDrawTransparent, builder, frameGraph, EMeshletDrawPhase::Transparent, false);
   }
 }

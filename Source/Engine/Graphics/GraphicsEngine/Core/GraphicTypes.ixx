@@ -54,6 +54,9 @@ export namespace gfx
     bool cloudHistoryValid = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel
     nvrhi::IFramebuffer* pFrameBuffer = nullptr;
+    // Bound instead of pFrameBuffer while the geometry pass runs in its G-buffer variant: the surface
+    // targets and the motion vectors, no scene color.
+    nvrhi::IFramebuffer* pGBufferFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;
     Vec2 jitterOffset;
     Matrix renderView;

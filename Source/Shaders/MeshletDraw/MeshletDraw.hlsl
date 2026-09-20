@@ -5,6 +5,7 @@
 #define ML_NAMESPACE
 #include "Include/ml.hlsli"
 #include "Include/Pbr.hlsli"
+#include "Include/Octahedral.hlsli"
 #include "Include/Clouds.hlsli"
 
 cbuffer PushConstants : register(b0)
@@ -348,16 +349,6 @@ struct PSOutput
   uint   gbuffer2 : SV_TARGET2; // material index, tangent sign, facing flag
   float2 motionVector : SV_TARGET3;
 };
-
-float2 encodeOctahedral(float3 direction)
-{
-  const float3 normalized = normalize(direction);
-  const float  denominator = max(1.0f, abs(normalized.x) + abs(normalized.y) + abs(normalized.z));
-  float2 octahedral = normalized.xy / denominator;
-  if (normalized.z < 0.0f)
-    octahedral = (1.0f - abs(octahedral.yx)) * select(1.0f, -1.0f, octahedral >= 0.0f);
-  return octahedral * 0.5f + 0.5f;
-}
 
 PSOutput PS(PixelInput input)
 {

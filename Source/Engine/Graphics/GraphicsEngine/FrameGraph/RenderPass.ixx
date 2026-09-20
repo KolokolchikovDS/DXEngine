@@ -31,7 +31,9 @@ namespace gfx
         nvrhi::MeshletPipelineHandle wireframePipeline = nullptr,
         nvrhi::MeshletPipelineHandle extraMeshletPipeline = nullptr,
         nvrhi::MeshletPipelineHandle doubleSidedMeshletPipeline = nullptr,
-        nvrhi::MeshletPipelineHandle doubleSidedExtraMeshletPipeline = nullptr)
+        nvrhi::MeshletPipelineHandle doubleSidedExtraMeshletPipeline = nullptr,
+        nvrhi::MeshletPipelineHandle gBufferMeshletPipeline = nullptr,
+        nvrhi::MeshletPipelineHandle gBufferDoubleSidedMeshletPipeline = nullptr)
       : m_resourceManager{resourceManager},
         m_passDesc{std::move(passDesc)},
         m_bindingLayout{layout},
@@ -39,6 +41,8 @@ namespace gfx
         m_pipeline{pipeline},
         m_wireframePipeline{wireframePipeline},
         m_extraMeshletPipeline{extraMeshletPipeline},
+        m_gBufferMeshletPipeline{gBufferMeshletPipeline},
+        m_gBufferDoubleSidedMeshletPipeline{gBufferDoubleSidedMeshletPipeline},
         m_doubleSidedMeshletPipeline{doubleSidedMeshletPipeline},
         m_doubleSidedExtraMeshletPipeline{doubleSidedExtraMeshletPipeline},
         m_executeFunc{std::move(executeFunc)}
@@ -76,6 +80,11 @@ namespace gfx
 
     nvrhi::MeshletPipelineHandle wireframeMeshletPipeline() const noexcept { return m_wireframePipeline; }
     nvrhi::MeshletPipelineHandle extraMeshletPipeline() const noexcept { return m_extraMeshletPipeline; }
+
+    // The two surface-writing variants of the meshlet draw: same geometry stage, the pixel shader of
+    // "MeshletGBuffer" instead of "MeshletDraw".
+    nvrhi::MeshletPipelineHandle gBufferMeshletPipeline() const noexcept { return m_gBufferMeshletPipeline; }
+    nvrhi::MeshletPipelineHandle gBufferDoubleSidedMeshletPipeline() const noexcept { return m_gBufferDoubleSidedMeshletPipeline; }
     nvrhi::MeshletPipelineHandle doubleSidedMeshletPipeline() const noexcept { return m_doubleSidedMeshletPipeline; }
     nvrhi::MeshletPipelineHandle doubleSidedExtraMeshletPipeline() const noexcept { return m_doubleSidedExtraMeshletPipeline; }
 
@@ -87,6 +96,8 @@ namespace gfx
     PipelineVariant m_pipeline;
     nvrhi::MeshletPipelineHandle m_wireframePipeline = nullptr;
     nvrhi::MeshletPipelineHandle m_extraMeshletPipeline = nullptr;
+    nvrhi::MeshletPipelineHandle m_gBufferMeshletPipeline = nullptr;
+    nvrhi::MeshletPipelineHandle m_gBufferDoubleSidedMeshletPipeline = nullptr;
     nvrhi::MeshletPipelineHandle m_doubleSidedMeshletPipeline = nullptr;
     nvrhi::MeshletPipelineHandle m_doubleSidedExtraMeshletPipeline = nullptr;
     PassExecuteFunction m_executeFunc{};
