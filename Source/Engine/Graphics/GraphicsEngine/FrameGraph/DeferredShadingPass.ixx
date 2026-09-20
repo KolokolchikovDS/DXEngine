@@ -71,6 +71,9 @@ namespace gfx
     nvrhi::RenderState baseState;
     baseState.depthStencilState.depthTestEnable  = false;
     baseState.depthStencilState.depthWriteEnable = false;
+    // The fullscreen triangle flips winding against the default back face culling - the other
+    // fullscreen passes set the same thing.
+    baseState.rasterState.cullMode = nvrhi::RasterCullMode::None;
     frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), baseState));
   }
 }
