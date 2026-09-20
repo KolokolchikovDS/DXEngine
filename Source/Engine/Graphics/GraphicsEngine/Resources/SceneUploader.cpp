@@ -365,6 +365,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.hzbLevelCount         = hzbLevels;
     frameData.sun                   = renderInfo.sun;
     frameData.ssaoEnabled           = renderInfo.ssaoEnabled ? 1u : 0u;
+    frameData.rtShadowsEnabled      = renderInfo.rtShadowsEnabled ? 1u : 0u;
     frameData.cloudShadowsEnabled   = renderInfo.cloudShadowsEnabled ? 1u : 0u;
     buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);
     // The cloud shadow map follows the render camera: the square it covers is where the shadows on
@@ -373,6 +374,10 @@ void gfx::CSceneUploader::updateResources(
     frameData.cloudShadowCenterZ = renderCamPos.z();
     frameData.cloudShadowExtent  = CLOUDS_SHADOW_EXTENT_KM * 1000.0f;
     buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
+    // The ray traced path takes its shadows from tracing the scene, so nothing may look the local
+    // shadow atlas up: leaving the casters out of the frame keeps every lookup out with them.
+    if (renderInfo.rtShadowsEnabled)
+      frameData.localShadowCasterCount = 0;
     m_localShadowCasters.clear();
     for (uint32 slot = 0; slot < frameData.localShadowCasterCount; ++slot)
       m_localShadowCasters.push_back(frameData.localShadowCasters[slot]);

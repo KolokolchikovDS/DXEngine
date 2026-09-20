@@ -56,6 +56,11 @@ namespace gfx
       if (context.renderMode == RENDER_MODE_NIGHT)
         return;
 
+      // The ray traced path takes its sun shadows from tracing the scene: the cascades go unread, so
+      // there is nothing to render into them.
+      if (context.rtShadowsEnabled)
+        return;
+
       auto* shadowFramebuffer = pass.resourceManager().sunShadowFramebuffer();
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, shadowFramebuffer, 1.0f, 0);
 

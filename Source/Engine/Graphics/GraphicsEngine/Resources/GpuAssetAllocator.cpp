@@ -416,6 +416,13 @@ nvrhi::rt::AccelStructHandle gfx::CGpuAssetAllocator::meshBlas(core::CGpuMeshId 
   return nullptr;
 }
 
+gfx::RtGeometryOffsets gfx::CGpuAssetAllocator::meshRtOffsets(core::CGpuMeshId id) const
+{
+  if (auto it = m_meshRtOffsets.find(id); it != m_meshRtOffsets.end())
+    return it->second;
+  return {};
+}
+
 size_t gfx::CGpuAssetAllocator::buildPendingMeshBlas(nvrhi::CommandListHandle cmdList, size_t budget)
 {
   if (!m_rayTracingEnabled || budget == 0)
@@ -451,6 +458,7 @@ size_t gfx::CGpuAssetAllocator::buildPendingMeshBlas(nvrhi::CommandListHandle cm
     cmdList->buildBottomLevelAccelStruct(blas, &geometry, 1, nvrhi::rt::AccelStructBuildFlags::PreferFastBuild);
 
     m_meshBlas.emplace(pending.meshId, blas);
+    m_meshRtOffsets.emplace(pending.meshId, RtGeometryOffsets{static_cast<uint32>(pending.vertexOffset), static_cast<uint32>(pending.indexOffset)});
     ++built;
   }
 

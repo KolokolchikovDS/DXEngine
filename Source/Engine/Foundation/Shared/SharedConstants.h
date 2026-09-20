@@ -72,3 +72,17 @@
 // The acceleration structures reject the quantized half precision the meshlet pipeline stores, and
 // the UV channel is what an alpha tested hit needs to look its own texture up.
 #define RT_VERTEX_STRIDE_FLOATS 5
+
+// Per instance data of the ray tracing scene (material and geometry offsets), one entry per render
+// batch; covers the instance count the top level structure grows to, and the scene logs when a frame
+// submits more batches than that.
+#define RT_INSTANCE_DATA_CAPACITY 8192
+
+// Ray traced sun shadows: the bias that lifts a shadow ray off the surface it starts on, the distance
+// beyond which nothing can stand between a surface and the sun (the scenes are far smaller), how many
+// alpha rejected hits one ray may walk through before it counts as blocked, and the step it advances
+// beyond a rejected hit.
+#define RT_SHADOW_NORMAL_BIAS 0.02f
+#define RT_SHADOW_MAX_DISTANCE 2000.0f
+#define RT_SHADOW_MAX_ALPHA_HITS 4
+#define RT_SHADOW_RETRACE_EPSILON 0.01f

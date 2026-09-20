@@ -21,6 +21,12 @@ export namespace app
     // surfaces the geometry pass stored. Toggled at runtime, no resource is created or rebuilt.
     bool deferredEnabled() const noexcept { return m_deferredShading; }
 
+    // The ray traced lighting path: the frame shades through the deferred pass as well, but the sun
+    // shadows come from tracing the scene instead of the cascade maps. Available only on a device
+    // with inline ray queries; entering it turns the deferred pass on, because the geometry pass has
+    // to store the surfaces before the traced shadows are consumed.
+    bool rtPathEnabled() const noexcept { return m_rtPath; }
+
   private:
     // A keyboard action reports Triggered for as long as its key is held (and the key repeats while it
     // is down), so a key that has to act once per press latches its trigger: this reports the first
@@ -42,7 +48,9 @@ export namespace app
 
     uint32 m_renderMode = RENDER_MODE_LIT;
     bool m_deferredShading = false;
+    bool m_rtPath = false;
     CKeyPress m_gBufferKey{};
     CKeyPress m_deferredKey{};
+    CKeyPress m_rtPathKey{};
   };
 }

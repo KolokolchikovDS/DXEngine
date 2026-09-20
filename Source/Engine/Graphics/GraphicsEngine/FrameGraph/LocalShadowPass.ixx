@@ -103,6 +103,11 @@ namespace gfx
       if (context.renderMode != RENDER_MODE_NIGHT)
         return;
 
+      // The ray traced path leaves the local shadow casters out of the frame (see the scene uploader),
+      // so the atlas they would fill goes unread.
+      if (context.rtShadowsEnabled)
+        return;
+
       auto* shadowFramebuffer = pass.resourceManager().localShadowFramebuffer();
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, shadowFramebuffer, 1.0f, 0);
 
@@ -139,6 +144,11 @@ namespace gfx
     {
       // Local lights shade only in night mode (see calcDirectLighting).
       if (context.renderMode != RENDER_MODE_NIGHT)
+        return;
+
+      // The ray traced path leaves the local shadow casters out of the frame (see the scene uploader),
+      // so the atlas they would fill goes unread.
+      if (context.rtShadowsEnabled)
         return;
 
       auto* shadowFramebuffer = pass.resourceManager().localShadowFramebuffer();

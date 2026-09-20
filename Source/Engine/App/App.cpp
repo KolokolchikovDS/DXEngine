@@ -387,13 +387,14 @@ void app::CApplication::gameLoop()
       .debugLines         = m_debugDraw.debugRenderQueue(),
       .lights             = m_ecsScene.lights(),
       .renderMode         = m_renderMode.value(),
-      .deferredShading    = m_renderMode.deferredEnabled(),
+      .deferredShading    = m_renderMode.deferredEnabled() || m_renderMode.rtPathEnabled(),
       .cullingFlags       = cullingFlags,
       .gpuStatsEnabled    = m_debugOverlay.visible(),
       .debugPanelRect     = uiPanelRect,
       .sun                = m_sun,
       .ssaoEnabled        = m_ssaoSettings.enabled(),
-      .cloudShadowsEnabled = m_cloudShadowSettings.enabled()};
+      .cloudShadowsEnabled = m_cloudShadowSettings.enabled(),
+      .rtShadowsEnabled   = m_renderMode.rtPathEnabled()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -427,6 +428,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeRtDebug, 'R');
   attachKeyboardAction(c_renderModeGBuffer, 'G');
   attachKeyboardAction(c_toggleDeferred, 'T');
+  attachKeyboardAction(c_toggleRtPath, 'P');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

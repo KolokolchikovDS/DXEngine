@@ -33,6 +33,10 @@ namespace gfx
     RtVertexData,
     RtIndexData,
 
+    // Per instance data of the ray tracing scene (material and geometry offsets, indexed by the
+    // instance id the structure carries): what a hit needs to alpha test and to look its triangles up.
+    RtInstanceData,
+
     DebugLinesRenderQueue,
 
     GlyphVertices,

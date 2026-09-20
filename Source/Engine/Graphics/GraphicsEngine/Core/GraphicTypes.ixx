@@ -43,6 +43,8 @@ export namespace gfx
     bool gpuStatsEnabled = false;
     bool ssaoEnabled = true;
     bool cloudShadowsEnabled = true;
+    // The ray traced lighting path: sun shadows come from the traced pass instead of the cascades.
+    bool rtShadowsEnabled = false;
     // Set on the frames in which the environment cubemaps still have to be baked from the
     // equirectangular source; the bake passes early out once it is done.
     bool environmentBakePending = false;

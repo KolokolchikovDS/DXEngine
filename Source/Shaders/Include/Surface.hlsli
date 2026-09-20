@@ -32,19 +32,8 @@ struct SurfaceData
   float4          unlitColor;
 };
 
-float4 sampleMaterialTexture(uint textureIndex, float2 uv, uint materialFlags)
-{
-  Texture2D tex = g_textures[textureIndex];
-  if (materialFlags & MATERIAL_FLAG_SAMPLER_POINT)
-  {
-    if (materialFlags & MATERIAL_FLAG_SAMPLER_CLAMP)
-      return tex.Sample(g_pointClampSampler, uv);
-    return tex.Sample(g_pointWrapSampler, uv);
-  }
-  if (materialFlags & MATERIAL_FLAG_SAMPLER_CLAMP)
-    return tex.Sample(g_linearClampSampler, uv);
-  return tex.Sample(g_linearSampler, uv);
-}
+// The material texture lookup lives here because the ray tracing passes need the same one.
+#include "MaterialSampling.hlsli"
 
 // Previous frame's SSAO (one frame lag, like the HZB), sampled with motion reprojection:
 // without it thin close geometry swims a full halo width per frame. The history tap is bilinear,
@@ -256,6 +245,18 @@ SurfaceData loadSurface(SurfaceInputs input)
   return surface;
 }
 
+// The ray traced sun shadow of this frame: the RtShadow pass traced one ray per pixel and left its
+// factor in screen space, so the lookup projects the shaded point back to the pixel it came from.
+float sampleRayTracedSunShadow(float3 positionW)
+{
+  const float4 clip = mul(float4(positionW, 1.0f), g_frameData.renderCamera.viewProj);
+  if (clip.w <= 0.0f)
+    return 1.0f;
+
+  const float2 screenUv = float2(clip.x / clip.w * 0.5f + 0.5f, 0.5f - clip.y / clip.w * 0.5f);
+  return g_rtShadow.SampleLevel(g_pointClampSampler, saturate(screenUv), 0.0f);
+}
+
 // Shading of one surface: the environment, the transmitted part of a transmissive material, the sun
 // with its cascades and the local lights, and the cloud layer's share of the sun. The forward pixel
 // shader and the deferred shading pass both call this over the same SurfaceData - one implementation
@@ -295,8 +296,12 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale)
   }
 
   float viewZ = mul(float4(positionW, 1.0f), g_frameData.renderCamera.view).z;
-  float sunShadowFactor = calcSunShadowFactor(
-      positionW, surface.shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
+  // The ray traced path replaces the cascade lookup with the traced factor; everything else about the
+  // two paths stays the same code.
+  float sunShadowFactor = g_frameData.rtShadowsEnabled != 0
+                              ? sampleRayTracedSunShadow(positionW)
+                              : calcSunShadowFactor(positionW, surface.shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount,
+                                                    g_sunShadowMap, g_shadowSampler);
   // The clouds take their share of the same sun: the map holds what the light has left after the
   // layer on its way down to this spot of the ground (see the cloud shadow pass).
   sunShadowFactor *= cloudLayerShadow(positionW,

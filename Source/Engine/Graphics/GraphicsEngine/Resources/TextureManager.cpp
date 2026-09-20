@@ -246,6 +246,21 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   rtDebugDesc.keepInitialState = true;
   textureInserter(ETextureInstance::RtDebug, textureCreator(rtDebugDesc));
 
+  // Ray traced sun shadow factor (render-sized, see resizeRenderTextures): one tracing dispatch per
+  // frame writes it, the scene shading of that same frame reads it. Unorm keeps the memory small
+  // while the step between neighbouring pixels stays invisible, and the clear value is "lit".
+  auto rtShadowDesc = nvrhi::TextureDesc{};
+  rtShadowDesc.width            = static_cast<uint32>(window.width);
+  rtShadowDesc.height           = static_cast<uint32>(window.height);
+  rtShadowDesc.format           = nvrhi::Format::R16_UNORM;
+  rtShadowDesc.debugName        = "RtShadow";
+  rtShadowDesc.isRenderTarget   = false;
+  rtShadowDesc.isUAV            = true;
+  rtShadowDesc.clearValue       = nvrhi::Color(1.0f);
+  rtShadowDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  rtShadowDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::RtShadow, textureCreator(rtShadowDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)

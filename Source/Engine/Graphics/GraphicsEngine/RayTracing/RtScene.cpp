@@ -9,6 +9,7 @@ module;
 module Engine.Graphics.RtScene;
 
 import Engine.Graphics.RenderResourceManager;
+import Engine.Graphics.BufferManager;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.RenderTypes;
@@ -108,6 +109,8 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
     return false;
 
   m_instances.clear();
+  m_instanceData.clear();
+  m_instanceData.resize(payload.batches.size());
 
   for (uint32 batchIndex = 0; batchIndex < static_cast<uint32>(payload.batches.size()); ++batchIndex)
   {
@@ -115,6 +118,16 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
     const auto blas   = resources.meshBlas(batch.meshId);
     if (!blas)
       continue;
+
+    // What a shadow ray hit of this instance needs besides the transform: the material to alpha test
+    // against and where the mesh's triangles sit in the shared ray tracing buffers. The material comes
+    // from the mesh's render item, the same one the meshlet draws read. Indexed by the batch index,
+    // which is the instance id the structure carries, so gaps for batches without a structure are
+    // harmless.
+    const auto geometryOffsets = resources.rtGeometryOffsets(batch.meshId);
+    const auto& renderItem     = resources.meshletRenderItem(batch.meshId);
+    m_instanceData[batchIndex] = GpuRtInstanceData{
+        static_cast<uint32>(renderItem.materialIdx), geometryOffsets.vertexOffsetBytes, geometryOffsets.indexOffsetBytes, 0};
 
     for (uint32 offset = 0; offset < batch.instanceCount; ++offset)
     {
@@ -154,6 +167,22 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
 
   m_previousInstances = m_instances;
   m_tlasInvalidated   = false;
+
+  // The per instance data rides with the rebuild: it describes the same list, and writing it costs a
+  // few kilobytes of CPU side copy.
+  if (const auto instanceDataBuffer = resources.bufferHandle(EBufferInstance::RtInstanceData))
+  {
+    const size_t capacity = instanceDataBuffer->getDesc().byteSize / sizeof(GpuRtInstanceData);
+    if (m_instanceData.size() > capacity)
+    {
+      logError("Ray tracing scene: the frame submitted ", static_cast<uint64>(m_instanceData.size()),
+               " instance data entries, more than the buffer was created for");
+      m_instanceData.resize(capacity);
+    }
+    if (!m_instanceData.empty())
+      cmdList->writeBuffer(instanceDataBuffer, m_instanceData.data(), m_instanceData.size() * sizeof(GpuRtInstanceData));
+
+  }
 
   cmdList->buildTopLevelAccelStruct(m_tlas, m_instances.data(), m_instances.size(), nvrhi::rt::AccelStructBuildFlags::PreferFastBuild);
   return true;

@@ -1,5 +1,6 @@
 module;
 #include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
 export module Engine.Graphics.RtScene;
 
 import Engine.Foundation.CoreTypes;
@@ -38,6 +39,9 @@ namespace gfx
     nvrhi::rt::AccelStructHandle m_tlas;
     FVector<nvrhi::rt::InstanceDesc> m_instances;
     FVector<nvrhi::rt::InstanceDesc> m_previousInstances;
+    // What the ray tracing shaders read back from a hit, indexed by the instance id (the batch index):
+    // the material and the geometry offsets of that instance (see GpuRtInstanceData).
+    FVector<GpuRtInstanceData> m_instanceData;
     size_t m_capacity = 0;
     uint32 m_instanceCount = 0;
     bool m_tlasInvalidated = false;

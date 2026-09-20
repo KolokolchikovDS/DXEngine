@@ -345,6 +345,8 @@ export namespace core
     SunData sun{};
     bool ssaoEnabled = true;
     bool cloudShadowsEnabled = true;
+    // The ray traced lighting path: sun shadows come from RtShadowPass instead of the cascades.
+    bool rtShadowsEnabled = false;
   };
 
   struct DebugInfoData

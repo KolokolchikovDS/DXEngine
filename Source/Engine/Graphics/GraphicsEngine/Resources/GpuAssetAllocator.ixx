@@ -18,6 +18,14 @@ import Engine.Foundation.Logger;
 
 namespace gfx
 {
+  // Bytes into the shared ray tracing vertex and index buffers where one mesh's geometry starts, as the
+  // acceleration structure build addresses them (see GpuRtInstanceData).
+  export struct RtGeometryOffsets
+  {
+    uint32 vertexOffsetBytes = 0;
+    uint32 indexOffsetBytes  = 0;
+  };
+
   export class CGpuAssetAllocator
   {
   public:
@@ -41,6 +49,10 @@ namespace gfx
     // Bottom level structure of an uploaded mesh, built from its ray tracing geometry. Null when the
     // device cannot trace rays, and for meshes that carry no triangle list of their own.
     nvrhi::rt::AccelStructHandle meshBlas(core::CGpuMeshId id) const;
+
+    // Where the mesh's ray tracing geometry sits, once its structure has been built; zeroes for a mesh
+    // without one.
+    RtGeometryOffsets meshRtOffsets(core::CGpuMeshId id) const;
 
     // Builds the bottom level structures of the meshes whose ray tracing geometry was uploaded but
     // not built yet, at most budget of them; returns how many structures were built.
@@ -86,5 +98,9 @@ namespace gfx
       uint32 indexCount   = 0;
     };
     FVector<PendingMeshBlas> m_pendingMeshBlas;
+
+    // Offsets of the built structures' geometry, next to the handles for the same reason the shadow
+    // pass needs them: to look a hit's triangle up in the shared buffers.
+    FHashFlatMap<core::CGpuMeshId, RtGeometryOffsets> m_meshRtOffsets;
   };
 }

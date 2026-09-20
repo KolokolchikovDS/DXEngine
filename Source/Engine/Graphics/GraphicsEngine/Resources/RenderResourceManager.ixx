@@ -71,6 +71,9 @@ namespace gfx
 
     nvrhi::BufferHandle bufferHandle(EBufferInstance resource) const;
     nvrhi::TextureHandle textureHandle(ETextureInstance resource) const;
+
+    // Where a mesh's ray tracing geometry sits in the shared buffers (see CGpuAssetAllocator::meshBlas).
+    RtGeometryOffsets rtGeometryOffsets(core::CGpuMeshId id) const { return m_assetAllocator.meshRtOffsets(id); }
     nvrhi::IFramebuffer* sunShadowFramebuffer() const { return m_textureManager.sunShadowFramebuffer(); }
     nvrhi::IFramebuffer* localShadowFramebuffer() const { return m_textureManager.localShadowFramebuffer(); }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }

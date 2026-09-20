@@ -59,6 +59,10 @@ namespace gfx
     // the scene color - the lighting step of the deferred path.
     DeferredShading,
 
+    // One ray per pixel towards the sun against the scene's structure, alpha testing what it hits -
+    // the sun shadow source of the ray traced path, read by the shading of the same frame.
+    RtShadow,
+
     // The transparent list, drawn after the scene color copy the transmissive materials sample.
     MeshletDrawTransparent,
 

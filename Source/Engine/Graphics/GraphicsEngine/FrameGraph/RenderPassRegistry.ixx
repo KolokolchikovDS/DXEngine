@@ -32,6 +32,7 @@ import Engine.Graphics.DlssUpscalePassRegistry;
 import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
 import Engine.Graphics.RtSmokePassRegistry;
+import Engine.Graphics.RtShadowPassRegistry;
 import Engine.Graphics.GBufferDebugPassRegistry;
 import Engine.Graphics.DeferredShadingPassRegistry;
 import Engine.Graphics.RtScene;
@@ -97,6 +98,11 @@ namespace gfx
     registerMeshletCullLatePass(builder, frameGraph);
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
+
+    // The traced sun shadows land before the shading that consumes them, and only where there is a
+    // structure to trace: the pass itself also checks the frame's flag.
+    if (rtScene.valid())
+      registerRtShadowPass(builder, frameGraph, rtScene);
 
     // The lighting step of the deferred path lands between the last opaque geometry and the copy the
     // transmissive materials read.

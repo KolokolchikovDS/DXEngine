@@ -38,6 +38,10 @@ namespace gfx
     // the scene draws of the next frame. First/resized frame reads stale data.
     SsaoHistory,
 
+    // Sun shadow factor of the ray traced path (render-sized): 1 where the sun reaches the surface,
+    // 0 where something opaque stands in the way. Traced and consumed within the same frame.
+    RtShadow,
+
     // XeGTAO working set (render-sized, resized together with SsaoHistory):
     // linearized view-space depth pyramid (5 mips), packed AO terms and edges.
     XegtaoDepth,
@@ -187,6 +191,11 @@ namespace gfx
       auto& rtDebug = m_textures.at(ETextureInstance::RtDebug);
       if (rtDebug.width() != renderWidth || rtDebug.height() != renderHeight)
         rtDebug.resize(renderWidth, renderHeight);
+
+      // So does the ray traced shadow factor: it is traced at the render size and read back at it.
+      auto& rtShadow = m_textures.at(ETextureInstance::RtShadow);
+      if (rtShadow.width() != renderWidth || rtShadow.height() != renderHeight)
+        rtShadow.resize(renderWidth, renderHeight);
 
       // The cloud march works in render size through its divisor; the sky background upsamples it.
       // The history it blends against is the same size, and the pass that copies one into the other

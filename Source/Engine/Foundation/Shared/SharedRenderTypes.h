@@ -193,7 +193,7 @@ struct FrameData
   FLOAT2 jitterOffset; // current frame subpixel jitter in pixels, applied to the render projection
   FLOAT2 padding3;
   UINT32 upscalerEnabled; // 1 while a temporal upscaler owns the final color (tonemap reads its output)
-  UINT32 padding4;
+  UINT32 rtShadowsEnabled; // 0 = sun shadows come from the cascades, 1 = from the ray traced shadow pass
   FLOAT2 outputResolution; // display (post-upscale) resolution
   FLOAT2 padding5;
   SunCascadeData sunCascades[SUN_CASCADE_COUNT];
@@ -459,6 +459,18 @@ struct GpuMaterialData
   GpuUvTransform sheenColorTransform;
   GpuUvTransform sheenRoughnessTransform;
   GpuUvTransform anisotropyTransform;
+};
+
+// One entry per ray tracing instance, indexed by the instance id the top level structure carries (the
+// render batch index): the material of its geometry and where that geometry's triangles sit in the
+// shared ray tracing vertex and index buffers (both in bytes, as the build addresses them). The shadow
+// pass reads it to alpha test what one of its rays hit.
+struct GpuRtInstanceData
+{
+  UINT32 materialIndex;
+  UINT32 vertexOffsetBytes;
+  UINT32 indexOffsetBytes;
+  UINT32 padding;
 };
 
 #ifdef __cplusplus

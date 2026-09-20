@@ -20,6 +20,7 @@ constexpr size_t c_lodsCapacity             = 1024;
 
 constexpr size_t c_rtVertexFloatsCapacity = 1024 * 1024;
 constexpr size_t c_rtIndexCountCapacity   = 1024 * 1024;
+constexpr size_t c_rtInstanceCapacity     = RT_INSTANCE_DATA_CAPACITY;
 
 constexpr size_t c_initialDebugLinesCapacity = 1024;
 constexpr size_t c_initialTransformCapacity   = 4096;
@@ -130,6 +131,12 @@ gfx::CBufferManager::CBufferManager(nvrhi::DeviceHandle device)
   bufferInserter(
       EBufferInstance::RtIndexData,
       CBuffer{m_device, EBufferType::RawRayTracingSrv, "Ray Tracing Indices", c_rtIndexCountCapacity, sizeof(uint32), 1});
+
+  // Rewritten by the scene whenever the instance list changes; a single copy is enough because the
+  // structure build it belongs to runs in a command list of its own before the frame's own work.
+  bufferInserter(
+      EBufferInstance::RtInstanceData,
+      CBuffer{m_device, EBufferType::StructuredSrv, "Ray Tracing Instances", c_rtInstanceCapacity, sizeof(GpuRtInstanceData), 1});
 
   bufferInserter(
       EBufferInstance::Materials,

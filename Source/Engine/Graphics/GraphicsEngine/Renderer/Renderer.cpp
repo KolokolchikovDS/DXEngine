@@ -25,11 +25,12 @@ import Engine.Foundation.Logger;
 
 namespace
 {
-  // Render modes that trace rays, and therefore want the scene's acceleration structure rebuilt for
-  // the frame. The ray traced lighting path joins this list as its passes land.
-  bool usesRayTracing(uint32 renderMode)
+  // Whether the frame traces the scene's acceleration structure: the RT debug view compares against it,
+  // and the ray traced lighting path needs it for its shadow pass - the lighting passes of the later
+  // stages join here as they land.
+  bool usesRayTracing(const core::RenderPayload& payload)
   {
-    return renderMode == RENDER_MODE_RT_DEBUG;
+    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled;
   }
 }
 
@@ -161,6 +162,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.cullingFlags           = renderInfo.cullingFlags;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
+  context.rtShadowsEnabled       = renderInfo.rtShadowsEnabled;
   context.cloudShadowsEnabled    = renderInfo.cloudShadowsEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 
@@ -172,7 +174,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
 
   // The ray traced passes trace the instances of this frame, so the top level structure is rebuilt
   // at the point the culling results for it exist. Only the render modes that trace rays ask for it.
-  if (m_rtScene.valid() && usesRayTracing(renderInfo.renderMode))
+  if (m_rtScene.valid() && usesRayTracing(renderInfo))
   {
     // The structures are built and rebuilt in a command list of their own, submitted ahead of the
     // frame's own: the device went away when the builds shared a submission with the scene's
@@ -217,6 +219,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
     dx12::ProfileGpuCmdList gpuProfile{cmdList, __FUNCTION__, dx12::c_gpuColor};
     m_frameGraph.render(cmdList, context);
   }
+
 
   // The bake passes are registered unconditionally and early out on the flag, so a frame that
   // saw it set is the frame that baked the cubemaps.

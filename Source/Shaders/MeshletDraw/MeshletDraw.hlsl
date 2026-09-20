@@ -44,6 +44,7 @@ TextureCube<float4> g_environmentIrradiance : register(t12);
 Texture2D<float4> g_sceneColorCopy : register(t13);
 StructuredBuffer<float> g_hzbPrev : register(t14);
 Texture2D<float> g_cloudShadowMap : register(t15);
+Texture2D<float> g_rtShadow : register(t16);
 
 // The shared surface evaluation reads the bindings above (materials, the texture table, the samplers,
 // the SSAO history and the HZB), so it is included once they are declared.
