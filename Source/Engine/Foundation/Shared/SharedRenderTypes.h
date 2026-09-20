@@ -473,6 +473,27 @@ struct GpuRtInstanceData
   UINT32 padding;
 };
 
+// The polymorphic light types the RTXDI light buffer carries: the resampling passes sample a light by
+// its index and branch on this type.
+#define RTXDI_LIGHT_TYPE_POINT       0u
+#define RTXDI_LIGHT_TYPE_DIRECTIONAL 1u
+#define RTXDI_LIGHT_TYPE_DOME        2u
+
+// One element of the RTXDI light buffer, a polymorphic light. The buffer holds one element per light
+// per frame copy (the SDK convention that lets temporal resampling read the previous frame's lights),
+// and the resampling shaders read it back by index through the bridge. Directions are world space and
+// point the way the light travels, as the sun light in the frame data does.
+struct GpuRtLightInfo
+{
+  FLOAT4 positionAndRadius;  // xyz = point light centre, w = sphere radius
+  FLOAT4 directionAndType;   // xyz = direction the light travels, w = light type (RTXDI_LIGHT_TYPE_*)
+  FLOAT4 colorAndPower;      // rgb = emitted radiance, w = scalar weight the importance sampling works from
+};
+
+#ifdef __cplusplus
+static_assert(sizeof(GpuRtLightInfo) == 48, "GpuRtLightInfo must stay 48 bytes to match the HLSL StructuredBuffer stride");
+#endif
+
 #ifdef __cplusplus
 // Structured buffer element: C++ and HLSL both pack it tightly (the materials buffer is a
 // StructuredBuffer, so no cbuffer-style 16 byte padding is involved), which means the element size

@@ -2,10 +2,12 @@ module;
 #include "Shared/SharedRenderTypes.h"
 #include "Shared/SharedConstants.h"
 #include <Core/CheckMacros.h>
+#include <Rtxdi/DI/ReSTIRDI.h>
 #include <nvrhi/nvrhi.h>
 module Engine.Graphics.BufferManager;
 
 import Engine.Foundation.Constants;
+import Engine.Graphics.Rtxdi;
 
 constexpr size_t c_glyphVerticesCapacity   = 1024 * 1024;
 constexpr size_t c_glyphPrimitivesCapacity = 1024 * 1024;
@@ -261,4 +263,43 @@ size_t gfx::CBufferManager::transientMemoryBytes() const
 size_t gfx::CBufferManager::geometryMemoryBytes() const
 {
   return totalMemoryBytes() - transientMemoryBytes();
+}
+
+void gfx::CBufferManager::refreshRtxdi(const CRtxdiManager& rtxdi)
+{
+  CHECK_MSG(rtxdi.valid(), "The RTXDI sampling context has to exist before its buffers are created");
+
+  const auto& sizes = rtxdi.resourceSizes();
+
+  // The buffer set follows the sampling context, so a refresh replaces whatever was there: the
+  // reservoir layout and the light buffer sizes are static parameters of the context.
+  auto inserter = [this](EBufferInstance key, CBuffer buffer)
+  {
+    m_buffers.insert_or_assign(key, std::move(buffer));
+  };
+
+  // One element per light per frame copy, rewritten by the prepare pass every frame and read back by
+  // index from the sampling shaders.
+  inserter(EBufferInstance::RtxdiLightData,
+           CBuffer{m_device, EBufferType::StructuredSrv, "RTXDI Light Data", sizes.lightBufferElementCount, sizeof(GpuRtLightInfo), 1});
+
+  // The index mapping between the current and the previous frame's light buffers: an entry offset by
+  // one, zero marking a light that does not exist in the other frame.
+  inserter(EBufferInstance::RtxdiLightIndexMapping,
+           CBuffer{m_device, EBufferType::StructuredSrv, "RTXDI Light Index Mapping", sizes.lightBufferElementCount, sizeof(uint32), 1});
+
+  // The spatial resampling offsets: a table of normalized float2 offsets the SDK fills once.
+  inserter(EBufferInstance::RtxdiNeighborOffsets,
+           CBuffer{m_device, EBufferType::StructuredSrv, "RTXDI Neighbor Offsets", sizes.neighborOffsetCount, sizeof(float) * 2, 1});
+
+  // The RIS buffer: the light candidates the presampling writes, one uint2 (light index and the
+  // inverse selection pdf) per element; every sampling pass binds the same resource as a UAV.
+  inserter(EBufferInstance::RtxdiRisBuffer,
+           CBuffer{m_device, EBufferType::StructuredUav, "RTXDI RIS Buffer", sizes.risBufferBytes / (sizeof(uint32) * 2), sizeof(uint32) * 2, 1});
+
+  // The reservoirs in the SDK's block linear layout: three screen sized arrays the resampling passes
+  // rotate through (the initial samples, the previous frame's result, the spatial output).
+  inserter(EBufferInstance::RtxdiDiReservoirs,
+           CBuffer{m_device, EBufferType::StructuredUav, "RTXDI DI Reservoirs", sizes.diReservoirBytes / sizeof(RTXDI_PackedDIReservoir),
+                   sizeof(RTXDI_PackedDIReservoir), 1});
 }

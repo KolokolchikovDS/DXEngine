@@ -3,6 +3,7 @@ module;
 export module Engine.Graphics.BufferManager;
 
 import Engine.Graphics.Buffer;
+import Engine.Graphics.Rtxdi;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
@@ -71,6 +72,16 @@ namespace gfx
 
     // XeGTAO parameters (small constant buffer, refreshed every frame).
     XegtaoConstants,
+
+    // RTXDI resampling pipeline (ReSTIR DI): the light buffer the sampling passes read, the mapping
+    // of light indices between frames, the spatial resampling offsets, the RIS buffer the
+    // presampling writes, and the reservoirs the resampling passes ping pong through. Created from
+    // CRtxdiManager at the moment it builds its sampling context, so their sizes follow the SDK.
+    RtxdiLightData,
+    RtxdiLightIndexMapping,
+    RtxdiNeighborOffsets,
+    RtxdiRisBuffer,
+    RtxdiDiReservoirs,
   };
 
   // CPU mirror of XeGTAO GTAOConstants (External/XeGTAO/XeGTAO.h): 7 x 8-byte
@@ -124,6 +135,11 @@ namespace gfx
       m_buffers.at(EBufferInstance::MeshletSuspectPrev).swapHandles(m_buffers.at(EBufferInstance::MeshletSuspectCurr));
       m_buffers.at(EBufferInstance::HzbPrev).swapHandles(m_buffers.at(EBufferInstance::HzbCurr));
     }
+
+    // (Re)creates the RTXDI resampling buffers for the sizes the sampling context reports. Called
+    // whenever CRtxdiManager builds its context - the first time the ray traced path runs and again
+    // after a render resize, because the reservoir layout follows the resolution.
+    void refreshRtxdi(const CRtxdiManager& rtxdi);
 
   private:
     nvrhi::DeviceHandle m_device;
