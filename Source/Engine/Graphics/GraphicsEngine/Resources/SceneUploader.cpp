@@ -461,8 +461,13 @@ void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderI
                                       RTXDI_SPHERE_LIGHT_RADIUS};
     gpuLight.directionAndType  = Vec4{light.directionAndIntensity.x(), light.directionAndIntensity.y(), light.directionAndIntensity.z(),
                                       isSpot ? static_cast<float>(RTXDI_LIGHT_TYPE_SPOT) : static_cast<float>(RTXDI_LIGHT_TYPE_POINT)};
-    gpuLight.colorAndPower     = Vec4{light.colorAndAngles.x() * intensity, light.colorAndAngles.y() * intensity,
-                                      light.colorAndAngles.z() * intensity, intensity};
+    // The resampling samples a light as a sphere of a finite radius while the raster path shades a
+    // point with an inverse square falloff: the staged radiance carries the inverse of the sphere's
+    // projected area so a fixture lands in the same brightness range as it has in the raster path.
+    constexpr float c_sphereRadianceScale = 1.0f / (3.14159265f * RTXDI_SPHERE_LIGHT_RADIUS * RTXDI_SPHERE_LIGHT_RADIUS);
+    gpuLight.colorAndPower     = Vec4{light.colorAndAngles.x() * intensity * c_sphereRadianceScale,
+                                      light.colorAndAngles.y() * intensity * c_sphereRadianceScale,
+                                      light.colorAndAngles.z() * intensity * c_sphereRadianceScale, intensity * c_sphereRadianceScale};
     // The engine stores the cone angles in radians, the sampling works with their cosines.
     gpuLight.coneAngles = Vec4{std::cos(light.colorAndAngles.w()), std::cos(light.typeAndAngles.x()), 0.0f, 0.0f};
     m_rtxdiLights.push_back(gpuLight);

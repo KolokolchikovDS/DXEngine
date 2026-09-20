@@ -72,15 +72,16 @@ namespace gfx
       const auto lightBuffer = resources.bufferHandle(EBufferInstance::RtxdiLightData);
       CHECK(lightBuffer != nullptr)
 
-      const uint64 lightsPerFrame = static_cast<uint64>(rtxdi.localLightCount()) + rtxdi.infiniteLightCount();
+      const uint64 lightsPerFrame = rtxdi.lightsPerFrame();
       const auto lightDataBytes   = static_cast<uint64>(lights.size()) * sizeof(GpuRtLightInfo);
       cmdList->writeBuffer(lightBuffer, lights.data(), lightDataBytes, 0);
       cmdList->writeBuffer(lightBuffer, lights.data(), lightDataBytes, lightsPerFrame * sizeof(GpuRtLightInfo));
 
       // The lights keep their indices between frames, so the mapping the SDK reads is the identity
-      // offset by one - zero marks a light that does not exist in the other frame, and none does.
-      FVector<uint32> indexMapping(lightsPerFrame);
-      for (uint32 lightIndex = 0; lightIndex < lightsPerFrame; ++lightIndex)
+      // offset by one - zero marks a light that does not exist in the other frame, and none does. The
+      // environment slot of the buffer stays unmapped: nothing lights it.
+      FVector<uint32> indexMapping(static_cast<size_t>(lights.size()));
+      for (uint32 lightIndex = 0; lightIndex < indexMapping.size(); ++lightIndex)
         indexMapping[lightIndex] = lightIndex + 1;
       resources.updateBuffer(cmdList, EBufferInstance::RtxdiLightIndexMapping, frameIndex, indexMapping.data(), indexMapping.size());
 

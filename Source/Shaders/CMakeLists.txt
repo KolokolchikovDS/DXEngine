@@ -69,7 +69,7 @@ compile_shaders_dx12(
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
     SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS} ${RTXDI_SHADER_HEADERS}
-    INCLUDES "${BASE_DIR}" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include"
+    INCLUDES "${BASE_DIR}" "${BASE_DIR}/RtxdiBridge" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include"
     IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint" "cmath" "vaShared.hlsl"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"

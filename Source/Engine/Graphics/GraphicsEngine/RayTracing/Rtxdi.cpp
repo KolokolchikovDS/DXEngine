@@ -57,6 +57,18 @@ namespace gfx
     lightBufferParameters.environmentLightParams    = { 1, localLightCount + infiniteLightCount, 0, 0 };
     m_context->SetLightBufferParams(lightBufferParameters);
 
+    // The SDK's default initial sampling takes one local light and one infinite light per pixel and
+    // weighs the streams as if it had taken ten MIS samples, which over-weights the local lights
+    // against the sun. The fused resampling pass samples the light buffer itself, so it asks for its
+    // own stream counts: several candidates for the RIS merge, one sun sample, and no environment
+    // stream - the sky comes from the image based lighting, not from the light buffer.
+    auto initialSamplingParams                      = m_context->GetReSTIRDIContext().GetInitialSamplingParameters();
+    initialSamplingParams.numLocalLightSamples      = 8;
+    initialSamplingParams.numInfiniteLightSamples   = 1;
+    initialSamplingParams.numBrdfSamples            = 0;
+    initialSamplingParams.numEnvironmentSamples     = 0;
+    m_context->GetReSTIRDIContext().SetInitialSamplingParameters(initialSamplingParams);
+
     const uint32 lightsPerFrame = localLightCount + infiniteLightCount + c_environmentLightCount;
     m_sizes.lightBufferElementCount = lightsPerFrame * c_frameCopies;
     m_sizes.lightIndexMappingBytes  = static_cast<uint32>(sizeof(uint32) * m_sizes.lightBufferElementCount);

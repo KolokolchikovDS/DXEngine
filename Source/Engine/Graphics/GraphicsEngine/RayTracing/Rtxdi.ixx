@@ -67,6 +67,11 @@ namespace gfx
     [[nodiscard]] uint32 localLightCount() const noexcept { return m_localLightCount; }
     [[nodiscard]] uint32 infiniteLightCount() const noexcept { return m_infiniteLightCount; }
 
+    // Elements per frame copy of the light buffer: the local pool, the infinite pool and the single
+    // environment light the SDK addresses behind them (the engine's sky lives in the image based
+    // lighting instead, so that slot stays dark).
+    [[nodiscard]] uint32 lightsPerFrame() const noexcept { return m_sizes.lightBufferElementCount / 2; }
+
     [[nodiscard]] const RtxdiResourceSizes& resourceSizes() const noexcept { return m_sizes; }
 
     // Advances the sampling context to the frame being rendered: the SDK walks its ping pong buffer
