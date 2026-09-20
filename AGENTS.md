@@ -70,6 +70,20 @@ Do not add new cross-layer or third-party dependencies without a strong reason.
 - Use the global module fragment (`module;`) only for C/C++ include-only headers (e.g. `nvrhi.h`)
 - Prefer adding modules over new plain headers for new engine code
 
+## Render Passes
+
+- A pass's resource list in the pass desc is bound in declaration order: SRVs (textures and structured
+  buffers together) take sequential `t`, samplers sequential `s` - one missing entry shifts every
+  resource after it by one register.
+- Any pass whose shader samples the material textures must bind the bindless table at draw time:
+  `state.addBindingSet(pass.resourceManager().bindlessTextureTable())`. `setUseBindlessTextures(true)`
+  only declares the table in the pipeline layout; without the binding set every texture sample reads a
+  null descriptor and returns zero, silently.
+- A pass that renders into attachments of its own must declare them with
+  `passDesc.setFramebufferInfoOverride(info)` matching the bound framebuffer, and a fullscreen pass whose
+  vertex shader does not Y-flip its clip position must set `rasterState.cullMode = None` - otherwise the
+  fullscreen triangle is back face culled and the pass writes nothing.
+
 ## Code Style
 
 Formatting is defined in `.clang-format` (Allman braces, 2-space indent, 140-column limit).
