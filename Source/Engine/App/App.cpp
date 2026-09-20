@@ -145,7 +145,6 @@ std::optional<int32> app::CApplication::go()
   m_sceneMenu.setScenes(m_assetManager.availableScenes());
   m_sceneMenu.selectPreferred(demoSceneName());
   m_flow = EAppFlow::Menu;
-  beginSceneSwitch(FString{demoSceneName()}); // TEMP
 
   while (true)
   {
