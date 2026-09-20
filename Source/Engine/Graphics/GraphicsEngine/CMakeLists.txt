@@ -12,6 +12,7 @@ target_link_libraries(${TARGET_NAME}  PRIVATE
     Engine.Foundation
     Engine.Graphics.RHI
     nvrhi
+    Rtxdi
     Streamline
     TBB::tbb
 ) 
