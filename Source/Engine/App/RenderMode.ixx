@@ -17,6 +17,10 @@ export namespace app
 
     uint32 value() const noexcept { return m_renderMode; }
 
+    // The lighting path: the forward pixel shader shades as it draws, the deferred pass shades the
+    // surfaces the geometry pass stored. Toggled at runtime, no resource is created or rebuilt.
+    bool deferredEnabled() const noexcept { return m_deferredShading; }
+
   private:
     // A keyboard action reports Triggered for as long as its key is held (and the key repeats while it
     // is down), so a key that has to act once per press latches its trigger: this reports the first
@@ -37,6 +41,8 @@ export namespace app
     };
 
     uint32 m_renderMode = RENDER_MODE_LIT;
+    bool m_deferredShading = false;
     CKeyPress m_gBufferKey{};
+    CKeyPress m_deferredKey{};
   };
 }

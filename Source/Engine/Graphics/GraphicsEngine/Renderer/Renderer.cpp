@@ -127,6 +127,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   RenderFrameContext context;
   context.pFrameBuffer        = &m_frameManager.currentSceneFrameBuffer();
   context.pGBufferFrameBuffer = &m_frameManager.currentSceneGBufferFrameBuffer();
+  context.pShadingFrameBuffer = &m_frameManager.currentSceneShadingFrameBuffer();
   context.pPresentFrameBuffer = &m_frameManager.currentFrameBuffer();
   context.jitterOffset        = m_renderResources.currentJitterOffset();
   context.renderView          = renderInfo.camera.view;
@@ -155,7 +156,8 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.counts.glyphGroups     = m_renderResources.textGroupCount();
   context.counts.debugLinesCount = renderInfo.debugLines.size();
   context.counts.frameIndex      = m_frameIndex;
-  context.renderMode             = renderInfo.renderMode;
+  context.renderMode          = renderInfo.renderMode;
+  context.deferredShading     = renderInfo.deferredShading;
   context.cullingFlags           = renderInfo.cullingFlags;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;

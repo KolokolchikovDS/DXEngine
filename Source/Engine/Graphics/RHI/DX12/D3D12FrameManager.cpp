@@ -335,11 +335,11 @@ void CD3D12FrameManager::createRenderTargets()
       gBufferDesc.debugName        = gBufferNames[gBufferIndex];
       gBufferDesc.isRenderTarget   = true;
       gBufferDesc.isUAV            = false;
-      // Written as a render target by the geometry pass and read as an SRV by the shading and debug
-      // passes in the same frame: the backend tracks the transitions, so the initial state is reset
-      // at every frame instead of being kept across them.
+      // Written as render targets by the geometry pass and read as SRVs by the shading and the debug
+      // passes within the same frame, so the kept initial state is what tells the backend where each
+      // frame starts from and lets it track the transitions from there.
       gBufferDesc.initialState     = nvrhi::ResourceStates::RenderTarget;
-      gBufferDesc.keepInitialState = false;
+      gBufferDesc.keepInitialState = true;
 
       m_frameContexts[idx].gBufferTextures[gBufferIndex] = m_nvrhiDevice->createTexture(gBufferDesc);
 
@@ -382,6 +382,15 @@ for (uint32 idx = 0; idx < m_swapChainDesc.BufferCount; idx++)
 
     m_frameContexts[idx].sceneGBufferFramebuffer = m_nvrhiDevice->createFramebuffer(gBufferFramebufferDesc);
     assert(m_frameContexts[idx].sceneGBufferFramebuffer != nullptr);
+
+    // What the deferred shading pass writes: the lit scene color and the normal guide. No depth: the
+    // pass reads the scene depth and decides from it, so it cannot also be testing against it.
+    auto shadingFramebufferDesc = nvrhi::FramebufferDesc()
+                                      .addColorAttachment(m_frameContexts[idx].sceneColorTexture)
+                                      .addColorAttachment(m_frameContexts[idx].sceneNormalsTexture);
+
+    m_frameContexts[idx].sceneShadingFramebuffer = m_nvrhiDevice->createFramebuffer(shadingFramebufferDesc);
+    assert(m_frameContexts[idx].sceneShadingFramebuffer != nullptr);
   }
   logInfo("Created FrameBuffers");
 }
@@ -395,6 +404,7 @@ void CD3D12FrameManager::releaseRenderTargets()
     fc.framebuffer               = nullptr;
     fc.sceneFramebuffer          = nullptr;
     fc.sceneGBufferFramebuffer   = nullptr;
+    fc.sceneShadingFramebuffer   = nullptr;
     for (auto& gBufferTexture : fc.gBufferTextures)
       gBufferTexture = nullptr;
     fc.backbufferTexture         = nullptr;
@@ -498,6 +508,11 @@ nvrhi::IFramebuffer& CD3D12FrameManager::sceneFramebuffer(size_t idx) const
 nvrhi::IFramebuffer& CD3D12FrameManager::sceneGBufferFramebuffer(size_t idx) const
 {
   return *m_frameContexts[idx].sceneGBufferFramebuffer.Get();
+}
+
+nvrhi::IFramebuffer& CD3D12FrameManager::sceneShadingFramebuffer(size_t idx) const
+{
+  return *m_frameContexts[idx].sceneShadingFramebuffer.Get();
 }
 
 FrameContext& CD3D12FrameManager::currentFrameContext()

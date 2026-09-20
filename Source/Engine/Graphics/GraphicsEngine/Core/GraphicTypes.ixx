@@ -36,6 +36,9 @@ export namespace gfx
   {
     RenderFrameCounts counts;
     uint32 renderMode = RENDER_MODE_LIT;
+    // Lighting path for the frame: the geometry pass stores surfaces and the deferred pass shades
+    // them, instead of the geometry pass shading as it draws.
+    bool deferredShading = false;
     uint32 cullingFlags = 0;
     bool gpuStatsEnabled = false;
     bool ssaoEnabled = true;
@@ -57,6 +60,8 @@ export namespace gfx
     // Bound instead of pFrameBuffer while the geometry pass runs in its G-buffer variant: the surface
     // targets and the motion vectors, no scene color.
     nvrhi::IFramebuffer* pGBufferFrameBuffer = nullptr;
+    // Bound by the deferred shading pass: the lit scene color and the normal guide, no depth.
+    nvrhi::IFramebuffer* pShadingFrameBuffer = nullptr;
     nvrhi::IFramebuffer* pPresentFrameBuffer = nullptr;
     Vec2 jitterOffset;
     Matrix renderView;

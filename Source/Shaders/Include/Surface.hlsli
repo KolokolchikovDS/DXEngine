@@ -255,3 +255,60 @@ SurfaceData loadSurface(SurfaceInputs input)
   surface.unlit = false;
   return surface;
 }
+
+// Shading of one surface: the environment, the transmitted part of a transmissive material, the sun
+// with its cascades and the local lights, and the cloud layer's share of the sun. The forward pixel
+// shader and the deferred shading pass both call this over the same SurfaceData - one implementation
+// over one set of inputs is what keeps the two paths equal.
+float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale)
+{
+  float3 ambient =
+      calcEnvironmentIbl(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, surface.ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
+
+  // KHR_materials_transmission: the surface answers part of the light with what it transmits instead of
+  // a diffuse reflection (the diffuse part is already scaled down by the same amount in
+  // resolvePbrMaterial). The transmitted light comes from the frame copy, read where the refracted ray
+  // leaves the volume; outside the screen the environment cubemap stands in for it.
+  if (surface.pbr.transmission > 0.0f)
+  {
+    const float  worldThickness = surface.thickness * instanceScale;
+    const float3 direction      = transmittedDirection(surface.shadingNormal, surface.viewDir, surface.material.ior, worldThickness > 0.0f);
+    const float4 exitClip       = mul(float4(positionW + direction * worldThickness, 1.0f), g_frameData.renderCamera.viewProj);
+
+    float2 backgroundUv     = float2(0.0f, 0.0f);
+    float  backgroundWeight = 0.0f;
+    if (exitClip.w > 0.0f)
+    {
+      backgroundUv     = float2(exitClip.x / exitClip.w * 0.5f + 0.5f, 0.5f - exitClip.y / exitClip.w * 0.5f);
+      backgroundWeight = (all(backgroundUv >= 0.0f) && all(backgroundUv <= 1.0f)) ? 1.0f : 0.0f;
+    }
+
+    // Microfacets refract in different directions, so roughness blurs the transmitted image: the
+    // roughness picks a level of the copy's mip chain, as the reference viewer blurs the background it
+    // refracts.
+    const float  backgroundMip = surface.pbr.linearRoughness * (TRANSMISSION_BACKGROUND_MIPS - 1);
+    const float3 background    = g_sceneColorCopy.SampleLevel(g_linearClampSampler, saturate(backgroundUv), backgroundMip).rgb;
+
+    ambient += calcTransmittedEnvironment(
+        surface.pbr, surface.material, surface.shadingNormal, surface.viewDir, worldThickness, background, backgroundWeight,
+        g_environmentRadiance, g_linearClampSampler);
+  }
+
+  float viewZ = mul(float4(positionW, 1.0f), g_frameData.renderCamera.view).z;
+  float sunShadowFactor = calcSunShadowFactor(
+      positionW, surface.shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
+  // The clouds take their share of the same sun: the map holds what the light has left after the
+  // layer on its way down to this spot of the ground (see the cloud shadow pass).
+  sunShadowFactor *= cloudLayerShadow(positionW,
+                                      g_cloudShadowMap,
+                                      g_linearClampSampler,
+                                      float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
+                                      g_frameData.cloudShadowExtent,
+                                      g_frameData.cloudShadowsEnabled != 0);
+  float3 direct = calcDirectLighting(
+      surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, positionW, g_frameData.sun, g_frameData.lights,
+      g_frameData.lightCount, g_frameData.renderMode, sunShadowFactor, g_frameData.localShadowCasters,
+      g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
+
+  return composeShadedColor(direct, ambient, surface.emissive, surface.alpha);
+}

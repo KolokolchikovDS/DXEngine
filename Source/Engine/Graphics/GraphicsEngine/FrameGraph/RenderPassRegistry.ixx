@@ -33,6 +33,7 @@ import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
 import Engine.Graphics.RtSmokePassRegistry;
 import Engine.Graphics.GBufferDebugPassRegistry;
+import Engine.Graphics.DeferredShadingPassRegistry;
 import Engine.Graphics.RtScene;
 
 namespace gfx
@@ -96,6 +97,10 @@ namespace gfx
     registerMeshletCullLatePass(builder, frameGraph);
     registerMeshletDrawArgsLatePass(builder, frameGraph);
     registerMeshletDrawLatePass(builder, frameGraph);
+
+    // The lighting step of the deferred path lands between the last opaque geometry and the copy the
+    // transmissive materials read.
+    registerDeferredShadingPass(builder, frameGraph);
 
     // The transmissive materials read what is behind them from the frame as it is after all opaque
     // geometry, so the copy lands between the opaque phases and the transparent list.

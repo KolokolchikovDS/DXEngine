@@ -73,11 +73,12 @@ namespace gfx
       {
         const bool preview = (context.cullingFlags & CULL_FLAG_CULLING_PREVIEW) != 0;
 
-        // The G-buffer debug views tell the pass to store surface inputs instead of shading: the
-        // transparent list keeps shading (it blends over the lit frame) and so do the debug views of
-        // the forward path.
-        const bool gBufferView = context.renderMode >= RENDER_MODE_GBUFFER_NORMAL && context.renderMode <= RENDER_MODE_GBUFFER_MATERIAL &&
-                                 phase != EMeshletDrawPhase::Transparent;
+        // The G-buffer debug views tell the pass to store surface inputs instead of shading, and so does
+        // the deferred path in its lit modes: the transparent list keeps shading (it blends over the
+        // lit frame) and so do the debug views of the forward path.
+        const bool gBufferDebugView = context.renderMode >= RENDER_MODE_GBUFFER_NORMAL && context.renderMode <= RENDER_MODE_GBUFFER_MATERIAL;
+        const bool litMode          = context.renderMode == RENDER_MODE_LIT || context.renderMode == RENDER_MODE_NIGHT;
+        const bool gBufferView      = (gBufferDebugView || (context.deferredShading && litMode)) && phase != EMeshletDrawPhase::Transparent;
         auto* pFrameBuffer = gBufferView ? context.pGBufferFrameBuffer : context.pFrameBuffer;
 
         // The scene background clears to opaque white with a zero alpha. The tonemap pass keeps

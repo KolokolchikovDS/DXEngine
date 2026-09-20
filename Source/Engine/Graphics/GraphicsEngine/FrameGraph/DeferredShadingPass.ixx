@@ -1,0 +1,68 @@
+module;
+#include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
+#include <Core/CheckMacros.h>
+export module Engine.Graphics.DeferredShadingPassRegistry;
+
+import Engine.Graphics.RenderPassCommon;
+import Engine.Graphics.RenderPassUtils;
+
+import Engine.Foundation.CoreTypes;
+
+
+namespace gfx
+{
+  // The lighting step of the deferred path: one fullscreen triangle over the surface targets the
+  // geometry pass stored, shaded with the material evaluation the forward pixel shader shares. It runs
+  // between the last opaque geometry and the copy the transmissive materials read, so everything that
+  // blends over the frame sees a lit scene.
+  export void registerDeferredShadingPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  {
+    constexpr auto renderPassInstance = ERenderPassInstance::DeferredShading;
+
+    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "DeferredShading"};
+    passDesc.setUseBindlessTextures(true)
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(textureSrvDesc(ETextureInstance::GBuffer0))
+            .addResource(textureSrvDesc(ETextureInstance::GBuffer1))
+            .addResource(textureSrvDesc(ETextureInstance::GBuffer2))
+            .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
+            .addResource(textureSrvDesc(ETextureInstance::SunShadowMap))
+            .addResource(textureSrvDesc(ETextureInstance::LocalShadowAtlas))
+            .addResource(textureSrvDesc(ETextureInstance::SsaoHistory))
+            .addResource(textureSrvDesc(ETextureInstance::EnvironmentRadiance))
+            .addResource(textureSrvDesc(ETextureInstance::EnvironmentIrradiance))
+            .addResource(textureSrvDesc(ETextureInstance::SceneColorCopy))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::HzbPrev))
+            .addResource(textureSrvDesc(ETextureInstance::CloudShadowMap))
+            .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+            .addResource(samplerDesc(ESamplerInstance::PointWrap))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp))
+            .addResource(samplerDesc(ESamplerInstance::Shadow));
+
+    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    {
+      if (!context.deferredShading)
+        return;
+
+      // The deferred path owns the lit modes; the debug views present themselves and keep the scene
+      // color from whatever the geometry pass wrote.
+      if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT)
+        return;
+
+      auto state = createGraphicsState(pass, context.pShadingFrameBuffer);
+      cmdList->setGraphicsState(state);
+
+      nvrhi::DrawArguments drawArguments;
+      drawArguments.vertexCount = 3;
+      cmdList->draw(drawArguments);
+    };
+
+    nvrhi::RenderState baseState;
+    baseState.depthStencilState.depthTestEnable  = false;
+    baseState.depthStencilState.depthWriteEnable = false;
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc), baseState));
+  }
+}

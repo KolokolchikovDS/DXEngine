@@ -336,6 +336,9 @@ export namespace core
     const FVector<DebugLineRenderItem>& debugLines;
     const FVector<LightData>& lights;
     uint32 renderMode = RENDER_MODE_LIT;
+    // Lighting path: false keeps the forward pixel shader, true stores surfaces in the G-buffer and
+    // shades them in the deferred pass.
+    bool deferredShading = false;
     uint32 cullingFlags = CULL_FLAG_CPU | CULL_FLAG_GPU_INSTANCE | CULL_FLAG_GPU_MESHLET;
     bool gpuStatsEnabled = false;
     Vec4 debugPanelRect{}; // x, y, w, h in pixels; zero size hides the panel

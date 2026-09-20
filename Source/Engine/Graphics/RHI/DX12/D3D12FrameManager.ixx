@@ -37,6 +37,9 @@ namespace dx12
     nvrhi::FramebufferHandle framebuffer{};
     nvrhi::FramebufferHandle sceneFramebuffer{};
     nvrhi::FramebufferHandle sceneGBufferFramebuffer{};
+    // What the deferred shading pass writes: the lit scene color and the view space normals the
+    // upscaler guides on. No depth: the pass reads the scene depth instead of testing against it.
+    nvrhi::FramebufferHandle sceneShadingFramebuffer{};
   };
 
   
@@ -70,6 +73,11 @@ namespace dx12
     const nvrhi::IFramebuffer& currentSceneGBufferFrameBuffer() const { return sceneGBufferFramebuffer(m_currentBufferIndex); }
 
     const nvrhi::FramebufferInfoEx& sceneGBufferFramebufferInfo() const { return currentSceneGBufferFrameBuffer().getFramebufferInfo(); }
+
+    nvrhi::IFramebuffer& currentSceneShadingFrameBuffer() { return sceneShadingFramebuffer(m_currentBufferIndex); }
+    const nvrhi::IFramebuffer& currentSceneShadingFrameBuffer() const { return sceneShadingFramebuffer(m_currentBufferIndex); }
+
+    const nvrhi::FramebufferInfoEx& sceneShadingFramebufferInfo() const { return currentSceneShadingFrameBuffer().getFramebufferInfo(); }
 
     int32 displayWidth() const { return m_backBufferParams.backBufferWidth; }
     int32 displayHeight() const { return m_backBufferParams.backBufferHeight; }
@@ -105,6 +113,7 @@ namespace dx12
     nvrhi::IFramebuffer& framebuffer(size_t index) const;
     nvrhi::IFramebuffer& sceneFramebuffer(size_t index) const;
     nvrhi::IFramebuffer& sceneGBufferFramebuffer(size_t index) const;
+    nvrhi::IFramebuffer& sceneShadingFramebuffer(size_t index) const;
     FrameContext& currentFrameContext();
     FrameContext& frameContext(size_t index);
 

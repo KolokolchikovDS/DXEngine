@@ -55,6 +55,10 @@ namespace gfx
     MeshletDrawArgsLate,
     MeshletDrawLate,
 
+    // Reads the surface targets the geometry pass stored, evaluates the material and shades it into
+    // the scene color - the lighting step of the deferred path.
+    DeferredShading,
+
     // The transparent list, drawn after the scene color copy the transmissive materials sample.
     MeshletDrawTransparent,
 

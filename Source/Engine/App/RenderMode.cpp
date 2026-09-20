@@ -30,7 +30,10 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
   // One key cycles the three G-buffer views; a press from any other mode starts at the first, and the
   // latch keeps a held key from running through them.
   if (m_gBufferKey.poll(input.keyboardAction(c_renderModeGBuffer)->isTriggered()))
-    m_renderMode = m_renderMode == RENDER_MODE_GBUFFER_NORMAL     ? RENDER_MODE_GBUFFER_UV
-                   : m_renderMode == RENDER_MODE_GBUFFER_UV       ? RENDER_MODE_GBUFFER_MATERIAL
-                                                                  : RENDER_MODE_GBUFFER_NORMAL;
+    m_renderMode = m_renderMode == RENDER_MODE_GBUFFER_NORMAL ? RENDER_MODE_GBUFFER_UV
+                   : m_renderMode == RENDER_MODE_GBUFFER_UV ? RENDER_MODE_GBUFFER_MATERIAL
+                                                            : RENDER_MODE_GBUFFER_NORMAL;
+  // One key turns the deferred path on and off; the latch keeps a held key from flipping it every frame.
+  if (m_deferredKey.poll(input.keyboardAction(c_toggleDeferred)->isTriggered()))
+    m_deferredShading = !m_deferredShading;
 }

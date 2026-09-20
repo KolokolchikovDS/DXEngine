@@ -387,6 +387,7 @@ void app::CApplication::gameLoop()
       .debugLines         = m_debugDraw.debugRenderQueue(),
       .lights             = m_ecsScene.lights(),
       .renderMode         = m_renderMode.value(),
+      .deferredShading    = m_renderMode.deferredEnabled(),
       .cullingFlags       = cullingFlags,
       .gpuStatsEnabled    = m_debugOverlay.visible(),
       .debugPanelRect     = uiPanelRect,
@@ -425,6 +426,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeNormalsRt, 'N');
   attachKeyboardAction(c_renderModeRtDebug, 'R');
   attachKeyboardAction(c_renderModeGBuffer, 'G');
+  attachKeyboardAction(c_toggleDeferred, 'T');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');
