@@ -34,25 +34,33 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
     m_renderMode = m_renderMode == RENDER_MODE_GBUFFER_NORMAL ? RENDER_MODE_GBUFFER_UV
                    : m_renderMode == RENDER_MODE_GBUFFER_UV ? RENDER_MODE_GBUFFER_MATERIAL
                                                             : RENDER_MODE_GBUFFER_NORMAL;
-  // One key turns the deferred path on and off; the latch keeps a held key from flipping it every frame.
-  if (m_deferredKey.poll(input.keyboardAction(c_toggleDeferred)->isTriggered()))
-    m_deferredShading = !m_deferredShading;
-  // One key turns the ray traced lighting path on and off. Without inline ray queries the device has
-  // no structure to trace, so the key reports it once and the frame stays on the raster path.
-  if (m_rtPathKey.poll(input.keyboardAction(c_toggleRtPath)->isTriggered()))
+  // One key steps the lighting path forward: forward raster -> deferred raster -> ray traced shadows ->
+  // back to forward. The latch keeps a held key from running through the states. Without inline ray
+  // queries the device has no structure to trace, so the ray traced step is skipped (reported once) and
+  // the cycle closes back to the forward path.
+  if (m_pathKey.poll(input.keyboardAction(c_toggleDeferred)->isTriggered()))
   {
-    if (!rayTracingAvailable)
+    if (m_lightingPath == ELightingPath::RayTraced)
     {
+      m_lightingPath = ELightingPath::ForwardRaster;
+    }
+    else if (m_lightingPath == ELightingPath::ForwardRaster)
+    {
+      m_lightingPath = ELightingPath::DeferredRaster;
+    }
+    else if (rayTracingAvailable)
+    {
+      m_lightingPath = ELightingPath::RayTraced;
+    }
+    else
+    {
+      m_lightingPath = ELightingPath::ForwardRaster;
       static bool s_reportedUnavailable = false;
       if (!s_reportedUnavailable)
       {
         s_reportedUnavailable = true;
-        logWarning("The ray traced lighting path needs inline ray queries: this device reports none, staying on the raster path");
+        logWarning("The ray traced lighting path needs inline ray queries: this device reports none, its steps are skipped");
       }
-    }
-    else
-    {
-      m_rtPath = !m_rtPath;
     }
   }
 }

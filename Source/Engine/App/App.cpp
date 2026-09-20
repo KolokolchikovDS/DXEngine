@@ -145,6 +145,7 @@ std::optional<int32> app::CApplication::go()
   m_sceneMenu.setScenes(m_assetManager.availableScenes());
   m_sceneMenu.selectPreferred(demoSceneName());
   m_flow = EAppFlow::Menu;
+  beginSceneSwitch(FString{demoSceneName()}); // TEMP
 
   while (true)
   {
@@ -428,7 +429,6 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeRtDebug, 'R');
   attachKeyboardAction(c_renderModeGBuffer, 'G');
   attachKeyboardAction(c_toggleDeferred, 'T');
-  attachKeyboardAction(c_toggleRtPath, 'P');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

@@ -15,7 +15,9 @@ export namespace app
     bool enabled() const noexcept { return m_enabled; }
 
   private:
-    bool m_enabled = true;
+    // Off by default: the current implementation leaves visible artifacts, and the ray traced path
+    // will replace the ambient term it feeds anyway.
+    bool m_enabled = false;
     CToggleButton m_toggle;
   };
 }

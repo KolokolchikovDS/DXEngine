@@ -17,15 +17,19 @@ export namespace app
 
     uint32 value() const noexcept { return m_renderMode; }
 
-    // The lighting path: the forward pixel shader shades as it draws, the deferred pass shades the
-    // surfaces the geometry pass stored. Toggled at runtime, no resource is created or rebuilt.
-    bool deferredEnabled() const noexcept { return m_deferredShading; }
+    // The lighting path of the frame: the forward pixel shader shades as it draws; the deferred path
+    // stores the surfaces and shades them in the deferred pass; the ray traced path shades deferred as
+    // well but takes its sun shadows from the traced pass. One key steps through the three.
+    enum class ELightingPath
+    {
+      ForwardRaster,
+      DeferredRaster,
+      RayTraced,
+    };
 
-    // The ray traced lighting path: the frame shades through the deferred pass as well, but the sun
-    // shadows come from tracing the scene instead of the cascade maps. Available only on a device
-    // with inline ray queries; entering it turns the deferred pass on, because the geometry pass has
-    // to store the surfaces before the traced shadows are consumed.
-    bool rtPathEnabled() const noexcept { return m_rtPath; }
+    ELightingPath lightingPath() const noexcept { return m_lightingPath; }
+    bool deferredEnabled() const noexcept { return m_lightingPath != ELightingPath::ForwardRaster; }
+    bool rtPathEnabled() const noexcept { return m_lightingPath == ELightingPath::RayTraced; }
 
   private:
     // A keyboard action reports Triggered for as long as its key is held (and the key repeats while it
@@ -47,10 +51,8 @@ export namespace app
     };
 
     uint32 m_renderMode = RENDER_MODE_LIT;
-    bool m_deferredShading = false;
-    bool m_rtPath = false;
+    ELightingPath m_lightingPath = ELightingPath::ForwardRaster;
     CKeyPress m_gBufferKey{};
-    CKeyPress m_deferredKey{};
-    CKeyPress m_rtPathKey{};
+    CKeyPress m_pathKey{};
   };
 }
