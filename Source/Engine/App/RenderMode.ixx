@@ -18,6 +18,25 @@ export namespace app
     uint32 value() const noexcept { return m_renderMode; }
 
   private:
+    // A keyboard action reports Triggered for as long as its key is held (and the key repeats while it
+    // is down), so a key that has to act once per press latches its trigger: this reports the first
+    // frame of a press only. The mode keys that set a fixed mode do not need it - repeating them is
+    // idempotent - but the cycling one would run through all of its modes while the key is held.
+    class CKeyPress
+    {
+    public:
+      bool poll(bool triggered) noexcept
+      {
+        const bool pressed = triggered && !m_held;
+        m_held             = triggered;
+        return pressed;
+      }
+
+    private:
+      bool m_held = false;
+    };
+
     uint32 m_renderMode = RENDER_MODE_LIT;
+    CKeyPress m_gBufferKey{};
   };
 }

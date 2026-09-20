@@ -27,8 +27,9 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
     m_renderMode = RENDER_MODE_NORMALS_RT;
   if (rayTracingAvailable && input.keyboardAction(c_renderModeRtDebug)->isTriggered())
     m_renderMode = RENDER_MODE_RT_DEBUG;
-  // One key cycles the three G-buffer views; a press from any other mode starts at the first.
-  if (input.keyboardAction(c_renderModeGBuffer)->isTriggered())
+  // One key cycles the three G-buffer views; a press from any other mode starts at the first, and the
+  // latch keeps a held key from running through them.
+  if (m_gBufferKey.poll(input.keyboardAction(c_renderModeGBuffer)->isTriggered()))
     m_renderMode = m_renderMode == RENDER_MODE_GBUFFER_NORMAL     ? RENDER_MODE_GBUFFER_UV
                    : m_renderMode == RENDER_MODE_GBUFFER_UV       ? RENDER_MODE_GBUFFER_MATERIAL
                                                                   : RENDER_MODE_GBUFFER_NORMAL;
