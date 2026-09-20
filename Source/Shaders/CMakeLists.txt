@@ -20,6 +20,13 @@ set(SHARED_SHADER_HEADERS
     "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared/EngineSettings.h"
 )
 
+# The RTXDI resampling shader library: dependency-tracked like the engine shaders so that a bump of
+# the vendored SDK rebuilds everything that includes it.
+file(GLOB_RECURSE RTXDI_SHADER_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/External/RTXDI/Include/Rtxdi/*.hlsli"
+    "${CMAKE_SOURCE_DIR}/External/RTXDI/Include/Rtxdi/*.h"
+)
+
 add_library(Shaders OBJECT
     ${SHADER_FILES}
     ${CONFIG_FILES}
@@ -61,8 +68,8 @@ compile_shaders_dx12(
     DXC_TARGET        DXC          
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
-    SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS}
-    INCLUDES "${BASE_DIR}" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO"
+    SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS} ${RTXDI_SHADER_HEADERS}
+    INCLUDES "${BASE_DIR}" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include"
     IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint" "cmath" "vaShared.hlsl"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"

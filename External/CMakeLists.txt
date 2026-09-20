@@ -163,6 +163,13 @@ set_target_properties(hlslpp PROPERTIES FOLDER "External/hlslpp")
 # ================ XeGTAO ================
 add_subdirectory(XeGTAO)
 
+# ================ RTXDI ================
+# The resampling library builds the host-side contexts (`rtxdi::Context` and the per-algorithm
+# contexts); the application bridge, the docs and the sample reference sources sit next to it unused
+# - the bridge we compile lives with our shaders.
+add_subdirectory(RTXDI)
+set_target_properties(Rtxdi PROPERTIES FOLDER "External/RTXDI")
+
 # NOTE: External/FidelityFX-SDK is vendored files-only (no library target);
 # wire per-effect targets on demand (see its README.md).
 
