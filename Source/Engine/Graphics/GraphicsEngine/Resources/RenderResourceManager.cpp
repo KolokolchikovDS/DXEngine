@@ -48,6 +48,14 @@ nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandle(ETextureInstance
   return m_textureManager.handle(texture, m_frameIndex);
 }
 
+nvrhi::TextureHandle gfx::CRenderResourceManager::textureHandlePrev(ETextureInstance texture) const
+{
+  // The frame managers slice their targets one per frame in flight: the previous frame's slice is the
+  // one before the current index in the ring.
+  const size_t previousFrame = (m_frameIndex + core::c_numFlyFrames - 1) % core::c_numFlyFrames;
+  return m_textureManager.handle(texture, previousFrame);
+}
+
 nvrhi::SamplerHandle gfx::CRenderResourceManager::samplerHandle(ESamplerInstance sampler) const
 {
   return m_samplers.handle(sampler);

@@ -30,6 +30,22 @@ namespace gfx
     uint32 localLightPdfMipLevels  = 0;
   };
 
+  // The per frame constants the resampling passes read: the SDK fills these parameter blocks from the
+  // sampling context and the host uploads them unchanged. The field order is the contract with the
+  // shader side (RtxdiShaderParams.hlsli declares the same struct).
+  export struct RtxdiConstants
+  {
+    RTXDI_RuntimeParameters runtimeParams;
+    RTXDI_LightBufferParameters lightBufferParams;
+    RTXDI_ReservoirBufferParameters restirDIReservoirBufferParams;
+    RTXDI_DIInitialSamplingParameters initialSamplingParams;
+    RTXDI_DISpatioTemporalResamplingParameters spatioTemporalResamplingParams;
+    uint32 enableResampling;
+    uint32 inputBufferIndex;
+    uint32 outputBufferIndex;
+    uint32 padding;
+  };
+
   // Owns the RTXDI sampling context - the host half of the library: the light buffer layout, the
   // reservoir addressing, the presampling buffer segmentation and the per pass parameters the shaders
   // read from their constant buffers.
@@ -53,6 +69,17 @@ namespace gfx
 
     [[nodiscard]] const RtxdiResourceSizes& resourceSizes() const noexcept { return m_sizes; }
 
+    // Advances the sampling context to the frame being rendered: the SDK walks its ping pong buffer
+    // indices here, so the ray traced path calls this once per frame before its passes read them.
+    void setFrameIndex(uint32 frameIndex);
+
+    // The constants of the frame being rendered, as the sampling shaders read them.
+    [[nodiscard]] RtxdiConstants buildConstants() const;
+
+    // The spatial resampling offsets, two normalized floats per entry: the SDK fills the table once,
+    // the prepare step uploads it to the offsets buffer.
+    [[nodiscard]] const FVector<float>& neighborOffsets() const noexcept { return m_neighborOffsets; }
+
     [[nodiscard]] rtxdi::ImportanceSamplingContext& context() noexcept { return *m_context; }
     [[nodiscard]] const rtxdi::ImportanceSamplingContext& context() const noexcept { return *m_context; }
 
@@ -63,5 +90,6 @@ namespace gfx
     uint32 m_renderHeight      = 0;
     uint32 m_localLightCount   = 0;
     uint32 m_infiniteLightCount = 0;
+    FVector<float> m_neighborOffsets;
   };
 }

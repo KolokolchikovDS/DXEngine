@@ -76,11 +76,48 @@ namespace gfx
                                                    * reservoirParameters.reservoirArrayPitch
                                                    * rtxdi::c_NumReSTIRDIReservoirBuffers);
 
+    // The spatial resampling offsets: the SDK fills the table once as signed bytes and the shaders
+    // read it as normalized float pairs.
+    FVector<uint8> offsetBytes(static_cast<size_t>(m_sizes.neighborOffsetCount) * 2);
+    rtxdi::FillNeighborOffsetBuffer(offsetBytes.data(), m_sizes.neighborOffsetCount);
+
+    m_neighborOffsets.resize(offsetBytes.size());
+    for (size_t index = 0; index < offsetBytes.size(); ++index)
+    {
+      const auto signedByte    = static_cast<int8>(offsetBytes[index]);
+      m_neighborOffsets[index] = std::clamp(static_cast<float>(signedByte) / 127.0f, -1.0f, 1.0f);
+    }
+
     // The local light PDF texture holds one pixel per light, laid out along a Z curve, and its full
     // mip chain is what the presampling pass descends.
     rtxdi::ComputePdfTextureSize(localLightCount,
                                  m_sizes.localLightPdfWidth,
                                  m_sizes.localLightPdfHeight,
                                  m_sizes.localLightPdfMipLevels);
+  }
+
+  void gfx::CRtxdiManager::setFrameIndex(uint32 frameIndex)
+  {
+    CHECK_MSG(valid(), "The RTXDI sampling context has to exist before its frame index moves");
+
+    m_context->GetReSTIRDIContext().SetFrameIndex(frameIndex);
+  }
+
+  gfx::RtxdiConstants gfx::CRtxdiManager::buildConstants() const
+  {
+    CHECK_MSG(valid(), "The RTXDI sampling context has to exist before its constants are built");
+
+    const auto& diContext = m_context->GetReSTIRDIContext();
+
+    RtxdiConstants constants{};
+    constants.runtimeParams                     = diContext.GetRuntimeParams();
+    constants.lightBufferParams                 = m_context->GetLightBufferParameters();
+    constants.restirDIReservoirBufferParams     = diContext.GetReservoirBufferParameters();
+    constants.initialSamplingParams             = diContext.GetInitialSamplingParameters();
+    constants.spatioTemporalResamplingParams    = diContext.GetSpatioTemporalResamplingParameters();
+    constants.enableResampling                  = 1;
+    constants.inputBufferIndex                  = diContext.GetBufferIndices().temporalResamplingInputBufferIndex;
+    constants.outputBufferIndex                 = diContext.GetBufferIndices().initialSamplingOutputBufferIndex;
+    return constants;
   }
 }

@@ -113,7 +113,8 @@ namespace
           {
             if constexpr (std::is_same_v<TBindingItem, nvrhi::BindingSetItem>)
             {
-              auto textureHandle = resources.textureHandle(resourceDesc.texture);
+              auto textureHandle = resourceDesc.prevFrame ? resources.textureHandlePrev(resourceDesc.texture)
+                                                          : resources.textureHandle(resourceDesc.texture);
               if (resourceDesc.mipSlice == c_allMips)
                 return nvrhi::BindingSetItem::Texture_SRV(slots.srv++, textureHandle);
               const nvrhi::TextureSubresourceSet mipSlice{resourceDesc.mipSlice, 1, 0, resourceDesc.arraySlices};

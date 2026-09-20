@@ -374,4 +374,19 @@ void gfx::CTextureManager::refreshRtxdi(const CRtxdiManager& rtxdi)
   pdfDesc.keepInitialState = true;
 
   m_textures.insert_or_assign(ETextureInstance::RtxdiLocalLightPdf, CTexture(m_device, pdfDesc, 1));
+
+  // The resampled direct lighting: one RGBA16_FLOAT texel per render pixel, written by the fused
+  // resampling pass of the frame and read by that same frame's shading.
+  auto rtDiLightingDesc = nvrhi::TextureDesc{};
+  rtDiLightingDesc.width            = rtxdi.renderWidth();
+  rtDiLightingDesc.height           = rtxdi.renderHeight();
+  rtDiLightingDesc.format           = nvrhi::Format::RGBA16_FLOAT;
+  rtDiLightingDesc.debugName        = "RTXDI DI Lighting";
+  rtDiLightingDesc.isRenderTarget   = false;
+  rtDiLightingDesc.isUAV            = true;
+  rtDiLightingDesc.clearValue       = nvrhi::Color(0.0f);
+  rtDiLightingDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  rtDiLightingDesc.keepInitialState = true;
+
+  m_textures.insert_or_assign(ETextureInstance::RtDiLighting, CTexture(m_device, rtDiLightingDesc, 1));
 }

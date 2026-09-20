@@ -33,13 +33,15 @@ import Engine.Graphics.ScreenSpaceTextPassRegistry;
 import Engine.Graphics.CompositePassRegistry;
 import Engine.Graphics.RtSmokePassRegistry;
 import Engine.Graphics.RtShadowPassRegistry;
+import Engine.Graphics.RtDiPassRegistry;
 import Engine.Graphics.GBufferDebugPassRegistry;
 import Engine.Graphics.DeferredShadingPassRegistry;
 import Engine.Graphics.RtScene;
+import Engine.Graphics.Rtxdi;
 
 namespace gfx
 {
-  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager, const CRtScene& rtScene)
+  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager, const CRtScene& rtScene, CRtxdiManager& rtxdi)
   {
     // Atmosphere lookup tables first: the sky background, the environment bake and anything
     // else that reads the sky sample them.
@@ -103,6 +105,11 @@ namespace gfx
     // structure to trace: the pass itself also checks the frame's flag.
     if (rtScene.valid())
       registerRtShadowPass(builder, frameGraph, rtScene);
+
+    // The resampled direct light reads the same structure and lands right next to it: it samples the
+    // lights for every pixel of the G-buffer and leaves the result for the shading below.
+    if (rtxdi.valid())
+      registerRtDiPass(builder, frameGraph, rtxdi);
 
     // The lighting step of the deferred path lands between the last opaque geometry and the copy the
     // transmissive materials read.

@@ -194,6 +194,7 @@ struct FrameData
   FLOAT2 padding3;
   UINT32 upscalerEnabled; // 1 while a temporal upscaler owns the final color (tonemap reads its output)
   UINT32 rtShadowsEnabled; // 0 = sun shadows come from the cascades, 1 = from the ray traced shadow pass
+  UINT32 rtDiEnabled;      // 0 = the shading lights the scene itself, 1 = it reads the resampled direct light
   FLOAT2 outputResolution; // display (post-upscale) resolution
   FLOAT2 padding5;
   SunCascadeData sunCascades[SUN_CASCADE_COUNT];

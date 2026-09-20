@@ -31,7 +31,7 @@ namespace
   // stages join here as they land.
   bool usesRayTracing(const core::RenderPayload& payload)
   {
-    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled;
+    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled || payload.rtDiEnabled;
   }
 }
 
@@ -60,11 +60,16 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
   {
     m_rtScene.ensureCapacity(m_deviceManager.rhiDevice(), 0);
     m_renderResources.setAccelStruct(EAccelStructInstance::SceneTlas, m_rtScene.tlas());
+
+    // The resampling resources are created with the renderer rather than on the first traced frame:
+    // building a pass resolves its bindings right away, so everything its descriptor names has to
+    // exist before it registers. The pass itself skips its work while the ray traced path is off.
+    ensureRtxdi();
   }
 
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager, m_shaderFactory};
 
-  registerRenderPasses(builder, m_frameGraph, m_dlssManager, m_rtScene);
+  registerRenderPasses(builder, m_frameGraph, m_dlssManager, m_rtScene, m_rtxdi);
 
   m_dlssManager.setDevice(m_deviceManager.nativeDevice().get());
 }
@@ -143,6 +148,11 @@ void gfx::CRenderer::beginFrame()
   core::ProfileCpu pf(__FUNCTION__, c_gfxColor);
   m_frameIndex = m_frameManager.beginFrame();
   m_renderResources.beginFrame(m_frameIndex);
+
+  // The resampling context walks its ping pong buffer indices per frame: the passes read the result
+  // from the constants they upload later in the frame.
+  if (m_rtxdi.valid())
+    m_rtxdi.setFrameIndex(static_cast<uint32>(m_frameIndex));
   m_frameGraph.resize();
 }
 
@@ -187,7 +197,8 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.cullingFlags           = renderInfo.cullingFlags;
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
-  context.rtShadowsEnabled       = renderInfo.rtShadowsEnabled;
+  context.rtShadowsEnabled      = renderInfo.rtShadowsEnabled;
+  context.rtDiEnabled           = renderInfo.rtDiEnabled;
   context.cloudShadowsEnabled    = renderInfo.cloudShadowsEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 

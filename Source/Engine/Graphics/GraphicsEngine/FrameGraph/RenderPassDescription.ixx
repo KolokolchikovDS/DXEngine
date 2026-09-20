@@ -63,6 +63,10 @@ export namespace gfx
     EAccelStructInstance accelStruct = EAccelStructInstance::Undefined;
     uint32 mipSlice            = c_allMips;
     uint32 arraySlices         = 1;
+
+    // Binds the previous frame's copy of a frame sliced target: the frame managers keep one slice per
+    // frame in flight, and the temporal resampling reads the slice the frame before this one filled.
+    bool prevFrame             = false;
   };
 
   class CRenderPassDesc
@@ -176,6 +180,15 @@ export namespace gfx
   constexpr ResourceDesc textureSrvDesc(ETextureInstance texture)
   {
     return ResourceDesc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture, .texture = texture};
+  }
+
+  // The previous frame's copy of a frame sliced texture, for the passes that resample against what the
+  // frame before this one produced.
+  constexpr ResourceDesc texturePrevSrvDesc(ETextureInstance texture)
+  {
+    ResourceDesc desc{.size = 0, .slotType = EResourceSlotType::ShaderResource, .type = EResourceType::Texture, .texture = texture};
+    desc.prevFrame = true;
+    return desc;
   }
 
   // Single mip view: the pyramid passes read one level and write another, so no mip is bound as a

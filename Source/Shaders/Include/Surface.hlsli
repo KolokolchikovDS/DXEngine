@@ -260,6 +260,19 @@ float sampleRayTracedSunShadow(float3 positionW)
   return g_rtShadow.SampleLevel(g_linearClampSampler, saturate(screenUv), 0.0f);
 }
 
+// The direct light the resampling pass of this frame produced: the pass wrote one texel per render
+// pixel, and the shaded point IS the pixel it came from, so the lookup projects the point back to its
+// pixel exactly as the traced shadow lookup does.
+float3 sampleResampledDirectLight(float3 positionW)
+{
+  const float4 clip = mul(float4(positionW, 1.0f), g_frameData.renderCamera.viewProj);
+  if (clip.w <= 0.0f)
+    return 0.0f;
+
+  const float2 screenUv = float2(clip.x / clip.w * 0.5f + 0.5f, 0.5f - clip.y / clip.w * 0.5f);
+  return g_rtDiLighting.SampleLevel(g_linearClampSampler, saturate(screenUv), 0.0f).rgb;
+}
+
 // Shading of one surface: the environment, the transmitted part of a transmissive material, the sun
 // with its cascades and the local lights, and the cloud layer's share of the sun. The forward pixel
 // shader and the deferred shading pass both call this over the same SurfaceData - one implementation
@@ -313,10 +326,14 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale)
                                       float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
                                       g_frameData.cloudShadowExtent,
                                       g_frameData.cloudShadowsEnabled != 0);
-  float3 direct = calcDirectLighting(
-      surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, positionW, g_frameData.sun, g_frameData.lights,
-      g_frameData.lightCount, g_frameData.renderMode, sunShadowFactor, g_frameData.localShadowCasters,
-      g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
+  // The resampled direct light replaces the whole direct term while it is on: the sun, its shadow and
+  // the local lights are what the resampling pass already accounted for.
+  float3 direct = g_frameData.rtDiEnabled != 0
+                      ? sampleResampledDirectLight(positionW)
+                      : calcDirectLighting(
+                            surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, positionW, g_frameData.sun, g_frameData.lights,
+                            g_frameData.lightCount, g_frameData.renderMode, sunShadowFactor, g_frameData.localShadowCasters,
+                            g_frameData.localShadowCasterCount, g_localShadowAtlas, g_shadowSampler);
 
   return composeShadedColor(direct, ambient, surface.emissive, surface.alpha);
 }

@@ -34,6 +34,9 @@ Texture2D<float4> g_sceneColorCopy : register(t10);
 StructuredBuffer<float> g_hzbPrev : register(t11);
 Texture2D<float> g_cloudShadowMap : register(t12);
 Texture2D<float> g_rtShadow : register(t13);
+// The direct light of the resampled path, read instead of shading the sun and the local lights while
+// the resampling is on.
+Texture2D<float4> g_rtDiLighting : register(t14);
 
 SamplerState g_linearSampler : register(s0);
 SamplerState g_linearClampSampler : register(s1);

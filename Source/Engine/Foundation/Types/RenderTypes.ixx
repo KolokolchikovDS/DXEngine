@@ -347,6 +347,10 @@ export namespace core
     bool cloudShadowsEnabled = true;
     // The ray traced lighting path: sun shadows come from RtShadowPass instead of the cascades.
     bool rtShadowsEnabled = false;
+
+    // The resampled direct light of the ray traced path: the shading reads the lighting the resampling
+    // pass leaves instead of shading the sun and the local lights itself.
+    bool rtDiEnabled = false;
   };
 
   struct DebugInfoData

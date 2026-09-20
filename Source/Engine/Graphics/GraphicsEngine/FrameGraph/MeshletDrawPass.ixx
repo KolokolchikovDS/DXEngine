@@ -57,6 +57,7 @@ namespace gfx
               .addResource(structuredBufferSrvDesc(EBufferInstance::HzbPrev))
               .addResource(textureSrvDesc(ETextureInstance::CloudShadowMap))
               .addResource(textureSrvDesc(ETextureInstance::RtShadow))
+              .addResource(textureSrvDesc(ETextureInstance::RtDiLighting))
               .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
               .addResource(samplerDesc(ESamplerInstance::PointWrap))

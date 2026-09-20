@@ -45,6 +45,9 @@ Texture2D<float4> g_sceneColorCopy : register(t13);
 StructuredBuffer<float> g_hzbPrev : register(t14);
 Texture2D<float> g_cloudShadowMap : register(t15);
 Texture2D<float> g_rtShadow : register(t16);
+// The direct light of the resampled path, read instead of shading the sun and the local lights while
+// the resampling is on.
+Texture2D<float4> g_rtDiLighting : register(t17);
 
 // The shared surface evaluation reads the bindings above (materials, the texture table, the samplers,
 // the SSAO history and the HZB), so it is included once they are declared.

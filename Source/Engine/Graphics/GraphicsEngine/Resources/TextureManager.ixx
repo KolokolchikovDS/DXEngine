@@ -48,6 +48,10 @@ namespace gfx
     // from the render size.
     RtxdiLocalLightPdf,
 
+    // The direct lighting the resampling produces (render-sized): the scene shading reads it instead
+    // of shading the sun and the local lights itself while the resampled direct light is on.
+    RtDiLighting,
+
     // XeGTAO working set (render-sized, resized together with SsaoHistory):
     // linearized view-space depth pyramid (5 mips), packed AO terms and edges.
     XegtaoDepth,

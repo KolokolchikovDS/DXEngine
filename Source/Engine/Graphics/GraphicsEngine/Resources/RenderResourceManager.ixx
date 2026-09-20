@@ -87,6 +87,20 @@ namespace gfx
     }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     const FVector<GpuRtLightInfo>& rtxdiLights() const noexcept { return m_uploader.rtxdiLights(); }
+
+    // The frame index the resource handles resolve to: the temporal passes address the same ring slot
+    // the uploader of this frame wrote.
+    [[nodiscard]] size_t frameIndex() const noexcept { return m_frameIndex; }
+
+    // Writes CPU data into one frame copy of a buffer owned by the buffer manager: the passes that
+    // fill their own inputs (the light buffer, the resampling constants) write through this. `count` is
+    // a number of elements, matching the buffer's own update functions.
+    void updateBuffer(nvrhi::CommandListHandle cmdList, EBufferInstance buffer, size_t frameIndex, const void* data, size_t count) const
+    {
+      m_bufferManager.updateData(cmdList, buffer, frameIndex, data, count);
+    }
+
+    nvrhi::TextureHandle textureHandlePrev(ETextureInstance texture) const;
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const { return m_assetAllocator.textureHandle(id); }
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;
     nvrhi::rt::AccelStructHandle accelStructHandle(EAccelStructInstance instance) const

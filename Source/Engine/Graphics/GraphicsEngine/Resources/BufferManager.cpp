@@ -278,6 +278,11 @@ void gfx::CBufferManager::refreshRtxdi(const CRtxdiManager& rtxdi)
     m_buffers.insert_or_assign(key, std::move(buffer));
   };
 
+  // The per frame constants of the resampling passes, one block per frame in flight like the frame
+  // data itself.
+  inserter(EBufferInstance::RtxdiConstants,
+           CBuffer{m_device, EBufferType::Constant, "RTXDI Constants", 1, sizeof(RtxdiConstants), core::c_numFlyFrames});
+
   // One element per light per frame copy, rewritten by the prepare pass every frame and read back by
   // index from the sampling shaders.
   inserter(EBufferInstance::RtxdiLightData,

@@ -145,6 +145,7 @@ std::optional<int32> app::CApplication::go()
   m_sceneMenu.setScenes(m_assetManager.availableScenes());
   m_sceneMenu.selectPreferred(demoSceneName());
   m_flow = EAppFlow::Menu;
+  // TEMP-AUTOLOAD
 
   while (true)
   {
@@ -394,7 +395,8 @@ void app::CApplication::gameLoop()
       .sun                = m_sun,
       .ssaoEnabled        = m_ssaoSettings.enabled(),
       .cloudShadowsEnabled = m_cloudShadowSettings.enabled(),
-      .rtShadowsEnabled   = m_renderMode.rtPathEnabled()};
+      .rtShadowsEnabled   = m_renderMode.rtPathEnabled(),
+      .rtDiEnabled        = m_renderMode.rtPathEnabled()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();

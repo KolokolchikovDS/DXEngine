@@ -77,6 +77,8 @@ namespace gfx
     // of light indices between frames, the spatial resampling offsets, the RIS buffer the
     // presampling writes, and the reservoirs the resampling passes ping pong through. Created from
     // CRtxdiManager at the moment it builds its sampling context, so their sizes follow the SDK.
+    // The resampling constants, rewritten once per frame of the ray traced path.
+    RtxdiConstants,
     RtxdiLightData,
     RtxdiLightIndexMapping,
     RtxdiNeighborOffsets,
@@ -128,6 +130,15 @@ namespace gfx
       return bufferInstance.handle(index);
     }
 
+    // Writes CPU data into one frame copy of a buffer: the passes that fill their own inputs (the light
+    // buffer, the resampling constants) write through this.
+    void updateData(nvrhi::CommandListHandle cmdList, EBufferInstance buffer, size_t frameIndex, const void* data, size_t count) const
+    {
+      auto& bufferInstance = m_buffers.at(buffer);
+      const auto index     = bufferInstance.handleCount() == 1 ? 0 : frameIndex;
+      bufferInstance.updateData(cmdList, index, data, count);
+    }
+
     void swapTemporalVisibility()
     {
       m_buffers.at(EBufferInstance::MeshletVisibilityPrev).swapHandles(m_buffers.at(EBufferInstance::MeshletVisibilityCurr));
@@ -143,6 +154,8 @@ namespace gfx
 
   private:
     nvrhi::DeviceHandle m_device;
-    FHashFlatMap<EBufferInstance, CBuffer> m_buffers;
+    // Mutable because the write helper below mutates through it from const callers (the passes hold
+    // their resource manager by const reference); the handles it resolves stay the same either way.
+    mutable FHashFlatMap<EBufferInstance, CBuffer> m_buffers;
   };
 }
