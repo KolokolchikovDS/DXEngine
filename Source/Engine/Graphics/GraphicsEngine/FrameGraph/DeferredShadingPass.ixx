@@ -20,8 +20,16 @@ namespace gfx
   {
     constexpr auto renderPassInstance = ERenderPassInstance::DeferredShading;
 
+    // The pass binds its own framebuffer - the lit scene color and the normal guide, no depth - so the
+    // pipeline has to be built for those targets: a mismatch with the bound attachments makes the
+    // backend drop the draw, and the geometry would keep whatever the frame held before.
+    nvrhi::FramebufferInfo shadingFramebufferInfo{};
+    shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA16_FLOAT);
+    shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA8_UNORM);
+
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "DeferredShading"};
     passDesc.setUseBindlessTextures(true)
+            .setFramebufferInfoOverride(shadingFramebufferInfo)
             .addResource(constantBufferDesc(EBufferInstance::FrameData))
             .addResource(textureSrvDesc(ETextureInstance::GBuffer0))
             .addResource(textureSrvDesc(ETextureInstance::GBuffer1))
