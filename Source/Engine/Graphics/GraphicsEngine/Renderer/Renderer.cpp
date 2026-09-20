@@ -182,7 +182,17 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
     const size_t builtBlas   = m_renderResources.buildPendingMeshBlas(rtList, RT_MESH_BLAS_BUILDS_PER_FRAME);
     const size_t pendingBlas = m_renderResources.pendingMeshBlas();
     if (pendingBlas > 0)
+    {
       m_meshBlasComplete = false;
+      // Until the last mesh has its structure the ray traced view has nothing to trace, so it says
+      // how far the catch-up got instead of leaving a screen full of misses unexplained.
+      if ((m_frameIndex % 60) == 0)
+        logInfo("Ray tracing scene: ",
+                static_cast<uint64>(m_renderResources.meshCount() - pendingBlas),
+                " of ",
+                static_cast<uint64>(m_renderResources.meshCount()),
+                " mesh structures built");
+    }
     else if (!m_meshBlasComplete)
     {
       m_meshBlasComplete = true;
