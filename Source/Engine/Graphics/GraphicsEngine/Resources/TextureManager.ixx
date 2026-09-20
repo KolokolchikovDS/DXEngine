@@ -7,6 +7,7 @@ export module Engine.Graphics.TextureManager;
 import Engine.Graphics.Texture;
 import Engine.Graphics.Utils;
 import Engine.Graphics.RHI.DX12.FrameManager;
+import Engine.Graphics.Rtxdi;
 import Engine.Foundation.CoreTypes;
 
 namespace gfx
@@ -41,6 +42,11 @@ namespace gfx
     // Sun shadow factor of the ray traced path (render-sized): 1 where the sun reaches the surface,
     // 0 where something opaque stands in the way. Traced and consumed within the same frame.
     RtShadow,
+
+    // RTXDI local light importance sampling PDF: one texel per local light, laid out along a Z curve,
+    // with the full mip chain the presampling descent walks. Sized from the sampling context, not
+    // from the render size.
+    RtxdiLocalLightPdf,
 
     // XeGTAO working set (render-sized, resized together with SsaoHistory):
     // linearized view-space depth pyramid (5 mips), packed AO terms and edges.
@@ -251,6 +257,11 @@ namespace gfx
 
     nvrhi::IFramebuffer* sunShadowFramebuffer() const noexcept { return m_sunShadowFramebuffer.Get(); }
     nvrhi::IFramebuffer* localShadowFramebuffer() const noexcept { return m_localShadowFramebuffer.Get(); }
+
+    // (Re)creates the RTXDI textures for the sizes the sampling context reports. Called whenever
+    // CRtxdiManager builds its context - the first time the ray traced path runs and again after a
+    // render resize, because the PDF layout is tied to the light set and the context.
+    void refreshRtxdi(const CRtxdiManager& rtxdi);
   
   private:
     nvrhi::DeviceHandle m_device;

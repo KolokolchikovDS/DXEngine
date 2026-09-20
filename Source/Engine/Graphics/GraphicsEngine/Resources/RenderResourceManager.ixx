@@ -11,6 +11,7 @@ export import Engine.Graphics.AccelStructManager;
 export import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.GpuAssetAllocator;
+import Engine.Graphics.Rtxdi;
 import Engine.Graphics.SceneUploader;
 export import Engine.Graphics.GpuCountersReadback;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
@@ -76,6 +77,14 @@ namespace gfx
     RtGeometryOffsets rtGeometryOffsets(core::CGpuMeshId id) const { return m_assetAllocator.meshRtOffsets(id); }
     nvrhi::IFramebuffer* sunShadowFramebuffer() const { return m_textureManager.sunShadowFramebuffer(); }
     nvrhi::IFramebuffer* localShadowFramebuffer() const { return m_textureManager.localShadowFramebuffer(); }
+
+    // Rebuilds everything the RTXDI sampling pipeline owns for a freshly created sampling context:
+    // its buffers and its PDF textures. Nothing here exists while the raster path is in charge.
+    void refreshRtxdi(const CRtxdiManager& rtxdi)
+    {
+      m_bufferManager.refreshRtxdi(rtxdi);
+      m_textureManager.refreshRtxdi(rtxdi);
+    }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     nvrhi::TextureHandle textureHandle(core::CGpuTextureId id) const { return m_assetAllocator.textureHandle(id); }
     nvrhi::SamplerHandle samplerHandle(ESamplerInstance) const;

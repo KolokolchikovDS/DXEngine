@@ -17,6 +17,11 @@
 
 #define MAX_LIGHTS 64
 
+// RTXDI light buffer capacity: the local pool holds the light fixtures the scene publishes (the
+// emissive mesh triangles will join the same pool), the infinite pool the sun and the sky dome.
+#define RTXDI_MAX_LOCAL_LIGHTS MAX_LIGHTS
+#define RTXDI_MAX_INFINITE_LIGHTS 2
+
 // Sun CSM: 2x2 atlas tiles; cascade box fitted per view slice, texel-snapped.
 #define SUN_CASCADE_COUNT 4
 

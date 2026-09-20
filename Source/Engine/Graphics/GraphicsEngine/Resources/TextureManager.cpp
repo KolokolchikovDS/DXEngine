@@ -6,6 +6,8 @@ module;
 #include <algorithm>
 module Engine.Graphics.TextureManager;
 
+import Engine.Graphics.Rtxdi;
+
 
 namespace
 {
@@ -348,4 +350,28 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
                                         .setDepthAttachment(m_textures.at(ETextureInstance::LocalShadowAtlas).handle(0));
   m_localShadowFramebuffer        = m_device->createFramebuffer(localShadowFramebufferDesc);
   CHECK_MSG(m_localShadowFramebuffer, "Failed to create local shadow framebuffer")
+}
+
+void gfx::CTextureManager::refreshRtxdi(const CRtxdiManager& rtxdi)
+{
+  CHECK_MSG(rtxdi.valid(), "The RTXDI sampling context has to exist before its textures are created");
+
+  const auto& sizes = rtxdi.resourceSizes();
+
+  // The local light PDF: one texel per light, laid out along a Z curve, and the full mip chain the
+  // presampling pass descends. Float32 keeps the light fluxes readable after the box downsampling
+  // steps that build the chain.
+  auto pdfDesc = nvrhi::TextureDesc{};
+  pdfDesc.width            = sizes.localLightPdfWidth;
+  pdfDesc.height           = sizes.localLightPdfHeight;
+  pdfDesc.mipLevels        = sizes.localLightPdfMipLevels;
+  pdfDesc.format           = nvrhi::Format::R32_FLOAT;
+  pdfDesc.debugName        = "RTXDI Local Light PDF";
+  pdfDesc.isRenderTarget   = false;
+  pdfDesc.isUAV            = true;
+  pdfDesc.clearValue       = nvrhi::Color(0.0f);
+  pdfDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  pdfDesc.keepInitialState = true;
+
+  m_textures.insert_or_assign(ETextureInstance::RtxdiLocalLightPdf, CTexture(m_device, pdfDesc, 1));
 }

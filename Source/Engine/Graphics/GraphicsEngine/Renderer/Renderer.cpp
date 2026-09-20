@@ -1,6 +1,7 @@
 module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
+#include <Shared/SharedConstants.h>
 #include <cmath>
 module Engine.Graphics.Renderer;
 
@@ -109,8 +110,32 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   if (m_rtScene.ensureCapacity(m_deviceManager.rhiDevice(), renderInfo.instanceTransforms.size()))
     m_renderResources.setAccelStruct(EAccelStructInstance::SceneTlas, m_rtScene.tlas());
 
+  // The RTXDI resampling resources follow the sampling context, and the SDK ties that context to the
+  // render size and the light set: they are built when the ray traced path first runs and rebuilt
+  // when either changes. The raster path never allocates any of it.
+  if (m_rtScene.valid() && usesRayTracing(renderInfo))
+    ensureRtxdi();
+
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
+}
+
+void gfx::CRenderer::ensureRtxdi()
+{
+  const auto renderWidth  = static_cast<uint32>(m_frameManager.renderWidth());
+  const auto renderHeight = static_cast<uint32>(m_frameManager.renderHeight());
+  if (renderWidth == 0 || renderHeight == 0)
+    return;
+
+  if (m_rtxdi.valid() && m_rtxdi.renderWidth() == renderWidth && m_rtxdi.renderHeight() == renderHeight)
+    return;
+
+  m_rtxdi.initialize(renderWidth, renderHeight, RTXDI_MAX_LOCAL_LIGHTS, RTXDI_MAX_INFINITE_LIGHTS);
+  m_renderResources.refreshRtxdi(m_rtxdi);
+
+  logInfo("RTXDI resampling context: ", renderWidth, "x", renderHeight,
+          " render size, ", RTXDI_MAX_LOCAL_LIGHTS, " local and ", RTXDI_MAX_INFINITE_LIGHTS, " infinite lights,",
+          " reservoir buffer ", m_rtxdi.resourceSizes().diReservoirBytes >> 20, " MB");
 }
 
 void gfx::CRenderer::beginFrame()

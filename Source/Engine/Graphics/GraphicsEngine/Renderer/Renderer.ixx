@@ -11,6 +11,7 @@ import Engine.Graphics.RenderResourceManager;
 import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.DLSS;
 import Engine.Graphics.RtScene;
+import Engine.Graphics.Rtxdi;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -52,12 +53,17 @@ namespace gfx
     void beginFrame();
     void drawFrame(const core::RenderPayload&);
 
+    // Builds the RTXDI sampling context and the resources that follow it when the ray traced path
+    // runs for a render size or light set the context does not cover yet.
+    void ensureRtxdi();
+
     
     CDlssManager m_dlssManager;
     dx12::CD3D12DeviceManager m_deviceManager;
     dx12::CD3D12FrameManager m_frameManager;
     CShaderFactory m_shaderFactory;
     CRtScene m_rtScene;
+    CRtxdiManager m_rtxdi;
     CRenderResourceManager m_renderResources;
     CFrameGraph m_frameGraph;
     
