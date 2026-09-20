@@ -23,7 +23,9 @@ namespace dx12
   CD3D12NativeFactory::CD3D12NativeFactory()
   {
     // enable debug layer
-#if defined(_DEBUG)
+    // The layers are on in the two configurations the rendering work is verified in, so a Debug and a
+    // RelWithDebInfo build both validate; a shipping Release build leaves them out.
+#if defined(_DEBUG) || defined(ENGINE_CONFIG_RELWITHDEBINFO)
     HRESULT hr;
     nvrhi::RefCountPtr<ID3D12Debug> debugInterface;
     hr = D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface));
