@@ -2,6 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
 #include <Shared/SharedConstants.h>
+#include <algorithm>
 #include <cmath>
 module Engine.Graphics.Renderer;
 
@@ -119,27 +120,37 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   // render size and the light set: they are built when the ray traced path first runs and rebuilt
   // when either changes. The raster path never allocates any of it.
   if (m_rtScene.valid() && usesRayTracing(renderInfo))
-    ensureRtxdi();
+    ensureRtxdi(renderInfo.lights.size());
 
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
 }
 
-void gfx::CRenderer::ensureRtxdi()
+void gfx::CRenderer::ensureRtxdi(size_t frameLightCount)
 {
   const auto renderWidth  = static_cast<uint32>(m_frameManager.renderWidth());
   const auto renderHeight = static_cast<uint32>(m_frameManager.renderHeight());
   if (renderWidth == 0 || renderHeight == 0)
     return;
 
-  if (m_rtxdi.valid() && m_rtxdi.renderWidth() == renderWidth && m_rtxdi.renderHeight() == renderHeight)
+  // The sampling context is a function of the render size and of the light set: the light buffer
+  // layout, the sampling pdfs and the reservoir sizes all follow from its static parameters. A frame
+  // whose lights do not fit the context rebuilds it instead of bending the layout, because the layout
+  // has to line up with what the uploader stages: the frame's local lights first, the sun right behind
+  // them - which is where the light buffer parameters place the infinite region the sun is sampled
+  // from. A context built for more lights than the frame has leaves the sun in the local region and
+  // the infinite slot empty, and then nothing of the sun reaches the image at all.
+  const uint32 localLightCount = static_cast<uint32>(std::clamp<size_t>(frameLightCount, 1, RTXDI_MAX_LOCAL_LIGHTS));
+
+  if (m_rtxdi.valid() && m_rtxdi.renderWidth() == renderWidth && m_rtxdi.renderHeight() == renderHeight &&
+      m_rtxdi.localLightCount() == localLightCount)
     return;
 
-  m_rtxdi.initialize(renderWidth, renderHeight, RTXDI_MAX_LOCAL_LIGHTS, RTXDI_MAX_INFINITE_LIGHTS);
+  m_rtxdi.initialize(renderWidth, renderHeight, localLightCount, RTXDI_MAX_INFINITE_LIGHTS);
   m_renderResources.refreshRtxdi(m_rtxdi);
 
   logInfo("RTXDI resampling context: ", renderWidth, "x", renderHeight,
-          " render size, ", RTXDI_MAX_LOCAL_LIGHTS, " local and ", RTXDI_MAX_INFINITE_LIGHTS, " infinite lights,",
+          " render size, ", localLightCount, " local and ", RTXDI_MAX_INFINITE_LIGHTS, " infinite lights,",
           " reservoir buffer ", m_rtxdi.resourceSizes().diReservoirBytes >> 20, " MB");
 }
 

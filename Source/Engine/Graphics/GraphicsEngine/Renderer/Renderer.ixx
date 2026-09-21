@@ -1,5 +1,6 @@
 module;
 #include <Windows.h>
+#include <Shared/SharedConstants.h>
 export module Engine.Graphics.Renderer;
 
 import Engine.Graphics.FrameGraph;
@@ -53,9 +54,10 @@ namespace gfx
     void beginFrame();
     void drawFrame(const core::RenderPayload&);
 
-    // Builds the RTXDI sampling context and the resources that follow it when the ray traced path
-    // runs for a render size or light set the context does not cover yet.
-    void ensureRtxdi();
+    // Builds the RTXDI sampling context and the resources that follow it when the ray traced path runs
+    // for a render size or light set the context does not cover yet. The default covers the lights the
+    // engine can publish, which is what the context is created with before a frame has been seen.
+    void ensureRtxdi(size_t frameLightCount = RTXDI_MAX_LOCAL_LIGHTS);
 
     
     CDlssManager m_dlssManager;
