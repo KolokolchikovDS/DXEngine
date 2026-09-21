@@ -52,6 +52,13 @@ Texture2D<float2> g_motionVectors : register(t11);
 StructuredBuffer<GpuMaterialData> g_materials : register(t12);
 RaytracingAccelerationStructure g_sceneTlas : register(t13);
 
+// The instance table and the geometry the visibility ray reads when it has to alpha test what it hit:
+// one element per scene instance (its material index and the mesh's byte offsets), then the shared
+// vertex and index data.
+StructuredBuffer<GpuRtInstanceData> g_rtInstanceData : register(t14);
+ByteAddressBuffer g_rtVertices : register(t15);
+ByteAddressBuffer g_rtIndices : register(t16);
+
 // ---- Resampling outputs ----
 
 RWStructuredBuffer<RTXDI_PackedDIReservoir> g_rtxdiReservoirs : register(u0);
