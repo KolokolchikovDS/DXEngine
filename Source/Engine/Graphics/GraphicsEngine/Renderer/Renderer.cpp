@@ -150,9 +150,13 @@ void gfx::CRenderer::beginFrame()
   m_renderResources.beginFrame(m_frameIndex);
 
   // The resampling context walks its ping pong buffer indices per frame: the passes read the result
-  // from the constants they upload later in the frame.
+  // from the constants they upload later in the frame. It wants a frame index that advances once per
+  // frame and not the swap chain's buffer index, which only ever takes two values: the context
+  // separates the random sequences of consecutive frames with it, and hashes it for the resampling's
+  // permutation pattern - a two-valued index repeats both every other frame.
+  ++m_frameCounter;
   if (m_rtxdi.valid())
-    m_rtxdi.setFrameIndex(static_cast<uint32>(m_frameIndex));
+    m_rtxdi.setFrameIndex(static_cast<uint32>(m_frameCounter));
   m_frameGraph.resize();
 }
 

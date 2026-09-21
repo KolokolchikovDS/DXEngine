@@ -69,6 +69,8 @@ namespace gfx
     
     EventHandler<int32, int32> m_windowsResizedEvent;
     size_t m_frameIndex = 0;
+    // Frames this renderer has submitted: the resampling context takes its frame index from here.
+    size_t m_frameCounter = 0;
     // The environment cubemaps are the sky, so they are baked on the first frame and again
     // whenever the sun moved far enough for the reflections to fall out of step with it.
     bool m_environmentBakePending = true;
