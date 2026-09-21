@@ -48,6 +48,13 @@ namespace gfx
 
     m_context = std::make_unique<rtxdi::ImportanceSamplingContext>(staticParameters);
 
+    // The pass that reads this context is fused: it samples the lights, resamples them and shades the
+    // winner in one dispatch (see RtDi.hlsl), which is the SDK's own "fused spatiotemporal" pipeline.
+    // The mode is not cosmetic - the SDK rotates its reservoir buffers along the pipeline it is told
+    // about, and a fused pass left on the separated schedule reads a buffer that is two frames old
+    // (and, on the first frames, one nothing has written).
+    m_context->GetReSTIRDIContext().SetResamplingMode(rtxdi::ReSTIRDI_ResamplingMode::FusedSpatiotemporal);
+
     // The index ranges the SDK samples light from: local lights first, then the infinite ones (the
     // sun and the sky), then the environment light. The frame copies sit behind each other inside a
     // pool, and RAB_LoadLightInfo resolves the copy from the light index and the frame parity.
