@@ -78,8 +78,9 @@ namespace gfx
     // indices here, so the ray traced path calls this once per frame before its passes read them.
     void setFrameIndex(uint32 frameIndex);
 
-    // The constants of the frame being rendered, as the sampling shaders read them.
-    [[nodiscard]] RtxdiConstants buildConstants() const;
+    // The constants of the frame being rendered, as the sampling shaders read them. The render mode
+    // decides which light stream the frame samples, the way it does for the raster path.
+    [[nodiscard]] RtxdiConstants buildConstants(uint32 renderMode) const;
 
     // The spatial resampling offsets, two normalized floats per entry: the SDK fills the table once,
     // the prepare step uploads it to the offsets buffer.

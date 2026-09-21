@@ -90,7 +90,7 @@ namespace gfx
       CHECK(!neighborOffsets.empty())
       resources.updateBuffer(cmdList, EBufferInstance::RtxdiNeighborOffsets, frameIndex, neighborOffsets.data(), neighborOffsets.size() / 2);
 
-      const auto constants = rtxdi.buildConstants();
+      const auto constants = rtxdi.buildConstants(context.renderMode);
       resources.updateBuffer(cmdList, EBufferInstance::RtxdiConstants, frameIndex, &constants, 1);
 
       auto state = createComputeState(pass);

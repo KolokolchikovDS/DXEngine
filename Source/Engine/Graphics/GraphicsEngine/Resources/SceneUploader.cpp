@@ -446,6 +446,12 @@ void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderI
 {
   m_rtxdiLights.clear();
 
+  // The render mode picks the class of lights this frame shades with, exactly as the raster path does
+  // (day: the sun alone, night: the local lights alone, see calcDirectLighting). The other class is
+  // staged with no radiance, and the resampling constants drop its stream, so nothing of it can reach
+  // the image - a light that is off must not be sampled, weighted or shadowed.
+  const bool isNight = renderInfo.renderMode == RENDER_MODE_NIGHT;
+
   // The engine lights are points or spots with a position and a finite power: the light buffer carries
   // them as spheres and cones. The intensity scales the colour the sampling works with, and doubles as
   // the light's scalar power for the importance weights.
@@ -453,7 +459,7 @@ void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderI
   for (uint32 idx = 0; idx < localLightCount; ++idx)
   {
     const auto& light = renderInfo.lights[idx];
-    const float intensity = light.directionAndIntensity.w();
+    const float intensity = isNight ? light.directionAndIntensity.w() : 0.0f;
     const bool isSpot = static_cast<uint32>(light.typeAndAngles.y()) == static_cast<uint32>(LIGHT_TYPE_SPOT);
 
     GpuRtLightInfo gpuLight{};
@@ -475,7 +481,7 @@ void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderI
 
   // The sun closes the list: the light buffer's infinite region starts right behind the local pool.
   const auto& sun = renderInfo.sun;
-  const float sunIntensity = sun.directionAndIntensity.w();
+  const float sunIntensity = isNight ? 0.0f : sun.directionAndIntensity.w();
 
   GpuRtLightInfo sunLight{};
   sunLight.positionAndRadius = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
