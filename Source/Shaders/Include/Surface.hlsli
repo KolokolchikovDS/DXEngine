@@ -277,7 +277,13 @@ float3 sampleResampledDirectLight(float3 positionW)
 // with its cascades and the local lights, and the cloud layer's share of the sun. The forward pixel
 // shader and the deferred shading pass both call this over the same SurfaceData - one implementation
 // over one set of inputs is what keeps the two paths equal.
-float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale)
+//
+// screenSpaceLighting tells the two callers apart: the deferred pass shades the surfaces its own
+// G-buffer pixels describe, so it reads the traced shadow and the resampled direct light by projecting
+// the surface into the frame. The forward pass shades geometry on top of those pixels - window glass,
+// awnings, decals - whose screen position holds a different surface's light, so it computes its own
+// from the cascades and the local lights.
+float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale, bool screenSpaceLighting = true)
 {
   float3 ambient =
       calcEnvironmentIbl(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, surface.ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
@@ -314,7 +320,7 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale)
   float viewZ = mul(float4(positionW, 1.0f), g_frameData.renderCamera.view).z;
   // The ray traced path replaces the cascade lookup with the traced factor; everything else about the
   // two paths stays the same code.
-  float sunShadowFactor = g_frameData.rtShadowsEnabled != 0
+  float sunShadowFactor = (g_frameData.rtShadowsEnabled != 0 && screenSpaceLighting)
                               ? sampleRayTracedSunShadow(positionW)
                               : calcSunShadowFactor(positionW, surface.shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount,
                                                     g_sunShadowMap, g_shadowSampler);
@@ -328,7 +334,7 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale)
                                       g_frameData.cloudShadowsEnabled != 0);
   // The resampled direct light replaces the whole direct term while it is on: the sun, its shadow and
   // the local lights are what the resampling pass already accounted for.
-  float3 direct = g_frameData.rtDiEnabled != 0
+  float3 direct = (g_frameData.rtDiEnabled != 0 && screenSpaceLighting)
                       ? sampleResampledDirectLight(positionW)
                       : calcDirectLighting(
                             surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, positionW, g_frameData.sun, g_frameData.lights,

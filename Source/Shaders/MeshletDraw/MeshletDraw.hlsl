@@ -447,7 +447,10 @@ PSOutput PS(PixelInput input)
   }
 
   output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
-  output.color  = shadeSurface(surface, input.posW, input.instanceScale);
+  // The forward pass draws the surfaces the deferred targets do not describe - transparent and
+  // transmissive geometry - so the screen space light of the surface behind them is not its light: it
+  // shades with its own surface, against the cascades and the local lights.
+  output.color  = shadeSurface(surface, input.posW, input.instanceScale, false);
   return output;
 }
 
