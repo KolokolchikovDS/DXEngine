@@ -65,6 +65,7 @@ namespace gfx
     FVector<core::CGpuMeshId> allocateMeshes(FVector<core::MeshletGeometry>& geometries) { return m_assetAllocator.allocateMeshes(geometries); }
     core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture) { return m_assetAllocator.allocateTexture(texture); }
     int32 allocateMaterial(const GpuMaterialData& material) { return m_assetAllocator.allocateMaterial(material); }
+    uint32 materialFlags(int32 materialIndex) const { return m_assetAllocator.materialFlags(materialIndex); }
 
     void beginAssetUpload() { m_assetAllocator.beginUpload(); }
     void flushAssetUpload() { m_assetAllocator.flushUpload(); }

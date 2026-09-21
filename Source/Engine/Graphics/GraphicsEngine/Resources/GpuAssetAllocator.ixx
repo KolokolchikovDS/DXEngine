@@ -37,6 +37,11 @@ namespace gfx
     core::CGpuTextureId allocateTexture(const core::DecodedTextureData& texture);
     int32 allocateMaterial(const GpuMaterialData& material);
 
+    // The material flags of a material index, kept on the CPU next to the buffer the materials are
+    // uploaded into: the ray tracing scene reads them to tell which instances the traced lighting
+    // must be able to see through (see CRtScene::update).
+    uint32 materialFlags(int32 materialIndex) const;
+
     void beginUpload();
     void flushUpload();
 
@@ -83,6 +88,8 @@ namespace gfx
     CBindlessTextureArray m_bindlessTextures;
     FHashFlatMap<core::CGpuMeshId, MeshRenderItem> m_meshletRenderItems;
     FHashFlatMap<core::CGpuTextureId, TextureSlot> m_textures;
+    // Material flags by material index, in the order allocateMaterial hands the indices out.
+    FVector<uint32> m_materialFlags;
     nvrhi::CommandListHandle m_uploadList;
     bool m_rayTracingEnabled = false;
     FHashFlatMap<core::CGpuMeshId, nvrhi::rt::AccelStructHandle> m_meshBlas;

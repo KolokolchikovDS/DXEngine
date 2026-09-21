@@ -111,6 +111,7 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
   m_instances.clear();
   m_instanceData.clear();
   m_instanceData.resize(payload.batches.size());
+  m_nonOpaqueInstanceCount = 0;
 
   for (uint32 batchIndex = 0; batchIndex < static_cast<uint32>(payload.batches.size()); ++batchIndex)
   {
@@ -129,6 +130,13 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
     m_instanceData[batchIndex] = GpuRtInstanceData{
         static_cast<uint32>(renderItem.materialIdx), geometryOffsets.vertexOffsetBytes, geometryOffsets.indexOffsetBytes, 0};
 
+    // The traced lighting asks the structure which instances it may see through (RAY_FLAG_CULL_NON_OPAQUE,
+    // see the RtxdiBridge headers): a transparent or transmissive material is drawn past the opaque list
+    // in raster and casts nothing there, so its instances are built as non-opaque and the visibility rays
+    // pass through them. Alpha masked geometry stays opaque: it blocks, as its alpha test says.
+    const uint32 materialFlags = resources.materialFlags(static_cast<int32>(renderItem.materialIdx));
+    const bool   isNonOpaque   = (materialFlags & (MATERIAL_FLAG_TRANSPARENT | MATERIAL_FLAG_TRANSMISSIVE)) != 0;
+
     for (uint32 offset = 0; offset < batch.instanceCount; ++offset)
     {
       const auto instanceIndex = static_cast<size_t>(batch.firstInstance) + offset;
@@ -139,10 +147,16 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
       descriptor.setInstanceID(batchIndex);
       descriptor.setInstanceMask(1);
       descriptor.setBLAS(blas);
-      // Rays are not allowed to slip through geometry the way a rasterizer lets a back face through:
-      // whether a material is drawn two sided is a decision of the raster path, and the per instance
-      // material flags are not plumbed here yet.
-      descriptor.setFlags(nvrhi::rt::InstanceFlags::TriangleCullDisable);
+      // Rays are not allowed to slip through geometry the way a rasterizer lets a back face through, so
+      // the triangle cull stays disabled; what the traced lighting does have to know is whether the
+      // material is one raster never lets cast (see the material flags above).
+      auto instanceFlags = nvrhi::rt::InstanceFlags::TriangleCullDisable;
+      if (isNonOpaque)
+      {
+        instanceFlags = instanceFlags | nvrhi::rt::InstanceFlags::ForceNonOpaque;
+        ++m_nonOpaqueInstanceCount;
+      }
+      descriptor.setFlags(instanceFlags);
       writeInstanceTransform(instanceWorldMatrix(payload.instanceTransforms[instanceIndex]), descriptor.transform);
 
       m_instances.push_back(descriptor);
@@ -185,5 +199,7 @@ bool gfx::CRtScene::update(nvrhi::CommandListHandle cmdList, const core::RenderP
   }
 
   cmdList->buildTopLevelAccelStruct(m_tlas, m_instances.data(), m_instances.size(), nvrhi::rt::AccelStructBuildFlags::PreferFastBuild);
+  logInfo("Ray tracing scene: ", m_nonOpaqueInstanceCount, " of ", m_instanceCount,
+          " instances are non-opaque (transparent or transmissive materials)");
   return true;
 }

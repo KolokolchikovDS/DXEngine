@@ -44,6 +44,9 @@ namespace gfx
     FVector<GpuRtInstanceData> m_instanceData;
     size_t m_capacity = 0;
     uint32 m_instanceCount = 0;
+    // How many of the instances the structure currently holds may a visibility ray pass through (see
+    // the instance flags in update).
+    uint32 m_nonOpaqueInstanceCount = 0;
     bool m_tlasInvalidated = false;
   };
 }

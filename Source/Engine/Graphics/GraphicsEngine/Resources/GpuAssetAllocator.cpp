@@ -224,10 +224,20 @@ int32 gfx::CGpuAssetAllocator::allocateMaterial(const GpuMaterialData& material)
     materials.appendData(cmdList, &material, 1);
   }
 
+  m_materialFlags.push_back(material.flags);
+
   if (ownsList)
     submitCommandList(cmdList);
 
   return static_cast<int32>(materials.count()) - 1;
+}
+
+uint32 gfx::CGpuAssetAllocator::materialFlags(int32 materialIndex) const
+{
+  if (materialIndex < 0 || static_cast<size_t>(materialIndex) >= m_materialFlags.size())
+    return 0;
+
+  return m_materialFlags[static_cast<size_t>(materialIndex)];
 }
 
 core::CGpuMeshId gfx::CGpuAssetAllocator::allocateMesh(core::MeshletGeometry meshletGeo)
