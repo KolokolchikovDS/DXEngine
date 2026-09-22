@@ -65,7 +65,12 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     const float viewDepth   = nearPlane / max(1.0f - depth / projectionA, 1e-6f);
 
     const float3 positionW = cameraPosition + rayDirection * (viewDepth / max(dot(rayDirection, viewForward), 1e-3f));
-    const float3 normalW   = decodeOctahedral(g_gBufferNormalTangent.Load(int3(pixel, 0)).xy);
+    // Double-sided lighting shades backfaces with the flipped normal, and the bias has to lift the
+    // ray off the same side: an unflipped normal pushes the origin behind a backface and the ray
+    // self-hits through normal quantization - every backface in shadow.
+    const uint materialAndFlags = g_gBufferMaterial.Load(int3(pixel, 0));
+    const bool isFrontFace      = ((materialAndFlags >> 17) & 1u) == 0;
+    const float3 normalW        = decodeOctahedral(g_gBufferNormalTangent.Load(int3(pixel, 0)).xy) * (isFrontFace ? 1.0f : -1.0f);
     const float3 toSun     = -normalize(g_frameData.sun.directionAndIntensity.xyz);
 
     // The bias lifts the ray off the surface it starts on, so a surface does not shadow itself through
