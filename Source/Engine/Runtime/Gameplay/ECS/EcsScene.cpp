@@ -3,6 +3,7 @@ module;
 #include <Shared/SharedRenderTypes.h>
 #include <Core/CheckMacros.h>
 #include <cmath>
+#include <cstdio>
 #include <algorithm>
 module Engine.Runtime.Gameplay.Ecs.Scene;
 
@@ -236,9 +237,25 @@ void ecs::CScene::updateMainCameraMovement(float dt)
   pVelocity->velocity = velocity;
 
   auto pRotate = m_input.mouseAction(c_rotateCamera);
-  if (pRotate->state() == input::EActionState::Triggered)
+
+  // TEMP-PROBE: a deterministic yaw for the frames under investigation, applied through the same rotation
+  // component the mouse look writes, so the culling camera reads the same pose. The render frame the app
+  // reports is the clock: the update runs many times per frame while a scene loads. Gated off for
+  // interactive runs: while it is on, the camera pans on its own with no input held.
+  constexpr bool c_probePanCamera = false;
+  const bool probePan = c_probePanCamera && m_probeFrame >= 6000;
+  constexpr float c_probePanMouseDelta = 4.0f;
+
+  if (c_probePanCamera && (m_probeFrame % 500) == 0)
   {
-    const auto mouseDeltaVec = pRotate->mouseDelta();
+    const auto yawDegrees = math::rotatedForwardVec(pRotation->rotation).toRotator().yaw();
+    std::fprintf(stderr, "TEMP-PROBE: ecs frame %zu, pan %d, yaw %.2f\n", m_probeFrame, probePan ? 1 : 0, yawDegrees);
+    std::fflush(stderr);
+  }
+
+  if (pRotate->state() == input::EActionState::Triggered || probePan)
+  {
+    const auto mouseDeltaVec = probePan ? decltype(pRotate->mouseDelta()){c_probePanMouseDelta, 0.0f} : pRotate->mouseDelta();
     const auto pitchQuat     = math::createQuatFromAxisAngleDegrees(
         math::rotatedRightVec(pRotation->rotation),
         mouseDeltaVec.y() * CAMERA_MOUSE_SENSITIVITY * dt);

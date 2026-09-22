@@ -1,5 +1,6 @@
 module;
 #include <Windows.h>
+#include <nvrhi/nvrhi.h>
 #include <Shared/SharedConstants.h>
 export module Engine.Graphics.Renderer;
 
@@ -34,6 +35,9 @@ namespace gfx
     CRenderResourceManager& resourceManager() noexcept { return m_renderResources; }
     const CRenderResourceManager& resourceManager() const noexcept { return m_renderResources; }
 
+    // TEMP-PROBE: frames this renderer has drawn, so the probe drivers on the app side share one clock.
+    size_t probeFrameCounter() const noexcept { return m_probeCounter; }
+
     dx12::GpuMemoryInfo gpuMemoryInfo() const { return m_renderResources.gpuMemoryInfo(); }
 
     const FVector<float>& passTimesMs() const { return m_frameGraph.passTimesMs(); }
@@ -53,6 +57,7 @@ namespace gfx
   private:
     void beginFrame();
     void drawFrame(const core::RenderPayload&);
+    void dumpProbeTargets(nvrhi::CommandListHandle cmdList); // TEMP-PROBE
 
     // Builds the RTXDI sampling context and the resources that follow it when the ray traced path runs
     // for a render size or light set the context does not cover yet. The default covers the lights the
@@ -87,5 +92,9 @@ namespace gfx
     bool m_cloudHistoryValid = false;
     // Tracks the log line that reports the scene's mesh structures being complete after a load.
     bool m_meshBlasComplete = true;
+    // TEMP-PROBE: readbacks of the frame's targets at fixed frames.
+    FVector<nvrhi::StagingTextureHandle> m_probeStaging;
+    FVector<size_t> m_probeCopyFrame;
+    size_t m_probeCounter = 0;
   };
 }

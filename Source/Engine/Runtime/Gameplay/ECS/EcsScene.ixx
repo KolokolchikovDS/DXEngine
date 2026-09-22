@@ -49,10 +49,11 @@ namespace ecs
       m_windowsResizedEvent = createEventHandler(&getEventStorage().OnMainWindowResized, this, &CScene::onWindowSizeChanged);
     }
 
-    void update(float dt) noexcept
+    void update(float dt, size_t probeFrame = 0) noexcept // TEMP-PROBE: the probe frame rides along
     {
       core::ProfileCpu pf(__FUNCTION__, c_sceneColor);
 
+      m_probeFrame = probeFrame; // TEMP-PROBE
       updateMainCameraMovement(dt);
 
       tbb::parallel_invoke([&]() { updateMovement(dt); }, [&]() { updateRotation(dt); });
@@ -132,6 +133,10 @@ namespace ecs
   private:
     void updateMainCameraMovement(float dt);
     void updateMovement(float dt);
+
+    // TEMP-PROBE: the render frame count the probe drivers run on (the update runs several times per
+    // rendered frame while a scene loads).
+    size_t m_probeFrame = 0;
     void updateRotation(float dt);
     void updateRenderQueue();
     void updateFrameConstants();

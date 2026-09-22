@@ -4,6 +4,7 @@ module;
 #include <Shared/SharedConstants.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 module Engine.Graphics.Renderer;
 
 import Engine.Graphics.RHI.DX12.FrameManager;
@@ -272,6 +273,13 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
     m_frameGraph.render(cmdList, context);
   }
 
+  // TEMP-PROBE: readbacks of the frame's targets at fixed frames. Off unless a probe run is on; the
+  // counter ticks always so the app side probe drivers share this clock.
+  ++m_probeCounter;
+  constexpr bool c_probeDumpTargets = false;
+  if constexpr (c_probeDumpTargets)
+    dumpProbeTargets(cmdList);
+
 
   // The bake passes are registered unconditionally and early out on the flag, so a frame that
   // saw it set is the frame that baked the cubemaps.
@@ -300,4 +308,105 @@ void gfx::CRenderer::onWindowSizeChanged(int32 width, int32 height)
 {
   m_frameManager.resize(width, height);
   setUpscalerMode(m_dlssManager.mode());
+}
+
+// TEMP-PROBE: raw readbacks of the frame's lighting, its guides and its shadow source at fixed frames, so
+// the two lighting paths and consecutive frames can be compared inside one run.
+void gfx::CRenderer::dumpProbeTargets(nvrhi::CommandListHandle cmdList)
+{
+  struct SRequest
+  {
+    ETextureInstance instance = ETextureInstance::Undefined;
+    const char* prefix        = nullptr;
+    size_t frame              = 0;
+  };
+
+  static const FVector<SRequest> s_requests = [] {
+    const ETextureInstance targets[] = {ETextureInstance::SceneColor, ETextureInstance::UpscaledColor,
+                                        ETextureInstance::SceneMotionVectors, ETextureInstance::RtShadow,
+                                        ETextureInstance::RtDiLighting};
+    const char* prefixes[]           = {"scene", "up", "mv", "rtshadow", "rtdi"};
+    constexpr size_t c_targetCount   = sizeof(targets) / sizeof(targets[0]);
+    constexpr size_t c_windows[]     = {10500, 12500, 14500};
+
+    FVector<SRequest> requests;
+    requests.reserve(64);
+    for (const size_t window : c_windows)
+      for (size_t offset = 0; offset < 3; ++offset)
+        for (size_t idx = 0; idx < c_targetCount; ++idx)
+          requests.push_back(SRequest{targets[idx], prefixes[idx], window + offset});
+    return requests;
+  }();
+
+  constexpr size_t c_mapDelayFrames = 4;
+  const size_t probeFrame           = m_probeCounter;
+
+  if (m_probeStaging.empty())
+  {
+    m_probeStaging.resize(s_requests.size());
+    m_probeCopyFrame.assign(s_requests.size(), 0);
+  }
+
+  for (size_t idx = 0; idx < s_requests.size(); ++idx)
+  {
+    if (s_requests[idx].frame != probeFrame)
+      continue;
+
+    const auto target = m_renderResources.textureHandle(s_requests[idx].instance);
+    if (!target)
+      continue;
+
+    if (!m_probeStaging[idx])
+    {
+      auto desc             = target->getDesc();
+      desc.debugName        = "probe dump";
+      desc.initialState     = nvrhi::ResourceStates::CopyDest;
+      desc.keepInitialState = true;
+      m_probeStaging[idx]   = m_deviceManager.rhiDevice()->createStagingTexture(desc, nvrhi::CpuAccessMode::Read);
+      if (!m_probeStaging[idx])
+        continue;
+    }
+
+    cmdList->copyTexture(m_probeStaging[idx], nvrhi::TextureSlice{}, target, nvrhi::TextureSlice{});
+    m_probeCopyFrame[idx] = probeFrame;
+  }
+
+  auto device = m_deviceManager.rhiDevice();
+  for (size_t idx = 0; idx < s_requests.size(); ++idx)
+  {
+    const size_t copyFrame = m_probeCopyFrame[idx];
+    if (copyFrame == 0 || probeFrame < copyFrame + c_mapDelayFrames)
+      continue;
+
+    const auto staging    = m_probeStaging[idx];
+    m_probeCopyFrame[idx] = 0;
+    if (!staging)
+      continue;
+
+    size_t rowPitch = 0;
+    device->waitForIdle();
+    const auto* pixels = static_cast<const uint8*>(device->mapStagingTexture(staging, nvrhi::TextureSlice{}, nvrhi::CpuAccessMode::Read, &rowPitch));
+    if (!pixels)
+      continue;
+
+    const auto desc            = staging->getDesc();
+    const size_t bytesPerPixel = nvrhi::getFormatInfo(desc.format).bytesPerBlock;
+    const uint32 format        = static_cast<uint32>(desc.format);
+    char fileName[64]{};
+    std::snprintf(fileName, sizeof(fileName), "probe_%s_%zu.raw", s_requests[idx].prefix, copyFrame);
+
+    std::FILE* file = nullptr;
+    if (fopen_s(&file, fileName, "wb") == 0 && file)
+    {
+      static_cast<void>(std::fwrite(&desc.width, sizeof(desc.width), 1, file));
+      static_cast<void>(std::fwrite(&desc.height, sizeof(desc.height), 1, file));
+      static_cast<void>(std::fwrite(&format, sizeof(format), 1, file));
+      for (uint32 row = 0; row < desc.height; ++row)
+        static_cast<void>(std::fwrite(pixels + row * rowPitch, bytesPerPixel * desc.width, 1, file));
+      std::fclose(file);
+      std::fprintf(stderr, "TEMP-PROBE: wrote %s (%ux%u, format %u, row pitch %zu)\n", fileName, desc.width, desc.height, format, rowPitch);
+    }
+
+    device->unmapStagingTexture(staging);
+  }
 }
