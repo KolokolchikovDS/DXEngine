@@ -348,6 +348,29 @@ void ecs::CScene::updateLights()
         data.typeAndAngles         = Vec4{light.outerConeAngle, static_cast<float>(light.type), 0.0f, 0.0f};
         m_lights.push_back(data);
       });
+
+  // The frame data holds MAX_LIGHTS lights while an authored scene owns more than that: keep the ones
+  // that reach this view most strongly under the punctual falloff the shading applies
+  // (intensity / (1 + d^2), the range windowing left out as it only ever removes contribution),
+  // instead of the first ones the world hands out. Counting lights instead of weighing them drops
+  // whole streets of fixtures - the scene file's order has nothing to do with what is visible.
+  constexpr size_t lightBudget = MAX_LIGHTS;
+  if (m_lights.size() <= lightBudget)
+    return;
+
+  const auto contribution = [this](const LightData& light)
+  {
+    const auto toCamera =
+        Vec3{light.positionAndRange.x(), light.positionAndRange.y(), light.positionAndRange.z()} - m_cameraPosition;
+    return light.directionAndIntensity.w() / (1.0f + toCamera.lengthSq());
+  };
+
+  std::partial_sort(
+      m_lights.begin(),
+      m_lights.begin() + static_cast<std::ptrdiff_t>(lightBudget),
+      m_lights.end(),
+      [&contribution](const LightData& lhs, const LightData& rhs) { return contribution(lhs) > contribution(rhs); });
+  m_lights.resize(lightBudget);
 }
 
 void ecs::CScene::updateFrameConstants()
