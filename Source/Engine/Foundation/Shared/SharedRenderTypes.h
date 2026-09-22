@@ -118,6 +118,7 @@ enum
   RENDER_MODE_GBUFFER_NORMAL = 14,   // world normal and tangent (octahedral halves)
   RENDER_MODE_GBUFFER_UV = 15,       // the two texture coordinate sets
   RENDER_MODE_GBUFFER_MATERIAL = 16, // material index with the per pixel flags
+  RENDER_MODE_RTDI = 17, // tonemap presents the resampled direct lighting texels as they are, with no projection
 };
 
 // 4 x float4: 64 bytes with 16-byte aligned members, so cbuffer array stride is deterministic

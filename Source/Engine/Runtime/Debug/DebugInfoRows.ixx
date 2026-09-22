@@ -28,6 +28,7 @@ export namespace debug
   export CDebugRawString g_cameraPosition{U"Camera Position: ", U""};
   export CDebugRawString g_cameraRotation{U"Camera Rotation: ", U""};
   export CDebugRawString g_renderMode{U"Render Mode: ", U""};
+  export CDebugRawString g_renderPath{U"Render Path: ", U""};
   export CDebugRawString g_upscaler{U"Upscaler: ", U""};
   export CDebugRawString g_aoBackend{U"SSAO: ", U""};
   export CDebugRawString g_cloudShadow{U"Cloud shadows: ", U""};

@@ -87,6 +87,7 @@ namespace debug
         g_cameraPosition,
         g_cameraRotation,
         g_renderMode,
+        g_renderPath,
         g_upscaler,
         g_aoBackend,
         g_cloudShadow,
@@ -175,6 +176,7 @@ namespace debug
     m_rowIndices.drawnMeshlets       = m_textContainer.rowIndex(g_drawnMeshlets.staticPart);
     m_rowIndices.drawnTriangles      = m_textContainer.rowIndex(g_drawnTriangles.staticPart);
     m_rowIndices.renderMode          = m_textContainer.rowIndex(g_renderMode.staticPart);
+    m_rowIndices.renderPath          = m_textContainer.rowIndex(g_renderPath.staticPart);
     m_rowIndices.upscaler           = m_textContainer.rowIndex(g_upscaler.staticPart);
     m_rowIndices.aoBackend          = m_textContainer.rowIndex(g_aoBackend.staticPart);
     m_rowIndices.cloudShadow        = m_textContainer.rowIndex(g_cloudShadow.staticPart);
@@ -288,11 +290,18 @@ namespace debug
       case RENDER_MODE_GBUFFER_MATERIAL:
         m_rowText = U"G - G-buffer materials";
         break;
+      case RENDER_MODE_RTDI:
+        m_rowText = U"X - RtDi lighting";
+        break;
       default:
         m_rowText = U"?";
         break;
     }
     m_textContainer.setRowDynamicPart(m_rowIndices.renderMode, m_rowText);
+
+    m_rowText.clear();
+    text::appendU32Ascii(m_rowText, info.renderPathName);
+    m_textContainer.setRowDynamicPart(m_rowIndices.renderPath, m_rowText);
 
     m_rowText.clear();
     text::appendU32Ascii(m_rowText, info.upscalerName);

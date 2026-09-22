@@ -70,7 +70,7 @@ namespace
 
   core::DebugInfoData buildDebugInfoData(
       const ecs::CScene& scene, const gfx::CRenderer& renderer, const app::CSsaoSettings& ssaoSettings,
-      const app::CCloudShadowSettings& cloudShadowSettings)
+      const app::CCloudShadowSettings& cloudShadowSettings, const char* renderPathName)
   {
     core::DebugInfoData info{};
     info.entityCount           = static_cast<uint32>(scene.entityCount());
@@ -116,6 +116,7 @@ namespace
     info.upscalerName   = renderer.dlssModeName();
     info.aoBackendName = ssaoSettings.enabled() ? "On" : "Off";
     info.cloudShadowName = cloudShadowSettings.enabled() ? "On" : "Off";
+    info.renderPathName = renderPathName;
     return info;
   }
 }
@@ -355,8 +356,20 @@ void app::CApplication::gameLoop()
 
   const auto oTimerResult = m_timer.timerResult();
   m_renderer.setUpscalerMode(m_upscalerSettings.mode());
+  // The overlay names the active path step plus the B/H isolation switches, so a screenshot always
+  // tells which stages actually shaded it.
+  FString renderPathName = m_renderMode.pathName();
+  if (m_renderMode.rtPathEnabled())
+  {
+    if (!m_renderMode.rtDirectEnabled())
+      renderPathName += " -DI";
+    if (!m_renderMode.rtSunTracedEnabled())
+      renderPathName += " -RTsun";
+    if (!m_renderMode.rtResamplingEnabled())
+      renderPathName += " -NoRS";
+  }
   const auto overlay      = m_debugOverlay.compose(
-      buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings), oTimerResult, m_renderMode.value());
+      buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings, renderPathName.c_str()), oTimerResult, m_renderMode.value());
   const auto cullingFlags = m_cullingSettings.finalizeFlags(m_debugOverlay.visible());
 
   FVector<core::CharacterRenderPayload> uiCharacters = overlay.characters;
@@ -395,8 +408,11 @@ void app::CApplication::gameLoop()
       .sun                = m_sun,
       .ssaoEnabled        = m_ssaoSettings.enabled(),
       .cloudShadowsEnabled = m_cloudShadowSettings.enabled(),
-      .rtShadowsEnabled   = m_renderMode.rtPathEnabled(),
-      .rtDiEnabled        = m_renderMode.rtPathEnabled()};
+      // The isolation switches (B/H) only bite within the ray traced path: anywhere else both
+      // stages stay off exactly as before.
+      .rtShadowsEnabled   = m_renderMode.rtPathEnabled() && m_renderMode.rtSunTracedEnabled(),
+      .rtDiEnabled        = m_renderMode.rtPathEnabled() && m_renderMode.rtDirectEnabled(),
+      .rtResamplingEnabled = m_renderMode.rtResamplingEnabled()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();
@@ -428,8 +444,13 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_renderModeSsao, 'O');
   attachKeyboardAction(c_renderModeNormalsRt, 'N');
   attachKeyboardAction(c_renderModeRtDebug, 'R');
+  attachKeyboardAction(c_renderModeRtdi, 'X');
   attachKeyboardAction(c_renderModeGBuffer, 'G');
   attachKeyboardAction(c_toggleDeferred, 'T');
+  attachKeyboardAction(c_toggleDeferredAlt, 'P');
+  attachKeyboardAction(c_toggleRtDirect, 'B');
+  attachKeyboardAction(c_toggleRtSun, 'H');
+  attachKeyboardAction(c_toggleRtResample, 'V');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

@@ -214,6 +214,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
   context.rtShadowsEnabled      = renderInfo.rtShadowsEnabled;
   context.rtDiEnabled           = renderInfo.rtDiEnabled;
+  context.rtResamplingEnabled   = renderInfo.rtResamplingEnabled;
   context.cloudShadowsEnabled    = renderInfo.cloudShadowsEnabled;
   context.debugPanelRect         = renderInfo.debugPanelRect;
 

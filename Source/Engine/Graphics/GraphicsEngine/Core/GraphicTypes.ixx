@@ -49,6 +49,9 @@ export namespace gfx
     // The resampled direct light of the ray traced path, see the render payload's flag of the same
     // name: the passes it turns on and the shading branch it turns off read this.
     bool rtDiEnabled = false;
+    // ReSTIR spatio-temporal reuse for the frame, see the payload flag: false keeps the pass at the
+    // pixel's own initial samples.
+    bool rtResamplingEnabled = true;
     // Set on the frames in which the environment cubemaps still have to be baked from the
     // equirectangular source; the bake passes early out once it is done.
     bool environmentBakePending = false;

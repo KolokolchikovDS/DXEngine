@@ -19,8 +19,13 @@ export
   constexpr auto c_renderModeSsao          = "RenderModeSsao";
   constexpr auto c_renderModeNormalsRt     = "RenderModeNormalsRt";
   constexpr auto c_renderModeRtDebug       = "RenderModeRtDebug";
+  constexpr auto c_renderModeRtdi          = "RenderModeRtdi";
   constexpr auto c_renderModeGBuffer       = "RenderModeGBuffer";
   constexpr auto c_toggleDeferred          = "ToggleDeferred"; // steps the lighting path: forward -> deferred -> ray traced
+  constexpr auto c_toggleDeferredAlt       = "ToggleDeferredAlt"; // same step on the documented key (see App.cpp)
+  constexpr auto c_toggleRtDirect          = "ToggleRtDirect"; // ReSTIR DI direct light on/off within the ray traced path
+  constexpr auto c_toggleRtSun             = "ToggleRtSun"; // traced sun shadows on/off within the ray traced path
+  constexpr auto c_toggleRtResample        = "ToggleRtResample"; // spatio-temporal reuse on/off within the resampling pass
   constexpr auto c_toggleTextTest          = "ToggleTextTest";
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";

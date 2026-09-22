@@ -28,6 +28,8 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
     m_renderMode = RENDER_MODE_NORMALS_RT;
   if (rayTracingAvailable && input.keyboardAction(c_renderModeRtDebug)->isTriggered())
     m_renderMode = RENDER_MODE_RT_DEBUG;
+  if (rayTracingAvailable && input.keyboardAction(c_renderModeRtdi)->isTriggered())
+    m_renderMode = RENDER_MODE_RTDI;
   // One key cycles the three G-buffer views; a press from any other mode starts at the first, and the
   // latch keeps a held key from running through them.
   if (m_gBufferKey.poll(input.keyboardAction(c_renderModeGBuffer)->isTriggered()))
@@ -37,8 +39,11 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
   // One key steps the lighting path forward: forward raster -> deferred raster -> ray traced shadows ->
   // back to forward. The latch keeps a held key from running through the states. Without inline ray
   // queries the device has no structure to trace, so the ray traced step is skipped (reported once) and
-  // the cycle closes back to the forward path.
-  if (m_pathKey.poll(input.keyboardAction(c_toggleDeferred)->isTriggered()))
+  // the cycle closes back to the forward path. Two bindings (T and P) drive the same step: the latch
+  // polls their OR, so holding one key never double-steps when the other is pressed.
+  const bool pathStepTriggered = input.keyboardAction(c_toggleDeferred)->isTriggered() ||
+                                 input.keyboardAction(c_toggleDeferredAlt)->isTriggered();
+  if (m_pathKey.poll(pathStepTriggered))
   {
     if (m_lightingPath == ELightingPath::RayTraced)
     {
@@ -62,5 +67,25 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
         logWarning("The ray traced lighting path needs inline ray queries: this device reports none, its steps are skipped");
       }
     }
+  }
+  // Isolation switches within the ray traced path: B takes the ReSTIR DI direct light out, H the
+  // traced sun. Outside that path both flags are inert. Each toggle is logged so the overlay state
+  // below can be matched against what is actually shading.
+  if (m_rtDirectKey.poll(input.keyboardAction(c_toggleRtDirect)->isTriggered()))
+  {
+    m_rtDirectEnabled = !m_rtDirectEnabled;
+    logInfo("Ray traced direct light (RTXDI): ", m_rtDirectEnabled ? "on" : "off");
+  }
+  if (m_rtSunKey.poll(input.keyboardAction(c_toggleRtSun)->isTriggered()))
+  {
+    m_rtSunTracedEnabled = !m_rtSunTracedEnabled;
+    logInfo("Ray traced sun shadows: ", m_rtSunTracedEnabled ? "on" : "off");
+  }
+  // V keeps the resampling pass at the pixel's own initial samples: noisy, but nothing temporal
+  // survives - reservoirs, motion vectors and the previous G-buffer all drop out of the image.
+  if (m_rtResampleKey.poll(input.keyboardAction(c_toggleRtResample)->isTriggered()))
+  {
+    m_rtResamplingEnabled = !m_rtResamplingEnabled;
+    logInfo("ReSTIR spatio-temporal resampling: ", m_rtResamplingEnabled ? "on" : "off");
   }
 }

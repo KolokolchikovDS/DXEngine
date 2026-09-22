@@ -379,7 +379,7 @@ PSOutput PS(PixelInput input)
   output.gbuffer2 = input.materialIndex | (input.tangentSign > 0.0f ? 0u : 1u) << 16u | (input.isFrontFace ? 0u : 1u) << 17u;
 
   if (g_frameData.renderMode == RENDER_MODE_MOTION_VECTORS || g_frameData.renderMode == RENDER_MODE_LIT ||
-      g_frameData.renderMode == RENDER_MODE_NIGHT)
+      g_frameData.renderMode == RENDER_MODE_NIGHT || g_frameData.renderMode == RENDER_MODE_RTDI)
     output.motionVector = calcMotionVector(input.posW);
 
   return output;

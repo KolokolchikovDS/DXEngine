@@ -143,7 +143,7 @@ namespace gfx
     constants.restirDIReservoirBufferParams     = diContext.GetReservoirBufferParameters();
     constants.initialSamplingParams             = diContext.GetInitialSamplingParameters();
     constants.spatioTemporalResamplingParams    = diContext.GetSpatioTemporalResamplingParameters();
-    constants.enableResampling                  = 1;
+    constants.enableResampling                  = resamplingEnabled ? 1u : 0u;
     constants.inputBufferIndex                  = diContext.GetBufferIndices().temporalResamplingInputBufferIndex;
     constants.outputBufferIndex                 = diContext.GetBufferIndices().initialSamplingOutputBufferIndex;
 

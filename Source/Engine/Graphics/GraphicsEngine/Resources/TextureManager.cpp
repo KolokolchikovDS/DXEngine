@@ -263,6 +263,21 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   rtShadowDesc.keepInitialState = true;
   textureInserter(ETextureInstance::RtShadow, textureCreator(rtShadowDesc));
 
+  // Placeholder for the resampled direct lighting: the tonemap binds it unconditionally for its
+  // debug view, so the key has to resolve before the ray traced path ever runs. The first sampling
+  // context replaces this 1x1 with the render-sized target (see refreshRtxdi).
+  auto rtDiLightingPlaceholderDesc = nvrhi::TextureDesc{};
+  rtDiLightingPlaceholderDesc.width            = 1;
+  rtDiLightingPlaceholderDesc.height           = 1;
+  rtDiLightingPlaceholderDesc.format           = nvrhi::Format::RGBA16_FLOAT;
+  rtDiLightingPlaceholderDesc.debugName        = "RTXDI DI Lighting (placeholder)";
+  rtDiLightingPlaceholderDesc.isRenderTarget   = false;
+  rtDiLightingPlaceholderDesc.isUAV            = true;
+  rtDiLightingPlaceholderDesc.clearValue       = nvrhi::Color(0.0f);
+  rtDiLightingPlaceholderDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  rtDiLightingPlaceholderDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::RtDiLighting, textureCreator(rtDiLightingPlaceholderDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)

@@ -80,7 +80,7 @@ namespace gfx
 
     // The constants of the frame being rendered, as the sampling shaders read them. The render mode
     // decides which light stream the frame samples, the way it does for the raster path.
-    [[nodiscard]] RtxdiConstants buildConstants(uint32 renderMode) const;
+    [[nodiscard]] RtxdiConstants buildConstants(uint32 renderMode, bool resamplingEnabled) const;
 
     // The spatial resampling offsets, two normalized floats per entry: the SDK fills the table once,
     // the prepare step uploads it to the offsets buffer.

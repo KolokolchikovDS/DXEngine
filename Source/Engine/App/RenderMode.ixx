@@ -28,8 +28,27 @@ export namespace app
     };
 
     ELightingPath lightingPath() const noexcept { return m_lightingPath; }
+    // TEMP-PROBE: the probe drives the path from the frame counter instead of a key press.
+    void setLightingPathForProbe(ELightingPath path) noexcept { m_lightingPath = path; }
     bool deferredEnabled() const noexcept { return m_lightingPath != ELightingPath::ForwardRaster; }
     bool rtPathEnabled() const noexcept { return m_lightingPath == ELightingPath::RayTraced; }
+    // Isolation switches within the ray traced path (no effect elsewhere): B takes the ReSTIR DI
+    // direct light out (the shading falls back to the raster sun and local lights), H takes the traced
+    // sun out (the shading falls back to the cascades). Either one cleaning the image names its stage.
+    bool rtDirectEnabled() const noexcept { return m_rtDirectEnabled; }
+    bool rtSunTracedEnabled() const noexcept { return m_rtSunTracedEnabled; }
+    bool rtResamplingEnabled() const noexcept { return m_rtResamplingEnabled; }
+    // Short name for the debug overlay, so the active step of the path keys is always visible.
+    const char* pathName() const noexcept
+    {
+      switch (m_lightingPath)
+      {
+        case ELightingPath::ForwardRaster: return "Forward";
+        case ELightingPath::DeferredRaster: return "Deferred";
+        case ELightingPath::RayTraced: return "Ray Traced";
+      }
+      return "?";
+    }
 
   private:
     // A keyboard action reports Triggered for as long as its key is held (and the key repeats while it
@@ -54,5 +73,11 @@ export namespace app
     ELightingPath m_lightingPath = ELightingPath::ForwardRaster;
     CKeyPress m_gBufferKey{};
     CKeyPress m_pathKey{};
+    CKeyPress m_rtDirectKey{};
+    CKeyPress m_rtSunKey{};
+    CKeyPress m_rtResampleKey{};
+    bool m_rtDirectEnabled = true;
+    bool m_rtSunTracedEnabled = true;
+    bool m_rtResamplingEnabled = true;
   };
 }

@@ -351,6 +351,10 @@ export namespace core
     // The resampled direct light of the ray traced path: the shading reads the lighting the resampling
     // pass leaves instead of shading the sun and the local lights itself.
     bool rtDiEnabled = false;
+    // ReSTIR spatio-temporal reuse within the resampling pass: off leaves the resampling at the
+    // pixel's own initial samples (noisy, but history-free) - the isolation switch between the
+    // initial sampling and everything temporal.
+    bool rtResamplingEnabled = true;
   };
 
   struct DebugInfoData
@@ -395,5 +399,6 @@ export namespace core
     FString upscalerName; // "Off", "DLAA", "DLSS Quality", ...
     FString aoBackendName; // "On", "Off"
     FString cloudShadowName; // "On", "Off"
+    FString renderPathName; // "Forward", "Deferred", "Ray Traced"
   };
 }

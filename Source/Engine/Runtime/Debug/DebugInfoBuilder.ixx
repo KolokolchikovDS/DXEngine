@@ -67,6 +67,7 @@ namespace debug
       size_t drawnMeshlets = 0;
       size_t drawnTriangles = 0;
       size_t renderMode = 0;
+      size_t renderPath = 0;
       size_t upscaler = 0;
       size_t aoBackend = 0;
       size_t cloudShadow = 0;

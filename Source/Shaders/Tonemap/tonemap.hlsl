@@ -12,6 +12,9 @@ Texture2D<float4> g_sceneNormalsTexture : register(t3);
 Texture2D<float> g_ssaoHistoryTexture : register(t4);
 Texture2D<float4> g_bloomTexture : register(t5);
 Texture2D<float4> g_rtDebugTexture : register(t6);
+// The resampled direct lighting, presented texel-for-texel in its debug view: what the resampling
+// pass wrote for this pixel, with no screen-space projection on top.
+Texture2D<float4> g_rtDiLightingTexture : register(t7);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -82,6 +85,14 @@ float4 PS(PixelIn input) : SV_Target
       (g_frameData.renderMode >= RENDER_MODE_GBUFFER_NORMAL && g_frameData.renderMode <= RENDER_MODE_GBUFFER_MATERIAL))
   {
     return float4(g_rtDebugTexture.Sample(g_linearSampler, input.uv).rgb, 1.0f);
+  }
+
+  // Resampled direct lighting as it stands in its target: one texel per render pixel, no projection,
+  // no tonemap. A camera-lagging copy visible here lives in the resampling pass itself; a clean
+  // target here with a ghosted lit mode moves the blame to the projection lookup of the shading.
+  if (g_frameData.renderMode == RENDER_MODE_RTDI)
+  {
+    return float4(g_rtDiLightingTexture.Sample(g_linearSampler, input.uv).rgb, 1.0f);
   }
 
   float4 sceneColor;
