@@ -45,6 +45,17 @@ float3 RAB_GetReflectedRadianceForSurface(float3 incomingRadianceLocation, float
   return incomingRadiance * RAB_SurfaceEvaluateBrdfTimesNoL(surface, lightDirection);
 }
 
+// The smooth windowing to zero at the light's range, mirroring the raster punctual falloff: exact
+// below 70% of the range, C1-smooth fade over the last 30%. Applied to the shading and to the
+// resampling target alike, so the weights stay consistent with what they weigh.
+float rabRangeFade(RAB_LightSample lightSample, RAB_Surface surface)
+{
+  if (lightSample.range <= 0.0f)
+    return 1.0f;
+  const float distance = length(lightSample.position - RAB_GetSurfaceWorldPos(surface));
+  return 1.0f - smoothstep(0.7f, 1.0f, distance / lightSample.range);
+}
+
 // Direct lighting of one surface from one light sample: the BRDF's response to the radiance arriving
 // from the sample, divided by the pdf the sample was drawn with. The caller scales it by the
 // reservoir's inverse pdf, which is what turns the sample into an estimate of the direct lighting.
@@ -54,7 +65,7 @@ float3 RAB_ShadeSurfaceWithLightSample(RAB_LightSample lightSample, RAB_Surface 
     return float3(0.0f, 0.0f, 0.0f);
 
   const float3 lightDirection = normalize(lightSample.position - RAB_GetSurfaceWorldPos(surface));
-  return lightSample.radiance * RAB_SurfaceEvaluateBrdfTimesNoL(surface, lightDirection) / lightSample.solidAnglePdf;
+  return lightSample.radiance * rabRangeFade(lightSample, surface) * RAB_SurfaceEvaluateBrdfTimesNoL(surface, lightDirection) / lightSample.solidAnglePdf;
 }
 
 // The target pdf of the resampling: what this light sample would contribute to this surface. It is
@@ -67,7 +78,7 @@ float RAB_GetLightSampleTargetPdfForSurface(RAB_LightSample lightSample, RAB_Sur
     return 0.0f;
 
   const float3 reflectedRadiance = RAB_GetReflectedRadianceForSurface(lightSample.position, lightSample.radiance, surface);
-  return RTXDI_Luminance(reflectedRadiance) / lightSample.solidAnglePdf;
+  return RTXDI_Luminance(reflectedRadiance) * rabRangeFade(lightSample, surface) / lightSample.solidAnglePdf;
 }
 
 // The engine's lights are analytic: they are not geometry in the scene's top level structure, so a

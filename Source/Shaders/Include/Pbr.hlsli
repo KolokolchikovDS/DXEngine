@@ -318,6 +318,12 @@ float3 calcSinglePunctualDirect(
   float3 lightDir = toLight / max(dist, 1e-4f);
   float atten     = 1.0f / (1.0f + dist * dist);
 
+  // Smooth windowing to zero at the range instead of a hard cut: the cutoff draws a visible ring
+  // where the light stops, and every unshadowed fixture would stamp one on the street. Exact below
+  // 70% of the range, C1-smooth fade over the last 30%.
+  if (light.positionAndRange.w > 0.0f)
+    atten *= 1.0f - smoothstep(0.7f, 1.0f, dist / light.positionAndRange.w);
+
   if (asuint(light.typeAndAngles.y) == LIGHT_TYPE_SPOT)
   {
     float cosAng = dot(-lightDir, normalize(light.directionAndIntensity.xyz));

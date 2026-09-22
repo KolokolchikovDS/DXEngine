@@ -490,7 +490,7 @@ struct GpuRtLightInfo
   FLOAT4 positionAndRadius;  // xyz = sphere centre, w = sphere radius
   FLOAT4 directionAndType;   // xyz = direction the light travels (spot and directional), w = light type
   FLOAT4 colorAndPower;      // rgb = emitted radiance, w = scalar weight the importance sampling works from
-  FLOAT4 coneAngles;         // x = cosine of the inner cone, y = the outer one (spot); z, w unused
+  FLOAT4 coneAngles;         // x = cosine of the inner cone, y = the outer one (spot); z = range for the smooth windowing (0 = infinite), w unused
 };
 
 #ifdef __cplusplus

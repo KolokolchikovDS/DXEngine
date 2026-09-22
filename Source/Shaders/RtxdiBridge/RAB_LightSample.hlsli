@@ -14,6 +14,10 @@ struct RAB_LightSample
   float3 normal;
   float3 radiance;
   float solidAnglePdf;
+  // Range of the light for the smooth windowing (0 = infinite, like the sun): the resampling
+  // weights and the shading fade the sample exactly the way the raster punctual falloff does,
+  // so the two paths agree at the edge of the range instead of one of them cutting hard.
+  float range;
 };
 
 RAB_LightSample RAB_EmptyLightSample()

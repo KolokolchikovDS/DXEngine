@@ -475,8 +475,10 @@ void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderI
     gpuLight.colorAndPower     = Vec4{light.colorAndAngles.x() * intensity * c_sphereRadianceScale,
                                       light.colorAndAngles.y() * intensity * c_sphereRadianceScale,
                                       light.colorAndAngles.z() * intensity * c_sphereRadianceScale, intensity * c_sphereRadianceScale};
-    // The engine stores the cone angles in radians, the sampling works with their cosines.
-    gpuLight.coneAngles = Vec4{std::cos(light.colorAndAngles.w()), std::cos(light.typeAndAngles.x()), 0.0f, 0.0f};
+    // The engine stores the cone angles in radians, the sampling works with their cosines. The
+    // range rides in coneAngles.z (unused otherwise): the resampling fades the sample to zero at it,
+    // exactly like the raster punctual falloff does, so the two paths agree at the edge of the range.
+    gpuLight.coneAngles = Vec4{std::cos(light.colorAndAngles.w()), std::cos(light.typeAndAngles.x()), light.positionAndRange.w(), 0.0f};
     m_rtxdiLights.push_back(gpuLight);
   }
 

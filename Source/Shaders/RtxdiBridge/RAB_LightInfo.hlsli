@@ -77,6 +77,7 @@ RAB_LightSample RAB_SamplePolymorphicLight(RAB_LightInfo lightInfo, RAB_Surface 
     lightSample.position = RAB_GetSurfaceWorldPos(surface) + toLight * RAB_DISTANT_LIGHT_DISTANCE;
     lightSample.normal = -toLight;
     lightSample.solidAnglePdf = 1.0f;
+    lightSample.range = 0.0f;
     return lightSample;
   }
 
@@ -92,6 +93,7 @@ RAB_LightSample RAB_SamplePolymorphicLight(RAB_LightInfo lightInfo, RAB_Surface 
     lightSample.position = lightPosition;
     lightSample.normal = -toLight / max(lightDistance, 1e-6f);
     lightSample.solidAnglePdf = 1.0f;
+    lightSample.range = lightInfo.coneAngles.z;
   }
   else
   {
@@ -124,6 +126,7 @@ RAB_LightSample RAB_SamplePolymorphicLight(RAB_LightInfo lightInfo, RAB_Surface 
     lightSample.position = lightPosition + radiusVector * lightRadius;
     lightSample.normal = radiusVector;
     lightSample.solidAnglePdf = 1.0f / (2.0f * RTXDI_PI * (1.0f - cosThetaMax));
+    lightSample.range = lightInfo.coneAngles.z;
   }
 
   if (lightType == RTXDI_LIGHT_TYPE_SPOT)
