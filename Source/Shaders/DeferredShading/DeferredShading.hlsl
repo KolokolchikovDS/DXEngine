@@ -69,7 +69,12 @@ ShadingInput VS(uint vertexId : SV_VertexID)
 
   ShadingInput output;
   output.position = float4(clip, 0.0f, 1.0f);
-  output.uv       = uv;
+  // Screen space uv for farPlanePosition, whose y grows downwards while the clip-mapped uv grows
+  // upwards: passing it straight mirrors every reconstructed ray across the middle row, and the
+  // world-space lookups (sun cascades, local atlas, resampled light) sample a mirrored viewpoint -
+  // detached shadows and light that read as a translucent copy of the scene (the same disease the
+  // sky background had in 1664f58b).
+  output.uv       = float2(uv.x, 1.0f - uv.y);
   return output;
 }
 

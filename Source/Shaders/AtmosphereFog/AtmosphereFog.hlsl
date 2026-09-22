@@ -29,7 +29,9 @@ FogOutput VS(uint vertexId : SV_VertexID)
 
   FogOutput output;
   output.position = float4(clip, 0.0f, 1.0f);
-  output.uv       = uv;
+  // Screen space uv (y down) for the depth and froxel lookups and farPlanePosition: the clip-mapped
+  // uv grows upwards, passing it straight mirrors the ray and flips the volume/depth reads.
+  output.uv       = float2(uv.x, 1.0f - uv.y);
   return output;
 }
 
