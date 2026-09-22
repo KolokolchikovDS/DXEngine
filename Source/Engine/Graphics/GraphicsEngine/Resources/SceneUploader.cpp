@@ -350,6 +350,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.camera                = renderInfo.cullingCamera;
     frameData.renderCamera          = renderInfo.camera;
     frameData.prevRenderViewProj    = m_prevRenderViewProj;
+
     frameData.jitterOffset          = m_jitterOffset;
     frameData.upscalerEnabled       = m_upscalerEnabled ? 1 : 0;
     frameData.outputResolution      = m_outputResolution;
@@ -375,10 +376,10 @@ void gfx::CSceneUploader::updateResources(
     frameData.cloudShadowCenterZ = renderCamPos.z();
     frameData.cloudShadowExtent  = CLOUDS_SHADOW_EXTENT_KM * 1000.0f;
     buildLocalShadows(frameData, renderInfo.lights, renderCamPos);
-    // The ray traced path takes its shadows from tracing the scene, so nothing may look the local
-    // shadow atlas up: leaving the casters out of the frame keeps every lookup out with them.
-    if (renderInfo.rtShadowsEnabled)
-      frameData.localShadowCasterCount = 0;
+    // The ray traced path takes the opaque shadows from tracing the scene, but the forward
+    // transparents (window glass, lamp globes) still shade against this atlas with their own surface,
+    // so the casters stay in the frame in every path: leaving them out would leave the transparents
+    // with no casters to look up and every local light on them unshadowed.
     m_localShadowCasters.clear();
     for (uint32 slot = 0; slot < frameData.localShadowCasterCount; ++slot)
       m_localShadowCasters.push_back(frameData.localShadowCasters[slot]);

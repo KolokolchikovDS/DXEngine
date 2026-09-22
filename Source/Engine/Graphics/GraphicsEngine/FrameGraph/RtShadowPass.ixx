@@ -20,8 +20,8 @@ namespace gfx
 
   // The sun shadow source of the ray traced lighting path: one ray per pixel from the surface the
   // geometry pass stored towards the sun, alpha testing the hits the way the rasterizer would. The
-  // shading of the same frame reads the factor it leaves, and the cascade and local shadow passes stay
-  // out of the frame while the path is on.
+  // deferred shading of the same frame reads the factor it leaves; the cascade and local shadow passes
+  // keep rendering alongside it for the forward transparents, which shade with their own surface.
   export void registerRtShadowPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CRtScene& rtScene)
   {
     constexpr auto renderPassInstance = ERenderPassInstance::RtShadow;

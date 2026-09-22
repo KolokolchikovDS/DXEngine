@@ -56,10 +56,10 @@ namespace gfx
       if (context.renderMode == RENDER_MODE_NIGHT)
         return;
 
-      // The ray traced path takes its sun shadows from tracing the scene: the cascades go unread, so
-      // there is nothing to render into them.
-      if (context.rtShadowsEnabled)
-        return;
+      // The cascades stay fresh in every path, including the ray traced one: the opaque shading takes
+      // its sun shadows from tracing, but the forward transparents (window glass) shade with their own
+      // surface against these cascades, and a frozen map would hang the previous camera's shadows on
+      // them while the cascade boxes are already refit to the new frustum.
 
       auto* shadowFramebuffer = pass.resourceManager().sunShadowFramebuffer();
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, shadowFramebuffer, 1.0f, 0);

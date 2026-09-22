@@ -103,10 +103,9 @@ namespace gfx
       if (context.renderMode != RENDER_MODE_NIGHT)
         return;
 
-      // The ray traced path leaves the local shadow casters out of the frame (see the scene uploader),
-      // so the atlas they would fill goes unread.
-      if (context.rtShadowsEnabled)
-        return;
+      // The atlas stays fresh in every path, including the ray traced one: the opaque shading takes
+      // its shadows from tracing, but the forward transparents (lamp globes) shade with their own
+      // surface against this atlas, and a frozen one would hang the previous camera's shadows on them.
 
       auto* shadowFramebuffer = pass.resourceManager().localShadowFramebuffer();
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, shadowFramebuffer, 1.0f, 0);
@@ -146,10 +145,9 @@ namespace gfx
       if (context.renderMode != RENDER_MODE_NIGHT)
         return;
 
-      // The ray traced path leaves the local shadow casters out of the frame (see the scene uploader),
-      // so the atlas they would fill goes unread.
-      if (context.rtShadowsEnabled)
-        return;
+      // The atlas stays fresh in every path, including the ray traced one: the opaque shading takes
+      // its shadows from tracing, but the forward transparents (lamp globes) shade with their own
+      // surface against this atlas, and a frozen one would hang the previous camera's shadows on them.
 
       auto* shadowFramebuffer = pass.resourceManager().localShadowFramebuffer();
       nvrhi::utils::ClearDepthStencilAttachment(cmdList, shadowFramebuffer, 1.0f, 0);
