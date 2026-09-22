@@ -146,8 +146,9 @@ std::optional<int32> app::CApplication::go()
   m_sun            = createSceneSetup(m_ecsScene).sun;
   m_sceneMenu.setScenes(m_assetManager.availableScenes());
   m_sceneMenu.selectPreferred(demoSceneName());
+  // Boot into the scene menu: the demo scene used to autoload here (see beginSceneSwitch below),
+  // but an app that starts rendering before anything is picked leaves the user no choice.
   m_flow = EAppFlow::Menu;
-  // TEMP-AUTOLOAD
 
   while (true)
   {
