@@ -4,6 +4,7 @@ module;
 #include <fastgltf/types.hpp>
 #include <meshoptimizer.h>
 #include <mikktspace.h>
+#include <oneapi/tbb/parallel_for.h>
 #include <Shared/SharedRenderTypes.h>
 #include <cassert>
 #include <cmath>
@@ -253,7 +254,7 @@ namespace
     (*data.signs)[corner]    = sign;
   }
 
-  void applyGeneratedTangents(core::RawMeshData& mesh)
+  bool applyGeneratedTangents(core::RawMeshData& mesh)
   {
     FVector<Vec3> positions(mesh.vertices.size());
     for (size_t idx = 0; idx < mesh.vertices.size(); ++idx)
@@ -272,10 +273,7 @@ namespace
     const SMikkTSpaceContext context{&interface, &data};
 
     if (genTangSpaceDefault(&context) == 0)
-    {
-      logError("Failed to generate tangent space");
-      return;
-    }
+      return false;
 
     FVector<core::RawMeshData::VertexType> cornerVertices(mesh.indices.size());
     for (size_t idx = 0; idx < mesh.indices.size(); ++idx)
@@ -287,6 +285,7 @@ namespace
     }
 
     replaceVerticesFromCorners(mesh, cornerVertices);
+    return true;
   }
 
   constexpr size_t c_fingerprintWindowBytes = 4096;
@@ -661,6 +660,10 @@ namespace
     bool hasColor{false};
     bool hasSkinning{false};
     bool hasMorphTargets{false};
+    // Reported by the caller instead of logged here: the primitives are processed in parallel and the
+    // logger keeps one formatter per manager, so a log line from inside would race.
+    bool invalid{false};
+    bool tangentSpaceFailed{false};
   };
 
   // glTF is right-handed (an asset's front faces +Z, cameras look down -Z); the engine renders
@@ -745,7 +748,7 @@ namespace
 
     if (!hasPositions)
     {
-      logError("Mesh does not have vertex positions, mesh ", meshIndex);
+      stats.invalid = true;
       return {};
     }
 
@@ -840,7 +843,7 @@ namespace
       applyGeneratedNormals(result, computeCornerNormals(positions, result.indices));
 
     if (stats.missingTangent && !stats.missingTexCoord0 && !result.indices.empty())
-      applyGeneratedTangents(result);
+      stats.tangentSpaceFailed = !applyGeneratedTangents(result);
 
     stats.hasColor        = primitive.findAttribute("COLOR_0") != primitive.attributes.end();
     stats.hasSkinning     = primitive.findAttribute("JOINTS_0") != primitive.attributes.end() ||
@@ -1093,58 +1096,112 @@ namespace
     size_t morphTargetCount      = 0;
     size_t skippedPrimitiveCount = 0;
     size_t disabledTextureCount  = 0;
+    size_t invalidPrimitiveCount   = 0;
+    size_t failedTangentSpaceCount = 0;
     FVector<int32> materialVariants(scene.materials.size(), -1);
+
+    // Every primitive is independent: the attribute decode, the tangent space generation (the bulk of a
+    // load) and the corner rebuild all work on the primitive's own buffers, so the whole set runs across
+    // the pool, the same way the meshlet building after it does. The results are merged in the source
+    // order below, which keeps the scene's mesh order - and with it each node's mesh range - identical
+    // to a sequential run. Nothing logs from inside: the logger keeps one formatter per manager.
+    struct PrimitiveRef
+    {
+      size_t meshIdx      = 0;
+      size_t primitiveIdx = 0;
+    };
+    struct ProcessedPrimitive
+    {
+      core::RawMeshData mesh;
+      PrimitiveStats stats;
+    };
+
+    FVector<PrimitiveRef> primitiveRefs;
+    for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
+    {
+      const auto& primitives = asset.meshes[meshIdx].primitives;
+      for (size_t primitiveIdx = 0; primitiveIdx < primitives.size(); ++primitiveIdx)
+      {
+        // The meshlet pipeline only draws triangle lists; points/lines/fans/strips are skipped.
+        if (primitives[primitiveIdx].type != fastgltf::PrimitiveType::Triangles)
+        {
+          ++skippedPrimitiveCount;
+          continue;
+        }
+
+        primitiveRefs.push_back(PrimitiveRef{meshIdx, primitiveIdx});
+      }
+    }
+
+    FVector<ProcessedPrimitive> processed(primitiveRefs.size());
     {
       const core::CScopedTimer timer{"gltf primitives"};
-      for (size_t meshIdx = 0; meshIdx < asset.meshes.size(); ++meshIdx)
-      {
-        for (const auto& primitive : asset.meshes[meshIdx].primitives)
-        {
-          // The meshlet pipeline only draws triangle lists; points/lines/fans/strips are skipped.
-          if (primitive.type != fastgltf::PrimitiveType::Triangles)
+#pragma warning(push)
+#pragma warning(disable : 4365)
+      tbb::parallel_for(
+          tbb::blocked_range<size_t>(0, primitiveRefs.size()),
+          [&](const tbb::blocked_range<size_t>& range)
           {
-            ++skippedPrimitiveCount;
-            continue;
-          }
-
-          PrimitiveStats stats;
-          auto mesh = processPrimitive(asset, primitive, static_cast<int32>(meshIdx), stats);
-          if (mesh.vertices.empty() || mesh.indices.empty())
-            continue;
-
-          generatedNormalCount += stats.missingNormal ? 1 : 0;
-          generatedTangentCount += stats.missingTangent && !stats.missingTexCoord0 ? 1 : 0;
-          missingTexCoord1Count += stats.missingTexCoord1 ? 1 : 0;
-          colorCount += stats.hasColor ? 1 : 0;
-          skinningCount += stats.hasSkinning ? 1 : 0;
-          morphTargetCount += stats.hasMorphTargets ? 1 : 0;
-
-          if (stats.missingTexCoord0 && mesh.materialIdx >= 0 &&
-              static_cast<size_t>(mesh.materialIdx) < materialVariants.size())
-          {
-            auto& variantIndex = materialVariants[static_cast<size_t>(mesh.materialIdx)];
-            if (variantIndex < 0)
+            for (size_t idx = range.begin(); idx != range.end(); ++idx)
             {
-              auto variant = scene.materials[static_cast<size_t>(mesh.materialIdx)];
-              clearTextureSlots(variant);
-              variantIndex = static_cast<int32>(scene.materials.size());
-              scene.materials.push_back(std::move(variant));
-              ++disabledTextureCount;
+              const auto& ref = primitiveRefs[idx];
+              auto& result    = processed[idx];
+              result.mesh =
+                  processPrimitive(asset, asset.meshes[ref.meshIdx].primitives[ref.primitiveIdx], static_cast<int32>(ref.meshIdx), result.stats);
             }
-            mesh.materialIdx = variantIndex;
-          }
+          });
+#pragma warning(pop)
+    }
 
-          scene.meshes.push_back(std::move(mesh));
-        }
+    for (size_t idx = 0; idx < processed.size(); ++idx)
+    {
+      auto& mesh        = processed[idx].mesh;
+      const auto& stats = processed[idx].stats;
+
+      if (stats.invalid)
+      {
+        ++invalidPrimitiveCount;
+        continue;
       }
+      if (mesh.vertices.empty() || mesh.indices.empty())
+        continue;
+      if (stats.tangentSpaceFailed)
+        ++failedTangentSpaceCount;
+
+      generatedNormalCount += stats.missingNormal ? 1 : 0;
+      generatedTangentCount += stats.missingTangent && !stats.missingTexCoord0 ? 1 : 0;
+      missingTexCoord1Count += stats.missingTexCoord1 ? 1 : 0;
+      colorCount += stats.hasColor ? 1 : 0;
+      skinningCount += stats.hasSkinning ? 1 : 0;
+      morphTargetCount += stats.hasMorphTargets ? 1 : 0;
+
+      if (stats.missingTexCoord0 && mesh.materialIdx >= 0 && static_cast<size_t>(mesh.materialIdx) < materialVariants.size())
+      {
+        auto& variantIndex = materialVariants[static_cast<size_t>(mesh.materialIdx)];
+        if (variantIndex < 0)
+        {
+          auto variant = scene.materials[static_cast<size_t>(mesh.materialIdx)];
+          clearTextureSlots(variant);
+          variantIndex = static_cast<int32>(scene.materials.size());
+          scene.materials.push_back(std::move(variant));
+          ++disabledTextureCount;
+        }
+        mesh.materialIdx = variantIndex;
+      }
+
+      scene.meshes.push_back(std::move(mesh));
     }
 
     if (skippedPrimitiveCount > 0)
       logInfo("Skipped ", skippedPrimitiveCount, " non-triangle primitives");
+    if (invalidPrimitiveCount > 0)
+      logError("Mesh does not have vertex positions in ", invalidPrimitiveCount, " primitives");
     if (generatedNormalCount > 0)
       logInfo("Generated normals for ", generatedNormalCount, " primitives without NORMAL");
     if (generatedTangentCount > 0)
-      logInfo("Generated tangents for ", generatedTangentCount, " primitives without TANGENT");
+      logInfo("Generated tangents for ", generatedTangentCount, " primitives without a usable TANGENT");
+    if (failedTangentSpaceCount > 0)
+      logError("Failed to generate a tangent space for ", failedTangentSpaceCount, " primitives");
     if (missingTexCoord1Count > 0)
       logInfo("TEXCOORD_1 missing in ", missingTexCoord1Count, " primitives");
     if (colorCount > 0)
