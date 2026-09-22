@@ -29,11 +29,12 @@ struct PbrMaterial
 };
 
 // Прямые объявления: поиск кастера используется раньше определения.
-float calcSpotShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler);
-float calcPointShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler);
+float calcSpotShadowFactor(float3 posW, float3 normal, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler);
+float calcPointShadowFactor(float3 posW, float3 normal, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler);
 float calcLocalShadowFactor(
     uint lightIndex,
     float3 posW,
+    float3 normal,
     LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
     uint localCasterCount,
     Texture2D<float> localShadowAtlas,
@@ -329,7 +330,7 @@ float3 calcSinglePunctualDirect(
   float3 cSpec;
   evaluatePbrLayers(material, normal, coatNormal, lightDir, viewDir, cDiff, cSpec);
 
-  float shadow = calcLocalShadowFactor(lightIndex, posW, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
+  float shadow = calcLocalShadowFactor(lightIndex, posW, normal, localCasters, localCasterCount, localShadowAtlas, shadowSampler);
   return (cDiff * material.albedo + cSpec) * light.colorAndAngles.rgb * light.directionAndIntensity.w * atten * shadow;
 }
 
@@ -379,6 +380,16 @@ float3 calcDirectLighting(
   return calcSunDirect(material, normal, coatNormal, viewDir, sun, sunShadowFactor);
 }
 
+// Atlas tiles abut with no padding while the comparison sampler filters: shrink the tile rect for
+// the lookup so neither the hardware 2x2 nor the shader 3x3 PCF kernel straddles into the neighbour
+// tile and draws its depths as cut-off streaks. Both atlases are 2048^2 (SHADOW_MAP_SIZE and
+// LOCAL_SHADOW_ATLAS_SIZE agree), so one inset serves every tile.
+float2 insetShadowTileUv(float4 tileRect, float2 tileUv)
+{
+  const float inset = SHADOW_TILE_INSET_TEXELS / float(LOCAL_SHADOW_ATLAS_SIZE);
+  return tileRect.xy + inset + tileUv * (tileRect.zw - 2.0f * inset);
+}
+
 // One cascade tile: normal-biased project, PCF 3x3.
 // Outside the tile or behind the light -> lit (1).
 float sampleSunCascade(
@@ -399,7 +410,7 @@ float sampleSunCascade(
   if (any(tileUv < 0.0f) || any(tileUv > 1.0f))
     return 1.0f;
 
-  float2 uv          = cascade.atlasRect.xy + tileUv * cascade.atlasRect.zw;
+  float2 uv          = insetShadowTileUv(cascade.atlasRect, tileUv);
   float depth        = saturate(ndc.z) - cascade.bias;
   float visibility = 0.0f;
   for (int tapY = -1; tapY <= 1; ++tapY)
@@ -450,9 +461,10 @@ float calcSunShadowFactor(
 
 // Спот по атласу: проекция в пространство света, PCF 3x3 внутри тайла.
 // Вне конуса/тайла и дальше far — освещено (1).
-float calcSpotShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler)
+float calcSpotShadowFactor(float3 posW, float3 normal, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler)
 {
-  float4 shadowPos = mul(float4(posW, 1.0f), caster.viewProj);
+  const float3 biasedPos = posW + normal * LOCAL_SHADOW_NORMAL_BIAS;
+  float4 shadowPos = mul(float4(biasedPos, 1.0f), caster.viewProj);
   if (shadowPos.w <= 0.0f)
     return 1.0f;
 
@@ -462,7 +474,7 @@ float calcSpotShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<floa
     return 1.0f;
 
   float4 rect  = caster.atlasRect[0];
-  float2 uv    = rect.xy + tileUv * rect.zw;
+  float2 uv    = insetShadowTileUv(rect, tileUv);
   float depth  = saturate(ndc.z) - caster.params.y;
   float visibility = 0.0f;
   for (int tapY = -1; tapY <= 1; ++tapY)
@@ -476,9 +488,9 @@ float calcSpotShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<floa
 // Точечный свет по атласу (dual-paraboloid): направление складывается в +Z
 // полусферу, глубина линейная (dist * invFar). Один тэпсел, без PCF.
 // Y зеркалится под ориентацию рендера. Вне far — освещено (1).
-float calcPointShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler)
+float calcPointShadowFactor(float3 posW, float3 normal, LocalShadowCaster caster, Texture2D<float> shadowAtlas, SamplerComparisonState shadowSampler)
 {
-  float3 rel   = posW - caster.lightPos.xyz;
+  float3 rel   = (posW + normal * LOCAL_SHADOW_NORMAL_BIAS) - caster.lightPos.xyz;
   float dist   = length(rel);
   float depth  = dist * caster.lightPos.w;
   if (depth >= 1.0f)
@@ -490,7 +502,7 @@ float calcPointShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<flo
   float2 parabUv = float2(dir.x, -dir.y) / denom * 0.5f + 0.5f;
 
   float4 rect = front ? caster.atlasRect[0] : caster.atlasRect[1];
-  float2 uv   = rect.xy + parabUv * rect.zw;
+  float2 uv   = insetShadowTileUv(rect, parabUv);
   return shadowAtlas.SampleCmp(shadowSampler, uv, depth - caster.params.y);
 }
 
@@ -499,6 +511,7 @@ float calcPointShadowFactor(float3 posW, LocalShadowCaster caster, Texture2D<flo
 float calcLocalShadowFactor(
     uint lightIndex,
     float3 posW,
+    float3 normal,
     LocalShadowCaster localCasters[MAX_LOCAL_SHADOW_CASTERS],
     uint localCasterCount,
     Texture2D<float> localShadowAtlas,
@@ -512,8 +525,8 @@ float calcLocalShadowFactor(
     if ((uint)localCasters[slot].params.z != lightIndex)
       continue;
     if ((uint)localCasters[slot].params.x == LOCAL_SHADOW_FACE_SPOT)
-      return calcSpotShadowFactor(posW, localCasters[slot], localShadowAtlas, shadowSampler);
-    return calcPointShadowFactor(posW, localCasters[slot], localShadowAtlas, shadowSampler);
+      return calcSpotShadowFactor(posW, normal, localCasters[slot], localShadowAtlas, shadowSampler);
+    return calcPointShadowFactor(posW, normal, localCasters[slot], localShadowAtlas, shadowSampler);
   }
   return 1.0f;
 }

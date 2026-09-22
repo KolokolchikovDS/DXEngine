@@ -1,5 +1,6 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
+#include "EngineSettings.h"
 #include "Include/Utils.hlsli"
 
 #define ML_NAMESPACE

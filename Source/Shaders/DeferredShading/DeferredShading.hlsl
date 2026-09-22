@@ -1,5 +1,6 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
+#include "EngineSettings.h"
 #include "Include/Utils.hlsli"
 
 // The camera helpers (the far plane position of a screen ray, the view depth of a depth buffer value)

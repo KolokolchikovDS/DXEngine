@@ -298,6 +298,13 @@
 #define LOCAL_SHADOW_ATLAS_SIZE 2048
 #define LOCAL_SHADOW_TILE_SIZE 512
 #define LOCAL_SHADOW_BIAS 0.001f
+// World-space lift along the shading normal, same role as the ray traced bias: without it the
+// grazing cobbles around a lamp acne through depth quantization alone.
+#define LOCAL_SHADOW_NORMAL_BIAS 0.02f
+// Atlas tiles abut with no padding, and the comparison sampler filters: shrink every tile lookup by
+// this many texels per side so neither the hardware 2x2 nor the shader 3x3 PCF kernel straddles
+// into the neighbour tile and draws its depths as cut-off streaks.
+#define SHADOW_TILE_INSET_TEXELS 1.5f
 #define SPOT_SHADOW_NEAR 0.5f
 #define LOCAL_SHADOW_DEFAULT_RANGE 200.0f
 
