@@ -270,6 +270,13 @@
 #define ENVIRONMENT_DIFFUSE_INTENSITY 1.0f
 #define ENVIRONMENT_SPECULAR_INTENSITY 1.0f
 
+// Night scenario look: the environment cubes are baked from the day sky and know nothing about the
+// render mode, and neither does the flat background color. The ambient is scaled down for a night
+// street here (the lamps stay as they are) and the background goes nearly black - full daylight
+// values would wash the lamps out. Both are starting points for art tuning, not physical values.
+#define NIGHT_ENVIRONMENT_INTENSITY 0.07f
+#define NIGHT_SKY_LUMINANCE 0.012f
+
 // ---------- Sun shadows (CSM, 2x2 atlas tiles) ----------
 #define SHADOW_MAP_SIZE 2048
 #define SHADOW_DISTANCE 400.0f

@@ -288,6 +288,12 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale, 
   float3 ambient =
       calcEnvironmentIbl(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, surface.ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
 
+  // The environment cubes are baked from the day sky whatever the render mode is: at night the
+  // image-based ambient would outshine the lamps, so it is scaled down to a night level here. The
+  // direct lights and the emissive stay untouched.
+  if (g_frameData.renderMode == RENDER_MODE_NIGHT)
+    ambient *= NIGHT_ENVIRONMENT_INTENSITY;
+
   // KHR_materials_transmission: the surface answers part of the light with what it transmits instead of
   // a diffuse reflection (the diffuse part is already scaled down by the same amount in
   // resolvePbrMaterial). The transmitted light comes from the frame copy, read where the refracted ray

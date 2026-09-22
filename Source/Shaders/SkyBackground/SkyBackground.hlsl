@@ -63,9 +63,16 @@ float gridLevel(float2 position, float spacing, float2 pixelFootprint)
 
 float4 PS(SkyOutput input) : SV_TARGET
 {
-  // Debug views and the night look keep the flat background they had before.
+  // Debug views and the night look keep the flat background they had before: opaque, so the
+  // deferred path (which never clears the scene color) has no stale slice behind. At night the flat
+  // is dark (a white night sky would outshine the lamps); the debug views keep display white, which
+  // is what the tonemap reads from a zero alpha.
   if (g_frameData.renderMode != RENDER_MODE_LIT)
-    discard;
+  {
+    if (g_frameData.renderMode == RENDER_MODE_NIGHT)
+      return float4(NIGHT_SKY_LUMINANCE, NIGHT_SKY_LUMINANCE, NIGHT_SKY_LUMINANCE, 1.0f);
+    return float4(1.0f, 1.0f, 1.0f, 0.0f);
+  }
 
   const float3 cameraPosition = g_frameData.renderCameraPosition.xyz;
   const float3 rayDirection   = normalize(input.farCorner - cameraPosition);
