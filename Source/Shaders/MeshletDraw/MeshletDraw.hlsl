@@ -149,7 +149,11 @@ float3 loadVertexTangent(uint vertexIndex)
 
   float3 tangent = float3(oct, 1.0f - abs(oct.x) - abs(oct.y));
   if (tangent.z < 0.0f)
-    tangent.xy = (1.0f - abs(tangent.yx)) * select(1.0f, -1.0f, tangent.xy < 0.0f);
+  {
+    const float foldSignX = tangent.x >= 0.0f ? 1.0f : -1.0f;
+    const float foldSignY = tangent.y >= 0.0f ? 1.0f : -1.0f;
+    tangent.xy            = (1.0f - abs(tangent.yx)) * float2(foldSignX, foldSignY);
+  }
   return normalize(tangent);
 }
 
