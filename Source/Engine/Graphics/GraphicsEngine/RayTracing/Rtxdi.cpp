@@ -121,9 +121,17 @@ namespace gfx
     CHECK_MSG(valid(), "The RTXDI sampling context has to exist before its frame index moves");
 
     m_context->GetReSTIRDIContext().SetFrameIndex(frameIndex);
+    // The SDK's SetFrameIndex refreshes the temporal resampling's permutation seed but not the fused
+    // spatio-temporal one this pass runs with: without this round-trip the permutation pattern stays
+    // at its initial value forever and consecutive frames resample the same permuted neighbours -
+    // temporally correlated noise instead of the decorrelated one the SDK expects. The setter derives
+    // the seed from the just-advanced frame index, so writing the parameters back is the refresh.
+    auto& diContext             = m_context->GetReSTIRDIContext();
+    const auto spatioTemporalParams = diContext.GetSpatioTemporalResamplingParameters();
+    diContext.SetSpatioTemporalResamplingParameters(spatioTemporalParams);
   }
 
-  gfx::RtxdiConstants gfx::CRtxdiManager::buildConstants(uint32 renderMode) const
+  gfx::RtxdiConstants gfx::CRtxdiManager::buildConstants(uint32 renderMode, bool resamplingEnabled) const
   {
     CHECK_MSG(valid(), "The RTXDI sampling context has to exist before its constants are built");
 
