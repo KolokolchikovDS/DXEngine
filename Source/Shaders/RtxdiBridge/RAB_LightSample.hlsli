@@ -18,6 +18,9 @@ struct RAB_LightSample
   // weights and the shading fade the sample exactly the way the raster punctual falloff does,
   // so the two paths agree at the edge of the range instead of one of them cutting hard.
   float range;
+  // Distance from the sample towards the surface that the visibility stays out of: the light's own
+  // fixture lives there (see RTXDI_LOCAL_LIGHT_VISIBILITY_CLIP). Zero for a light that has none.
+  float visibilityClip;
 };
 
 RAB_LightSample RAB_EmptyLightSample()

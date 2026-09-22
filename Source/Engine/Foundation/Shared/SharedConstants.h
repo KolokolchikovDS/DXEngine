@@ -26,6 +26,12 @@
 // Radius of the light buffer's spheres: the fixtures are point lights in the engine, and a small
 // sphere is what gives them a finite area for the resampling to sample on.
 #define RTXDI_SPHERE_LIGHT_RADIUS 0.05f
+// The raster local shadows clip their own light's fixture away with the near plane of their shadow
+// projection (SPOT_SHADOW_NEAR): a lamp stands inside its own light, and without that clip it would
+// shade itself through its glass, its globe and its housing. The ray traced visibility of a local
+// light has no such plane, so it gets the same blind zone - the rays of the resampling stop this far
+// short of the light's centre, or every lamp of the night scene lights nothing at all.
+#define RTXDI_LOCAL_LIGHT_VISIBILITY_CLIP 0.5f
 
 // Sun CSM: 2x2 atlas tiles; cascade box fitted per view slice, texel-snapped.
 #define SUN_CASCADE_COUNT 4

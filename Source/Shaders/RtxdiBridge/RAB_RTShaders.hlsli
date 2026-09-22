@@ -54,14 +54,19 @@ float RAB_GetVisibilityHitAlpha(RayQuery<RTXDI_VISIBILITY_RAY_FLAGS> query)
 
 // Traces from a point towards a light sample. Returns true while nothing blocks the way, which is what
 // the SDK means by conservative visibility: a hit that is not a blocker must not turn into a shadow.
-bool RAB_TraceVisibilityRay(float3 rayOrigin, float3 targetPosition)
+// endClip is the volume around the light the ray stays out of: the light's own fixture occupies it, and
+// without it the ray ends inside the lamp's glass and reports the lamp as its own occluder (see
+// RTXDI_LOCAL_LIGHT_VISIBILITY_CLIP - the raster local shadows drop the same volume with the near plane
+// of their shadow projection).
+bool RAB_TraceVisibilityRay(float3 rayOrigin, float3 targetPosition, float endClip)
 {
   const float3 toTarget = targetPosition - rayOrigin;
   const float distanceToTarget = length(toTarget);
+  const float blockedDistance = distanceToTarget - endClip;
 
   // A light sample closer to the surface than the ray's own bias cannot be occluded by anything the
   // ray could still see.
-  if (distanceToTarget <= RTXDI_VISIBILITY_RAY_BIAS)
+  if (blockedDistance <= RTXDI_VISIBILITY_RAY_BIAS)
     return true;
 
   const float3 direction = toTarget / distanceToTarget;
@@ -70,7 +75,7 @@ bool RAB_TraceVisibilityRay(float3 rayOrigin, float3 targetPosition)
   ray.Origin = rayOrigin;
   ray.Direction = direction;
   ray.TMin = 0.0f;
-  ray.TMax = distanceToTarget - RTXDI_VISIBILITY_RAY_BIAS;
+  ray.TMax = blockedDistance - RTXDI_VISIBILITY_RAY_BIAS;
 
   // A masked material blocks where its texture is opaque and lets the light through where it is not, so
   // a hit may take several attempts to answer the question - bounded, because a bush is many cards deep.

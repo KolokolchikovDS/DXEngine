@@ -17,15 +17,18 @@
 bool RAB_GetConservativeVisibility(RAB_Surface surface, float3 samplePosition)
 {
   const float3 rayOrigin = RAB_GetSurfaceWorldPos(surface) + RAB_GetSurfaceGeoNormal(surface) * RT_SHADOW_NORMAL_BIAS;
-  return RAB_TraceVisibilityRay(rayOrigin, samplePosition);
+  return RAB_TraceVisibilityRay(rayOrigin, samplePosition, 0.0f);
 }
 
 // Whether anything stands between the surface and a light sample. The ray starts a normal bias above
 // the surface, the same lift the engine's ray traced shadow pass uses, so that a surface does not
-// shadow itself through the quantization of its own depth and normal.
+// shadow itself through the quantization of its own depth and normal. It stops short of the light by
+// the sample's own clip: what stands in that volume is the fixture the light is mounted in, not an
+// occluder.
 bool RAB_GetConservativeVisibility(RAB_Surface surface, RAB_LightSample lightSample)
 {
-  return RAB_GetConservativeVisibility(surface, lightSample.position);
+  const float3 rayOrigin = RAB_GetSurfaceWorldPos(surface) + RAB_GetSurfaceGeoNormal(surface) * RT_SHADOW_NORMAL_BIAS;
+  return RAB_TraceVisibilityRay(rayOrigin, lightSample.position, lightSample.visibilityClip);
 }
 
 // The temporal form of the same test. The engine keeps one top level structure per frame, so there is
