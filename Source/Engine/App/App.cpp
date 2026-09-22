@@ -438,7 +438,8 @@ void app::CApplication::gameLoop()
       // stages stay off exactly as before.
       .rtShadowsEnabled   = m_renderMode.rtPathEnabled() && m_renderMode.rtSunTracedEnabled(),
       .rtDiEnabled        = m_renderMode.rtPathEnabled() && m_renderMode.rtDirectEnabled(),
-      .rtResamplingEnabled = m_renderMode.rtResamplingEnabled()};
+      .rtResamplingEnabled = m_renderMode.rtResamplingEnabled(),
+      .nightLighting = m_renderMode.nightLighting()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();

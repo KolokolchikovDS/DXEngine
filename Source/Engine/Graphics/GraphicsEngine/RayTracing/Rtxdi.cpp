@@ -131,7 +131,7 @@ namespace gfx
     diContext.SetSpatioTemporalResamplingParameters(spatioTemporalParams);
   }
 
-  gfx::RtxdiConstants gfx::CRtxdiManager::buildConstants(uint32 renderMode, bool resamplingEnabled) const
+  gfx::RtxdiConstants gfx::CRtxdiManager::buildConstants(bool nightLighting, bool resamplingEnabled) const
   {
     CHECK_MSG(valid(), "The RTXDI sampling context has to exist before its constants are built");
 
@@ -147,10 +147,10 @@ namespace gfx
     constants.inputBufferIndex                  = diContext.GetBufferIndices().temporalResamplingInputBufferIndex;
     constants.outputBufferIndex                 = diContext.GetBufferIndices().initialSamplingOutputBufferIndex;
 
-    // The render mode decides which of the two streams this frame samples, matching the lights the
-    // uploader staged for it (see buildRtxdiLightData): the stream that is off draws no candidates, so
-    // the resampling neither weighs nor shadows a light that the raster path has turned off.
-    if (renderMode == RENDER_MODE_NIGHT)
+    // The lighting scenario decides which of the two streams this frame samples, matching the lights
+    // the uploader staged for it (see buildRtxdiLightData): the stream that is off draws no candidates,
+    // so the resampling neither weighs nor shadows a light that the scenario has turned off.
+    if (nightLighting)
       constants.initialSamplingParams.numInfiniteLightSamples = 0;
     else
       constants.initialSamplingParams.numLocalLightSamples = 0;

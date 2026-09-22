@@ -52,6 +52,10 @@ export namespace gfx
     // ReSTIR spatio-temporal reuse for the frame, see the payload flag: false keeps the pass at the
     // pixel's own initial samples.
     bool rtResamplingEnabled = true;
+    // The lighting scenario of the frame, see the payload flag of the same name: the day and night
+    // modes set it and the debug views leave it alone, so the ray traced light buffer always carries
+    // the class of lights the scene is lit by.
+    bool nightLighting = false;
     // Set on the frames in which the environment cubemaps still have to be baked from the
     // equirectangular source; the bake passes early out once it is done.
     bool environmentBakePending = false;

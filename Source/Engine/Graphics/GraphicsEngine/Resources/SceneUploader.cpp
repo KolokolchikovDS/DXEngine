@@ -451,7 +451,9 @@ void gfx::CSceneUploader::buildRtxdiLightData(const core::RenderPayload& renderI
   // (day: the sun alone, night: the local lights alone, see calcDirectLighting). The other class is
   // staged with no radiance, and the resampling constants drop its stream, so nothing of it can reach
   // the image - a light that is off must not be sampled, weighted or shadowed.
-  const bool isNight = renderInfo.renderMode == RENDER_MODE_NIGHT;
+  // The scenario, not the view: a debug view must inspect the lights the scene is lit by, so the day
+  // and night keys decide this and everything else leaves it alone.
+  const bool isNight = renderInfo.nightLighting;
 
   // The engine lights are points or spots with a position and a finite power: the light buffer carries
   // them as spheres and cones. The intensity scales the colour the sampling works with, and doubles as

@@ -8,10 +8,18 @@ import Engine.Runtime.Input.System;
 
 void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTracingAvailable)
 {
+  // The day and night keys are the ones that set the lighting scenario the frame stages its ray traced
+  // light buffer for; every other mode below is a view and leaves it alone.
   if (input.keyboardAction(c_renderModeLit)->isTriggered())
-    m_renderMode = RENDER_MODE_LIT;
+  {
+    m_renderMode    = RENDER_MODE_LIT;
+    m_nightLighting = false;
+  }
   if (input.keyboardAction(c_renderModeNight)->isTriggered())
-    m_renderMode = RENDER_MODE_NIGHT;
+  {
+    m_renderMode    = RENDER_MODE_NIGHT;
+    m_nightLighting = true;
+  }
   if (input.keyboardAction(c_renderModeMeshletsDebug)->isTriggered())
     m_renderMode = RENDER_MODE_MESHLET_COLOR;
   if (input.keyboardAction(c_renderModeWireframe)->isTriggered())

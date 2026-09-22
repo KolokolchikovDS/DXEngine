@@ -38,6 +38,12 @@ export namespace app
     bool rtDirectEnabled() const noexcept { return m_rtDirectEnabled; }
     bool rtSunTracedEnabled() const noexcept { return m_rtSunTracedEnabled; }
     bool rtResamplingEnabled() const noexcept { return m_rtResamplingEnabled; }
+    // The lighting scenario the frame is staged for: the day and night keys set it, every other mode -
+    // the debug views included - leaves it where it is. The ray traced light buffer carries one class of
+    // lights (the sun by day, the fixtures by night), so a debug view that moved the scenario would
+    // inspect a light set the scene is not lit by at all: the resampled direct light of the night scene
+    // shows the lamps, and its X view shows what the night staging actually produced.
+    bool nightLighting() const noexcept { return m_nightLighting; }
     // Short name for the debug overlay, so the active step of the path keys is always visible.
     const char* pathName() const noexcept
     {
@@ -79,5 +85,6 @@ export namespace app
     bool m_rtDirectEnabled = true;
     bool m_rtSunTracedEnabled = true;
     bool m_rtResamplingEnabled = true;
+    bool m_nightLighting = false;
   };
 }
