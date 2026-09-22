@@ -2,6 +2,7 @@ module;
 #include <nvrhi/nvrhi.h>
 #include <nvrhi/utils.h>
 #include <Shared/SharedRenderTypes.h>
+#include "Shared/EngineSettings.h"
 export module Engine.Graphics.MeshletDrawPassRegistry;
 
 import Engine.Graphics.RenderPassCommon;
@@ -77,16 +78,22 @@ namespace gfx
 
         // The G-buffer debug views tell the pass to store surface inputs instead of shading, and so does
         // the deferred path in its lit modes: the transparent list keeps shading (it blends over the
-        // lit frame) and so do the debug views of the forward path.
+        // lit frame) and so do the debug views of the forward path. The RtDi lighting view (X) needs
+        // the surfaces stored as well, or it would shade the resampling inputs of two frames ago.
         const bool gBufferDebugView = context.renderMode >= RENDER_MODE_GBUFFER_NORMAL && context.renderMode <= RENDER_MODE_GBUFFER_MATERIAL;
-        const bool litMode          = context.renderMode == RENDER_MODE_LIT || context.renderMode == RENDER_MODE_NIGHT;
+        const bool litMode          = context.renderMode == RENDER_MODE_LIT || context.renderMode == RENDER_MODE_NIGHT ||
+                                      context.renderMode == RENDER_MODE_RTDI;
         const bool gBufferView      = (gBufferDebugView || (context.deferredShading && litMode)) && phase != EMeshletDrawPhase::Transparent;
         auto* pFrameBuffer = gBufferView ? context.pGBufferFrameBuffer : context.pFrameBuffer;
 
         // The scene background clears to opaque white with a zero alpha. The tonemap pass keeps
         // the zero-alpha background as display white and tonemaps everything that was drawn,
-        // so the empty sky stays pure white like the old LDR clear.
-        const nvrhi::Color clearColor{1.0f, 1.0f, 1.0f, 0.0f};
+        // so the empty sky stays pure white like the old LDR clear. At night the flat is dark
+        // instead (opaque, so the tonemap takes the curve, not the white shortcut) - a white night
+        // sky would outshine the lamps. Matches what SkyBackground writes in the deferred path.
+        const bool nightBackground = context.renderMode == RENDER_MODE_NIGHT;
+        const nvrhi::Color clearColor{nightBackground ? NIGHT_SKY_LUMINANCE : 1.0f, nightBackground ? NIGHT_SKY_LUMINANCE : 1.0f,
+                                      nightBackground ? NIGHT_SKY_LUMINANCE : 1.0f, nightBackground ? 1.0f : 0.0f};
 
         if (phase == EMeshletDrawPhase::EarlyOpaque)
         {
@@ -99,6 +106,13 @@ namespace gfx
             // The G-buffer holds no clear value on purpose: a pixel is a surface only where this pass
             // wrote one, and the shading pass tells that apart by the depth.
             nvrhi::utils::ClearColorAttachment(cmdList, pFrameBuffer, 3, nvrhi::Color(0.0f));
+            // The scene's view space normal guide is not one of those targets, so nothing else clears
+            // it on this path: the deferred shading pass fills it later and only where it finds a
+            // surface, and every pixel it skips - the sky and anything else that has no surface
+            // behind it - keeps the normals of an older frame. Those are view space, so a moved camera
+            // makes them meaningless, and the upscaler reads the guide of every pixel. The forward
+            // branch below clears the same target: this is the same value, the sky's own normal.
+            nvrhi::utils::ClearColorAttachment(cmdList, context.pFrameBuffer, 2, nvrhi::Color(0.5f, 0.5f, 1.0f, 0.0f));
           }
           else
           {
