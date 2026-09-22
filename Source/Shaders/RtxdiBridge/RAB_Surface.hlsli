@@ -341,15 +341,27 @@ RAB_Surface RAB_GetGBufferSurface(int2 pixelPosition, bool prevFrame)
 }
 
 // The screen space motion of a pixel: the engine's motion vector texture carries the pixel delta of
-// the surface it belongs to between the two frames (RG16_FLOAT, no depth), so the change of the linear
-// depth the SDK's temporal reprojection expects in .z is added here. That is the same quantity the
-// SDK's own motion vectors carry: the resampling wants the previous frame's depth to be
-// RAB_GetSurfaceLinearDepth + motion.z.
+// the surface it belongs to between the two frames (RG16_FLOAT, no depth), and the change of the
+// linear depth the SDK's temporal reprojection expects in .z is derived from the same surface, not
+// from the same screen position. Sampling the previous depth at the current pixel (the previous
+// frame's other surface wherever the camera moved) makes the expected depth equal the previous
+// frame's depth at this pixel by construction, so the depth similarity test always passes and wrong
+// reservoirs survive on every smooth equally-oriented surface - light pools stuck to the screen.
+// Instead the current surface is reprojected into the previous clip, and its previous linear depth
+// is decoded the same way the surfaces decode theirs. That is the quantity the SDK documents: the
+// resampling wants the previous frame's depth to be RAB_GetSurfaceLinearDepth + motion.z.
 float3 RAB_GetScreenSpaceMotion(int2 pixelPosition)
 {
   const float2 screenSpaceMotion = g_motionVectors.Load(int3(pixelPosition, 0));
-  const float previousLinearDepth = viewDepthFromGBuffer(g_prevSceneDepth.Load(int3(pixelPosition, 0)), CAMERA_Z_NEAR, CAMERA_Z_FAR);
   const float currentLinearDepth = viewDepthFromGBuffer(g_sceneDepth.Load(int3(pixelPosition, 0)), CAMERA_Z_NEAR, CAMERA_Z_FAR);
+
+  // Behind the previous camera there is no history to reuse: report the far plane so the expected
+  // depth misses every real surface and the resampling takes the disocclusion path.
+  float previousLinearDepth = BACKGROUND_DEPTH;
+  const float3 worldPosition = rabWorldPositionFromCameraRay(pixelPosition, currentLinearDepth);
+  const float4 previousClip = mul(float4(worldPosition, 1.0f), g_frameData.prevRenderViewProj);
+  if (previousClip.w > 0.0f)
+    previousLinearDepth = viewDepthFromGBuffer(saturate(previousClip.z / previousClip.w), CAMERA_Z_NEAR, CAMERA_Z_FAR);
 
   return float3(screenSpaceMotion, previousLinearDepth - currentLinearDepth);
 }
