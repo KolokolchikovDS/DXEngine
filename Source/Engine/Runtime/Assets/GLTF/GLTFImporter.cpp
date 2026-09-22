@@ -134,6 +134,9 @@ namespace
     return cornerNormals;
   }
 
+  constexpr float c_minTangentLengthSq     = 1e-8f;
+  constexpr float c_tangentRepeatEpsilonSq = 1e-6f;
+
   uint16 encodeTangent(const Vec3& tangent)
   {
     const float tsum = std::abs(tangent.x()) + std::abs(tangent.y()) + std::abs(tangent.z());
@@ -761,6 +764,14 @@ namespace
               });
         });
 
+    // Placeholder tangent data is no tangent data: an exporter that never computed a tangent frame for a
+    // mesh either leaves zero length directions behind or stamps one identical direction over the whole
+    // mesh (the street assets carry (0, 0, -1) on a quarter of their vertices). A frame regenerated from
+    // the positions, the normals and the UVs belongs to the surface, the stamped one does not.
+    bool tangentsArePlaceholders = false;
+    bool tangentsVary            = false;
+    bool firstTangentSeen        = false;
+    Vec3 firstTangent{};
     stats.missingTangent = !tryProcessAttribute(
         asset,
         primitive,
@@ -772,7 +783,17 @@ namespace
               acc,
               [&](fastgltf::math::fvec4 tang, std::size_t idx)
               {
-                result.vertices[idx].tangent = encodeTangent(toLeftHandedSpace(tang));
+                const auto tangent = toLeftHandedSpace(tang);
+                if (tangent.lengthSq() < c_minTangentLengthSq)
+                  tangentsArePlaceholders = true;
+                else if (!firstTangentSeen)
+                {
+                  firstTangent     = tangent;
+                  firstTangentSeen = true;
+                }
+                else if ((tangent - firstTangent).lengthSq() > c_tangentRepeatEpsilonSq)
+                  tangentsVary = true;
+                result.vertices[idx].tangent = encodeTangent(tangent);
                 // A mirrored tangent frame flips the bitangent sign (B = cross(N, T) * w).
                 encodeTangentSign(result.vertices[idx].normal, -tang.w());
               });
@@ -809,6 +830,11 @@ namespace
                 result.vertices[idx].tv1 = meshopt_quantizeHalf(uv.y());
               });
         });
+
+    // Placeholder tangent data is no tangent data: zero length directions, or one direction repeated
+    // over the whole mesh, describe no surface, so the tangent space is regenerated from the geometry.
+    if (tangentsArePlaceholders || !tangentsVary)
+      stats.missingTangent = true;
 
     if (stats.missingNormal && positions.size() == result.vertices.size() && !result.indices.empty())
       applyGeneratedNormals(result, computeCornerNormals(positions, result.indices));

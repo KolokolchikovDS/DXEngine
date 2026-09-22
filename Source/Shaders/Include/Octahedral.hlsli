@@ -3,6 +3,14 @@
 
 float2 encodeOctahedral(float3 direction)
 {
+  // Placeholder vertex data (a mesh that carries no tangent frame) can hand a zero length or a non
+  // finite direction in, and the normalize below answers with a NaN that the G-buffer then carries into
+  // every consumer of the surface. Such a direction has no octahedral image, so the +Z pole stands in
+  // for it: a wrong frame shades a wrong normal map, a NaN shades everything.
+  const float lengthSq = dot(direction, direction);
+  if (!(lengthSq > 0.0f) || !all(isfinite(direction)))
+    return float2(0.5f, 0.5f);
+
   const float3 normalized  = normalize(direction);
   const float  denominator = max(1.0f, abs(normalized.x) + abs(normalized.y) + abs(normalized.z));
   float2 octahedral        = normalized.xy / denominator;
