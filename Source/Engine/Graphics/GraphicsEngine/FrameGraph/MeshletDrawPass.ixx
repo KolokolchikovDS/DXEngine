@@ -83,7 +83,14 @@ namespace gfx
         const bool gBufferDebugView = context.renderMode >= RENDER_MODE_GBUFFER_NORMAL && context.renderMode <= RENDER_MODE_GBUFFER_MATERIAL;
         const bool litMode          = context.renderMode == RENDER_MODE_LIT || context.renderMode == RENDER_MODE_NIGHT ||
                                       context.renderMode == RENDER_MODE_RTDI;
-        const bool gBufferView      = (gBufferDebugView || (context.deferredShading && litMode)) && phase != EMeshletDrawPhase::Transparent;
+        // The frame's view space normal guide is produced by whichever pass shades the surfaces: on the
+        // deferred path that is the deferred shading pass, so the normal view has to store the surfaces
+        // as well. Letting the geometry draw straight into the guide would present the forward pixel
+        // shader's normals - the other path's answer to the same question - and it is the guide the
+        // upscaler and the ambient occlusion read, so the view has to show what they get.
+        const bool normalGuideView  = context.renderMode == RENDER_MODE_NORMALS_RT && context.deferredShading;
+        const bool gBufferView =
+            (gBufferDebugView || normalGuideView || (context.deferredShading && litMode)) && phase != EMeshletDrawPhase::Transparent;
         auto* pFrameBuffer = gBufferView ? context.pGBufferFrameBuffer : context.pFrameBuffer;
 
         // The scene background clears to opaque white with a zero alpha. The tonemap pass keeps

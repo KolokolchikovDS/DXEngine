@@ -58,8 +58,9 @@ namespace gfx
         return;
 
       // The deferred path owns the lit modes; the debug views present themselves and keep the scene
-      // color from whatever the geometry pass wrote.
-      if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT)
+      // color from whatever the geometry pass wrote. The normal view is the exception: the frame's
+      // normal guide is this pass's own output, so the view has to run the pass to show it.
+      if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT && context.renderMode != RENDER_MODE_NORMALS_RT)
         return;
 
       auto state = createGraphicsState(pass, context.pShadingFrameBuffer);
