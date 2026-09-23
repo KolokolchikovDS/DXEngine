@@ -27,6 +27,14 @@ file(GLOB_RECURSE RTXDI_SHADER_HEADERS CONFIGURE_DEPENDS
     "${CMAKE_SOURCE_DIR}/External/RTXDI/Include/Rtxdi/*.h"
 )
 
+# The RTXGI (DDGI) shader library, tracked the same way: a bump of the vendored SDK rebuilds the
+# shaders that include it.
+file(GLOB_RECURSE RTXGI_SHADER_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/shaders/*.hlsl"
+    "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/include/rtxgi/*.h"
+    "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/include/rtxgi/ddgi/*.h"
+)
+
 add_library(Shaders OBJECT
     ${SHADER_FILES}
     ${CONFIG_FILES}
@@ -68,8 +76,8 @@ compile_shaders_dx12(
     DXC_TARGET        DXC          
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
-    SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS} ${RTXDI_SHADER_HEADERS}
-    INCLUDES "${BASE_DIR}" "${BASE_DIR}/RtxdiBridge" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include"
+    SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS} ${RTXDI_SHADER_HEADERS} ${RTXGI_SHADER_HEADERS}
+    INCLUDES "${BASE_DIR}" "${BASE_DIR}/RtxdiBridge" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include" "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/shaders"
     IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint" "cmath" "vaShared.hlsl"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"
