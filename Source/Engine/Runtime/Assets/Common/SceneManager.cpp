@@ -278,7 +278,7 @@ namespace
     }
   }
 
-  void buildLightFixtures(asset::SPreparedScene& prepared)
+  void fillLightFixtures(asset::SPreparedScene& prepared)
   {
     prepared.lightFixtures.assign(prepared.geometries.size(), Vec4{0.0f, 0.0f, 0.0f, 0.0f});
     FVector<std::pair<float, uint32>> fixtureCandidates;
@@ -365,10 +365,28 @@ struct asset::CSceneManager::SAsyncLoad
   std::thread worker;
 };
 
+void asset::buildLightFixtures(SPreparedScene& prepared)
+{
+  fillLightFixtures(prepared);
+}
+
+bool asset::isAssetCached(EAssetKind kind, FStringView name)
+{
+  return isCached(kind, name);
+}
+
+FString asset::cacheSummary()
+{
+  return describeCacheInventory(scanCache());
+}
+
 asset::CSceneManager::CSceneManager(gfx::CRenderResourceManager& manager)
   : m_gfxResourceManager{manager},
     m_asyncLoad{new SAsyncLoad{}}
 {
+#if ASSET_CACHE_ENABLED
+  logInfo("[CACHE] ", cacheSummary());
+#endif
 }
 
 const asset::CMeshAsset* asset::CSceneManager::mesh(FStringView name) const
@@ -434,6 +452,35 @@ void asset::CSceneManager::prepareScene(
     std::atomic<bool>& cancel) const
 {
   setProgress(ELoadStage::Parse, 0, 0, c_parseFraction);
+
+#if ASSET_CACHE_ENABLED
+  // Попадание в кэш закрывает весь CPU-путь загрузки: ни исходных файлов, ни кухни, дальше обычная
+  // публикация на GPU.
+  {
+    SCacheReadStats cacheStats;
+    FString missReason;
+    if (readCachedScene(name, meshOnly, prepared, cacheStats, missReason))
+    {
+      setProgress(ELoadStage::Textures, 1, 1, c_texturesFractionEnd);
+      logInfo(
+          "[CACHE] hit ",
+          name,
+          ": container ",
+          formatBytes(cacheStats.containerBytes),
+          " + ",
+          prepared.textures.size(),
+          " textures (",
+          formatBytes(cacheStats.texturesBytes),
+          ") read in ",
+          cacheStats.containerMs + cacheStats.textureMs,
+          " ms (rt geometry ",
+          cacheStats.rtGeometryMs,
+          " ms)");
+      return;
+    }
+    logInfo("[CACHE] miss ", name, ": ", missReason);
+  }
+#endif
 
   prepared.raw = loadGltfScene(name);
   if (!prepared.raw.valid)

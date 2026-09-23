@@ -581,13 +581,7 @@ bool asset::fingerprintFile(const std::filesystem::path& path, SFileFingerprint&
   if (sizeError)
     return false;
 
-  std::error_code timeError;
-  const auto writeTime = std::filesystem::last_write_time(path, timeError);
-  if (timeError)
-    return false;
-
   out.bytes = size;
-  out.mtime = static_cast<uint64>(std::chrono::duration_cast<std::chrono::nanoseconds>(writeTime.time_since_epoch()).count());
 
   std::ifstream file(path, std::ios::binary);
   if (!file.is_open())
@@ -658,7 +652,6 @@ FVector<asset::SCacheSourceFile> asset::collectSourceFiles(const std::filesystem
         SCacheSourceFile file;
         file.path        = FString{text};
         file.bytes       = fingerprint.bytes;
-        file.mtime       = fingerprint.mtime;
         file.fingerprint = fingerprint.fingerprint;
         files.push_back(std::move(file));
       }
@@ -689,7 +682,6 @@ asset::ESourceState asset::compareSourceFiles(
     return ESourceState::Mismatch;
   }
 
-  bool timestampRefresh = false;
   for (size_t idx = 0; idx < current.size(); ++idx)
   {
     const auto& known = recorded[idx];
@@ -706,11 +698,9 @@ asset::ESourceState asset::compareSourceFiles(
       reason = utils::formatToFstring("source changed: {}", nowPath);
       return ESourceState::Mismatch;
     }
-    if (known.mtime != now.mtime)
-      timestampRefresh = true;
   }
 
-  return timestampRefresh ? ESourceState::TimestampRefresh : ESourceState::Match;
+  return ESourceState::Match;
 }
 
 // ================ Блобы текстур ================

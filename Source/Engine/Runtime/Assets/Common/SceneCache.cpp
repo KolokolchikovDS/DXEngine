@@ -1,13 +1,21 @@
 module;
 #include <Shared/SharedRenderTypes.h>
 
+#include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <string_view>
 #include <system_error>
+
+#pragma warning(push, 0)
+#include <oneapi/tbb/blocked_range.h>
+#include <oneapi/tbb/parallel_for.h>
+#pragma warning(pop)
 
 module Engine.Runtime.Assets.SceneManager;
 
 import Engine.Runtime.Assets.Cache;
+import Engine.Runtime.Assets.MeshletBuilder;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.FileSystem;
@@ -55,18 +63,13 @@ namespace
     return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
   }
 
-  uint64 currentUnixMs()
-  {
-    const auto now = std::chrono::system_clock::now().time_since_epoch();
-    return static_cast<uint64>(std::chrono::duration_cast<std::chrono::milliseconds>(now).count());
-  }
-
   // ================ Запись секций ================
 
   void writeMeta(CBinaryWriter& writer, FStringView name, const SPreparedScene& prepared)
   {
+    // Время кухни отдельно не хранится: его несёт mtime самого контейнера, поэтому контейнер остаётся
+    // байт-в-байт воспроизводимым.
     SCacheMeta meta{};
-    meta.builtUnixMs    = currentUnixMs();
     meta.meshletCount   = prepared.meshletCount;
     meta.textureCount   = prepared.textures.size();
     meta.textureBytes   = prepared.textureDecodeBytes;
@@ -86,7 +89,6 @@ namespace
     {
       SCacheFileEntry entry{};
       entry.bytes       = source.bytes;
-      entry.mtime       = source.mtime;
       entry.fingerprint = source.fingerprint;
       entry.pathBytes   = static_cast<uint32>(source.path.size());
       entry.reserved    = 0;
@@ -359,5 +361,372 @@ bool asset::cookPreparedScene(FStringView name, EAssetKind kind, const SPrepared
       elapsedMsSince(start),
       " ms");
 
+  return true;
+}
+
+// ================ Чтение секций ================
+
+namespace
+{
+  bool failFromReader(const asset::CBinaryReader& reader, FString& reason)
+  {
+    reason = reader.failReason().empty() ? FString{"container is damaged"} : reader.failReason();
+    return false;
+  }
+
+  bool readMeta(asset::CBinaryReader& reader, SCacheMeta& meta, FStringView expectedName, FString& reason)
+  {
+    if (!reader.beginSection(ESectionId::Meta))
+      return failFromReader(reader, reason);
+
+    FString assetName;
+    FString digest;
+    const bool ok = reader.readPod(meta) && reader.readString(assetName) && reader.readString(digest) && reader.endSection();
+    if (!ok)
+      return failFromReader(reader, reason);
+
+    const std::string_view stored{assetName.data(), assetName.size()};
+    if (stored != std::string_view{expectedName.data(), expectedName.size()})
+    {
+      reason = utils::formatToFstring("container holds {} instead of {}", stored, expectedName);
+      return false;
+    }
+    return true;
+  }
+
+  bool readSources(asset::CBinaryReader& reader, core::FVector<SCacheSourceFile>& sources, FString& reason)
+  {
+    if (!reader.beginSection(ESectionId::Sources))
+      return failFromReader(reader, reason);
+
+    uint32 sourceCount = 0;
+    if (!reader.readPod(sourceCount))
+      return failFromReader(reader, reason);
+
+    sources.resize(sourceCount);
+    for (auto& source : sources)
+    {
+      SCacheFileEntry entry{};
+      if (!reader.readPod(entry))
+        return failFromReader(reader, reason);
+
+      source.path.resize(entry.pathBytes);
+      if (entry.pathBytes != 0 && !reader.readRaw(source.path.data(), entry.pathBytes))
+        return failFromReader(reader, reason);
+
+      source.bytes       = entry.bytes;
+      source.fingerprint = entry.fingerprint;
+    }
+
+    if (!reader.endSection())
+      return failFromReader(reader, reason);
+    return true;
+  }
+
+  bool readSceneGraph(asset::CBinaryReader& reader, SPreparedScene& scene, FString& reason)
+  {
+    if (!reader.beginSection(ESectionId::SceneGraph))
+      return failFromReader(reader, reason);
+
+    uint32 nodeCount = 0;
+    if (!reader.readPod(nodeCount))
+      return failFromReader(reader, reason);
+
+    scene.raw.nodes.resize(nodeCount);
+    for (auto& node : scene.raw.nodes)
+    {
+      const bool ok = reader.readString(node.debugName) && reader.readPod(node.localTransform) && reader.readPod(node.parentIndex) &&
+                      reader.readPod(node.meshIndex) && reader.readPod(node.cameraIndex) && reader.readPod(node.lightIndex);
+      if (!ok)
+        return failFromReader(reader, reason);
+    }
+
+    uint32 cameraCount = 0;
+    if (!reader.readPod(cameraCount))
+      return failFromReader(reader, reason);
+
+    scene.raw.cameras.resize(cameraCount);
+    for (auto& camera : scene.raw.cameras)
+    {
+      uint8 isPerspective = 1;
+      const bool ok = reader.readString(camera.debugName) && reader.readPod(camera.nodeIndex) && reader.readPod(camera.yfov) &&
+                      reader.readPod(camera.aspect) && reader.readPod(camera.znear) && reader.readPod(camera.zfar) && reader.readPod(isPerspective);
+      if (!ok)
+        return failFromReader(reader, reason);
+      camera.isPerspective = isPerspective != 0;
+    }
+
+    uint32 lightCount = 0;
+    if (!reader.readPod(lightCount))
+      return failFromReader(reader, reason);
+
+    scene.raw.lights.resize(lightCount);
+    for (auto& light : scene.raw.lights)
+    {
+      uint8 type = 0;
+      const bool ok = reader.readString(light.debugName) && reader.readPod(light.nodeIndex) && reader.readPod(type) &&
+                      reader.readPod(light.color) && reader.readPod(light.intensity) && reader.readPod(light.range) &&
+                      reader.readPod(light.innerConeAngle) && reader.readPod(light.outerConeAngle);
+      if (!ok)
+        return failFromReader(reader, reason);
+      light.type = static_cast<core::ELightType>(type);
+    }
+
+    if (!reader.readVector(scene.meshIndexPerPart) || !reader.readVector(scene.facingSumPerPart))
+      return failFromReader(reader, reason);
+    if (!reader.endSection())
+      return failFromReader(reader, reason);
+    return true;
+  }
+
+  // Зеркало writeTextureSlot: паддинг TextureSlot в контейнер не попадает.
+  bool readTextureSlot(asset::CBinaryReader& reader, core::TextureSlot& slot)
+  {
+    uint8 hasTransform = 0;
+    const bool ok = reader.readPod(slot.imageIndex) && reader.readPod(slot.uvChannel) && reader.readPod(slot.samplerIndex) &&
+                    reader.readPod(slot.uvOffset) && reader.readPod(slot.uvScale) && reader.readPod(slot.uvRotation) &&
+                    reader.readPod(hasTransform);
+    slot.hasTransform = hasTransform != 0;
+    return ok;
+  }
+
+  bool readMaterials(asset::CBinaryReader& reader, SPreparedScene& scene, FString& reason)
+  {
+    if (!reader.beginSection(ESectionId::Materials))
+      return failFromReader(reader, reason);
+
+    uint32 materialCount = 0;
+    if (!reader.readPod(materialCount))
+      return failFromReader(reader, reason);
+
+    scene.materials.resize(materialCount);
+    scene.raw.materials.reserve(materialCount);
+
+    for (auto& material : scene.materials)
+    {
+      auto& raw = material.raw;
+
+      const bool slotsRead = readTextureSlot(reader, raw.baseColor) && readTextureSlot(reader, raw.metallicRoughness) &&
+                             readTextureSlot(reader, raw.normal) && readTextureSlot(reader, raw.occlusion) &&
+                             readTextureSlot(reader, raw.emissive) && readTextureSlot(reader, raw.specular) &&
+                             readTextureSlot(reader, raw.specularColor) && readTextureSlot(reader, raw.transmission) &&
+                             readTextureSlot(reader, raw.thickness) && readTextureSlot(reader, raw.clearcoat) &&
+                             readTextureSlot(reader, raw.clearcoatRoughness) && readTextureSlot(reader, raw.clearcoatNormal) &&
+                             readTextureSlot(reader, raw.sheenColor) && readTextureSlot(reader, raw.sheenRoughness) &&
+                             readTextureSlot(reader, raw.anisotropy);
+      if (!slotsRead)
+        return failFromReader(reader, reason);
+
+      uint8 alphaMode   = 0;
+      uint8 hasSpecGloss = 0;
+      uint8 doubleSided = 0;
+      uint8 unlit       = 0;
+
+      bool ok = reader.readPod(raw.baseColorFactor) && reader.readPod(raw.metallicFactor) && reader.readPod(raw.roughnessFactor) &&
+                reader.readPod(raw.emissiveFactor) && reader.readPod(alphaMode) && reader.readPod(raw.alphaCutoff) &&
+                reader.readPod(hasSpecGloss) && reader.readPod(doubleSided) && reader.readPod(unlit) &&
+                reader.readPod(raw.normalScale) && reader.readPod(raw.occlusionStrength) && reader.readPod(raw.emissiveStrength) &&
+                reader.readPod(raw.specularFactor) && reader.readPod(raw.specularColorFactor) && reader.readPod(raw.ior) &&
+                reader.readPod(raw.transmissionFactor) && reader.readPod(raw.thicknessFactor) && reader.readPod(raw.attenuationColor) &&
+                reader.readPod(raw.attenuationDistance) && reader.readPod(raw.clearcoatFactor) &&
+                reader.readPod(raw.clearcoatRoughnessFactor) && reader.readPod(raw.clearcoatNormalScale) &&
+                reader.readPod(raw.sheenColorFactor) && reader.readPod(raw.sheenRoughnessFactor) &&
+                reader.readPod(raw.anisotropyStrength) && reader.readPod(raw.anisotropyRotation) && reader.readString(raw.debugName);
+      if (!ok)
+        return failFromReader(reader, reason);
+
+      raw.alphaMode   = static_cast<core::EAlphaMode>(alphaMode);
+      raw.hasSpecGloss = hasSpecGloss != 0;
+      raw.doubleSided = doubleSided != 0;
+      raw.unlit       = unlit != 0;
+
+      ok = reader.readRaw(material.textureKeys, sizeof(material.textureKeys)) && reader.readPod(material.samplerFlags) &&
+           reader.readPod(material.key);
+      if (!ok)
+        return failFromReader(reader, reason);
+
+      // Узлы и материалы нужны сборке сцены: обход дерева идёт по raw.nodes, а меш-диапазоны - по
+      // meshIndexPerPart, поэтому сырая геометрия тут не требуется.
+      scene.raw.materials.push_back(raw);
+    }
+
+    if (!reader.endSection())
+      return failFromReader(reader, reason);
+    return true;
+  }
+
+  bool readGeometry(asset::CBinaryReader& reader, SPreparedScene& scene, asset::SCacheReadStats& stats, FString& reason)
+  {
+    if (!reader.beginSection(ESectionId::Geometry))
+      return failFromReader(reader, reason);
+
+    uint32 partCount = 0;
+    if (!reader.readPod(partCount))
+      return failFromReader(reader, reason);
+
+    scene.geometries.resize(partCount);
+    for (auto& geometry : scene.geometries)
+    {
+      const bool ok = reader.readVector(geometry.vertexPos) && reader.readVector(geometry.vertexAttrs) &&
+                      reader.readVector(geometry.meshlets) && reader.readVector(geometry.meshletBounds) &&
+                      reader.readVector(geometry.meshletTriangleIndices) && reader.readVector(geometry.lods) &&
+                      reader.readPod(geometry.meshBounds) && reader.readPod(geometry.materialIdx) && reader.readPod(geometry.shadowLodIndex);
+      if (!ok)
+        return failFromReader(reader, reason);
+
+      scene.meshletCount += geometry.meshlets.size();
+    }
+
+    if (!reader.endSection())
+      return failFromReader(reader, reason);
+
+    // Ray tracing geometry is not stored: it is a pure function of the meshlet arrays and cheaper to
+    // rebuild across the pool than to read a few hundred megabytes from disk.
+    const auto start = std::chrono::steady_clock::now();
+#pragma warning(push)
+#pragma warning(disable : 4365)
+    tbb::parallel_for(
+        tbb::blocked_range<size_t>(0, scene.geometries.size()),
+        [&](const tbb::blocked_range<size_t>& range)
+        {
+          for (size_t idx = range.begin(); idx != range.end(); ++idx)
+            asset::buildRayTracingGeometry(scene.geometries[idx]);
+        });
+#pragma warning(pop)
+    stats.rtGeometryMs = elapsedMsSince(start);
+
+    return true;
+  }
+
+  bool readTextures(asset::CBinaryReader& reader, SPreparedScene& scene, asset::SCacheReadStats& stats, FString& reason)
+  {
+    if (!reader.beginSection(ESectionId::Textures))
+      return failFromReader(reader, reason);
+
+    core::FVector<STextureBlobHeader> entries;
+    const bool tableRead = reader.readVector(entries) && reader.endSection();
+    if (!tableRead)
+      return failFromReader(reader, reason);
+
+    const auto start = std::chrono::steady_clock::now();
+    scene.textures.resize(entries.size());
+    core::FVector<FString> failures(entries.size());
+    std::atomic<bool> failed{false};
+
+#pragma warning(push)
+#pragma warning(disable : 4365)
+    tbb::parallel_for(
+        tbb::blocked_range<size_t>(0, entries.size()),
+        [&](const tbb::blocked_range<size_t>& range)
+        {
+          for (size_t idx = range.begin(); idx != range.end(); ++idx)
+          {
+            const auto& entry = entries[idx];
+            auto& texture     = scene.textures[idx];
+            texture.key       = entry.key;
+
+            FString blobReason;
+            if (!asset::readTextureBlob(asset::textureBlobPath(entry.key), entry.key, texture.decoded, blobReason))
+            {
+              failures[idx] = std::move(blobReason);
+              failed.store(true);
+              continue;
+            }
+
+            const bool matches = texture.decoded.dxgiFormat == entry.dxgiFormat && texture.decoded.width == entry.width &&
+                                 texture.decoded.height == entry.height && texture.decoded.mipLevels == entry.mipLevels &&
+                                 texture.decoded.pixels.size() == entry.payloadBytes;
+            if (!matches)
+            {
+              failures[idx] = FString{"texture blob does not match the container table"};
+              failed.store(true);
+            }
+          }
+        });
+#pragma warning(pop)
+
+    stats.textureMs += elapsedMsSince(start);
+
+    if (failed.load())
+    {
+      for (auto& failure : failures)
+      {
+        if (!failure.empty())
+        {
+          reason = std::move(failure);
+          return false;
+        }
+      }
+      reason = FString{"texture blobs are inconsistent"};
+      return false;
+    }
+
+    for (const auto& texture : scene.textures)
+    {
+      if (!texture.decoded.valid)
+        continue;
+      ++scene.textureDecodeCount;
+      scene.textureDecodeBytes += texture.decoded.pixels.size();
+      stats.texturesBytes += texture.decoded.pixels.size();
+    }
+
+    return true;
+  }
+}
+
+bool asset::readCachedScene(
+    FStringView name,
+    bool meshOnly,
+    SPreparedScene& prepared,
+    SCacheReadStats& stats,
+    FString& missReason)
+{
+  const auto kind        = meshOnly ? EAssetKind::Mesh : EAssetKind::Scene;
+  const auto path        = containerPath(kind, name);
+  const auto fingerprint = cookFingerprint();
+
+  CBinaryReader reader;
+  if (!reader.open(path, kind))
+  {
+    missReason = reader.failReason();
+    return false;
+  }
+  if (reader.header().cookFingerprint != fingerprint)
+  {
+    missReason = utils::formatToFstring(
+        "cooked by a different pipeline ({:#x} instead of {:#x})", reader.header().cookFingerprint, fingerprint);
+    return false;
+  }
+
+  std::error_code sizeError;
+  stats.containerBytes = std::filesystem::file_size(path, sizeError);
+
+  const auto start = std::chrono::steady_clock::now();
+  SPreparedScene loaded;
+
+  SCacheMeta meta{};
+  const bool metaRead = readMeta(reader, meta, name, missReason);
+  if (!metaRead)
+    return false;
+
+  core::FVector<SCacheSourceFile> sources;
+  if (!readSources(reader, sources, missReason))
+    return false;
+
+  if (compareSourceFiles(sourceAssetFolder(name), sources, missReason) == ESourceState::Mismatch)
+    return false;
+
+  if (!readSceneGraph(reader, loaded, missReason) || !readMaterials(reader, loaded, missReason) ||
+      !readGeometry(reader, loaded, stats, missReason) || !readTextures(reader, loaded, stats, missReason))
+    return false;
+
+  stats.containerMs = elapsedMsSince(start) - stats.textureMs;
+  loaded.textureDecodeMs = stats.textureMs;
+  loaded.fromCache        = true;
+  loaded.raw.valid        = true;
+
+  buildLightFixtures(loaded);
+
+  prepared = std::move(loaded);
   return true;
 }

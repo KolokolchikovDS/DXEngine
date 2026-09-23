@@ -219,10 +219,13 @@ namespace
 
     localMeshlets.resize(meshletCount);
 
-    MeshLod lodInfo;
+    MeshLod lodInfo{};
     lodInfo.meshletOffset = static_cast<uint32>(result.meshlets.size());
     lodInfo.meshletCount  = static_cast<uint32>(meshletCount);
     lodInfo.error         = lodError * lodScale;
+    // Паддинг тоже инициализируется: он уезжает и в GPU-буфер, и в закешированный контейнер, а
+    // неинициализированные байты делают результат кухни невоспроизводимым.
+    lodInfo.padding = 0.0f;
     result.lods.push_back(lodInfo);
 
     for (auto& meshlet : localMeshlets)
@@ -280,10 +283,11 @@ namespace
         uint32 sourceVertexIndex = localMeshletVertices[meshlet.vertex_offset + idx];
         const auto& sourceVertex = sourceVertices[sourceVertexIndex];
 
-        VertexPosition vertexPos;
-        vertexPos.x = sourceVertex.x;
-        vertexPos.y = sourceVertex.y;
-        vertexPos.z = sourceVertex.z;
+        VertexPosition vertexPos{};
+        vertexPos.x    = sourceVertex.x;
+        vertexPos.y    = sourceVertex.y;
+        vertexPos.z    = sourceVertex.z;
+        vertexPos.padd = 0;
         result.vertexPos.push_back(vertexPos);
 
         VertexAttribute vertexAttr;

@@ -88,27 +88,27 @@ export namespace asset
   };
   static_assert(sizeof(STextureBlobHeader) == 56);
 
-  // Запись манифеста исходников; за ней идут pathBytes байт UTF-8 пути.
+  // Запись манифеста исходников; за ней идут pathBytes байт UTF-8 пути. Размер времени записи тут нет
+  // намеренно: валидность решает сэмплированный отпечаток содержимого, а mtime сделал бы контейнер
+  // недетерминированным (перекопирование ассетов меняет его, не меняя содержимого).
   export struct SCacheFileEntry
   {
     uint64 bytes;
-    uint64 mtime;
     uint64 fingerprint;
     uint32 pathBytes;
     uint32 reserved;
   };
-  static_assert(sizeof(SCacheFileEntry) == 32);
+  static_assert(sizeof(SCacheFileEntry) == 24);
 
   export struct SCacheMeta
   {
-    uint64 builtUnixMs;
     uint64 meshletCount;
     uint64 textureCount;
     uint64 textureBytes;
     uint64 meshCount;
     uint64 materialCount;
   };
-  static_assert(sizeof(SCacheMeta) == 48);
+  static_assert(sizeof(SCacheMeta) == 40);
 
   // ================ Пути ================
   export FString formatBytes(uint64 bytes);
@@ -262,7 +262,6 @@ export namespace asset
   export struct SFileFingerprint
   {
     uint64 bytes{0};
-    uint64 mtime{0};
     uint64 fingerprint{0};
   };
 
@@ -272,7 +271,6 @@ export namespace asset
   {
     FString path; // относительный, со слэшами вперёд
     uint64 bytes{0};
-    uint64 mtime{0};
     uint64 fingerprint{0};
   };
 
@@ -282,9 +280,9 @@ export namespace asset
 
   export enum class ESourceState : uint8
   {
-    Match,             // ничего не изменилось
-    TimestampRefresh,  // содержимое то же, время записи другое (копирование, git checkout)
-    Mismatch           // исходники изменились, нужна перекухня
+    Match,     // содержимое исходников то же (время записи не проверяется: перекопирование файлов
+               // с новыми mtime не повод перекухивать ассет)
+    Mismatch   // исходники изменились, нужна перекухня
   };
 
   export ESourceState compareSourceFiles(const std::filesystem::path& folder, const FVector<SCacheSourceFile>& recorded, FString& reason);

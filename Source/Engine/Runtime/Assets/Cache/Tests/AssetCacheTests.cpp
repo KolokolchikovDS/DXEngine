@@ -239,9 +239,9 @@ TEST(CacheSources, DetectsAddedChangedAndTouchedFiles)
   FString reason;
   EXPECT_EQ(asset::compareSourceFiles(folder, recorded, reason), asset::ESourceState::Match);
 
-  // Время записи изменилось, содержимое - нет: кэш остаётся валидным.
+  // Время записи изменилось, содержимое - нет: кэш остаётся валидным (mtime не проверяется вовсе).
   std::filesystem::last_write_time(scene, std::filesystem::file_time_type::clock::now() + std::chrono::hours(1));
-  EXPECT_EQ(asset::compareSourceFiles(folder, recorded, reason), asset::ESourceState::TimestampRefresh);
+  EXPECT_EQ(asset::compareSourceFiles(folder, recorded, reason), asset::ESourceState::Match);
 
   // Содержимое изменилось при том же размере.
   writeBytes(scene, 9000, std::byte{0x33});
