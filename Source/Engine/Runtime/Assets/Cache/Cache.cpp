@@ -7,10 +7,12 @@ module;
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <string>
 #include <string_view>
+#include <unordered_set>
 #include <system_error>
 
 module Engine.Runtime.Assets.Cache;
@@ -19,6 +21,7 @@ import Engine.Foundation.FileSystem;
 import Engine.Foundation.Hash;
 import Engine.Foundation.Logger;
 import Engine.Foundation.StringUtils;
+import Engine.Foundation.CoreTypes;
 
 namespace
 {
@@ -524,6 +527,24 @@ bool asset::CBinaryReader::endSection()
   return true;
 }
 
+bool asset::CBinaryReader::seekToSection(ESectionId id)
+{
+  if (!m_valid || m_inSection)
+    return false;
+
+  for (size_t idx = m_nextSection; idx < m_sections.size(); ++idx)
+  {
+    if (m_sections[idx].id != static_cast<uint32>(id))
+      continue;
+
+    m_nextSection = static_cast<uint32>(idx);
+    return true;
+  }
+
+  fail("container has no such section");
+  return false;
+}
+
 bool asset::CBinaryReader::readRaw(void* data, size_t bytes)
 {
   if (!m_valid || !m_inSection)
@@ -942,4 +963,86 @@ bool asset::isCached(EAssetKind kind, FStringView name)
 {
   CBinaryReader reader;
   return reader.open(containerPath(kind, name), kind);
+}
+
+// ================ Сборка сирот ================
+namespace
+{
+  // Ключи текстур, на которые ссылается контейнер: читается только секция Textures, остальное
+  // пропускается без чтения.
+  void collectReferencedKeys(const std::filesystem::path& path, asset::EAssetKind kind, FHashFlatSet<uint64>& keys)
+  {
+    asset::CBinaryReader reader;
+    if (!reader.open(path, kind))
+      return;
+    if (!reader.seekToSection(asset::ESectionId::Textures) || !reader.beginSection(asset::ESectionId::Textures))
+      return;
+
+    FVector<asset::STextureBlobHeader> entries;
+    if (reader.readVector(entries))
+      for (const auto& entry : entries)
+        keys.insert(entry.key);
+  }
+
+  void collectContainerKeys(const std::filesystem::path& folder, std::string_view extension, FHashFlatSet<uint64>& keys)
+  {
+    std::error_code iteratorError;
+    std::filesystem::directory_iterator current{folder, iteratorError};
+    const std::filesystem::directory_iterator end;
+    while (!iteratorError && current != end)
+    {
+      std::error_code entryError;
+      if (current->is_regular_file(entryError) && !entryError && current->path().extension().string() == extension)
+      {
+        const auto kind = extension == ".dxscene" ? asset::EAssetKind::Scene : asset::EAssetKind::Mesh;
+        collectReferencedKeys(current->path(), kind, keys);
+      }
+      current.increment(iteratorError);
+    }
+  }
+}
+
+asset::SCachePruneResult asset::pruneOrphanTextureBlobs()
+{
+  return pruneOrphanTextureBlobs(cacheRootPath());
+}
+
+asset::SCachePruneResult asset::pruneOrphanTextureBlobs(const std::filesystem::path& root)
+{
+  SCachePruneResult result;
+
+  FHashFlatSet<uint64> referenced;
+  collectContainerKeys(root / "Scenes", ".dxscene", referenced);
+  collectContainerKeys(root / "Meshes", ".dxmesh", referenced);
+
+  std::error_code iteratorError;
+  std::filesystem::directory_iterator current{root / "Textures", iteratorError};
+  const std::filesystem::directory_iterator end;
+  while (!iteratorError && current != end)
+  {
+    std::error_code entryError;
+    const bool isBlob = current->is_regular_file(entryError) && !entryError && current->path().extension().string() == ".dxtex";
+    if (isBlob)
+    {
+      const auto stem = current->path().stem().string();
+      const auto key  = stem.size() == 16 ? std::strtoull(stem.c_str(), nullptr, 16) : 0;
+      if (key != 0 && !referenced.contains(key))
+      {
+        std::error_code sizeError;
+        const auto size = std::filesystem::file_size(current->path(), sizeError);
+        std::error_code removeError;
+        if (std::filesystem::remove(current->path(), removeError))
+        {
+          ++result.removedBlobs;
+          if (!sizeError)
+            result.freedBytes += size;
+        }
+      }
+      else
+        ++result.keptBlobs;
+    }
+    current.increment(iteratorError);
+  }
+
+  return result;
 }

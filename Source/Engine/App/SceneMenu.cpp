@@ -21,11 +21,15 @@ app::CSceneMenu::CSceneMenu(const core::FontData& font)
 {
 }
 
-void app::CSceneMenu::setScenes(FVector<FString> scenes)
+void app::CSceneMenu::setScenes(FVector<FString> scenes, FVector<FString> cached)
 {
   CHECK_MSG(!m_initialized, "Scene menu scenes already set");
 
   m_scenes = std::move(scenes);
+
+  FHashFlatSet<FString> cachedScenes;
+  for (const auto& name : cached)
+    cachedScenes.insert(name);
 
   FVector<debug::CDebugRawString> rows;
   rows.reserve(m_scenes.size() + 1);
@@ -34,7 +38,8 @@ void app::CSceneMenu::setScenes(FVector<FString> scenes)
   {
     FU32String name{U"  "};
     text::appendU32Ascii(name, scene);
-    rows.push_back(debug::CDebugRawString{std::move(name), U""});
+    const bool isCached = cachedScenes.contains(scene);
+    rows.push_back(debug::CDebugRawString{std::move(name), isCached ? U"   [cached]" : U""});
   }
 
   text::TextLayoutOptions options;

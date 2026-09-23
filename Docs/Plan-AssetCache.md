@@ -582,7 +582,7 @@ API. До тех пор кодек проверяется живой загру�
 | 2. Кухня (запись контейнера и блобов) | готово | `[COOK] bistro: container 124.5 MB (63762 meshlets, 551 meshes, 254 materials) + 332 new textures (1.85 GB, 0 reused) in 966 ms` |
 | 3. Попадание (чтение) | готово | `[CACHE] hit bistro: container 124.5 MB + 332 textures (1.85 GB) read in 420 ms (rt geometry 6.2 ms)` |
 | 4. Потоковые текстуры | **не делаем** (решение 9.3-A) | - |
-| 5. Меши, GC, наблюдаемость | очередь: `loadMesh` → `Meshes/<name>.dxmesh`, столбец `[cached]` в меню сцен, GC сирот-блобов, `ASSET_CACHE_RECOOK` | - |
+| 5. Меши, GC, наблюдаемость | сделано: `pruneOrphanTextureBlobs` (сборщик сирот, есть юнит-тест), `ASSET_CACHE_RECOOK`, `ASSET_CACHE_GC`, метка `[cached]` в меню сцен и строка `[CACHE] N of M scenes are cooked`. Меш-контейнеры пишутся тем же кодеком (`loadMesh` → `Meshes/<name>.dxmesh`), но в UI нет пути, который грузит меш, поэтому этот путь не обкатан | `[CACHE] pruned N orphan texture blobs (X), kept M` |
 | 6. Оффлайн-кухня и паки | отложено | - |
 
 Числа (bistro, `RelWithDebInfo`):
@@ -597,3 +597,13 @@ API. До тех пор кодек проверяется живой загру�
 Дополнительно: попадание не переписывает контейнер (mtime и md5 файла не меняются), а `[CACHE] miss`
 всегда называет причину (`no container`, `container format version ...`, `source changed: <файл>`,
 `cooked by a different pipeline (...)`).
+
+Работу инвалидации видно на живой правке: добавление настроек `ASSET_CACHE_RECOOK`/`ASSET_CACHE_GC` в
+`EngineSettings.h` (и только оно) сменило отпечаток кухни, и следующая загрузка сказала
+`[CACHE] miss bistro: cooked by a different pipeline (0xc4d2fa2dd4d11029 instead of 0x94290af08dc984ae)`
+и перекухнула контейнер, **переиспользовав все 332 блоба текстур** - то есть версия поднялась сама, а
+дорогая часть работы не повторилась.
+
+Проверка сборщика сирот - юнит-тестом (`CachePrune.RemovesOnlyBlobsNoContainerReferences`): контейнер со
+ссылкой на один ключ, два блоба и файл с неразбираемым именем; сборщик удаляет ровно сироту, считает
+освобождённые байты и никогда не трогает файл, из имени которого ключ не читается.

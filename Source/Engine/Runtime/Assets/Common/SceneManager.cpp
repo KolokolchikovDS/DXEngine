@@ -386,6 +386,15 @@ asset::CSceneManager::CSceneManager(gfx::CRenderResourceManager& manager)
 {
 #if ASSET_CACHE_ENABLED
   logInfo("[CACHE] ", cacheSummary());
+#if ASSET_CACHE_GC
+  {
+    const auto pruned = pruneOrphanTextureBlobs();
+    if (pruned.removedBlobs > 0)
+      logInfo(
+          "[CACHE] pruned ", pruned.removedBlobs, " orphan texture blobs (", formatBytes(pruned.freedBytes),
+          "), kept ", pruned.keptBlobs);
+  }
+#endif
 #endif
 }
 
@@ -453,7 +462,7 @@ void asset::CSceneManager::prepareScene(
 {
   setProgress(ELoadStage::Parse, 0, 0, c_parseFraction);
 
-#if ASSET_CACHE_ENABLED
+#if ASSET_CACHE_ENABLED && !ASSET_CACHE_RECOOK
   // Попадание в кэш закрывает весь CPU-путь загрузки: ни исходных файлов, ни кухни, дальше обычная
   // публикация на GPU.
   {

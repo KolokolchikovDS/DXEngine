@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <string>
@@ -338,4 +339,56 @@ TEST(CachePaths, NamesTheBlobByItsKey)
   const auto container = asset::containerPath(asset::EAssetKind::Mesh, "duck");
   EXPECT_EQ(container.filename().string(), "duck.dxmesh");
   EXPECT_EQ(container.parent_path().filename().string(), "Meshes");
+}
+
+TEST(CachePrune, RemovesOnlyBlobsNoContainerReferences)
+{
+  const auto root = freshFolder("prune");
+  std::filesystem::create_directories(root / "Scenes");
+  std::filesystem::create_directories(root / "Textures");
+
+  constexpr uint64 referencedKey = 0x1111ull;
+  constexpr uint64 orphanKey     = 0x2222ull;
+
+  // Имя блоба - шестнадцатеричный ключ: сборщик читает ключ прямо из имени файла.
+  const auto blobName = [](uint64 key)
+  {
+    char buffer[32]{};
+    std::snprintf(buffer, sizeof(buffer), "%016llx.dxtex", static_cast<unsigned long long>(key));
+    return std::string{buffer};
+  };
+
+  // Контейнер со ссылкой на одну текстуру; полезной нагрузки ему для сборщика не нужно.
+  {
+    const FVector<asset::STextureBlobHeader> entries{{asset::c_textureBlobMagic, referencedKey, 128, 0, 1, 98, 8, 8, 1, 0}};
+
+    asset::CBinaryWriter writer;
+    ASSERT_TRUE(writer.open(root / "Scenes" / "asset.dxscene", asset::EAssetKind::Scene,
+                            {asset::ESectionId::Meta, asset::ESectionId::Textures}));
+    ASSERT_TRUE(writer.beginSection(asset::ESectionId::Meta));
+    writer.writePod(static_cast<uint32>(0));
+    ASSERT_TRUE(writer.endSection());
+    ASSERT_TRUE(writer.beginSection(asset::ESectionId::Textures));
+    writer.writeVector(entries);
+    ASSERT_TRUE(writer.endSection());
+    ASSERT_TRUE(writer.finish(0x77ull));
+  }
+
+  writeBytes(root / "Textures" / blobName(referencedKey), 128, std::byte{0x01});
+  writeBytes(root / "Textures" / blobName(orphanKey), 64, std::byte{0x02});
+  // Файл с неразбираемым именем сборщик не трогает никогда.
+  writeBytes(root / "Textures" / "not-a-key.dxtex", 32, std::byte{0x03});
+
+  const auto pruned = asset::pruneOrphanTextureBlobs(root);
+  EXPECT_EQ(pruned.removedBlobs, 1u);
+  EXPECT_EQ(pruned.keptBlobs, 2u);
+  EXPECT_EQ(pruned.freedBytes, 64u);
+  EXPECT_TRUE(std::filesystem::exists(root / "Textures" / blobName(referencedKey)));
+  EXPECT_FALSE(std::filesystem::exists(root / "Textures" / blobName(orphanKey)));
+  EXPECT_TRUE(std::filesystem::exists(root / "Textures" / "not-a-key.dxtex"));
+
+  // Повторный прогон ничего не находит.
+  const auto again = asset::pruneOrphanTextureBlobs(root);
+  EXPECT_EQ(again.removedBlobs, 0u);
+  EXPECT_EQ(again.keptBlobs, 2u);
 }

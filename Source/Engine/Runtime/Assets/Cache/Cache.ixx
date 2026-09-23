@@ -206,6 +206,10 @@ export namespace asset
     bool beginSection(ESectionId id);
     bool endSection();
 
+    // Пропуск всего до указанной секции без чтения её содержимого: нужно тем, кто инспектирует
+    // контейнер (например, сборщику сирот), а не загружает ассет.
+    bool seekToSection(ESectionId id);
+
     bool readRaw(void* data, size_t bytes);
     bool readString(FString& text);
 
@@ -316,4 +320,18 @@ export namespace asset
   export SCacheInventory scanCache();
   export FString describeCacheInventory(const SCacheInventory& inventory);
   export bool isCached(EAssetKind kind, FStringView name);
+
+  // Сборка сирот: блобы текстур, на которые не ссылается ни один контейнер (например, остались от
+  // перекухни изменившейся сцены). Файлы с нечитаемым именем не удаляются никогда.
+  export struct SCachePruneResult
+  {
+    size_t removedBlobs{0};
+    size_t keptBlobs{0};
+    uint64 freedBytes{0};
+  };
+
+  export SCachePruneResult pruneOrphanTextureBlobs();
+
+  // Тот же сборщик для произвольного корня кэша (тесты и оффлайн-обслуживание).
+  export SCachePruneResult pruneOrphanTextureBlobs(const std::filesystem::path& root);
 }

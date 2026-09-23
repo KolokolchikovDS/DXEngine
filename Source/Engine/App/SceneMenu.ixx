@@ -25,7 +25,9 @@ export namespace app
   public:
     explicit CSceneMenu(const core::FontData& font);
 
-    void setScenes(FVector<FString> scenes);
+    // `cached` - имена сцен, для которых на диске лежит закешированный контейнер: такие строки меню
+    // помечаются, чтобы наличие кэша было видно до загрузки.
+    void setScenes(FVector<FString> scenes, FVector<FString> cached);
     void selectPreferred(FStringView preferred);
 
     void handleInput(const input::CInputSystem& input);

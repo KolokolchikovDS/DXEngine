@@ -36,6 +36,10 @@ namespace asset
     const core::LoadedScene* scene(FStringView name) const;
     FVector<FString> availableScenes() const;
 
+    // Наличие закешированного контейнера и сводка по кэшу (для меню сцен и лога).
+    bool isCachedScene(FStringView name) const;
+    FString cacheSummary() const;
+
     
     void loadFont(const FString& fontName);
     void loadAllFonts();
