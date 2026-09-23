@@ -17,4 +17,12 @@ namespace rtxgi
 {
 #include <rtxgi/ddgi/DDGIRootConstants.h>
 #include <rtxgi/ddgi/DDGIVolumeDescGPU.h>
+
+// PackDDGIVolumeDescGPU() rounds its scroll offsets with abs() and, expanded in here, that call binds
+// to rtxgi::abs - a declaration the SDK never defines. This is that definition; it is referenced from
+// the one function and nothing else in the SDK asks for it.
+inline int abs(int value)
+{
+  return value < 0 ? -value : value;
+}
 }

@@ -14,6 +14,7 @@ import Engine.Graphics.ShaderFactory;
 import Engine.Graphics.DLSS;
 import Engine.Graphics.RtScene;
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.EventSystem;
@@ -76,6 +77,9 @@ namespace gfx
     CShaderFactory m_shaderFactory;
     CRtScene m_rtScene;
     CRtxdiManager m_rtxdi;
+    // The probe volume of the ray traced indirect light: its grid follows the camera in whole probe
+    // steps, and its passes fill the atlases the shading samples.
+    CDdgiManager m_ddgi;
     CRenderResourceManager m_renderResources;
     CFrameGraph m_frameGraph;
     

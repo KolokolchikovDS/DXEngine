@@ -63,6 +63,10 @@ namespace gfx
     // the sun shadow source of the ray traced path, read by the shading of the same frame.
     RtShadow,
 
+    DdgiProbeTrace,
+    DdgiBlendIrradiance,
+    DdgiBlendDistance,
+
     // The resampled direct light of the ray traced path: samples the light buffer, resamples against
     // the previous frame, and leaves the direct lighting the shading of the same frame reads.
     RtDi,

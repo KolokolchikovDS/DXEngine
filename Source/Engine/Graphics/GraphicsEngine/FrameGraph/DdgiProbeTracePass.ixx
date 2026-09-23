@@ -1,0 +1,78 @@
+module;
+#include <nvrhi/nvrhi.h>
+#include <Shared/SharedRenderTypes.h>
+#include <Core/CheckMacros.h>
+export module Engine.Graphics.DdgiProbeTracePassRegistry;
+
+import Engine.Graphics.RenderPassCommon;
+import Engine.Graphics.RenderPassUtils;
+import Engine.Graphics.RtScene;
+import Engine.Graphics.Ddgi;
+
+import Engine.Foundation.CoreTypes;
+
+
+namespace gfx
+{
+  namespace
+  {
+    constexpr uint32 c_groupSize = 64;
+  }
+
+  // The probe trace of the DDGI volume: one thread per ray of the volume, walked as an inline ray query
+  // against the same structure the ray traced lights use. Every ray lands in the volume's ray data
+  // texture, which the two blending passes of the frame turn into the atlases the shading samples.
+  //
+  // The pass also publishes what the volume's shaders read - the root constants and the packed
+  // description - because nothing else in the frame writes them and the volume is placed from the
+  // camera on the frame it is rendered.
+  export void registerDdgiProbeTracePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CRtScene& rtScene, CDdgiManager& ddgi)
+  {
+    constexpr auto renderPassInstance = ERenderPassInstance::DdgiProbeTrace;
+
+    CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Compute, "DdgiProbeTrace"};
+    passDesc.setUseBindlessTextures(true)
+            .addResource(constantBufferDesc(EBufferInstance::FrameData))
+            .addResource(constantBufferDesc(EBufferInstance::DdgiConstants))
+            .addResource(accelStructSrvDesc(EAccelStructInstance::SceneTlas))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::DdgiVolumes))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::Materials))
+            .addResource(structuredBufferSrvDesc(EBufferInstance::RtInstanceData))
+            .addResource(rawBufferSrvDesc(EBufferInstance::RtVertexData))
+            .addResource(rawBufferSrvDesc(EBufferInstance::RtIndexData))
+            .addResource(textureSrvDesc(ETextureInstance::EnvironmentRadiance))
+            .addResource(textureSrvDesc(ETextureInstance::EnvironmentIrradiance))
+            .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
+            .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+            .addResource(samplerDesc(ESamplerInstance::PointWrap))
+            .addResource(samplerDesc(ESamplerInstance::PointClamp))
+            .addResource(textureUavDesc(ETextureInstance::DdgiProbeRayData));
+
+    PassExecuteFunction execFunc = [&ddgi, &rtScene](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    {
+      if (!ddgi.enabled() || !rtScene.valid())
+        return;
+
+      auto& resources         = pass.resourceManager();
+      const size_t frameIndex = context.counts.frameIndex;
+
+      const auto constants = ddgi.buildConstants();
+      resources.updateBuffer(cmdList, EBufferInstance::DdgiConstants, frameIndex, &constants, 1);
+
+      const auto volume = ddgi.volume();
+      resources.updateBuffer(cmdList, EBufferInstance::DdgiVolumes, frameIndex, &volume, 1);
+
+      auto state = createComputeState(pass);
+      // A hit samples its material's base color through the bindless table, so the dispatch has to bind
+      // it: without the set every texture sample reads a null descriptor.
+      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
+      cmdList->setComputeState(state);
+
+      const uint32 rayCount    = ddgi.probeCount() * ddgi.raysPerProbe();
+      const uint32 groupCountX = (rayCount + c_groupSize - 1) / c_groupSize;
+      cmdList->dispatch(groupCountX, 1, 1);
+    };
+
+    frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));
+  }
+}

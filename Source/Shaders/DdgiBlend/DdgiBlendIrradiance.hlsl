@@ -12,6 +12,10 @@
 #define RTXGI_DDGI_PROBE_NUM_TEXELS 8
 #define RTXGI_DDGI_PROBE_NUM_INTERIOR_TEXELS 6
 #define OUTPUT_REGISTER u1
+// The two registers the kernel keeps beside its output: the probe data and the variability, at the
+// registers of this pass's binding list (ray data, irradiance, probe data, variability).
+#define PROBE_DATA_REGISTER u2
+#define PROBE_VARIABILITY_REGISTER u3
 
 #include "Include/DdgiShaderConfig.hlsli"
 

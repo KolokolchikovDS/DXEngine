@@ -8,7 +8,9 @@
 #define RTXGI_DDGI_BLEND_RADIANCE 0
 #define RTXGI_DDGI_PROBE_NUM_TEXELS 16
 #define RTXGI_DDGI_PROBE_NUM_INTERIOR_TEXELS 14
-#define OUTPUT_REGISTER u2
+#define OUTPUT_REGISTER u1
+// This pass binds three UAVs: the ray data, the distance atlas it writes and the probe data.
+#define PROBE_DATA_REGISTER u2
 
 #include "Include/DdgiShaderConfig.hlsli"
 

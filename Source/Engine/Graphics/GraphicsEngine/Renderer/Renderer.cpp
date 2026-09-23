@@ -71,7 +71,7 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
 
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager, m_shaderFactory};
 
-  registerRenderPasses(builder, m_frameGraph, m_dlssManager, m_rtScene, m_rtxdi);
+  registerRenderPasses(builder, m_frameGraph, m_dlssManager, m_rtScene, m_rtxdi, m_ddgi);
 
   m_dlssManager.setDevice(m_deviceManager.nativeDevice().get());
 }
@@ -166,6 +166,11 @@ void gfx::CRenderer::ensureRtxdi(size_t frameLightCount)
 
   m_rtxdi.initialize(renderWidth, renderHeight, localLightCount, RTXDI_MAX_INFINITE_LIGHTS);
   m_renderResources.refreshRtxdi(m_rtxdi);
+
+  // The probe volume of the ray traced indirect light: sized once from the engine settings, its
+  // atlases and the ray data live beside the RTXDI set and are what the DDGI passes fill.
+  m_ddgi.initialize();
+  m_renderResources.refreshDdgi(m_ddgi);
 
   logInfo("RTXDI resampling context: ", renderWidth, "x", renderHeight,
           " render size, ", localLightCount, " local and ", RTXDI_MAX_INFINITE_LIGHTS, " infinite lights,",

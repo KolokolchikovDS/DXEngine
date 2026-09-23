@@ -38,10 +38,13 @@ import Engine.Graphics.GBufferDebugPassRegistry;
 import Engine.Graphics.DeferredShadingPassRegistry;
 import Engine.Graphics.RtScene;
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
+import Engine.Graphics.DdgiProbeTracePassRegistry;
+import Engine.Graphics.DdgiBlendPassRegistry;
 
 namespace gfx
 {
-  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager, const CRtScene& rtScene, CRtxdiManager& rtxdi)
+  export void registerRenderPasses(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDlssManager& dlssManager, const CRtScene& rtScene, CRtxdiManager& rtxdi, CDdgiManager& ddgi)
   {
     // Atmosphere lookup tables first: the sky background, the environment bake and anything
     // else that reads the sky sample them.
@@ -110,6 +113,15 @@ namespace gfx
     // lights for every pixel of the G-buffer and leaves the result for the shading below.
     if (rtxdi.valid())
       registerRtDiPass(builder, frameGraph, rtxdi);
+
+    // The probe volume of the ray traced indirect light: the trace reads the same structure and the
+    // two blending dispatches turn its rays into the atlases the shading of this frame samples.
+    // Everything lands before that shading, and both passes check the frame's own flag as well.
+    if (rtScene.valid())
+    {
+      registerDdgiProbeTracePass(builder, frameGraph, rtScene, ddgi);
+      registerDdgiBlendPasses(builder, frameGraph, ddgi);
+    }
 
     // The lighting step of the deferred path lands between the last opaque geometry and the copy the
     // transmissive materials read.
