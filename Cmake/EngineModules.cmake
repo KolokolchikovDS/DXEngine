@@ -21,6 +21,11 @@ function(engine_target_sources TARGET_NAME BASE_DIR)
         "${BASE_DIR}/*.h"
     )
 
+    # Tests live next to the code they cover but belong to their own target: they include googletest and
+    # must never be compiled into a library.
+    list(FILTER MODULE_FILES EXCLUDE REGEX "[/\\\\]Tests[/\\\\]")
+    list(FILTER SOURCE_FILES EXCLUDE REGEX "[/\\\\]Tests[/\\\\]")
+
     target_sources(${TARGET_NAME}
         ${_src_scope}
             ${SOURCE_FILES}

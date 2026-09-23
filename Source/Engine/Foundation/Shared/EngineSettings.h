@@ -414,6 +414,20 @@
 #define MESHLET_AGGRESSIVE_RETRY_ERROR_MULTIPLIER 20.0f
 #define MESHLET_INSUFFICIENT_RETRY_THRESHOLD 0.95f
 
+// ---------- Asset cache (cooked binary containers) ----------
+// Первая загрузка ассета выполняет всю кухню (парсинг, нормали и тангенты, LOD, мешлеты, декодирование
+// текстур) и складывает результат в Resources/<ASSET_CACHE_FOLDER>/v<N>; все последующие загрузки
+// читают только контейнеры и блобы текстур. Кэш полностью производный: папку можно удалить в любой
+// момент, движок просто загрузит ассет обычным путём.
+#define ASSET_CACHE_ENABLED 1
+// Писать контейнеры при промахе. Выключается, когда нужно измерить честную «холодную» загрузку.
+#define ASSET_CACHE_WRITE 1
+// Строгая проверка: полный хеш исходников и payload'ов блобов вместо размера+mtime и сэмплированного
+// отпечатка. Стоит секунды на гигабайты, включается точечно (после переезда ассетов, проверки диска).
+#define ASSET_CACHE_VERIFY_CONTENT 0
+// Папка кэша внутри deployed Resources, рядом со Scenes и Fonts.
+#define ASSET_CACHE_FOLDER "Cache"
+
 // ---------- Glyph meshlet building (fonts) ----------
 #define GLYPH_MESHLET_MAX_VERTICES 128
 #define GLYPH_MESHLET_MAX_TRIANGLES 128
