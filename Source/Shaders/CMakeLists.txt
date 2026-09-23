@@ -77,8 +77,8 @@ compile_shaders_dx12(
     CONFIGS ${CONFIG_FILES}
     OUT_DIR "${SHADERS_OUT}"
     SOURCES ${SHADER_FILES} ${SHARED_SHADER_HEADERS} ${RTXDI_SHADER_HEADERS} ${RTXGI_SHADER_HEADERS}
-    INCLUDES "${BASE_DIR}" "${BASE_DIR}/RtxdiBridge" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include" "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/shaders"
-    IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint" "cmath" "vaShared.hlsl"
+    INCLUDES "${BASE_DIR}" "${BASE_DIR}/RtxdiBridge" "${CMAKE_SOURCE_DIR}/Source/Engine/Foundation/Shared" "${CMAKE_SOURCE_DIR}/External/XeGTAO" "${CMAKE_SOURCE_DIR}/External/RTXDI/Include" "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/shaders" "${CMAKE_SOURCE_DIR}/External/RTXGI/rtxgi-sdk/include"
+    IGNORE_INCLUDES "Math/Vector.h" "Math/Matrix.h" "cstdint" "cstddef" "stdint.h" "stddef.h" "cmath" "vaShared.hlsl" "DDGIShaderConfig.h" "d3d12.h" "vulkan/vulkan.h"
     SHADER_MODEL 6_6
     OUTPUT_EXT ".dxil"
     OPTIONS "--project=DXEngine --verbose --allResourcesBound --hlsl2021 -X -enable-16bit-types"

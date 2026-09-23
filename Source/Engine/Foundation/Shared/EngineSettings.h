@@ -480,3 +480,21 @@
 // uploads of the whole scene at once - which is enough to lose the device. Spreading them over the
 // frames after the load keeps every submission small.
 #define RT_MESH_BLAS_BUILDS_PER_FRAME 24
+
+// ---------- DDGI (probe traced indirect light) ----------
+// The probe grid the scene's indirect light is traced into: the volume covers this many probes per
+// axis, this far apart, around the camera. Its origin snaps to the grid as the camera moves, so a
+// probe keeps its world position while the plane crosses the scene, and every frame traces all of its
+// rays - the volume in this integration carries no temporal history of its own.
+#define DDGI_PROBE_COUNTS_X 12
+#define DDGI_PROBE_COUNTS_Y 6
+#define DDGI_PROBE_COUNTS_Z 12
+#define DDGI_PROBE_SPACING 2.5f
+#define DDGI_RAYS_PER_PROBE 144
+#define DDGI_MAX_RAY_DISTANCE 100.0f
+// Offsets of the shadow ray the probe trace starts with, along the surface normal and along the probe
+// ray: they keep a probe that sits on a surface from hitting that surface.
+#define DDGI_NORMAL_BIAS 0.25f
+#define DDGI_VIEW_BIAS 0.1f
+// What the volume hands the shading is scaled by this before it replaces the environment's ambient.
+#define DDGI_INTENSITY 1.0f

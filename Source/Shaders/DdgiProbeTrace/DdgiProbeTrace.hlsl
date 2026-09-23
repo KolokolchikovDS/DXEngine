@@ -7,17 +7,17 @@
 // on the compiler command line: ShaderMake hashes a --define into the output name, and CShaderFactory
 // looks for the plain <name>_<entry>.dxil. HLSL is what sends them down the shader side of their
 // host/shaders split - without it DDGIRootConstants.h reaches for the C++ Types.h, which no shader
-// compiler can read.
+// compiler can read. The root constants sit at b1: the frame data is the pass's first constant buffer.
 #define HLSL
 #define RTXGI_COORDINATE_SYSTEM RTXGI_COORDINATE_SYSTEM_LEFT
-#define CONSTS_REGISTER b2
+#define CONSTS_REGISTER b1
 #define CONSTS_SPACE space0
+
+#include "Include/DdgiShaderConfig.hlsli"
+
 #include <ddgi/include/ProbeCommon.hlsl>
 #include <ddgi/include/DDGIRootConstants.hlsl>
 
-#include "SharedRenderTypes.h"
-#include "SharedConstants.h"
-#include "EngineSettings.h"
 #include "Include/Utils.hlsli"
 
 cbuffer ConstantBuffer : register(b0)
@@ -26,7 +26,7 @@ cbuffer ConstantBuffer : register(b0)
 }
 
 RaytracingAccelerationStructure g_sceneTlas : register(t0);
-StructuredBuffer<DDGIVolumeDescGPU> g_ddgiVolumes : register(t1);
+StructuredBuffer<DDGIVolumeDescGPUPacked> g_ddgiVolumes : register(t1);
 StructuredBuffer<GpuMaterialData> g_materials : register(t2);
 StructuredBuffer<GpuRtInstanceData> g_rtInstances : register(t3);
 ByteAddressBuffer g_rtVertices : register(t4);
@@ -45,11 +45,6 @@ RWTexture2DArray<float4> g_probeRayData : register(u0);
 
 #include "Include/MaterialSampling.hlsli"
 
-// A probe that sits on a surface must not hit it, and a probe ray is not meant to travel further than
-// the scene: both are the SDK sample's own numbers.
-#define DDGI_PROBE_ORIGIN_OFFSET 0.1f
-#define DDGI_RAY_T_MAX 1000.0f
-
 // One texel per ray: the rays run along x, the probes of a plane along y, the planes along z.
 uint3 probeRayCoordinate(DDGIVolumeDescGPU volume, int3 probeCoords, uint rayIndex)
 {
@@ -62,9 +57,9 @@ uint3 probeRayCoordinate(DDGIVolumeDescGPU volume, int3 probeCoords, uint rayInd
 // which for a first bounce is the sun and the sky.
 float3 shadeProbeHit(RayQuery<RAY_FLAG_NONE> query, float3 directionW, out float hitDistance)
 {
-  const uint   instanceId  = query.CommittedInstanceID();
-  const uint   primitiveId = query.CommittedPrimitiveIndex();
-  hitDistance              = query.CommittedRayT();
+  const uint instanceId  = query.CommittedInstanceID();
+  const uint primitiveId = query.CommittedPrimitiveIndex();
+  hitDistance            = query.CommittedRayT();
 
   const GpuRtInstanceData instanceData = g_rtInstances[instanceId];
   const GpuMaterialData   material     = g_materials[instanceData.materialIndex];
@@ -78,26 +73,22 @@ float3 shadeProbeHit(RayQuery<RAY_FLAG_NONE> query, float3 directionW, out float
   const uint stride   = sizeof(float) * RT_VERTEX_STRIDE_FLOATS;
   const uint uvOffset = sizeof(float) * 3;
 
-  const float3 vertex0 = float3(
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + 4),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + 8));
-  const float3 vertex1 = float3(
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index1 * stride),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index1 * stride + 4),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index1 * stride + 8));
-  const float3 vertex2 = float3(
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index2 * stride),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index2 * stride + 4),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index2 * stride + 8));
+  const float3 vertex0 = float3(g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride),
+                                g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + 4),
+                                g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + 8));
+  const float3 vertex1 = float3(g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index1 * stride),
+                                g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index1 * stride + 4),
+                                g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index1 * stride + 8));
+  const float3 vertex2 = float3(g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index2 * stride),
+                                g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index2 * stride + 4),
+                                g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index2 * stride + 8));
 
   float3 normalW = normalize(cross(vertex1 - vertex0, vertex2 - vertex0));
   if (dot(normalW, directionW) > 0.0f)
     normalW = -normalW;
 
-  const float2 uv0 = float2(
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + uvOffset),
-      g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + uvOffset + 4));
+  const float2 uv0 = float2(g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + uvOffset),
+                            g_rtVertices.Load<float>(instanceData.vertexOffsetBytes + index0 * stride + uvOffset + 4));
 
   float3 albedo = material.baseColorFactor.rgb;
   if (material.flags & MATERIAL_FLAG_HAS_BASE_COLOR)
@@ -114,7 +105,7 @@ float3 shadeProbeHit(RayQuery<RAY_FLAG_NONE> query, float3 directionW, out float
 [numthreads(64, 1, 1)]
 void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
 {
-  const DDGIVolumeDescGPU volume = g_ddgiVolumes[GetDDGIVolumeConstantsIndex()];
+  const DDGIVolumeDescGPU volume = UnpackDDGIVolumeDescGPU(g_ddgiVolumes[GetDDGIVolumeConstantsIndex()]);
   const uint probeRays           = uint(volume.probeCounts.x * volume.probeCounts.y * volume.probeCounts.z) * uint(volume.probeNumRays);
   if (dispatchThreadId.x >= probeRays)
     return;
@@ -128,10 +119,10 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   const uint3  coordinate    = probeRayCoordinate(volume, probeCoords, rayIndex);
 
   RayDesc ray;
-  ray.Origin    = probePosition + directionW * DDGI_PROBE_ORIGIN_OFFSET;
+  ray.Origin    = probePosition + directionW * volume.probeViewBias;
   ray.Direction = directionW;
   ray.TMin      = 0.0f;
-  ray.TMax      = DDGI_RAY_T_MAX;
+  ray.TMax      = volume.probeMaxRayDistance;
 
   RayQuery<RAY_FLAG_NONE> query;
   query.TraceRayInline(g_sceneTlas, RAY_FLAG_NONE, 0xFF, ray);

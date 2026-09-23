@@ -1,0 +1,18 @@
+// The irradiance half of the DDGI update: the rays the probe trace left in the ray data texture are
+// integrated into the probe's own texels and averaged over the probe border with its neighbours. The
+// kernel is the SDK's ProbeBlendingCS, compiled here for the irradiance atlas.
+//
+// The switches have to be in this file rather than on the command line: ShaderMake hashes a --define
+// into the output name, and CShaderFactory looks for the plain <name>_<entry>.dxil.
+#define HLSL
+#define RTXGI_COORDINATE_SYSTEM RTXGI_COORDINATE_SYSTEM_LEFT
+#define CONSTS_REGISTER b0
+#define CONSTS_SPACE space0
+#define RTXGI_DDGI_BLEND_RADIANCE 1
+#define RTXGI_DDGI_PROBE_NUM_TEXELS 8
+#define RTXGI_DDGI_PROBE_NUM_INTERIOR_TEXELS 6
+#define OUTPUT_REGISTER u1
+
+#include "Include/DdgiShaderConfig.hlsli"
+
+#include <ddgi/ProbeBlendingCS.hlsl>
