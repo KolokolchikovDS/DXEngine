@@ -88,11 +88,12 @@ void gfx::CRenderer::init()
 
 void gfx::CRenderer::setUpscalerMode(EDlssMode mode)
 {
+  // Called every frame: a call that lands on the same mode and the same output size reconfigures
+  // nothing, and the accumulated cloud buffer has to survive it - the flag that guards that buffer
+  // belongs to its size, not to the upscaler mode. applyUpscalerRenderSize drops it exactly when the
+  // render size moves, which is what the buffer's size follows (the window resize path included).
   m_dlssManager.setMode(mode, static_cast<uint32>(m_frameManager.displayWidth()), static_cast<uint32>(m_frameManager.displayHeight()));
   applyUpscalerRenderSize();
-  // The render size drives the size of the accumulated cloud buffer: whatever it holds belongs to
-  // the size it was accumulated at. The window resize path comes through here as well.
-  m_cloudHistoryValid = false;
 }
 
 void gfx::CRenderer::applyUpscalerRenderSize()
