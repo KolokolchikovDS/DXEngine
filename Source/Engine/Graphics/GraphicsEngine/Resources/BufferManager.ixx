@@ -4,6 +4,7 @@ export module Engine.Graphics.BufferManager;
 
 import Engine.Graphics.Buffer;
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.TextTypes;
@@ -84,6 +85,12 @@ namespace gfx
     RtxdiNeighborOffsets,
     RtxdiRisBuffer,
     RtxdiDiReservoirs,
+
+    // The DDGI probe volume: the root constants of its passes, one block per frame in flight like the
+    // frame data, and the packed volume description the shaders unpack. Both are created from
+    // CDdgiManager once the volume is sized.
+    DdgiConstants,
+    DdgiVolumes,
   };
 
   // CPU mirror of XeGTAO GTAOConstants (External/XeGTAO/XeGTAO.h): 7 x 8-byte
@@ -151,6 +158,10 @@ namespace gfx
     // whenever CRtxdiManager builds its context - the first time the ray traced path runs and again
     // after a render resize, because the reservoir layout follows the resolution.
     void refreshRtxdi(const CRtxdiManager& rtxdi);
+
+    // The DDGI volume's buffers. Like the RTXDI set, they follow a manager rather than a frame: the
+    // volume is sized once and the description is refreshed as the grid follows the camera.
+    void refreshDdgi(const CDdgiManager& ddgi);
 
   private:
     nvrhi::DeviceHandle m_device;

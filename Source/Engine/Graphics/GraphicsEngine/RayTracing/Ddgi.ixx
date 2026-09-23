@@ -1,0 +1,87 @@
+module;
+#include <cstdint>
+#include <cstddef>
+#include <Shared/EngineSettings.h>
+// The volume description of the SDK and its packed form the shaders read (see the header for why it is
+// expanded inside rtxgi's namespace).
+#include "RtxgiVolume.h"
+export module Engine.Graphics.Ddgi;
+
+import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Math;
+
+
+namespace gfx
+{
+  // The root constants the DDGI passes read, a mirror of the SDK's DDGIRootConstants padded to the 32
+  // bytes the aligned constant buffer is bound with. The reduction sizes belong to a mode this
+  // integration does not run and stay zero.
+  export struct DdgiRootConstants
+  {
+    uint32 volumeIndex;
+    uint32 volumeConstantsIndex;
+    uint32 volumeResourceIndicesIndex;
+    uint32 reductionInputSizeX;
+    uint32 reductionInputSizeY;
+    uint32 reductionInputSizeZ;
+    uint32 padding[2];
+  };
+
+  static_assert(sizeof(DdgiRootConstants) == 32, "DdgiRootConstants has to stay 32 bytes to match the shader cbuffer");
+
+  // The stride of the volume buffer the shaders read: the packed description, whose layout is the SDK's
+  // business. Exported so the buffer manager sizes its structured buffer from the same number.
+  export constexpr uint32 c_ddgiVolumeDescBytes = static_cast<uint32>(sizeof(rtxgi::DDGIVolumeDescGPUPacked));
+
+  // The probe volume the indirect light is traced into, and the constants the three DDGI passes read.
+  //
+  // The grid follows the camera in whole probe steps: a probe keeps its world position while the camera
+  // crosses it, and the atlas texels it owns keep describing the same piece of the scene. Every frame
+  // traces all of the volume's rays and blends them with no hysteresis, so the volume carries no
+  // temporal state that a moved grid would invalidate.
+  export class CDdgiManager
+  {
+  public:
+    // Sizes the volume from the engine settings. The probe grid starts around the origin and is placed
+    // by setCameraPosition on the first frame.
+    void initialize();
+
+    void setEnabled(bool enabled) noexcept { m_enabled = enabled; }
+    [[nodiscard]] bool enabled() const noexcept { return m_enabled; }
+
+    // Places the volume for the frame being rendered: centred on the camera and snapped to the probe
+    // grid, so the probes it holds stay put while the camera moves between them.
+    void setCameraPosition(const Vec3& position);
+
+    [[nodiscard]] DdgiRootConstants buildConstants() const noexcept;
+    [[nodiscard]] const rtxgi::DDGIVolumeDescGPUPacked& volume() const noexcept { return m_volume; }
+
+    [[nodiscard]] uint32 probeCount() const noexcept { return static_cast<uint32>(m_counts.x * m_counts.y * m_counts.z); }
+    [[nodiscard]] uint32 raysPerProbe() const noexcept { return m_raysPerProbe; }
+
+    // The atlas layouts the resource managers size their textures from: one probe owns an 8x8 block of
+    // the irradiance atlas (6x6 texels of data surrounded by the 1 texel border neighbours blend into)
+    // and a 16x16 block of the distance atlas. The probes of a plane sit along x and y, the planes
+    // along z.
+    [[nodiscard]] uint32 irradianceWidth() const noexcept { return static_cast<uint32>(m_counts.x) * c_irradianceTexels; }
+    [[nodiscard]] uint32 irradianceHeight() const noexcept { return static_cast<uint32>(m_counts.y) * c_irradianceTexels; }
+    [[nodiscard]] uint32 distanceWidth() const noexcept { return static_cast<uint32>(m_counts.x) * c_distanceTexels; }
+    [[nodiscard]] uint32 distanceHeight() const noexcept { return static_cast<uint32>(m_counts.y) * c_distanceTexels; }
+    [[nodiscard]] uint32 planeCount() const noexcept { return static_cast<uint32>(m_counts.z); }
+
+    // One texel per ray: the rays run along x, the probes of a plane along y.
+    [[nodiscard]] uint32 rayDataWidth() const noexcept { return m_raysPerProbe; }
+    [[nodiscard]] uint32 rayDataHeight() const noexcept { return static_cast<uint32>(m_counts.x * m_counts.y); }
+
+  private:
+    // The texel resolutions of the SDK's blending kernels and of the shaders that sample the atlas.
+    static constexpr uint32 c_irradianceTexels = 8;
+    static constexpr uint32 c_distanceTexels   = 16;
+
+    rtxgi::DDGIVolumeDescGPU m_desc{};
+    rtxgi::DDGIVolumeDescGPUPacked m_volume{};
+    rtxgi::int3 m_counts{};
+    uint32 m_raysPerProbe = 0;
+    bool m_enabled        = true;
+  };
+}

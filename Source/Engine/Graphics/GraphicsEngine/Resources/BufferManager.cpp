@@ -8,6 +8,7 @@ module Engine.Graphics.BufferManager;
 
 import Engine.Foundation.Constants;
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
 
 constexpr size_t c_glyphVerticesCapacity   = 1024 * 1024;
 constexpr size_t c_glyphPrimitivesCapacity = 1024 * 1024;
@@ -305,6 +306,19 @@ void gfx::CBufferManager::refreshRtxdi(const CRtxdiManager& rtxdi)
   // The reservoirs in the SDK's block linear layout: three screen sized arrays the resampling passes
   // rotate through (the initial samples, the previous frame's result, the spatial output).
   inserter(EBufferInstance::RtxdiDiReservoirs,
-           CBuffer{m_device, EBufferType::StructuredUav, "RTXDI DI Reservoirs", sizes.diReservoirBytes / sizeof(RTXDI_PackedDIReservoir),
-                   sizeof(RTXDI_PackedDIReservoir), 1});
+   CBuffer{m_device, EBufferType::StructuredUav, "RTXDI DI Reservoirs", sizes.diReservoirBytes / sizeof(RTXDI_PackedDIReservoir),
+           sizeof(RTXDI_PackedDIReservoir), 1});
+  }
+
+void gfx::CBufferManager::refreshDdgi(const CDdgiManager&)
+{
+  // The root constants of the three DDGI passes, one block per frame in flight: they carry the volume
+  // indices the shaders read, which are the same every frame in this integration.
+  m_buffers.insert_or_assign(EBufferInstance::DdgiConstants,
+                             CBuffer{m_device, EBufferType::Constant, "DDGI Constants", 1, sizeof(DdgiRootConstants), core::c_numFlyFrames});
+
+  // One volume, bound directly: the shaders index element zero of it. A refresh replaces it, so a
+  // change of the volume's probe grid reaches the shaders through here.
+  m_buffers.insert_or_assign(EBufferInstance::DdgiVolumes,
+                             CBuffer{m_device, EBufferType::StructuredSrv, "DDGI Volumes", 1, c_ddgiVolumeDescBytes, core::c_numFlyFrames});
 }

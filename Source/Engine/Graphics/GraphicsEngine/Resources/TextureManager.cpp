@@ -7,6 +7,7 @@ module;
 module Engine.Graphics.TextureManager;
 
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
 
 
 namespace
@@ -404,4 +405,57 @@ void gfx::CTextureManager::refreshRtxdi(const CRtxdiManager& rtxdi)
   rtDiLightingDesc.keepInitialState = true;
 
   m_textures.insert_or_assign(ETextureInstance::RtDiLighting, CTexture(m_device, rtDiLightingDesc, 1));
+}
+
+void gfx::CTextureManager::refreshDdgi(const CDdgiManager& ddgi)
+{
+  // The volume's textures, sized by the manager: the atlases hold one block per probe (8x8 texels for
+  // the irradiance, 16x16 for the distance, the interior of each surrounded by the 1 texel border the
+  // blending lets neighbours average into), the probes of a plane sit along x and y, the planes along z.
+  auto makeAtlasDesc = [](const char* name, uint32 width, uint32 height, uint32 planes, nvrhi::Format format)
+  {
+    auto desc = nvrhi::TextureDesc{};
+    desc.width            = width;
+    desc.height           = height;
+    desc.arraySize        = planes;
+    desc.dimension        = nvrhi::TextureDimension::Texture2DArray;
+    desc.format           = format;
+    desc.isUAV            = true;
+    desc.clearValue       = nvrhi::Color(0.0f);
+    desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+    desc.keepInitialState = true;
+    desc.debugName        = name;
+    return desc;
+  };
+
+  m_textures.insert_or_assign(ETextureInstance::DdgiIrradiance,
+                              CTexture(m_device,
+                                       makeAtlasDesc("DDGI Irradiance", ddgi.irradianceWidth(), ddgi.irradianceHeight(), ddgi.planeCount(),
+                                                     nvrhi::Format::RGBA16_FLOAT),
+                                       1));
+  m_textures.insert_or_assign(ETextureInstance::DdgiDistance,
+                              CTexture(m_device,
+                                       makeAtlasDesc("DDGI Distance", ddgi.distanceWidth(), ddgi.distanceHeight(), ddgi.planeCount(), nvrhi::Format::RG16_FLOAT),
+                                       1));
+
+  // The probe data carries the world space offset of a probe (zero while relocation is off) and its
+  // classification state, the variability the measure classification decides with.
+  m_textures.insert_or_assign(ETextureInstance::DdgiProbeData,
+                              CTexture(m_device,
+                                       makeAtlasDesc("DDGI Probe Data", ddgi.irradianceWidth(), ddgi.irradianceHeight(), ddgi.planeCount(),
+                                                     nvrhi::Format::RGBA16_FLOAT),
+                                       1));
+  m_textures.insert_or_assign(ETextureInstance::DdgiProbeVariability,
+                              CTexture(m_device,
+                                       makeAtlasDesc("DDGI Probe Variability", ddgi.irradianceWidth(), ddgi.irradianceHeight(), ddgi.planeCount(),
+                                                     nvrhi::Format::R16_FLOAT),
+                                       1));
+
+  // One texel per probe ray, radiance in rgb and the distance the ray travelled in a: the probe trace
+  // writes it and the blending passes read it back.
+  m_textures.insert_or_assign(ETextureInstance::DdgiProbeRayData,
+                              CTexture(m_device,
+                                       makeAtlasDesc("DDGI Probe Ray Data", ddgi.rayDataWidth(), ddgi.rayDataHeight(), ddgi.planeCount(),
+                                                     nvrhi::Format::RGBA32_FLOAT),
+                                       1));
 }

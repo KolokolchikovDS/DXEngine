@@ -8,6 +8,7 @@ import Engine.Graphics.Texture;
 import Engine.Graphics.Utils;
 import Engine.Graphics.RHI.DX12.FrameManager;
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
 import Engine.Foundation.CoreTypes;
 
 namespace gfx
@@ -51,6 +52,15 @@ namespace gfx
     // The direct lighting the resampling produces (render-sized): the scene shading reads it instead
     // of shading the sun and the local lights itself while the resampled direct light is on.
     RtDiLighting,
+
+    // The probe volume of the DDGI passes: the irradiance and distance atlases the blending passes
+    // write and the shading samples, the probe data and variability the SDK's kernel keeps beside
+    // them, and the ray data the probe trace fills. Sizes come from CDdgiManager.
+    DdgiIrradiance,
+    DdgiDistance,
+    DdgiProbeData,
+    DdgiProbeVariability,
+    DdgiProbeRayData,
 
     // XeGTAO working set (render-sized, resized together with SsaoHistory):
     // linearized view-space depth pyramid (5 mips), packed AO terms and edges.
@@ -282,6 +292,10 @@ namespace gfx
     // CRtxdiManager builds its context - the first time the ray traced path runs and again after a
     // render resize, because the PDF layout is tied to the light set and the context.
     void refreshRtxdi(const CRtxdiManager& rtxdi);
+
+    // Creates the volume's textures for the probe grid the manager was sized with: a refresh replaces
+    // whatever was there, so a settings change reaches the atlas sizes through here.
+    void refreshDdgi(const CDdgiManager& ddgi);
   
   private:
     nvrhi::DeviceHandle m_device;

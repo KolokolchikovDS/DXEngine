@@ -12,6 +12,7 @@ export import Engine.Graphics.Sampler;
 import Engine.Graphics.Core.Types;
 import Engine.Graphics.GpuAssetAllocator;
 import Engine.Graphics.Rtxdi;
+import Engine.Graphics.Ddgi;
 import Engine.Graphics.SceneUploader;
 export import Engine.Graphics.GpuCountersReadback;
 import Engine.Graphics.RHI.DX12.MemoryInfo;
@@ -85,6 +86,14 @@ namespace gfx
     {
       m_bufferManager.refreshRtxdi(rtxdi);
       m_textureManager.refreshRtxdi(rtxdi);
+    }
+
+    // The DDGI volume's buffers and textures: sized from the manager once, they are what the probe
+    // trace and the blending passes fill and what the shading samples.
+    void refreshDdgi(const CDdgiManager& ddgi)
+    {
+      m_bufferManager.refreshDdgi(ddgi);
+      m_textureManager.refreshDdgi(ddgi);
     }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     const FVector<GpuRtLightInfo>& rtxdiLights() const noexcept { return m_uploader.rtxdiLights(); }
