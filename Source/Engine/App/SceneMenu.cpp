@@ -4,6 +4,7 @@ module;
 module Engine.App.SceneMenu;
 
 import Engine.Foundation.Logger;
+import Engine.Foundation.StringUtils;
 import Engine.Foundation.TextUtils;
 import Engine.Runtime.Text.Layout;
 
@@ -31,9 +32,15 @@ void app::CSceneMenu::setScenes(FVector<FString> scenes, FVector<FString> cached
   for (const auto& name : cached)
     cachedScenes.insert(name);
 
+  // Счётчик кухни стоит в шапке: строк сцен в меню давно больше, чем влезает на экран, и метка
+  // последней строки (например, bistro) уходит за нижний край.
+  FU32String headerDynamic{U"  ("};
+  text::appendU32Ascii(headerDynamic, utils::formatToFstring("{} of {} cooked", cachedScenes.size(), m_scenes.size()));
+  headerDynamic += U")";
+
   FVector<debug::CDebugRawString> rows;
   rows.reserve(m_scenes.size() + 1);
-  rows.push_back(debug::CDebugRawString{U"select scene:", U""});
+  rows.push_back(debug::CDebugRawString{U"select scene:", std::move(headerDynamic)});
   for (const auto& scene : m_scenes)
   {
     FU32String name{U"  "};
