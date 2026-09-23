@@ -307,54 +307,6 @@ namespace
     }
   }
 
-  // Ray tracing geometry: the LOD0 meshlets as a flat triangle list over a float32 vertex array with
-  // the first UV channel. The acceleration structures take a triangle list and reject the quantized
-  // half precision the meshlet pipeline stores, so this is a second copy of the finest level - the
-  // one ray tracing always wants. LOD0 is built first, which makes its meshlets and vertices the
-  // leading ranges of the arrays.
-  void buildRayTracingGeometry(core::MeshletGeometry& result)
-  {
-    if (result.lods.empty())
-      return;
-
-    const size_t meshletCount = result.lods.front().meshletCount;
-    if (meshletCount == 0)
-      return;
-
-    const auto& lastMeshlet  = result.meshlets[meshletCount - 1];
-    const size_t vertexCount = static_cast<size_t>(lastMeshlet.vertexOffset) + lastMeshlet.vertexCount;
-
-    result.rtVertices.reserve(vertexCount * RT_VERTEX_STRIDE_FLOATS);
-    for (size_t idx = 0; idx < vertexCount; ++idx)
-    {
-      const auto& position   = result.vertexPos[idx];
-      const auto& attributes = result.vertexAttrs[idx];
-      result.rtVertices.push_back(meshopt_dequantizeHalf(position.x));
-      result.rtVertices.push_back(meshopt_dequantizeHalf(position.y));
-      result.rtVertices.push_back(meshopt_dequantizeHalf(position.z));
-      result.rtVertices.push_back(meshopt_dequantizeHalf(attributes.tu));
-      result.rtVertices.push_back(meshopt_dequantizeHalf(attributes.tv));
-    }
-
-    size_t triangleCount = 0;
-    for (size_t idx = 0; idx < meshletCount; ++idx)
-      triangleCount += result.meshlets[idx].triangleCount;
-
-    result.rtIndices.reserve(triangleCount * 3);
-    for (size_t idx = 0; idx < meshletCount; ++idx)
-    {
-      const auto& meshlet = result.meshlets[idx];
-      for (uint32 triangle = 0; triangle < meshlet.triangleCount; ++triangle)
-      {
-        // The meshlet triangle buffer packs three byte sized local vertex indices: the local index
-        // is relative to the meshlet's own vertex block, so the global one adds its base.
-        const uint32 packed = result.meshletTriangleIndices[meshlet.triangleOffset + triangle];
-        result.rtIndices.push_back(meshlet.vertexOffset + ((packed >> 0) & 0xFF));
-        result.rtIndices.push_back(meshlet.vertexOffset + ((packed >> 8) & 0xFF));
-        result.rtIndices.push_back(meshlet.vertexOffset + ((packed >> 16) & 0xFF));
-      }
-    }
-  }
 }
 
 
@@ -530,9 +482,60 @@ core::MeshletGeometry asset::buildMeshlets(core::RawMeshData& mesh)
 
   result.materialIdx = mesh.materialIdx;
 
-  buildRayTracingGeometry(result);
+  asset::buildRayTracingGeometry(result);
 
   return result;
+}
+
+// Ray tracing geometry: the LOD0 meshlets as a flat triangle list over a float32 vertex array with
+// the first UV channel. The acceleration structures take a triangle list and reject the quantized
+// half precision the meshlet pipeline stores, so this is a second copy of the finest level - the
+// one ray tracing always wants. LOD0 is built first, which makes its meshlets and vertices the
+// leading ranges of the arrays.
+void asset::buildRayTracingGeometry(core::MeshletGeometry& result)
+{
+  if (result.lods.empty())
+    return;
+
+  const size_t meshletCount = result.lods.front().meshletCount;
+  if (meshletCount == 0)
+    return;
+
+  const auto& lastMeshlet  = result.meshlets[meshletCount - 1];
+  const size_t vertexCount = static_cast<size_t>(lastMeshlet.vertexOffset) + lastMeshlet.vertexCount;
+
+  result.rtVertices.clear();
+  result.rtVertices.reserve(vertexCount * RT_VERTEX_STRIDE_FLOATS);
+  for (size_t idx = 0; idx < vertexCount; ++idx)
+  {
+    const auto& position   = result.vertexPos[idx];
+    const auto& attributes = result.vertexAttrs[idx];
+    result.rtVertices.push_back(meshopt_dequantizeHalf(position.x));
+    result.rtVertices.push_back(meshopt_dequantizeHalf(position.y));
+    result.rtVertices.push_back(meshopt_dequantizeHalf(position.z));
+    result.rtVertices.push_back(meshopt_dequantizeHalf(attributes.tu));
+    result.rtVertices.push_back(meshopt_dequantizeHalf(attributes.tv));
+  }
+
+  size_t triangleCount = 0;
+  for (size_t idx = 0; idx < meshletCount; ++idx)
+    triangleCount += result.meshlets[idx].triangleCount;
+
+  result.rtIndices.clear();
+  result.rtIndices.reserve(triangleCount * 3);
+  for (size_t idx = 0; idx < meshletCount; ++idx)
+  {
+    const auto& meshlet = result.meshlets[idx];
+    for (uint32 triangle = 0; triangle < meshlet.triangleCount; ++triangle)
+    {
+      // The meshlet triangle buffer packs three byte sized local vertex indices: the local index
+      // is relative to the meshlet's own vertex block, so the global one adds its base.
+      const uint32 packed = result.meshletTriangleIndices[meshlet.triangleOffset + triangle];
+      result.rtIndices.push_back(meshlet.vertexOffset + ((packed >> 0) & 0xFF));
+      result.rtIndices.push_back(meshlet.vertexOffset + ((packed >> 8) & 0xFF));
+      result.rtIndices.push_back(meshlet.vertexOffset + ((packed >> 16) & 0xFF));
+    }
+  }
 }
 
 

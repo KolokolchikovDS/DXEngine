@@ -67,22 +67,6 @@ namespace
     return digest;
   }
 
-  FString formatBytes(uint64 bytes)
-  {
-    constexpr double c_kilobyte = 1024.0;
-    constexpr double c_megabyte = c_kilobyte * 1024.0;
-    constexpr double c_gigabyte = c_megabyte * 1024.0;
-
-    const auto value = static_cast<double>(bytes);
-    if (value >= c_gigabyte)
-      return utils::formatToFstring("{:.2f} GB", value / c_gigabyte);
-    if (value >= c_megabyte)
-      return utils::formatToFstring("{:.1f} MB", value / c_megabyte);
-    if (value >= c_kilobyte)
-      return utils::formatToFstring("{:.1f} KB", value / c_kilobyte);
-    return utils::formatToFstring("{} B", bytes);
-  }
-
   // Переименование с перезаписью: std::filesystem::rename поверх существующего файла ведёт себя
   // по-разному на разных реализациях, поэтому цель удаляется и попытка повторяется.
   bool replaceFile(const std::filesystem::path& tempPath, const std::filesystem::path& finalPath, FString& reason)
@@ -107,6 +91,22 @@ namespace
 }
 
 // ================ Пути ================
+FString asset::formatBytes(uint64 bytes)
+{
+  constexpr double c_kilobyte = 1024.0;
+  constexpr double c_megabyte = c_kilobyte * 1024.0;
+  constexpr double c_gigabyte = c_megabyte * 1024.0;
+
+  const auto value = static_cast<double>(bytes);
+  if (value >= c_gigabyte)
+    return utils::formatToFstring("{:.2f} GB", value / c_gigabyte);
+  if (value >= c_megabyte)
+    return utils::formatToFstring("{:.1f} MB", value / c_megabyte);
+  if (value >= c_kilobyte)
+    return utils::formatToFstring("{:.1f} KB", value / c_kilobyte);
+  return utils::formatToFstring("{} B", bytes);
+}
+
 std::filesystem::path asset::cacheRootPath()
 {
   const auto versionFolder = utils::formatToFstring("v{}", c_cacheFormatVersion);
@@ -718,6 +718,7 @@ bool asset::writeTextureBlob(
     const std::filesystem::path& path,
     uint64 key,
     const core::DecodedTextureData& texture,
+    STextureBlobHeader& written,
     FString& reason)
 {
   if (!texture.valid || texture.pixels.empty())
@@ -766,7 +767,30 @@ bool asset::writeTextureBlob(
   }
   file.close();
 
+  written = header;
   return replaceFile(tempPath, path, reason);
+}
+
+bool asset::probeTextureBlob(const std::filesystem::path& path, uint64 expectedKey, STextureBlobHeader& header)
+{
+  std::error_code sizeError;
+  const auto fileBytes = std::filesystem::file_size(path, sizeError);
+  if (sizeError)
+    return false;
+
+  std::ifstream file(path, std::ios::binary);
+  if (!file.is_open())
+    return false;
+
+  file.read(reinterpret_cast<char*>(&header), sizeof(header));
+  if (file.gcount() != static_cast<std::streamsize>(sizeof(header)))
+    return false;
+  if (header.magic != c_textureBlobMagic || header.formatVersion != c_cacheFormatVersion || header.key != expectedKey)
+    return false;
+  if (header.payloadBytes != fileBytes - sizeof(header))
+    return false;
+
+  return true;
 }
 
 bool asset::readTextureBlob(

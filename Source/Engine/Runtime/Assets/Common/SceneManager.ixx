@@ -1,10 +1,12 @@
 module;
 #include <atomic>
+#include <filesystem>
 
 export module Engine.Runtime.Assets.SceneManager;
 export import Engine.Runtime.Assets.MeshAsset;
 import Engine.Runtime.Assets.PrimitiveCreationData;
 import Engine.Runtime.Assets.TextureDecoder;
+import Engine.Runtime.Assets.Cache;
 
 import Engine.Graphics.RenderResourceManager;
 
@@ -64,12 +66,46 @@ namespace asset
     FVector<SPreparedMaterial> materials;
     FVector<core::CMaterialId> materialIds;
     FVector<Vec4> lightFixtures;
+    // Per primitive: the mesh index it belongs to and the sum of its local triangle normals. Both are
+    // cheap to keep and let the assembly work without the raw vertex data, which is what makes a cached
+    // load possible at all (the container stores these instead of the source geometry).
+    FVector<int32> meshIndexPerPart;
+    FVector<Vec3> facingSumPerPart;
     size_t meshletCount{0};
     size_t textureDecodeCount{0};
     size_t textureDecodeBytes{0};
     double textureDecodeMs{0.0};
     double prepareMs{0.0};
+    bool fromCache{false};
   };
+
+  struct SCacheCookStats
+  {
+    size_t texturesWritten{0};
+    size_t texturesReused{0};
+    uint64 texturesBytes{0};
+    uint64 containerBytes{0};
+    double containerMs{0.0};
+    double textureMs{0.0};
+  };
+
+  struct SCacheReadStats
+  {
+    size_t texturesRead{0};
+    uint64 containerBytes{0};
+    uint64 texturesBytes{0};
+    double containerMs{0.0};
+    double textureMs{0.0};
+    double rtGeometryMs{0.0};
+  };
+
+  // Папка исходного ассета: Resources/Scenes/<name>.
+  std::filesystem::path sourceAssetFolder(FStringView name);
+
+  // Кодек закешированного ассета (SceneCache.cpp): кухня пишет контейнер и отсутствующие блобы текстур,
+  // чтение восстанавливает SPreparedScene, не открывая исходные файлы вообще.
+  bool cookPreparedScene(FStringView name, EAssetKind kind, const SPreparedScene& prepared, SCacheCookStats& stats);
+  bool readCachedScene(FStringView name, bool meshOnly, SPreparedScene& prepared, SCacheReadStats& stats, FString& missReason);
 
   export enum class ELoadStage : uint8
   {

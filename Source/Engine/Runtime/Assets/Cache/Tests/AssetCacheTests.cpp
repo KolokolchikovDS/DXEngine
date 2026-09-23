@@ -300,7 +300,16 @@ TEST(CacheTextureBlob, RoundTripsPayloadAndRejectsOtherKeys)
     texture.pixels[idx] = static_cast<std::byte>(idx % 251);
 
   FString reason;
-  ASSERT_TRUE(asset::writeTextureBlob(path, 0x1234ull, texture, reason)) << toStdString(reason);
+  asset::STextureBlobHeader written{};
+  ASSERT_TRUE(asset::writeTextureBlob(path, 0x1234ull, texture, written, reason)) << toStdString(reason);
+  EXPECT_EQ(written.key, 0x1234ull);
+  EXPECT_EQ(written.payloadBytes, texture.pixels.size());
+  EXPECT_EQ(written.dxgiFormat, texture.dxgiFormat);
+
+  asset::STextureBlobHeader probed{};
+  ASSERT_TRUE(asset::probeTextureBlob(path, 0x1234ull, probed));
+  EXPECT_EQ(probed.payloadBytes, texture.pixels.size());
+  EXPECT_FALSE(asset::probeTextureBlob(path, 0x4321ull, probed));
 
   core::DecodedTextureData read;
   ASSERT_TRUE(asset::readTextureBlob(path, 0x1234ull, read, reason)) << toStdString(reason);

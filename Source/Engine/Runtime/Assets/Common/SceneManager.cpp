@@ -234,26 +234,79 @@ namespace
     return Vec3{meshopt_dequantizeHalf(vertex.x), meshopt_dequantizeHalf(vertex.y), meshopt_dequantizeHalf(vertex.z)};
   }
 
+  // Сумма локальных нормалей примитива. На сборке сцены она вращается мировой матрицей узла: поворот
+  // линеен, поэтому результат тот же, что у прохода по сырым треугольникам, но сырая геометрия для
+  // него больше не нужна - именно это позволяет собирать сцену из контейнера кэша.
+  Vec3 computeFacingSum(const core::RawMeshData& mesh)
+  {
+    Vec3 sum{0.0f, 0.0f, 0.0f};
+    for (size_t idx = 0; idx + 2 < mesh.indices.size(); idx += 3)
+    {
+      const auto vertexA = dequantizedPosition(mesh.vertices[mesh.indices[idx]]);
+      const auto vertexB = dequantizedPosition(mesh.vertices[mesh.indices[idx + 1]]);
+      const auto vertexC = dequantizedPosition(mesh.vertices[mesh.indices[idx + 2]]);
+      sum += (vertexB - vertexA).cross(vertexC - vertexA);
+    }
+    return sum;
+  }
+
+  void fillPartData(asset::SPreparedScene& prepared, const FVector<core::RawMeshData>& meshes)
+  {
+    const size_t partCount = prepared.geometries.size();
+    prepared.meshIndexPerPart.resize(partCount);
+    prepared.facingSumPerPart.assign(partCount, Vec3{0.0f, 0.0f, 0.0f});
+
+    for (size_t idx = 0; idx < partCount && idx < meshes.size(); ++idx)
+    {
+      prepared.meshIndexPerPart[idx] = meshes[idx].meshIndex;
+      prepared.facingSumPerPart[idx]  = computeFacingSum(meshes[idx]);
+    }
+  }
+
   void accumulateNodeFacing(
-      const core::RawSceneData& raw,
+      const asset::SPreparedScene& prepared,
       const core::MeshRange& range,
       const Matrix& worldTransform,
       Vec3& facingSum)
   {
     const auto worldRotation = math::decomposeWorldMatrix(worldTransform).rotation;
-    const auto lastPart      = range.firstMesh + range.meshCount;
-    for (uint32 partIdx = range.firstMesh; partIdx < lastPart && partIdx < raw.meshes.size(); ++partIdx)
+    const auto lastPart      = static_cast<size_t>(range.firstMesh) + range.meshCount;
+    for (size_t partIdx = range.firstMesh; partIdx < lastPart && partIdx < prepared.facingSumPerPart.size(); ++partIdx)
     {
-      const auto& mesh = raw.meshes[partIdx];
-      for (size_t idx = 0; idx + 2 < mesh.indices.size(); idx += 3)
-      {
-        const auto vertexA = dequantizedPosition(mesh.vertices[mesh.indices[idx]]);
-        const auto vertexB = dequantizedPosition(mesh.vertices[mesh.indices[idx + 1]]);
-        const auto vertexC = dequantizedPosition(mesh.vertices[mesh.indices[idx + 2]]);
-        const auto worldNormal = ((vertexB - vertexA).cross(vertexC - vertexA)).rotateSIMD(worldRotation);
-        facingSum += Vec3{worldNormal.x(), 0.0f, worldNormal.z()};
-      }
+      const auto rotated = prepared.facingSumPerPart[partIdx].rotateSIMD(worldRotation);
+      facingSum += Vec3{rotated.x(), 0.0f, rotated.z()};
     }
+  }
+
+  void buildLightFixtures(asset::SPreparedScene& prepared)
+  {
+    prepared.lightFixtures.assign(prepared.geometries.size(), Vec4{0.0f, 0.0f, 0.0f, 0.0f});
+    FVector<std::pair<float, uint32>> fixtureCandidates;
+
+    for (uint32 idx = 0; idx < static_cast<uint32>(prepared.geometries.size()); ++idx)
+    {
+      const auto& geometry = prepared.geometries[idx];
+      if (geometry.materialIdx < 0 || geometry.materialIdx >= static_cast<int32>(prepared.raw.materials.size()))
+        continue;
+
+      const auto& emissiveMat = prepared.raw.materials[static_cast<size_t>(geometry.materialIdx)];
+      const auto& factor      = emissiveMat.emissiveFactor;
+      const float factorMax   = std::max(factor.x(), std::max(factor.y(), factor.z()));
+      const float maxComponent = factorMax * emissiveMat.emissiveStrength;
+      if (maxComponent < LIGHT_FIXTURE_THRESHOLD)
+        continue;
+
+      const float intensity = std::clamp(maxComponent * LIGHT_FIXTURE_INTENSITY_SCALE, LIGHT_FIXTURE_MIN_INTENSITY, LIGHT_FIXTURE_MAX_INTENSITY);
+      prepared.lightFixtures[idx] = Vec4{factor.x() / factorMax, factor.y() / factorMax, factor.z() / factorMax, intensity};
+      fixtureCandidates.emplace_back(intensity, idx);
+    }
+
+    std::sort(
+        fixtureCandidates.begin(),
+        fixtureCandidates.end(),
+        [](const auto& lhs, const auto& rhs) { return lhs.first > rhs.first; });
+    for (size_t candidateIdx = MAX_LIGHTS; candidateIdx < fixtureCandidates.size(); ++candidateIdx)
+      prepared.lightFixtures[fixtureCandidates[candidateIdx].second] = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
   }
 
   bool directoryHasSceneFile(const std::filesystem::path& dir)
@@ -415,32 +468,8 @@ void asset::CSceneManager::prepareScene(
   for (const auto& geometry : prepared.geometries)
     prepared.meshletCount += geometry.meshlets.size();
 
-  prepared.lightFixtures.assign(prepared.geometries.size(), Vec4{0.0f, 0.0f, 0.0f, 0.0f});
-  FVector<std::pair<float, uint32>> fixtureCandidates;
-  for (uint32 idx = 0; idx < static_cast<uint32>(prepared.geometries.size()); ++idx)
-  {
-    const auto& geometry = prepared.geometries[idx];
-    if (geometry.materialIdx < 0 || geometry.materialIdx >= static_cast<int32>(prepared.raw.materials.size()))
-      continue;
-
-    const auto& emissiveMat = prepared.raw.materials[static_cast<size_t>(geometry.materialIdx)];
-    const auto& factor      = emissiveMat.emissiveFactor;
-    const float factorMax   = std::max(factor.x(), std::max(factor.y(), factor.z()));
-    const float maxComponent = factorMax * emissiveMat.emissiveStrength;
-    if (maxComponent < LIGHT_FIXTURE_THRESHOLD)
-      continue;
-
-    const float intensity = std::clamp(maxComponent * LIGHT_FIXTURE_INTENSITY_SCALE, LIGHT_FIXTURE_MIN_INTENSITY, LIGHT_FIXTURE_MAX_INTENSITY);
-    prepared.lightFixtures[idx] = Vec4{factor.x() / factorMax, factor.y() / factorMax, factor.z() / factorMax, intensity};
-    fixtureCandidates.emplace_back(intensity, idx);
-  }
-
-  std::sort(
-      fixtureCandidates.begin(),
-      fixtureCandidates.end(),
-      [](const auto& lhs, const auto& rhs) { return lhs.first > rhs.first; });
-  for (size_t candidateIdx = MAX_LIGHTS; candidateIdx < fixtureCandidates.size(); ++candidateIdx)
-    prepared.lightFixtures[fixtureCandidates[candidateIdx].second] = Vec4{0.0f, 0.0f, 0.0f, 0.0f};
+  fillPartData(prepared, meshOnly ? meshPrimitives : prepared.raw.meshes);
+  buildLightFixtures(prepared);
 
   const size_t materialCount = prepared.raw.materials.size();
   const float materialScale  = 1.0f / static_cast<float>(std::max<size_t>(materialCount, 1));
@@ -536,6 +565,16 @@ void asset::CSceneManager::prepareScene(
     ++prepared.textureDecodeCount;
     prepared.textureDecodeBytes += texture.decoded.pixels.size();
   }
+
+#if ASSET_CACHE_ENABLED && ASSET_CACHE_WRITE
+  // Кухня идёт на том же воркер-потоке сразу после подготовки: контейнер на диске готов раньше, чем
+  // пользователь успеет запустить следующую загрузку этого ассета.
+  if (!cancel.load())
+  {
+    SCacheCookStats cookStats;
+    cookPreparedScene(name, meshOnly ? EAssetKind::Mesh : EAssetKind::Scene, prepared, cookStats);
+  }
+#endif
 }
 
 const asset::CMeshAsset* asset::CSceneManager::publishMesh(FStringView name, SPreparedScene& prepared)
@@ -769,15 +808,15 @@ const core::LoadedScene* asset::CSceneManager::assembleScene(
   }
 
   int32 maxMeshIndex = -1;
-  for (const auto& rawMesh : prepared.raw.meshes)
-    maxMeshIndex = std::max(maxMeshIndex, rawMesh.meshIndex);
+  for (const auto meshIndex : prepared.meshIndexPerPart)
+    maxMeshIndex = std::max(maxMeshIndex, meshIndex);
 
   if (maxMeshIndex >= 0)
   {
     loadedScene->meshRanges.resize(static_cast<size_t>(maxMeshIndex) + 1);
-    for (size_t idx = 0; idx < prepared.raw.meshes.size(); ++idx)
+    for (size_t idx = 0; idx < prepared.meshIndexPerPart.size(); ++idx)
     {
-      const auto meshIndex = prepared.raw.meshes[idx].meshIndex;
+      const auto meshIndex = prepared.meshIndexPerPart[idx];
       if (meshIndex < 0)
         continue;
       auto& range = loadedScene->meshRanges[static_cast<size_t>(meshIndex)];
@@ -816,7 +855,7 @@ const core::LoadedScene* asset::CSceneManager::assembleScene(
       {
         node.materialIndex = globalMaterialIndicesPerGeometry[range.firstMesh];
         node.bounds        = core::boundsFromSpheres(loadedScene->meshBounds, range.firstMesh, range.meshCount);
-        accumulateNodeFacing(prepared.raw, range, node.worldTransform, facingSum);
+        accumulateNodeFacing(prepared, range, node.worldTransform, facingSum);
       }
     }
 

@@ -28,6 +28,14 @@ export namespace asset
   inline constexpr uint64 c_textureBlobMagic   = 0x4c42584554415844ull; // "DXATEXBL"
   inline constexpr uint32 c_cacheFormatVersion = 1;
 
+  // Типы, которые уходят в контейнер побайтово: значение без владения и косвенности. Формальные
+  // is_trivially_copyable / is_trivially_copy_constructible у math::CVector не проходят - он объявляет
+  // свои копирующие операции, - поэтому признаком служит тривиальный деструктор: он отсекает всё, что
+  // владеет памятью (FString, FVector), и пропускает плоские value-типы движка. Раскладка таких типов
+  // фиксируется static_assert'ами рядом с кодеком, а типы с паддингами пишутся по полям.
+  template <typename T>
+  concept CCachePackedValue = std::is_trivially_destructible_v<T> && !std::is_pointer_v<T>;
+
   export enum class EAssetKind : uint32
   {
     Scene = 1,
@@ -103,6 +111,7 @@ export namespace asset
   static_assert(sizeof(SCacheMeta) == 48);
 
   // ================ Пути ================
+  export FString formatBytes(uint64 bytes);
   export std::filesystem::path cacheRootPath();
   export std::filesystem::path cacheKindFolder(EAssetKind kind);
   export std::filesystem::path containerPath(EAssetKind kind, FStringView name);
@@ -139,14 +148,14 @@ export namespace asset
     void writePath(const std::filesystem::path& path);
 
     template <typename T>
-      requires std::is_trivially_copyable_v<T>
+      requires CCachePackedValue<T>
     void writePod(const T& value)
     {
       writeRaw(&value, sizeof(T));
     }
 
     template <typename T>
-      requires std::is_trivially_copyable_v<T>
+      requires CCachePackedValue<T>
     void writeVector(const FVector<T>& values)
     {
       writePod(static_cast<uint64>(values.size()));
@@ -201,14 +210,14 @@ export namespace asset
     bool readString(FString& text);
 
     template <typename T>
-      requires std::is_trivially_copyable_v<T>
+      requires CCachePackedValue<T>
     bool readPod(T& value)
     {
       return readRaw(&value, sizeof(T));
     }
 
     template <typename T>
-      requires std::is_trivially_copyable_v<T>
+      requires CCachePackedValue<T>
     bool readVector(FVector<T>& values)
     {
       uint64 count = 0;
@@ -281,8 +290,18 @@ export namespace asset
   export ESourceState compareSourceFiles(const std::filesystem::path& folder, const FVector<SCacheSourceFile>& recorded, FString& reason);
 
   // ================ Блобы текстур ================
-  export bool writeTextureBlob(const std::filesystem::path& path, uint64 key, const core::DecodedTextureData& texture, FString& reason);
+  // Записывает блоб и отдаёт его заголовок: контейнер складывает те же поля в свою таблицу текстур,
+  // чтобы при чтении можно было сверить блоб без его открытия.
+  export bool writeTextureBlob(
+      const std::filesystem::path& path,
+      uint64 key,
+      const core::DecodedTextureData& texture,
+      STextureBlobHeader& written,
+      FString& reason);
   export bool readTextureBlob(const std::filesystem::path& path, uint64 expectedKey, core::DecodedTextureData& texture, FString& reason);
+  // Заголовок без payload'а: по нему кухня решает, переиспользовать ли уже декодированную текстуру, не
+  // читая её байты.
+  export bool probeTextureBlob(const std::filesystem::path& path, uint64 expectedKey, STextureBlobHeader& header);
 
   // ================ Инвентарь ================
   export struct SCacheInventory
