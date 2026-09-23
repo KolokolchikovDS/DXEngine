@@ -90,8 +90,12 @@ add_custom_target(CopyStreamlineDll ALL
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${STREAMLINE_BIN_DIR}/nvngx_dlss.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/nvngx_dlss.dll"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/sl.dlss_d.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/sl.dlss_d.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${STREAMLINE_BIN_DIR}/nvngx_dlssd.dll" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/nvngx_dlssd.dll"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${STREAMLINE_BIN_DIR}/nvngx_dlss.license.txt" "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/nvngx_dlss.license.txt"
-    COMMENT "Copying Streamline (DLSS) runtime files to output bin directory"
+    COMMENT "Copying Streamline (DLSS, DLSS-RR) runtime files to output bin directory"
 )
 set_target_properties(CopyStreamlineDll PROPERTIES FOLDER "Internal")
 
