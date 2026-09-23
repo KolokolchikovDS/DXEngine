@@ -144,17 +144,7 @@ std::optional<int32> app::CApplication::go()
 {
   m_timeOfDayHours = SUN_TIME_OF_DAY_HOURS;
   m_sun            = createSceneSetup(m_ecsScene).sun;
-  auto scenes = m_assetManager.availableScenes();
-  FVector<FString> cachedScenes;
-  cachedScenes.reserve(scenes.size());
-  for (const auto& scene : scenes)
-  {
-    if (m_assetManager.isCachedScene(scene))
-      cachedScenes.push_back(scene);
-  }
-  if (!cachedScenes.empty())
-    logInfo("[CACHE] ", cachedScenes.size(), " of ", scenes.size(), " scenes are cooked");
-  m_sceneMenu.setScenes(std::move(scenes), std::move(cachedScenes));
+  m_sceneMenu.setScenes(m_assetManager.availableScenes());
   m_sceneMenu.selectPreferred(demoSceneName());
   // Boot into the scene menu: the demo scene used to autoload here (see beginSceneSwitch below),
   // but an app that starts rendering before anything is picked leaves the user no choice.

@@ -959,12 +959,6 @@ FString asset::describeCacheInventory(const SCacheInventory& inventory)
   return text;
 }
 
-bool asset::isCached(EAssetKind kind, FStringView name)
-{
-  CBinaryReader reader;
-  return reader.open(containerPath(kind, name), kind);
-}
-
 // ================ Сборка сирот ================
 namespace
 {

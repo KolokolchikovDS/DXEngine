@@ -70,15 +70,6 @@ FVector<FString> asset::CAssetManager::availableScenes() const
   return m_sceneManager.availableScenes();
 }
 
-bool asset::CAssetManager::isCachedScene(FStringView name) const
-{
-  return m_sceneManager.isCachedScene(name);
-}
-
-FString asset::CAssetManager::cacheSummary() const
-{
-  return m_sceneManager.cacheSummary();
-}
 
 void asset::CAssetManager::loadFont(const FString& fontName)
 {

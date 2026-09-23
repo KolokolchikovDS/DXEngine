@@ -370,11 +370,6 @@ void asset::buildLightFixtures(SPreparedScene& prepared)
   fillLightFixtures(prepared);
 }
 
-bool asset::isAssetCached(EAssetKind kind, FStringView name)
-{
-  return isCached(kind, name);
-}
-
 FString asset::cacheSummary()
 {
   return describeCacheInventory(scanCache());

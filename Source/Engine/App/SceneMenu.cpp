@@ -4,7 +4,6 @@ module;
 module Engine.App.SceneMenu;
 
 import Engine.Foundation.Logger;
-import Engine.Foundation.StringUtils;
 import Engine.Foundation.TextUtils;
 import Engine.Runtime.Text.Layout;
 
@@ -22,31 +21,20 @@ app::CSceneMenu::CSceneMenu(const core::FontData& font)
 {
 }
 
-void app::CSceneMenu::setScenes(FVector<FString> scenes, FVector<FString> cached)
+void app::CSceneMenu::setScenes(FVector<FString> scenes)
 {
   CHECK_MSG(!m_initialized, "Scene menu scenes already set");
 
   m_scenes = std::move(scenes);
 
-  FHashFlatSet<FString> cachedScenes;
-  for (const auto& name : cached)
-    cachedScenes.insert(name);
-
-  // Счётчик кухни стоит в шапке: строк сцен в меню давно больше, чем влезает на экран, и метка
-  // последней строки (например, bistro) уходит за нижний край.
-  FU32String headerDynamic{U"  ("};
-  text::appendU32Ascii(headerDynamic, utils::formatToFstring("{} of {} cooked", cachedScenes.size(), m_scenes.size()));
-  headerDynamic += U")";
-
   FVector<debug::CDebugRawString> rows;
   rows.reserve(m_scenes.size() + 1);
-  rows.push_back(debug::CDebugRawString{U"select scene:", std::move(headerDynamic)});
+  rows.push_back(debug::CDebugRawString{U"select scene:", U""});
   for (const auto& scene : m_scenes)
   {
     FU32String name{U"  "};
     text::appendU32Ascii(name, scene);
-    const bool isCached = cachedScenes.contains(scene);
-    rows.push_back(debug::CDebugRawString{std::move(name), isCached ? U"   [cached]" : U""});
+    rows.push_back(debug::CDebugRawString{std::move(name), U""});
   }
 
   text::TextLayoutOptions options;

@@ -303,9 +303,9 @@ pixels                 плотная mip-цепочка, байт-в-байт �
 * При старте (после инициализации `CSceneManager`) — скан `Cache/v<N>`: сколько контейнеров, блобов,
   суммарный объём, устаревшие по версии папки. Одна строка лога:
   `[CACHE] v1: 1 scenes (124.5 MB), 0 meshes (0 B), 332 textures (1.85 GB)`.
-* В меню сцен у готовой сцены появляется метка `[cached]`, а в шапке — счётчик `(N of M cooked)`: строк
-  в меню давно больше, чем влезает на экран, и метка последней строки (bistro) уходит за нижний край,
-  поэтому счётчик в шапке и есть основной видимый индикатор.
+* Кэш намеренно **незаметен в UI**: метки в меню сцен (`[cached]`, счётчик `cooked`) были сделаны и
+  убраны — кэш должен просто работать, а не занимать место в интерфейсе. Наблюдаемость держится на
+  строках лога (`[CACHE]`, `[COOK]`, `[LOAD]`), этого достаточно и для отладки, и для приёмки.
 * `CAssetManager`/`CSceneManager` получают `bool isCached(FStringView) const` и
   `size_t cachedBytes() const` — их можно показать в меню сцен (`CSceneMenu`) отдельным столбцом
   `[cached]` и в debug overlay. Это же место для будущей кнопки «перекухнить».
@@ -595,7 +595,7 @@ API. До тех пор кодек проверяется живой загру�
 | 2. Кухня (запись контейнера и блобов) | готово | `[COOK] bistro: container 124.5 MB (63762 meshlets, 551 meshes, 254 materials) + 332 new textures (1.85 GB, 0 reused) in 966 ms` |
 | 3. Попадание (чтение) | готово | `[CACHE] hit bistro: container 124.5 MB + 332 textures (1.85 GB) read in 420 ms (rt geometry 6.2 ms)` |
 | 4. Потоковые текстуры | **не делаем** (решение 9.3-A) | - |
-| 5. Меши, GC, наблюдаемость | сделано: `pruneOrphanTextureBlobs` (юнит-тест + живой прогон), `ASSET_CACHE_RECOOK`, `ASSET_CACHE_GC`, метка `[cached]` у строки сцены и счётчик `(N of M cooked)` в шапке меню, строка `[CACHE] N of M scenes are cooked` в логе. Меш-путь обкатан временным хуком (см. ниже) | `[CACHE] pruned N orphan texture blobs (X), kept M` |
+| 5. Меши, GC, наблюдаемость | сделано: `pruneOrphanTextureBlobs` (юнит-тест + живой прогон), `ASSET_CACHE_RECOOK`, `ASSET_CACHE_GC`, строка инвентаря в логе при старте. Меш-путь обкатан временным хуком (см. ниже) | `[CACHE] pruned N orphan texture blobs (X), kept M` |
 | 6. Оффлайн-кухня и паки | отложено | - |
 
 Числа (bistro, `RelWithDebInfo`):

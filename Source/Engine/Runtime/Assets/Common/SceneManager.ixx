@@ -106,8 +106,7 @@ namespace asset
   // контейнера, поэтому рантаймовые LIGHT_FIXTURE_* не попадают в отпечаток кухни.
   void buildLightFixtures(SPreparedScene& prepared);
 
-  // Наличие закешированного ассета и сводка по кэшу.
-  bool isAssetCached(EAssetKind kind, FStringView name);
+  // Сводка по кэшу: одна строка в лог при старте.
   FString cacheSummary();
 
   // Кодек закешированного ассета (SceneCache.cpp): кухня пишет контейнер и отсутствующие блобы текстур,
@@ -159,8 +158,6 @@ namespace asset
     const CMeshAsset* mesh(FStringView name) const;
     const core::LoadedScene* scene(FStringView name) const;
     FVector<FString> availableScenes() const;
-    bool isCachedScene(FStringView name) const { return isAssetCached(EAssetKind::Scene, name); }
-    FString cacheSummary() const { return asset::cacheSummary(); }
 
     // Equirectangular source of the environment map, path relative to the deployed Resources
     // folder. Returns an invalid id when the file is missing or cannot be decoded.

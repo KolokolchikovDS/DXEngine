@@ -319,7 +319,6 @@ export namespace asset
 
   export SCacheInventory scanCache();
   export FString describeCacheInventory(const SCacheInventory& inventory);
-  export bool isCached(EAssetKind kind, FStringView name);
 
   // Сборка сирот: блобы текстур, на которые не ссылается ни один контейнер (например, остались от
   // перекухни изменившейся сцены). Файлы с нечитаемым именем не удаляются никогда.
