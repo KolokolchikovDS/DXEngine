@@ -393,6 +393,8 @@ void app::CApplication::gameLoop()
       renderPathName += " -RTsun";
     if (!m_renderMode.rtResamplingEnabled())
       renderPathName += " -NoRS";
+    if (!m_upscalerSettings.rayReconstructionEnabled())
+      renderPathName += " -NoRR";
   }
   const auto overlay      = m_debugOverlay.compose(
       buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings, renderPathName.c_str()), oTimerResult, m_renderMode.value());
@@ -439,6 +441,7 @@ void app::CApplication::gameLoop()
       .rtShadowsEnabled   = m_renderMode.rtPathEnabled() && m_renderMode.rtSunTracedEnabled(),
       .rtDiEnabled        = m_renderMode.rtPathEnabled() && m_renderMode.rtDirectEnabled(),
       .rtResamplingEnabled = m_renderMode.rtResamplingEnabled(),
+      .dlssRayReconstruction = m_upscalerSettings.rayReconstructionEnabled(),
       .nightLighting = m_renderMode.nightLighting()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
@@ -478,6 +481,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleRtDirect, 'B');
   attachKeyboardAction(c_toggleRtSun, 'H');
   attachKeyboardAction(c_toggleRtResample, 'V');
+  attachKeyboardAction(c_toggleRayReconstruction, 'J');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

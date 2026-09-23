@@ -6,6 +6,7 @@ module;
 #include <iterator>
 #include <sl.h>
 #include <sl_dlss.h>
+#include <sl_dlss_d.h>
 module Engine.Graphics.DLSS;
 
 import Engine.Foundation.Logger;
@@ -143,7 +144,10 @@ namespace gfx
 {
   CDlssManager::CDlssManager()
   {
-    constexpr sl::Feature c_dlssFeatures[] = {sl::kFeatureDLSS};
+    // The ray reconstruction plugin denoises the ray traced lighting; the plain upscale stays loaded
+    // next to it, because the switch between the two is a runtime one and the upscale is what a frame
+    // without the denoise runs on.
+    constexpr sl::Feature c_dlssFeatures[] = {sl::kFeatureDLSS, sl::kFeatureDLSS_RR};
 
     sl::Preferences preferences;
     preferences.logMessageCallback = &onSlLogMessage;
@@ -197,14 +201,24 @@ namespace gfx
       logInfo("Streamline: DLSS is supported on the current adapter");
     else
       logWarning("Streamline: DLSS is not supported, result=", resultToString(supportResult));
+
+    // The denoise step is a separate feature of the same plugin family and can be missing on its own
+    // (an adapter without ray tracing support, or a driver that ships the upscale alone).
+    const auto rayReconstructionResult = slIsFeatureSupported(sl::kFeatureDLSS_RR, adapterInfo);
+    m_rayReconstructionSupported       = rayReconstructionResult == sl::Result::eOk;
+    if (m_rayReconstructionSupported)
+      logInfo("Streamline: DLSS ray reconstruction is supported on the current adapter");
+    else
+      logWarning("Streamline: DLSS ray reconstruction is not supported, result=", resultToString(rayReconstructionResult));
   }
 
   void CDlssManager::setMode(EDlssMode mode, uint32 outputWidth, uint32 outputHeight) noexcept
   {
-    // setMode is invoked every frame; only reconfigure Streamline when the mode or the
-    // output size actually changed. Reconfiguring resets DLSS temporal history and
+    // setMode is invoked every frame; only reconfigure Streamline when the mode, the output size or
+    // the denoise switch actually changed. Reconfiguring resets DLSS temporal history and
     // recreates the NGX feature, which corrupts the output if done per frame.
-    if (mode == m_mode && outputWidth == m_outputWidth && outputHeight == m_outputHeight)
+    if (mode == m_mode && outputWidth == m_outputWidth && outputHeight == m_outputHeight &&
+        m_rayReconstructionRequested == m_rayReconstructionConfigured)
       return;
 
     const auto prevMode         = m_mode;
@@ -213,6 +227,8 @@ namespace gfx
     const auto prevRenderWidth  = m_renderWidth;
     const auto prevRenderHeight = m_renderHeight;
     const auto prevNeedsReset   = m_needsReset;
+    const auto prevRayReconstructionConfigured = m_rayReconstructionConfigured;
+    const auto prevRayReconstructionActive     = m_rayReconstructionActive;
 
     m_mode           = mode;
     m_outputWidth    = outputWidth;
@@ -223,6 +239,8 @@ namespace gfx
 
     if (!m_featureSupported || mode == EDlssMode::Off)
     {
+      m_rayReconstructionConfigured = m_rayReconstructionRequested;
+      m_rayReconstructionActive     = false;
       logInfo("Streamline: DLSS mode set to ", modeName());
       return;
     }
@@ -252,6 +270,8 @@ namespace gfx
       m_renderWidth  = prevRenderWidth;
       m_renderHeight = prevRenderHeight;
       m_needsReset   = prevNeedsReset;
+      m_rayReconstructionConfigured = prevRayReconstructionConfigured;
+      m_rayReconstructionActive     = prevRayReconstructionActive;
       return;
     }
 
@@ -268,10 +288,78 @@ namespace gfx
       m_renderWidth  = prevRenderWidth;
       m_renderHeight = prevRenderHeight;
       m_needsReset   = prevNeedsReset;
+      m_rayReconstructionConfigured = prevRayReconstructionConfigured;
+      m_rayReconstructionActive     = prevRayReconstructionActive;
       return;
     }
 
+    // The denoise is an extension of the mode above, applied on top of it: the frame after it lands
+    // reconstructs (and denoises) at the same quality mode the plain upscale would use.
+    m_rayReconstructionConfigured = m_rayReconstructionRequested;
+    m_rayReconstructionActive     = applyRayReconstructionOptions(mode, outputWidth, outputHeight);
+
     logInfo("Streamline: DLSS mode set to ", modeName(), " render ", m_renderWidth, "x", m_renderHeight);
+  }
+
+  bool CDlssManager::applyRayReconstructionOptions(EDlssMode mode, uint32 outputWidth, uint32 outputHeight) noexcept
+  {
+    if (!m_rayReconstructionConfigured || !m_rayReconstructionSupported)
+      return false;
+
+    sl::DLSSDOptions options;
+    options.mode             = toSlMode(mode);
+    options.outputWidth      = outputWidth;
+    options.outputHeight     = outputHeight;
+    // The denoise only takes HDR input, unlike the upscale, and the shading normal and the roughness
+    // travel in one guide with the roughness in its alpha channel.
+    options.colorBuffersHDR       = sl::Boolean::eTrue;
+    options.normalRoughnessMode   = sl::DLSSDNormalRoughnessMode::ePacked;
+
+    // The render size comes from the plugin itself, the way the upscale's does: they agree on the
+    // mode, and a disagreement would leave the guides at the wrong size.
+    sl::DLSSDOptimalSettings settings{};
+    const auto settingsResult = slDLSSDGetOptimalSettings(options, settings);
+    if (settingsResult == sl::Result::eOk)
+    {
+      if (settings.optimalRenderWidth != m_renderWidth || settings.optimalRenderHeight != m_renderHeight)
+        logWarning("Streamline: ray reconstruction wants ", settings.optimalRenderWidth, "x", settings.optimalRenderHeight,
+                   " where the upscale renders ", m_renderWidth, "x", m_renderHeight);
+      m_renderWidth  = settings.optimalRenderWidth;
+      m_renderHeight = settings.optimalRenderHeight;
+    }
+    else
+    {
+      logWarning("Streamline slDLSSDGetOptimalSettings failed, result=", resultToString(settingsResult), ", keeping the upscale size");
+    }
+
+    const auto optionsResult = slDLSSDSetOptions(sl::ViewportHandle{0}, options);
+    if (optionsResult != sl::Result::eOk)
+    {
+      // The frame keeps the plain upscale of the ray traced lighting rather than losing the upscale
+      // with the denoise.
+      logError("Streamline slDLSSDSetOptions failed, result=", resultToString(optionsResult), ", keeping the plain upscale");
+      return false;
+    }
+
+    logInfo("Streamline: ray reconstruction on, render ", m_renderWidth, "x", m_renderHeight);
+    return true;
+  }
+
+  void CDlssManager::setRayReconstruction(bool enabled) noexcept
+  {
+    if (enabled == m_rayReconstructionRequested)
+      return;
+
+    m_rayReconstructionRequested = enabled;
+    if (enabled && !m_rayReconstructionSupported)
+      logWarning("Streamline: ray reconstruction is not supported on this adapter, the frame keeps the plain upscale");
+
+    // The upscale runs on one of two plugins and their temporal histories are not interchangeable:
+    // the first frame after the switch starts from scratch.
+    m_needsReset = true;
+
+    logInfo("Streamline: ray reconstruction ", enabled ? "requested" : "not requested");
+    setMode(m_mode, m_outputWidth, m_outputHeight);
   }
 
   const char* CDlssManager::modeName() const noexcept
@@ -299,23 +387,20 @@ namespace gfx
     return Vec2{jitterX, jitterY};
   }
 
-  void CDlssManager::evaluate(
-      void* pCommandList,
-      void* pColorIn,
-      void* pDepth,
-      void* pMotionVectors,
-      void* pColorOut,
-      uint32 renderWidth,
-      uint32 renderHeight,
-      uint32 outputWidth,
-      uint32 outputHeight,
-      Vec2 jitterOffset,
-      const Matrix& view,
-      const Matrix& proj,
-      const Matrix& prevViewProj) noexcept
+  void CDlssManager::evaluate(const DlssUpscaleInputs& inputs) noexcept
   {
     if (!m_featureSupported || m_mode == EDlssMode::Off)
       return;
+
+    // The denoise reads all three reflectance guides, and nothing binds them outside the deferred
+    // path: a frame that asks for it without them keeps the plain upscale instead of leaving the
+    // plugin to read whatever the tags point at.
+    const bool denoise = isRayReconstructionActive();
+    if (denoise && (!inputs.pDiffuseAlbedo || !inputs.pSpecularAlbedo || !inputs.pNormalRoughness))
+    {
+      logError("Streamline: ray reconstruction is on but the guides are not bound, skipping the upscale");
+      return;
+    }
 
     sl::ViewportHandle viewport{0};
 
@@ -328,9 +413,9 @@ namespace gfx
     }
 
     sl::Constants constants;
-    fillCameraConstants(constants, view, proj, prevViewProj);
-    constants.jitterOffset         = sl::float2{jitterOffset.x(), jitterOffset.y()};
-    constants.mvecScale            = sl::float2{1.0f / static_cast<float>(renderWidth), 1.0f / static_cast<float>(renderHeight)};
+    fillCameraConstants(constants, inputs.view, inputs.proj, inputs.prevViewProj);
+    constants.jitterOffset         = sl::float2{inputs.jitterOffset.x(), inputs.jitterOffset.y()};
+    constants.mvecScale            = sl::float2{1.0f / static_cast<float>(inputs.renderWidth), 1.0f / static_cast<float>(inputs.renderHeight)};
     constants.cameraMotionIncluded = sl::Boolean::eTrue;
     constants.depthInverted        = sl::Boolean::eFalse;
     constants.motionVectors3D      = sl::Boolean::eFalse;
@@ -347,35 +432,44 @@ namespace gfx
       return;
     }
 
-    sl::Resource colorIn{sl::ResourceType::eTex2d, pColorIn, D3D12_RESOURCE_STATE_RENDER_TARGET};
-    sl::Resource depth{sl::ResourceType::eTex2d, pDepth, D3D12_RESOURCE_STATE_DEPTH_WRITE};
-    sl::Resource motionVectors{sl::ResourceType::eTex2d, pMotionVectors, D3D12_RESOURCE_STATE_RENDER_TARGET};
-    sl::Resource colorOut{sl::ResourceType::eTex2d, pColorOut, D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
+    sl::Resource colorIn{sl::ResourceType::eTex2d, inputs.pColorIn, D3D12_RESOURCE_STATE_RENDER_TARGET};
+    sl::Resource depth{sl::ResourceType::eTex2d, inputs.pDepth, D3D12_RESOURCE_STATE_DEPTH_WRITE};
+    sl::Resource motionVectors{sl::ResourceType::eTex2d, inputs.pMotionVectors, D3D12_RESOURCE_STATE_RENDER_TARGET};
+    sl::Resource colorOut{sl::ResourceType::eTex2d, inputs.pColorOut, D3D12_RESOURCE_STATE_UNORDERED_ACCESS};
+    // The guides are render targets of the deferred shading pass, the same state the scene color is
+    // in when the upscale reads it: the pass wrote them earlier in this frame.
+    sl::Resource diffuseAlbedo{sl::ResourceType::eTex2d, inputs.pDiffuseAlbedo, D3D12_RESOURCE_STATE_RENDER_TARGET};
+    sl::Resource specularAlbedo{sl::ResourceType::eTex2d, inputs.pSpecularAlbedo, D3D12_RESOURCE_STATE_RENDER_TARGET};
+    sl::Resource normalRoughness{sl::ResourceType::eTex2d, inputs.pNormalRoughness, D3D12_RESOURCE_STATE_RENDER_TARGET};
 
-    sl::Extent renderExtent{0, 0, renderWidth, renderHeight};
-    sl::Extent outputExtent{0, 0, outputWidth, outputHeight};
+    sl::Extent renderExtent{0, 0, inputs.renderWidth, inputs.renderHeight};
+    sl::Extent outputExtent{0, 0, inputs.outputWidth, inputs.outputHeight};
 
     sl::ResourceTag tags[] = {
         sl::ResourceTag{&colorIn, sl::kBufferTypeScalingInputColor, sl::ResourceLifecycle::eOnlyValidNow, &renderExtent},
         sl::ResourceTag{&depth, sl::kBufferTypeDepth, sl::ResourceLifecycle::eValidUntilPresent, &renderExtent},
         sl::ResourceTag{&motionVectors, sl::kBufferTypeMotionVectors, sl::ResourceLifecycle::eOnlyValidNow, &renderExtent},
+        sl::ResourceTag{&diffuseAlbedo, sl::kBufferTypeAlbedo, sl::ResourceLifecycle::eOnlyValidNow, &renderExtent},
+        sl::ResourceTag{&specularAlbedo, sl::kBufferTypeSpecularAlbedo, sl::ResourceLifecycle::eOnlyValidNow, &renderExtent},
+        sl::ResourceTag{&normalRoughness, sl::kBufferTypeNormalRoughness, sl::ResourceLifecycle::eOnlyValidNow, &renderExtent},
         sl::ResourceTag{&colorOut, sl::kBufferTypeScalingOutputColor, sl::ResourceLifecycle::eOnlyValidNow, &outputExtent},
     };
 
-    const sl::BaseStructure* inputs[] = {
-        &viewport,
-        &tags[0],
-        &tags[1],
-        &tags[2],
-        &tags[3],
-    };
+    // The plain upscale reads the color, the depth and the motion vectors; the denoise reads the
+    // reflectance guides next to them, and only those tags are handed to its plugin.
+    const sl::BaseStructure* upscalerInputs[] = {&viewport, &tags[0], &tags[1], &tags[2], &tags[6]};
+    const sl::BaseStructure* denoiserInputs[] = {
+        &viewport, &tags[0], &tags[1], &tags[2], &tags[3], &tags[4], &tags[5], &tags[6]};
+
+    auto* featureInputs          = denoise ? denoiserInputs : upscalerInputs;
+    const auto featureInputCount = static_cast<uint32>(denoise ? std::size(denoiserInputs) : std::size(upscalerInputs));
 
     const auto evaluateResult = slEvaluateFeature(
-        sl::kFeatureDLSS,
+        denoise ? sl::kFeatureDLSS_RR : sl::kFeatureDLSS,
         *pFrameToken,
-        inputs,
-        static_cast<uint32>(std::size(inputs)),
-        reinterpret_cast<sl::CommandBuffer*>(pCommandList));
+        featureInputs,
+        featureInputCount,
+        reinterpret_cast<sl::CommandBuffer*>(inputs.pCommandList));
     if (evaluateResult != sl::Result::eOk)
       logError("Streamline slEvaluateFeature failed, result=", resultToString(evaluateResult));
   }

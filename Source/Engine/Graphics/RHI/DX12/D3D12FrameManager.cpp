@@ -345,6 +345,33 @@ void CD3D12FrameManager::createRenderTargets()
 
       assert(m_frameContexts[idx].gBufferTextures[gBufferIndex] != nullptr);
     }
+
+    // Guides of the upscaler's denoise step (DLSS ray reconstruction): the reflectance of the
+    // surface and its shading normal, resolved by the deferred shading pass from the material it
+    // evaluates. Linear formats, as the feature requires; the normal is 16 bit because the packed
+    // 8-bit normals of the frame buffer are too coarse to denoise against.
+    const nvrhi::Format guideFormats[3] = {nvrhi::Format::RGBA8_UNORM, nvrhi::Format::RGBA8_UNORM, nvrhi::Format::RGBA16_FLOAT};
+    const char* guideNames[3]           = {"GuideDiffuseAlbedo", "GuideSpecularAlbedo", "GuideNormalRoughness"};
+    const nvrhi::Color guideClearValues[3] = {
+        nvrhi::Color(0.0f), nvrhi::Color(0.0f), nvrhi::Color(0.0f, 0.0f, 1.0f, 0.0f)};
+    for (uint32 guideIndex = 0; guideIndex < 3; ++guideIndex)
+    {
+      nvrhi::TextureDesc guideDesc;
+      guideDesc.width            = sceneWidth;
+      guideDesc.height           = sceneHeight;
+      guideDesc.sampleCount      = 1;
+      guideDesc.format           = guideFormats[guideIndex];
+      guideDesc.debugName        = guideNames[guideIndex];
+      guideDesc.isRenderTarget   = true;
+      guideDesc.isUAV            = false;
+      guideDesc.clearValue       = guideClearValues[guideIndex];
+      guideDesc.initialState     = nvrhi::ResourceStates::RenderTarget;
+      guideDesc.keepInitialState = true;
+
+      m_frameContexts[idx].guideTextures[guideIndex] = m_nvrhiDevice->createTexture(guideDesc);
+
+      assert(m_frameContexts[idx].guideTextures[guideIndex] != nullptr);
+    }
   }
 
 logInfo("Created Render Targets");
@@ -383,11 +410,15 @@ for (uint32 idx = 0; idx < m_swapChainDesc.BufferCount; idx++)
     m_frameContexts[idx].sceneGBufferFramebuffer = m_nvrhiDevice->createFramebuffer(gBufferFramebufferDesc);
     assert(m_frameContexts[idx].sceneGBufferFramebuffer != nullptr);
 
-    // What the deferred shading pass writes: the lit scene color and the normal guide. No depth: the
-    // pass reads the scene depth and decides from it, so it cannot also be testing against it.
+    // What the deferred shading pass writes: the lit scene color and the normal guide, plus the
+    // reflectance guides of the upscaler's denoise step. No depth: the pass reads the scene depth
+    // and decides from it, so it cannot also be testing against it.
     auto shadingFramebufferDesc = nvrhi::FramebufferDesc()
                                       .addColorAttachment(m_frameContexts[idx].sceneColorTexture)
-                                      .addColorAttachment(m_frameContexts[idx].sceneNormalsTexture);
+                                      .addColorAttachment(m_frameContexts[idx].sceneNormalsTexture)
+                                      .addColorAttachment(m_frameContexts[idx].guideTextures[0])
+                                      .addColorAttachment(m_frameContexts[idx].guideTextures[1])
+                                      .addColorAttachment(m_frameContexts[idx].guideTextures[2]);
 
     m_frameContexts[idx].sceneShadingFramebuffer = m_nvrhiDevice->createFramebuffer(shadingFramebufferDesc);
     assert(m_frameContexts[idx].sceneShadingFramebuffer != nullptr);
@@ -407,6 +438,8 @@ void CD3D12FrameManager::releaseRenderTargets()
     fc.sceneShadingFramebuffer   = nullptr;
     for (auto& gBufferTexture : fc.gBufferTextures)
       gBufferTexture = nullptr;
+    for (auto& guideTexture : fc.guideTextures)
+      guideTexture = nullptr;
     fc.backbufferTexture         = nullptr;
     fc.upscaledColorTexture      = nullptr;
     fc.displayDepthTexture       = nullptr;

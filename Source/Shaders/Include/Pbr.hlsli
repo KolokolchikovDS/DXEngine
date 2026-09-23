@@ -564,6 +564,28 @@ float3 sampleEnvironmentIrradiance(TextureCube<float4> irradiance, SamplerState 
   return irradiance.SampleLevel(linearClamp, normal, 0.0f).rgb;
 }
 
+// Specular reflectance in the form the denoiser's guide wants it (the environment BRDF term of the
+// ray tracing gems, chapter 32, as the DLSS ray reconstruction guide prescribes it): the raw F0 of
+// the material plus the view and roughness dependent shaping, not the mirror term on its own. The
+// guide is linear, roughness enters squared (alpha) and the view angle comes from the shading normal.
+float3 calcSpecularAlbedoGuide(float3 specularColor, float roughness, float viewAngleCos)
+{
+  const float  alpha = roughness * roughness;
+  const float  noV   = abs(viewAngleCos);
+  const float4 x     = float4(1.0f, noV, noV * noV, noV * noV * noV);
+  const float4 y     = float4(1.0f, alpha, alpha * alpha, alpha * alpha * alpha);
+
+  const float2x2 m1 = float2x2(0.99044f, -1.28514f, 1.29678f, -0.755907f);
+  const float3x3 m2 = float3x3(1.0f, 2.92338f, 59.4188f, 20.3225f, -27.0302f, 222.592f, 121.563f, 626.13f, 316.627f);
+  const float2x2 m3 = float2x2(0.0365463f, 3.32707f, 9.0632f, -9.04756f);
+  const float3x3 m4 = float3x3(1.0f, 3.59685f, -1.36772f, 9.04401f, -16.3174f, 9.22949f, 5.56589f, 19.7886f, -20.2123f);
+
+  float bias  = dot(mul(m1, x.xy), y.xy) * rcp(dot(mul(m2, x.xyw), y.xyw));
+  float scale = dot(mul(m3, x.xy), y.xy) * rcp(dot(mul(m4, x.xzw), y.xyw));
+  bias *= saturate(specularColor.g * 50.0f);
+  return mad(specularColor, max(0.0f, scale), max(0.0f, bias));
+}
+
 float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 coatNormal, float3 viewDir, float ao,
                           TextureCube<float4> radiance, TextureCube<float4> irradiance, SamplerState linearClamp)
 {

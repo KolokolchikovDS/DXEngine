@@ -59,6 +59,11 @@ namespace gfx
     void drawFrame(const core::RenderPayload&);
     void dumpProbeTargets(nvrhi::CommandListHandle cmdList); // TEMP-PROBE
 
+    // Follows the render size the upscaler asks for. The denoise switch can move it - the plugin it
+    // selects answers for its own size - so it is applied whenever the renderer touches the switch or
+    // the mode, before the frame binds anything to the old one.
+    void applyUpscalerRenderSize();
+
     // Builds the RTXDI sampling context and the resources that follow it when the ray traced path runs
     // for a render size or light set the context does not cover yet. The default covers the lights the
     // engine can publish, which is what the context is created with before a frame has been seen.

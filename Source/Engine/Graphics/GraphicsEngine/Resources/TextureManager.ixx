@@ -136,6 +136,13 @@ namespace gfx
     GBuffer0,
     GBuffer1,
     GBuffer2,
+
+    // Guides of the upscaler's denoise step (DLSS ray reconstruction), render sized and owned by the
+    // frame manager as well: the diffuse and the specular reflectance of the surface and its shading
+    // normal with the roughness in the alpha channel, all written by the deferred shading pass.
+    GuideDiffuseAlbedo,
+    GuideSpecularAlbedo,
+    GuideNormalRoughness,
   };
 
   export class CTextureManager
@@ -253,6 +260,15 @@ namespace gfx
 
       if (instance == ETextureInstance::GBuffer2)
         return m_frameManager.gBufferTexture(frameIndex, 2);
+
+      if (instance == ETextureInstance::GuideDiffuseAlbedo)
+        return m_frameManager.guideTexture(frameIndex, 0);
+
+      if (instance == ETextureInstance::GuideSpecularAlbedo)
+        return m_frameManager.guideTexture(frameIndex, 1);
+
+      if (instance == ETextureInstance::GuideNormalRoughness)
+        return m_frameManager.guideTexture(frameIndex, 2);
 
       auto& texture = m_textures.at(instance);
       const auto index     = texture.handleCount() == 1 ? 0 : frameIndex;

@@ -20,12 +20,16 @@ namespace gfx
   {
     constexpr auto renderPassInstance = ERenderPassInstance::DeferredShading;
 
-    // The pass binds its own framebuffer - the lit scene color and the normal guide, no depth - so the
-    // pipeline has to be built for those targets: a mismatch with the bound attachments makes the
-    // backend drop the draw, and the geometry would keep whatever the frame held before.
+    // The pass binds its own framebuffer - the lit scene color and the normal guide, plus the
+    // reflectance and normal guides of the denoise step - so the pipeline has to be built for those
+    // targets: a mismatch with the bound attachments makes the backend drop the draw, and the
+    // geometry would keep whatever the frame held before.
     nvrhi::FramebufferInfo shadingFramebufferInfo{};
     shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA16_FLOAT);
     shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA8_UNORM);
+    shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA8_UNORM);
+    shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA8_UNORM);
+    shadingFramebufferInfo.addColorFormat(nvrhi::Format::RGBA16_FLOAT);
 
     CRenderPassDesc passDesc{renderPassInstance, ERenderPassType::Graphics, "DeferredShading"};
     passDesc.setUseBindlessTextures(true)
@@ -62,6 +66,18 @@ namespace gfx
       // normal guide is this pass's own output, so the view has to run the pass to show it.
       if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT && context.renderMode != RENDER_MODE_NORMALS_RT)
         return;
+
+      // The guides describe a surface, which is what the pass finds with the depth: the pixels it
+      // leaves to the sky keep values from however many frames ago the last surface covered them, and
+      // the denoiser reads them reprojected. Clearing them here makes the background deterministic
+      // (zero reflectance, a normal along the view axis), which is what the denoiser expects of a
+      // pixel that has no surface.
+      cmdList->clearTextureFloat(pass.resourceManager().textureHandle(ETextureInstance::GuideDiffuseAlbedo),
+                                 nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
+      cmdList->clearTextureFloat(pass.resourceManager().textureHandle(ETextureInstance::GuideSpecularAlbedo),
+                                 nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f));
+      cmdList->clearTextureFloat(pass.resourceManager().textureHandle(ETextureInstance::GuideNormalRoughness),
+                                 nvrhi::TextureSubresourceSet{}, nvrhi::Color(0.0f, 0.0f, 1.0f, 0.0f));
 
       auto state = createGraphicsState(pass, context.pShadingFrameBuffer);
       // The shared surface evaluation samples the material textures through the bindless table, so the

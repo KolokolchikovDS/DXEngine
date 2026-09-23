@@ -355,6 +355,10 @@ export namespace core
     // pixel's own initial samples (noisy, but history-free) - the isolation switch between the
     // initial sampling and everything temporal.
     bool rtResamplingEnabled = true;
+    // The denoise step of the ray traced lighting: the upscaler reconstructs the frame from the noisy
+    // resampling output and the guides the shading pass leaves (DLSS ray reconstruction). Off keeps
+    // the plain upscale and shows the raw result - the comparison the denoise is accepted on.
+    bool dlssRayReconstruction = true;
     // The lighting scenario of the frame: true stages the ray traced light buffer for the night look
     // (the fixtures alone), false for the day one (the sun alone). The day and night modes set it, and
     // it stays where it is while a debug view is active, so a debug view inspects the light set the

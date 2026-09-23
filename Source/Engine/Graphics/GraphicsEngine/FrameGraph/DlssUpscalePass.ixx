@@ -29,31 +29,34 @@ namespace gfx
       const auto depth   = pass.resourceManager().textureHandle(ETextureInstance::SceneDepth);
       const auto mvec    = pass.resourceManager().textureHandle(ETextureInstance::SceneMotionVectors);
       const auto colorOut = pass.resourceManager().textureHandle(ETextureInstance::UpscaledColor);
+      // The reflectance guides are the denoise step's own input: they carry the surface the deferred
+      // shading pass resolved, so they are only tagged while that pass is the one that shaded the
+      // frame (see the renderer, which arms the switch together with the guides).
+      const auto diffuseAlbedo   = pass.resourceManager().textureHandle(ETextureInstance::GuideDiffuseAlbedo);
+      const auto specularAlbedo  = pass.resourceManager().textureHandle(ETextureInstance::GuideSpecularAlbedo);
+      const auto normalRoughness = pass.resourceManager().textureHandle(ETextureInstance::GuideNormalRoughness);
 
-      auto pNativeCommandList = cmdList->getNativeObject(nvrhi::ObjectTypes::D3D12_GraphicsCommandList);
-      auto pColorIn  = colorIn->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
-      auto pDepth    = depth->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
-      auto pMvec     = mvec->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
-      auto pColorOut = colorOut->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      DlssUpscaleInputs inputs;
+      inputs.pCommandList    = cmdList->getNativeObject(nvrhi::ObjectTypes::D3D12_GraphicsCommandList);
+      inputs.pColorIn        = colorIn->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.pDepth          = depth->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.pMotionVectors  = mvec->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.pDiffuseAlbedo  = diffuseAlbedo->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.pSpecularAlbedo = specularAlbedo->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.pNormalRoughness = normalRoughness->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.pColorOut       = colorOut->getNativeObject(nvrhi::ObjectTypes::D3D12_Resource);
+      inputs.renderWidth     = dlssManager.renderWidth();
+      inputs.renderHeight    = dlssManager.renderHeight();
 
-      const auto renderWidth  = dlssManager.renderWidth();
-      const auto renderHeight = dlssManager.renderHeight();
-      const auto outputInfo   = context.pPresentFrameBuffer->getFramebufferInfo();
+      const auto outputInfo  = context.pPresentFrameBuffer->getFramebufferInfo();
+      inputs.outputWidth     = static_cast<uint32>(outputInfo.width);
+      inputs.outputHeight    = static_cast<uint32>(outputInfo.height);
+      inputs.jitterOffset    = context.jitterOffset;
+      inputs.view            = context.renderView;
+      inputs.proj            = context.renderProj;
+      inputs.prevViewProj    = context.prevRenderViewProj;
 
-      dlssManager.evaluate(
-          pNativeCommandList,
-          pColorIn,
-          pDepth,
-          pMvec,
-          pColorOut,
-          renderWidth,
-          renderHeight,
-          static_cast<uint32>(outputInfo.width),
-          static_cast<uint32>(outputInfo.height),
-          context.jitterOffset,
-          context.renderView,
-          context.renderProj,
-          context.prevRenderViewProj);
+      dlssManager.evaluate(inputs);
     };
 
     frameGraph.addPass(renderPassInstance, builder.buildRenderPass(std::move(passDesc), std::move(execFunc)));

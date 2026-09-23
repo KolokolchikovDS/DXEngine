@@ -55,6 +55,12 @@ struct ShadingOutput
 {
   float4 color : SV_TARGET0;
   float4 normal : SV_TARGET1; // view space normals for the upscaler, the same guide the forward path writes
+  // Guides of the denoise step (DLSS ray reconstruction): the light the surface reflects in either
+  // lobe and its shading normal with the linear roughness in the alpha channel. Written here because
+  // this pass is where the material is resolved; the formats are linear, as the feature requires.
+  float4 diffuseAlbedo : SV_TARGET2;
+  float4 specularAlbedo : SV_TARGET3;
+  float4 normalRoughness : SV_TARGET4;
 };
 
 struct ShadingInput
@@ -129,5 +135,10 @@ ShadingOutput PS(ShadingInput input)
   ShadingOutput output;
   output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
   output.color  = surface.unlit ? surface.unlitColor : shadeSurface(surface, positionW, surfaceInputs.instanceScale);
+
+  const float viewAngleCos  = saturate(dot(surface.shadingNormal, surface.viewDir));
+  output.diffuseAlbedo      = float4(surface.pbr.albedo, 1.0f);
+  output.specularAlbedo     = float4(calcSpecularAlbedoGuide(surface.pbr.rf0, surface.pbr.linearRoughness, viewAngleCos), 1.0f);
+  output.normalRoughness    = float4(surface.shadingNormal, surface.pbr.linearRoughness);
   return output;
 }

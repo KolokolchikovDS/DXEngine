@@ -89,11 +89,20 @@ void gfx::CRenderer::init()
 void gfx::CRenderer::setUpscalerMode(EDlssMode mode)
 {
   m_dlssManager.setMode(mode, static_cast<uint32>(m_frameManager.displayWidth()), static_cast<uint32>(m_frameManager.displayHeight()));
-  m_frameManager.setRenderSize(
-      static_cast<int32>(m_dlssManager.renderWidth()),
-      static_cast<int32>(m_dlssManager.renderHeight()));
+  applyUpscalerRenderSize();
   // The render size drives the size of the accumulated cloud buffer: whatever it holds belongs to
   // the size it was accumulated at. The window resize path comes through here as well.
+  m_cloudHistoryValid = false;
+}
+
+void gfx::CRenderer::applyUpscalerRenderSize()
+{
+  const auto renderWidth  = static_cast<int32>(m_dlssManager.renderWidth());
+  const auto renderHeight = static_cast<int32>(m_dlssManager.renderHeight());
+  if (renderWidth == m_frameManager.renderWidth() && renderHeight == m_frameManager.renderHeight())
+    return;
+
+  m_frameManager.setRenderSize(renderWidth, renderHeight);
   m_cloudHistoryValid = false;
 }
 
@@ -107,6 +116,13 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   const auto outputResolution =
       Vec2{static_cast<float>(m_frameManager.displayWidth()), static_cast<float>(m_frameManager.displayHeight())};
   m_renderResources.setUpscalerState(jitterOffset, upscalerAllowed, outputResolution);
+
+  // The denoise is the ray traced lighting path's own step: it reconstructs the frame from the noisy
+  // light the resampling pass leaves and the surfaces the deferred pass stored, so it is armed for
+  // the frames that run both - and the upscale pass is what hands its plugin the guides they write.
+  m_dlssManager.setRayReconstruction(renderInfo.dlssRayReconstruction && renderInfo.rtDiEnabled && renderInfo.deferredShading &&
+                                     (renderInfo.renderMode == RENDER_MODE_LIT || renderInfo.renderMode == RENDER_MODE_NIGHT));
+  applyUpscalerRenderSize();
 
   beginFrame();
   m_renderResources.updateResources(renderInfo, m_frameManager.sceneFramebufferInfo());

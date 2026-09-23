@@ -34,6 +34,10 @@ namespace dx12
     // Surface inputs the deferred shading pass evaluates the material from: both texture coordinate
     // sets, the world normal and tangent (octahedral), and the material index with its flags.
     nvrhi::TextureHandle gBufferTextures[3];
+    // The guides the upscaler denoises the ray traced lighting with (DLSS ray reconstruction),
+    // written by the deferred shading pass next to the scene color: the diffuse reflectance, the
+    // specular reflectance and the shading normal with the roughness in its alpha channel.
+    nvrhi::TextureHandle guideTextures[3];
     nvrhi::FramebufferHandle framebuffer{};
     nvrhi::FramebufferHandle sceneFramebuffer{};
     nvrhi::FramebufferHandle sceneGBufferFramebuffer{};
@@ -99,6 +103,9 @@ namespace dx12
     nvrhi::TextureHandle sceneNormalsTexture(size_t idx) const { return m_frameContexts[idx].sceneNormalsTexture; }
     nvrhi::TextureHandle upscaledColorTexture(size_t idx) const { return m_frameContexts[idx].upscaledColorTexture; }
     nvrhi::TextureHandle gBufferTexture(size_t idx, size_t index) const { return m_frameContexts[idx].gBufferTextures[index]; }
+    // Guides of the upscaler's denoise step, in the order the shading pass writes them: diffuse
+    // reflectance, specular reflectance, shading normal with the roughness in alpha.
+    nvrhi::TextureHandle guideTexture(size_t idx, size_t index) const { return m_frameContexts[idx].guideTextures[index]; }
 
   private:
     void createSwapChain(CD3D12NativeFactory&, CD3D12NativeDevice&, CD3D12GraphicsQueue&);
