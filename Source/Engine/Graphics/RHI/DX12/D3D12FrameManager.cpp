@@ -323,7 +323,15 @@ void CD3D12FrameManager::createRenderTargets()
     // G-buffer: the surface inputs the deferred shading pass re-evaluates the material from. No clear
     // value: a pixel is a surface only where the geometry pass wrote one, and the shading pass tells
     // that apart by the depth.
-    const nvrhi::Format gBufferFormats[3] = {nvrhi::Format::RGBA16_FLOAT, nvrhi::Format::RGBA16_UNORM, nvrhi::Format::R32_UINT};
+    //
+    // The texture coordinates are 32 bit on purpose. Half precision quantises a coordinate of a few
+    // dozen tiles to a grid whose step is larger than the per pixel gradient: neighbouring pixels
+    // then snap to the same value, sample the same texel and the surface comes out as a mosaic of
+    // flat blocks - and the hardware derivatives the sampler filters with are quantisation noise on
+    // top of that. The forward path interpolates the same coordinates in fp32 and stays sharp, which
+    // is exactly how the difference between the two paths shows up: blocky deferred, detailed
+    // forward, on the same surface at the same pose.
+    const nvrhi::Format gBufferFormats[3] = {nvrhi::Format::RGBA32_FLOAT, nvrhi::Format::RGBA16_UNORM, nvrhi::Format::R32_UINT};
     const char* gBufferNames[3]        = {"GBufferUV", "GBufferNormalTangent", "GBufferMaterial"};
     for (uint32 gBufferIndex = 0; gBufferIndex < 3; ++gBufferIndex)
     {
