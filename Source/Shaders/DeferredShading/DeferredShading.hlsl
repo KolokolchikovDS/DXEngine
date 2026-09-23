@@ -1,6 +1,19 @@
 #include "SharedRenderTypes.h"
 #include "SharedConstants.h"
 #include "EngineSettings.h"
+
+// The traced indirect light: the RTXGI volume's sampling code and the switches it wants before it is
+// read. HLSL is what sends the SDK down the shader side of its host/shaders split, and the coordinate
+// system has no default of its own - it #errors without one. Like everywhere else in this engine the
+// switches live in the file rather than on the compiler command line: ShaderMake hashes a --define
+// into its output name, and CShaderFactory looks for the plain <name>_<entry>.dxil. The sampling needs
+// no root constants (the volume arrives in a buffer), so only the Switches and the sampling header are
+// pulled in.
+#define HLSL
+#define RTXGI_COORDINATE_SYSTEM RTXGI_COORDINATE_SYSTEM_LEFT
+#include "Include/DdgiShaderConfig.hlsli"
+#include <ddgi/Irradiance.hlsl>
+
 #include "Include/Utils.hlsli"
 
 // The camera helpers (the far plane position of a screen ray, the view depth of a depth buffer value)
@@ -39,6 +52,16 @@ Texture2D<float> g_rtShadow : register(t13);
 // the resampling is on.
 Texture2D<float4> g_rtDiLighting : register(t14);
 
+// The probe volume of the traced indirect light, the registers the pass's resource list assigns in
+// order: the packed description the volume passes publish, the two atlases the sampling reads, and the
+// probe data the volume's resource struct carries (no relocation and no classification are enabled, so
+// it is never sampled). The atlases sample through the linear clamp sampler below - the bilinear one
+// the SDK's sampling asks for.
+StructuredBuffer<DDGIVolumeDescGPUPacked> g_ddgiVolumes : register(t15);
+Texture2DArray<float4> g_ddgiIrradiance : register(t16);
+Texture2DArray<float4> g_ddgiDistance : register(t17);
+Texture2DArray<float4> g_ddgiProbeData : register(t18);
+
 SamplerState g_linearSampler : register(s0);
 SamplerState g_linearClampSampler : register(s1);
 SamplerState g_pointWrapSampler : register(s2);
@@ -50,6 +73,57 @@ Texture2D g_textures[] : register(t0, space1);
 // The shared surface evaluation reads the bindings above (materials, the texture table, the samplers,
 // the SSAO history and the HZB), so it is included once they are declared.
 #include "Include/Surface.hlsli"
+
+// The indirect light the traced probe volume found, as the difference to the environment cube's own
+// diffuse irradiance: the traced light stands in for the cube where the volume covers the surface, and
+// DDGIGetVolumeBlendWeight fades the hand-over back into the cube over the volume's outermost probe.
+// The difference is what the shared ambient takes (see calcEnvironmentIbl in Pbr.hlsli), so everything
+// that ambient carries - the AO, the sheen layer's share, the coat's attenuation, the night factor of
+// the caller - scales the traced light exactly as it scales the cube's.
+//
+// The frame's intensity rides in the volume description's reserved words, which the SDK never reads:
+// zero there is this integration's switch, so a frame that has the volume off shades exactly as it did
+// before the volume existed - no binding of its own, and no flag the host has to keep in step with the
+// description the volume passes publish.
+float3 tracedDiffuseAmbient(const SurfaceData surface, float3 positionW)
+{
+  const DDGIVolumeDescGPUPacked packedVolume = g_ddgiVolumes[0];
+  const float intensity = asfloat(packedVolume.reserved.x);
+  if (intensity <= 0.0f)
+    return float3(0.0f, 0.0f, 0.0f);
+
+  const DDGIVolumeDescGPU volume = UnpackDDGIVolumeDescGPU(packedVolume);
+  const float blendWeight = DDGIGetVolumeBlendWeight(positionW, volume);
+  if (blendWeight <= 0.0f)
+    return float3(0.0f, 0.0f, 0.0f);
+
+  DDGIVolumeResources volumeResources;
+  volumeResources.probeIrradiance = g_ddgiIrradiance;
+  volumeResources.probeDistance   = g_ddgiDistance;
+  volumeResources.probeData       = g_ddgiProbeData;
+  volumeResources.bilinearSampler = g_linearClampSampler;
+
+  // The second argument is the direction from the camera to the surface (the SDK's cameraDirection),
+  // which the engine's view direction - surface to camera - is the negative of.
+  const float3 surfaceBias = DDGIGetSurfaceBias(surface.shadingNormal, -surface.viewDir, volume);
+
+  // The SDK's estimator returns the irradiance of the hemisphere (its blending divides by the cosine
+  // weights and the sampling completes the estimator with 2 PI), while the environment cube holds the
+  // cosine convolution E / PI - the quantity the ambient multiplies the albedo with. Dividing the
+  // traced value by PI brings it into the cube's units, so the two sources swap at equal brightness.
+  const float3 tracedIrradiance =
+      DDGIGetVolumeIrradiance(positionW, surfaceBias, surface.shadingNormal, volume, volumeResources) * (1.0f / 3.14159265f);
+
+  // A cache that the probe trace's filtering passes fill can hand back a value that is not a number
+  // (an out of range read in the blending kernels is undefined, and one such texel poisons the whole
+  // term through the shared ambient). The term is a correction to the cube's light, so a broken lookup
+  // leaves the cube's own value in place rather than taking the frame down with it.
+  if (any(isnan(tracedIrradiance)) || any(isinf(tracedIrradiance)))
+    return float3(0.0f, 0.0f, 0.0f);
+
+  const float3 environmentIrradiance = sampleEnvironmentIrradiance(g_environmentIrradiance, g_linearClampSampler, surface.shadingNormal);
+  return (tracedIrradiance * intensity - environmentIrradiance) * blendWeight;
+}
 
 struct ShadingOutput
 {
@@ -134,7 +208,8 @@ ShadingOutput PS(ShadingInput input)
 
   ShadingOutput output;
   output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
-  output.color  = surface.unlit ? surface.unlitColor : shadeSurface(surface, positionW, surfaceInputs.instanceScale);
+  output.color  = surface.unlit ? surface.unlitColor
+                                : shadeSurface(surface, positionW, surfaceInputs.instanceScale, true, tracedDiffuseAmbient(surface, positionW));
 
   const float viewAngleCos  = saturate(dot(surface.shadingNormal, surface.viewDir));
   output.diffuseAlbedo      = float4(surface.pbr.albedo, 1.0f);

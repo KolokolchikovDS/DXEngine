@@ -45,14 +45,6 @@ RWTexture2DArray<float4> g_probeRayData : register(u0);
 
 #include "Include/MaterialSampling.hlsli"
 
-// One texel per ray: the rays run along x, the probes of a plane along y, the planes along z.
-uint3 probeRayCoordinate(DDGIVolumeDescGPU volume, int3 probeCoords, uint rayIndex)
-{
-  const uint raysPerPlane = uint(volume.probeCounts.x * volume.probeCounts.y);
-  const uint probeIndex   = uint(DDGIGetProbeIndex(probeCoords, volume));
-  return uint3(rayIndex, probeIndex % raysPerPlane, probeIndex / raysPerPlane);
-}
-
 // What a ray that stopped on a surface carries back: the surface reflects the light that reaches it,
 // which for a first bounce is the sun and the sky.
 float3 shadeProbeHit(RayQuery<RAY_FLAG_NONE> query, float3 directionW, out float hitDistance)
@@ -116,7 +108,10 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   const int3   probeCoords   = DDGIGetProbeCoords(int(probeIndex), volume);
   const float3 probePosition = DDGIGetProbeWorldPosition(probeCoords, volume);
   const float3 directionW    = DDGIGetProbeRayDirection(int(rayIndex), volume);
-  const uint3  coordinate    = probeRayCoordinate(volume, probeCoords, rayIndex);
+  // The SDK's own ray data layout, the one the blending kernels read back: the rays run along x, the
+  // probes of a plane along y, the planes along z. A hand rolled mapping here writes the rays of one
+  // probe into another probe's texels (or out of the texture, where the blend's reads come back NaN).
+  const uint3  coordinate    = DDGIGetRayDataTexelCoords(int(rayIndex), int(probeIndex), volume);
 
   RayDesc ray;
   ray.Origin    = probePosition + directionW * volume.probeViewBias;
@@ -132,12 +127,16 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
 
   if (query.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
   {
-    const float3 sky = g_environmentRadiance.SampleLevel(g_linearClampSampler, directionW, 0.0f).rgb;
+    // The radiance has no negative half, and the blending kernel tone maps what a ray carries with
+    // pow(x, 1/gamma) - which is a NaN for a negative texel, poisoning the probe and everything that
+    // samples it. The atmosphere's cube can hand back a hair below zero, so the ray clamps what it
+    // writes instead of trusting the source.
+    const float3 sky = max(g_environmentRadiance.SampleLevel(g_linearClampSampler, directionW, 0).rgb, 0.0f);
     DDGIStoreProbeRayMiss(g_probeRayData, coordinate, volume, sky);
     return;
   }
 
   float hitDistance = 0.0f;
-  const float3 radiance = shadeProbeHit(query, directionW, hitDistance);
+  const float3 radiance = max(shadeProbeHit(query, directionW, hitDistance), 0.0f);
   DDGIStoreProbeRayFrontfaceHit(g_probeRayData, coordinate, volume, radiance, hitDistance);
 }

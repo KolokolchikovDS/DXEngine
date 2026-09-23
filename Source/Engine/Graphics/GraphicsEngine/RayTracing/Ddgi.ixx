@@ -46,8 +46,15 @@ namespace gfx
     // by setCameraPosition on the first frame.
     void initialize();
 
-    void setEnabled(bool enabled) noexcept { m_enabled = enabled; }
-    [[nodiscard]] bool enabled() const noexcept { return m_enabled; }
+    // The frame's share of the traced indirect light: what the volume hands the shading is scaled by
+    // this before it replaces the environment's ambient, and the value travels inside the packed volume
+    // description - in the words the SDK reserves and never reads - rather than in a binding of its
+    // own. One value is therefore both the shading's multiplication and this integration's switch: zero
+    // silences the three passes and the shading's term together, and an A/B needs nothing but this.
+    void setIntensity(float intensity);
+
+    [[nodiscard]] bool enabled() const noexcept { return m_intensity > 0.0f; }
+    [[nodiscard]] float intensity() const noexcept { return m_intensity; }
 
     // Places the volume for the frame being rendered: centred on the camera and snapped to the probe
     // grid, so the probes it holds stay put while the camera moves between them.
@@ -61,27 +68,36 @@ namespace gfx
 
     // The atlas layouts the resource managers size their textures from: one probe owns an 8x8 block of
     // the irradiance atlas (6x6 texels of data surrounded by the 1 texel border neighbours blend into)
-    // and a 16x16 block of the distance atlas. The probes of a plane sit along x and y, the planes
-    // along z.
+    // and a 16x16 block of the distance atlas. The axes are the SDK's, not the volume's own: it lays a
+    // plane of probes out along the atlas width (x) and *height* (z) and puts the remaining axis (y) in
+    // the array slices - see DDGIGetProbesPerPlane/DDGIGetProbeTexelCoords/DDGIGetProbeUV, which the
+    // blending kernels and the shading both go through. Sizing them the other way around makes the
+    // blend write and the sampling read through different mappings, and its out of range ray data
+    // reads come back as NaN.
     [[nodiscard]] uint32 irradianceWidth() const noexcept { return static_cast<uint32>(m_counts.x) * c_irradianceTexels; }
-    [[nodiscard]] uint32 irradianceHeight() const noexcept { return static_cast<uint32>(m_counts.y) * c_irradianceTexels; }
+    [[nodiscard]] uint32 irradianceHeight() const noexcept { return static_cast<uint32>(m_counts.z) * c_irradianceTexels; }
     [[nodiscard]] uint32 distanceWidth() const noexcept { return static_cast<uint32>(m_counts.x) * c_distanceTexels; }
-    [[nodiscard]] uint32 distanceHeight() const noexcept { return static_cast<uint32>(m_counts.y) * c_distanceTexels; }
-    [[nodiscard]] uint32 planeCount() const noexcept { return static_cast<uint32>(m_counts.z); }
+    [[nodiscard]] uint32 distanceHeight() const noexcept { return static_cast<uint32>(m_counts.z) * c_distanceTexels; }
+    [[nodiscard]] uint32 planeCount() const noexcept { return static_cast<uint32>(m_counts.y); }
 
-    // One texel per ray: the rays run along x, the probes of a plane along y.
+    // One texel per ray: the rays run along x, the probes of a plane along y (the SDK's
+    // DDGIGetRayDataTexelCoords, which is what the probe trace writes through as well).
     [[nodiscard]] uint32 rayDataWidth() const noexcept { return m_raysPerProbe; }
-    [[nodiscard]] uint32 rayDataHeight() const noexcept { return static_cast<uint32>(m_counts.x * m_counts.y); }
+    [[nodiscard]] uint32 rayDataHeight() const noexcept { return static_cast<uint32>(m_counts.x * m_counts.z); }
 
   private:
     // The texel resolutions of the SDK's blending kernels and of the shaders that sample the atlas.
     static constexpr uint32 c_irradianceTexels = 8;
     static constexpr uint32 c_distanceTexels   = 16;
 
+    // Packs the description into the form the shaders read, with the frame's intensity in the words the
+    // SDK reserves and never touches.
+    void repackVolume();
+
     rtxgi::DDGIVolumeDescGPU m_desc{};
     rtxgi::DDGIVolumeDescGPUPacked m_volume{};
     rtxgi::int3 m_counts{};
     uint32 m_raysPerProbe = 0;
-    bool m_enabled        = true;
+    float m_intensity     = 0.0f;
   };
 }

@@ -124,8 +124,9 @@ namespace gfx
     }
 
     // The lighting step of the deferred path lands between the last opaque geometry and the copy the
-    // transmissive materials read.
-    registerDeferredShadingPass(builder, frameGraph);
+    // transmissive materials read. It samples the probe volume's atlases, so it takes the manager the
+    // volume's passes publish their description through.
+    registerDeferredShadingPass(builder, frameGraph, ddgi);
 
     // The transmissive materials read what is behind them from the frame as it is after all opaque
     // geometry, so the copy lands between the opaque phases and the transparent list.

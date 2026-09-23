@@ -283,10 +283,17 @@ float3 sampleResampledDirectLight(float3 positionW)
 // the surface into the frame. The forward pass shades geometry on top of those pixels - window glass,
 // awnings, decals - whose screen position holds a different surface's light, so it computes its own
 // from the cascades and the local lights.
-float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale, bool screenSpaceLighting = true)
+//
+// tracedDiffuseAmbient is the other input that differs by caller: what the traced indirect light adds
+// to the environment cube's diffuse irradiance, handed to the shared ambient term (see
+// calcEnvironmentIbl). The deferred pass samples the probe volume and passes the difference between it
+// and the cube; the forward pass traces nothing and leaves it at zero.
+float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale, bool screenSpaceLighting = true,
+                    float3 tracedDiffuseAmbient = float3(0.0f, 0.0f, 0.0f))
 {
   float3 ambient =
-      calcEnvironmentIbl(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, surface.ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler);
+      calcEnvironmentIbl(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, surface.ao, g_environmentRadiance, g_environmentIrradiance, g_linearClampSampler,
+                         tracedDiffuseAmbient);
 
   // The environment cubes are baked from the day sky whatever the render mode is: at night the
   // image-based ambient would outshine the lamps, so it is scaled down to a night level here. The

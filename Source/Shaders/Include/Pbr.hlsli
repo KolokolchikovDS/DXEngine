@@ -586,12 +586,20 @@ float3 calcSpecularAlbedoGuide(float3 specularColor, float roughness, float view
   return mad(specularColor, max(0.0f, scale), max(0.0f, bias));
 }
 
+// tracedDiffuse: what the traced indirect light adds to the environment's own diffuse irradiance. The
+// probe volume stands in for the cube's irradiance where it covers the scene, so its caller hands in
+// the difference between the two sources rather than a second ambient: everything the ambient already
+// carries - the sheen layer's share, the coat's attenuation, the AO, the night scale of the caller -
+// then applies to the traced light exactly as it applies to the cube's. Zero (the default, and what
+// the forward path passes) leaves the term as it was.
 float3 calcEnvironmentIbl(PbrMaterial material, float3 normal, float3 coatNormal, float3 viewDir, float ao,
-                          TextureCube<float4> radiance, TextureCube<float4> irradiance, SamplerState linearClamp)
+                          TextureCube<float4> radiance, TextureCube<float4> irradiance, SamplerState linearClamp,
+                          float3 tracedDiffuse = float3(0.0f, 0.0f, 0.0f))
 {
   const float viewAngleCos = saturate(dot(normal, viewDir));
 
-  const float3 diffuseIbl = material.albedo * sampleEnvironmentIrradiance(irradiance, linearClamp, normal) * ENVIRONMENT_DIFFUSE_INTENSITY;
+  const float3 diffuseIbl =
+      material.albedo * (sampleEnvironmentIrradiance(irradiance, linearClamp, normal) + tracedDiffuse) * ENVIRONMENT_DIFFUSE_INTENSITY;
 
   // KHR_materials_anisotropy: зеркало окружения сэмплится вдоль «изогнутой» нормали — блик
   // вытягивается вдоль оси анизотропии (рекомендация спеки), мип берётся по шероховатости материала.

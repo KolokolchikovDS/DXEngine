@@ -1,6 +1,7 @@
 module;
 #include <cstdint>
 #include <cmath>
+#include <bit>
 #include <Shared/EngineSettings.h>
 #include "RtxgiVolume.h"
 #include <Core/CheckMacros.h>
@@ -9,6 +10,7 @@ module Engine.Graphics.Ddgi;
 
 import Engine.Foundation.CoreTypes;
 import Engine.Foundation.Math;
+import Engine.Foundation.Logger;
 
 
 void gfx::CDdgiManager::initialize()
@@ -51,7 +53,27 @@ void gfx::CDdgiManager::initialize()
   m_desc.probeClassificationEnabled = false;
   m_desc.probeVariabilityEnabled    = false;
 
+  repackVolume();
+}
+
+void gfx::CDdgiManager::repackVolume()
+{
   m_volume = rtxgi::PackDDGIVolumeDescGPU(m_desc);
+
+  // The description's last words are the SDK's "reserved for future use": neither its host side nor its
+  // shaders ever read them, so the frame's intensity rides here. The shading that already reads the
+  // description needs no other switch, and the packs the SDK does know leave them alone - they have to
+  // be filled here or they keep whatever the struct held.
+  m_volume.reserved.x = std::bit_cast<uint32>(m_intensity);
+}
+
+void gfx::CDdgiManager::setIntensity(float intensity)
+{
+  if (intensity == m_intensity)
+    return;
+
+  m_intensity = intensity;
+  repackVolume();
 }
 
 void gfx::CDdgiManager::setCameraPosition(const Vec3& position)
@@ -69,7 +91,11 @@ void gfx::CDdgiManager::setCameraPosition(const Vec3& position)
     return;
 
   m_desc.origin = rtxgi::float3{snappedX, snappedY, snappedZ};
-  m_volume      = rtxgi::PackDDGIVolumeDescGPU(m_desc);
+  repackVolume();
+
+  // The grid only moves in whole probe steps while the camera crosses them, so this reports the volume
+  // walking with the view - a handful of lines per scene traversal - and not a per frame tick.
+  logInfo("DDGI volume origin: ", snappedX, ", ", snappedY, ", ", snappedZ);
 }
 
 gfx::DdgiRootConstants gfx::CDdgiManager::buildConstants() const noexcept

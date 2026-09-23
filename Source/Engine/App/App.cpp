@@ -395,6 +395,8 @@ void app::CApplication::gameLoop()
       renderPathName += " -NoRS";
     if (!m_upscalerSettings.rayReconstructionEnabled())
       renderPathName += " -NoRR";
+    if (!m_renderMode.ddgiEnabled())
+      renderPathName += " -NoGI";
   }
   const auto overlay      = m_debugOverlay.compose(
       buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings, renderPathName.c_str()), oTimerResult, m_renderMode.value());
@@ -442,6 +444,10 @@ void app::CApplication::gameLoop()
       .rtDiEnabled        = m_renderMode.rtPathEnabled() && m_renderMode.rtDirectEnabled(),
       .rtResamplingEnabled = m_renderMode.rtResamplingEnabled(),
       .dlssRayReconstruction = m_upscalerSettings.rayReconstructionEnabled(),
+      // The traced indirect light is part of the ray traced path: the rays it traces read the
+      // acceleration structure the path keeps current, and the raster paths leave the ambient to the
+      // environment cubes exactly as before.
+      .ddgiEnabled = m_renderMode.rtPathEnabled() && m_renderMode.ddgiEnabled(),
       .nightLighting = m_renderMode.nightLighting()};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
@@ -482,6 +488,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleRtSun, 'H');
   attachKeyboardAction(c_toggleRtResample, 'V');
   attachKeyboardAction(c_toggleRayReconstruction, 'J');
+  attachKeyboardAction(c_toggleDdgi, 'L');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

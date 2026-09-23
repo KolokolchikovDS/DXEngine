@@ -359,6 +359,10 @@ export namespace core
     // resampling output and the guides the shading pass leaves (DLSS ray reconstruction). Off keeps
     // the plain upscale and shows the raw result - the comparison the denoise is accepted on.
     bool dlssRayReconstruction = true;
+    // The traced indirect light of the ray traced path: the probe volume stands in for the
+    // environment's diffuse irradiance where it covers the scene, and the cubes keep it outside the
+    // volume. Off leaves the ambient to the cubes alone - the stage's own A/B switch.
+    bool ddgiEnabled = false;
     // The lighting scenario of the frame: true stages the ray traced light buffer for the night look
     // (the fixtures alone), false for the day one (the sun alone). The day and night modes set it, and
     // it stays where it is while a debug view is active, so a debug view inspects the light set the

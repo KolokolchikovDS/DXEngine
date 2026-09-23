@@ -27,6 +27,7 @@ export
   constexpr auto c_toggleRtSun             = "ToggleRtSun"; // traced sun shadows on/off within the ray traced path
   constexpr auto c_toggleRtResample        = "ToggleRtResample"; // spatio-temporal reuse on/off within the resampling pass
   constexpr auto c_toggleRayReconstruction = "ToggleRayReconstruction"; // denoise of the ray traced lighting on/off
+  constexpr auto c_toggleDdgi              = "ToggleDdgi"; // traced indirect light (probe volume) on/off
   constexpr auto c_toggleTextTest          = "ToggleTextTest";
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";

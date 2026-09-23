@@ -14,4 +14,10 @@
 
 #include "Include/DdgiShaderConfig.hlsli"
 
+// The SDK's kernel is named DDGIProbeBlendingCS; this engine's shader factory builds the file name it
+// looks for from the stage's entry point, which for a compute shader is always CS (see
+// getShaderEntryPoint in RenderPassBuilderUtils.cpp), so the kernel's entry is renamed to that. The
+// name appears nowhere else in the SDK but its own declaration.
+#define DDGIProbeBlendingCS CS
+
 #include <ddgi/ProbeBlendingCS.hlsl>

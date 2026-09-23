@@ -96,4 +96,11 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
     m_rtResamplingEnabled = !m_rtResamplingEnabled;
     logInfo("ReSTIR spatio-temporal resampling: ", m_rtResamplingEnabled ? "on" : "off");
   }
+  // L takes the traced indirect light out: the ambient falls back to the environment cubes, which is
+  // the A/B the volume is judged by - same frame, same camera, one term.
+  if (m_ddgiKey.poll(input.keyboardAction(c_toggleDdgi)->isTriggered()))
+  {
+    m_ddgiEnabled = !m_ddgiEnabled;
+    logInfo("Traced indirect light (DDGI probes): ", m_ddgiEnabled ? "on" : "off");
+  }
 }

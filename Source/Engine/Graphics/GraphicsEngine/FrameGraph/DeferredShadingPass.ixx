@@ -6,6 +6,7 @@ export module Engine.Graphics.DeferredShadingPassRegistry;
 
 import Engine.Graphics.RenderPassCommon;
 import Engine.Graphics.RenderPassUtils;
+import Engine.Graphics.Ddgi;
 
 import Engine.Foundation.CoreTypes;
 
@@ -16,7 +17,7 @@ namespace gfx
   // geometry pass stored, shaded with the material evaluation the forward pixel shader shares. It runs
   // between the last opaque geometry and the copy the transmissive materials read, so everything that
   // blends over the frame sees a lit scene.
-  export void registerDeferredShadingPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph)
+  export void registerDeferredShadingPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CDdgiManager& ddgi)
   {
     constexpr auto renderPassInstance = ERenderPassInstance::DeferredShading;
 
@@ -50,13 +51,23 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::CloudShadowMap))
             .addResource(textureSrvDesc(ETextureInstance::RtShadow))
             .addResource(textureSrvDesc(ETextureInstance::RtDiLighting))
+            // The probe volume of the traced indirect light: the packed description the volume passes
+            // publish, the two atlases the sampling reads and the probe data the SDK's sampling takes
+            // with them (the volume has no relocation and no classification, so it is never sampled -
+            // it is bound because the volume's resource struct asks for it). The order here is the
+            // register assignment the shader declares: t15..t18. The atlases sample through the linear
+            // clamp sampler already bound at s1 - the SDK's bilinear one.
+            .addResource(structuredBufferSrvDesc(EBufferInstance::DdgiVolumes))
+            .addResource(textureSrvDesc(ETextureInstance::DdgiIrradiance))
+            .addResource(textureSrvDesc(ETextureInstance::DdgiDistance))
+            .addResource(textureSrvDesc(ETextureInstance::DdgiProbeData))
             .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(samplerDesc(ESamplerInstance::PointWrap))
             .addResource(samplerDesc(ESamplerInstance::PointClamp))
             .addResource(samplerDesc(ESamplerInstance::Shadow));
 
-    PassExecuteFunction execFunc = [](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    PassExecuteFunction execFunc = [&ddgi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
       if (!context.deferredShading)
         return;
@@ -66,6 +77,13 @@ namespace gfx
       // normal guide is this pass's own output, so the view has to run the pass to show it.
       if (context.renderMode != RENDER_MODE_LIT && context.renderMode != RENDER_MODE_NIGHT && context.renderMode != RENDER_MODE_NORMALS_RT)
         return;
+
+      // The volume description the sampling reads carries the frame's placement and intensity. The
+      // probe trace publishes the same value, but only on the frames the traced indirect light is on;
+      // this pass is the consumer that knows the frame it shades, so it writes it either way - with a
+      // zero intensity on the frames the volume is off, which is what silences the term.
+      const auto volume = ddgi.volume();
+      pass.resourceManager().updateBuffer(cmdList, EBufferInstance::DdgiVolumes, context.counts.frameIndex, &volume, 1);
 
       // The guides describe a surface, which is what the pass finds with the depth: the pixels it
       // leaves to the sky keep values from however many frames ago the last surface covered them, and

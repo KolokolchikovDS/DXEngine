@@ -38,6 +38,9 @@ export namespace app
     bool rtDirectEnabled() const noexcept { return m_rtDirectEnabled; }
     bool rtSunTracedEnabled() const noexcept { return m_rtSunTracedEnabled; }
     bool rtResamplingEnabled() const noexcept { return m_rtResamplingEnabled; }
+    // The traced indirect light (the probe volume) on/off, another isolation switch inside the ray
+    // traced path: off leaves the ambient to the environment cubes.
+    bool ddgiEnabled() const noexcept { return m_ddgiEnabled; }
     // The lighting scenario the frame is staged for: the day and night keys set it, every other mode -
     // the debug views included - leaves it where it is. The ray traced light buffer carries one class of
     // lights (the sun by day, the fixtures by night), so a debug view that moved the scenario would
@@ -82,9 +85,11 @@ export namespace app
     CKeyPress m_rtDirectKey{};
     CKeyPress m_rtSunKey{};
     CKeyPress m_rtResampleKey{};
+    CKeyPress m_ddgiKey{};
     bool m_rtDirectEnabled = true;
     bool m_rtSunTracedEnabled = true;
     bool m_rtResamplingEnabled = true;
+    bool m_ddgiEnabled = true;
     bool m_nightLighting = false;
   };
 }

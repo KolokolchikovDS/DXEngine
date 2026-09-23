@@ -33,7 +33,7 @@ namespace
   // stages join here as they land.
   bool usesRayTracing(const core::RenderPayload& payload)
   {
-    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled || payload.rtDiEnabled;
+    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled || payload.rtDiEnabled || payload.ddgiEnabled;
   }
 }
 
@@ -68,6 +68,14 @@ gfx::CRenderer::CRenderer(HWND windowHandle, int32 width, int32 height, bool sta
     // exist before it registers. The pass itself skips its work while the ray traced path is off.
     ensureRtxdi();
   }
+
+  // The probe volume of the traced indirect light exists on every device: the deferred shading pass
+  // names its atlases in its descriptor and that pass registers unconditionally, so the resources have
+  // to be there before it is built - a device that cannot trace simply never runs the passes that fill
+  // them, and the volume's intensity stays at zero, which is what silences the shading's term. The
+  // volume itself is sized from the engine settings and placed from the camera once a frame renders.
+  m_ddgi.initialize();
+  m_renderResources.refreshDdgi(m_ddgi);
 
   CRenderPassBuilder builder{m_deviceManager.rhiDevice(), m_renderResources, m_frameManager, m_shaderFactory};
 
@@ -140,6 +148,13 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   if (m_rtScene.valid() && usesRayTracing(renderInfo))
     ensureRtxdi(renderInfo.lights.size());
 
+  // The probe volume is placed from the frame's own render camera - the view matrix the same uploader
+  // built - and carries the frame's intensity. Both reach the shaders through the volume description
+  // that the DDGI passes and the deferred shading publish, so they have to be settled before any of
+  // the frame's work is recorded.
+  m_ddgi.setCameraPosition(math::extractTranslation(renderInfo.camera.view.inverse()));
+  m_ddgi.setIntensity(renderInfo.ddgiEnabled ? DDGI_INTENSITY : 0.0f);
+
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);
 }
@@ -166,11 +181,6 @@ void gfx::CRenderer::ensureRtxdi(size_t frameLightCount)
 
   m_rtxdi.initialize(renderWidth, renderHeight, localLightCount, RTXDI_MAX_INFINITE_LIGHTS);
   m_renderResources.refreshRtxdi(m_rtxdi);
-
-  // The probe volume of the ray traced indirect light: sized once from the engine settings, its
-  // atlases and the ray data live beside the RTXDI set and are what the DDGI passes fill.
-  m_ddgi.initialize();
-  m_renderResources.refreshDdgi(m_ddgi);
 
   logInfo("RTXDI resampling context: ", renderWidth, "x", renderHeight,
           " render size, ", localLightCount, " local and ", RTXDI_MAX_INFINITE_LIGHTS, " infinite lights,",
@@ -347,8 +357,9 @@ void gfx::CRenderer::dumpProbeTargets(nvrhi::CommandListHandle cmdList)
   static const FVector<SRequest> s_requests = [] {
     const ETextureInstance targets[] = {ETextureInstance::SceneColor, ETextureInstance::UpscaledColor,
                                         ETextureInstance::SceneMotionVectors, ETextureInstance::RtShadow,
-                                        ETextureInstance::RtDiLighting};
-    const char* prefixes[]           = {"scene", "up", "mv", "rtshadow", "rtdi"};
+                                        ETextureInstance::RtDiLighting, ETextureInstance::DdgiIrradiance,
+                                        ETextureInstance::DdgiDistance};
+    const char* prefixes[]           = {"scene", "up", "mv", "rtshadow", "rtdi", "ddgii", "ddgid"};
     constexpr size_t c_targetCount   = sizeof(targets) / sizeof(targets[0]);
     constexpr size_t c_windows[]     = {10500, 12500, 14500};
 
@@ -390,7 +401,14 @@ void gfx::CRenderer::dumpProbeTargets(nvrhi::CommandListHandle cmdList)
         continue;
     }
 
-    cmdList->copyTexture(m_probeStaging[idx], nvrhi::TextureSlice{}, target, nvrhi::TextureSlice{});
+    // TEMP-PROBE: an array texture copies subresource by subresource - an empty slice copies only
+    // the first one, which is what hid the NaN in the upper slices for several runs.
+    const uint32 probeSlices = std::max<uint32>(1, target->getDesc().arraySize);
+    for (uint32 probeSlice = 0; probeSlice < probeSlices; ++probeSlice)
+    {
+      const auto slice = nvrhi::TextureSlice{}.setMipLevel(0).setArraySlice(probeSlice);
+      cmdList->copyTexture(m_probeStaging[idx], slice, target, slice);
+    }
     m_probeCopyFrame[idx] = probeFrame;
   }
 
@@ -424,8 +442,11 @@ void gfx::CRenderer::dumpProbeTargets(nvrhi::CommandListHandle cmdList)
       static_cast<void>(std::fwrite(&desc.width, sizeof(desc.width), 1, file));
       static_cast<void>(std::fwrite(&desc.height, sizeof(desc.height), 1, file));
       static_cast<void>(std::fwrite(&format, sizeof(format), 1, file));
-      for (uint32 row = 0; row < desc.height; ++row)
-        static_cast<void>(std::fwrite(pixels + row * rowPitch, bytesPerPixel * desc.width, 1, file));
+      // TEMP-PROBE: array textures write every slice, one after the other.
+      const uint32 sliceCount = std::max<uint32>(1, desc.arraySize);
+      for (uint32 slice = 0; slice < sliceCount; ++slice)
+        for (uint32 row = 0; row < desc.height; ++row)
+          static_cast<void>(std::fwrite(pixels + (static_cast<size_t>(slice) * desc.height + row) * rowPitch, bytesPerPixel * desc.width, 1, file));
       std::fclose(file);
       std::fprintf(stderr, "TEMP-PROBE: wrote %s (%ux%u, format %u, row pitch %zu)\n", fileName, desc.width, desc.height, format, rowPitch);
     }
