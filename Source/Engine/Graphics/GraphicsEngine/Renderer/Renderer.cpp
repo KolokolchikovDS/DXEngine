@@ -320,6 +320,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.rtShadowsEnabled      = renderInfo.rtShadowsEnabled;
   context.rtReflectionsEnabled  = renderInfo.rtReflectionsEnabled;
   context.rtAOEnabled           = renderInfo.rtAOEnabled;
+  context.ddgiBounceScale       = renderInfo.ddgiBounceScale;
   // A traced term with no visible effect is nearly always a flag that never reached the shading, so
   // the frame it changes in says so once, in the log, where the toggle that caused it is visible too.
   static bool s_lastRtAOEnabled = false;

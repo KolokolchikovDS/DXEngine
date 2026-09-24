@@ -91,8 +91,14 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   // multiplied the first bounce by - and the ray data has no room for it: rgb is the radiance and alpha
   // is the distance. Until the trace can afford to state it, the share carried here is one constant that
   // stands for a mid grey surface's albedo times the settling factor below one.
+  // The share is stated per frame by the pass that dispatches this one, so the second bounce can be
+  // switched off entirely and compared against itself.
+  const float bounceScale = asfloat(packedVolume.reserved.z);
+  if (bounceScale <= 0.0f)
+    return;
+
   const float3 radiance = DDGILoadProbeRayRadiance(g_probeRayData, coordinate, volume);
-  const float3 bounced  = max(radiance + indirect * RT_DDGI_BOUNCE_SCALE, 0.0f);
+  const float3 bounced  = max(radiance + indirect * RT_DDGI_BOUNCE_SCALE * bounceScale, 0.0f);
 
   DDGIStoreProbeRayFrontfaceHit(g_probeRayData, coordinate, volume, bounced, hitDistance);
 }

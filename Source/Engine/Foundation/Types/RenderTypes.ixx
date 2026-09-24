@@ -377,6 +377,10 @@ export namespace core
     // screen space one, which is what the raster paths always have.
     bool rtAOEnabled = false;
 
+  // How much of the second bounce a probe ray picks up, as a multiple of the base share: zero on the
+  // frames the traced indirect light is being looked at without it, so the two can be told apart.
+  float ddgiBounceScale = 1.0f;
+
     // The world space bounds of the loaded scene, or false while no scene is loaded. The traced indirect
     // light's probe volume is fitted to them: the volume belongs to the scene, so its grid covers the
     // whole of it and stays where it is while the camera moves through it.

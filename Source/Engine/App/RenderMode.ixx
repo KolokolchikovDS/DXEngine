@@ -39,6 +39,7 @@ export namespace app
     // The traced indirect light (the probe volume) on/off, another isolation switch inside the ray
     // traced path: off leaves the ambient to the environment cubes.
     bool ddgiEnabled() const noexcept { return m_ddgiEnabled; }
+    float ddgiBounceScale() const noexcept { return m_ddgiBounceScale; }
     bool rtReflectionsEnabled() const noexcept { return m_rtReflectionsEnabled; }
     bool rtAOEnabled() const noexcept { return m_rtAOEnabled; }
     // The lighting scenario the frame is staged for: the day and night keys set it, every other mode -
@@ -86,12 +87,15 @@ export namespace app
     CKeyPress m_rtSunKey{};
     CKeyPress m_rtResampleKey{};
     CKeyPress m_ddgiKey{};
+    CKeyPress m_ddgiBounceKey{};
     CKeyPress m_rtReflectionsKey{};
     CKeyPress m_rtAOKey{};
     bool m_rtDirectEnabled = true;
     bool m_rtSunTracedEnabled = true;
     bool m_rtResamplingEnabled = true;
     bool m_ddgiEnabled = true;
+    // 0 = the probes keep only their first bounce, 1 = the share in EngineSettings, 2 = twice it.
+    float m_ddgiBounceScale = 1.0f;
     // The traced specular reflections of the ray traced path (key F): off leaves the specular ambient to
     // the environment cube alone.
     bool m_rtReflectionsEnabled = true;

@@ -50,6 +50,9 @@ export namespace gfx
     bool rtReflectionsEnabled = false;
     // The traced ambient occlusion of this frame (see the RtAO pass).
     bool rtAOEnabled = false;
+  // Stated by the bounce pass into the volume description, so the pass never has to trust an earlier
+  // pass's write to reach it in the right order.
+  float ddgiBounceScale = 1.0f;
 
     // The resampled direct light of the ray traced path, see the render payload's flag of the same
     // name: the passes it turns on and the shading branch it turns off read this.

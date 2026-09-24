@@ -28,6 +28,7 @@ export
   constexpr auto c_toggleRtResample        = "ToggleRtResample"; // spatio-temporal reuse on/off within the resampling pass
   constexpr auto c_toggleRayReconstruction = "ToggleRayReconstruction"; // denoise of the ray traced lighting on/off
   constexpr auto c_toggleDdgi              = "ToggleDdgi"; // traced indirect light (probe volume) on/off
+  constexpr auto c_toggleDdgiBounce        = "ToggleDdgiBounce"; // the second bounce of that light, for A/B
   constexpr auto c_toggleRtReflections     = "ToggleRtReflections"; // traced specular reflections on/off
   constexpr auto c_toggleRtAO              = "ToggleRtAO"; // traced ambient occlusion on/off
   constexpr auto c_toggleTextTest          = "ToggleTextTest";

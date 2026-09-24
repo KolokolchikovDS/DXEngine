@@ -477,6 +477,7 @@ void app::CApplication::gameLoop()
       // The traced occlusion is part of the ray traced path: the rays read the acceleration structure
       // the path keeps current, and the raster paths keep the screen space estimate as before.
       .rtAOEnabled = m_renderMode.rtPathEnabled() && m_renderMode.rtAOEnabled(),
+      .ddgiBounceScale = m_renderMode.ddgiBounceScale(),
       .sceneBoundsValid = m_sceneBoundsValid,
       .sceneBoundsMin = m_sceneBoundsMin,
       .sceneBoundsMax = m_sceneBoundsMax};
@@ -520,6 +521,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleRtResample, 'V');
   attachKeyboardAction(c_toggleRayReconstruction, 'J');
   attachKeyboardAction(c_toggleDdgi, 'L');
+  attachKeyboardAction(c_toggleDdgiBounce, 'M');
   attachKeyboardAction(c_toggleRtReflections, 'F');
   attachKeyboardAction(c_toggleRtAO, 'C');
   attachKeyboardAction(c_toggleTextTest, '6');

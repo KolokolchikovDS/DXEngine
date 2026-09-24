@@ -1,4 +1,5 @@
 module;
+#include <bit>
 #include <nvrhi/nvrhi.h>
 #include <Shared/SharedRenderTypes.h>
 #include <Core/CheckMacros.h>
@@ -50,6 +51,19 @@ namespace gfx
     {
       if (!ddgi.enabled() || !ddgi.updating())
         return;
+
+      auto& resources         = pass.resourceManager();
+      const size_t frameIndex = context.counts.frameIndex;
+
+      // The description this pass reads is stated here rather than left to the trace's own write: the
+      // frame graph sees both passes reading that buffer, orders nothing between them, and this one then
+      // reads whatever happened to be there - including a description that says the atlases are empty.
+      auto volume = ddgi.volume();
+      volume.reserved.z = std::bit_cast<uint32>(context.ddgiBounceScale);
+
+      const auto constants = ddgi.buildConstants();
+      resources.updateBuffer(cmdList, EBufferInstance::DdgiConstants, frameIndex, &constants, 1);
+      resources.updateBuffer(cmdList, EBufferInstance::DdgiVolumes, frameIndex, &volume, 1);
 
       auto state = createComputeState(pass);
       state.addBindingSet(pass.resourceManager().bindlessTextureTable());
