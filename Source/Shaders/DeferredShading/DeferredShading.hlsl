@@ -270,10 +270,15 @@ ShadingOutput PS(ShadingInput input)
   output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
   // The ambient this surface gathers is scaled by what reaches it: the traced occlusion where the ray
   // traced path produced one, and the surface's own map the way the raster paths read it otherwise.
-  surface.ao *= rtAmbientOcclusion(input.uv);
+  // The traced indirect is a separate argument to the shading, not something the surface's own map
+  // reaches, so it is scaled here too - in a scene lit mostly by the probe volume, that term is most
+  // of what the occlusion is supposed to act on, and scaling the map alone leaves it untouched.
+  const float tracedOcclusion = rtAmbientOcclusion(input.uv);
+  surface.ao *= tracedOcclusion;
 
   output.color  = surface.unlit ? surface.unlitColor
-                                : shadeSurface(surface, positionW, surfaceInputs.instanceScale, true, tracedDiffuseAmbient(surface, positionW))
+                                : shadeSurface(surface, positionW, surfaceInputs.instanceScale, true,
+                                               tracedDiffuseAmbient(surface, positionW) * tracedOcclusion)
                                       + tracedSpecularAmbient(surface, input.uv);
 
   const float viewAngleCos  = saturate(dot(surface.shadingNormal, surface.viewDir));
