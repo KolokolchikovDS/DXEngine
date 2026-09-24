@@ -114,28 +114,44 @@ bool gfx::CDdgiManager::placeVolume(const Vec4& sceneMin, const Vec4& sceneMax)
   CHECK(m_raysPerProbe != 0)
 
   // The fit, and with it the whole reason a fixed point's shading no longer depends on the camera. The
-  // bounds grow by a margin so surfaces on the scene's own edge still have probes around them, the
-  // counts come from the grid the settings ask for (capped, because the atlases and the trace of an
-  // update both scale with the probe count), and each axis then spreads the spacing it needs to span
-  // what its capped count cannot reach - the volume covers the scene rather than the first N metres of
-  // it, and it covers the same metres no matter where the camera is.
+  // bounds grow by a margin so surfaces on the scene's own edge still have probes around them, and the
+  // grid is the density the settings ask for - but the cap on the probe count is a cap *on the count*,
+  // not on the spacing: a scene a cap cannot span in the asked-for step keeps the step and covers what
+  // the cap reaches, centred on the scene, instead of stretching the spacing to reach the rest. What
+  // the stretched fit bought was coverage at the cost of the only thing the probes are for: at six
+  // metres a probe no longer stands for what surrounds it, a share of them lands inside walls, and one
+  // wrong probe darkens everything inside its radius - near a contact the grid cannot represent, and
+  // far a blotch on a facade that has nothing there. What the volume does not reach the environment
+  // cubes already light, and the hand-over between the two is the SDK's own blend across the volume's
+  // outermost probe (see the shading), so a smaller volume costs no seam - only less of the scene lit
+  // by its own probes.
   const float margin = DDGI_BOUNDS_MARGIN;
   const Vec3  min{sceneMin.x() - margin, sceneMin.y() - margin, sceneMin.z() - margin};
   const Vec3  max{sceneMax.x() + margin, sceneMax.y() + margin, sceneMax.z() + margin};
   const Vec3  extent = max - min;
 
-  const auto axisCount = [](float axisExtent, float spacing, uint32 ceiling)
+  // Per axis, because one axis running out of budget says nothing about the others: a scene ten times
+  // wider than it is tall has to keep the density in x and z, while in y the same budget spreads over
+  // every metre the scene has - and a y axis that instead keeps a fixed step reaches *past* the scene,
+  // which puts a layer of probes under the floor. Those probes see the ground's own underside, they
+  // are the darkest thing in the volume, and the trilinear sampling of a surface just above the floor
+  // reads them. So: an axis the cap can span is spread over that axis of the scene exactly; one it
+  // cannot keeps the density and covers what the cap reaches, centred on the scene.
+  const auto axisFit = [](float axisExtent, float spacing, int32 ceiling, int32& count, float& step)
   {
-    const float steps = std::ceil(axisExtent / spacing);
-    return static_cast<int32>(std::clamp<uint32>(static_cast<uint32>(steps) + 1u, 2u, ceiling));
+    const int32 want  = std::max(2, static_cast<int32>(std::ceil(axisExtent / spacing)) + 1);
+    const bool  spans = want <= ceiling;
+    count = spans ? want : ceiling;
+    step  = spans ? axisExtent / static_cast<float>(count - 1) : spacing;
   };
-
-  const rtxgi::int3 counts{axisCount(extent.x(), DDGI_PROBE_SPACING, DDGI_PROBE_COUNT_MAX_X),
-                           axisCount(extent.y(), DDGI_PROBE_SPACING, DDGI_PROBE_COUNT_MAX_Y),
-                           axisCount(extent.z(), DDGI_PROBE_SPACING, DDGI_PROBE_COUNT_MAX_Z)};
-  const rtxgi::float3 spacing{extent.x() / static_cast<float>(counts.x - 1),
-                              extent.y() / static_cast<float>(counts.y - 1),
-                              extent.z() / static_cast<float>(counts.z - 1)};
+  rtxgi::int3   counts{};
+  rtxgi::float3 spacing{};
+  axisFit(extent.x(), DDGI_PROBE_SPACING, static_cast<int32>(DDGI_PROBE_COUNT_MAX_X), counts.x, spacing.x);
+  axisFit(extent.y(), DDGI_PROBE_SPACING, static_cast<int32>(DDGI_PROBE_COUNT_MAX_Y), counts.y, spacing.y);
+  axisFit(extent.z(), DDGI_PROBE_SPACING, static_cast<int32>(DDGI_PROBE_COUNT_MAX_Z), counts.z, spacing.z);
+  const bool fits = counts.x == std::max(2, static_cast<int32>(std::ceil(extent.x() / DDGI_PROBE_SPACING)) + 1) &&
+                    counts.y == std::max(2, static_cast<int32>(std::ceil(extent.y() / DDGI_PROBE_SPACING)) + 1) &&
+                    counts.z == std::max(2, static_cast<int32>(std::ceil(extent.z() / DDGI_PROBE_SPACING)) + 1);
   const rtxgi::float3 origin{(min.x() + max.x()) * 0.5f, (min.y() + max.y()) * 0.5f, (min.z() + max.z()) * 0.5f};
 
   const auto close = [](float a, float b) { return std::abs(a - b) <= 1.0e-3f; };
@@ -160,6 +176,21 @@ bool gfx::CDdgiManager::placeVolume(const Vec4& sceneMin, const Vec4& sceneMax)
   m_sunMoved          = true;
   repackVolume();
 
+  logInfo("DDGI volume: ",
+          fits ? "covers the scene" : "is capped by the probe budget and covers its centre",
+          ", ",
+          static_cast<float>(counts.x - 1) * spacing.x,
+          " x ",
+          static_cast<float>(counts.y - 1) * spacing.y,
+          " x ",
+          static_cast<float>(counts.z - 1) * spacing.z,
+          " m of the scene's ",
+          extent.x(),
+          " x ",
+          extent.y(),
+          " x ",
+          extent.z(),
+          " m");
   logInfo("DDGI volume fitted to the scene: ",
           counts.x,
           " x ",

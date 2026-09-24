@@ -184,10 +184,12 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   // the first update lands the shading holds the environment cube, which is a correct ambient by
   // itself.
   constexpr uint32 c_ddgiSettleFrames = 64;
-  // The structures are asked for their *current* state rather than the flag the builds publish: that
-  // flag lands at the end of the frame, so on the frame a scene is fitted it still describes the
-  // scene before it and the fill would go through against structures that are half built.
-  const bool structureReady   = m_meshBlasComplete && m_renderResources.pendingMeshBlas() == 0;
+  // The structures are not asked about at all: the top level structure is rebuilt every frame from
+  // whatever is in the queue, and the queue itself has work on nearly every frame (instance
+  // structures of a scene that moves), so a condition on it would hold the fill back almost always -
+  // it did, four updates to a minute. What a scene load leaves unfinished is covered by the settle
+  // below instead: it restarts on a fit, and its frames are longer than any build of the scene's own
+  // structures takes. Until the first update lands the shading holds the environment cube.
   const bool environmentReady = !m_environmentBakePending && m_environmentBaked && m_cloudHistoryValid;
   static uint32 s_framesOnPath = 0;
   static bool   s_waitLogged    = false;
@@ -205,7 +207,7 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
     s_framesOnPath = 0;
     s_waitLogged   = false;
   }
-  const bool traceReady = structureReady && environmentReady && s_framesOnPath >= c_ddgiSettleFrames;
+  const bool traceReady = environmentReady && s_framesOnPath >= c_ddgiSettleFrames;
   if (renderInfo.ddgiEnabled && m_rtScene.valid() && !traceReady && !s_waitLogged)
   {
     s_waitLogged = true;

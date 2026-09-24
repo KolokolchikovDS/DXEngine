@@ -40,6 +40,16 @@
 // what the temporal upscaler is there for.
 #define ALPHA_MASK_MAX_MIP 3.0f
 
+// ---------- Ray traced sun shadows ----------
+// Where the traced sun shadow hands over to the cascades: through this band the shadow a pixel takes
+// moves from the traced one to the cascade's. Traced is the better answer up close - one ray per pixel
+// against the real geometry, no cascade resolution to run out of - and the worse one at range, where a
+// hard undenoised edge and a bias that stopped being enough draw shadow on a distant facade the
+// cascade knows is lit. The two are the same sun's visibility, so what moves across the band is only
+// how well it is estimated.
+#define RT_SUN_SHADOW_BLEND_NEAR 45.0f
+#define RT_SUN_SHADOW_BLEND_FAR 75.0f
+
 // ---------- Lighting ----------
 // The sun follows a simple analytic day: it rises at SUN_RISE_AZIMUTH_DEGREES, peaks at
 // SUN_MAX_ELEVATION_DEGREES halfway between sunrise and sunset and sets 180 degrees around.
@@ -510,7 +520,12 @@
 // lighting is static, so what they trace only changes when that lighting does - and the atlases keep
 // what the last update left in between, which is what lets the volume cover a whole scene instead of a
 // box around the view. The interval is the safety net that catches a scene, sun or sky that changes.
-#define DDGI_UPDATE_INTERVAL_FRAMES 240
+// How often a volume with nothing new to say refreshes itself. It is what sets how long a wrong or
+// half-settled probe can stand: the relocation that pulls probes out of geometry only lands on the
+// update after the one whose rays found it, so the interval is the scene's settling time. A volume
+// that covers less needs less: at the density above an update is cheap, so the safety refresh runs at
+// a fifth of a second, not several.
+#define DDGI_UPDATE_INTERVAL_FRAMES 128
 // The grid is that many probes per axis, this far apart: 42 x 36 x 42 m around the camera, tall enough
 // that the traced light reaches the street floor from any reasonable camera height.
 #define DDGI_RAYS_PER_PROBE 144

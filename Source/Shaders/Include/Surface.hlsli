@@ -331,12 +331,18 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale, 
   }
 
   float viewZ = mul(float4(positionW, 1.0f), g_frameData.renderCamera.view).z;
-  // The ray traced path replaces the cascade lookup with the traced factor; everything else about the
-  // two paths stays the same code.
-  float sunShadowFactor = (g_frameData.rtShadowsEnabled != 0 && screenSpaceLighting)
-                              ? sampleRayTracedSunShadow(positionW)
-                              : calcSunShadowFactor(positionW, surface.shadingNormal, viewZ, g_frameData.sunCascades, g_frameData.sunCascadeCount,
-                                                    g_sunShadowMap, g_shadowSampler);
+  // The ray traced path replaces the cascade lookup with the traced factor, but only up close: the
+  // traced shadow is a ray per pixel and a hard, undenoised edge, and its bias stops being enough at
+  // range - the band below moves the shadow a pixel takes from the traced factor to the cascade's, so
+  // a distant facade is shadowed by the same cascades the raster paths use and not by a stray ray.
+  // Both are the same sun's visibility, so only the estimate changes across the band, not the light.
+  const float rasterSunShadow = calcSunShadowFactor(positionW, surface.shadingNormal, viewZ, g_frameData.sunCascades,
+                                                    g_frameData.sunCascadeCount, g_sunShadowMap, g_shadowSampler);
+  const float tracedShare = (g_frameData.rtShadowsEnabled != 0 && screenSpaceLighting)
+                                ? saturate((RT_SUN_SHADOW_BLEND_FAR - abs(viewZ)) /
+                                           max(RT_SUN_SHADOW_BLEND_FAR - RT_SUN_SHADOW_BLEND_NEAR, 1.0f))
+                                : 0.0f;
+  float sunShadowFactor = lerp(rasterSunShadow, sampleRayTracedSunShadow(positionW), tracedShare);
   // The clouds take their share of the same sun: the map holds what the light has left after the
   // layer on its way down to this spot of the ground (see the cloud shadow pass).
   sunShadowFactor *= cloudLayerShadow(positionW,
