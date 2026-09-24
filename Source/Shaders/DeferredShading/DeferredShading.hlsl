@@ -64,6 +64,9 @@ Texture2DArray<float4> g_ddgiProbeData : register(t18);
 // The traced specular reflections, at half the render size: sampled where the frame's own pass has a
 // sample for the pixel (the alpha says whether it does).
 Texture2D<float4> g_rtReflection : register(t19);
+// The traced ambient occlusion, at half the render size: the share of a pair of short rays that found
+// nothing, one means unoccluded (see the RtAO pass).
+Texture2D<float> g_rtAO : register(t20);
 
 SamplerState g_linearSampler : register(s0);
 SamplerState g_linearClampSampler : register(s1);
@@ -98,6 +101,19 @@ Texture2D g_textures[] : register(t0, space1);
 // same weight. The shading adds what this returns to the colour it shaded, so where the traced sample
 // and the cube agree the swap costs nothing, and where the pass wrote nothing (its alpha is zero: the
 // surface is too rough for a single ray, or the pass is off) the difference is zero as well.
+// The occlusion the ambient takes: the traced one where the ray traced path has produced it, the
+// screen space estimate otherwise. Half resolution, so the sample is a straight bilinear tap - the two
+// rays a texel carries are already an average, and the pass's own dither keeps the residual noise fine
+// enough that the tap's footprint flattens it rather than smearing it.
+float rtAmbientOcclusion(float2 screenUv)
+{
+  if (g_frameData.rtAOEnabled == 0)
+    return 1.0f;
+
+  const float traced = g_rtAO.SampleLevel(g_linearClampSampler, screenUv, 0.0f);
+  return lerp(1.0f, traced, RT_AO_WEIGHT);
+}
+
 float4 tracedSpecularAmbient(const SurfaceData surface, float2 screenUv)
 {
   if (g_frameData.rtReflectionsEnabled == 0)
@@ -252,6 +268,10 @@ ShadingOutput PS(ShadingInput input)
 
   ShadingOutput output;
   output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
+  // The ambient this surface gathers is scaled by what reaches it: the traced occlusion where the ray
+  // traced path produced one, and the surface's own map the way the raster paths read it otherwise.
+  surface.ao *= rtAmbientOcclusion(input.uv);
+
   output.color  = surface.unlit ? surface.unlitColor
                                 : shadeSurface(surface, positionW, surfaceInputs.instanceScale, true, tracedDiffuseAmbient(surface, positionW))
                                       + tracedSpecularAmbient(surface, input.uv);

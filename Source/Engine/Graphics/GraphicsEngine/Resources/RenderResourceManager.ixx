@@ -101,6 +101,12 @@ namespace gfx
     {
       m_textureManager.refreshRtReflection(renderWidth, renderHeight);
     }
+
+    // The traced occlusion of the ray traced path: half of the same size.
+    void refreshRtAO(uint32 renderWidth, uint32 renderHeight)
+    {
+      m_textureManager.refreshRtAO(renderWidth, renderHeight);
+    }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     const FVector<GpuRtLightInfo>& rtxdiLights() const noexcept { return m_uploader.rtxdiLights(); }
 

@@ -372,6 +372,10 @@ export namespace core
     // cube's prefiltered specular back out where the reflection pass has a sample (see
     // tracedSpecularAmbient). Off keeps the specular ambient exactly as it was.
     bool rtReflectionsEnabled = false;
+    // The traced ambient occlusion of the ray traced path: the ambient's occlusion comes from a pair
+    // of short rays per pixel instead of the screen space estimate (see RtAOPass). Off keeps the
+    // screen space one, which is what the raster paths always have.
+    bool rtAOEnabled = false;
 
     // The world space bounds of the loaded scene, or false while no scene is loaded. The traced indirect
     // light's probe volume is fitted to them: the volume belongs to the scene, so its grid covers the

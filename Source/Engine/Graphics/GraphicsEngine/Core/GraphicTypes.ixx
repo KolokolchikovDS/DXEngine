@@ -48,6 +48,8 @@ export namespace gfx
     // The traced specular reflections of this frame (see the reflection pass): the shading takes the
     // environment cube's prefiltered specular back out where the pass has a sample.
     bool rtReflectionsEnabled = false;
+    // The traced ambient occlusion of this frame (see the RtAO pass).
+    bool rtAOEnabled = false;
 
     // The resampled direct light of the ray traced path, see the render payload's flag of the same
     // name: the passes it turns on and the shading branch it turns off read this.

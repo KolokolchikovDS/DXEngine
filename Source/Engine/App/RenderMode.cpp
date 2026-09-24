@@ -96,14 +96,20 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
     m_rtResamplingEnabled = !m_rtResamplingEnabled;
     logInfo("ReSTIR spatio-temporal resampling: ", m_rtResamplingEnabled ? "on" : "off");
   }
-  // L takes the traced indirect light out: the ambient falls back to the environment cubes, which is
-  // the A/B the volume is judged by - same frame, same camera, one term.
+  if (m_rtAOKey.poll(input.keyboardAction(c_toggleRtAO)->isTriggered()))
+  {
+    m_rtAOEnabled = !m_rtAOEnabled;
+    logInfo("Traced ambient occlusion: ", m_rtAOEnabled ? "on" : "off");
+  }
+
   if (m_rtReflectionsKey.poll(input.keyboardAction(c_toggleRtReflections)->isTriggered()))
   {
     m_rtReflectionsEnabled = !m_rtReflectionsEnabled;
     logInfo("Traced specular reflections: ", m_rtReflectionsEnabled ? "on" : "off");
   }
 
+  // L takes the traced indirect light out: the ambient falls back to the environment cubes, which is
+  // the A/B the volume is judged by - same frame, same camera, one term.
   if (m_ddgiKey.poll(input.keyboardAction(c_toggleDdgi)->isTriggered()))
   {
     m_ddgiEnabled = !m_ddgiEnabled;

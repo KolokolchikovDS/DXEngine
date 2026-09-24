@@ -417,6 +417,8 @@ void app::CApplication::gameLoop()
       renderPathName += " -NoGI";
     if (!m_renderMode.rtReflectionsEnabled())
       renderPathName += " -NoRefl";
+    if (!m_renderMode.rtAOEnabled())
+      renderPathName += " -NoAO";
   }
   const auto overlay      = m_debugOverlay.compose(
       buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings, renderPathName.c_str()), oTimerResult, m_renderMode.value());
@@ -472,6 +474,9 @@ void app::CApplication::gameLoop()
       // The traced reflections are part of the ray traced path: the rays read the acceleration structure
       // the path keeps current, and the raster paths keep the environment cube's specular as before.
       .rtReflectionsEnabled = m_renderMode.rtPathEnabled() && m_renderMode.rtReflectionsEnabled(),
+      // The traced occlusion is part of the ray traced path: the rays read the acceleration structure
+      // the path keeps current, and the raster paths keep the screen space estimate as before.
+      .rtAOEnabled = m_renderMode.rtPathEnabled() && m_renderMode.rtAOEnabled(),
       .sceneBoundsValid = m_sceneBoundsValid,
       .sceneBoundsMin = m_sceneBoundsMin,
       .sceneBoundsMax = m_sceneBoundsMax};
@@ -516,6 +521,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleRayReconstruction, 'J');
   attachKeyboardAction(c_toggleDdgi, 'L');
   attachKeyboardAction(c_toggleRtReflections, 'F');
+  attachKeyboardAction(c_toggleRtAO, 'C');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

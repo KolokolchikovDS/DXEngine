@@ -77,6 +77,10 @@ namespace gfx
     // deferred shading's ambient takes from the environment cube where this pass has a sample.
     RtReflection,
 
+    // A pair of short rays per half resolution pixel out of the surfaces the geometry pass stored: the
+    // occlusion the deferred shading's ambient is multiplied by (see RtAOPass).
+    RtAO,
+
     // The resampled direct light of the ray traced path: samples the light buffer, resamples against
     // the previous frame, and leaves the direct lighting the shading of the same frame reads.
     RtDi,

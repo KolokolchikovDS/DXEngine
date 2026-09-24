@@ -293,6 +293,19 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   rtReflectionPlaceholderDesc.keepInitialState = true;
   textureInserter(ETextureInstance::RtReflection, textureCreator(rtReflectionPlaceholderDesc));
 
+  // The traced ambient occlusion: a placeholder until a frame renders at a size (see refreshRtAO).
+  auto rtAOPlaceholderDesc = nvrhi::TextureDesc{};
+  rtAOPlaceholderDesc.width            = 1;
+  rtAOPlaceholderDesc.height           = 1;
+  rtAOPlaceholderDesc.format           = nvrhi::Format::R16_FLOAT;
+  rtAOPlaceholderDesc.debugName        = "RtAO (placeholder)";
+  rtAOPlaceholderDesc.isRenderTarget   = false;
+  rtAOPlaceholderDesc.isUAV            = true;
+  rtAOPlaceholderDesc.clearValue       = nvrhi::Color(1.0f);
+  rtAOPlaceholderDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  rtAOPlaceholderDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::RtAO, textureCreator(rtAOPlaceholderDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)
@@ -436,6 +449,24 @@ void gfx::CTextureManager::refreshRtReflection(uint32 renderWidth, uint32 render
   desc.keepInitialState = true;
 
   m_textures.insert_or_assign(ETextureInstance::RtReflection, CTexture(m_device, desc, 1));
+}
+
+void gfx::CTextureManager::refreshRtAO(uint32 renderWidth, uint32 renderHeight)
+{
+  // Half the render size: one texel per two by two block of the target the shading samples at.
+  auto desc = nvrhi::TextureDesc{};
+  desc.width            = std::max<uint32>(renderWidth / 2, 1);
+  desc.height           = std::max<uint32>(renderHeight / 2, 1);
+  desc.format           = nvrhi::Format::R16_FLOAT;
+  desc.debugName        = "RtAO";
+  desc.isRenderTarget   = false;
+  desc.isUAV            = true;
+  // One means unoccluded: a texel the pass has not written yet must not darken anything.
+  desc.clearValue       = nvrhi::Color(1.0f);
+  desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  desc.keepInitialState = true;
+
+  m_textures.insert_or_assign(ETextureInstance::RtAO, CTexture(m_device, desc, 1));
 }
 
 void gfx::CTextureManager::refreshDdgi(const CDdgiManager& ddgi)

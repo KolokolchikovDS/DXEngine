@@ -29,6 +29,7 @@ export
   constexpr auto c_toggleRayReconstruction = "ToggleRayReconstruction"; // denoise of the ray traced lighting on/off
   constexpr auto c_toggleDdgi              = "ToggleDdgi"; // traced indirect light (probe volume) on/off
   constexpr auto c_toggleRtReflections     = "ToggleRtReflections"; // traced specular reflections on/off
+  constexpr auto c_toggleRtAO              = "ToggleRtAO"; // traced ambient occlusion on/off
   constexpr auto c_toggleTextTest          = "ToggleTextTest";
   constexpr auto c_toggleOcclusion         = "ToggleOcclusion";
   constexpr auto c_toggleCullingPreview    = "ToggleCullingPreview";

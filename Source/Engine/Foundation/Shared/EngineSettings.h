@@ -40,6 +40,21 @@
 // what the temporal upscaler is there for.
 #define ALPHA_MASK_MAX_MIP 3.0f
 
+// ---------- Ray traced ambient occlusion ----------
+// How far an occlusion ray reaches. Past this the question is no longer contact occlusion but what the
+// volume and the environment already answer, and a longer ray costs without saying anything new.
+#define RT_AO_DISTANCE 2.0f
+// The rays a pixel traces for its occlusion: a pair, opposed in the hemisphere, reads as one estimate
+// rather than two samples of the same direction.
+#define RT_AO_RAYS 2
+// The bias a ray leaves its own surface with. The trace is short, so a self-hit would read as heavy
+// occlusion exactly where the surface is smooth.
+#define RT_AO_NORMAL_BIAS 0.02f
+// How much of the traced occlusion the shading takes, 1 being all of it. One ray pair per pixel
+// carries noise, and the upscaler's history was not built to average it out of a multiplier the whole
+// ambient rides on.
+#define RT_AO_WEIGHT 0.7f
+
 // ---------- Ray traced sun shadows ----------
 // Where the traced sun shadow hands over to the cascades: through this band the shadow a pixel takes
 // moves from the traced one to the cascade's. Traced is the better answer up close - one ray per pixel

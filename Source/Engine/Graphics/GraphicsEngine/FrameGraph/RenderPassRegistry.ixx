@@ -42,6 +42,7 @@ import Engine.Graphics.Ddgi;
 import Engine.Graphics.DdgiProbeTracePassRegistry;
 import Engine.Graphics.DdgiUpdatePassRegistry;
 import Engine.Graphics.RtReflectionPassRegistry;
+import Engine.Graphics.RtAOPassRegistry;
 import Engine.Graphics.DdgiBlendPassRegistry;
 
 namespace gfx
@@ -124,6 +125,9 @@ namespace gfx
       // The traced reflections land next to the shadows and the direct light: the shading of this frame
       // reads all three, and the pass needs the structure the geometry of this frame has just filled.
       registerRtReflectionPass(builder, frameGraph, rtScene, rtxdi);
+      // The occlusion lands with them: the shading of this frame reads the G-buffer, the shadow, the
+      // direct light and both traced terms as one surface.
+      registerRtAOPass(builder, frameGraph, rtScene, rtxdi);
 
       registerDdgiProbeTracePass(builder, frameGraph, rtScene, ddgi);
       // Relocation and classification read the rays the trace just wrote and settle where the probes

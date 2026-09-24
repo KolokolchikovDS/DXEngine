@@ -61,6 +61,8 @@ namespace gfx
     DdgiProbeData,
     // The traced specular reflections, at half the render size (see the reflection pass).
     RtReflection,
+    // The traced ambient occlusion, at half the render size (see the RtAO pass).
+    RtAO,
     DdgiProbeVariability,
     DdgiProbeRayData,
 
@@ -302,6 +304,10 @@ namespace gfx
     // The reflection pass writes at half of the given render size: the texture follows it, and the
     // placeholder the manager starts from is replaced the first time a frame renders at a size.
     void refreshRtReflection(uint32 renderWidth, uint32 renderHeight);
+
+    // The occlusion pass writes at half the given render size: the texture follows it, and the
+    // placeholder the manager starts from is replaced the first time a frame renders at a size.
+    void refreshRtAO(uint32 renderWidth, uint32 renderHeight);
   
   private:
     nvrhi::DeviceHandle m_device;
