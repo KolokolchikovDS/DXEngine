@@ -1,4 +1,5 @@
 #include "SharedRenderTypes.h"
+#include "EngineSettings.h"
 
 cbuffer ConstantBuffer : register(b0)
 {
@@ -78,7 +79,21 @@ float4 PS(PixelIn input) : SV_Target
     // A black left with a bright right is a mask of zero; a dim right is a flag that never arrived.
     if (g_frameData.rtDiEnabled != 0)
     {
-      const float traced = g_rtAOTexture.Sample(g_linearSampler, input.uv);
+      // Exactly the value the shading multiplies its ambient by, gather and weight included: a debug
+      // view that showed the raw texel would judge the term by a worse image than the one it makes.
+      // Keep this in step with rtAmbientOcclusion in DeferredShading.hlsl - same formula, and the two
+      // are only allowed to differ in the sampler they name, which is why it is spelled out here.
+      uint2 aoSize;
+      g_rtAOTexture.GetDimensions(aoSize.x, aoSize.y);
+      const float2 aoTexel = 1.0f / float2(aoSize);
+      float traced = 0.0f;
+      for (int dy = -1; dy <= 1; ++dy)
+      {
+        for (int dx = -1; dx <= 1; ++dx)
+          traced += g_rtAOTexture.SampleLevel(g_linearSampler, input.uv + float2(dx, dy) * aoTexel, 0.0f);
+      }
+      traced *= 1.0f / 9.0f;
+      traced = lerp(1.0f, traced, RT_AO_WEIGHT);
       const float flag   = g_frameData.rtAOEnabled != 0 ? 1.0f : 0.2f;
       const float shown  = input.uv.x < 0.5f ? traced : flag;
       return float4(shown, shown, shown, 1.0f);
