@@ -79,6 +79,7 @@ namespace gfx
 
     // A pair of short rays per half resolution pixel out of the surfaces the geometry pass stored: the
     // occlusion the deferred shading's ambient is multiplied by (see RtAOPass).
+    RtAODenoise,
     RtAO,
 
     // The resampled direct light of the ray traced path: samples the light buffer, resamples against

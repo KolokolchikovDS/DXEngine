@@ -62,6 +62,7 @@ namespace gfx
     // The traced specular reflections, at half the render size (see the reflection pass).
     RtReflection,
     // The traced ambient occlusion, at half the render size (see the RtAO pass).
+    RtAODenoised,
     RtAO,
     DdgiProbeVariability,
     DdgiProbeRayData,

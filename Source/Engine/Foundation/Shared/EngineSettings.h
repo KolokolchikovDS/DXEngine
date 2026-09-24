@@ -46,7 +46,7 @@
 #define RT_AO_DISTANCE 1.2f
 // The rays a pixel traces for its occlusion: a pair, opposed in the hemisphere, reads as one estimate
 // rather than two samples of the same direction.
-#define RT_AO_RAYS 6
+#define RT_AO_RAYS 16
 // The bias a ray leaves its own surface with. The trace is short, so a self-hit would read as heavy
 // occlusion exactly where the surface is smooth.
 #define RT_AO_NORMAL_BIAS 0.02f

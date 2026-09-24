@@ -128,6 +128,7 @@ namespace gfx
       // The occlusion lands with them: the shading of this frame reads the G-buffer, the shadow, the
       // direct light and both traced terms as one surface.
       registerRtAOPass(builder, frameGraph, rtScene, rtxdi);
+      registerRtAODenoisePass(builder, frameGraph, rtxdi);
 
       registerDdgiProbeTracePass(builder, frameGraph, rtScene, ddgi);
       // Relocation and classification read the rays the trace just wrote and settle where the probes

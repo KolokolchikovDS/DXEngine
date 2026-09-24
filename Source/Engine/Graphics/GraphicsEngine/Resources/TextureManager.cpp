@@ -307,6 +307,11 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   rtAOPlaceholderDesc.keepInitialState = true;
   textureInserter(ETextureInstance::RtAO, textureCreator(rtAOPlaceholderDesc));
 
+  // The denoised copy the shading reads: a placeholder until a frame renders at a size, like the one it
+  // is filtered from.
+  rtAOPlaceholderDesc.debugName = "RtAODenoised (placeholder)";
+  textureInserter(ETextureInstance::RtAODenoised, textureCreator(rtAOPlaceholderDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)
@@ -482,6 +487,11 @@ void gfx::CTextureManager::refreshRtAO(uint32 renderWidth, uint32 renderHeight)
   desc.keepInitialState = true;
 
   m_textures.insert_or_assign(ETextureInstance::RtAO, CTexture(m_device, desc, 1));
+
+  // The denoised copy the shading and the O view read: same size, same place in the chain, written by
+  // the denoise pass that follows the trace (see RtAODenoise.hlsl).
+  desc.debugName = "RtAODenoised";
+  m_textures.insert_or_assign(ETextureInstance::RtAODenoised, CTexture(m_device, desc, 1));
 }
 
 void gfx::CTextureManager::refreshDdgi(const CDdgiManager& ddgi)

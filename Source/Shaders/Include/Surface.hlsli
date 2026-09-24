@@ -45,6 +45,11 @@ float resolveSsaoFactor(float3 positionW)
   if (g_frameData.ssaoEnabled == 0)
     return 1.0f;
 
+  // Where the ray traced occlusion is live it stands in for the screen space estimate rather than adding
+  // to it: two occlusion terms multiplying the same ambient darken it twice for one occluder.
+  if (g_frameData.rtAOEnabled != 0)
+    return 1.0f;
+
   float4 prevClip = mul(float4(positionW, 1.0f), g_frameData.prevRenderViewProj);
   if (prevClip.w <= 0.0f)
     return 1.0f;

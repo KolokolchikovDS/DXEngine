@@ -25,6 +25,36 @@ namespace gfx
   // Ray traced ambient occlusion: a pair of short rays per half resolution pixel out of the surfaces
   // the geometry pass stored. The deferred shading multiplies its ambient by the share that found
   // nothing, so the result lands exactly where the screen space estimate it replaces used to.
+  // The filter that follows the trace: sixteen rays a texel read as sixteen steps, and this term scales
+  // the whole indirect light, so the grain has to go before the shading multiplies anything by it.
+  // At half resolution the same five by five filter costs a quarter of what it would at full res.
+  export void registerRtAODenoisePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CRtxdiManager& rtxdi)
+  {
+    constexpr auto denoisePassInstance = ERenderPassInstance::RtAODenoise;
+
+    CRenderPassDesc denoiseDesc{denoisePassInstance, ERenderPassType::Compute, "RtAODenoise"};
+    denoiseDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+               .addResource(textureSrvDesc(ETextureInstance::RtAO))
+               .addResource(textureSrvDesc(ETextureInstance::GBuffer1))
+               .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+               .addResource(textureUavDesc(ETextureInstance::RtAODenoised));
+
+    PassExecuteFunction denoiseFunc = [&rtxdi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    {
+      if (!context.rtAOEnabled || rtxdi.renderWidth() == 0)
+        return;
+
+      auto state = createComputeState(pass);
+      cmdList->setComputeState(state);
+
+      const uint32 width  = (rtxdi.renderWidth() + c_blockSize - 1) / c_blockSize;
+      const uint32 height = (rtxdi.renderHeight() + c_blockSize - 1) / c_blockSize;
+      cmdList->dispatch((width + c_groupSize - 1) / c_groupSize, (height + c_groupSize - 1) / c_groupSize, 1);
+    };
+
+    frameGraph.addPass(denoisePassInstance, builder.buildRenderPass(std::move(denoiseDesc), std::move(denoiseFunc)));
+  }
+
   export void registerRtAOPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CRtScene& rtScene,
                                const CRtxdiManager& rtxdi)
   {
