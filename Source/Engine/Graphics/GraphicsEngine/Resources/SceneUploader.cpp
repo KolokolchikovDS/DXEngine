@@ -368,6 +368,7 @@ void gfx::CSceneUploader::updateResources(
     frameData.ssaoEnabled           = renderInfo.ssaoEnabled ? 1u : 0u;
     frameData.rtShadowsEnabled      = renderInfo.rtShadowsEnabled ? 1u : 0u;
     frameData.rtReflectionsEnabled  = renderInfo.rtReflectionsEnabled ? 1u : 0u;
+    frameData.rtAOEnabled           = renderInfo.rtAOEnabled ? 1u : 0u;
     frameData.rtDiEnabled           = renderInfo.rtDiEnabled ? 1u : 0u;
     frameData.cloudShadowsEnabled   = renderInfo.cloudShadowsEnabled ? 1u : 0u;
     buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);

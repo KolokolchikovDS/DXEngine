@@ -109,10 +109,12 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     rayDesc.TMin      = RT_AO_NORMAL_BIAS;
     rayDesc.TMax      = RT_AO_DISTANCE;
 
-    // Any hit inside the distance is the whole question: skipping the closest-hit search is what makes
-    // a short ray cheap, and the answer is the same one.
-    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> query;
-    query.TraceRayInline(g_sceneTlas, RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH, 0xFF, rayDesc);
+    // The same trace the engine's own shadow pass runs: no early-out flag, the opaque hit commits
+    // itself and the query reports it. One thing it must not answer is a surface seen from behind -
+    // a ray that leaves its own surface at a grazing angle finds its neighbours' backs, and those are
+    // not occlusion, they are the geometry the ray is standing between.
+    RayQuery<RAY_FLAG_CULL_BACK_FACING_TRIANGLES> query;
+    query.TraceRayInline(g_sceneTlas, RAY_FLAG_CULL_BACK_FACING_TRIANGLES, 0xFF, rayDesc);
     while (query.Proceed())
     {
     }

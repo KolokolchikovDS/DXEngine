@@ -10,6 +10,7 @@ import Engine.Graphics.RtScene;
 import Engine.Graphics.Rtxdi;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Logger;
 
 
 namespace gfx
@@ -43,6 +44,15 @@ namespace gfx
     {
       if (!context.rtAOEnabled || !rtScene.valid() || rtxdi.renderWidth() == 0)
         return;
+
+      // Once a run: an occlusion term whose toggle does nothing is nearly always a pass that never
+      // dispatched, and this line is what separates that from a term that dispatched and wrote nothing.
+      static bool s_dispatched = false;
+      if (!s_dispatched)
+      {
+        s_dispatched = true;
+        logInfo("RtAO: the occlusion pass dispatches at ", (rtxdi.renderWidth() + 1) / 2, " x ", (rtxdi.renderHeight() + 1) / 2);
+      }
 
       auto state = createComputeState(pass);
       cmdList->setComputeState(state);
