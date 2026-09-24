@@ -113,7 +113,22 @@ float rtAmbientOcclusion(float2 screenUv)
   if (g_frameData.rtAOEnabled == 0)
     return 1.0f;
 
-  const float traced = g_rtAO.SampleLevel(g_linearClampSampler, screenUv, 0.0f);
+  // Six rays on a half resolution texel are still grain, and the term multiplies the ambient, so what
+  // the eye reads as noise here is noise over the whole indirect light. A three by three gather of the
+  // texel's neighbourhood costs nine cheap taps and flattens it; at the scale the occlusion lives on -
+  // a kerb, a door frame - a texel of blur is below the structure it is smoothing.
+  uint2 aoSize;
+  g_rtAO.GetDimensions(aoSize.x, aoSize.y);
+  const float2 aoTexel = 1.0f / float2(aoSize);
+
+  float traced = 0.0f;
+  for (int dy = -1; dy <= 1; ++dy)
+  {
+    for (int dx = -1; dx <= 1; ++dx)
+      traced += g_rtAO.SampleLevel(g_linearClampSampler, screenUv + float2(dx, dy) * aoTexel, 0.0f);
+  }
+  traced *= 1.0f / 9.0f;
+
   return lerp(1.0f, traced, RT_AO_WEIGHT);
 }
 

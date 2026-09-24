@@ -196,6 +196,9 @@ struct FrameData
   UINT32 upscalerEnabled; // 1 while a temporal upscaler owns the final color (tonemap reads its output)
   UINT32 rtShadowsEnabled; // 0 = sun shadows come from the cascades, 1 = from the ray traced shadow pass
   UINT32 rtDiEnabled;      // 0 = the shading lights the scene itself, 1 = it reads the resampled direct light
+  UINT32 paddingOutputResolution; // keeps the float2 below off a 16 byte row boundary: HLSL pushes a
+                                  // variable that would straddle one into the next row, which shifts
+                                  // every field after it by four bytes against the host layout
   FLOAT2 outputResolution; // display (post-upscale) resolution
   UINT32 rtReflectionsEnabled; // 0 = the specular ambient is the environment cube's alone
   UINT32 rtAOEnabled; // 0 = the ambient's occlusion is the screen space estimate's alone

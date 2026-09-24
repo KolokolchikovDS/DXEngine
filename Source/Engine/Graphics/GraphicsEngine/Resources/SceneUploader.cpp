@@ -9,6 +9,7 @@ module;
 module Engine.Graphics.SceneUploader;
 
 import Engine.Foundation.Constants;
+import Engine.Foundation.Logger;
 import Engine.Graphics.Utils;
 
 constexpr size_t c_instancedBatchReserve = 512;
@@ -286,6 +287,22 @@ void gfx::CSceneUploader::updateResources(
 {
   core::ProfileCpu pfCpu(__FUNCTION__, c_gfxColor);
 
+  // One line, once per run: the flags below reach the shading only if the packer agrees with the shader
+  // about where they live, and a float2 that would straddle a 16 byte row is exactly how that agreement
+  // breaks - HLSL pushes it into the next row and every field after it is read four bytes off.
+  static bool s_layoutLogged = false;
+  if (!s_layoutLogged)
+  {
+    s_layoutLogged = true;
+    const size_t rtReflOffset = offsetof(FrameData, rtReflectionsEnabled);
+    const size_t rtAOOffset   = offsetof(FrameData, rtAOEnabled);
+    const size_t outResOffset = offsetof(FrameData, outputResolution);
+    logInfo("FrameData layout: sizeof=", sizeof(FrameData),
+            " rtReflectionsEnabled@", rtReflOffset, " (mod16 ", rtReflOffset % 16,
+            ") rtAOEnabled@", rtAOOffset, " (mod16 ", rtAOOffset % 16,
+            ") outputResolution@", outResOffset, " (mod16 ", outResOffset % 16, ")");
+  }
+
   auto& instanceTransforms = m_bufferManager.buffer(EBufferInstance::InstanceTransforms);
   auto& textRenderQueue  = m_bufferManager.buffer(EBufferInstance::TextRenderQueue);
   auto& textGroupMap     = m_bufferManager.buffer(EBufferInstance::TextGroupMap);
@@ -369,6 +386,16 @@ void gfx::CSceneUploader::updateResources(
     frameData.rtShadowsEnabled      = renderInfo.rtShadowsEnabled ? 1u : 0u;
     frameData.rtReflectionsEnabled  = renderInfo.rtReflectionsEnabled ? 1u : 0u;
     frameData.rtAOEnabled           = renderInfo.rtAOEnabled ? 1u : 0u;
+    {
+      // Paired with the renderer's own line: if the two disagree, the payload is the problem; if they
+      // agree and the shading still sees nothing, the buffer is.
+      static bool s_flagLogged = false;
+      if (!s_flagLogged)
+      {
+        s_flagLogged = true;
+        logInfo("Uploaded occlusion flag: ", frameData.rtAOEnabled, " (renderer says ", renderInfo.rtAOEnabled ? 1 : 0, ")");
+      }
+    }
     frameData.rtDiEnabled           = renderInfo.rtDiEnabled ? 1u : 0u;
     frameData.cloudShadowsEnabled   = renderInfo.cloudShadowsEnabled ? 1u : 0u;
     buildSunCascades(frameData, renderInfo.sun, renderInfo.camera, renderCamPos);
