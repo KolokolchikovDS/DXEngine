@@ -73,10 +73,15 @@ float4 PS(PixelIn input) : SV_Target
     // street of dark facades is a difference the eye loses. No contrast stretch here - the rays
     // report the whole range, not the narrow band above 0.85 that makes the screen space estimate
     // read as plain white without its pow.
-    if (g_frameData.rtAOEnabled != 0)
+    // In the ray traced path the two halves answer two questions at once: the left is the occlusion
+    // the traced pass left behind, the right is the flag the shading reads when it decides to use it.
+    // A black left with a bright right is a mask of zero; a dim right is a flag that never arrived.
+    if (g_frameData.rtDiEnabled != 0)
     {
       const float traced = g_rtAOTexture.Sample(g_linearSampler, input.uv);
-      return float4(traced, traced, traced, 1.0f);
+      const float flag   = g_frameData.rtAOEnabled != 0 ? 1.0f : 0.2f;
+      const float shown  = input.uv.x < 0.5f ? traced : flag;
+      return float4(shown, shown, shown, 1.0f);
     }
 
     float ssao = g_ssaoHistoryTexture.Sample(g_linearSampler, input.uv);

@@ -105,6 +105,9 @@ Texture2D g_textures[] : register(t0, space1);
 // screen space estimate otherwise. Half resolution, so the sample is a straight bilinear tap - the two
 // rays a texel carries are already an average, and the pass's own dither keeps the residual noise fine
 // enough that the tap's footprint flattens it rather than smearing it.
+// The traced ambient occlusion, at half the render size: the share of a pair of short rays per texel
+// that found nothing, one meaning unoccluded. Sampled bilinearly, so the two by two block the pass
+// traced with covers the four pixels that read it.
 float rtAmbientOcclusion(float2 screenUv)
 {
   if (g_frameData.rtAOEnabled == 0)

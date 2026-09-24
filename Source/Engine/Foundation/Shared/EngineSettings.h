@@ -59,7 +59,7 @@
 // The O view then answers one question - white means the texture the pass writes is the texture the
 // shading and the view read, black means the two are not the same resource. Set it back to 0 once the
 // answer is in.
-#define RT_AO_DEBUG_WHITE 1
+#define RT_AO_DEBUG_WHITE 0
 
 // ---------- Ray traced sun shadows ----------
 // Where the traced sun shadow hands over to the cascades: through this band the shadow a pixel takes
