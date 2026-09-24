@@ -312,6 +312,14 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   rtAOPlaceholderDesc.debugName = "RtAODenoised (placeholder)";
   textureInserter(ETextureInstance::RtAODenoised, textureCreator(rtAOPlaceholderDesc));
 
+  // The history the denoise reprojects into: the occlusion and the view depth it was measured at. The
+  // depth channel starts at zero, which no surface matches, so the first frames accumulate from nothing.
+  auto rtAOHistoryPlaceholderDesc         = rtAOPlaceholderDesc;
+  rtAOHistoryPlaceholderDesc.format       = nvrhi::Format::RG16_FLOAT;
+  rtAOHistoryPlaceholderDesc.debugName    = "RtAOHistory (placeholder)";
+  rtAOHistoryPlaceholderDesc.clearValue   = nvrhi::Color(1.0f, 0.0f, 0.0f, 1.0f);
+  textureInserter(ETextureInstance::RtAOHistory, textureCreator(rtAOHistoryPlaceholderDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)
@@ -492,6 +500,11 @@ void gfx::CTextureManager::refreshRtAO(uint32 renderWidth, uint32 renderHeight)
   // the denoise pass that follows the trace (see RtAODenoise.hlsl).
   desc.debugName = "RtAODenoised";
   m_textures.insert_or_assign(ETextureInstance::RtAODenoised, CTexture(m_device, desc, 1));
+
+  desc.format    = nvrhi::Format::RG16_FLOAT;
+  desc.debugName = "RtAOHistory";
+  desc.clearValue = nvrhi::Color(1.0f, 0.0f, 0.0f, 1.0f);
+  m_textures.insert_or_assign(ETextureInstance::RtAOHistory, CTexture(m_device, desc, 1));
 }
 
 void gfx::CTextureManager::refreshDdgi(const CDdgiManager& ddgi)

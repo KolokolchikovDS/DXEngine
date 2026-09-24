@@ -43,7 +43,11 @@
 // ---------- Ray traced ambient occlusion ----------
 // How far an occlusion ray reaches. Past this the question is no longer contact occlusion but what the
 // volume and the environment already answer, and a longer ray costs without saying anything new.
-#define RT_AO_DISTANCE 1.2f
+#define RT_AO_DISTANCE 0.6f
+
+// How much of the previous frame's occlusion survives into this one where the surface is the same. High
+// enough to steady sixteen rays into a clean mask, low enough that the history cannot outvote the rays.
+#define RT_AO_HISTORY 0.85f
 // The rays a pixel traces for its occlusion: a pair, opposed in the hemisphere, reads as one estimate
 // rather than two samples of the same direction.
 #define RT_AO_RAYS 16

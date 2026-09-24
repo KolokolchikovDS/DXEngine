@@ -63,6 +63,7 @@ namespace gfx
     RtReflection,
     // The traced ambient occlusion, at half the render size (see the RtAO pass).
     RtAODenoised,
+    RtAOHistory,
     RtAO,
     DdgiProbeVariability,
     DdgiProbeRayData,

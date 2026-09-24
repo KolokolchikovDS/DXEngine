@@ -125,8 +125,13 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     {
     }
 
-    if (query.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
-      ++unoccluded;
+    // What darkens a surface is what stands right next to it: a hit at the far end of the ray is no more
+    // occlusion than a miss, so each hit counts for the square of how far along the ray it landed. A wall
+    // a metre out leaves the surface alone; the inside of a groove takes the whole ray away.
+    const float reach = query.CommittedStatus() == COMMITTED_TRIANGLE_HIT
+                            ? saturate(query.CommittedRayT() / RT_AO_DISTANCE)
+                            : 1.0f;
+    unoccluded += reach * reach;
   }
 
   g_ao[halfPixel] = unoccluded / float(RT_AO_RAYS);

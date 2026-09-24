@@ -37,6 +37,8 @@ namespace gfx
                .addResource(textureSrvDesc(ETextureInstance::RtAO))
                .addResource(textureSrvDesc(ETextureInstance::GBuffer1))
                .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+               .addResource(textureSrvDesc(ETextureInstance::RtAOHistory))
+               .addResource(samplerDesc(ESamplerInstance::LinearClamp))
                .addResource(textureUavDesc(ETextureInstance::RtAODenoised));
 
     PassExecuteFunction denoiseFunc = [&rtxdi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
@@ -53,6 +55,31 @@ namespace gfx
     };
 
     frameGraph.addPass(denoisePassInstance, builder.buildRenderPass(std::move(denoiseDesc), std::move(denoiseFunc)));
+
+    // And the history itself, from the filtered result: the denoise reads the history, so it cannot be
+    // the pass that writes it, and one step of copying is the whole cost of separating the two.
+    constexpr auto commitPassInstance = ERenderPassInstance::RtAOCommit;
+
+    CRenderPassDesc commitDesc{commitPassInstance, ERenderPassType::Compute, "RtAOCommit"};
+    commitDesc.addResource(constantBufferDesc(EBufferInstance::FrameData))
+              .addResource(textureSrvDesc(ETextureInstance::RtAODenoised))
+              .addResource(textureSrvDesc(ETextureInstance::SceneDepth))
+              .addResource(textureUavDesc(ETextureInstance::RtAOHistory));
+
+    PassExecuteFunction commitFunc = [&rtxdi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
+    {
+      if (!context.rtAOEnabled || rtxdi.renderWidth() == 0)
+        return;
+
+      auto state = createComputeState(pass);
+      cmdList->setComputeState(state);
+
+      const uint32 width  = (rtxdi.renderWidth() + c_blockSize - 1) / c_blockSize;
+      const uint32 height = (rtxdi.renderHeight() + c_blockSize - 1) / c_blockSize;
+      cmdList->dispatch((width + c_groupSize - 1) / c_groupSize, (height + c_groupSize - 1) / c_groupSize, 1);
+    };
+
+    frameGraph.addPass(commitPassInstance, builder.buildRenderPass(std::move(commitDesc), std::move(commitFunc)));
   }
 
   export void registerRtAOPass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CRtScene& rtScene,
