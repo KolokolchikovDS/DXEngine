@@ -125,6 +125,9 @@ namespace gfx
     // least once - the second is what the shading's own word in the volume description carries.
     bool m_placed = false;
     bool m_ready  = false;
+    // The atlases hold nothing a blend may keep: they were just created, or replaced by a fit that
+    // resized them. See repackVolume - the first update of a fresh set has to commit whole.
+    bool m_atlasesFresh = true;
     // Whether this frame fills the volume, and how many frames ago the last one did.
     bool m_updating           = false;
     uint32 m_framesSinceUpdate = 0;

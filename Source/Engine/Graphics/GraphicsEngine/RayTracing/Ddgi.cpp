@@ -79,6 +79,15 @@ void gfx::CDdgiManager::initialize()
 
 void gfx::CDdgiManager::repackVolume()
 {
+  // What the blend keeps of a probe's previous value. The kernel drops the hysteresis by itself only
+  // for a probe that was exactly black, and a texture that was never written is anything but black:
+  // the fresh atlases of a volume that has just been fitted would mix their undefined content in at
+  // nine tenths, the probes would land at a tenth of the light they traced, and the volume would then
+  // climb out of it by that same share per fill - one interval at a time, minutes of a scene getting
+  // brighter every few seconds, with nothing else in the frame changing. A set with no history keeps
+  // none: its first update commits whole.
+  m_desc.probeHysteresis = m_atlasesFresh ? 0.0f : DDGI_HYSTERESIS;
+
   m_volume = rtxgi::PackDDGIVolumeDescGPU(m_desc);
 
   // The description's last words are the SDK's "reserved for future use": neither its host side nor its
@@ -146,6 +155,7 @@ bool gfx::CDdgiManager::placeVolume(const Vec4& sceneMin, const Vec4& sceneMax)
   // The atlases of a scene the volume has just been fitted to hold another scene's probes, so the
   // shading keeps the cube until the first update of this fit has filled them.
   m_ready             = false;
+  m_atlasesFresh      = true;
   m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;
   m_sunMoved          = true;
   repackVolume();
@@ -207,6 +217,14 @@ void gfx::CDdgiManager::beginFrame(bool canTrace, const Vec4& sunDirectionAndInt
     m_ready     = true;
     m_sunMoved  = false;
     m_updateSun = sunDirectionAndIntensity;
+    if (m_atlasesFresh)
+      logInfo("DDGI volume: the first update of a fresh atlas set commits whole");
+    // From the next frame on the atlases hold an update worth blending with, and the blend goes back
+    // to keeping the share of them it normally keeps. The description the passes of this frame read
+    // was packed before this branch and still carries the whole-commit value - the upload lags a
+    // frame - which is exactly the frame that has to commit.
+    m_atlasesFresh = false;
+    repackVolume();
   }
 }
 
