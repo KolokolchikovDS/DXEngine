@@ -295,6 +295,20 @@ float3 calcSunDirect(PbrMaterial material, float3 normal, float3 coatNormal, flo
   return (cDiff * material.albedo + cSpec) * sun.colorAndPadding.xyz * sun.directionAndIntensity.w * sunShadowFactor;
 }
 
+// The specular half of the sun's direct term on its own. The resampled direct light of the ray traced
+// path carries what a light sample scatters *diffusely* - a reservoir holds the light's radiance over
+// the surface's plane, where a mirror-like lobe has no area to sample - so the path adds the sun's
+// specular back next to it (see the direct term in Surface.hlsli). The raster paths take both halves
+// from calcSunDirect and never call this.
+float3 calcSunSpecular(PbrMaterial material, float3 normal, float3 coatNormal, float3 viewDir, SunData sun, float sunShadowFactor)
+{
+  float3 cDiff;
+  float3 cSpec;
+  evaluatePbrLayers(material, normal, coatNormal, calcSunDirection(sun), viewDir, cDiff, cSpec);
+
+  return cSpec * sun.colorAndPadding.xyz * sun.directionAndIntensity.w * sunShadowFactor;
+}
+
 // Один локальный источник (point/spot): BRDF + затухание 1/(1+d^2),
 // жёсткая отсечка по range, конус для спотов. Вне range вклада нет.
 // Тени — множителем видимости из атласа (1 = освещено).

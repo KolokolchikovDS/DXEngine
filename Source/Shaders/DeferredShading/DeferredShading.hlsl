@@ -113,8 +113,14 @@ float4 tracedSpecularAmbient(const SurfaceData surface, float2 screenUv)
   const float3 envBrdf      = evaluateEnvironmentSplitSum(surface.pbr.rf0, viewAngleCos, surface.pbr.linearRoughness);
   const float  weight       = RT_REFLECTION_WEIGHT * saturate(1.0f - surface.pbr.linearRoughness / RT_REFLECTION_ROUGHNESS_MAX);
 
+  // The sample the traced value stands in for: the cube at the same roughness, but never its sharpest
+  // level. That level is the one the bake composites the sun's disk into - a disk a fraction of a cube
+  // texel wide, which a half resolution ray cannot reproduce - and the ambient the shading already
+  // added keeps it there. Comparing against it would subtract a sun the traced sample never had, and
+  // the disk would go out on every mirror.
   const float3 reflectDir = reflect(-surface.viewDir, surface.shadingNormal);
-  const float3 cubeSpecular = sampleEnvironmentSpecular(g_environmentRadiance, g_linearClampSampler, reflectDir, surface.pbr.linearRoughness)
+  const float  referenceMip = max(saturate(surface.pbr.linearRoughness) * float(ENVIRONMENT_CUBE_MIPS - 1), 1.0f);
+  const float3 cubeSpecular = g_environmentRadiance.SampleLevel(g_linearClampSampler, reflectDir, referenceMip).rgb
       * ENVIRONMENT_SPECULAR_INTENSITY;
 
   // The alpha stays zero: the term carries no coverage of its own.

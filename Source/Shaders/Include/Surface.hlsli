@@ -346,9 +346,14 @@ float4 shadeSurface(SurfaceData surface, float3 positionW, float instanceScale, 
                                       g_frameData.cloudShadowExtent,
                                       g_frameData.cloudShadowsEnabled != 0);
   // The resampled direct light replaces the whole direct term while it is on: the sun, its shadow and
-  // the local lights are what the resampling pass already accounted for.
+  // the local lights are what the resampling pass already accounted for. What it does not carry is the
+  // sun's *specular* - a reservoir samples the light's radiance over the surface's plane, and a
+  // mirror-like lobe has no area there - so the sun's specular half is added back on the same shadow
+  // factor (the traced one in the ray traced path) and the same cloud share the raster branch would
+  // have multiplied it by. Without it every glossy surface in the ray traced path lost its highlight.
   float3 direct = (g_frameData.rtDiEnabled != 0 && screenSpaceLighting)
-                      ? sampleResampledDirectLight(positionW)
+                      ? sampleResampledDirectLight(positionW) +
+                            calcSunSpecular(surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, g_frameData.sun, sunShadowFactor)
                       : calcDirectLighting(
                             surface.pbr, surface.shadingNormal, surface.coatNormal, surface.viewDir, positionW, g_frameData.sun, g_frameData.lights,
                             g_frameData.lightCount, g_frameData.renderMode, sunShadowFactor, g_frameData.localShadowCasters,
