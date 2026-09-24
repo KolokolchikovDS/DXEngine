@@ -40,6 +40,8 @@ ByteAddressBuffer g_rtVertices : register(t7);
 ByteAddressBuffer g_rtIndices : register(t8);
 TextureCube<float4> g_environmentRadiance : register(t9);
 Texture2D<float> g_cloudShadowMap : register(t10);
+// The transmittance table the sun disk helper reads, the one the sky bake hands it.
+Texture2D<float4> g_atmosphereTransmittance : register(t11);
 
 SamplerState g_linearSampler : register(s0);
 SamplerState g_linearClampSampler : register(s1);
@@ -172,8 +174,37 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   if (query.CommittedStatus() != COMMITTED_TRIANGLE_HIT)
   {
     // Nothing in the way: the sky along the reflected direction, at the mip the roughness asks for.
-    const float3 sky = max(sampleEnvironmentRough(g_environmentRadiance, g_linearClampSampler, reflectDir, linearRoughness), 0.0f);
-    g_reflection[halfPixel] = float4(sky * ENVIRONMENT_SPECULAR_INTENSITY, 1.0f);
+    const float  roughMip = saturate(linearRoughness) * float(ENVIRONMENT_CUBE_MIPS - 1);
+    const float3 sky      = max(sampleEnvironmentRough(g_environmentRadiance, g_linearClampSampler, reflectDir, linearRoughness), 0.0f);
+
+    // ...and the sun's own disk, which no level of the cube carries at a resolution a half resolution
+    // ray can sample: the bake keeps the disk out of every level the prefilter reads (it would bake
+    // fireflies into each rough mip) and composites it only into the sharp mirror level, where it is
+    // one texel wide. So the pass adds it itself, with the same helper and the same terms the bake
+    // does - a cloud in front of the sun takes it away, exactly as it does for the sky - and lets it
+    // go as the surface roughens past the sharp level, where the punctual sun of the shading is what
+    // gives the surface its highlight instead.
+    const float sunDiskWeight = saturate(1.0f - roughMip);
+    float3 sunDisk = 0.0f;
+    if (sunDiskWeight > 0.0f)
+    {
+      const float cloudTransmittance = cloudLayerShadow(cameraPosition,
+                                                        g_cloudShadowMap,
+                                                        g_linearClampSampler,
+                                                        float2(g_frameData.cloudShadowCenterX, g_frameData.cloudShadowCenterZ),
+                                                        g_frameData.cloudShadowExtent,
+                                                        g_frameData.cloudShadowsEnabled != 0);
+      sunDisk = cloudTransmittance * sunDiskWeight
+          * sunDiskLuminance(atmosphereParameters(),
+                             worldToPlanetPosition(cameraPosition),
+                             reflectDir,
+                             sunDirectionFromFrame(g_frameData),
+                             SUN_INTENSITY * ATMOSPHERE_SKY_INTENSITY,
+                             g_atmosphereTransmittance,
+                             g_linearClampSampler);
+    }
+
+    g_reflection[halfPixel] = float4((sky + sunDisk) * ENVIRONMENT_SPECULAR_INTENSITY, 1.0f);
     return;
   }
 
