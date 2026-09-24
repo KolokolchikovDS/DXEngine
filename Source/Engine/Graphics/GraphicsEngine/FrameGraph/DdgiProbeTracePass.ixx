@@ -11,6 +11,7 @@ import Engine.Graphics.RtScene;
 import Engine.Graphics.Ddgi;
 
 import Engine.Foundation.CoreTypes;
+import Engine.Foundation.Logger;
 
 
 namespace gfx
@@ -60,6 +61,13 @@ namespace gfx
       // reads whatever happened to be there - including a description that says the atlases are empty.
       auto volume = ddgi.volume();
       volume.reserved.z = std::bit_cast<uint32>(context.ddgiBounceScale);
+
+      static bool stated = false;
+      if (!stated)
+      {
+        stated = true;
+        logInfo("The second bounce pass: share ", context.ddgiBounceScale, " over ", ddgi.probeCount() * ddgi.raysPerProbe(), " rays, stated at reserved.z");
+      }
 
       const auto constants = ddgi.buildConstants();
       resources.updateBuffer(cmdList, EBufferInstance::DdgiConstants, frameIndex, &constants, 1);

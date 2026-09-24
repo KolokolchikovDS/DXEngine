@@ -98,8 +98,9 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
   }
   if (m_ddgiBounceKey.poll(input.keyboardAction(c_toggleDdgiBounce)->isTriggered()))
   {
-    m_ddgiBounceScale = m_ddgiBounceScale == 0.0f ? 1.0f : (m_ddgiBounceScale == 1.0f ? 2.0f : 0.0f);
-    logInfo("The second bounce of the traced indirect light: ", m_ddgiBounceScale == 0.0f ? "off" : (m_ddgiBounceScale == 1.0f ? "the base share" : "twice the base share"));
+    m_ddgiBounceScale = m_ddgiBounceScale >= 4.0f ? 0.0f : (m_ddgiBounceScale <= 0.0f ? 1.0f : m_ddgiBounceScale * 2.0f);
+    logInfo("The second bounce of the traced indirect light: ",
+            m_ddgiBounceScale == 0.0f ? "off" : (m_ddgiBounceScale == 1.0f ? "the base share" : (m_ddgiBounceScale == 2.0f ? "twice the base share" : "four times it, a full bounce")));
   }
   if (m_rtAOKey.poll(input.keyboardAction(c_toggleRtAO)->isTriggered()))
   {
