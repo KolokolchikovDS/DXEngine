@@ -13,6 +13,14 @@ import Engine.Foundation.Math;
 import Engine.Foundation.Logger;
 
 
+namespace
+{
+  // The share of the volume the camera may roam before the volume is anchored again around it: the
+  // interior, so it is travelling past the volume's edge - where the traced light has faded out anyway
+  // - that moves it, and never a step of the view inside.
+  constexpr float c_reanchorInside = 0.9f;
+}
+
 void gfx::CDdgiManager::initialize()
 {
   m_counts       = rtxgi::int3{DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Y, DDGI_PROBE_COUNTS_Z};
@@ -30,10 +38,10 @@ void gfx::CDdgiManager::initialize()
   m_desc.probeNumRays                     = static_cast<int>(m_raysPerProbe);
   m_desc.probeNumIrradianceInteriorTexels = static_cast<int>(c_irradianceTexels) - 2;
   m_desc.probeNumDistanceInteriorTexels   = static_cast<int>(c_distanceTexels) - 2;
-  // No hysteresis and no relocation: every frame traces the whole ray set, so the atlas of a frame is
-  // that frame's own answer rather than a decayed mixture of the frames before it - which is also what
-  // makes a moved grid need no clearing, since nothing of the previous one survives in it.
-  m_desc.probeHysteresis                 = 0.0f;
+  // The blend keeps most of each probe's previous frame: every frame traces the whole ray set with new
+  // random directions, so the new sample is the same field plus this frame's ray noise, and the history
+  // is what averages that noise away. No relocation either - the volume stays where it is put.
+  m_desc.probeHysteresis                 = DDGI_HYSTERESIS;
   m_desc.probeMaxRayDistance             = DDGI_MAX_RAY_DISTANCE;
   m_desc.probeNormalBias                 = DDGI_NORMAL_BIAS;
   m_desc.probeViewBias                   = DDGI_VIEW_BIAS;
@@ -77,28 +85,31 @@ void gfx::CDdgiManager::setIntensity(float intensity)
   repackVolume();
 }
 
-void gfx::CDdgiManager::setCameraPosition(const Vec3& position)
+void gfx::CDdgiManager::anchorToScene(const Vec3& cameraPosition)
 {
   CHECK(m_raysPerProbe != 0)
 
-  // Snapping the grid to whole probe steps is what keeps a probe's world position - and with it the
-  // meaning of the atlas texels it owns - while the camera crosses the probe cell it sits in. Only the
-  // horizontal axes follow the camera: the vertical centre is fixed, so the covered band does not chase
-  // the view up and down and the floor never leaves the full strength part of the volume.
-  const float spacing  = m_desc.probeSpacing.x;
-  const float snappedX = std::floor(position.x() / spacing) * spacing;
-  const float snappedY = std::floor(DDGI_VERTICAL_CENTER / spacing) * spacing;
-  const float snappedZ = std::floor(position.z() / spacing) * spacing;
-
-  if (snappedX == m_desc.origin.x && snappedY == m_desc.origin.y && snappedZ == m_desc.origin.z)
+  // The volume is a property of the scene. Once it is placed, the camera moves through it and nothing
+  // about the traced light moves with the view; it is anchored again only where the camera has left the
+  // volume - where the traced light was fading out anyway. Nothing snaps either: a volume that stays
+  // put has no grid to line up with, and snapping only exists to hold the probes of a moving volume in
+  // place between its steps.
+  const auto  magnitude  = [](float value) { return value < 0.0f ? -value : value; };
+  const float halfX      = m_desc.probeSpacing.x * static_cast<float>(m_counts.x - 1) * 0.5f;
+  const float halfZ      = m_desc.probeSpacing.z * static_cast<float>(m_counts.z - 1) * 0.5f;
+  const bool  stillThere = m_anchored
+      && magnitude(cameraPosition.x() - m_desc.origin.x) <= halfX * c_reanchorInside
+      && magnitude(cameraPosition.z() - m_desc.origin.z) <= halfZ * c_reanchorInside;
+  if (stillThere)
     return;
 
-  m_desc.origin = rtxgi::float3{snappedX, snappedY, snappedZ};
+  m_anchored    = true;
+  m_desc.origin = rtxgi::float3{cameraPosition.x(), DDGI_VERTICAL_CENTER, cameraPosition.z()};
   repackVolume();
 
-  // The grid only moves in whole probe steps while the camera crosses them, so this reports the volume
-  // walking with the view - a handful of lines per scene traversal - and not a per frame tick.
-  logInfo("DDGI volume origin: ", snappedX, ", ", snappedY, ", ", snappedZ);
+  // One line per anchoring - the scene load, then a camera that travels past the volume - and not the
+  // per probe step tick the following version logged.
+  logInfo("DDGI volume anchored at ", m_desc.origin.x, ", ", m_desc.origin.y, ", ", m_desc.origin.z);
 }
 
 gfx::DdgiRootConstants gfx::CDdgiManager::buildConstants() const noexcept

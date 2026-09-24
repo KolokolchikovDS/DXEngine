@@ -35,10 +35,12 @@ namespace gfx
 
   // The probe volume the indirect light is traced into, and the constants the three DDGI passes read.
   //
-  // The grid follows the camera in whole probe steps: a probe keeps its world position while the camera
-  // crosses it, and the atlas texels it owns keep describing the same piece of the scene. Every frame
-  // traces all of the volume's rays and blends them with no hysteresis, so the volume carries no
-  // temporal state that a moved grid would invalidate.
+  // The volume belongs to the scene, not to the camera: it is anchored once, at the camera pose the ray
+  // traced path is first entered from, and re-anchored only when the camera has left it. While the view
+  // stays inside, the traced light of a fixed point is a property of that point - a volume that followed
+  // the camera dragged the boundary between the traced and the environment light through the scene and
+  // re-cut the probe grid under the view, so the shading of a fixed point changed while the camera
+  // moved. The probes blend with hysteresis, which is safe exactly because they stay where they are.
   export class CDdgiManager
   {
   public:
@@ -56,9 +58,11 @@ namespace gfx
     [[nodiscard]] bool enabled() const noexcept { return m_intensity > 0.0f; }
     [[nodiscard]] float intensity() const noexcept { return m_intensity; }
 
-    // Places the volume for the frame being rendered: centred on the camera and snapped to the probe
-    // grid, so the probes it holds stay put while the camera moves between them.
-    void setCameraPosition(const Vec3& position);
+    // Anchors the volume to the scene at the given camera position - or anchors it there again when the
+    // camera has left it - centred on that position horizontally and on DDGI_VERTICAL_CENTER vertically,
+    // with no snapping: a volume that stays put needs no grid alignment, and snapping only exists to
+    // keep the probes of a volume that follows the view from changing under it.
+    void anchorToScene(const Vec3& cameraPosition);
 
     [[nodiscard]] DdgiRootConstants buildConstants() const noexcept;
     [[nodiscard]] const rtxgi::DDGIVolumeDescGPUPacked& volume() const noexcept { return m_volume; }
@@ -96,6 +100,8 @@ namespace gfx
 
     rtxgi::DDGIVolumeDescGPU m_desc{};
     rtxgi::DDGIVolumeDescGPUPacked m_volume{};
+    // Whether the volume has been placed in the scene yet: false until the first ray traced frame.
+    bool m_anchored = false;
     rtxgi::int3 m_counts{};
     uint32 m_raysPerProbe = 0;
     float m_intensity     = 0.0f;

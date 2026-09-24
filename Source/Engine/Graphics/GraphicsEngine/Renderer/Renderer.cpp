@@ -148,11 +148,12 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   if (m_rtScene.valid() && usesRayTracing(renderInfo))
     ensureRtxdi(renderInfo.lights.size());
 
-  // The probe volume is placed from the frame's own render camera - the view matrix the same uploader
-  // built - and carries the frame's intensity. Both reach the shaders through the volume description
-  // that the DDGI passes and the deferred shading publish, so they have to be settled before any of
-  // the frame's work is recorded.
-  m_ddgi.setCameraPosition(math::extractTranslation(renderInfo.camera.view.inverse()));
+  // The probe volume is anchored to the scene from the frame's own render camera - the view matrix the
+  // same uploader built - and then stays where it is while the view moves through it, so a point in the
+  // scene keeps the indirect light it was given. The frame's intensity rides along in the same
+  // description. Both reach the shaders through the volume description that the DDGI passes and the
+  // deferred shading publish, so they have to be settled before any of the frame's work is recorded.
+  m_ddgi.anchorToScene(math::extractTranslation(renderInfo.camera.view.inverse()));
   m_ddgi.setIntensity(renderInfo.ddgiEnabled ? DDGI_INTENSITY : 0.0f);
 
   m_frameGraph.updateRenderPassBindingSets();

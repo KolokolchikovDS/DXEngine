@@ -504,3 +504,9 @@
 // down would otherwise drag the covered band with it, and the ground would slide in and out of the
 // traced light - which reads as "the indirect light only works within a few metres of the camera".
 #define DDGI_VERTICAL_CENTER 10.0f
+// The share of a probe's previous frame each blend keeps (0 = this frame's rays alone). The volume sits
+// in the scene, so a probe describes the same piece of the world every frame and its history is
+// meaningful: it is what takes the per frame ray noise out of the ambient. The kernel drops the history
+// itself where it is worthless - a probe that was black, a large lighting change - so a fresh volume
+// converges within a few frames.
+#define DDGI_HYSTERESIS 0.9f
