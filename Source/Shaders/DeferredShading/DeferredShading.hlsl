@@ -108,26 +108,41 @@ Texture2D g_textures[] : register(t0, space1);
 // The traced ambient occlusion, at half the render size: the share of a pair of short rays per texel
 // that found nothing, one meaning unoccluded. Sampled bilinearly, so the two by two block the pass
 // traced with covers the four pixels that read it.
-float rtAmbientOcclusion(float2 screenUv)
+float rtAmbientOcclusion(float2 screenUv, float centreViewDepth)
 {
   if (g_frameData.rtAOEnabled == 0)
     return 1.0f;
 
   // Six rays on a half resolution texel are still grain, and the term multiplies the ambient, so what
-  // the eye reads as noise here is noise over the whole indirect light. A three by three gather of the
-  // texel's neighbourhood costs nine cheap taps and flattens it; at the scale the occlusion lives on -
-  // a kerb, a door frame - a texel of blur is below the structure it is smoothing.
+  // the eye reads as noise here is noise over the whole indirect light. A three by three gather flattens
+  // it - but it has to stop at a depth discontinuity: the texels of a neighbouring surface carry that
+  // surface's occlusion, and mixing them in is what paints dark blotches on a flat wall next to
+  // anything standing close to it.
   uint2 aoSize;
   g_rtAO.GetDimensions(aoSize.x, aoSize.y);
   const float2 aoTexel = 1.0f / float2(aoSize);
 
+  uint2 depthSize;
+  g_sceneDepth.GetDimensions(depthSize.x, depthSize.y);
+
+  const float projectionA = g_frameData.renderCamera.proj[2][2];
+  const float nearPlane   = -g_frameData.renderCamera.proj[3][2] / projectionA;
+
   float traced = 0.0f;
+  float weight = 0.0f;
   for (int dy = -1; dy <= 1; ++dy)
   {
     for (int dx = -1; dx <= 1; ++dx)
-      traced += g_rtAO.SampleLevel(g_linearClampSampler, screenUv + float2(dx, dy) * aoTexel, 0.0f);
+    {
+      const float2 offsetUv  = screenUv + float2(dx, dy) * aoTexel;
+      const float  tapDepth  = g_sceneDepth.Load(int3(int2(offsetUv * float2(depthSize)), 0));
+      const float  tapView   = nearPlane / max(1.0f - tapDepth / projectionA, 1.0e-6f);
+      const float  tapWeight = saturate(1.0f - abs(tapView - centreViewDepth) / (0.25f * centreViewDepth));
+      traced += g_rtAO.SampleLevel(g_linearClampSampler, offsetUv, 0.0f) * tapWeight;
+      weight += tapWeight;
+    }
   }
-  traced *= 1.0f / 9.0f;
+  traced = weight > 0.0f ? traced / weight : 1.0f;
 
   return lerp(1.0f, traced, RT_AO_WEIGHT);
 }
@@ -291,7 +306,7 @@ ShadingOutput PS(ShadingInput input)
   // The traced indirect is a separate argument to the shading, not something the surface's own map
   // reaches, so it is scaled here too - in a scene lit mostly by the probe volume, that term is most
   // of what the occlusion is supposed to act on, and scaling the map alone leaves it untouched.
-  const float tracedOcclusion = rtAmbientOcclusion(input.uv);
+  const float tracedOcclusion = rtAmbientOcclusion(input.uv, viewDepth);
   surface.ao *= tracedOcclusion;
 
   output.color  = surface.unlit ? surface.unlitColor

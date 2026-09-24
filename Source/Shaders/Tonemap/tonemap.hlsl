@@ -94,9 +94,7 @@ float4 PS(PixelIn input) : SV_Target
       }
       traced *= 1.0f / 9.0f;
       traced = lerp(1.0f, traced, RT_AO_WEIGHT);
-      const float flag   = g_frameData.rtAOEnabled != 0 ? 1.0f : 0.2f;
-      const float shown  = input.uv.x < 0.5f ? traced : flag;
-      return float4(shown, shown, shown, 1.0f);
+      return float4(traced, traced, traced, 1.0f);
     }
 
     float ssao = g_ssaoHistoryTexture.Sample(g_linearSampler, input.uv);
