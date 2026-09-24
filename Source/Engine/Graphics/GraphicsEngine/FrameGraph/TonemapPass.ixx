@@ -24,6 +24,7 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::BloomUp))
             .addResource(textureSrvDesc(ETextureInstance::RtDebug))
             .addResource(textureSrvDesc(ETextureInstance::RtDiLighting))
+            .addResource(textureSrvDesc(ETextureInstance::RtAO))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(constantBufferDesc(EBufferInstance::FrameData));
 

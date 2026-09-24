@@ -15,6 +15,7 @@ Texture2D<float4> g_rtDebugTexture : register(t6);
 // The resampled direct lighting, presented texel-for-texel in its debug view: what the resampling
 // pass wrote for this pixel, with no screen-space projection on top.
 Texture2D<float4> g_rtDiLightingTexture : register(t7);
+Texture2D<float> g_rtAOTexture : register(t8);
 SamplerState g_linearSampler : register(s0);
 
 struct PixelIn
@@ -67,6 +68,17 @@ float4 PS(PixelIn input) : SV_Target
   // reads as plain white without it; the shading path uses the raw value.
   if (g_frameData.renderMode == RENDER_MODE_SSAO)
   {
+    // The ray traced path measures the same quantity with rays, and this view is the only place a
+    // toggle on it can honestly be judged: the shading multiplies it into the ambient, which in a
+    // street of dark facades is a difference the eye loses. No contrast stretch here - the rays
+    // report the whole range, not the narrow band above 0.85 that makes the screen space estimate
+    // read as plain white without its pow.
+    if (g_frameData.rtAOEnabled != 0)
+    {
+      const float traced = g_rtAOTexture.Sample(g_linearSampler, input.uv);
+      return float4(traced, traced, traced, 1.0f);
+    }
+
     float ssao = g_ssaoHistoryTexture.Sample(g_linearSampler, input.uv);
     ssao = pow(saturate(ssao), 4.0f);
     return float4(ssao, ssao, ssao, 1.0f);
