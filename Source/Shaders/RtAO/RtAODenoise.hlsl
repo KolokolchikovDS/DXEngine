@@ -104,7 +104,7 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
     {
       const float2 history = g_aoHistory.SampleLevel(g_linearClampSampler, prevUv, 0.0f);
 
-      if (abs(history.g - viewDepth) < 0.05f * viewDepth)
+      if (abs(history.g - viewDepth) < 0.03f * viewDepth)
       {
         float lo = 1.0f;
         float hi = 0.0f;

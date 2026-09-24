@@ -116,7 +116,9 @@ float rtAmbientOcclusion(float2 screenUv)
   // The grain is already gone: RtAODenoise filtered it at half resolution, where the same filter costs a
   // quarter of what it would cost here. What is left is the surface's own occlusion.
   const float traced = g_rtAO.SampleLevel(g_linearClampSampler, screenUv, 0.0f);
-  return lerp(1.0f, traced, RT_AO_WEIGHT);
+  // The weight is a taste knob and is allowed past one; the saturate only stops it from darkening the
+  // ambient past black on a fully occluded texel.
+  return saturate(lerp(1.0f, traced, RT_AO_WEIGHT));
 }
 
 float4 tracedSpecularAmbient(const SurfaceData surface, float2 screenUv)

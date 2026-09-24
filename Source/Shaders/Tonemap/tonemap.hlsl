@@ -93,7 +93,7 @@ float4 PS(PixelIn input) : SV_Target
           traced += g_rtAOTexture.SampleLevel(g_linearSampler, input.uv + float2(dx, dy) * aoTexel, 0.0f);
       }
       traced *= 1.0f / 9.0f;
-      traced = lerp(1.0f, traced, RT_AO_WEIGHT);
+      traced = saturate(lerp(1.0f, traced, RT_AO_WEIGHT));
       return float4(traced, traced, traced, 1.0f);
     }
 
