@@ -166,7 +166,40 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   m_ddgi.setIntensity(renderInfo.ddgiEnabled ? DDGI_INTENSITY : 0.0f);
   // The volume fills on its own schedule rather than once a frame (see CDdgiManager): the frame only
   // reports whether the ray traced path is on and the acceleration structure the probes trace exists.
-  m_ddgi.beginFrame(renderInfo.ddgiEnabled && m_rtScene.valid(), renderInfo.sun.directionAndIntensity);
+  // The probe trace shades its hits by the frame's own light - the sun through the cloud layer's
+  // transmittance map, the sky on the baked environment - and it traces against the scene's own
+  // acceleration structure. The frames just after the path changes into the ray traced one are still
+  // putting those together: the upscaler reconfigures and drops the cloud layer's history along with
+  // its own, the environment bake of a scene that has just been loaded is pending. A fill that runs in
+  // that window commits what the not-yet-ready inputs said - a dark day - into the atlases, and the
+  // blending that follows then pulls the volume back out of it a share per interval. So the schedule
+  // waits for a frame whose environment is up and whose path has had a moment to settle; beginFrame
+  // restarts it while it cannot trace, so the first frame that is up is the one that fills.
+  constexpr uint32 c_ddgiSettleFrames = 8;
+  const bool environmentReady = !m_environmentBakePending && m_environmentBaked && m_cloudHistoryValid;
+  static uint32 s_framesOnPath = 0;
+  static bool   s_waitLogged    = false;
+  if (renderInfo.ddgiEnabled && m_rtScene.valid())
+  {
+    if (s_framesOnPath < c_ddgiSettleFrames)
+      ++s_framesOnPath;
+  }
+  else
+  {
+    s_framesOnPath = 0;
+    s_waitLogged   = false;
+  }
+  const bool traceReady = environmentReady && s_framesOnPath >= c_ddgiSettleFrames;
+  if (renderInfo.ddgiEnabled && m_rtScene.valid() && !traceReady && !s_waitLogged)
+  {
+    s_waitLogged = true;
+    logInfo("DDGI: the probe fill waits for the frame's environment to settle");
+  }
+  else if (traceReady)
+  {
+    s_waitLogged = false;
+  }
+  m_ddgi.beginFrame(renderInfo.ddgiEnabled && m_rtScene.valid() && traceReady, renderInfo.sun.directionAndIntensity);
 
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);

@@ -86,7 +86,7 @@ void gfx::CDdgiManager::repackVolume()
   // climb out of it by that same share per fill - one interval at a time, minutes of a scene getting
   // brighter every few seconds, with nothing else in the frame changing. A set with no history keeps
   // none: its first update commits whole.
-  m_desc.probeHysteresis = m_atlasesFresh ? 0.0f : DDGI_HYSTERESIS;
+  m_desc.probeHysteresis = (m_updatesToCommitWhole > 0) ? 0.0f : DDGI_HYSTERESIS;
 
   m_volume = rtxgi::PackDDGIVolumeDescGPU(m_desc);
 
@@ -155,7 +155,7 @@ bool gfx::CDdgiManager::placeVolume(const Vec4& sceneMin, const Vec4& sceneMax)
   // The atlases of a scene the volume has just been fitted to hold another scene's probes, so the
   // shading keeps the cube until the first update of this fit has filled them.
   m_ready             = false;
-  m_atlasesFresh      = true;
+  m_updatesToCommitWhole = 2;
   m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;
   m_sunMoved          = true;
   repackVolume();
@@ -217,13 +217,25 @@ void gfx::CDdgiManager::beginFrame(bool canTrace, const Vec4& sunDirectionAndInt
     m_ready     = true;
     m_sunMoved  = false;
     m_updateSun = sunDirectionAndIntensity;
-    if (m_atlasesFresh)
-      logInfo("DDGI volume: the first update of a fresh atlas set commits whole");
-    // From the next frame on the atlases hold an update worth blending with, and the blend goes back
-    // to keeping the share of them it normally keeps. The description the passes of this frame read
-    // was packed before this branch and still carries the whole-commit value - the upload lags a
-    // frame - which is exactly the frame that has to commit.
-    m_atlasesFresh = false;
+    // A fresh set takes two updates before its content is worth keeping, and both land whole. The
+    // first traces from the probe grid, which with a three metre spacing puts a share of the probes
+    // inside walls - and a probe inside a wall shoots at its backfaces and finds no light, so that
+    // update is dark where it should not be. The rays of that same update are what the relocation
+    // reads, so the second update traces from the relocated positions and is the first whose content
+    // is true. It is owed at once, not one interval later: until it lands the volume is dark, and the
+    // earlier blend then took a share per interval to climb out of a darkness that was never real.
+    if (m_updatesToCommitWhole > 0)
+    {
+      if (m_updatesToCommitWhole == 2)
+        logInfo("DDGI volume: a fresh atlas set commits its first updates whole, the second from the relocated probes");
+      --m_updatesToCommitWhole;
+      if (m_updatesToCommitWhole > 0)
+        m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;
+    }
+    // The description the passes of this frame read was packed before this branch and still carries
+    // the whole-commit value - the upload lags a frame - which is exactly the frame that has to
+    // commit. Repacking here puts the blend back on its normal share from the frame after the last
+    // committing one.
     repackVolume();
   }
 }
