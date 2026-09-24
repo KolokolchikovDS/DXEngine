@@ -160,25 +160,41 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   // and re-cuts the probe grid under the view, so the light of a fixed point changes with the camera
   // and anything near the volume's edge flips between the two. A fit that resizes the atlases is what
   // the resource refresh here hands out. The frame's intensity rides along in the same description.
-  if (renderInfo.sceneBoundsValid && m_ddgi.placeVolume(renderInfo.sceneBoundsMin, renderInfo.sceneBoundsMax))
+  const bool volumeFitted = renderInfo.sceneBoundsValid && m_ddgi.placeVolume(renderInfo.sceneBoundsMin, renderInfo.sceneBoundsMax);
+  if (volumeFitted)
     m_renderResources.refreshDdgi(m_ddgi);
 
   m_ddgi.setIntensity(renderInfo.ddgiEnabled ? DDGI_INTENSITY : 0.0f);
   // The volume fills on its own schedule rather than once a frame (see CDdgiManager): the frame only
   // reports whether the ray traced path is on and the acceleration structure the probes trace exists.
-  // The probe trace shades its hits by the frame's own light - the sun through the cloud layer's
-  // transmittance map, the sky on the baked environment - and it traces against the scene's own
-  // acceleration structure. The frames just after the path changes into the ray traced one are still
-  // putting those together: the upscaler reconfigures and drops the cloud layer's history along with
-  // its own, the environment bake of a scene that has just been loaded is pending. A fill that runs in
-  // that window commits what the not-yet-ready inputs said - a dark day - into the atlases, and the
-  // blending that follows then pulls the volume back out of it a share per interval. So the schedule
-  // waits for a frame whose environment is up and whose path has had a moment to settle; beginFrame
-  // restarts it while it cannot trace, so the first frame that is up is the one that fills.
-  constexpr uint32 c_ddgiSettleFrames = 8;
+  // The probe trace is a scene read: its rays need the instance structures to be whole, and its hit
+  // shading needs the frame's own light - the sun through the cloud layer's transmittance map, the sky
+  // on the baked environment. A scene that has just been loaded has neither yet: the mesh structures
+  // are built a few per frame (a scene of a thousand meshes takes seconds), the environment bake is
+  // pending with them, and a path that has just changed into the ray traced one is still putting its
+  // own resources together - the upscaler reconfigures and drops the cloud layer's history with its
+  // own. A fill that runs in any of those windows writes a scene that is not all there into the
+  // atlases, the probes come out dark, and the blending that follows then pulls the volume back out of
+  // it a share per interval: a scene getting brighter every few seconds with nothing else changing.
+  // Wait for a frame whose structure and environment are both up; beginFrame restarts the schedule
+  // while it cannot trace, so the first frame that is up is the one that fills.
+  // A hundredth of a second is not what these wait for: a scene of a thousand meshes builds its
+  // structures two dozen meshes a frame, some forty frames of them, and the bake of the environment
+  // follows. The number only has to be longer than that, and the cost of waiting is nothing: until
+  // the first update lands the shading holds the environment cube, which is a correct ambient by
+  // itself.
+  constexpr uint32 c_ddgiSettleFrames = 64;
+  // The structures are asked for their *current* state rather than the flag the builds publish: that
+  // flag lands at the end of the frame, so on the frame a scene is fitted it still describes the
+  // scene before it and the fill would go through against structures that are half built.
+  const bool structureReady   = m_meshBlasComplete && m_renderResources.pendingMeshBlas() == 0;
   const bool environmentReady = !m_environmentBakePending && m_environmentBaked && m_cloudHistoryValid;
   static uint32 s_framesOnPath = 0;
   static bool   s_waitLogged    = false;
+  // A volume that has just been fitted is a scene that has just changed: its structures and its bake
+  // are being built exactly as a path change leaves its own resources to be put together.
+  if (volumeFitted)
+    s_framesOnPath = 0;
   if (renderInfo.ddgiEnabled && m_rtScene.valid())
   {
     if (s_framesOnPath < c_ddgiSettleFrames)
@@ -189,7 +205,7 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
     s_framesOnPath = 0;
     s_waitLogged   = false;
   }
-  const bool traceReady = environmentReady && s_framesOnPath >= c_ddgiSettleFrames;
+  const bool traceReady = structureReady && environmentReady && s_framesOnPath >= c_ddgiSettleFrames;
   if (renderInfo.ddgiEnabled && m_rtScene.valid() && !traceReady && !s_waitLogged)
   {
     s_waitLogged = true;
