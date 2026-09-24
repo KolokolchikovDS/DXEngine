@@ -520,10 +520,6 @@
 #define DDGI_VIEW_BIAS 0.1f
 // What the volume hands the shading is scaled by this before it replaces the environment's ambient.
 #define DDGI_INTENSITY 1.0f
-// The height the volume keeps as its centre instead of following the camera's: a camera gliding up and
-// down would otherwise drag the covered band with it, and the ground would slide in and out of the
-// traced light - which reads as "the indirect light only works within a few metres of the camera".
-#define DDGI_VERTICAL_CENTER 10.0f
 // The share of a probe's previous frame each blend keeps (0 = this frame's rays alone). The volume sits
 // in the scene, so a probe describes the same piece of the world every frame and its history is
 // meaningful: it is what takes the per frame ray noise out of the ambient. The kernel drops the history

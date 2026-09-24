@@ -28,8 +28,6 @@ export namespace app
     };
 
     ELightingPath lightingPath() const noexcept { return m_lightingPath; }
-    // TEMP-PROBE: the probe drives the path from the frame counter instead of a key press.
-    void setLightingPathForProbe(ELightingPath path) noexcept { m_lightingPath = path; }
     bool deferredEnabled() const noexcept { return m_lightingPath != ELightingPath::ForwardRaster; }
     bool rtPathEnabled() const noexcept { return m_lightingPath == ELightingPath::RayTraced; }
     // Isolation switches within the ray traced path (no effect elsewhere): B takes the ReSTIR DI

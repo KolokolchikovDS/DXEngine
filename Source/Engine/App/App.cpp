@@ -338,15 +338,6 @@ void app::CApplication::frameCameraOnScene()
   // direction: the sign flips on the way in.
   pCamRotation->rotation = Quat{Rot{-aimRotation.pitch(), aimRotation.yaw(), 0.0f}};
 
-  // TEMP-PROBE: the middle of the street, the pose of the reported frame, so the probe pans inside the
-  // scene instead of around it. Off by default: while it is on, framing any scene lands on that pose.
-  constexpr bool c_probePinCamera = false;
-  if constexpr (c_probePinCamera)
-  {
-    pCamPosition->position = Vec3{-21.46f, 5.99f, -11.46f};
-    pCamRotation->rotation = Quat{Rot{20.57f, 84.37f, 0.0f}};
-  }
-
   const float requiredFar = distance + bounds.w() * 2.0f;
   if (pCamLens->zFar < requiredFar)
     pCamLens->zFar = requiredFar;
@@ -381,24 +372,10 @@ void app::CApplication::gameLoop()
   m_input.update();
   m_renderMode.handleInput(m_input, m_renderer.rayTracingAvailable());
 
-  // TEMP-PROBE: steps the lighting path on the shared clock, so one run covers both paths under the same
-  // camera motion and the dump frames land in a known path. Gated off for interactive runs: while it is
-  // on, the forced path overwrites whatever the path keys (T/P) select, so pressing them changes nothing.
-  constexpr bool c_probeOverridePath = false;
-  if constexpr (c_probeOverridePath)
-  {
-    const size_t probeFrame = m_renderer.probeFrameCounter();
-    const bool probeDeferred = probeFrame >= 12000 && probeFrame < 14000;
-    const auto probePath = probeDeferred ? app::CRenderMode::ELightingPath::DeferredRaster
-                                         : app::CRenderMode::ELightingPath::RayTraced;
-    m_renderMode.setLightingPathForProbe(probePath);
-    if ((probeFrame % 200) == 0)
-      std::fprintf(stderr, "TEMP-PROBE: render frame %zu, path %d\n", probeFrame, static_cast<int32>(probePath));
-  }
   m_ssaoSettings.handleInput(m_input);
   m_cloudShadowSettings.handleInput(m_input);
   m_upscalerSettings.handleInput(m_input);
-  m_ecsScene.update(dt, m_renderer.probeFrameCounter()); // TEMP-PROBE
+  m_ecsScene.update(dt);
   m_debugDraw.update(dt);
   m_debugOverlay.handleInput(m_input);
   m_cullingSettings.handleInput(m_input, m_ecsScene);
