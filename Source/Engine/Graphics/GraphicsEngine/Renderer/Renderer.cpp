@@ -148,13 +148,18 @@ void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
   if (m_rtScene.valid() && usesRayTracing(renderInfo))
     ensureRtxdi(renderInfo.lights.size());
 
-  // The probe volume is anchored to the scene from the frame's own render camera - the view matrix the
-  // same uploader built - and then stays where it is while the view moves through it, so a point in the
-  // scene keeps the indirect light it was given. The frame's intensity rides along in the same
-  // description. Both reach the shaders through the volume description that the DDGI passes and the
-  // deferred shading publish, so they have to be settled before any of the frame's work is recorded.
-  m_ddgi.anchorToScene(math::extractTranslation(renderInfo.camera.view.inverse()));
+  // The probe volume is fitted to the scene's own bounds - never to the camera: a volume that follows
+  // the view drags the hand-over between the traced light and the environment cube through the scene
+  // and re-cuts the probe grid under the view, so the light of a fixed point changes with the camera
+  // and anything near the volume's edge flips between the two. A fit that resizes the atlases is what
+  // the resource refresh here hands out. The frame's intensity rides along in the same description.
+  if (renderInfo.sceneBoundsValid && m_ddgi.placeVolume(renderInfo.sceneBoundsMin, renderInfo.sceneBoundsMax))
+    m_renderResources.refreshDdgi(m_ddgi);
+
   m_ddgi.setIntensity(renderInfo.ddgiEnabled ? DDGI_INTENSITY : 0.0f);
+  // The volume fills on its own schedule rather than once a frame (see CDdgiManager): the frame only
+  // reports whether the ray traced path is on and the acceleration structure the probes trace exists.
+  m_ddgi.beginFrame(renderInfo.ddgiEnabled && m_rtScene.valid(), renderInfo.sun.directionAndIntensity);
 
   m_frameGraph.updateRenderPassBindingSets();
   drawFrame(renderInfo);

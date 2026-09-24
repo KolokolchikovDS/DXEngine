@@ -81,35 +81,27 @@ Texture2D g_textures[] : register(t0, space1);
 // that ambient carries - the AO, the sheen layer's share, the coat's attenuation, the night factor of
 // the caller - scales the traced light exactly as it scales the cube's.
 //
-// The frame's intensity rides in the volume description's reserved words, which the SDK never reads:
-// zero there is this integration's switch, so a frame that has the volume off shades exactly as it did
-// before the volume existed - no binding of its own, and no flag the host has to keep in step with the
-// description the volume passes publish.
-// How much of the volume's half extent the hand-over from the cube's light to the traced light is
-// spread over: 0.35 leaves the inner two thirds of the volume fully traced.
-static const float c_volumeInteriorFade = 0.35f;
-
+// Words of the volume description's reserved section, which the SDK never reads, carry this
+// integration's own state: x is the frame's intensity - zero is the switch that silences the term, so a
+// frame that has the volume off shades exactly as it did before the volume existed - and y says whether
+// the atlases have been filled. The volume fills on a schedule rather than once a frame, so without
+// that second word the shading would read whatever the textures held before the first fill.
+//
+// The hand-over back into the cube is the SDK's own blend weight and nothing else: the volume is fitted
+// to the scene, so the boundary it fades over lies outside the playable area. The ramp this integration
+// used to spread over the volume's interior was hiding a boundary that walked with the camera, and it
+// made the share of traced light a surface receives depend on where that surface sits in the volume.
 float3 tracedDiffuseAmbient(const SurfaceData surface, float3 positionW)
 {
   const DDGIVolumeDescGPUPacked packedVolume = g_ddgiVolumes[0];
   const float intensity = asfloat(packedVolume.reserved.x);
-  if (intensity <= 0.0f)
+  const float filled    = asfloat(packedVolume.reserved.y);
+  if (intensity <= 0.0f || filled <= 0.0f)
     return float3(0.0f, 0.0f, 0.0f);
 
   const DDGIVolumeDescGPU volume = UnpackDDGIVolumeDescGPU(packedVolume);
-  // The volume's own falloff only starts at its boundary, and the two sources differ there by nature:
-  // the probes see what the street lets through (sky minus the buildings, plus one bounce), the cube is
-  // the open sky. That difference drawn at the boundary is a ring that walks with the camera. So ramp
-  // the hand-over in over the outer third of the volume as well - the traced share still reaches its
-  // full value in the middle, and the change from the cube to it is spread over metres instead of one
-  // probe step.
-  float3 volumeOffset = positionW - (volume.origin + volume.probeScrollOffsets * volume.probeSpacing);
-  volumeOffset = RTXGIQuaternionRotate(volumeOffset, RTXGIQuaternionConjugate(volume.rotation));
-  const float3 halfExtent = max((volume.probeSpacing * (volume.probeCounts - 1)) * 0.5f, 1.0e-3f);
-  const float3 edge       = abs(volumeOffset) / halfExtent;
-  const float interior    = saturate((1.0f - max(max(edge.x, edge.y), edge.z)) / c_volumeInteriorFade);
-
-  const float blendWeight = DDGIGetVolumeBlendWeight(positionW, volume) * (interior * interior * (3.0f - 2.0f * interior));
+  // One over the volume's interior, fading to zero across its outermost probe.
+  const float blendWeight = DDGIGetVolumeBlendWeight(positionW, volume);
   if (blendWeight <= 0.0f)
     return float3(0.0f, 0.0f, 0.0f);
 

@@ -65,6 +65,11 @@ namespace app
     EAppFlow m_flow = EAppFlow::Menu;
     FString m_activeScene;
     FVector<core::EntityId> m_sceneEntities;
+    // The extents of the loaded scene's renderables, taken when the camera is framed on it and handed to
+    // the renderer with every frame: the traced indirect light's volume is fitted to them.
+    Vec4 m_sceneBoundsMin{};
+    Vec4 m_sceneBoundsMax{};
+    bool m_sceneBoundsValid = false;
     uint64 m_loadFrameCount = 0;
     float m_worstLoadSliceMs = 0.0f;
     std::chrono::steady_clock::time_point m_loadStartTime{};

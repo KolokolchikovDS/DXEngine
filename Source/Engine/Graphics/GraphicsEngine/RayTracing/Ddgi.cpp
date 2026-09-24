@@ -2,6 +2,7 @@ module;
 #include <cstdint>
 #include <cmath>
 #include <bit>
+#include <algorithm>
 #include <Shared/EngineSettings.h>
 #include "RtxgiVolume.h"
 #include <Core/CheckMacros.h>
@@ -15,20 +16,20 @@ import Engine.Foundation.Logger;
 
 namespace
 {
-  // The share of the volume the camera may roam before the volume is anchored again around it: the
-  // interior, so it is travelling past the volume's edge - where the traced light has faded out anyway
-  // - that moves it, and never a step of the view inside.
-  constexpr float c_reanchorInside = 0.9f;
+  // The fewest frames between two updates that a moved sun may force: a time of day changes the sun on
+  // every frame, and one trace per frame of that is exactly the cost the update schedule exists to avoid.
+  constexpr uint32 c_sunUpdateSpacing = 8;
 }
 
 void gfx::CDdgiManager::initialize()
 {
-  m_counts       = rtxgi::int3{DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Y, DDGI_PROBE_COUNTS_Z};
   m_raysPerProbe = DDGI_RAYS_PER_PROBE;
+  // The grid waits for a scene. The counts stay at the smallest grid the atlases can be built from until
+  // the first scene reports its bounds, and placeVolume replaces them with the fit.
+  m_counts       = rtxgi::int3{2, 2, 2};
 
   m_desc = rtxgi::DDGIVolumeDescGPU{};
-  // The volume's origin is its centre: the grid is placed around the camera horizontally and around
-  // DDGI_VERTICAL_CENTER vertically.
+  // The volume's origin is its centre: placeVolume puts it at the centre of the scene's bounds.
   m_desc.origin                           = rtxgi::float3{0.0f, 0.0f, 0.0f};
   m_desc.rotation                         = rtxgi::float4{0.0f, 0.0f, 0.0f, 1.0f};
   m_desc.probeRayRotation                 = rtxgi::float4{0.0f, 0.0f, 0.0f, 1.0f};
@@ -38,9 +39,12 @@ void gfx::CDdgiManager::initialize()
   m_desc.probeNumRays                     = static_cast<int>(m_raysPerProbe);
   m_desc.probeNumIrradianceInteriorTexels = static_cast<int>(c_irradianceTexels) - 2;
   m_desc.probeNumDistanceInteriorTexels   = static_cast<int>(c_distanceTexels) - 2;
-  // The blend keeps most of each probe's previous frame: every frame traces the whole ray set with new
-  // random directions, so the new sample is the same field plus this frame's ray noise, and the history
-  // is what averages that noise away. No relocation either - the volume stays where it is put.
+  // The blend keeps half of each probe's previous update. The volume is not traced once a frame but on
+  // a schedule, and each update is a full ray set of the probe's own position, so the hysteresis is not
+  // what makes the estimate - it only shapes how an update that did change (a sun or a sky that moved)
+  // arrives. The kernel lowers it on its own where a change is large, and drops it where a probe was
+  // black, which is what makes the first update of a fresh volume land at once. No relocation either:
+  // the volume is fitted to the scene and stays where it is put.
   m_desc.probeHysteresis                 = DDGI_HYSTERESIS;
   m_desc.probeMaxRayDistance             = DDGI_MAX_RAY_DISTANCE;
   m_desc.probeNormalBias                 = DDGI_NORMAL_BIAS;
@@ -74,6 +78,9 @@ void gfx::CDdgiManager::repackVolume()
   // description needs no other switch, and the packs the SDK does know leave them alone - they have to
   // be filled here or they keep whatever the struct held.
   m_volume.reserved.x = std::bit_cast<uint32>(m_intensity);
+  // The second word says whether the atlases have been filled at least once: the shading samples them
+  // from the frame of the first update on, and holds the cube's light until then.
+  m_volume.reserved.y = std::bit_cast<uint32>(m_ready ? 1.0f : 0.0f);
 }
 
 void gfx::CDdgiManager::setIntensity(float intensity)
@@ -85,31 +92,114 @@ void gfx::CDdgiManager::setIntensity(float intensity)
   repackVolume();
 }
 
-void gfx::CDdgiManager::anchorToScene(const Vec3& cameraPosition)
+bool gfx::CDdgiManager::placeVolume(const Vec4& sceneMin, const Vec4& sceneMax)
 {
   CHECK(m_raysPerProbe != 0)
 
-  // The volume is a property of the scene. Once it is placed, the camera moves through it and nothing
-  // about the traced light moves with the view; it is anchored again only where the camera has left the
-  // volume - where the traced light was fading out anyway. Nothing snaps either: a volume that stays
-  // put has no grid to line up with, and snapping only exists to hold the probes of a moving volume in
-  // place between its steps.
-  const auto  magnitude  = [](float value) { return value < 0.0f ? -value : value; };
-  const float halfX      = m_desc.probeSpacing.x * static_cast<float>(m_counts.x - 1) * 0.5f;
-  const float halfZ      = m_desc.probeSpacing.z * static_cast<float>(m_counts.z - 1) * 0.5f;
-  const bool  stillThere = m_anchored
-      && magnitude(cameraPosition.x() - m_desc.origin.x) <= halfX * c_reanchorInside
-      && magnitude(cameraPosition.z() - m_desc.origin.z) <= halfZ * c_reanchorInside;
-  if (stillThere)
-    return;
+  // The fit, and with it the whole reason a fixed point's shading no longer depends on the camera. The
+  // bounds grow by a margin so surfaces on the scene's own edge still have probes around them, the
+  // counts come from the grid the settings ask for (capped, because the atlases and the trace of an
+  // update both scale with the probe count), and each axis then spreads the spacing it needs to span
+  // what its capped count cannot reach - the volume covers the scene rather than the first N metres of
+  // it, and it covers the same metres no matter where the camera is.
+  const float margin = DDGI_BOUNDS_MARGIN;
+  const Vec3  min{sceneMin.x() - margin, sceneMin.y() - margin, sceneMin.z() - margin};
+  const Vec3  max{sceneMax.x() + margin, sceneMax.y() + margin, sceneMax.z() + margin};
+  const Vec3  extent = max - min;
 
-  m_anchored    = true;
-  m_desc.origin = rtxgi::float3{cameraPosition.x(), DDGI_VERTICAL_CENTER, cameraPosition.z()};
+  const auto axisCount = [](float axisExtent, float spacing, uint32 ceiling)
+  {
+    const float steps = std::ceil(axisExtent / spacing);
+    return static_cast<int32>(std::clamp<uint32>(static_cast<uint32>(steps) + 1u, 2u, ceiling));
+  };
+
+  const rtxgi::int3 counts{axisCount(extent.x(), DDGI_PROBE_SPACING, DDGI_PROBE_COUNT_MAX_X),
+                           axisCount(extent.y(), DDGI_PROBE_SPACING, DDGI_PROBE_COUNT_MAX_Y),
+                           axisCount(extent.z(), DDGI_PROBE_SPACING, DDGI_PROBE_COUNT_MAX_Z)};
+  const rtxgi::float3 spacing{extent.x() / static_cast<float>(counts.x - 1),
+                              extent.y() / static_cast<float>(counts.y - 1),
+                              extent.z() / static_cast<float>(counts.z - 1)};
+  const rtxgi::float3 origin{(min.x() + max.x()) * 0.5f, (min.y() + max.y()) * 0.5f, (min.z() + max.z()) * 0.5f};
+
+  const auto close = [](float a, float b) { return std::abs(a - b) <= 1.0e-3f; };
+  const bool same  = m_placed && counts.x == m_counts.x && counts.y == m_counts.y && counts.z == m_counts.z
+      && close(spacing.x, m_desc.probeSpacing.x) && close(spacing.y, m_desc.probeSpacing.y) && close(spacing.z, m_desc.probeSpacing.z)
+      && close(origin.x, m_desc.origin.x) && close(origin.y, m_desc.origin.y) && close(origin.z, m_desc.origin.z);
+  if (same)
+    return false;
+
+  const bool atlasesChanged = counts.x != m_counts.x || counts.y != m_counts.y || counts.z != m_counts.z;
+
+  m_counts            = counts;
+  m_desc.probeCounts  = counts;
+  m_desc.probeSpacing = spacing;
+  m_desc.origin       = origin;
+  m_placed            = true;
+  // The atlases of a scene the volume has just been fitted to hold another scene's probes, so the
+  // shading keeps the cube until the first update of this fit has filled them.
+  m_ready             = false;
+  m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;
+  m_sunMoved          = true;
   repackVolume();
 
-  // One line per anchoring - the scene load, then a camera that travels past the volume - and not the
-  // per probe step tick the following version logged.
-  logInfo("DDGI volume anchored at ", m_desc.origin.x, ", ", m_desc.origin.y, ", ", m_desc.origin.z);
+  logInfo("DDGI volume fitted to the scene: ",
+          counts.x,
+          " x ",
+          counts.y,
+          " x ",
+          counts.z,
+          " probes at ",
+          spacing.x,
+          ", ",
+          spacing.y,
+          ", ",
+          spacing.z,
+          " metres, centred on ",
+          origin.x,
+          ", ",
+          origin.y,
+          ", ",
+          origin.z);
+
+  return atlasesChanged;
+}
+
+void gfx::CDdgiManager::beginFrame(bool canTrace, const Vec4& sunDirectionAndIntensity)
+{
+  if (!canTrace || !enabled())
+  {
+    // Nothing traces the volume this frame. Its atlases keep what the last update left in them, and the
+    // next frame that can trace picks the schedule up with an update of its own.
+    m_updating          = false;
+    m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;
+    m_sunMoved          = true;
+    return;
+  }
+
+  // The sun is the light the probes trace: a frame that reports a different one than the last update
+  // consumed is owed an update. It is not owed at once - a time of day moves the sun every frame, and a
+  // full trace on every frame of that would be the cost this whole schedule exists to avoid - so the
+  // debt is paid on the first frame that is c_sunUpdateSpacing away from the last update.
+  const auto different = [](const Vec4& a, const Vec4& b)
+  {
+    const float d = std::abs(a.x() - b.x()) + std::abs(a.y() - b.y()) + std::abs(a.z() - b.z()) + std::abs(a.w() - b.w());
+    return d > 1.0e-3f;
+  };
+  if (different(sunDirectionAndIntensity, m_updateSun))
+    m_sunMoved = true;
+
+  m_updating = (m_framesSinceUpdate >= DDGI_UPDATE_INTERVAL_FRAMES)
+      || (m_sunMoved && m_framesSinceUpdate >= c_sunUpdateSpacing);
+  m_framesSinceUpdate = m_updating ? 0u : m_framesSinceUpdate + 1u;
+
+  if (m_updating)
+  {
+    // The frame that updates fills the atlases early in its own pass order and the shading reads them
+    // later in the same frame, so this is the frame the term may stand in for the cube from.
+    m_ready     = true;
+    m_sunMoved  = false;
+    m_updateSun = sunDirectionAndIntensity;
+  }
 }
 
 gfx::DdgiRootConstants gfx::CDdgiManager::buildConstants() const noexcept

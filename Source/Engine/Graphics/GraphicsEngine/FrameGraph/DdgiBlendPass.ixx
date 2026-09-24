@@ -14,7 +14,8 @@ import Engine.Foundation.CoreTypes;
 
 namespace gfx
 {
-  // The two halves of the DDGI update, both the SDK's own blending kernel: one dispatch per probe turns
+  // The two halves of the DDGI update, both the SDK's own blending kernel - and both sized from the
+  // volume's fitted grid, which is a scene's, not a setting's: one dispatch per probe turns
   // the ray data the probe trace left into the probe's own atlas texels and evens them out over the
   // border it shares with its neighbours, first for the irradiance and then for the distances the
   // shading biases its lookups by.
@@ -32,7 +33,7 @@ namespace gfx
 
     PassExecuteFunction irradianceExec = [&ddgi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
     {
-      if (!ddgi.enabled())
+      if (!ddgi.enabled() || !ddgi.updating())
         return;
 
       auto state = createComputeState(pass);
@@ -44,7 +45,7 @@ namespace gfx
       // the atlas and every slice past half the planes unwritten, and the shading then samples those
       // black probes: the ambient collapses inside the volume and the boundary of that collapse walks
       // with the camera.
-      cmdList->dispatch(DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Z, DDGI_PROBE_COUNTS_Y);
+      cmdList->dispatch(ddgi.countsX(), ddgi.countsZ(), ddgi.countsY());
     };
 
     frameGraph.addPass(irradianceInstance, builder.buildRenderPass(std::move(irradianceDesc), std::move(irradianceExec)));
@@ -60,12 +61,12 @@ namespace gfx
 
     PassExecuteFunction distanceExec = [&ddgi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext&)
     {
-      if (!ddgi.enabled())
+      if (!ddgi.enabled() || !ddgi.updating())
         return;
 
       auto state = createComputeState(pass);
       cmdList->setComputeState(state);
-      cmdList->dispatch(DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Z, DDGI_PROBE_COUNTS_Y);
+      cmdList->dispatch(ddgi.countsX(), ddgi.countsZ(), ddgi.countsY());
     };
 
     frameGraph.addPass(distanceInstance, builder.buildRenderPass(std::move(distanceDesc), std::move(distanceExec)));

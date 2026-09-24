@@ -50,7 +50,10 @@ namespace gfx
 
     PassExecuteFunction execFunc = [&ddgi, &rtScene](const CRenderPass& pass, nvrhi::CommandListHandle cmdList, const RenderFrameContext& context)
     {
-      if (!ddgi.enabled() || !rtScene.valid())
+      // The volume is filled on a schedule rather than once a frame: the probes of a scene-fitted
+      // volume are a static field's samples, and a frame that does not update them traces nothing -
+      // which is what keeps a volume covering a whole scene affordable.
+      if (!ddgi.enabled() || !ddgi.updating() || !rtScene.valid())
         return;
 
       auto& resources         = pass.resourceManager();

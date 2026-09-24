@@ -228,6 +228,7 @@ void app::CApplication::beginSceneSwitch(const FString& name)
   for (const auto id : m_sceneEntities)
     m_ecsScene.world().remove(id);
   m_sceneEntities.clear();
+  m_sceneBoundsValid = false;
 
   m_assetManager.cancelLoad();
   m_activeScene      = name;
@@ -270,6 +271,29 @@ void app::CApplication::frameCameraOnScene()
   const Vec4 bounds = core::boundsFromSpheres(worldSpheres);
   if (bounds.w() <= 0.0f)
     return;
+
+  // The scene's own extents, from the same world spheres the framing uses: the traced indirect light's
+  // probe volume is fitted to them, so the volume covers the scene and never follows the camera.
+  m_sceneBoundsMin = Vec4{worldSpheres[0].x() - worldSpheres[0].w(),
+                          worldSpheres[0].y() - worldSpheres[0].w(),
+                          worldSpheres[0].z() - worldSpheres[0].w(),
+                          1.0f};
+  m_sceneBoundsMax = Vec4{worldSpheres[0].x() + worldSpheres[0].w(),
+                          worldSpheres[0].y() + worldSpheres[0].w(),
+                          worldSpheres[0].z() + worldSpheres[0].w(),
+                          1.0f};
+  for (const auto& sphere : worldSpheres)
+  {
+    m_sceneBoundsMin = Vec4{std::min(m_sceneBoundsMin.x(), sphere.x() - sphere.w()),
+                            std::min(m_sceneBoundsMin.y(), sphere.y() - sphere.w()),
+                            std::min(m_sceneBoundsMin.z(), sphere.z() - sphere.w()),
+                            1.0f};
+    m_sceneBoundsMax = Vec4{std::max(m_sceneBoundsMax.x(), sphere.x() + sphere.w()),
+                            std::max(m_sceneBoundsMax.y(), sphere.y() + sphere.w()),
+                            std::max(m_sceneBoundsMax.z(), sphere.z() + sphere.w()),
+                            1.0f};
+  }
+  m_sceneBoundsValid = true;
   const Vec3 center{bounds.x(), bounds.y(), bounds.z()};
 
   const auto cameraId = m_ecsScene.mainCamera();
@@ -448,7 +472,10 @@ void app::CApplication::gameLoop()
       // acceleration structure the path keeps current, and the raster paths leave the ambient to the
       // environment cubes exactly as before.
       .ddgiEnabled = m_renderMode.rtPathEnabled() && m_renderMode.ddgiEnabled(),
-      .nightLighting = m_renderMode.nightLighting()};
+      .nightLighting = m_renderMode.nightLighting(),
+      .sceneBoundsValid = m_sceneBoundsValid,
+      .sceneBoundsMin = m_sceneBoundsMin,
+      .sceneBoundsMax = m_sceneBoundsMax};
   m_timer.startGpuDrawing();
   m_renderer.draw(renderInfo);
   m_timer.stopGpuDrawing();

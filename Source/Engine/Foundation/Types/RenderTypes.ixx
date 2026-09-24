@@ -368,6 +368,13 @@ export namespace core
     // it stays where it is while a debug view is active, so a debug view inspects the light set the
     // scene is actually lit by.
     bool nightLighting = false;
+
+    // The world space bounds of the loaded scene, or false while no scene is loaded. The traced indirect
+    // light's probe volume is fitted to them: the volume belongs to the scene, so its grid covers the
+    // whole of it and stays where it is while the camera moves through it.
+    bool sceneBoundsValid = false;
+    Vec4 sceneBoundsMin{};
+    Vec4 sceneBoundsMax{};
   };
 
   struct DebugInfoData

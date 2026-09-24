@@ -35,17 +35,22 @@ namespace gfx
 
   // The probe volume the indirect light is traced into, and the constants the three DDGI passes read.
   //
-  // The volume belongs to the scene, not to the camera: it is anchored once, at the camera pose the ray
-  // traced path is first entered from, and re-anchored only when the camera has left it. While the view
-  // stays inside, the traced light of a fixed point is a property of that point - a volume that followed
-  // the camera dragged the boundary between the traced and the environment light through the scene and
-  // re-cut the probe grid under the view, so the shading of a fixed point changed while the camera
-  // moved. The probes blend with hysteresis, which is safe exactly because they stay where they are.
+  // The volume belongs to the scene, not to the camera. It is fitted to the scene's bounds once - the
+  // bounds the loaded scene reports - and from then on the camera moves through it, so the traced light
+  // of a fixed point is a property of that point. Every version that tied the volume to the view had the
+  // same defect at a different distance: the hand-over from the traced light back into the environment
+  // cube moved through the scene with the camera, the probe grid was re-cut under the view, and anything
+  // past the volume's edge was lit like open sky until the volume caught up with it - which read as
+  // "the light changes when I move, and objects at a distance flip when I fly to them".
+  //
+  // Covering a whole scene costs more probes than a box around the view, so the volume is not updated
+  // once a frame: it fills on a schedule (a scene-fitted volume of a static scene is a static field)
+  // and the DDGI passes skip their dispatches while it does not.
   export class CDdgiManager
   {
   public:
-    // Sizes the volume from the engine settings. The probe grid starts around the origin and is placed
-    // by setCameraPosition on the first frame.
+    // Takes the ray count and the blending constants. The volume itself waits for the bounds of a
+    // loaded scene: nothing about it is derived from the camera.
     void initialize();
 
     // The frame's share of the traced indirect light: what the volume hands the shading is scaled by
@@ -58,15 +63,28 @@ namespace gfx
     [[nodiscard]] bool enabled() const noexcept { return m_intensity > 0.0f; }
     [[nodiscard]] float intensity() const noexcept { return m_intensity; }
 
-    // Anchors the volume to the scene at the given camera position - or anchors it there again when the
-    // camera has left it - centred on that position horizontally and on DDGI_VERTICAL_CENTER vertically,
-    // with no snapping: a volume that stays put needs no grid alignment, and snapping only exists to
-    // keep the probes of a volume that follows the view from changing under it.
-    void anchorToScene(const Vec3& cameraPosition);
+    // Fits the volume to the scene's world bounds: the grid covers them (its counts are the settings'
+    // ceilings, its spacing stretches to span what those ceilings do not fit) and its centre is their
+    // centre. Called once a frame with the same bounds it does nothing; returns true when the fit moved
+    // the grid, which is when the caller has to refresh the resources sized from it.
+    bool placeVolume(const Vec4& sceneMin, const Vec4& sceneMax);
+
+    // Opens a frame: decides whether this frame updates the volume, and whether the shading may use it.
+    // The atlases are read by the same frame the passes fill them from - the shading runs after them -
+    // so a frame that updates is also the first frame the term may stand in for the cube. The frame's
+    // sun is what the probes trace, so a sun the volume has not seen yet is an update of its own: a
+    // scene, a mode or a time of day that moved it reaches the probes in a frame or two, rather than
+    // whenever the interval comes round.
+    void beginFrame(bool canTrace, const Vec4& sunDirectionAndIntensity);
+
+    [[nodiscard]] bool updating() const noexcept { return m_updating; }
 
     [[nodiscard]] DdgiRootConstants buildConstants() const noexcept;
     [[nodiscard]] const rtxgi::DDGIVolumeDescGPUPacked& volume() const noexcept { return m_volume; }
 
+    [[nodiscard]] uint32 countsX() const noexcept { return static_cast<uint32>(m_counts.x); }
+    [[nodiscard]] uint32 countsY() const noexcept { return static_cast<uint32>(m_counts.y); }
+    [[nodiscard]] uint32 countsZ() const noexcept { return static_cast<uint32>(m_counts.z); }
     [[nodiscard]] uint32 probeCount() const noexcept { return static_cast<uint32>(m_counts.x * m_counts.y * m_counts.z); }
     [[nodiscard]] uint32 raysPerProbe() const noexcept { return m_raysPerProbe; }
 
@@ -100,8 +118,16 @@ namespace gfx
 
     rtxgi::DDGIVolumeDescGPU m_desc{};
     rtxgi::DDGIVolumeDescGPUPacked m_volume{};
-    // Whether the volume has been placed in the scene yet: false until the first ray traced frame.
-    bool m_anchored = false;
+    // Whether the volume has been fitted to a scene yet, and whether its atlases have been filled at
+    // least once - the second is what the shading's own word in the volume description carries.
+    bool m_placed = false;
+    bool m_ready  = false;
+    // Whether this frame fills the volume, and how many frames ago the last one did.
+    bool m_updating           = false;
+    uint32 m_framesSinceUpdate = 0;
+    // The sun the last update traced, and whether the frames since have shown it a different one.
+    Vec4 m_updateSun{};
+    bool m_sunMoved = true;
     rtxgi::int3 m_counts{};
     uint32 m_raysPerProbe = 0;
     float m_intensity     = 0.0f;

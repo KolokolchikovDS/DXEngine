@@ -486,10 +486,23 @@
 // axis, this far apart, around the camera. Its origin snaps to the grid as the camera moves, so a
 // probe keeps its world position while the plane crosses the scene, and every frame traces all of its
 // rays - the volume in this integration carries no temporal history of its own.
-#define DDGI_PROBE_COUNTS_X 14
-#define DDGI_PROBE_COUNTS_Y 12
-#define DDGI_PROBE_COUNTS_Z 14
+// The probe grid is fitted to the scene that is being drawn, never to the camera: the counts below are
+// the ceilings a fit may reach and the spacing is the resolution it asks for. A scene whose extent does
+// not fit the ceiling spreads the spacing over the axis it does not fit, so the volume still covers the
+// whole scene - covering less is what made the light of a fixed point change with the camera and put a
+// visible edge on the hand-over between the traced light and the environment cube.
+#define DDGI_PROBE_COUNT_MAX_X 32
+#define DDGI_PROBE_COUNT_MAX_Y 16
+#define DDGI_PROBE_COUNT_MAX_Z 32
 #define DDGI_PROBE_SPACING 3.0f
+// World units the fitted bounds grow by before probes are placed: a surface on the scene's own boundary
+// still has a full set of probes around it.
+#define DDGI_BOUNDS_MARGIN 4.0f
+// How many frames may pass between two updates of the volume. The probes stand in a scene whose
+// lighting is static, so what they trace only changes when that lighting does - and the atlases keep
+// what the last update left in between, which is what lets the volume cover a whole scene instead of a
+// box around the view. The interval is the safety net that catches a scene, sun or sky that changes.
+#define DDGI_UPDATE_INTERVAL_FRAMES 240
 // The grid is that many probes per axis, this far apart: 42 x 36 x 42 m around the camera, tall enough
 // that the traced light reaches the street floor from any reasonable camera height.
 #define DDGI_RAYS_PER_PROBE 144
@@ -509,4 +522,4 @@
 // meaningful: it is what takes the per frame ray noise out of the ambient. The kernel drops the history
 // itself where it is worthless - a probe that was black, a large lighting change - so a fresh volume
 // converges within a few frames.
-#define DDGI_HYSTERESIS 0.9f
+#define DDGI_HYSTERESIS 0.5f
