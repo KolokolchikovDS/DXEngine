@@ -95,6 +95,12 @@ namespace gfx
       m_bufferManager.refreshDdgi(ddgi);
       m_textureManager.refreshDdgi(ddgi);
     }
+
+    // The reflected specular of the ray traced path: half of the render size the frame draws at.
+    void refreshRtReflection(uint32 renderWidth, uint32 renderHeight)
+    {
+      m_textureManager.refreshRtReflection(renderWidth, renderHeight);
+    }
     const FVector<LocalShadowCaster>& localShadowCasters() const noexcept { return m_uploader.localShadowCasters(); }
     const FVector<GpuRtLightInfo>& rtxdiLights() const noexcept { return m_uploader.rtxdiLights(); }
 

@@ -368,6 +368,10 @@ export namespace core
     // it stays where it is while a debug view is active, so a debug view inspects the light set the
     // scene is actually lit by.
     bool nightLighting = false;
+    // The traced specular reflections of the ray traced path: the deferred shading takes the environment
+    // cube's prefiltered specular back out where the reflection pass has a sample (see
+    // tracedSpecularAmbient). Off keeps the specular ambient exactly as it was.
+    bool rtReflectionsEnabled = false;
 
     // The world space bounds of the loaded scene, or false while no scene is loaded. The traced indirect
     // light's probe volume is fitted to them: the volume belongs to the scene, so its grid covers the

@@ -45,6 +45,9 @@ export namespace gfx
     bool cloudShadowsEnabled = true;
     // The ray traced lighting path: sun shadows come from the traced pass instead of the cascades.
     bool rtShadowsEnabled = false;
+    // The traced specular reflections of this frame (see the reflection pass): the shading takes the
+    // environment cube's prefiltered specular back out where the pass has a sample.
+    bool rtReflectionsEnabled = false;
 
     // The resampled direct light of the ray traced path, see the render payload's flag of the same
     // name: the passes it turns on and the shading branch it turns off read this.

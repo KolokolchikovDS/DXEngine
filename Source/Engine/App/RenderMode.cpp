@@ -98,6 +98,12 @@ void app::CRenderMode::handleInput(const input::CInputSystem& input, bool rayTra
   }
   // L takes the traced indirect light out: the ambient falls back to the environment cubes, which is
   // the A/B the volume is judged by - same frame, same camera, one term.
+  if (m_rtReflectionsKey.poll(input.keyboardAction(c_toggleRtReflections)->isTriggered()))
+  {
+    m_rtReflectionsEnabled = !m_rtReflectionsEnabled;
+    logInfo("Traced specular reflections: ", m_rtReflectionsEnabled ? "on" : "off");
+  }
+
   if (m_ddgiKey.poll(input.keyboardAction(c_toggleDdgi)->isTriggered()))
   {
     m_ddgiEnabled = !m_ddgiEnabled;

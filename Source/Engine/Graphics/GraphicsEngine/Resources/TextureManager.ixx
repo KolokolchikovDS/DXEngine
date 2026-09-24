@@ -59,6 +59,8 @@ namespace gfx
     DdgiIrradiance,
     DdgiDistance,
     DdgiProbeData,
+    // The traced specular reflections, at half the render size (see the reflection pass).
+    RtReflection,
     DdgiProbeVariability,
     DdgiProbeRayData,
 
@@ -296,6 +298,10 @@ namespace gfx
     // Creates the volume's textures for the probe grid the manager was sized with: a refresh replaces
     // whatever was there, so a settings change reaches the atlas sizes through here.
     void refreshDdgi(const CDdgiManager& ddgi);
+
+    // The reflection pass writes at half of the given render size: the texture follows it, and the
+    // placeholder the manager starts from is replaced the first time a frame renders at a size.
+    void refreshRtReflection(uint32 renderWidth, uint32 renderHeight);
   
   private:
     nvrhi::DeviceHandle m_device;

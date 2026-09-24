@@ -279,6 +279,20 @@ gfx::CTextureManager::CTextureManager(nvrhi::DeviceHandle device, const dx12::CD
   rtDiLightingPlaceholderDesc.keepInitialState = true;
   textureInserter(ETextureInstance::RtDiLighting, textureCreator(rtDiLightingPlaceholderDesc));
 
+  // The traced reflections: a placeholder until a frame renders at a size (see refreshRtReflection),
+  // because the deferred shading pass names the texture in its descriptor and registers right away.
+  auto rtReflectionPlaceholderDesc = nvrhi::TextureDesc{};
+  rtReflectionPlaceholderDesc.width            = 1;
+  rtReflectionPlaceholderDesc.height           = 1;
+  rtReflectionPlaceholderDesc.format           = nvrhi::Format::RGBA16_FLOAT;
+  rtReflectionPlaceholderDesc.debugName        = "RtReflection (placeholder)";
+  rtReflectionPlaceholderDesc.isRenderTarget   = false;
+  rtReflectionPlaceholderDesc.isUAV            = true;
+  rtReflectionPlaceholderDesc.clearValue       = nvrhi::Color(0.0f);
+  rtReflectionPlaceholderDesc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  rtReflectionPlaceholderDesc.keepInitialState = true;
+  textureInserter(ETextureInstance::RtReflection, textureCreator(rtReflectionPlaceholderDesc));
+
   // Environment map baked from the equirectangular source. Half floats keep the HDR
   // range of the source; the radiance chain carries one mip per roughness level.
   auto makeEnvironmentCubeDesc = [](const char* name, uint32 size, uint32 mips)
@@ -405,6 +419,23 @@ void gfx::CTextureManager::refreshRtxdi(const CRtxdiManager& rtxdi)
   rtDiLightingDesc.keepInitialState = true;
 
   m_textures.insert_or_assign(ETextureInstance::RtDiLighting, CTexture(m_device, rtDiLightingDesc, 1));
+}
+
+void gfx::CTextureManager::refreshRtReflection(uint32 renderWidth, uint32 renderHeight)
+{
+  // Half the render size: one texel per two by two block of the target the shading samples at.
+  auto desc = nvrhi::TextureDesc{};
+  desc.width            = std::max<uint32>(renderWidth / 2, 1);
+  desc.height           = std::max<uint32>(renderHeight / 2, 1);
+  desc.format           = nvrhi::Format::RGBA16_FLOAT;
+  desc.debugName        = "RtReflection";
+  desc.isRenderTarget   = false;
+  desc.isUAV            = true;
+  desc.clearValue       = nvrhi::Color(0.0f);
+  desc.initialState     = nvrhi::ResourceStates::ShaderResource;
+  desc.keepInitialState = true;
+
+  m_textures.insert_or_assign(ETextureInstance::RtReflection, CTexture(m_device, desc, 1));
 }
 
 void gfx::CTextureManager::refreshDdgi(const CDdgiManager& ddgi)

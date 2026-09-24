@@ -398,6 +398,8 @@ void app::CApplication::gameLoop()
       renderPathName += " -NoRR";
     if (!m_renderMode.ddgiEnabled())
       renderPathName += " -NoGI";
+    if (!m_renderMode.rtReflectionsEnabled())
+      renderPathName += " -NoRefl";
   }
   const auto overlay      = m_debugOverlay.compose(
       buildDebugInfoData(m_ecsScene, m_renderer, m_ssaoSettings, m_cloudShadowSettings, renderPathName.c_str()), oTimerResult, m_renderMode.value());
@@ -450,6 +452,9 @@ void app::CApplication::gameLoop()
       // environment cubes exactly as before.
       .ddgiEnabled = m_renderMode.rtPathEnabled() && m_renderMode.ddgiEnabled(),
       .nightLighting = m_renderMode.nightLighting(),
+      // The traced reflections are part of the ray traced path: the rays read the acceleration structure
+      // the path keeps current, and the raster paths keep the environment cube's specular as before.
+      .rtReflectionsEnabled = m_renderMode.rtPathEnabled() && m_renderMode.rtReflectionsEnabled(),
       .sceneBoundsValid = m_sceneBoundsValid,
       .sceneBoundsMin = m_sceneBoundsMin,
       .sceneBoundsMax = m_sceneBoundsMax};
@@ -493,6 +498,7 @@ void app::CApplication::defaultInputRegistration()
   attachKeyboardAction(c_toggleRtResample, 'V');
   attachKeyboardAction(c_toggleRayReconstruction, 'J');
   attachKeyboardAction(c_toggleDdgi, 'L');
+  attachKeyboardAction(c_toggleRtReflections, 'F');
   attachKeyboardAction(c_toggleTextTest, '6');
   attachKeyboardAction(c_toggleOcclusion, '7');
   attachKeyboardAction(c_toggleCullingPreview, '8');

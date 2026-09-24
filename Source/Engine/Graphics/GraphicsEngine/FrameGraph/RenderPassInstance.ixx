@@ -73,6 +73,10 @@ namespace gfx
     DdgiBlendIrradiance,
     DdgiBlendDistance,
 
+    // One ray per half resolution pixel from the surfaces the geometry pass stored - the specular the
+    // deferred shading's ambient takes from the environment cube where this pass has a sample.
+    RtReflection,
+
     // The resampled direct light of the ray traced path: samples the light buffer, resamples against
     // the previous frame, and leaves the direct lighting the shading of the same frame reads.
     RtDi,

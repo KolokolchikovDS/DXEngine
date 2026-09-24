@@ -41,6 +41,7 @@ import Engine.Graphics.Rtxdi;
 import Engine.Graphics.Ddgi;
 import Engine.Graphics.DdgiProbeTracePassRegistry;
 import Engine.Graphics.DdgiUpdatePassRegistry;
+import Engine.Graphics.RtReflectionPassRegistry;
 import Engine.Graphics.DdgiBlendPassRegistry;
 
 namespace gfx
@@ -120,6 +121,10 @@ namespace gfx
     // Everything lands before that shading, and both passes check the frame's own flag as well.
     if (rtScene.valid())
     {
+      // The traced reflections land next to the shadows and the direct light: the shading of this frame
+      // reads all three, and the pass needs the structure the geometry of this frame has just filled.
+      registerRtReflectionPass(builder, frameGraph, rtScene, rtxdi);
+
       registerDdgiProbeTracePass(builder, frameGraph, rtScene, ddgi);
       // Relocation and classification read the rays the trace just wrote and settle where the probes
       // are and which of them count; the blending that follows consumes both.

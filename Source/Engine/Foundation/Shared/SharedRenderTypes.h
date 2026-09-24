@@ -197,7 +197,8 @@ struct FrameData
   UINT32 rtShadowsEnabled; // 0 = sun shadows come from the cascades, 1 = from the ray traced shadow pass
   UINT32 rtDiEnabled;      // 0 = the shading lights the scene itself, 1 = it reads the resampled direct light
   FLOAT2 outputResolution; // display (post-upscale) resolution
-  FLOAT2 padding5;
+  UINT32 rtReflectionsEnabled; // 0 = the specular ambient is the environment cube's alone
+  UINT32 padding5;
   SunCascadeData sunCascades[SUN_CASCADE_COUNT];
   UINT32 sunCascadeCount;
   float shadowDistance; // view-space range covered by cascades; beyond it sun is unshadowed

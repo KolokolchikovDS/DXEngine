@@ -61,6 +61,7 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::DdgiIrradiance))
             .addResource(textureSrvDesc(ETextureInstance::DdgiDistance))
             .addResource(textureSrvDesc(ETextureInstance::DdgiProbeData))
+            .addResource(textureSrvDesc(ETextureInstance::RtReflection))
             .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(samplerDesc(ESamplerInstance::PointWrap))

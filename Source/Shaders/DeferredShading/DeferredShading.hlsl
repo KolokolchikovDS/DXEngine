@@ -61,6 +61,9 @@ StructuredBuffer<DDGIVolumeDescGPUPacked> g_ddgiVolumes : register(t15);
 Texture2DArray<float4> g_ddgiIrradiance : register(t16);
 Texture2DArray<float4> g_ddgiDistance : register(t17);
 Texture2DArray<float4> g_ddgiProbeData : register(t18);
+// The traced specular reflections, at half the render size: sampled where the frame's own pass has a
+// sample for the pixel (the alpha says whether it does).
+Texture2D<float4> g_rtReflection : register(t19);
 
 SamplerState g_linearSampler : register(s0);
 SamplerState g_linearClampSampler : register(s1);
@@ -91,6 +94,33 @@ Texture2D g_textures[] : register(t0, space1);
 // to the scene, so the boundary it fades over lies outside the playable area. The ramp this integration
 // used to spread over the volume's interior was hiding a boundary that walked with the camera, and it
 // made the share of traced light a surface receives depend on where that surface sits in the volume.
+// The traced reflection, as the difference to the specular the environment cube would give over the
+// same weight. The shading adds what this returns to the colour it shaded, so where the traced sample
+// and the cube agree the swap costs nothing, and where the pass wrote nothing (its alpha is zero: the
+// surface is too rough for a single ray, or the pass is off) the difference is zero as well.
+float4 tracedSpecularAmbient(const SurfaceData surface, float2 screenUv)
+{
+  if (g_frameData.rtReflectionsEnabled == 0)
+    return float4(0.0f, 0.0f, 0.0f, 0.0f);
+
+  const float4 traced = g_rtReflection.SampleLevel(g_linearClampSampler, screenUv, 0.0f);
+  if (traced.a <= 0.0f)
+    return float4(0.0f, 0.0f, 0.0f, 0.0f);
+
+  // The same split sum term and the same environment intensity the cube's specular is scaled by, and a
+  // weight that lets go of the traced sample as the surface roughens.
+  const float  viewAngleCos = saturate(dot(surface.shadingNormal, surface.viewDir));
+  const float3 envBrdf      = evaluateEnvironmentSplitSum(surface.pbr.rf0, viewAngleCos, surface.pbr.linearRoughness);
+  const float  weight       = RT_REFLECTION_WEIGHT * saturate(1.0f - surface.pbr.linearRoughness / RT_REFLECTION_ROUGHNESS_MAX);
+
+  const float3 reflectDir = reflect(-surface.viewDir, surface.shadingNormal);
+  const float3 cubeSpecular = sampleEnvironmentSpecular(g_environmentRadiance, g_linearClampSampler, reflectDir, surface.pbr.linearRoughness)
+      * ENVIRONMENT_SPECULAR_INTENSITY;
+
+  // The alpha stays zero: the term carries no coverage of its own.
+  return float4((traced.rgb - cubeSpecular) * envBrdf * weight, 0.0f);
+}
+
 float3 tracedDiffuseAmbient(const SurfaceData surface, float3 positionW)
 {
   const DDGIVolumeDescGPUPacked packedVolume = g_ddgiVolumes[0];
@@ -217,7 +247,8 @@ ShadingOutput PS(ShadingInput input)
   ShadingOutput output;
   output.normal = packViewNormal(surface.shadingNormal, g_frameData.renderCamera.view);
   output.color  = surface.unlit ? surface.unlitColor
-                                : shadeSurface(surface, positionW, surfaceInputs.instanceScale, true, tracedDiffuseAmbient(surface, positionW));
+                                : shadeSurface(surface, positionW, surfaceInputs.instanceScale, true, tracedDiffuseAmbient(surface, positionW))
+                                      + tracedSpecularAmbient(surface, input.uv);
 
   const float viewAngleCos  = saturate(dot(surface.shadingNormal, surface.viewDir));
   output.diffuseAlbedo      = float4(surface.pbr.albedo, 1.0f);

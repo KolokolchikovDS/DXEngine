@@ -32,7 +32,8 @@ namespace
   // stages join here as they land.
   bool usesRayTracing(const core::RenderPayload& payload)
   {
-    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled || payload.rtDiEnabled || payload.ddgiEnabled;
+    return payload.renderMode == RENDER_MODE_RT_DEBUG || payload.rtShadowsEnabled || payload.rtDiEnabled || payload.ddgiEnabled ||
+           payload.rtReflectionsEnabled;
   }
 }
 
@@ -112,6 +113,8 @@ void gfx::CRenderer::applyUpscalerRenderSize()
 
   m_frameManager.setRenderSize(renderWidth, renderHeight);
   m_cloudHistoryValid = false;
+  // The reflection pass writes at half the render size, so its texture follows the same size.
+  m_renderResources.refreshRtReflection(static_cast<uint32>(renderWidth), static_cast<uint32>(renderHeight));
 }
 
 void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
@@ -251,6 +254,7 @@ void gfx::CRenderer::drawFrame(const core::RenderPayload& renderInfo)
   context.gpuStatsEnabled        = renderInfo.gpuStatsEnabled;
   context.ssaoEnabled            = renderInfo.ssaoEnabled;
   context.rtShadowsEnabled      = renderInfo.rtShadowsEnabled;
+  context.rtReflectionsEnabled  = renderInfo.rtReflectionsEnabled;
   context.rtDiEnabled           = renderInfo.rtDiEnabled;
   context.rtResamplingEnabled   = renderInfo.rtResamplingEnabled;
   context.nightLighting         = renderInfo.nightLighting;

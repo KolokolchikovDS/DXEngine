@@ -509,6 +509,19 @@
 // How many alpha masked cards (foliage, grilles) a probe ray steps past before it treats what it found
 // as solid. The raster path clips those cards and the traced shadows see past them, so the light the
 // probes carry has to as well - and the bound is what keeps a bush from costing a ray its whole budget.
+// ---------- Ray traced reflections ----------
+// How rough a surface may be for its reflection to be traced. Above this a single ray cannot say
+// anything about the lobe that the prefiltered environment cube does not say better, and the pass
+// writes nothing for the pixel (the shading keeps the cube there).
+#define RT_REFLECTION_ROUGHNESS_MAX 0.09f
+// The normal bias a reflection ray leaves its own surface with, so it cannot hit the triangle it
+// started from.
+#define RT_REFLECTION_NORMAL_BIAS 0.05f
+#define RT_REFLECTION_MAX_DISTANCE 60.0f
+// How much of the cube's prefiltered specular the traced sample replaces where the pass wrote one: one
+// ray per pixel is noisy, so the cube keeps a share of the lobe.
+#define RT_REFLECTION_WEIGHT 0.6f
+
 #define DDGI_PROBE_MAX_ALPHA_HITS 4
 // How far past a card a probe ray steps when it saw through one, in world units: far enough that
 // rounding cannot hit the same card twice, small enough that nothing hides in the gap.
