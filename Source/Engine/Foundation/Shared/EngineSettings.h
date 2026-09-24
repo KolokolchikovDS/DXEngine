@@ -72,6 +72,11 @@
 // hard undenoised edge and a bias that stopped being enough draw shadow on a distant facade the
 // cascade knows is lit. The two are the same sun's visibility, so what moves across the band is only
 // how well it is estimated.
+// How much of the second bounce a probe ray adds to what it already carries: a mid grey surface's albedo
+// with a share below one, which is what keeps the loop settling instead of letting a closed bright corner
+// feed itself. The real albedo of the hit is not in the ray data; this stands in for it.
+#define RT_DDGI_BOUNCE_SCALE 0.25f
+
 #define RT_SUN_SHADOW_BLEND_NEAR 45.0f
 #define RT_SUN_SHADOW_BLEND_FAR 75.0f
 

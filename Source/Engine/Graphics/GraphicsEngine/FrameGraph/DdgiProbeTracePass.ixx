@@ -26,6 +26,43 @@ namespace gfx
   // The pass also publishes what the volume's shaders read - the root constants and the packed
   // description - because nothing else in the frame writes them and the volume is placed from the
   // camera on the frame it is rendered.
+  // The second bounce: the rays that stopped on a front face take on the indirect light the volume has
+  // already gathered where they stopped (see DdgiBounce.hlsl). It runs between the trace that writes the
+  // rays and the update passes that consume them, and only while the volume is being filled.
+  export void registerDdgiBouncePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, CDdgiManager& ddgi)
+  {
+    constexpr auto bouncePassInstance = ERenderPassInstance::DdgiBounce;
+
+    CRenderPassDesc bounceDesc{bouncePassInstance, ERenderPassType::Compute, "DdgiBounce"};
+    // The SDK's volume sampling goes through the bindless table, the same way a probe hit's material does:
+    // without it the pass compiles and the pipeline state refuses to create.
+    bounceDesc.setUseBindlessTextures(true)
+              .addResource(constantBufferDesc(EBufferInstance::DdgiConstants))
+              .addResource(structuredBufferSrvDesc(EBufferInstance::DdgiVolumes))
+                .addResource(textureSrvDesc(ETextureInstance::DdgiIrradiance))
+              .addResource(textureSrvDesc(ETextureInstance::DdgiDistance))
+              .addResource(textureSrvDesc(ETextureInstance::DdgiProbeData))
+              .addResource(samplerDesc(ESamplerInstance::LinearClamp))
+              .addResource(textureUavDesc(ETextureInstance::DdgiProbeRayData));
+
+    PassExecuteFunction bounceFunc = [&ddgi](const CRenderPass& pass, nvrhi::CommandListHandle cmdList,
+                                              [[maybe_unused]] const RenderFrameContext& context)
+    {
+      if (!ddgi.enabled() || !ddgi.updating())
+        return;
+
+      auto state = createComputeState(pass);
+      state.addBindingSet(pass.resourceManager().bindlessTextureTable());
+      cmdList->setComputeState(state);
+
+      const uint32 rayCount    = ddgi.probeCount() * ddgi.raysPerProbe();
+      const uint32 groupCountX = (rayCount + c_groupSize - 1) / c_groupSize;
+      cmdList->dispatch(groupCountX, 1, 1);
+    };
+
+    frameGraph.addPass(bouncePassInstance, builder.buildRenderPass(std::move(bounceDesc), std::move(bounceFunc)));
+  }
+
   export void registerDdgiProbeTracePass(const CRenderPassBuilder& builder, CFrameGraph& frameGraph, const CRtScene& rtScene, CDdgiManager& ddgi)
   {
     constexpr auto renderPassInstance = ERenderPassInstance::DdgiProbeTrace;

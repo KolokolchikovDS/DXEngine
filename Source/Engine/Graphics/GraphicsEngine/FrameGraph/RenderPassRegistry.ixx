@@ -131,6 +131,8 @@ namespace gfx
       registerRtAODenoisePass(builder, frameGraph, rtxdi);
 
       registerDdgiProbeTracePass(builder, frameGraph, rtScene, ddgi);
+      // The rays the trace just wrote take on the second bounce before anything consumes them.
+      registerDdgiBouncePass(builder, frameGraph, ddgi);
       // Relocation and classification read the rays the trace just wrote and settle where the probes
       // are and which of them count; the blending that follows consumes both.
       registerDdgiUpdatePasses(builder, frameGraph, ddgi);

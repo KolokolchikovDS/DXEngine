@@ -558,4 +558,5 @@ void gfx::CTextureManager::refreshDdgi(const CDdgiManager& ddgi)
                                        makeAtlasDesc("DDGI Probe Ray Data", ddgi.rayDataWidth(), ddgi.rayDataHeight(), ddgi.planeCount(),
                                                      nvrhi::Format::RGBA32_FLOAT),
                                        1));
+
 }

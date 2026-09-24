@@ -171,7 +171,7 @@ bool gfx::CDdgiManager::placeVolume(const Vec4& sceneMin, const Vec4& sceneMax)
   // The atlases of a scene the volume has just been fitted to hold another scene's probes, so the
   // shading keeps the cube until the first update of this fit has filled them.
   m_ready             = false;
-  m_updatesToCommitWhole = 2;
+  m_updatesToCommitWhole = 4;
   m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;
   m_sunMoved          = true;
   repackVolume();
@@ -258,7 +258,7 @@ void gfx::CDdgiManager::beginFrame(bool canTrace, const Vec4& sunDirectionAndInt
     if (m_updatesToCommitWhole > 0)
     {
       if (m_updatesToCommitWhole == 2)
-        logInfo("DDGI volume: a fresh atlas set commits its first updates whole, the second from the relocated probes");
+        logInfo("DDGI volume: a fresh atlas set commits four updates whole, so the bounces it feeds itself settle before the interval takes over");
       --m_updatesToCommitWhole;
       if (m_updatesToCommitWhole > 0)
         m_framesSinceUpdate = DDGI_UPDATE_INTERVAL_FRAMES;

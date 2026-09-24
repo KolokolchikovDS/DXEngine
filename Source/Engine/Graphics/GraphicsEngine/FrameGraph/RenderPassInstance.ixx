@@ -64,6 +64,7 @@ namespace gfx
     RtShadow,
 
     DdgiProbeTrace,
+    DdgiBounce,
 
     // The two per probe steps between the trace and the blending: relocating the probes that sit in
     // geometry, and classifying which probes are worth tracing at all.
