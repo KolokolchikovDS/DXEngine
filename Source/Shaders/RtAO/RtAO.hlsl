@@ -68,6 +68,12 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   if (halfPixel.x >= size.x || halfPixel.y >= size.y)
     return;
 
+#if RT_AO_DEBUG_WHITE
+  // Temporary bisect, see EngineSettings.h: no trace, no depth, just a written texel.
+  g_ao[halfPixel] = 1.0f;
+  return;
+#endif
+
   const float2 uv    = (float2(pixel) + 0.5f) / (float2(size) * 2.0f);
   const float  depth = g_sceneDepth.Load(int3(pixel, 0));
   if (depth >= 1.0f)

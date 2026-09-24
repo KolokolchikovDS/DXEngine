@@ -43,7 +43,7 @@
 // ---------- Ray traced ambient occlusion ----------
 // How far an occlusion ray reaches. Past this the question is no longer contact occlusion but what the
 // volume and the environment already answer, and a longer ray costs without saying anything new.
-#define RT_AO_DISTANCE 2.0f
+#define RT_AO_DISTANCE 4.0f
 // The rays a pixel traces for its occlusion: a pair, opposed in the hemisphere, reads as one estimate
 // rather than two samples of the same direction.
 #define RT_AO_RAYS 2
@@ -53,7 +53,13 @@
 // How much of the traced occlusion the shading takes, 1 being all of it. One ray pair per pixel
 // carries noise, and the upscaler's history was not built to average it out of a multiplier the whole
 // ambient rides on.
-#define RT_AO_WEIGHT 0.7f
+#define RT_AO_WEIGHT 1.0f
+
+// TEMPORARY BISECT: with this on the occlusion pass writes 1.0 into every texel and traces nothing.
+// The O view then answers one question - white means the texture the pass writes is the texture the
+// shading and the view read, black means the two are not the same resource. Set it back to 0 once the
+// answer is in.
+#define RT_AO_DEBUG_WHITE 1
 
 // ---------- Ray traced sun shadows ----------
 // Where the traced sun shadow hands over to the cascades: through this band the shadow a pixel takes
