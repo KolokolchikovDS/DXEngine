@@ -486,10 +486,12 @@
 // axis, this far apart, around the camera. Its origin snaps to the grid as the camera moves, so a
 // probe keeps its world position while the plane crosses the scene, and every frame traces all of its
 // rays - the volume in this integration carries no temporal history of its own.
-#define DDGI_PROBE_COUNTS_X 12
-#define DDGI_PROBE_COUNTS_Y 6
-#define DDGI_PROBE_COUNTS_Z 12
-#define DDGI_PROBE_SPACING 2.5f
+#define DDGI_PROBE_COUNTS_X 14
+#define DDGI_PROBE_COUNTS_Y 12
+#define DDGI_PROBE_COUNTS_Z 14
+#define DDGI_PROBE_SPACING 3.0f
+// The grid is that many probes per axis, this far apart: 42 x 36 x 42 m around the camera, tall enough
+// that the traced light reaches the street floor from any reasonable camera height.
 #define DDGI_RAYS_PER_PROBE 144
 #define DDGI_MAX_RAY_DISTANCE 100.0f
 // Offsets of the shadow ray the probe trace starts with, along the surface normal and along the probe
@@ -498,3 +500,7 @@
 #define DDGI_VIEW_BIAS 0.1f
 // What the volume hands the shading is scaled by this before it replaces the environment's ambient.
 #define DDGI_INTENSITY 1.0f
+// The height the volume keeps as its centre instead of following the camera's: a camera gliding up and
+// down would otherwise drag the covered band with it, and the ground would slide in and out of the
+// traced light - which reads as "the indirect light only works within a few metres of the camera".
+#define DDGI_VERTICAL_CENTER 10.0f

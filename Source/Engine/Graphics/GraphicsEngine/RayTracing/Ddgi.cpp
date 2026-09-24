@@ -19,7 +19,8 @@ void gfx::CDdgiManager::initialize()
   m_raysPerProbe = DDGI_RAYS_PER_PROBE;
 
   m_desc = rtxgi::DDGIVolumeDescGPU{};
-  // The volume's origin is its centre, and the grid is placed around the camera from there.
+  // The volume's origin is its centre: the grid is placed around the camera horizontally and around
+  // DDGI_VERTICAL_CENTER vertically.
   m_desc.origin                           = rtxgi::float3{0.0f, 0.0f, 0.0f};
   m_desc.rotation                         = rtxgi::float4{0.0f, 0.0f, 0.0f, 1.0f};
   m_desc.probeRayRotation                 = rtxgi::float4{0.0f, 0.0f, 0.0f, 1.0f};
@@ -81,10 +82,12 @@ void gfx::CDdgiManager::setCameraPosition(const Vec3& position)
   CHECK(m_raysPerProbe != 0)
 
   // Snapping the grid to whole probe steps is what keeps a probe's world position - and with it the
-  // meaning of the atlas texels it owns - while the camera crosses the probe cell it sits in.
+  // meaning of the atlas texels it owns - while the camera crosses the probe cell it sits in. Only the
+  // horizontal axes follow the camera: the vertical centre is fixed, so the covered band does not chase
+  // the view up and down and the floor never leaves the full strength part of the volume.
   const float spacing  = m_desc.probeSpacing.x;
   const float snappedX = std::floor(position.x() / spacing) * spacing;
-  const float snappedY = std::floor(position.y() / spacing) * spacing;
+  const float snappedY = std::floor(DDGI_VERTICAL_CENTER / spacing) * spacing;
   const float snappedZ = std::floor(position.z() / spacing) * spacing;
 
   if (snappedX == m_desc.origin.x && snappedY == m_desc.origin.y && snappedZ == m_desc.origin.z)
