@@ -311,6 +311,15 @@ namespace gfx
   
   private:
     nvrhi::DeviceHandle m_device;
+
+    // The render size the traced term textures were last built at. The renderer asks for their refresh
+    // every frame - the size is only known there, and the check has to be idempotent - so what keeps a
+    // steady frame from recreating them lives here.
+    uint32 m_rtReflectionWidth  = 0;
+    uint32 m_rtReflectionHeight = 0;
+    uint32 m_rtAOWidth          = 0;
+    uint32 m_rtAOHeight         = 0;
+
     const dx12::CD3D12FrameManager& m_frameManager;
     FHashFlatMap<ETextureInstance, CTexture> m_textures;
     nvrhi::FramebufferHandle m_sunShadowFramebuffer;

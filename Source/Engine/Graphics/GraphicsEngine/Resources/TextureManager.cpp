@@ -8,6 +8,7 @@ module Engine.Graphics.TextureManager;
 
 import Engine.Graphics.Rtxdi;
 import Engine.Graphics.Ddgi;
+import Engine.Foundation.Logger;
 
 
 namespace
@@ -436,6 +437,13 @@ void gfx::CTextureManager::refreshRtxdi(const CRtxdiManager& rtxdi)
 
 void gfx::CTextureManager::refreshRtReflection(uint32 renderWidth, uint32 renderHeight)
 {
+  if (renderWidth == m_rtReflectionWidth && renderHeight == m_rtReflectionHeight)
+    return;
+  m_rtReflectionWidth  = renderWidth;
+  m_rtReflectionHeight = renderHeight;
+  logInfo("Traced term textures: the reflection texture is ",
+          std::max<uint32>(renderWidth / 2, 1), " x ", std::max<uint32>(renderHeight / 2, 1));
+
   // Half the render size: one texel per two by two block of the target the shading samples at.
   auto desc = nvrhi::TextureDesc{};
   desc.width            = std::max<uint32>(renderWidth / 2, 1);
@@ -453,6 +461,13 @@ void gfx::CTextureManager::refreshRtReflection(uint32 renderWidth, uint32 render
 
 void gfx::CTextureManager::refreshRtAO(uint32 renderWidth, uint32 renderHeight)
 {
+  if (renderWidth == m_rtAOWidth && renderHeight == m_rtAOHeight)
+    return;
+  m_rtAOWidth  = renderWidth;
+  m_rtAOHeight = renderHeight;
+  logInfo("Traced term textures: the occlusion texture is ",
+          std::max<uint32>(renderWidth / 2, 1), " x ", std::max<uint32>(renderHeight / 2, 1));
+
   // Half the render size: one texel per two by two block of the target the shading samples at.
   auto desc = nvrhi::TextureDesc{};
   desc.width            = std::max<uint32>(renderWidth / 2, 1);

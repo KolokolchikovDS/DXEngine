@@ -113,14 +113,21 @@ void gfx::CRenderer::applyUpscalerRenderSize()
 {
   const auto renderWidth  = static_cast<int32>(m_dlssManager.renderWidth());
   const auto renderHeight = static_cast<int32>(m_dlssManager.renderHeight());
+
+  // The textures the traced terms write follow the render size, and *this* is where they are told
+  // about it - before the early return below, which is not a resize check but a "did anything move"
+  // one: an upscaler that renders at the output size (DLAA) reports the size the frame manager already
+  // has from its first frame on, so a refresh hung after that return never ran, and the textures the
+  // passes write stayed the one by one placeholders they were created as. Refresh is idempotent, so
+  // asking every frame costs a comparison.
+  m_renderResources.refreshRtReflection(static_cast<uint32>(renderWidth), static_cast<uint32>(renderHeight));
+  m_renderResources.refreshRtAO(static_cast<uint32>(renderWidth), static_cast<uint32>(renderHeight));
+
   if (renderWidth == m_frameManager.renderWidth() && renderHeight == m_frameManager.renderHeight())
     return;
 
   m_frameManager.setRenderSize(renderWidth, renderHeight);
   m_cloudHistoryValid = false;
-  // The reflection pass writes at half the render size, so its texture follows the same size.
-  m_renderResources.refreshRtReflection(static_cast<uint32>(renderWidth), static_cast<uint32>(renderHeight));
-  m_renderResources.refreshRtAO(static_cast<uint32>(renderWidth), static_cast<uint32>(renderHeight));
 }
 
 void gfx::CRenderer::draw(const core::RenderPayload& renderInfo)
