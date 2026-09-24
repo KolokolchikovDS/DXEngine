@@ -60,7 +60,10 @@ namespace gfx
     // silences the three passes and the shading's term together, and an A/B needs nothing but this.
     void setIntensity(float intensity);
 
-    [[nodiscard]] bool enabled() const noexcept { return m_intensity > 0.0f; }
+    // Whether the frame's shading uses the volume and its passes run: the intensity switch is on *and*
+    // a scene has been fitted. A volume that has never been placed has no grid to trace, and its
+    // two-probe seed would otherwise be traced - and sampled - in the menu.
+    [[nodiscard]] bool enabled() const noexcept { return m_intensity > 0.0f && m_placed; }
     [[nodiscard]] float intensity() const noexcept { return m_intensity; }
 
     // Fits the volume to the scene's world bounds: the grid covers them (its counts are the settings'

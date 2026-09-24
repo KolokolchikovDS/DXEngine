@@ -33,6 +33,10 @@ ByteAddressBuffer g_rtVertices : register(t4);
 ByteAddressBuffer g_rtIndices : register(t5);
 TextureCube<float4> g_environmentRadiance : register(t6);
 TextureCube<float4> g_environmentIrradiance : register(t7);
+// The probe data: the offsets relocation moved the probes by. A probe's world position is its grid
+// position plus this offset, and the rays of the probe have to start from where the probe actually is -
+// otherwise the volume would trace and shade two different sets of probes.
+Texture2DArray<float4> g_ddgiProbeData : register(t8);
 
 SamplerState g_linearSampler : register(s0);
 SamplerState g_linearClampSampler : register(s1);
@@ -106,7 +110,7 @@ void CS(uint3 dispatchThreadId : SV_DispatchThreadID)
   const uint rayIndex   = dispatchThreadId.x % uint(volume.probeNumRays);
 
   const int3   probeCoords   = DDGIGetProbeCoords(int(probeIndex), volume);
-  const float3 probePosition = DDGIGetProbeWorldPosition(probeCoords, volume);
+  const float3 probePosition = DDGIGetProbeWorldPosition(probeCoords, volume, g_ddgiProbeData);
   const float3 directionW    = DDGIGetProbeRayDirection(int(rayIndex), volume);
   // The SDK's own ray data layout, the one the blending kernels read back: the rays run along x, the
   // probes of a plane along y, the planes along z. A hand rolled mapping here writes the rays of one

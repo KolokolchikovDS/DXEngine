@@ -42,6 +42,8 @@ namespace gfx
             .addResource(rawBufferSrvDesc(EBufferInstance::RtIndexData))
             .addResource(textureSrvDesc(ETextureInstance::EnvironmentRadiance))
             .addResource(textureSrvDesc(ETextureInstance::EnvironmentIrradiance))
+            // The probe data: the offsets the relocation pass moved the probes by (see the shader).
+            .addResource(textureSrvDesc(ETextureInstance::DdgiProbeData))
             .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(samplerDesc(ESamplerInstance::PointWrap))

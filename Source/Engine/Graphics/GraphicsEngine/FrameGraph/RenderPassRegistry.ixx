@@ -40,6 +40,7 @@ import Engine.Graphics.RtScene;
 import Engine.Graphics.Rtxdi;
 import Engine.Graphics.Ddgi;
 import Engine.Graphics.DdgiProbeTracePassRegistry;
+import Engine.Graphics.DdgiUpdatePassRegistry;
 import Engine.Graphics.DdgiBlendPassRegistry;
 
 namespace gfx
@@ -120,6 +121,9 @@ namespace gfx
     if (rtScene.valid())
     {
       registerDdgiProbeTracePass(builder, frameGraph, rtScene, ddgi);
+      // Relocation and classification read the rays the trace just wrote and settle where the probes
+      // are and which of them count; the blending that follows consumes both.
+      registerDdgiUpdatePasses(builder, frameGraph, ddgi);
       registerDdgiBlendPasses(builder, frameGraph, ddgi);
     }
 

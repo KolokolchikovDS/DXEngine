@@ -55,15 +55,23 @@ void gfx::CDdgiManager::initialize()
   m_desc.probeBrightnessThreshold        = 0.10f;
   m_desc.probeRandomRayBackfaceThreshold = 0.1f;
   m_desc.probeFixedRayBackfaceThreshold  = 0.1f;
-  m_desc.probeMinFrontfaceDistance       = 1.0e30f;
+  // Probes sit on a regular grid and geometry does not: a share of them lands inside walls, and a probe
+  // inside a wall samples the wall's inside. Relocation moves those out along the backface their own
+  // fixed rays found, classification marks them (and the ones too far from any surface to matter)
+  // inactive so neither the blending nor the shading uses them, and the offset travels through the
+  // probe data texture into every later read of a probe's world position. One metre is the SDK's own
+  // default distance to a front face below which a probe counts as too close to geometry.
+  m_desc.probeMinFrontfaceDistance       = 1.0f;
+  m_desc.probeRelocationEnabled          = true;
+  m_desc.probeClassificationEnabled      = true;
   // The pixel formats of the textures the resource managers create for this same volume, as
   // EDDGIVolumeTextureFormat numbers (DDGIVolume.h): the ray data is RGBA32 float and the irradiance
   // atlas RGBA16 float. The distance atlas has no field of its own - the SDK's kernels and its
   // sampling both assume RG16 float for it.
   m_desc.probeRayDataFormat         = 6; // F32x4
   m_desc.probeIrradianceFormat      = 3; // F16x4
-  m_desc.probeRelocationEnabled     = false;
-  m_desc.probeClassificationEnabled = false;
+  // The variability measure drives an adaptive hysteresis the SDK's sample uses for a light that moves
+  // every frame; this integration fills the volume on a schedule instead, so it stays off.
   m_desc.probeVariabilityEnabled    = false;
 
   repackVolume();
