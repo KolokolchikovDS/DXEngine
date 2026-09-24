@@ -32,6 +32,14 @@
 #define CAMERA_ACCELERATION_MULTIPLIER 10.0f
 #define CAMERA_MOUSE_SENSITIVITY 12.0f
 
+// ---------- Alpha mask ----------
+// The level a mask material's alpha is tested at. A coverage decision taken on a mip-filtered alpha
+// changes as the footprint grows - the same leaf at a grazing angle, or a metre further away, averages
+// below the cutoff - and the foliage starts showing through while the camera moves. The test reads a
+// clamped level instead and a pixel keeps the coverage it had; the aliasing that leaves at distance is
+// what the temporal upscaler is there for.
+#define ALPHA_MASK_MAX_MIP 3.0f
+
 // ---------- Lighting ----------
 // The sun follows a simple analytic day: it rises at SUN_RISE_AZIMUTH_DEGREES, peaks at
 // SUN_MAX_ELEVATION_DEGREES halfway between sunrise and sunset and sets 180 degrees around.

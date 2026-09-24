@@ -370,7 +370,7 @@ PSOutput PS(PixelInput input)
   float2 baseColorUv       = resolveMaterialUv(input.uv, input.uv1, material.baseColorTransform);
   float4 baseColorSample   = sampleMaterialTexture(material.baseColorTextureIndex, baseColorUv, material.flags);
   if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
-    clip(baseColorSample.a - material.alphaCutoff);
+    clip(materialAlphaMask(material.baseColorTextureIndex, baseColorUv, material.flags) - material.alphaCutoff);
 
   // The material index occupies the low 16 bits; the facing and tangent sign flags sit above it, so a
   // 32-bit target carries the whole surface identity of the pixel.

@@ -88,7 +88,7 @@ SurfaceData loadSurface(SurfaceInputs input)
   float4 baseColorSample = sampleMaterialTexture(material.baseColorTextureIndex, baseColorUv, material.flags);
 
   if (material.flags & MATERIAL_FLAG_ALPHA_MASK)
-    clip(baseColorSample.a - material.alphaCutoff);
+    clip(materialAlphaMask(material.baseColorTextureIndex, baseColorUv, material.flags) - material.alphaCutoff);
 
   surface.alpha = computeMaterialAlpha(material, baseColorSample.a);
 
