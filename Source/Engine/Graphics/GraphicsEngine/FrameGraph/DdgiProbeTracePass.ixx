@@ -44,6 +44,8 @@ namespace gfx
             .addResource(textureSrvDesc(ETextureInstance::EnvironmentIrradiance))
             // The probe data: the offsets the relocation pass moved the probes by (see the shader).
             .addResource(textureSrvDesc(ETextureInstance::DdgiProbeData))
+            // The cloud layer's shadow: a probe hit is lit by the same sun the street is.
+            .addResource(textureSrvDesc(ETextureInstance::CloudShadowMap))
             .addResource(samplerDesc(ESamplerInstance::AnisotropicWrap))
             .addResource(samplerDesc(ESamplerInstance::LinearClamp))
             .addResource(samplerDesc(ESamplerInstance::PointWrap))

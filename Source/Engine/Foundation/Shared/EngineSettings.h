@@ -506,6 +506,13 @@
 // The grid is that many probes per axis, this far apart: 42 x 36 x 42 m around the camera, tall enough
 // that the traced light reaches the street floor from any reasonable camera height.
 #define DDGI_RAYS_PER_PROBE 144
+// How many alpha masked cards (foliage, grilles) a probe ray steps past before it treats what it found
+// as solid. The raster path clips those cards and the traced shadows see past them, so the light the
+// probes carry has to as well - and the bound is what keeps a bush from costing a ray its whole budget.
+#define DDGI_PROBE_MAX_ALPHA_HITS 4
+// How far past a card a probe ray steps when it saw through one, in world units: far enough that
+// rounding cannot hit the same card twice, small enough that nothing hides in the gap.
+#define DDGI_PROBE_ALPHA_STEP 0.02f
 #define DDGI_MAX_RAY_DISTANCE 100.0f
 // Offsets of the shadow ray the probe trace starts with, along the surface normal and along the probe
 // ray: they keep a probe that sits on a surface from hitting that surface.
