@@ -37,9 +37,14 @@ namespace gfx
 
       auto state = createComputeState(pass);
       cmdList->setComputeState(state);
-      // One thread group per probe: the group covers the probe's texel block and the kernel places its
-      // threads from the volume's probe counts.
-      cmdList->dispatch(DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Y, DDGI_PROBE_COUNTS_Z);
+      // One thread group per probe, walked in the kernel's own order: it derives the probe it works on
+      // from its dispatch coordinates *as atlas texel coordinates* (DDGIGetProbeIndex(uint3 texCoords,
+      // probeNumTexels, ...) is the in-plane index plus the plane index - x across the atlas, y down the
+      // volume's z axis, z the array slice). Dispatching the volume's own axes leaves the rows past half
+      // the atlas and every slice past half the planes unwritten, and the shading then samples those
+      // black probes: the ambient collapses inside the volume and the boundary of that collapse walks
+      // with the camera.
+      cmdList->dispatch(DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Z, DDGI_PROBE_COUNTS_Y);
     };
 
     frameGraph.addPass(irradianceInstance, builder.buildRenderPass(std::move(irradianceDesc), std::move(irradianceExec)));
@@ -60,7 +65,7 @@ namespace gfx
 
       auto state = createComputeState(pass);
       cmdList->setComputeState(state);
-      cmdList->dispatch(DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Y, DDGI_PROBE_COUNTS_Z);
+      cmdList->dispatch(DDGI_PROBE_COUNTS_X, DDGI_PROBE_COUNTS_Z, DDGI_PROBE_COUNTS_Y);
     };
 
     frameGraph.addPass(distanceInstance, builder.buildRenderPass(std::move(distanceDesc), std::move(distanceExec)));

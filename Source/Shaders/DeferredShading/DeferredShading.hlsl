@@ -85,6 +85,10 @@ Texture2D g_textures[] : register(t0, space1);
 // zero there is this integration's switch, so a frame that has the volume off shades exactly as it did
 // before the volume existed - no binding of its own, and no flag the host has to keep in step with the
 // description the volume passes publish.
+// How much of the volume's half extent the hand-over from the cube's light to the traced light is
+// spread over: 0.35 leaves the inner two thirds of the volume fully traced.
+static const float c_volumeInteriorFade = 0.35f;
+
 float3 tracedDiffuseAmbient(const SurfaceData surface, float3 positionW)
 {
   const DDGIVolumeDescGPUPacked packedVolume = g_ddgiVolumes[0];
@@ -93,7 +97,19 @@ float3 tracedDiffuseAmbient(const SurfaceData surface, float3 positionW)
     return float3(0.0f, 0.0f, 0.0f);
 
   const DDGIVolumeDescGPU volume = UnpackDDGIVolumeDescGPU(packedVolume);
-  const float blendWeight = DDGIGetVolumeBlendWeight(positionW, volume);
+  // The volume's own falloff only starts at its boundary, and the two sources differ there by nature:
+  // the probes see what the street lets through (sky minus the buildings, plus one bounce), the cube is
+  // the open sky. That difference drawn at the boundary is a ring that walks with the camera. So ramp
+  // the hand-over in over the outer third of the volume as well - the traced share still reaches its
+  // full value in the middle, and the change from the cube to it is spread over metres instead of one
+  // probe step.
+  float3 volumeOffset = positionW - (volume.origin + volume.probeScrollOffsets * volume.probeSpacing);
+  volumeOffset = RTXGIQuaternionRotate(volumeOffset, RTXGIQuaternionConjugate(volume.rotation));
+  const float3 halfExtent = max((volume.probeSpacing * (volume.probeCounts - 1)) * 0.5f, 1.0e-3f);
+  const float3 edge       = abs(volumeOffset) / halfExtent;
+  const float interior    = saturate((1.0f - max(max(edge.x, edge.y), edge.z)) / c_volumeInteriorFade);
+
+  const float blendWeight = DDGIGetVolumeBlendWeight(positionW, volume) * (interior * interior * (3.0f - 2.0f * interior));
   if (blendWeight <= 0.0f)
     return float3(0.0f, 0.0f, 0.0f);
 
