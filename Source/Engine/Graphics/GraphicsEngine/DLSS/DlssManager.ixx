@@ -68,6 +68,10 @@ namespace gfx
     // The denoise switch of the ray traced lighting path: it is applied to the next configuration and
     // takes effect with it (the plugin is only pointed at the guides when it is on).
     void setRayReconstruction(bool enabled) noexcept;
+
+    // Drops the temporal history on the next frame: the caller knows the shading changed under it (a
+    // lighting path swap, a scenario change) and the frames it holds are no longer the same image.
+    void requestHistoryReset() noexcept;
     bool isRayReconstructionActive() const noexcept { return m_rayReconstructionActive && m_featureSupported; }
 
     Vec2 nextJitterOffset() noexcept;

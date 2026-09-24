@@ -372,6 +372,23 @@ void app::CApplication::gameLoop()
   m_input.update();
   m_renderMode.handleInput(m_input, m_renderer.rayTracingAvailable());
 
+  // A lighting path decides what a pixel's colour means, so the upscaler's history - the previous
+  // frames' colours - is dropped with the path rather than blended into the new one's. The resampled
+  // direct light needs its own first frames too: before its history exists the shading reads an empty
+  // buffer where the sun should be, and the frame comes out unlit. The path's first frames keep the
+  // analytic sun the raster paths use, then hand over.
+  const auto lightingPath = m_renderMode.lightingPath();
+  static auto s_lastLightingPath = lightingPath;
+  if (lightingPath != s_lastLightingPath)
+  {
+    s_lastLightingPath  = lightingPath;
+    m_rtDiWarmupFrames  = 8;
+    m_renderer.requestUpscalerHistoryReset();
+    logInfo("Lighting path changed: the upscaler's history is dropped, the traced direct light warms up");
+  }
+  if (m_rtDiWarmupFrames > 0)
+    --m_rtDiWarmupFrames;
+
   m_ssaoSettings.handleInput(m_input);
   m_cloudShadowSettings.handleInput(m_input);
   m_upscalerSettings.handleInput(m_input);
@@ -444,7 +461,7 @@ void app::CApplication::gameLoop()
       // The isolation switches (B/H) only bite within the ray traced path: anywhere else both
       // stages stay off exactly as before.
       .rtShadowsEnabled   = m_renderMode.rtPathEnabled() && m_renderMode.rtSunTracedEnabled(),
-      .rtDiEnabled        = m_renderMode.rtPathEnabled() && m_renderMode.rtDirectEnabled(),
+      .rtDiEnabled        = (m_renderMode.rtPathEnabled() && m_renderMode.rtDirectEnabled()) && m_rtDiWarmupFrames == 0,
       .rtResamplingEnabled = m_renderMode.rtResamplingEnabled(),
       .dlssRayReconstruction = m_upscalerSettings.rayReconstructionEnabled(),
       // The traced indirect light is part of the ray traced path: the rays it traces read the

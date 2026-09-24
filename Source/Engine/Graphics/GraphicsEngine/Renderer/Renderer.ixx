@@ -45,6 +45,10 @@ namespace gfx
     void onWindowSizeChanged(int32 width, int32 height);
 
     void setUpscalerMode(EDlssMode mode);
+
+    // The shading under the upscaler changed (see the lighting path): the next frame starts without a
+    // history to blend, instead of blending the previous path's colours into the new one's.
+    void requestUpscalerHistoryReset();
     EDlssMode dlssMode() const { return m_dlssManager.mode(); }
     const char* dlssModeName() const { return m_dlssManager.modeName(); }
 

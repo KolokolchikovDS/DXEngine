@@ -249,7 +249,11 @@ namespace gfx
     options.outputWidth      = outputWidth;
     options.outputHeight     = outputHeight;
     options.colorBuffersHDR  = sl::Boolean::eTrue;
-    options.useAutoExposure  = sl::Boolean::eTrue;
+    // The engine shades in linear HDR and tonemaps with a fixed exposure: nothing in it adapts to the
+    // image, so the upscaler must not assume the colour scale drifts. Told that it does, it rebalances
+    // the history toward the current frame, and after a change as large as a lighting path swap that
+    // rebalance is an image that settles several times darker than the frame before it.
+    options.useAutoExposure  = sl::Boolean::eFalse;
     options.dlaaPreset       = sl::DLSSPreset::ePresetK;
     options.qualityPreset    = sl::DLSSPreset::ePresetK;
     options.balancedPreset   = sl::DLSSPreset::ePresetK;
@@ -300,6 +304,14 @@ namespace gfx
 
     logInfo("Streamline: DLSS mode set to ", modeName(), " render ", m_renderWidth, "x", m_renderHeight);
   }
+
+void CDlssManager::requestHistoryReset() noexcept
+{
+  // The temporal history holds the colours of frames that are no longer what the current one renders -
+  // after a lighting path change, blending them in is blending a different image. The next evaluate
+  // drops them instead.
+  m_needsReset = true;
+}
 
   bool CDlssManager::applyRayReconstructionOptions(EDlssMode mode, uint32 outputWidth, uint32 outputHeight) noexcept
   {

@@ -61,6 +61,9 @@ namespace app
     bool m_appPaused = false;
     SunData m_sun{};
     float m_timeOfDayHours = 0.0f;
+    // The frames the resampled direct light of the ray traced path gets to fill its history before the
+    // shading may light the frame by it (see the path change in the frame).
+    uint32 m_rtDiWarmupFrames = 0;
 
     EAppFlow m_flow = EAppFlow::Menu;
     FString m_activeScene;

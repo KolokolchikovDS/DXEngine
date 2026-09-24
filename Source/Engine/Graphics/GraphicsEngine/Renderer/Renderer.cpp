@@ -104,6 +104,11 @@ void gfx::CRenderer::setUpscalerMode(EDlssMode mode)
   applyUpscalerRenderSize();
 }
 
+void gfx::CRenderer::requestUpscalerHistoryReset()
+{
+  m_dlssManager.requestHistoryReset();
+}
+
 void gfx::CRenderer::applyUpscalerRenderSize()
 {
   const auto renderWidth  = static_cast<int32>(m_dlssManager.renderWidth());
